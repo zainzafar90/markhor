@@ -7,6 +7,7 @@ import {
   chipLabel,
   runModelName,
   idAddsInfo,
+  imageInput,
   listNote,
   modelChoices,
   modelIdProblem,
@@ -157,4 +158,19 @@ test("an id shows only when the label does not already spell it", () => {
   assert.equal(idAddsInfo("Opus 5.5", "opus"), false);
   assert.equal(idAddsInfo("Opus, 1M context", "opus[1m]"), false);
   assert.equal(idAddsInfo("Opus 4.1", "claude-opus-4-1-20250805"), true);
+});
+
+test("image input follows the selected model, or the agent's pick on default", () => {
+  const list = listed([
+    { ...model("a", "A"), accepts_images: true },
+    { ...model("b", "B", true), accepts_images: false },
+    model("c", "C"),
+  ]);
+
+  assert.equal(imageInput(list, "a"), true);
+  assert.equal(imageInput(list, "b"), false);
+  assert.equal(imageInput(list, "c"), null);
+  assert.equal(imageInput(list, "default"), false);
+  assert.equal(imageInput(list, "custom"), null);
+  assert.equal(imageInput({ kind: "loading" }, "a"), null);
 });
