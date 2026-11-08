@@ -1,6 +1,6 @@
 import type { BrowseEntry } from "../../contract/workspace/browse-contract.ts";
-import type { EventBody, MarkhorEvent } from "../../contract/run/event-contract.ts";
 import type { DiffFile } from "../../contract/git/git-contract.ts";
+import type { HeadMove, TurnState, TurnSummary } from "../../contract/git/turn-diff-contract.ts";
 import type { Project } from "../../contract/workspace/project-contract.ts";
 import type { UntrackedWorktree, Worktree } from "../../contract/git/worktree-contract.ts";
 import type { WorktreeSetup } from "../../contract/git/worktree-edit-contract.ts";
@@ -8,8 +8,6 @@ import type {
   SetProjectNewChats,
   WorktreeSettings,
 } from "../../contract/git/worktree-settings-contract.ts";
-import type { MockJournal } from "../mock-journal.ts";
-import type { MockTurnDiff } from "./mock-turn-diff.ts";
 
 export type MockProject = Project & {
   removedAt: string | null;
@@ -36,6 +34,13 @@ export const PUBLISH_FAULTS = [
 ] as const;
 
 export type PublishFault = (typeof PUBLISH_FAULTS)[number];
+
+export type MockTurnDiff = {
+  files: DiffFile[];
+  state?: TurnState;
+  reason?: TurnSummary["reason"];
+  headMoved?: HeadMove;
+};
 
 /* dirs: relative path to its direct children */
 export type MockWorkspace = {
@@ -139,27 +144,4 @@ export function liveWorktreeOf(
       (worktree) => worktree.conversation_id === conversationId && worktree.state !== "removed",
     ) ?? null
   );
-}
-
-/* journals events outside any chat's transcript */
-export function emitWorkspace(
-  journal: MockJournal,
-  conversationId: string | null,
-  body: EventBody,
-): void {
-  journal.seq += 1;
-
-  const event: MarkhorEvent = {
-    environment_id: journal.environmentId,
-    journal_generation: journal.generation,
-    seq: journal.seq,
-    conversation_id: conversationId,
-    run_id: null,
-    command_id: null,
-    at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
-    ...body,
-  };
-
-  journal.events.push(event);
-  journal.listeners.forEach((listener) => listener(event));
 }

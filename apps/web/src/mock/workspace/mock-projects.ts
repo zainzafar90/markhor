@@ -9,13 +9,8 @@ import { baseName, displayNameProblem, folderNameProblem } from "../../projects/
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { nextCursor, pageWindow, type MockPageQuery } from "./mock-browse.ts";
-import {
-  addMockDir,
-  emitWorkspace,
-  isMockDir,
-  relativeToHome,
-  type MockProject,
-} from "./mock-workspace-state.ts";
+import { addMockDir, isMockDir, relativeToHome, type MockProject } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 type NewProject = {
   project_id: string;

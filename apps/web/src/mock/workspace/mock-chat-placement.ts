@@ -4,7 +4,8 @@ import type { ApiResult } from "../../api/api-result.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { rejection } from "../mock-reply.ts";
 import { addMockWorktree } from "./mock-worktrees.ts";
-import { emitWorkspace, liveProject, type MockProject } from "./mock-workspace-state.ts";
+import { liveProject, type MockProject } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 export type Placement = { harness: Harness; project: MockProject | null };
 

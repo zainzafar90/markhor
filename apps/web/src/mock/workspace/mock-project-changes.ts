@@ -17,12 +17,8 @@ import {
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { insertMockProject, projectOf } from "./mock-projects.ts";
-import {
-  emitWorkspace,
-  isMockDir,
-  relativeToHome,
-  type MockProject,
-} from "./mock-workspace-state.ts";
+import { isMockDir, relativeToHome, type MockProject } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 export function cloneMockProject(
   journal: MockJournal,

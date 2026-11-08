@@ -4,7 +4,7 @@ import { uuidV7 } from "../../api/uuid-v7.ts";
 import type { MockApi } from "../mock-api.ts";
 import type { MockConversation } from "../mock-journal.ts";
 import { insertMockProject } from "./mock-projects.ts";
-import type { MockTurnDiff } from "./mock-turn-diff.ts";
+import type { MockTurnDiff } from "./mock-workspace-state.ts";
 import { addMockDir, type MockWorktree } from "./mock-workspace-state.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
