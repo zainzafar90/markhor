@@ -107,7 +107,11 @@ impl Adapter for OpenCodeAdapter {
 
     /* the cut is exclusive of the dropped message */
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
-        Ok(Some(prompt_message_id(query.drops_run)))
+        Ok(Some(
+            query
+                .dropped_ref
+                .unwrap_or_else(|| prompt_message_id(query.drops_run)),
+        ))
     }
 
     /* newest message; later ones cut at first send */

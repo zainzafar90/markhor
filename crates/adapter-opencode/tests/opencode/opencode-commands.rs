@@ -113,3 +113,18 @@ async fn an_unlisted_slash_text_goes_out_as_a_plain_prompt() {
         }
     ));
 }
+
+#[tokio::test]
+async fn a_command_turn_records_the_message_id_opencode_chose() {
+    let fake = rig("../t3/command-real");
+    let events = run(&fake, "/hello WORLD").await;
+    let refs: Vec<&str> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(refs, ["msg_0f0d833f4001DhEyXmiqfz0kcF"]);
+}

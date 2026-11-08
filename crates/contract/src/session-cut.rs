@@ -37,6 +37,8 @@ pub struct CutQuery {
     pub drops_run: RunId,
     /* stored native ref of last kept turn */
     pub kept_ref: Option<String>,
+    /* stored native ref of the dropped turn */
+    pub dropped_ref: Option<String>,
     /* the account's config folder; none: the Default account */
     pub config_dir: Option<std::path::PathBuf>,
 }
@@ -51,6 +53,8 @@ pub struct TailQuery {
     pub later_runs: Vec<RunId>,
     /* stored native ref of this turn, if known */
     pub kept_ref: Option<String>,
+    /* stored native refs of the later runs */
+    pub later_refs: Vec<String>,
     pub config_dir: Option<std::path::PathBuf>,
 }
 

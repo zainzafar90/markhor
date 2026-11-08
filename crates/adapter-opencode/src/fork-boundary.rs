@@ -108,11 +108,15 @@ pub async fn session_tail(
         ));
     }
 
-    let prompt = prompt_message_id(query.run_id);
+    let prompt = query
+        .kept_ref
+        .clone()
+        .unwrap_or_else(|| prompt_message_id(query.run_id));
     let later: Vec<String> = query
         .later_runs
         .iter()
         .map(|run| prompt_message_id(*run))
+        .chain(query.later_refs.iter().cloned())
         .collect();
     let messages = api
         .history_back_to(&prompt)

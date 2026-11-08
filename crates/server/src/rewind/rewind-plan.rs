@@ -24,6 +24,7 @@ pub struct Facts {
     pub turn: Turn,
     pub turns: u64,
     pub previous_ref: Option<String>,
+    pub turn_ref: Option<String>,
     pub first_turn: bool,
     pub harness: Harness,
     pub cwd: String,
@@ -56,6 +57,7 @@ pub fn read_facts(
         .transpose()?
         .flatten();
 
+    let turn_ref = native_turn_ref(conn, turn.run_id)?;
     let first_turn = previous.is_none() && !carries_history(conn, chat)?;
     let floor = divider_floor(conn, chat, turn.run_id, turn.ordinal)?;
     let back = back_to(conn, chat, previous.as_ref(), floor)?;
@@ -90,6 +92,7 @@ pub fn read_facts(
         turns: turns_from(conn, chat, turn.ordinal)?,
         turn,
         previous_ref,
+        turn_ref,
         first_turn,
         harness,
         cwd,
@@ -174,6 +177,7 @@ pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
         native_session_id: source.clone(),
         drops_run: facts.turn.run_id,
         kept_ref: facts.previous_ref.clone(),
+        dropped_ref: facts.turn_ref.clone(),
         config_dir: facts.config_dir.clone(),
     };
 

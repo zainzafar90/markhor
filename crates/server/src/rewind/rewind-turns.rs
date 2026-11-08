@@ -168,3 +168,14 @@ pub fn native_turn_ref(conn: &Connection, run: RunId) -> Result<Option<String>, 
         )
         .optional()?)
 }
+
+/* runs with no stored ref are skipped */
+pub fn native_turn_refs(conn: &Connection, runs: &[RunId]) -> Result<Vec<String>, OpError> {
+    let mut refs = Vec::new();
+
+    for run in runs {
+        refs.extend(native_turn_ref(conn, *run)?);
+    }
+
+    Ok(refs)
+}

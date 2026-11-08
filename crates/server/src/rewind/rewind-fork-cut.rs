@@ -16,7 +16,9 @@ use crate::op_error::OpError;
 use crate::rewind::fork_tail::{later_run_ids, resolve_tail};
 use crate::rewind::plan::{Facts, read_facts};
 use crate::rewind::service::Rewinds;
-use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running, require_fork_turn};
+use crate::rewind::turns::{
+    native_turn_ref, native_turn_refs, next_turn, refuse_if_running, require_fork_turn,
+};
 use crate::search::read::ensure_conversation;
 use markhor_contract::rewind::ForkRequest;
 
@@ -30,6 +32,8 @@ pub struct Source {
     /* the last source block the copy takes */
     pub up_to: u64,
     pub kept_ref: Option<String>,
+    pub next_ref: Option<String>,
+    pub later_refs: Vec<String>,
     /* every later run, hidden or not */
     pub later_runs: Vec<RunId>,
 }
@@ -83,6 +87,8 @@ pub fn read_source(
         None => to_u64(last)?,
     };
 
+    let later_runs = later_run_ids(conn, chat, facts.turn.ordinal)?;
+
     Ok(Source {
         title,
         only_next: later.len() == 1,
@@ -90,7 +96,13 @@ pub fn read_source(
         agent: foreign.then_some(turn_agent),
         up_to,
         kept_ref: native_turn_ref(conn, facts.turn.run_id)?,
-        later_runs: later_run_ids(conn, chat, facts.turn.ordinal)?,
+        next_ref: later
+            .first()
+            .map(|run| native_turn_ref(conn, *run))
+            .transpose()?
+            .flatten(),
+        later_refs: native_turn_refs(conn, &later_runs)?,
+        later_runs,
         facts,
     })
 }
@@ -136,6 +148,7 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 native_session_id: session.clone(),
                 drops_run,
                 kept_ref: source.kept_ref.clone(),
+                dropped_ref: source.next_ref.clone(),
                 config_dir: facts.config_dir.clone(),
             };
             let found = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;

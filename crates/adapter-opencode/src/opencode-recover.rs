@@ -86,6 +86,7 @@ impl Driver {
     pub fn expect(&mut self, request: &TurnRequest, command: Option<&SlashCommand>) {
         self.prompt_id =
             (!request.compacts() && command.is_none()).then(|| prompt_message_id(request.run_id));
+        self.command_ref_due = command.is_some();
         /* a lost reply must not lose the anchor */
         self.anchor = self.prompt_id.clone();
     }

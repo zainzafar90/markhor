@@ -19,6 +19,7 @@ fn query(kept_ref: Option<&str>) -> TailQuery {
         run_id: RunId::new_v7(),
         later_runs: Vec::new(),
         kept_ref: kept_ref.map(str::to_owned),
+        later_refs: Vec::new(),
         config_dir: None,
     }
 }
