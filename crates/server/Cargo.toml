@@ -48,6 +48,7 @@ zip = { version = "7", default-features = false, features = ["deflate-flate2"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true
