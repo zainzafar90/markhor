@@ -128,7 +128,7 @@ export function listingOf(query: { isError: boolean; isSuccess: boolean }): List
   return query.isSuccess ? "loaded" : "loading";
 }
 
-/* typed path must resolve and its own listing must have loaded */
+/* path must resolve and its listing load */
 export function mayEnterMatch(
   input: string,
   settled: string,

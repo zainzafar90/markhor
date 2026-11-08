@@ -8,7 +8,7 @@ import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { imagesNoteText } from "./note/images-note-text.ts";
 import { isSendable, type Tile } from "./attachment-tile.ts";
 
-/* reads cached models only: a listing starts agent processes */
+/* cached models only: listing spawns agents */
 export function ImagesNote(props: {
   tiles: readonly Tile[];
   harness: Harness | null;

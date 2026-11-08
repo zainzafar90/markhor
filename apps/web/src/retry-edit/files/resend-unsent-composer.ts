@@ -11,7 +11,7 @@ type Deps = {
 
 const KEPT = "This browser could not keep your message safe. Free some space and try again.";
 
-/* text goes last: earlier steps repeat safely, text would double */
+/* text last: repeating it would double */
 export async function putInComposer(
   deps: Deps,
   unsent: Pick<Unsent, "text" | "attachments" | "imagesAsFiles">,
@@ -33,7 +33,7 @@ export async function putInComposer(
   return { kind: "restored" };
 }
 
-/* a run while another is going is dropped: null */
+/* overlapping run is dropped: null */
 export function singleFlight<T>(): (task: () => Promise<T>) => Promise<T | null> {
   let running = false;
 

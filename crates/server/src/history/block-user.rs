@@ -49,7 +49,7 @@ pub fn stored_attachments(json: Option<String>) -> Result<Vec<AttachmentRef>, Op
     }
 }
 
-/* blocks stored before the field lack it; the claim still has it */
+/* old blocks lack as_file; claim has it */
 pub fn restore_as_file(
     conn: &Connection,
     command_id: Option<CommandId>,

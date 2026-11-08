@@ -80,7 +80,7 @@ fn closing_run(bytes: &[u8], mut from: usize, len: usize) -> Option<usize> {
     None
 }
 
-/* a paragraph's lines: a code span may cross them */
+/* code spans may cross lines */
 pub fn strip_paragraph<'a>(lines: &[&'a str], ids: &HashSet<String>) -> Vec<Cow<'a, str>> {
     if ids.is_empty() {
         return lines.iter().map(|line| Cow::Borrowed(*line)).collect();

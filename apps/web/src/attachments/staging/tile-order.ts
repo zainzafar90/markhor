@@ -1,4 +1,4 @@
-/* tile ids per chat, in the order they were added */
+/* tile ids per chat, in order added */
 export function createTileOrder() {
   const order = new Map<string, string[]>();
 

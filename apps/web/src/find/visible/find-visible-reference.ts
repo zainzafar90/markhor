@@ -56,7 +56,7 @@ function closingRun(line: string, from: number, len: number): number | null {
   return null;
 }
 
-/* a paragraph's lines: a code span may cross them */
+/* code spans may cross lines */
 export function stripParagraph(lines: readonly string[], ids: ReadonlySet<string>): string[] {
   if (ids.size === 0) {
     return [...lines];

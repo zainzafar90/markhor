@@ -188,7 +188,7 @@ pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, 
     value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
 }
 
-/* one read: old user blocks get their images-as-files mode back */
+/* old blocks get images-as-files back */
 pub fn into_read_block(conn: &Connection, raw: RawBlock) -> Result<Block, OpError> {
     let mut block = into_block(raw)?;
     let command_id = block.command_id;

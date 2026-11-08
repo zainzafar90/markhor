@@ -9,7 +9,7 @@ export type Entry = {
 
 type PreviewUrls = Pick<typeof URL, "revokeObjectURL">;
 
-/* frees the preview now; the entry goes once its upload settles */
+/* entry stays until its upload settles */
 export function forgetEntry(entries: Map<string, Entry>, urls: PreviewUrls, id: string): void {
   const entry = entries.get(id);
 
