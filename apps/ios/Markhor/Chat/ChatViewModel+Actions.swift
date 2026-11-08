@@ -31,9 +31,14 @@ extension ChatViewModel {
         }
     }
 
-    /* the held send goes only once its text is saved */
+    /* the held send goes only once its text is on disk */
     func resolveEdited(_ commandId: String) {
-        guard flushDraft() else {
+        draftTask?.cancel()
+
+        do {
+            try core.saveDraftNow(text)
+        } catch {
+            CoreLog.failed("save-draft-now", error)
             onProblem("Your message could not be saved to edit.")
 
             return

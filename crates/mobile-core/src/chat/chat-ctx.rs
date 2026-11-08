@@ -52,6 +52,12 @@ impl ChatCtx {
         self.session.drafts.set(&self.id, text, self.draft_gen)
     }
 
+    /* returns only once the text is on disk */
+    pub fn save_draft_now(&self, text: &str) -> Result<(), CoreError> {
+        self.set_draft(text)?;
+        self.session.drafts.flush()
+    }
+
     pub fn draft(&self) -> String {
         if self.fence().is_err() {
             return String::new();
@@ -174,3 +180,7 @@ impl Drop for ChatCtx {
         tasks.iter().for_each(JoinHandle::abort);
     }
 }
+
+#[cfg(test)]
+#[path = "chat-draft-flush-tests.rs"]
+mod draft_flush_tests;

@@ -90,7 +90,7 @@ class ComposerModel(
         val next = editedText(text, message.text)
 
         error = null
-        actions.saveDraft(next)
+        actions.saveDraftNow(next)
             .onSuccess { text = next; resolve(message.commandId, SendResolution.DISCARD) }
             .onFailure { error = failureMessage(it) }
     }

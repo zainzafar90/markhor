@@ -165,4 +165,8 @@ impl ChatHandle {
     pub fn set_draft(&self, text: String) -> Result<(), CoreError> {
         self.ctx.set_draft(&text)
     }
+
+    pub fn save_draft_now(&self, text: String) -> Result<(), CoreError> {
+        self.ctx.save_draft_now(&text)
+    }
 }
