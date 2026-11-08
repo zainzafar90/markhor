@@ -16,6 +16,8 @@ mod codex_live;
 mod codex_parked;
 #[path = "codex-steer.rs"]
 mod codex_steer;
+#[path = "steer-ledger.rs"]
+mod steer_ledger;
 #[path = "codex-version.rs"]
 mod codex_version;
 #[cfg(test)]
