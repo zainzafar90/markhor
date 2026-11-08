@@ -116,6 +116,9 @@
   /* preview window accepts only sign-in addresses */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
+  /* paths on this Mac only; Rust re-checks */
+  shell.folder = { reveal: (path) => call("folder_reveal", { path }) };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

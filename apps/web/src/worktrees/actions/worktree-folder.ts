@@ -1,6 +1,6 @@
 import { shellPart } from "../../shell/shell-bridge.ts";
 
-type ShellFolder = { reveal(path: string): void };
+type ShellFolder = { reveal(path: string): Promise<void> };
 
 function folderPart(): ShellFolder | null {
   return shellPart<ShellFolder>("folder", ["reveal"]);
@@ -12,7 +12,9 @@ export function canOpenFolder(): boolean {
 }
 
 export function openFolder(path: string): void {
-  folderPart()?.reveal(path);
+  folderPart()
+    ?.reveal(path)
+    .catch((error: unknown) => console.warn("cannot open the folder", error));
 }
 
 export const OPEN_FOLDER_UNAVAILABLE = "Opening a folder works in the desktop app.";

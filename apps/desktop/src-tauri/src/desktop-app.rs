@@ -24,6 +24,7 @@ use crate::tracker::run::Tracker;
 use crate::tray::menu::build_tray;
 use crate::window::actions::{open_chat, wake_pages};
 use crate::window::commands;
+use crate::window::folder;
 use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
 use crate::window::menu::{build_menu, refresh_app_menu};
@@ -155,7 +156,8 @@ pub fn run() -> tauri::Result<()> {
             reading::speech_pause,
             reading::speech_resume,
             reading::speech_stop,
-            preview::preview_pop_out
+            preview::preview_pop_out,
+            folder::folder_reveal
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;
