@@ -3,6 +3,7 @@ use markhor_contract::agent_input_limits::{InputOverload, MAX_QUEUED_LINES};
 use serde_json::Value;
 
 use crate::drive_state::{Driver, Phase};
+use crate::steer_queue::line_bytes;
 use crate::wire::steer_line;
 
 impl Driver {
@@ -33,7 +34,11 @@ impl Driver {
             });
         }
 
-        self.stdin.room_for(steer.text.len()).err()
+        let line = line_bytes(steer);
+
+        self.stdin
+            .room_for(self.steers.waiting_bytes().saturating_add(line))
+            .err()
     }
 
     /* only a running, unsettled prompt takes steers */
