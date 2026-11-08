@@ -84,7 +84,7 @@ fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     files
 }
 
-/* drop-ins merge over the base file, later names win */
+/* later drop-ins win over base */
 fn managed_files(managed: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(managed.join("managed-settings.d"))
         .into_iter()
@@ -100,7 +100,7 @@ fn managed_files(managed: &Path) -> Vec<PathBuf> {
     files
 }
 
-/* a worktree's .git file names the main checkout's git dir */
+/* worktree .git file names main checkout */
 fn main_checkout(cwd: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(cwd.join(".git")).ok()?;
     let git_dir = Path::new(text.strip_prefix("gitdir:")?.trim());
