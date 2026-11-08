@@ -104,6 +104,7 @@ pub async fn run_turn(setup: TurnSetup) {
             &events,
             (channels, timeouts),
             warm,
+            respawn.config_root.as_deref(),
         )
         .await;
 

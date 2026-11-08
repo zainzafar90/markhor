@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -11,10 +12,12 @@ const MANAGED_DIR: &str = "/Library/Application Support/ClaudeCode";
 #[cfg(not(target_os = "macos"))]
 const MANAGED_DIR: &str = "/etc/claude-code";
 
-/* settings can hold secrets: read model only */
+/* settings can hold secrets: read model and thinking only */
 #[derive(Deserialize)]
 struct ModelOnly {
     model: Option<String>,
+    #[serde(rename = "alwaysThinkingEnabled")]
+    thinking: Option<bool>,
     env: Option<EnvModel>,
 }
 
@@ -32,6 +35,19 @@ struct SettingsRoots<'a> {
 
 pub fn native_configured_model(cwd: &Path, config_root: Option<&Path>) -> Option<String> {
     configured_model(std::env::var_os(MODEL_ENV), &native_roots(cwd, config_root))
+}
+
+pub fn native_thinking_shown(cwd: &Path, config_root: Option<&Path>) -> bool {
+    thinking_shown(&native_roots(cwd, config_root))
+}
+
+/* only an explicit false in settings turns it off */
+fn thinking_shown(roots: &SettingsRoots) -> bool {
+    settings_files(roots)
+        .iter()
+        .filter_map(|path| read_settings(path))
+        .find_map(|file| file.thinking)
+        .unwrap_or(true)
 }
 
 /* managed first, user last */

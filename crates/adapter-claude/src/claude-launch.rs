@@ -6,8 +6,8 @@ use tokio::process::Command;
 
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;
-use crate::cli_version::refuse_old_cli;
-use crate::configured_model::native_configured_model;
+use crate::cli_version::{ThinkingDisplay, refuse_old_cli};
+use crate::configured_model::{native_configured_model, native_thinking_shown};
 use crate::control_args::{control_args, validate_controls};
 use crate::fork_args::fork_args;
 use crate::group::ProcessGroup;
@@ -19,11 +19,22 @@ use crate::reference::ReferenceGuard;
 use crate::refresh_lock::RefreshLock;
 use crate::spawn_extras::apply_spawn;
 
-/* nested Claude markers change CLI behaviour */
-pub(crate) const NESTED_MARKERS: [&str; 4] = [
+/* ported from T3 Code (MIT): apps/server/src/provider/Drivers/ClaudeHome.ts */
+/* host session markers make a child act as that session */
+pub(crate) const NESTED_MARKERS: [&str; 14] = [
     "CLAUDECODE",
     "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_CODE_SSE_PORT",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_EFFORT",
+    "CLAUDE_PID",
     "CLAUDE_AGENT_SDK_VERSION",
 ];
 
@@ -61,6 +72,7 @@ pub fn turn_args(
     request: &TurnRequest,
     roots: &[PathBuf],
     config_root: Option<&Path>,
+    thinking: ThinkingDisplay,
 ) -> Vec<String> {
     let mut args: Vec<String> = [
         "-p",
@@ -74,6 +86,13 @@ pub fn turn_args(
     .into_iter()
     .map(str::to_owned)
     .collect();
+
+    if thinking == ThinkingDisplay::Supported
+        && native_thinking_shown(Path::new(&request.cwd), config_root)
+    {
+        args.push("--thinking-display".to_owned());
+        args.push("summarized".to_owned());
+    }
 
     args.extend(control_args(&request.controls));
     args.push("--permission-prompt-tool".to_owned());
@@ -111,7 +130,12 @@ pub fn turn_command(
     let mut command = Command::new(binary);
 
     command
-        .args(turn_args(request, guard.roots(), config_root))
+        .args(turn_args(
+            request,
+            guard.roots(),
+            config_root,
+            ThinkingDisplay::of(binary),
+        ))
         .current_dir(&request.cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

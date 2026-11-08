@@ -22,6 +22,18 @@ impl Home {
         std::fs::write(path, json).unwrap();
     }
 
+    fn thinking_shown(&self) -> bool {
+        let managed = self.dir("managed");
+        let user = self.dir("user");
+        let cwd = self.dir("work");
+
+        thinking_shown(&SettingsRoots {
+            managed: &managed,
+            user: Some(&user),
+            cwd: &cwd,
+        })
+    }
+
     fn resolve(&self, env_model: Option<&str>) -> Option<String> {
         let managed = self.dir("managed");
         let user = self.dir("user");
@@ -137,4 +149,28 @@ fn a_relative_gitdir_is_read_from_the_worktree() {
     home.write("work/.git", "gitdir: ../main/.git/worktrees/work\n");
 
     assert_eq!(home.resolve(None), Some("opus".to_owned()));
+}
+
+#[test]
+fn thinking_is_shown_unless_a_settings_file_turns_it_off() {
+    let home = Home::new();
+
+    assert!(home.thinking_shown());
+
+    home.write("user/settings.json", r#"{"alwaysThinkingEnabled":false}"#);
+
+    assert!(!home.thinking_shown());
+}
+
+#[test]
+fn the_nearest_thinking_setting_wins() {
+    let home = Home::new();
+
+    home.write("user/settings.json", r#"{"alwaysThinkingEnabled":false}"#);
+    home.write(
+        "work/.claude/settings.json",
+        r#"{"alwaysThinkingEnabled":true}"#,
+    );
+
+    assert!(home.thinking_shown());
 }

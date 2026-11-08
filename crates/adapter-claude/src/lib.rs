@@ -104,8 +104,23 @@ mod session_test_home;
 #[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[cfg(test)]
+#[path = "session-title-tests.rs"]
+mod session_title_tests;
+#[path = "skill-dispatch.rs"]
+mod skill_dispatch;
+#[cfg(test)]
+#[path = "skill-dispatch-tests.rs"]
+mod skill_dispatch_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
+#[path = "task-list-fill.rs"]
+mod task_list_fill;
+#[cfg(test)]
+#[path = "task-list-fill-tests.rs"]
+mod task_list_fill_tests;
+#[path = "task-store.rs"]
+mod task_store;
 #[path = "claude-stdin.rs"]
 mod stdin;
 #[path = "steer-held.rs"]

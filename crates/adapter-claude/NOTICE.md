@@ -16,6 +16,18 @@ from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not c
   under `apps/server/src/orchestration-v2/testkit/fixtures/` (`claude_background_task_after_root`,
   `simple`, `thread_fork_native_fork_local_rollback`), used by `tests/claude/t3-wire.rs`.
 
+Parts are ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.), rewritten in Rust:
+
+- `src/task-store.rs`, `src/task-list-fill.rs`: reading Claude's own task files for a to-do list
+  (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`, `readClaudeTaskList`).
+- `src/claude-launch.rs`: the full host session marker list (from `apps/server/src/provider/Drivers/ClaudeHome.ts`).
+- `src/skill-dispatch.rs`: moving text before a mid-message skill into its own block (from
+  `apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts`).
+- `src/mcp-config.rs`: the HTTP tool entry's `timeout` field (from
+  `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`, `claudeMcpQueryOverrides`).
+- `src/configured-model.rs`, `src/claude-launch.rs`: requesting summarized thinking unless settings turn
+  thinking off (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`).
+
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
 without restriction, including without limitation the rights to use, copy, modify, merge,

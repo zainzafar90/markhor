@@ -71,7 +71,7 @@ impl Adapter for ClaudeAdapter {
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
-        let (input, steers) = turn_input(request)?;
+        let (input, steers) = turn_input(request, self.config_root.as_deref())?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;

@@ -155,3 +155,32 @@ fn the_default_spawn_never_sets_the_config_variable() {
             .all(|(key, _)| key != &OsString::from("CLAUDE_CONFIG_DIR"))
     );
 }
+
+#[test]
+fn every_host_session_marker_is_removed_before_the_spawn() {
+    let (_, envs) = shape(&request(TurnSpawn::default()), None);
+    let removed: Vec<_> = envs
+        .iter()
+        .filter(|(_, value)| value.is_none())
+        .map(|(key, _)| key.to_string_lossy().into_owned())
+        .collect();
+
+    for marker in [
+        "CLAUDECODE",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_SSE_PORT",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_EXECPATH",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_EFFORT",
+        "CLAUDE_PID",
+        "CLAUDE_AGENT_SDK_VERSION",
+    ] {
+        assert!(removed.iter().any(|name| name == marker), "{marker}");
+    }
+}

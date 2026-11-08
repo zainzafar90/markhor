@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use markhor_contract::adapter::{AdapterEvent, TurnRequest};
 use markhor_contract::ids::NativeSessionId;
 use serde_json::Value;
@@ -11,6 +13,7 @@ use crate::drive::{Driver, Fence, Outcome};
 use crate::normalize::Normalizer;
 use crate::stdin::StdinLink;
 use crate::steer_inbox::SteerInbox;
+use crate::task_store::{LIST_ID_ENV, TaskStore};
 use crate::wire_control::user_message_line;
 
 /* a fork reports the id we chose */
@@ -29,12 +32,23 @@ pub(super) async fn drive_prompt(
     events: &mpsc::Sender<AdapterEvent>,
     (channels, timeouts): (Channels, Timeouts),
     warm: bool,
+    config_root: Option<&Path>,
 ) -> (Driver, Outcome) {
     let prompt = request.run_id.to_string();
+    let session = expected_session(request);
+    let normalizer = Normalizer::new(session);
+    let normalizer = match request.spawn.config_dir.as_deref().or(config_root) {
+        Some(root) => {
+            let list = std::env::var(LIST_ID_ENV).ok();
+
+            normalizer.with_task_store(TaskStore::new(root, list.as_deref(), &session.0))
+        }
+        None => normalizer,
+    };
     let stdin = std::mem::replace(&mut process.stdin, StdinLink::closed());
     let mut driver = Driver::new(
         stdin,
-        Normalizer::new(expected_session(request)),
+        normalizer,
         events.clone(),
         channels,
         timeouts,

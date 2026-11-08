@@ -4,7 +4,7 @@
 # FAKE_CLAUDE_WAKE_BUSY adds background work, FAKE_CLAUDE_WAKE_APPROVAL_RESULT
 # asks an approval first, and either _RESULT variable waits for one stdin line.
 
-[ "${1:-}" = --version ] && { echo '2.1.310 (Claude Code)'; exit 0; }
+[ "${1:-}" = --version ] && { echo '2.1.319 (Claude Code)'; exit 0; }
 . ./fake-claude.env
 log="${FAKE_CLAUDE_LOG_DIR:?}"
 . "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"

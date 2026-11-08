@@ -19,7 +19,7 @@
 # Frames lines "#sleep N" pause the replay.
 # Tests set them in ./fake-claude.env (the turn cwd).
 
-[ "${1:-}" = --version ] && { echo "2.1.310 (Claude Code)"; exit 0; }
+[ "${1:-}" = --version ] && { echo "2.1.319 (Claude Code)"; exit 0; }
 [ -f ./fake-claude.env ] && . ./fake-claude.env
 log="${FAKE_CLAUDE_LOG_DIR:?}"
 . "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"

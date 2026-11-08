@@ -9,9 +9,9 @@ Quirks of the Claude Code CLI that Markhor does not yet handle or test. Checked 
 - Read-only reference folders only deny `Edit` rules. Bash redirects can still write there. Unhandled, see `src/permission-args.rs`.
 - Reference folder names with glob characters go into the `Edit` deny rule unescaped. Unhandled, see `src/permission-args.rs`.
 - Subagent frames and `task_notification` are dropped. Only task list updates get through. Subagent progress and failure stay hidden. Unhandled, see `src/claude-normalize.rs`.
-- New models stream no readable thinking unless `--thinking-display summarized` is passed. Markhor does not pass it. Unhandled, see `src/claude-launch.rs`.
+- New models stream no readable thinking unless `--thinking-display summarized` is passed. Markhor passes it unless settings set `alwaysThinkingEnabled` to false. See `src/claude-launch.rs`.
 - `xhigh` effort is offered on every non-Haiku model, though some models reject it. Unhandled, see `src/model-list.rs`.
-- Only 4 inherited Claude markers are stripped from the child env. Others (session id, messaging socket, effort) can make it think it is nested. Unhandled, see `src/claude-launch.rs`.
+- Inherited Claude host-session markers (session id, messaging socket, effort and more) can make the child think it is nested. All 14 known ones are stripped. See `src/claude-launch.rs`.
 - Bedrock, Vertex and custom base URLs send no `rate_limit_event`. Limits source is always "reported", so "no data" can read as zero used. Unhandled, see `src/claude-adapter.rs`.
 - `settings.local.json` in a git worktree lives at the main checkout root. Markhor reads only `cwd/.claude`, so the resume model can be wrong. Unhandled, see `src/configured-model.rs`.
 - A warm process keeps stale config after settings edits or a CLI upgrade. The warm fingerprint has no binary or settings mtime. Unhandled, see `server/src/warm/warm-policy.rs`.

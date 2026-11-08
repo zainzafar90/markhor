@@ -33,6 +33,15 @@ fn the_config_file_is_private_and_holds_the_token_and_the_url() {
 }
 
 #[test]
+fn the_entry_outlasts_the_longest_wait_tool() {
+    let file = McpConfigFile::write(&attach()).unwrap();
+    let text = std::fs::read_to_string(file.path()).unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+
+    assert_eq!(parsed["mcpServers"]["markhor"]["timeout"], 2_100_000);
+}
+
+#[test]
 fn the_folder_is_removed_when_the_process_group_drops_it() {
     let file = McpConfigFile::write(&attach()).unwrap();
     let folder = file.path().parent().unwrap().to_path_buf();

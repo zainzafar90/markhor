@@ -1,9 +1,12 @@
+use std::path::Path;
+
 use markhor_contract::adapter::{AdapterError, TurnRequest};
 use markhor_contract::turn_input::{IMAGE_MIMES, SteerInput, TurnImage};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::launch::validate_request;
+use crate::skill_dispatch::{find_skill_split, skill_on_disk, skill_roots};
 
 /* Claude's API refuses larger inline images */
 const INLINE_IMAGE_CAP: u64 = 5 * 1024 * 1024;
@@ -21,10 +24,11 @@ const STEER_BUFFER: usize = 16;
 /* the checked request, its prompt, its steer inbox */
 pub fn turn_input(
     request: TurnRequest,
+    config_root: Option<&Path>,
 ) -> Result<(TurnInput, mpsc::Sender<SteerInput>), AdapterError> {
     validate_request(&request)?;
 
-    let content = prompt_content(&request)?;
+    let content = prompt_content(&request, config_root)?;
     let (sender, steers) = mpsc::channel(STEER_BUFFER);
     let input = TurnInput {
         request,
@@ -35,8 +39,11 @@ pub fn turn_input(
     Ok((input, sender))
 }
 
-/* image blocks first, then one text block */
-pub fn prompt_content(request: &TurnRequest) -> Result<Value, AdapterError> {
+/* image blocks first, then the text blocks */
+pub fn prompt_content(
+    request: &TurnRequest,
+    config_root: Option<&Path>,
+) -> Result<Value, AdapterError> {
     let mut text = request.text.clone();
     let mut blocks = Vec::new();
 
@@ -50,11 +57,23 @@ pub fn prompt_content(request: &TurnRequest) -> Result<Value, AdapterError> {
         }
     }
 
-    if blocks.is_empty() {
+    let roots = skill_roots(
+        &request.cwd,
+        request.spawn.config_dir.as_deref().or(config_root),
+    );
+    let split = find_skill_split(&text, |name| skill_on_disk(&roots, name));
+
+    if blocks.is_empty() && split.is_none() {
         return Ok(Value::String(text));
     }
 
-    blocks.push(json!({ "type": "text", "text": text }));
+    match split {
+        Some(split) => {
+            blocks.push(json!({ "type": "text", "text": split.leading }));
+            blocks.push(json!({ "type": "text", "text": split.command }));
+        }
+        None => blocks.push(json!({ "type": "text", "text": text })),
+    }
 
     Ok(Value::Array(blocks))
 }
