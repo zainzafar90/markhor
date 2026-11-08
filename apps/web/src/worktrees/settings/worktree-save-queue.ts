@@ -5,6 +5,7 @@ export type SendSave<P> = (patch: P) => Promise<string | null>;
 
 export type SaveQueue<P> = {
   read(key: string): SaveSlot<P>;
+  failed(): boolean;
   save(key: string, patch: P, send: SendSave<P>): void;
   subscribe(listener: () => void): () => void;
 };
@@ -18,6 +19,10 @@ export function createSaveQueue<P>(merge: (older: P, newer: P) => P): SaveQueue<
 
   function read(key: string): SaveSlot<P> {
     return slots.get(key) ?? IDLE;
+  }
+
+  function failed(): boolean {
+    return [...slots.values()].some((slot) => slot.error !== null);
   }
 
   function write(key: string, slot: SaveSlot<P>): void {
@@ -62,5 +67,5 @@ export function createSaveQueue<P>(merge: (older: P, newer: P) => P): SaveQueue<
     return () => listeners.delete(listener);
   }
 
-  return { read, save, subscribe };
+  return { read, failed, save, subscribe };
 }
