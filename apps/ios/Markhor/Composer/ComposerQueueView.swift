@@ -4,6 +4,7 @@ import UIKit
 final class ComposerQueueView: UIStackView {
     var resolve: (String, SendResolution) -> Void = { _, _ in }
     var sendNow: (String) -> Void = { _ in }
+    var edit: (QueuedMessage) -> Void = { _ in }
 
     init() {
         super.init(frame: .zero)
@@ -34,6 +35,10 @@ final class ComposerQueueView: UIStackView {
 
         let stack = UIStackView(arrangedSubviews: [text, now])
 
+        if message.state == .rejected {
+            stack.addArrangedSubview(button("Edit") { [weak self] in self?.edit(message) })
+        }
+
         for action in message.resolutions {
             stack.addArrangedSubview(button(Self.title(action, message.state)) { [weak self] in
                 self?.resolve(message.commandId, action)
@@ -52,6 +57,7 @@ final class ComposerQueueView: UIStackView {
         case .failed: return "Run failed: \(body)"
         case .dispatchUnknown: return "May have run: \(body)"
         case .unconfirmed: return "Not confirmed: \(body)"
+        case .rejected: return "\(message.problem ?? "Not sent"): \(body)"
         case .checking: return "Checking: \(body)"
         default: return body
         }

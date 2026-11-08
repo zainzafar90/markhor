@@ -96,6 +96,7 @@ fn seed_pending(ctx: &ChatCtx) {
     {
         let shown = match item.phase {
             Phase::Deliver => SendState::Sending,
+            Phase::Held if item.rejected.is_some() => SendState::Rejected,
             Phase::Held => SendState::Unconfirmed,
         };
 
@@ -103,6 +104,7 @@ fn seed_pending(ctx: &ChatCtx) {
             command: item.command,
             state: shown,
             files: item.files,
+            reason: item.rejected,
         });
     }
 

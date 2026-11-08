@@ -1,5 +1,20 @@
-use markhor_contract::block::{ConversationList, ConversationStatus};
 use markhor_contract::ids::ConversationId;
+use serde::Deserialize;
+use serde::de::IgnoredAny;
+
+/* only count fields, so newer enum values never fail the parse */
+#[derive(Debug, Deserialize)]
+pub struct ConversationList {
+    conversations: Vec<Row>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Row {
+    conversation_id: ConversationId,
+    title: String,
+    status: String,
+    attention: Option<IgnoredAny>,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Waiting {
@@ -18,7 +33,7 @@ pub fn counts(list: &ConversationList) -> Counts {
     let running = list
         .conversations
         .iter()
-        .filter(|conversation| conversation.status == ConversationStatus::Running)
+        .filter(|conversation| conversation.status == "running")
         .count();
     let waiting = list
         .conversations
@@ -99,6 +114,17 @@ mod tests {
         assert_eq!(counts.running, 1);
         assert_eq!(counts.waiting.len(), 1);
         assert_eq!(counts.waiting[0].conversation_id.to_string(), waiting_id);
+    }
+
+    #[test]
+    fn newer_enum_values_still_count() {
+        let mut newer = conversation("01a172d9-dc64-743a-a601-c37457ba2e8a", "later", json!("x"));
+
+        newer["chat_move"] = json!({"direction": "sideways", "stage": "later"});
+
+        let counts = counts(&list(vec![newer]).expect("unknown enums parse"));
+
+        assert_eq!(counts.waiting.len(), 1);
     }
 
     #[test]

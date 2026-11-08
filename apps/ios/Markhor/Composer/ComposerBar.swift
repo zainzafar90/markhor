@@ -82,6 +82,14 @@ final class ComposerBar: UIView, UITextViewDelegate {
         actions.edit(text)
     }
 
+    /* the text returns to the field; the held send goes */
+    private func edit(_ message: QueuedMessage) {
+        let kept = field.text ?? ""
+
+        prefill(kept.isEmpty ? message.text : "\(kept)\n\(message.text)")
+        actions.resolve(message.commandId, .discard)
+    }
+
     private var wantsCard: Bool {
         field.isFirstResponder || hasContent
     }
@@ -160,6 +168,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         quick.pick = { [weak self] text in self?.prefill(text) }
         queue.resolve = { [weak self] in self?.actions.resolve($0, $1) }
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
+        queue.edit = { [weak self] in self?.edit($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in

@@ -93,6 +93,7 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
 
         if (changes.settings) {
             settings = handle.settings()
+            handle.takeModelNote()?.let { failure = it }
         }
 
         hasOlder = handle.hasOlder()

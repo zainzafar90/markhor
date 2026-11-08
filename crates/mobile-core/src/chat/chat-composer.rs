@@ -18,6 +18,7 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
         SendState::Queued | SendState::Steering => vec![SendResolution::Cancel],
         SendState::Sending => vec![SendResolution::Stop],
         SendState::Unconfirmed => vec![SendResolution::Retry, SendResolution::Discard],
+        SendState::Rejected => vec![SendResolution::Discard],
         SendState::Failed | SendState::Interrupted => vec![SendResolution::Retry],
         SendState::DispatchUnknown => vec![
             SendResolution::MarkDone,
@@ -41,7 +42,12 @@ pub fn steer_item_gate(state: &ChatState, facts: &Facts, item: &Queued) -> Steer
     })
 }
 
-fn queued_view(queued: &Queued, send: SendState, can_send_now: bool) -> QueuedMessage {
+fn queued_view(
+    queued: &Queued,
+    send: SendState,
+    can_send_now: bool,
+    problem: Option<String>,
+) -> QueuedMessage {
     QueuedMessage {
         command_id: queued.command_id.clone(),
         text: queued.text.clone(),
@@ -49,6 +55,7 @@ fn queued_view(queued: &Queued, send: SendState, can_send_now: bool) -> QueuedMe
         state: send,
         can_send_now,
         resolutions: resolutions_for(send),
+        problem,
     }
 }
 
@@ -77,7 +84,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
                 SteerAvailability::Ready { .. }
             );
 
-            queued_view(item, SendState::Queued, ready)
+            queued_view(item, SendState::Queued, ready, None)
         })
         .collect();
 
@@ -85,10 +92,13 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
         state
             .failed
             .iter()
-            .map(|item| queued_view(item, SendState::Failed, false)),
+            .map(|item| queued_view(item, SendState::Failed, false, None)),
     );
     queued.extend(state.live.pending.iter().filter_map(|each| {
-        let shown = matches!(each.state, SendState::Unconfirmed | SendState::Checking);
+        let shown = matches!(
+            each.state,
+            SendState::Unconfirmed | SendState::Rejected | SendState::Checking
+        );
 
         shown.then(|| {
             let item = Queued {
@@ -102,7 +112,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
                     .collect(),
             };
 
-            queued_view(&item, each.state, false)
+            queued_view(&item, each.state, false, each.reason.clone())
         })
     }));
 

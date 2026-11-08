@@ -116,6 +116,53 @@ async fn a_failed_model_change_still_starts_the_chat() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_failed_model_save_is_told_once() {
+    let rig = rig(|request, _| {
+        if request.path.ends_with("/settings") {
+            return down();
+        }
+
+        match request.path.ends_with("/commands") {
+            true => accepted(),
+            false => created(),
+        }
+    });
+    let chat = rig
+        .session
+        .create_chat(input(Some("claude-opus-5-5"), None))
+        .await
+        .unwrap();
+
+    settle().await;
+
+    assert!(rig.session.take_model_note(&chat).is_some());
+    assert_eq!(rig.session.take_model_note(&chat), None);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_saved_model_has_no_note() {
+    let rig = rig(|request, _| {
+        if request.path.ends_with("/settings") {
+            return ok(SETTINGS);
+        }
+
+        match request.path.ends_with("/commands") {
+            true => accepted(),
+            false => created(),
+        }
+    });
+    let chat = rig
+        .session
+        .create_chat(input(Some("claude-opus-5-5"), None))
+        .await
+        .unwrap();
+
+    settle().await;
+
+    assert_eq!(rig.session.take_model_note(&chat), None);
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_failed_fetch_is_told_once() {
     let rig = rig(|request, _| match request.path.ends_with("/commands") {
         true => accepted(),

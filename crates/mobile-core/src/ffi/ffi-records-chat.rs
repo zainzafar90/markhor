@@ -53,6 +53,8 @@ pub enum SendState {
     Failed,
     /* not being sent; retry reuses the command id */
     Unconfirmed,
+    /* the server refused it; edit or discard */
+    Rejected,
     /* discard is reading the server's side first */
     Checking,
     /* ran unknown: only mark done or cancel */

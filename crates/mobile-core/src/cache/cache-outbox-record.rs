@@ -53,6 +53,9 @@ pub struct StoredSend {
     /* held after unconfirmed retries: a reconnect tries again */
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stalled: bool,
+    /* server refused it; discard only */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejected: Option<String>,
     #[serde(skip)]
     pub in_flight: bool,
     /* Retry waits while a discard is out */
@@ -81,6 +84,7 @@ impl StoredSend {
             files,
             create: None,
             stalled: false,
+            rejected: None,
             in_flight: false,
             discarding: false,
             admitted: 0,

@@ -23,6 +23,7 @@ final class ChatCore: @unchecked Sendable {
 
     func header() throws -> ChatHeader { try handle.header() }
     func settings() -> ChatSettingsView { handle.settings() }
+    func takeModelNote() -> String? { handle.takeModelNote() }
     func hasOlder() -> Bool { handle.hasOlder() }
     func loadOlder() async throws { try await handle.loadOlder() }
     func toolDetail(key: String) async throws -> ToolDetail { try await handle.toolDetail(key: key) }

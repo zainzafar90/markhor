@@ -5,6 +5,7 @@ use markhor_contract::ids::{CommandId, ConversationId};
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
     base_note: Option<(String, String)>,
+    model_note: Option<String>,
 }
 
 impl Memo {
@@ -34,5 +35,13 @@ impl Memo {
         self.base_note
             .take_if(|(noted, _)| noted == chat)
             .map(|(_, reason)| reason)
+    }
+
+    pub fn note_model(&mut self, chat: &str) {
+        self.model_note = Some(chat.to_owned());
+    }
+
+    pub fn take_model_note(&mut self, chat: &str) -> bool {
+        self.model_note.take_if(|noted| noted == chat).is_some()
     }
 }

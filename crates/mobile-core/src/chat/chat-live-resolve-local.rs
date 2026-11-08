@@ -23,7 +23,9 @@ impl ChatCtx {
             (SendState::Unconfirmed, SendResolution::Retry) => self.retry_delivery(id),
             /* a second tap while already sending */
             (SendState::Sending, SendResolution::Retry) => Ok(()),
-            (SendState::Unconfirmed, SendResolution::Discard) => self.discard_held(id).await,
+            (SendState::Unconfirmed | SendState::Rejected, SendResolution::Discard) => {
+                self.discard_held(id).await
+            }
             _ => Err(invalid()),
         }
     }
@@ -51,6 +53,26 @@ impl ChatCtx {
         self.session.wake_delivery();
 
         Ok(())
+    }
+
+    pub fn pending_rejected(&self, command_id: &str, reason: &str) {
+        let mut state = self.lock();
+
+        if let Some(pending) = state
+            .live
+            .pending
+            .iter_mut()
+            .find(|each| each.command.command_id.to_string() == command_id)
+        {
+            pending.state = SendState::Rejected;
+            pending.reason = Some(reason.to_owned());
+        }
+
+        let low = state_low(&state);
+
+        reproject(&self.id, &mut state, low);
+        drop(state);
+        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 
     pub fn drop_pending(&self, command_id: &str) {
@@ -85,6 +107,7 @@ impl ChatCtx {
             command: item.command.clone(),
             state: SendState::Sending,
             files: item.files.clone(),
+            reason: None,
         });
         reproject_pending(&self.id, &mut state);
         drop(state);

@@ -23,6 +23,7 @@ pub struct Pending {
     pub command: SubmitCommand,
     pub state: SendState,
     pub files: Vec<StoredFile>,
+    pub reason: Option<String>,
 }
 
 #[derive(Default)]

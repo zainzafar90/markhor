@@ -12,6 +12,7 @@ import local.markhor.mobile.chat.ChatActions
 import local.markhor.mobile.chat.ChatModel
 import local.markhor.mobile.chat.failureMessage
 import local.markhor.mobile.core.ComposerState
+import local.markhor.mobile.core.QueuedMessage
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SendResolution
 
@@ -82,6 +83,12 @@ class ComposerModel(
     fun resolve(id: String, action: SendResolution) {
         error = null
         appScope.launch { actions.resolve(id, action).onFailure { error = failureMessage(it) } }
+    }
+
+    /* the text returns to the field; the held send goes */
+    fun edit(message: QueuedMessage) {
+        text = if (text.isEmpty()) message.text else text + "\n" + message.text
+        resolve(message.commandId, SendResolution.DISCARD)
     }
 
     fun sendNow(id: String, runId: String?) {

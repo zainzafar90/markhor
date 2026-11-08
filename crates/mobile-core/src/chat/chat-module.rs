@@ -21,6 +21,9 @@ mod chat_delivery_retry_tests;
 #[path = "chat-delivery-settle.rs"]
 mod chat_delivery_settle;
 #[cfg(test)]
+#[path = "chat-delivery-rejected-tests.rs"]
+mod chat_delivery_rejected_tests;
+#[cfg(test)]
 #[path = "chat-delivery-tests.rs"]
 mod chat_delivery_tests;
 #[path = "chat-demo.rs"]
