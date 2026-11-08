@@ -109,7 +109,7 @@ impl Session {
         self.new_chat_models_in(agent, None).await
     }
 
-    /* project lists are never saved as this server's list */
+    /* project lists never replace the saved list */
     pub async fn new_chat_models_in(
         self: &Arc<Self>,
         agent: AgentKind,

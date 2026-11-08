@@ -99,7 +99,7 @@ async fn watch_parked(
 ) -> Option<Resumed> {
     let mut background = Background::default();
     let (mut reading, mut running) = (true, true);
-    /* a refusal waits for room; stdout is not read meanwhile */
+    /* a refusal waits for room; stdout pauses */
     let mut refusal: Option<String> = None;
 
     loop {

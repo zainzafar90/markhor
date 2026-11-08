@@ -7,7 +7,7 @@ pub const MAX_QUEUED_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_HELD_REQUESTS: usize = 64;
 pub const MAX_HELD_BYTES: usize = 1024 * 1024;
 
-/* a refusal, never a drop of an accepted line */
+/* refused, never dropping an accepted line */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum InputOverload {
     #[error("The agent has too many messages waiting ({limit}).")]
@@ -32,7 +32,7 @@ fn check(
     Ok(())
 }
 
-/* held requests of a parked agent: count and bytes */
+/* parked agent held requests: count and bytes */
 pub fn check_held(held: &[String], line: &str) -> Result<(), InputOverload> {
     let bytes = held.iter().map(String::len).sum();
 
@@ -43,7 +43,7 @@ pub fn check_held(held: &[String], line: &str) -> Result<(), InputOverload> {
     )
 }
 
-/* lines written to an agent but not yet flushed */
+/* lines written but not yet flushed */
 #[derive(Debug, Default)]
 pub struct QueueLoad {
     lines: AtomicUsize,
@@ -79,7 +79,7 @@ impl QueueLoad {
         self.freed.notify_waiters();
     }
 
-    /* backpressure for a reply that must not be dropped */
+    /* backpressure for replies never dropped */
     pub async fn room(&self, add: usize) {
         loop {
             let freed = self.freed.notified();

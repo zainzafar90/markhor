@@ -30,7 +30,7 @@ where
     durable_write_in(&app.store, app.data_dir.clone(), requester, op).await
 }
 
-/* lock and mark check run in the writer, held past COMMIT */
+/* lock and mark check held past COMMIT */
 async fn durable_write_in<T, F>(
     store: &Store,
     data_dir: PathBuf,

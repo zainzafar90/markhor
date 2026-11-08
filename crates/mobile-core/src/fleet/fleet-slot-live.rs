@@ -74,7 +74,7 @@ impl Fleet {
         }
     }
 
-    /* handles in flight keep the runtime until they finish */
+    /* in-flight handles keep the runtime alive */
     pub(crate) fn retire(&self, slot: &Slot) {
         let lost = slot.retired.load(Ordering::SeqCst);
         let empty = matches!(slot.client.session.saved_state(), SavedPairing::Missing);

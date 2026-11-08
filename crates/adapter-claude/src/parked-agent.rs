@@ -65,7 +65,7 @@ impl ParkedClaude {
         resume && self.session == *session
     }
 
-    /* run tokens die with their run; the next turn has a new one */
+    /* run tokens die with their run */
     pub fn credentialed(&self) -> bool {
         self.credential.is_some()
     }
@@ -119,7 +119,7 @@ async fn watch_parked(
     timeouts: Timeouts,
 ) -> Option<ClaudeProcess> {
     let (mut reading, mut running) = (true, true);
-    /* a denial waits for room; stdout is not read meanwhile */
+    /* a denial waits for room; stdout pauses */
     let mut denial: Option<String> = None;
 
     loop {

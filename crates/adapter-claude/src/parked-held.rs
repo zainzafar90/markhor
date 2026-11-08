@@ -12,7 +12,7 @@ const OVERLOADED: &str = "Markhor is holding too many requests for this agent.";
 const BUSY_CREDENTIALED: &str =
     "Background work is still running. Send your message once it finishes.";
 
-/* a stale run token cannot be reused, nor its work killed */
+/* stale token: never reused, work never killed */
 pub fn refuse_busy_credentialed(
     parking: &Parking<ParkedClaude>,
     request: &TurnRequest,
@@ -29,7 +29,7 @@ pub fn refuse_busy_credentialed(
     }
 }
 
-/* Some: the denial for an ask the hold has no room for */
+/* Some: denial for an ask without room */
 pub fn refuse_overflow(carry: &Carry, line: &str) -> Option<String> {
     let Ok(Frame::ControlRequest(control)) = parse_frame(line) else {
         return None;

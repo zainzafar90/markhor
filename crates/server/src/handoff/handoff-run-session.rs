@@ -1,4 +1,4 @@
-/* ported from T3 Code (MIT): provider-opencode v2/adapter.ts, session per run */
+/* ported from T3 Code (MIT): provider-opencode v2/adapter.ts */
 use markhor_contract::ids::{NativeSessionId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 

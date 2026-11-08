@@ -92,7 +92,7 @@ impl Driver {
         self.anchor = self.prompt_id.clone();
     }
 
-    /* a 5xx may follow a stored prompt; a command is unprovable */
+    /* 5xx may follow a stored prompt or command */
     async fn prompt_stored(&self) -> bool {
         let Some(id) = &self.prompt_id else {
             return self.command;

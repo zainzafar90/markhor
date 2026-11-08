@@ -4,7 +4,7 @@ use crate::wire::{Message, error_reply_line, parse_message};
 
 const OVERLOADED: &str = "Markhor is holding too many requests for this agent.";
 
-/* Some: the refusal for a request the hold has no room for */
+/* Some: refusal for a request without room */
 pub fn refuse_overflow(held: &[String], line: &str) -> Option<String> {
     let Ok(Some(Message::ServerRequest { id, .. })) = parse_message(line) else {
         return None;
