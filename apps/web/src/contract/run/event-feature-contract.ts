@@ -10,6 +10,11 @@ import {
   type WaveFourEventBody,
 } from "../git/pull-request-event-contract.ts";
 import {
+  readScheduleEvent,
+  scheduleEventType,
+  type ScheduleEventBody,
+} from "../schedule/schedule-event-contract.ts";
+import {
   readTransferEvent,
   transferEventType,
   type TransferEventBody,
@@ -21,6 +26,7 @@ import {
 } from "../transfer/rewind-event-contract.ts";
 
 type FeatureEventBody =
+  | ScheduleEventBody
   | ImportEventBody
   | RewindEventBody
   | HandoffEventBody
@@ -52,6 +58,12 @@ export function readFeatureEvent(
 
   if (transfer !== undefined) {
     return readTransferEvent(transfer, value, path);
+  }
+
+  const schedule = scheduleEventType(type);
+
+  if (schedule !== undefined) {
+    return readScheduleEvent(schedule, value, path);
   }
 
   const waveFour = waveFourEventType(type);

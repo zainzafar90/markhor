@@ -1,3 +1,5 @@
+#[path = "schedule-changes.rs"]
+pub mod changes;
 #[path = "schedule-claim.rs"]
 pub mod claim;
 #[path = "schedule-edit.rs"]

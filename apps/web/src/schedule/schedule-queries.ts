@@ -10,8 +10,6 @@ import type {
 import { chatKey, familyKey } from "../environments/env-query-keys.ts";
 import { RUN_HISTORY_LIMIT } from "./schedule-api.ts";
 
-export const SCHEDULE_REFRESH_MS = 15_000;
-
 const HEADER_STALE_MS = 60_000;
 
 export function scheduleListKey(envKey: string): readonly unknown[] {
@@ -30,10 +28,6 @@ export function resumeAttemptKey(envKey: string, runId: string): readonly unknow
 
 type ListWatch = "open" | "passive";
 
-export function listRefetchMs(watch: ListWatch): number | false {
-  return watch === "open" ? SCHEDULE_REFRESH_MS : false;
-}
-
 export function scheduleListQuery(
   session: AppSession,
   watch: ListWatch,
@@ -41,7 +35,6 @@ export function scheduleListQuery(
   return {
     queryKey: scheduleListKey(session.environment.key),
     queryFn: () => apiValue(session, session.api.listScheduleTasks()),
-    refetchInterval: listRefetchMs(watch),
     staleTime: watch === "open" ? 0 : HEADER_STALE_MS,
   };
 }

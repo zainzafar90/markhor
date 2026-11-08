@@ -9,6 +9,7 @@ use tokio::sync::{Semaphore, watch};
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
 use crate::run::live_output::LiveOutputs;
+use crate::schedule::changes::{journal_schedule_change, watch_schedule};
 use crate::store::open::{EnvironmentMeta, open_writer, validate_existing};
 use crate::timeline::turn_cache::TurnCache;
 use crate::timeline::turn_changes::{take_turn_changes, watch_turns};
@@ -43,6 +44,7 @@ impl Store {
             let head = journal_head(&writer)?;
 
             watch_turns(&writer)?;
+            watch_schedule(&writer)?;
 
             Ok(Self {
                 writer: Arc::new(Mutex::new(writer)),
@@ -92,11 +94,15 @@ impl Store {
         let writer = self.writer.clone();
         let head = self.head.clone();
         let turns = self.turns.clone();
+        let meta = self.meta;
 
         run_blocking(move || {
             let mut conn = lock_store(&writer)?;
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let value = op(&tx)?;
+
+            journal_schedule_change(&tx, meta)?;
+
             let seq = journal_head(&tx)?;
             let changes = take_turn_changes(&tx)?;
 

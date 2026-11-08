@@ -70,6 +70,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::GitProgress(_)
         | Event::PrUpdated(_)
         | Event::FileSaved(_)
+        | Event::ScheduleChanged {}
         | Event::McpToolCalled(_) => Ok(()),
         Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),
         event @ (Event::ConversationArchived {}

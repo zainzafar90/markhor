@@ -3,23 +3,21 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
+import type { AppSession } from "../app/app-session.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 import {
   invalidateSchedule,
-  listRefetchMs,
   resumeOfferKey,
   scheduleListKey,
+  scheduleListQuery,
   scheduleRunsKey,
-  SCHEDULE_REFRESH_MS,
 } from "./schedule-queries.ts";
 
-test("an open list refetches every 15 seconds so another device's change shows", () => {
-  assert.equal(SCHEDULE_REFRESH_MS, 15_000);
-  assert.equal(listRefetchMs("open"), 15_000);
-});
+test("no list polls: schedule.changed events carry another device's change", () => {
+  const session = { environment: { key: "test" } } as AppSession;
 
-test("a chat header does not poll, so every open chat is not a timer", () => {
-  assert.equal(listRefetchMs("passive"), false);
+  assert.equal(scheduleListQuery(session, "open").refetchInterval, undefined);
+  assert.equal(scheduleListQuery(session, "passive").refetchInterval, undefined);
 });
 
 test("a write refreshes the list and every task's runs, but only on its own server", async () => {
