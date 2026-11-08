@@ -6,6 +6,8 @@ import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { comboLabel } from "../shortcuts/shortcut-label.ts";
 import { shellDictation } from "./dictation-shell.ts";
+import { mirrorParts } from "./dictation-mirror.ts";
+import { DictationMirror } from "./dictation-mirror.tsx";
 import { DictationStrip } from "./dictation-strip.tsx";
 import type { TakeController, TakeView } from "./dictation-take-types.ts";
 import { useDictation } from "./use-dictation.ts";
@@ -70,7 +72,7 @@ export function DictationMic(props: {
   draft: ComposerText;
   conversationId: string;
 }): ReactElement | null {
-  const { recognizer, state, controller, combo, showMic, voiceHasMic } = useDictation(
+  const { recognizer, state, anchor, controller, combo, showMic, voiceHasMic } = useDictation(
     props.draft,
     props.conversationId,
   );
@@ -79,8 +81,15 @@ export function DictationMic(props: {
     return null;
   }
 
+  const { view } = state;
+  const partial = view.phase === "listening" ? view.shown.partial : "";
+
   return (
     <>
+      <DictationMirror
+        input={props.draft.input}
+        parts={mirrorParts(anchor(), props.draft.text, partial)}
+      />
       {recognizer !== null && showMic && !voiceHasMic && (
         <MicButton controller={controller} view={state.view} combo={combo} />
       )}

@@ -15,6 +15,7 @@ import { newTake } from "./dictation-composer-take.ts";
 import { mayRefocus } from "./dictation-deliver.ts";
 import { claimingMic } from "./dictation-mic-claim.ts";
 import { holdKeyAction } from "./dictation-hold-key.ts";
+import type { Anchor } from "./dictation-insert.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
 import { pickRecognizer } from "./dictation-source.ts";
 import type { TakeController, TakeState } from "./dictation-take-types.ts";
@@ -25,6 +26,8 @@ export type Dictation = {
   /* null: no way to recognise speech here */
   recognizer: Recognizer | null;
   state: TakeState;
+  /* where the latest take began */
+  anchor(): Anchor | null;
   controller: TakeController;
   combo: Combo | null;
   showMic: boolean;
@@ -72,7 +75,7 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
 
     return picked === null ? null : claimingMic(picked, micClaims);
   }, [settings.browserSpeech]);
-  const [{ controller, attach }] = useState(newTake);
+  const [{ controller, attach, anchor }] = useState(newTake);
   const state = useSyncExternalStore(controller.subscribe, controller.get);
   const voiceHasMic = useSyncExternalStore(micClaims.subscribe, micClaims.owner) === "voice";
 
@@ -99,5 +102,5 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
   useHoldKey(controller, combo, draft.input, recognizer !== null && !voiceHasMic);
   useTakeWindowKeys(controller, combo);
 
-  return { recognizer, state, controller, combo, showMic: settings.showMic, voiceHasMic };
+  return { recognizer, state, anchor, controller, combo, showMic: settings.showMic, voiceHasMic };
 }

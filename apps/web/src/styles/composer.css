@@ -16,6 +16,14 @@
   border-color: var(--text-faint);
 }
 
+.composer-field {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .composer-input {
   display: block;
   width: 100%;

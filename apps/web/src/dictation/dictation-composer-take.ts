@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 
 import { browserClock } from "../ui/browser-clock.ts";
 import { deliverSpeech, type DraftTarget, type TakeContext } from "./dictation-deliver.ts";
+import type { Anchor } from "./dictation-insert.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
 import { createTakeController } from "./dictation-take-controller.ts";
 import type { TakeController } from "./dictation-take-types.ts";
@@ -15,19 +16,22 @@ export type Live = {
 };
 
 /* set while the composer is mounted */
-type LiveSlot = { live: Live | null };
+type LiveSlot = { live: Live | null; anchor: Anchor | null };
 
 type ComposerTake = {
   controller: TakeController;
+  /* where the latest take began */
+  anchor(): Anchor | null;
   /* returns the detach for when the composer unmounts */
   attach(live: Live): () => void;
 };
 
 export function newTake(): ComposerTake {
-  const slot: LiveSlot = { live: null };
+  const slot: LiveSlot = { live: null, anchor: null };
 
   return {
     controller: createComposerTake(slot),
+    anchor: () => slot.anchor,
     attach(live) {
       slot.live = live;
 
@@ -59,7 +63,11 @@ function createComposerTake(slot: LiveSlot): TakeController {
         throw new Error("dictation began without a composer");
       }
 
-      return captureContext(slot.live);
+      const context = captureContext(slot.live);
+
+      slot.anchor = context.anchor;
+
+      return context;
     },
     finish: (done) => deliverSpeech(done, slot.live?.target ?? null),
     foreground: () => document.visibilityState !== "hidden" && document.hasFocus(),
