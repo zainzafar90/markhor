@@ -1,6 +1,6 @@
 use markhor_adapter_opencode::prompt_message_id;
 use markhor_contract::adapter::{
-    Adapter, AdapterEvent, CutError, SessionCut, TailQuery, TurnEndStatus,
+    Adapter, AdapterEvent, CutError, CutQuery, SessionCut, TailQuery, TurnEndStatus,
 };
 use markhor_contract::ids::{NativeSessionId, RunId};
 use serde_json::json;
@@ -43,6 +43,7 @@ fn tail_query(fake: &FakeOpenCode, session: &str, run: RunId, later: Vec<RunId>)
         run_id: run,
         later_runs: later,
         kept_ref: None,
+        later_refs: Vec::new(),
         config_dir: None,
     }
 }
@@ -165,4 +166,34 @@ async fn a_session_opencode_lost_has_no_tail_to_pin() {
         tail_of(&fake, query).await,
         Err(CutError::NotFound(_))
     ));
+}
+
+#[tokio::test]
+async fn stored_refs_stand_in_for_ids_opencode_chose_itself() {
+    let (fake, first, second) = world();
+    let mut query = tail_query(&fake, "ses_existing1", RunId::new_v7(), Vec::new());
+
+    query.kept_ref = Some(prompt_message_id(first));
+    query.later_refs = vec![prompt_message_id(second)];
+
+    assert_eq!(tail_of(&fake, query).await, Ok("msg_t3".to_owned()));
+}
+
+#[test]
+fn a_cut_before_a_command_turn_uses_its_stored_message_id() {
+    let (fake, _, _) = world();
+    let cut = |dropped_ref: Option<&str>| CutQuery {
+        cwd: fake.cwd.display().to_string(),
+        native_session_id: NativeSessionId("ses_existing1".into()),
+        drops_run: RunId::new_v7(),
+        kept_ref: None,
+        dropped_ref: dropped_ref.map(str::to_owned),
+        config_dir: None,
+    };
+    let adapter = fake.adapter(fast_timeouts());
+
+    assert_eq!(
+        adapter.resolve_cut(cut(Some("msg_command"))),
+        Ok(Some("msg_command".to_owned()))
+    );
 }

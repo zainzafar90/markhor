@@ -51,6 +51,7 @@ pub async fn resolve_tail(
         run_id: facts.turn.run_id,
         later_runs: source.later_runs.clone(),
         kept_ref: source.kept_ref.clone(),
+        later_refs: source.later_refs.clone(),
         config_dir: facts.config_dir.clone(),
     };
     let found = tokio::task::spawn_blocking(move || adapter.resolve_tail(query)).await;

@@ -4,6 +4,12 @@ use markhor_contract::adapter::SteerInput;
 use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
 use markhor_contract::ids::CommandId;
 
+use crate::wire::steer_line;
+
+pub fn line_bytes(steer: &SteerInput) -> usize {
+    steer_line(&steer.text).len() + 1
+}
+
 /* pi answers one prompt submission at a time */
 #[derive(Debug, Default)]
 pub struct SteerQueue {
@@ -11,11 +17,18 @@ pub struct SteerQueue {
     held_by_pi: VecDeque<CommandId>,
     unanswered: Option<CommandId>,
     prompt_taken: bool,
+    waiting_bytes: usize,
 }
 
 impl SteerQueue {
     pub fn push(&mut self, steer: SteerInput) {
+        self.waiting_bytes += line_bytes(&steer);
         self.waiting.push_back(steer);
+    }
+
+    /* serialized bytes not yet handed to stdin */
+    pub fn waiting_bytes(&self) -> usize {
+        self.waiting_bytes
     }
 
     pub fn is_full(&self) -> bool {
@@ -29,6 +42,8 @@ impl SteerQueue {
         }
 
         let steer = self.waiting.pop_front()?;
+
+        self.waiting_bytes -= line_bytes(&steer);
 
         self.held_by_pi.push_back(steer.command_id);
         self.unanswered = Some(steer.command_id);
@@ -96,6 +111,25 @@ mod tests {
 
     fn written(queue: &mut SteerQueue) -> Option<CommandId> {
         queue.next().map(|steer| steer.command_id)
+    }
+
+    #[test]
+    fn waiting_steers_are_charged_by_their_serialized_bytes() {
+        let (mut queue, _) = steers(0);
+        let steer = SteerInput {
+            command_id: CommandId::new_v7(),
+            text: "\"".repeat(10),
+        };
+        let bytes = line_bytes(&steer);
+
+        queue.push(steer);
+
+        assert!(bytes > 10 + 1);
+        assert_eq!(queue.waiting_bytes(), bytes);
+
+        queue.next();
+
+        assert_eq!(queue.waiting_bytes(), 0);
     }
 
     #[test]

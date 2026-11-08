@@ -107,27 +107,25 @@ pub async fn command_for(
     api: &SessionApi,
     request: &TurnRequest,
     files: &[Value],
-) -> Option<SlashCommand> {
+) -> Result<Option<SlashCommand>, String> {
     if request.compacts() || !files.is_empty() || !request.images.is_empty() {
-        return None;
+        return Ok(None);
     }
 
     listed_command(api, &request.text).await
 }
 
 /* none: plain text or unlisted name */
-async fn listed_command(api: &SessionApi, text: &str) -> Option<SlashCommand> {
-    let command = slash_command(text)?;
+async fn listed_command(api: &SessionApi, text: &str) -> Result<Option<SlashCommand>, String> {
+    let Some(command) = slash_command(text) else {
+        return Ok(None);
+    };
+    let commands = list_commands(&api.endpoint, &api.directory, api.limit).await?;
 
-    match list_commands(&api.endpoint, &api.directory, api.limit).await {
-        Ok(commands) if commands.iter().any(|known| known.name == command.name) => Some(command),
-        Ok(_) => None,
-        Err(error) => {
-            tracing::warn!(%error, "sending a slash text as a plain prompt");
-
-            None
-        }
-    }
+    Ok(commands
+        .iter()
+        .any(|known| known.name == command.name)
+        .then_some(command))
 }
 
 impl SessionApi {

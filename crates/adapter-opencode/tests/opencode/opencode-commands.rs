@@ -113,3 +113,61 @@ async fn an_unlisted_slash_text_goes_out_as_a_plain_prompt() {
         }
     ));
 }
+
+#[tokio::test]
+async fn a_command_turn_records_the_message_id_opencode_chose() {
+    let fake = rig("../t3/command-real");
+    let events = run(&fake, "/hello WORLD").await;
+    let refs: Vec<&str> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(refs, ["msg_0f0d833f4001DhEyXmiqfz0kcF"]);
+}
+
+#[tokio::test]
+async fn a_failed_command_lookup_stops_the_turn_before_any_prompt() {
+    let fake = fake_with("text-turn", json!({ "command_list": { "data": "broken" } }));
+    let events = run(&fake, "/hello WORLD").await;
+
+    assert!(
+        fake.calls("POST", "/api/session/ses_fake1/prompt")
+            .is_empty()
+    );
+    assert!(
+        fake.calls("POST", "/api/session/ses_fake1/command")
+            .is_empty()
+    );
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some(reason),
+        } if reason.contains("command")
+    ));
+}
+
+#[tokio::test]
+async fn a_command_that_errors_may_have_run_so_it_is_not_reported_rejected() {
+    let fake = fake_with(
+        "text-turn",
+        json!({ "command_list": listing(), "prompt_failure": "lost" }),
+    );
+    let events = run(&fake, "/hello WORLD").await;
+
+    assert_eq!(
+        fake.calls("POST", "/api/session/ses_fake1/command").len(),
+        1
+    );
+    assert!(!matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            error: Some(reason),
+            ..
+        } if reason.contains("rejected")
+    ));
+}

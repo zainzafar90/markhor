@@ -94,7 +94,14 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    let command = command_for(&api, &request, &files).await;
+    let command = match command_for(&api, &request, &files).await {
+        Ok(command) => command,
+        Err(reason) => {
+            send_end(&events, TurnEnd::new(TurnEndStatus::Failed, Some(reason))).await;
+
+            return;
+        }
+    };
     let (prompt, steering) = first_input(&api, &request, files.clone(), command.clone(), steers);
     let mut driver = Driver::new(
         api,

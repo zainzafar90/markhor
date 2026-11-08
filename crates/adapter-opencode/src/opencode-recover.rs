@@ -44,7 +44,7 @@ impl Driver {
 
                 tracing::warn!(
                     status = reply.status,
-                    "opencode stored the prompt it errored on"
+                    "opencode may have stored the prompt it errored on"
                 );
                 self.facts.prompt_accepted = true;
                 self.anchor = self.prompt_id.clone();
@@ -86,14 +86,16 @@ impl Driver {
     pub fn expect(&mut self, request: &TurnRequest, command: Option<&SlashCommand>) {
         self.prompt_id =
             (!request.compacts() && command.is_none()).then(|| prompt_message_id(request.run_id));
+        self.command = command.is_some();
+        self.command_ref_due = self.command;
         /* a lost reply must not lose the anchor */
         self.anchor = self.prompt_id.clone();
     }
 
-    /* a 5xx may follow a stored prompt */
+    /* a 5xx may follow a stored prompt; a command is unprovable */
     async fn prompt_stored(&self) -> bool {
         let Some(id) = &self.prompt_id else {
-            return false;
+            return self.command;
         };
 
         match self.api.holds_message(id).await {

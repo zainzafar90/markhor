@@ -91,6 +91,18 @@ impl Driver {
     ) -> Option<Outcome> {
         match note {
             Some(SteerNote::Delivered(inbox)) => {
+                if self.command_ref_due && !self.steering.is_known(&inbox) {
+                    self.command_ref_due = false;
+
+                    let turn_ref = AdapterEvent::NativeTurn {
+                        turn_ref: inbox.clone(),
+                    };
+
+                    if self.events.send(turn_ref).await.is_err() {
+                        return Some(Outcome::ConsumerGone);
+                    }
+                }
+
                 if let Some(command_id) = self.steering.delivered(&inbox) {
                     let delivered = AdapterEvent::SteerDelivered { command_id };
 
