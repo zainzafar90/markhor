@@ -80,6 +80,7 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
       )}
       <ChatGroupSpendLine
         targets={chatGroup.targets}
+        open={chatGroup.open}
         projectId={chatGroup.projectId}
         placement={chatGroup.check.kind === "ok" ? chatGroup.check.placement : null}
       />

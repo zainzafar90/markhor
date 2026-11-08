@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { AgentLimits, LimitWindow } from "../contract/agent/usage-limits-contract.ts";
-import { runAtOnceText, setupRunsText, spendLines } from "./chat-group-spend.ts";
+import { countedForSetup, runAtOnceText, setupRunsText, spendLines } from "./chat-group-spend.ts";
 
 const NOW = Date.parse("2026-10-26T12:00:00Z");
 
@@ -86,4 +86,11 @@ test("shared-folder comparisons and projects without setup have no setup runs", 
     setupRunsText(4, "in_folder", [{ name: "setup", command: "pnpm install", timeout_secs: 300 }]),
     null,
   );
+});
+
+test("with the open chat out every target needs a setup run", () => {
+  const scripts = [{ name: "setup", command: "pnpm install", timeout_secs: 300 }];
+
+  assert.equal(setupRunsText(countedForSetup(3, "out"), "worktree", scripts), "3 setup runs");
+  assert.equal(setupRunsText(countedForSetup(3, "in"), "worktree", scripts), "2 setup runs");
 });
