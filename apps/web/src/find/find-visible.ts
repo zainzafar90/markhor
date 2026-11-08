@@ -10,6 +10,7 @@ export function visibleText(source: string): string {
     return source;
   }
 
+  const ids = referenceIds(source);
   let out = "";
   let open: Fence | null = null;
 
@@ -25,8 +26,8 @@ export function visibleText(source: string): string {
     if (fence !== null) {
       open = fence.fence;
       out += line.slice(0, fence.end) + line.slice(line.replace(/[\r\n]+$/, "").length);
-    } else if (!isDefinition(line)) {
-      out += stripLinks(line);
+    } else if (definitionId(line) === null) {
+      out += stripLinks(stripReferences(line, ids));
     }
   }
 
@@ -75,19 +76,64 @@ function closes(line: string, fence: Fence): boolean {
 }
 
 /* [^id]: is a footnote body, shown */
-function isDefinition(line: string): boolean {
+function definitionId(line: string): string | null {
   const rest = indented(line);
 
   if (!rest.startsWith("[")) {
-    return false;
+    return null;
   }
 
   const split = rest.indexOf("]:");
   const id = rest.slice(1, split);
+  const hidden =
+    split > 0 && !id.startsWith("^") && !id.includes("]") && rest.slice(split + 2).trim() !== "";
 
-  return (
-    split > 0 && !id.startsWith("^") && !id.includes("]") && rest.slice(split + 2).trim() !== ""
-  );
+  return hidden ? id : null;
+}
+
+function normalizeId(id: string): string {
+  return id.trim().toLowerCase();
+}
+
+/* ids defined outside code fences */
+function referenceIds(source: string): Set<string> {
+  const ids = new Set<string>();
+  let open: Fence | null = null;
+
+  for (const line of source.split(/(?<=\n)/)) {
+    if (open !== null) {
+      open = closes(line, open) ? null : open;
+      continue;
+    }
+
+    const fence = opens(line);
+    const id = fence === null ? definitionId(line) : null;
+
+    open = fence?.fence ?? null;
+
+    if (id !== null) {
+      ids.add(normalizeId(id));
+    }
+  }
+
+  return ids;
+}
+
+/* [label][id] shows the label only; undefined ids are text */
+function stripReferences(line: string, ids: ReadonlySet<string>): string {
+  let out = "";
+  let rest = line;
+
+  for (let found = rest.indexOf("]["); ids.size > 0 && found >= 0; found = rest.indexOf("][")) {
+    const tail = rest.slice(found + 2);
+    const end = tail.search(/[[\]]/);
+    const defined = end >= 0 && tail[end] === "]" && ids.has(normalizeId(tail.slice(0, end)));
+
+    out += rest.slice(0, found + (defined ? 1 : 2));
+    rest = defined ? tail.slice(end + 1) : tail;
+  }
+
+  return out + rest;
 }
 
 function stripLinks(line: string): string {

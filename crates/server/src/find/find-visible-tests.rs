@@ -43,3 +43,20 @@ fn definitions_vanish_and_footnotes_stay() {
     assert_eq!(shown("[id]: https://x.dev\ntext"), "text");
     assert_eq!(shown("[^1]: note body"), "[^1]: note body");
 }
+
+#[test]
+fn a_defined_reference_id_is_dropped_but_the_label_stays() {
+    assert_eq!(
+        shown("see [docs][Ref] and [x][nope]\n\n[ref]: https://x.dev\n"),
+        "see [docs] and [x][nope]\n\n"
+    );
+    assert_eq!(shown("[a][ref] [b][]\n[REF]: u"), "[a] [b][]\n");
+}
+
+#[test]
+fn reference_ids_inside_fences_stay() {
+    assert_eq!(
+        shown("```\n[a][ref]\n```\n[ref]: u\n"),
+        "```\n[a][ref]\n```\n"
+    );
+}
