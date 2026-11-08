@@ -50,6 +50,10 @@ verbatim:
   `terminalAuthCommand`). A method variable that is reserved, a loader variable (`LD_*`, `DYLD_*`) or not
   text refuses the whole method.
 
+- `src/acp-config-update.rs`, `src/acp-watch.rs`: a `config_option_update` replaces the stored model and mode with the
+  `currentValue` of the option in that category (from T3 Code, Copyright (c) T3 Tools Inc., MIT:
+  `packages/provider-acp/src/server/AcpSessionRuntime.ts`, `handleSessionUpdate`).
+
 Zeron's permission fallback to the first option when no allow option exists is not ported; see
 `src/acp-permission.rs`.
 

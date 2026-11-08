@@ -207,6 +207,12 @@ while True:
         if cfg.get("mode_on_set_model"):
             update(cfg.get("mode_session", msg["params"]["sessionId"]), {"sessionUpdate": "current_mode_update",
                                                 "currentModeId": cfg["mode_on_set_model"]})
+        if cfg.get("config_mode_on_set_model"):
+            update(msg["params"]["sessionId"], {
+                "sessionUpdate": "config_option_update",
+                "configOptions": [{"id": "mode", "name": "Mode", "category": "mode",
+                                   "type": "select", "currentValue": cfg["config_mode_on_set_model"],
+                                   "options": []}]})
         reply(msg_id, {})
     elif method == "session/set_config_option":
         conf = cfg["model_config"]

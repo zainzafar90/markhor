@@ -42,6 +42,15 @@ fn switch_call(opened: &Opened, model: &str) -> (&'static str, serde_json::Value
     }
 }
 
+/* later updates beat what the open reported */
+pub fn refresh_model(conn: &mut Conn, opened: &mut Opened) {
+    conn.drain_notes();
+
+    if let Some(seen) = conn.watch.take_model() {
+        opened.current_model = Some(seen);
+    }
+}
+
 pub async fn apply_model(
     conn: &mut Conn,
     wanted: Option<&str>,

@@ -6,6 +6,8 @@ mod acp_auth;
 mod acp_call;
 #[path = "acp-commands.rs"]
 mod acp_commands;
+#[path = "acp-config-update.rs"]
+mod acp_config_update;
 #[path = "acp-content.rs"]
 mod acp_content;
 #[path = "acp-directory.rs"]

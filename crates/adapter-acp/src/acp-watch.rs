@@ -2,6 +2,7 @@ use std::collections::VecDeque;
 
 use serde_json::Value;
 
+use crate::acp_config_update::config_current;
 use crate::acp_wire::Incoming;
 
 /* preserve latest mode and messages read ahead */
@@ -9,6 +10,7 @@ use crate::acp_wire::Incoming;
 pub struct Watch {
     pub session: Option<String>,
     seen_mode: Option<String>,
+    seen_model: Option<String>,
     ahead: VecDeque<Incoming>,
 }
 
@@ -35,6 +37,17 @@ impl Watch {
             return true;
         }
 
+        if let ("session/update", Some("config_option_update")) = (method, kind) {
+            let seen = |category| config_current(update, category).map(str::to_owned);
+            let (mode, model) = (seen("mode"), seen("model"));
+            let used = mode.is_some() || model.is_some();
+
+            self.seen_mode = mode.or(self.seen_mode.take());
+            self.seen_model = model.or(self.seen_model.take());
+
+            return used;
+        }
+
         false
     }
 
@@ -54,6 +67,10 @@ impl Watch {
 
     pub fn forget_mode(&mut self) {
         self.seen_mode = None;
+    }
+
+    pub fn take_model(&mut self) -> Option<String> {
+        self.seen_model.take()
     }
 
     pub fn take_mode(&mut self) -> Option<String> {

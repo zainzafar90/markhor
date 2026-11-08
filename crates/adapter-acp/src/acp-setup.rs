@@ -8,7 +8,7 @@ use crate::acp_end::TurnEnd;
 use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_mode::apply_mode;
-use crate::acp_model::apply_model;
+use crate::acp_model::{apply_model, refresh_model};
 use crate::acp_session::{OpenError, Opened, describe, open_session};
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
@@ -25,10 +25,11 @@ pub async fn prepare(
         Err(end) => return Err(end),
     };
     let opened = match open_session(conn, &caps, request, &timeouts).await {
-        Ok(opened) => {
+        Ok(mut opened) => {
             /* ignore modes replayed by session load */
             conn.watch.forget_mode();
             conn.watch.session = Some(opened.session_id.clone());
+            refresh_model(conn, &mut opened);
 
             opened
         }
