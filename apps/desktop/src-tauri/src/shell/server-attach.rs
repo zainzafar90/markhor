@@ -34,6 +34,7 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .window("*")
         .permission("allow-shell-page-token")
         .permission("allow-shell-first-rows")
+        .permission("allow-shell-global-shortcut")
         .permission("allow-dictation-start")
         .permission("allow-dictation-stop")
         .permission("allow-dictation-cancel")
