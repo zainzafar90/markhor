@@ -85,7 +85,9 @@ async fn another_chat_cannot_close_or_sign_in_to_a_slot_it_does_not_own() {
 
     assert!(!rig.previews.close(stranger, slot.slot, None).await);
     assert!(matches!(
-        rig.previews.ticket(stranger, slot.slot, grant).await,
+        rig.previews
+            .ticket(stranger, slot.slot, grant, || Ok(true))
+            .await,
         Err(TicketError::NoSuchSlot)
     ));
     assert_eq!(rig.previews.list(rig.chat).await.len(), 1);
@@ -171,4 +173,22 @@ async fn stopping_the_server_closes_every_slot() {
 
     assert!(refused(slot.gateway_port).await);
     assert!(rig.previews.list(rig.chat).await.is_empty());
+}
+
+#[tokio::test]
+async fn a_ticket_is_refused_when_the_live_check_says_off() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+    let slot = rig.open(&up).await;
+    let grant = Grant {
+        owner: Some("phone".to_owned()),
+        path: "/".to_owned(),
+        ui_origin: None,
+    };
+    let refused = rig
+        .previews
+        .ticket(rig.chat, slot.slot, grant, || Ok(false))
+        .await;
+
+    assert!(matches!(refused, Err(TicketError::Off)));
 }

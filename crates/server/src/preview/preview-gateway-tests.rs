@@ -39,7 +39,7 @@ async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_
     };
     let issued = rig
         .previews
-        .ticket(rig.chat, slot.slot, grant)
+        .ticket(rig.chat, slot.slot, grant, || Ok(true))
         .await
         .unwrap();
     let entered = raw(
@@ -69,7 +69,7 @@ async fn a_ticket_works_once_and_a_second_use_signs_nobody_in() {
     };
     let issued = rig
         .previews
-        .ticket(rig.chat, slot.slot, grant())
+        .ticket(rig.chat, slot.slot, grant(), || Ok(true))
         .await
         .unwrap();
     let path = format!("/__markhor/enter?ticket={}", issued.ticket);

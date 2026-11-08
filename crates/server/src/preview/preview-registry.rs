@@ -7,9 +7,8 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::preview::{GatewayState, MAX_SLOTS, PreviewServer, PreviewSlot, SlotState};
 use tokio::sync::{Mutex, watch};
 
-use crate::preview::access::{AccessError, Grant};
 use crate::preview::listener_check::{Reader, system_reader};
-use crate::preview::registry_types::{Entry, Inner, Issued, TicketError};
+use crate::preview::registry_types::{Entry, Inner};
 use crate::preview::retire::retire;
 use crate::preview::scan::{Located, Scanner};
 use crate::preview::slot::Limits;
@@ -144,33 +143,6 @@ impl Previews {
             retire(cell).await;
         }
     }
-
-    pub async fn ticket(
-        &self,
-        chat: ConversationId,
-        slot: u8,
-        grant: Grant,
-    ) -> Result<Issued, TicketError> {
-        let table = self.inner.table.lock().await;
-        let entry = table
-            .get(usize::from(slot))
-            .and_then(Option::as_ref)
-            .filter(|entry| entry.chat == chat)
-            .ok_or(TicketError::NoSuchSlot)?;
-        let ticket = entry
-            .shared
-            .access
-            .issue_ticket(grant, std::time::Instant::now())
-            .map_err(|error| match error {
-                AccessError::Full => TicketError::TooMany,
-                AccessError::Unusable(reason) => TicketError::Failed(reason),
-            })?;
-
-        Ok(Issued {
-            gateway_port: entry.shared.gateway_port,
-            ticket,
-        })
-    }
 }
 
 pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
@@ -186,6 +158,9 @@ pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
         },
     }
 }
+
+#[path = "preview-registry-ticket.rs"]
+mod ticket;
 
 #[cfg(test)]
 #[path = "preview-retire-tests.rs"]
