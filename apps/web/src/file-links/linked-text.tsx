@@ -45,6 +45,11 @@ export function LinkedText(props: { text: string }): ReactElement {
   );
 }
 
+/* a written link target wins over detected paths */
+export function WithoutFileLinks(props: { children: ReactNode }): ReactElement {
+  return <FileLinksContext value={null}>{props.children}</FileLinksContext>;
+}
+
 export function InlineCode(props: { text: string }): ReactElement {
   const index = useFileLinks(props.text)?.index ?? null;
   const ref = useMemo(
