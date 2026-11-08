@@ -6,7 +6,7 @@ import {
   type AttachmentStatus,
   type NewAttachment,
 } from "../contract/workspace/attachment-contract.ts";
-import type { OutboxClock } from "../send/send-outbox.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 
 export type UploadDeps = {

@@ -16,7 +16,7 @@ import {
 } from "./send-entry.ts";
 import { listStoredSends, saveSendRecord } from "./send-record.ts";
 
-export type { OutboxClock, OutboxOptions } from "./send-attempt.ts";
+export type { OutboxOptions } from "./send-attempt.ts";
 
 export type Outbox = ReturnType<typeof createOutbox>;
 

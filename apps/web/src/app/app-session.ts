@@ -5,7 +5,8 @@ import {
 } from "../attachments/attachment-staging.ts";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
-import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
+import { createOutbox, type Outbox } from "../send/send-outbox.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { settleSteerRecord } from "../steer/steer-record.ts";
 import { createChatPreloader, type ChatPreloader } from "../sync/chat-preload.ts";

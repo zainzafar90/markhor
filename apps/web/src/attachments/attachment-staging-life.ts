@@ -1,4 +1,4 @@
-import type { OutboxClock } from "../send/send-outbox.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 import type { prepareAttachment } from "./attachment-prepare.ts";

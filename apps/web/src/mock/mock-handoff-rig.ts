@@ -10,7 +10,7 @@ import type {
   SwitchAgentRequest,
 } from "../contract/transfer/handoff-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
-import type { OutboxClock } from "../send/send-attempt.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
