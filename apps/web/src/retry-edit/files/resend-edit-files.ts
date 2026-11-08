@@ -25,7 +25,7 @@ export function editFilesGate(tiles: readonly Tile[]): EditFiles {
   return { kind: "ready", ids: tiles.map((tile) => tile.id) };
 }
 
-/* a gate that closed after the check: refuse before any record */
+/* refuse a closed gate before any record */
 export function blockedFiles(message: string): ApiResult<RewindReply> {
   return {
     kind: "rejected",

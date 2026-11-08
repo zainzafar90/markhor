@@ -26,7 +26,7 @@ export function surelyNotDone(result: ApiResult<RewindReply>): boolean {
   return result.kind === "rejected" && result.status < 500;
 }
 
-/* an unsaved intent sent nothing: files stay in staging */
+/* unsaved intent sent nothing: files stay staged */
 export function filesTaken(result: ApiResult<RewindReply>): boolean {
   return !surelyNotDone(result) && !(result.kind === "unknown" && result.reason === NOT_KEPT);
 }
