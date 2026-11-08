@@ -15,11 +15,12 @@ use markhor_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::agent_process::Agent;
+use crate::available_models::native_available_models;
 use crate::command_list::probe_commands;
 use crate::cut::resolve_cut;
 use crate::launch::spawn_agent;
 use crate::model_handshake::probe_handshake_models;
-use crate::model_list::{claude_models, is_pinned};
+use crate::model_list::{claude_models, is_pinned, restrict};
 use crate::parked_agent::ParkedClaude;
 use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
@@ -148,7 +149,9 @@ impl Adapter for ClaudeAdapter {
         let env = |key: &str| std::env::var(key).ok().filter(|value| !value.is_empty());
 
         if is_pinned(env) {
-            return probe_answer(Ok(claude_models(env)));
+            let allowed = native_available_models(cwd, self.config_root.as_deref());
+
+            return probe_answer(Ok(restrict(claude_models(env), &allowed)));
         }
 
         probe_handshake_models(&self.binary, cwd, self.config_root.as_deref())

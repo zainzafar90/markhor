@@ -52,6 +52,21 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
     }
 }
 
+/* default stays; an alias allows its 1M variant */
+pub fn restrict(mut models: ProbedModels, allowed: &[String]) -> ProbedModels {
+    if allowed.is_empty() {
+        return models;
+    }
+
+    models.models.retain(|model| {
+        let base = model.id.split('[').next().unwrap_or(&model.id);
+
+        model.is_default || allowed.iter().any(|name| name == &model.id || name == base)
+    });
+
+    models
+}
+
 /* a pin means this list, not the account's */
 pub fn is_pinned(env: impl Fn(&str) -> Option<String>) -> bool {
     env("ANTHROPIC_MODEL").is_some()
@@ -91,6 +106,16 @@ mod tests {
         assert_eq!(defaults, 1);
         assert_eq!(&labels(&models)[..3], ["Default", "Fable", "Opus"]);
         assert_eq!(models.models[4].efforts, None);
+    }
+
+    #[test]
+    fn available_models_narrow_the_list_but_keep_default() {
+        let allowed = ["opus".to_owned(), "haiku".to_owned()];
+        let models = restrict(claude_models(|_| None), &allowed);
+        let ids: Vec<&str> = models.models.iter().map(|m| m.id.as_str()).collect();
+
+        assert_eq!(ids, ["default", "opus", "haiku", "opus[1m]"]);
+        assert_eq!(restrict(claude_models(|_| None), &[]).models.len(), 9);
     }
 
     #[test]
