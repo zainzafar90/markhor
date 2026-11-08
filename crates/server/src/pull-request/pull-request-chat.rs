@@ -7,7 +7,7 @@ use markhor_contract::pull_request_detail::PrHeader;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
-use crate::conversation::create::{CreateContext, create_conversation};
+use crate::conversation::create::{CreateContext, create_conversation_held};
 use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
 use crate::git::repo::commit_of;
 use crate::op_error::OpError;
@@ -125,9 +125,10 @@ pub async fn open_pr_chat(
     require_head(&commit, &header.head_sha)?;
 
     let existing = find_pr_worktree(&app.store, project_id, number).await?;
+    let mut held = None;
     let (target, branch) = match &existing {
         Some(worktree) => {
-            advance_reused(app, worktree, &commit, before.as_deref()).await?;
+            held = advance_reused(app, worktree, &commit, before.as_deref()).await?;
 
             let target = Target {
                 base: None,
@@ -157,8 +158,8 @@ pub async fn open_pr_chat(
         scripts: &app.scripts,
         worktrees: &app.worktrees,
     };
-    let reply =
-        create_conversation(&context, request_of(body, project_id, &header, target)).await?;
+    let request = request_of(body, project_id, &header, target);
+    let reply = create_conversation_held(&context, request, held).await?;
 
     link_pr(&app.store, reply.worktree_id, &header).await?;
 

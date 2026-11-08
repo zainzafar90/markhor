@@ -15,6 +15,7 @@ use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::validate_title;
 use crate::conversation::new_chat::{NewChat, insert, scratch_stored};
 use crate::conversation::project::create_project_chat;
+use crate::dispatch::folder_locks::FolderGuard;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::scripts::runner::ScriptRunner;
@@ -49,10 +50,19 @@ pub async fn create_conversation(
     ctx: &CreateContext<'_>,
     body: CreateConversation,
 ) -> Result<ConversationCreatedReply, OpError> {
+    create_conversation_held(ctx, body, None).await
+}
+
+/* held: reuse admission taken by the caller */
+pub async fn create_conversation_held(
+    ctx: &CreateContext<'_>,
+    body: CreateConversation,
+    held: Option<FolderGuard>,
+) -> Result<ConversationCreatedReply, OpError> {
     let title = validate_title(body.title.as_deref())?;
 
     if body.project_id.is_some() {
-        return create_project_chat(ctx, body, title).await;
+        return create_project_chat(ctx, body, title, held).await;
     }
 
     if body.mode == Some(ConversationMode::Worktree) || body.branch.is_some() {

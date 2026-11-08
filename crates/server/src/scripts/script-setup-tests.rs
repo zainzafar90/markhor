@@ -101,7 +101,12 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
 
     barriers.arm(Point::AfterWorktreeAdd);
 
-    let mut request = Box::pin(create_project_chat(&context, body, "setup".to_owned()));
+    let mut request = Box::pin(create_project_chat(
+        &context,
+        body,
+        "setup".to_owned(),
+        None,
+    ));
 
     tokio::select! {
         () = barriers.wait_reached(Point::AfterWorktreeAdd) => {},

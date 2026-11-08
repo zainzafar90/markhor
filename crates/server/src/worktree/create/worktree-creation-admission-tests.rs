@@ -49,24 +49,27 @@ async fn failed_folder_admission_removes_the_just_created_worktree() {
 
     world.ctx.barriers.arm(Point::AfterWorktreeAdd);
 
-    let (created, ()) = tokio::join!(create_project_chat(&context, body, "new".into()), async {
-        world
-            .ctx
-            .barriers
-            .wait_reached(Point::AfterWorktreeAdd)
-            .await;
+    let (created, ()) = tokio::join!(
+        create_project_chat(&context, body, "new".into(), None),
+        async {
+            world
+                .ctx
+                .barriers
+                .wait_reached(Point::AfterWorktreeAdd)
+                .await;
 
-        let held = world
-            .ctx
-            .folders
-            .acquire_or_busy(folder.to_str().unwrap(), Duration::ZERO)
-            .await
-            .unwrap();
+            let held = world
+                .ctx
+                .folders
+                .acquire_or_busy(folder.to_str().unwrap(), Duration::ZERO)
+                .await
+                .unwrap();
 
-        world.ctx.barriers.release(Point::AfterWorktreeAdd);
-        tokio::time::sleep(Duration::from_millis(100)).await;
-        drop(held);
-    });
+            world.ctx.barriers.release(Point::AfterWorktreeAdd);
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            drop(held);
+        }
+    );
 
     assert_eq!(
         created.err().unwrap().code(),

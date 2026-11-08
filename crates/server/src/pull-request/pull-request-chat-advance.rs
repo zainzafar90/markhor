@@ -1,16 +1,16 @@
 /* ported from T3 Code (MIT): apps/server/src/vcs/GitVcsDriverCore.ts refreshCheckedOutBranch */
 use std::path::Path;
-use std::time::Duration;
 
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{Worktree, WorktreeState};
 
+use crate::dispatch::folder_locks::FolderGuard;
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run};
 use crate::git::repo::{commit_of, current_branch, git};
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::worktree::reuse::admit_reuse;
 
-const FOLDER_WAIT: Duration = Duration::from_secs(30);
 pub const PREVIOUS_REF: &str = "refs/markhor/pre-refresh";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -80,33 +80,34 @@ async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError>
     Ok(false)
 }
 
-/* only free worktrees move */
+/* only free worktrees move; guard holds the folder until claimed */
 pub async fn advance_reused(
     app: &App,
     worktree: &Worktree,
     commit: &str,
     before: Option<&str>,
-) -> Result<(), OpError> {
+) -> Result<Option<FolderGuard>, OpError> {
     let folder = Path::new(&worktree.path);
 
     if worktree.state != WorktreeState::Abandoned
         || current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str())
     {
-        return Ok(());
+        return Ok(None);
     }
 
-    let _held = app
-        .worktrees
-        .folders
-        .acquire_or_busy(&worktree.path, FOLDER_WAIT)
-        .await?;
+    let held = admit_reuse(
+        &app.worktrees,
+        Some(worktree.worktree_id),
+        worktree.project_id,
+    )
+    .await?;
 
     match advance(folder, commit, before).await? {
         Advance::Left(reason) => Err(OpError::rejected(
             ErrorCode::GitBusy,
             format!("cannot move the worktree to the pull request head: {reason}"),
         )),
-        Advance::Already | Advance::Moved => Ok(()),
+        Advance::Already | Advance::Moved => Ok(held),
     }
 }
 
