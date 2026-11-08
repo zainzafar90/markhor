@@ -79,3 +79,7 @@ html[data-shell="mac"] .app[data-sidebar="hidden"] .sidebar-wrap > :is(.sidebar,
     padding-top: var(--chrome-row);
   }
 }
+
+html[data-shell="mac"][data-fullscreen] {
+  --lights-width: 0px;
+}

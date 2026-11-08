@@ -3,7 +3,7 @@
   "identifier": "local-page",
   "description": "The bundled no-server page; server pages get a runtime capability per origin.",
   "local": true,
-  "windows": ["*"],
+  "windows": ["main-*"],
   "platforms": ["macOS", "windows", "linux"],
   "permissions": [
     "allow-local-state",
