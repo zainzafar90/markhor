@@ -30,6 +30,12 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
         _ => {}
     }
 
+    if let Some(low) = grown(state, env) {
+        learn_turn(state);
+
+        return Some(low);
+    }
+
     let changed = fold_event(env, &state.live.blocks);
     let low = state.live.blocks.upsert_batch(changed.clone());
 
@@ -40,6 +46,17 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     learn_turn(state);
 
     low
+}
+
+/* a token appends to its block without copying the message */
+fn grown(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
+    let (id, text, reasoning) = match &env.event {
+        Event::RunText { block_id, text } => (block_id, text, false),
+        Event::RunReasoning { block_id, text } => (block_id, text, true),
+        _ => return None,
+    };
+
+    state.live.blocks.append_text(&id.0, text, reasoning)
 }
 
 pub fn turn_text(state: &ChatState, env: &EventEnvelope) -> Option<String> {

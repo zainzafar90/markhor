@@ -71,3 +71,65 @@ fn replacing_an_empty_tail_appends() {
     assert_eq!(rows.keys(), ["a", "b", "c"]);
     assert_eq!(rows.len(), 3);
 }
+
+mod streaming_cost {
+    use markhor_contract::event::EventEnvelope;
+    use serde_json::json;
+
+    use super::RowStore;
+    use crate::chat::chat_heap_tests::allocated;
+    use crate::chat::chat_live_apply::apply;
+    use crate::chat::chat_state::{ChatState, Live};
+    use crate::ffi::ffi_records_composer::SendMode;
+
+    pub fn state() -> ChatState {
+        ChatState {
+            rows: RowStore::default(),
+            older: Vec::new(),
+            running: true,
+            run_id: None,
+            stopping: false,
+            turn_text: Some(String::new()),
+            context: None,
+            queued: Vec::new(),
+            failed: Vec::new(),
+            settings: crate::chat::chat_demo_settings::unknown_settings(),
+            preferred: SendMode::Queue,
+            live: Live::default(),
+        }
+    }
+
+    pub fn token(seq: u64, text: &str) -> EventEnvelope {
+        serde_json::from_value(json!({
+            "environment_id": "01920000-0000-7000-8000-000000000001",
+            "journal_generation": 1, "seq": seq,
+            "conversation_id": "01920000-0000-7000-8000-0000000000c1",
+            "run_id": "01920000-0000-7000-8000-0000000000a1", "command_id": null,
+            "at": "2026-10-29T10:00:00Z", "type": "run.text",
+            "data": {"block_id": "txt:a", "text": text},
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_tail_update_allocates_the_token_not_the_message() {
+        let mut state = state();
+        let message = "x".repeat(400_000);
+
+        apply(&mut state, &token(1, &message));
+
+        let (before, _) = allocated();
+
+        for seq in 2..22 {
+            apply(&mut state, &token(seq, " more"));
+        }
+
+        let (after, _) = allocated();
+
+        assert!(
+            after - before < message.len() * 3,
+            "{} bytes",
+            after - before
+        );
+    }
+}

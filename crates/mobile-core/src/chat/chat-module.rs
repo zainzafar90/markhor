@@ -89,7 +89,7 @@ pub mod chat_handle_send;
 pub mod chat_handle_settings;
 #[cfg(test)]
 #[path = "chat-heap-tests.rs"]
-mod chat_heap_tests;
+pub(crate) mod chat_heap_tests;
 #[path = "chat-live.rs"]
 pub mod chat_live;
 #[path = "chat-live-apply.rs"]

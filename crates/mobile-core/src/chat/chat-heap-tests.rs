@@ -10,6 +10,8 @@ use crate::chat::chat_rows::RowStore;
 
 thread_local! {
     static LIVE: Cell<isize> = const { Cell::new(0) };
+    static BYTES: Cell<usize> = const { Cell::new(0) };
+    static CALLS: Cell<usize> = const { Cell::new(0) };
 }
 
 struct Counting;
@@ -17,6 +19,8 @@ struct Counting;
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         let _ = LIVE.try_with(|live| live.set(live.get() + layout.size() as isize));
+        let _ = BYTES.try_with(|bytes| bytes.set(bytes.get() + layout.size()));
+        let _ = CALLS.try_with(|calls| calls.set(calls.get() + 1));
 
         unsafe { System.alloc(layout) }
     }
@@ -33,6 +37,11 @@ static ALLOCATOR: Counting = Counting;
 
 fn live() -> isize {
     LIVE.with(Cell::get)
+}
+
+/* (bytes, calls) allocated on this thread so far */
+pub(crate) fn allocated() -> (usize, usize) {
+    (BYTES.with(Cell::get), CALLS.with(Cell::get))
 }
 
 fn turn_blocks(n: usize) -> Vec<Block> {

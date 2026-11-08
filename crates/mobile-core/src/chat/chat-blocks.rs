@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use markhor_contract::block::Block;
+use markhor_contract::block::{Block, BlockKind};
 use uuid::Uuid;
 
 #[derive(Default)]
@@ -60,6 +60,19 @@ impl BlockIndex {
         }
 
         low
+    }
+
+    /* grows a streaming text block in place; None when it is not one */
+    pub fn append_text(&mut self, id: &str, delta: &str, reasoning: bool) -> Option<u64> {
+        let block = self.by_id.get_mut(id)?;
+
+        match &mut block.kind {
+            BlockKind::AssistantText { text } if !reasoning => text.push_str(delta),
+            BlockKind::Reasoning { text } if reasoning => text.push_str(delta),
+            _ => return None,
+        }
+
+        Some(block.ordinal)
     }
 
     pub fn clear(&mut self) {
