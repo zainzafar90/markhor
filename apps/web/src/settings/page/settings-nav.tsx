@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { useSettingsSaveFailed } from "../../worktrees/settings/worktree-saves.ts";
 import { BackIcon, CaretIcon } from "../../art/icon.tsx";
 import { SETTINGS_SECTIONS, type SettingsSectionId } from "./settings-sections.ts";
 
@@ -9,6 +10,8 @@ export function SettingsNav(props: {
   onPick(id: SettingsSectionId): void;
   onClose(): void;
 }): ReactElement {
+  const saveFailed = useSettingsSaveFailed();
+
   return (
     <nav className="settings-nav" aria-label="Settings">
       <button type="button" className="settings-back" onClick={props.onClose}>
@@ -26,6 +29,9 @@ export function SettingsNav(props: {
               onClick={() => props.onPick(section.id)}
             >
               <span>{section.label}</span>
+              {section.id === "worktrees" && saveFailed && (
+                <span className="settings-nav-flag">Not saved</span>
+              )}
               <span className="settings-nav-caret" aria-hidden="true">
                 <CaretIcon size={12} />
               </span>

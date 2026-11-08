@@ -64,6 +64,13 @@ export function sendEnvCopy(
   };
 }
 
+export function useSettingsSaveFailed(): boolean {
+  const settings = useSyncExternalStore(settingsSaves.subscribe, settingsSaves.failed);
+  const envCopy = useSyncExternalStore(envCopySaves.subscribe, envCopySaves.failed);
+
+  return settings || envCopy;
+}
+
 export function useSaveSlot<P>(queue: SaveQueue<P>, key: string): SaveSlot<P> {
   return useSyncExternalStore(queue.subscribe, () => queue.read(key));
 }

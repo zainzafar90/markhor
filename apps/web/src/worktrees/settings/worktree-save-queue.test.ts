@@ -20,6 +20,21 @@ function setup() {
 
 const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
+test("failed reports a saved error on any key and clears with a good save", async () => {
+  const { queue, finishers, send } = setup();
+
+  assert.equal(queue.failed(), false);
+  queue.save("k", { a: 1 }, send);
+  finishers[0]?.("refused");
+  await tick();
+  assert.equal(queue.failed(), true);
+
+  queue.save("k", { a: 2 }, send);
+  finishers[1]?.(null);
+  await tick();
+  assert.equal(queue.failed(), false);
+});
+
 test("a save made while one is pending waits, then sends merged", async () => {
   const { queue, sent, finishers, send } = setup();
 
