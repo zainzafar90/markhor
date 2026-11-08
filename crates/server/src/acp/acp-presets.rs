@@ -22,8 +22,8 @@ pub fn preset(id: &str) -> Option<Preset> {
         "gemini" => Some(Preset {
             label: "Gemini CLI",
             command: "gemini",
-            args: &["--experimental-acp"],
-            note: Some("the Gemini CLI flag is unverified; check `gemini --help` first"),
+            args: &["--acp"],
+            note: Some("flag from the ACP registry, unverified here; check `gemini --help`"),
         }),
         "grok" => Some(Preset {
             label: "Grok",
@@ -70,5 +70,10 @@ mod tests {
         assert!(preset("gemini").unwrap().note.is_some());
         assert!(preset("hermes").unwrap().note.is_none());
         assert_eq!(preset("hermes").unwrap().line(), "hermes acp");
+    }
+
+    #[test]
+    fn gemini_starts_with_the_registry_flag() {
+        assert_eq!(preset("gemini").unwrap().line(), "gemini --acp");
     }
 }
