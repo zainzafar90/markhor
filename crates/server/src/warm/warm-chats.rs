@@ -2,6 +2,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use markhor_contract::event::RunEndStatus;
+use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::warm::WarmChatsSettings;
 use tokio::task::JoinSet;
@@ -127,6 +128,12 @@ impl WarmChats {
             .is_some_and(|activity| activity.busy);
 
         busy.then_some(entry)
+    }
+
+    pub fn applies_live(&self, harness: Harness) -> bool {
+        self.adapters
+            .get(harness)
+            .is_some_and(|adapter| adapter.capabilities().model_in_place)
     }
 
     fn refuse_busy_launch_change(

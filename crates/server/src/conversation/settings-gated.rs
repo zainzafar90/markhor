@@ -1,13 +1,16 @@
 use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
 use rusqlite::Connection;
 
 use crate::conversation::settings::{apply_settings, change_settings};
 use crate::conversation::settings_stored::stored_settings;
+use crate::conversation::settings_values::{SettingValues, merged, requested};
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::transfer::moves::refuse_if_leaving;
+use crate::warm::chats::{BUSY_LAUNCH_CHANGE, WarmChats};
 
 enum Attempt {
     Applied(ChatSettingsReply),
@@ -18,9 +21,12 @@ enum Attempt {
 pub async fn change_settings_gated(
     store: &Store,
     mcp: &McpSessions,
+    warm: &WarmChats,
     conversation_id: ConversationId,
     body: ChatSettings,
 ) -> Result<ChatSettingsReply, OpError> {
+    refuse_while_busy(store, warm, conversation_id, &body).await?;
+
     let meta = store.meta();
     let first = body.clone();
     let attempt = store
@@ -43,6 +49,36 @@ pub async fn change_settings_gated(
             change_settings(store, conversation_id, body).await
         }
     }
+}
+
+/* never end background work to apply a launch setting */
+async fn refuse_while_busy(
+    store: &Store,
+    warm: &WarmChats,
+    conversation_id: ConversationId,
+    body: &ChatSettings,
+) -> Result<(), OpError> {
+    let wanted = requested(body)?;
+    let stored = store
+        .read(move |conn| stored_settings(conn, conversation_id))
+        .await?;
+    let next = merged(&stored.current, &wanted);
+
+    if next == stored.current || warm.busy_parked(conversation_id).is_none() {
+        return Ok(());
+    }
+
+    match live_change_only(&stored.current, &next) && warm.applies_live(stored.harness) {
+        true => Ok(()),
+        false => Err(OpError::rejected(ErrorCode::RunActive, BUSY_LAUNCH_CHANGE)),
+    }
+}
+
+/* model and effort alone may apply in place */
+fn live_change_only(current: &SettingValues, next: &SettingValues) -> bool {
+    current.subagents == next.subagents
+        && current.permission_mode == next.permission_mode
+        && current.plan == next.plan
 }
 
 fn changes_mode(
