@@ -1,14 +1,14 @@
 /* ported from T3 Code (MIT): apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts */
 use std::path::{Path, PathBuf};
 
-/* Claude expands a skill only when /name starts a text block */
+/* skills expand only when /name opens a block */
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillSplit {
     pub leading: String,
     pub command: String,
 }
 
-/* None: nothing to move; a prompt opening with a slash stays whole */
+/* none: a leading slash prompt stays whole */
 pub fn find_skill_split(prompt: &str, is_skill: impl Fn(&str) -> bool) -> Option<SkillSplit> {
     if prompt.trim_start().starts_with('/') {
         return None;
@@ -30,7 +30,7 @@ pub fn find_skill_split(prompt: &str, is_skill: impl Fn(&str) -> bool) -> Option
     })
 }
 
-/* (start, end, name) of each /name token between whitespace */
+/* (start, end, name) of each /name token */
 fn mentions(prompt: &str) -> Vec<(usize, usize, &str)> {
     let mut found = Vec::new();
     let mut offset = 0;
@@ -80,7 +80,7 @@ pub fn skill_roots(cwd: &str, config_root: Option<&Path>) -> Vec<PathBuf> {
     .collect()
 }
 
-/* a plugin skill (name with a colon) is not looked up */
+/* plugin skills (names with a colon) are skipped */
 pub fn skill_on_disk(roots: &[PathBuf], name: &str) -> bool {
     skill_name(name)
         && !name.contains(':')

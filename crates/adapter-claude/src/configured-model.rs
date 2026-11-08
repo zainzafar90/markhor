@@ -12,7 +12,7 @@ const MANAGED_DIR: &str = "/Library/Application Support/ClaudeCode";
 #[cfg(not(target_os = "macos"))]
 const MANAGED_DIR: &str = "/etc/claude-code";
 
-/* settings can hold secrets: read model and thinking only */
+/* settings hold secrets: read model and thinking only */
 #[derive(Deserialize)]
 struct ModelOnly {
     model: Option<String>,
@@ -41,7 +41,7 @@ pub fn native_thinking_shown(cwd: &Path, config_root: Option<&Path>) -> bool {
     thinking_shown(&native_roots(cwd, config_root))
 }
 
-/* only an explicit false in settings turns it off */
+/* only an explicit false in settings disables it */
 fn thinking_shown(roots: &SettingsRoots) -> bool {
     settings_files(roots)
         .iter()

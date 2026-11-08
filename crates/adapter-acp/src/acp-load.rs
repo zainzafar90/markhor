@@ -9,7 +9,7 @@ use crate::acp_io::Conn;
 
 const REPLAY_IDLE_GAP: Duration = Duration::from_secs(2);
 
-/* replay then quiet counts as loaded; no replay waits for the answer */
+/* quiet after replay means loaded; else await reply */
 pub async fn await_load(
     conn: &mut Conn,
     id: u64,

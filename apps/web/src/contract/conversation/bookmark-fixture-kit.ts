@@ -11,6 +11,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "block-tool-exit.json": (value) => readBlock(value, "block"),
   "tool-result-exit-envelope.json": readEvent,
   "run-notice-envelope.json": readEvent,
+  "run-todos-explained-envelope.json": readEvent,
   "run-notice-compaction-failed-envelope.json": readEvent,
   "run-notice-approval-refused-envelope.json": readEvent,
 };

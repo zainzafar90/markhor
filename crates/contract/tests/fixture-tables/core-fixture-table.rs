@@ -71,6 +71,10 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ),
     ("run-notice-envelope", assert_round_trip::<EventEnvelope>),
     (
+        "run-todos-explained-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
+    (
         "run-notice-compaction-failed-envelope",
         assert_round_trip::<EventEnvelope>,
     ),

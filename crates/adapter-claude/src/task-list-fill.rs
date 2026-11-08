@@ -8,7 +8,7 @@ use crate::task_store::TaskStore;
 
 const TASK_LIST: &str = "TaskList";
 
-/* a TaskList result the server cannot read is read from Claude's files */
+/* unreadable TaskList results come from Claude's task files */
 #[derive(Debug, Default)]
 pub struct TaskListFill {
     store: Option<TaskStore>,
@@ -70,7 +70,7 @@ impl TaskListFill {
     }
 }
 
-/* structured, "No tasks found" or "#1 [pending] x" lines */
+/* structured, "No tasks found" or "#1 [pending]" lines */
 fn readable(output: &str) -> bool {
     if let Ok(value) = serde_json::from_str::<Value>(output) {
         return value.get("tasks").is_some_and(Value::is_array);

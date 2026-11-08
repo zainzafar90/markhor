@@ -20,7 +20,7 @@ use crate::refresh_lock::RefreshLock;
 use crate::spawn_extras::apply_spawn;
 
 /* ported from T3 Code (MIT): apps/server/src/provider/Drivers/ClaudeHome.ts */
-/* host session markers make a child act as that session */
+/* host markers make a child impersonate that session */
 pub(crate) const NESTED_MARKERS: [&str; 14] = [
     "CLAUDECODE",
     "CLAUDE_CODE_ENTRYPOINT",
