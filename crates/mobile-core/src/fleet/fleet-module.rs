@@ -9,6 +9,11 @@ pub mod fleet_background_kit;
 #[path = "fleet-background-tests.rs"]
 #[cfg(test)]
 mod fleet_background_tests;
+#[path = "fleet-clear-unreadable.rs"]
+mod fleet_clear_unreadable;
+#[path = "fleet-clear-unreadable-tests.rs"]
+#[cfg(test)]
+mod fleet_clear_unreadable_tests;
 #[path = "fleet-core.rs"]
 pub mod fleet_core;
 #[path = "fleet-core-keychain-tests.rs"]
