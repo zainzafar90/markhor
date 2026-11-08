@@ -1,5 +1,6 @@
 import type { PrLineComment } from "../../contract/git/pull-request-write-contract.ts";
 import type { PatchLine } from "../../git/diff-patch.ts";
+import type { ReanchorState } from "../moved/pr-review-reanchor-state.ts";
 
 /* left sits on deleted lines, right on others */
 export function isMarked(
@@ -26,4 +27,9 @@ export function isMarked(
       number <= comment.line
     );
   });
+}
+
+/* only a finished check claims outdated */
+export function isOutdated(state: ReanchorState, index: number): boolean {
+  return state.kind === "done" && state.anchoring[index] === "outdated";
 }
