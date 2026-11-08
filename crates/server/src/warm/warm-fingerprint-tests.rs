@@ -24,3 +24,16 @@ fn another_acp_agent_or_a_fresh_session_never_reuses_the_agent() {
         assert!(!can_reuse(Some(&warm), &next, true), "{changed:?}");
     }
 }
+
+#[test]
+fn another_harness_never_reuses_a_parked_agent_even_with_identical_settings() {
+    let base = request();
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+
+    for other in [Harness::Codex, Harness::Opencode, Harness::Pi, Harness::Acp] {
+        let next = WarmFingerprint::of(other, &base);
+
+        assert!(!can_reuse(Some(&warm), &next, true), "{other:?}");
+        assert!(!can_reuse(Some(&warm), &next, false), "{other:?}");
+    }
+}
