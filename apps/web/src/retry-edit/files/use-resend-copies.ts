@@ -2,7 +2,7 @@ import { useRef, type RefObject } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
 import type { Block } from "../../contract/run/block-contract.ts";
-import { resendRewind, surelyNotDone, type ResendRewind } from "../resend-rewind.ts";
+import { filesTaken, resendRewind, surelyNotDone, type ResendRewind } from "../resend-rewind.ts";
 import { resendUnsent } from "../resend-unsent.ts";
 import { filesToSend } from "./resend-edit-files.ts";
 import { copyForResend, discardCopies } from "./resend-file-copy.ts";
@@ -38,7 +38,7 @@ export function useResendCopies(
       copies.current = mine;
     }
 
-    if (!surelyNotDone(result) && text !== null) {
+    if (filesTaken(result) && text !== null) {
       newFiles.sent(fresh);
     }
 
