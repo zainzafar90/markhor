@@ -69,6 +69,7 @@
 				B100000000000000000000A8 /* Sources */,
 				B100000000000000000000A3 /* Frameworks */,
 				B100000000000000000000A9 /* Resources */,
+				B100000000000000000000A0 /* Notices */,
 			);
 			buildRules = (
 			);
@@ -137,6 +138,22 @@
 			shellPath = /bin/bash;
 			shellScript = "exec \"$SRCROOT/../../scripts/ios/build-core.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		B100000000000000000000A0 /* Notices */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../THIRD_PARTY_NOTICES.md",
+			);
+			name = Notices;
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/THIRD_PARTY_NOTICES.md",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "cp \"$SRCROOT/../../THIRD_PARTY_NOTICES.md\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
