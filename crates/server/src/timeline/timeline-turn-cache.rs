@@ -4,8 +4,12 @@ use markhor_contract::ids::ConversationId;
 
 use crate::timeline::turns::Turn;
 
-/* owner-set cap; 16 B per cached turn */
-pub const TURN_CACHE_CHATS: usize = 50;
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/LiveStreamBudget.ts */
+/* owner-set cap on retained bytes, not chats */
+pub const TURN_CACHE_BYTES: usize = 32 * 1024 * 1024;
+
+/* a chat id and its list header */
+const ENTRY_BYTES: usize = size_of::<ConversationId>() + size_of::<Vec<Turn>>();
 
 /* a committed change to one chat's user turns */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,11 +22,13 @@ pub enum TurnChange {
 /* stripes share epochs; clashes only cost a fill */
 const STRIPES: usize = 64;
 
+type Chats = Vec<(ConversationId, Vec<Turn>)>;
+
 struct Inner {
     /* bumped per change; earlier reads must not fill */
     epochs: [u64; STRIPES],
     /* least recently opened first */
-    chats: Vec<(ConversationId, Vec<Turn>)>,
+    chats: Chats,
 }
 
 impl Default for Inner {
@@ -31,6 +37,21 @@ impl Default for Inner {
             epochs: [0; STRIPES],
             chats: Vec::new(),
         }
+    }
+}
+
+fn entry_bytes(turns: &Vec<Turn>) -> usize {
+    ENTRY_BYTES + turns.capacity() * size_of::<Turn>()
+}
+
+fn held_bytes(chats: &Chats) -> usize {
+    chats.iter().map(|(_, turns)| entry_bytes(turns)).sum()
+}
+
+/* oldest opened goes first; the newest always stays */
+fn evict_past(chats: &mut Chats, cap_bytes: usize) {
+    while chats.len() > 1 && held_bytes(chats) > cap_bytes {
+        chats.remove(0);
     }
 }
 
@@ -46,12 +67,25 @@ fn change_chat(change: &TurnChange) -> ConversationId {
     }
 }
 
-#[derive(Default)]
 pub struct TurnCache {
     inner: Mutex<Inner>,
+    cap_bytes: usize,
+}
+
+impl Default for TurnCache {
+    fn default() -> Self {
+        Self::with_cap_bytes(TURN_CACHE_BYTES)
+    }
 }
 
 impl TurnCache {
+    pub fn with_cap_bytes(cap_bytes: usize) -> Self {
+        Self {
+            inner: Mutex::new(Inner::default()),
+            cap_bytes,
+        }
+    }
+
     pub fn epoch(&self, chat: ConversationId) -> u64 {
         self.lock().epochs[stripe(chat)]
     }
@@ -77,13 +111,14 @@ impl TurnCache {
         }
 
         inner.chats.retain(|(id, _)| *id != chat);
+        turns.shrink_to_fit();
 
-        if inner.chats.len() >= TURN_CACHE_CHATS {
-            inner.chats.remove(0);
+        if entry_bytes(&turns) > self.cap_bytes {
+            return true;
         }
 
-        turns.shrink_to_fit();
         inner.chats.push((chat, turns));
+        evict_past(&mut inner.chats, self.cap_bytes);
 
         true
     }
@@ -99,6 +134,8 @@ impl TurnCache {
             inner.epochs[stripe(change_chat(change))] += 1;
             apply_one(&mut inner.chats, change);
         }
+
+        evict_past(&mut inner.chats, self.cap_bytes);
     }
 
     #[cfg(test)]
@@ -120,7 +157,7 @@ impl TurnCache {
     }
 }
 
-fn apply_one(chats: &mut Vec<(ConversationId, Vec<Turn>)>, change: &TurnChange) {
+fn apply_one(chats: &mut Chats, change: &TurnChange) {
     match *change {
         TurnChange::Appended(chat, ordinal) => append(chats, chat, ordinal),
         TurnChange::Bookmarked(chat, ordinal, on) => mark(chats, chat, ordinal, on),
@@ -129,7 +166,7 @@ fn apply_one(chats: &mut Vec<(ConversationId, Vec<Turn>)>, change: &TurnChange) 
 }
 
 /* ordinal not above the last is no append */
-fn append(chats: &mut Vec<(ConversationId, Vec<Turn>)>, chat: ConversationId, ordinal: u64) {
+fn append(chats: &mut Chats, chat: ConversationId, ordinal: u64) {
     let Some((_, turns)) = chats.iter_mut().find(|(id, _)| *id == chat) else {
         return;
     };
@@ -142,12 +179,7 @@ fn append(chats: &mut Vec<(ConversationId, Vec<Turn>)>, chat: ConversationId, or
 }
 
 /* mark on missing turn: list is wrong */
-fn mark(
-    chats: &mut Vec<(ConversationId, Vec<Turn>)>,
-    chat: ConversationId,
-    ordinal: u64,
-    on: bool,
-) {
+fn mark(chats: &mut Chats, chat: ConversationId, ordinal: u64, on: bool) {
     let Some((_, turns)) = chats.iter_mut().find(|(id, _)| *id == chat) else {
         return;
     };

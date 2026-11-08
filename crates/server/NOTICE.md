@@ -53,3 +53,4 @@ A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYR
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
+- `src/timeline/timeline-turn-cache.rs`: the cache sums retained bytes and drops past a cap, as `apps/server/src/orchestration-v2/LiveStreamBudget.ts` does (ours drops the least recently opened list, not the stream; the size memo is not ported).

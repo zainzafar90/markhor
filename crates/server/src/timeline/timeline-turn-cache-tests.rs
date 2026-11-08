@@ -20,21 +20,52 @@ fn filled(cache: &TurnCache, ordinals: &[u64]) -> ConversationId {
     id
 }
 
+const TURN_BYTES: usize = std::mem::size_of::<Turn>();
+
+fn ordinals(count: u64) -> Vec<u64> {
+    (1..=count).collect()
+}
+
+fn capped_at_three_lists() -> TurnCache {
+    TurnCache::with_cap_bytes(3 * (100 * TURN_BYTES + ENTRY_BYTES) + 1)
+}
+
 #[test]
-fn the_oldest_opened_chat_goes_first_at_the_cap() {
-    let cache = TurnCache::default();
-    let first = filled(&cache, &[1]);
-    let kept: Vec<ConversationId> = (1..TURN_CACHE_CHATS)
-        .map(|_| filled(&cache, &[1]))
-        .collect();
+fn the_oldest_opened_chat_goes_first_at_the_byte_cap() {
+    let cache = capped_at_three_lists();
+    let first = filled(&cache, &ordinals(100));
+    let second = filled(&cache, &ordinals(100));
+    let third = filled(&cache, &ordinals(100));
 
     assert!(held(&cache, first).is_some(), "opening it again renews it");
 
-    let newest = filled(&cache, &[1]);
+    let newest = filled(&cache, &ordinals(100));
 
-    assert!(cache.holds(first) && cache.holds(newest));
-    assert!(!cache.holds(kept[0]), "the least recently opened goes");
-    assert!(cache.holds(kept[1]));
+    assert!(cache.holds(first) && cache.holds(third) && cache.holds(newest));
+    assert!(!cache.holds(second), "the least recently opened goes");
+}
+
+#[test]
+fn many_small_lists_fit_where_one_huge_list_does_not() {
+    let cache = capped_at_three_lists();
+    let small: Vec<ConversationId> = (0..40).map(|_| filled(&cache, &[1])).collect();
+    let huge = filled(&cache, &ordinals(1000));
+
+    assert!(!cache.holds(huge), "a list over the whole cap is not kept");
+    assert!(small.iter().all(|chat| cache.holds(*chat)));
+}
+
+#[test]
+fn an_append_that_outgrows_the_cap_drops_the_oldest_chat() {
+    let cache = capped_at_three_lists();
+    let oldest = filled(&cache, &ordinals(100));
+    let growing = filled(&cache, &ordinals(100));
+    let other = filled(&cache, &ordinals(50));
+
+    cache.apply(&[TurnChange::Appended(growing, 101)]);
+
+    assert!(!cache.holds(oldest), "growth pushes the oldest out");
+    assert!(cache.holds(growing) && cache.holds(other));
 }
 
 #[test]
