@@ -120,4 +120,9 @@ fn only_the_exact_github_host_names_a_repo() {
     );
     assert_eq!(repo_of_url("https://example.com/github.com/a/b"), None);
     assert_eq!(repo_of_url("https://github.com/zain"), None);
+    assert_eq!(
+        repo_of_url("https://acme.ghe.com/zain/site/pull/1").as_deref(),
+        Some("zain/site")
+    );
+    assert_eq!(repo_of_url("https://evil.com#.ghe.com/zain/site"), None);
 }

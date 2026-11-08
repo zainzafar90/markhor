@@ -2,7 +2,8 @@ use std::path::Path;
 
 use crate::git::action_run::refuse;
 use crate::git::command::{READ_STEP, Tool, run};
-use crate::git::remote_url::path_on_github;
+use crate::git::gh_host::{configured_host_ok, pin};
+use crate::git::remote_url::host_and_path;
 use crate::git::repo::{branch_exists, git};
 use crate::op_error::OpError;
 
@@ -57,7 +58,14 @@ pub async fn is_github_remote(dir: &Path, remote: &str) -> Result<bool, OpError>
         return Err(refuse(Tool::Git, dir, &args, &output).await);
     }
 
-    Ok(path_on_github(output.stdout.trim()).is_some())
+    let url = output.stdout.trim();
+    let Some((host, _)) = host_and_path(url).filter(|(host, _)| configured_host_ok(host)) else {
+        return Ok(false);
+    };
+
+    pin(dir, host);
+
+    Ok(true)
 }
 
 /* the remote's HEAD, else main or master */

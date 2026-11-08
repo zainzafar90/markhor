@@ -20,6 +20,7 @@ rewritten, not copied verbatim.
   install is left to the user (from `apps/server/src/provider/Drivers/CodexDriver.ts` and
   `packages/provider-core/src/server/maintenanceResolver.ts`). pnpm, Volta, mise and Homebrew installs are not ported.
 - `src/chat-group/chat-group-create.rs`, `src/mcp/mcp-create-parts.rs`: a worktree branch named locally from the chat's first message (from `ThreadLaunchService.ts`, minus the model call).
+- `src/git/git-gh-host.rs`: GitHub Enterprise hosts (`*.ghe.com`, GH_HOST) and `isRequired` asked only on github.com (from `GitHubCredentials.ts` and `GitHubPullRequestApi.ts`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

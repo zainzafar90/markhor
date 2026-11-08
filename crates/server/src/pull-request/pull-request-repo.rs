@@ -1,7 +1,8 @@
 use std::path::Path;
 
 use crate::git::command::ToolError;
-use crate::git::remote_url::path_on_github;
+use crate::git::gh_host::{configured_host_ok, pin};
+use crate::git::remote_url::host_and_path;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 
@@ -33,11 +34,21 @@ pub fn repo_ok(repo: &str) -> bool {
         .is_some_and(|(owner, name)| plain(owner) && plain(name))
 }
 
-pub fn repo_of_remote(url: &str) -> Option<String> {
-    let path = path_on_github(url.trim())?.trim_end_matches('/');
+pub fn host_and_repo_of_remote(url: &str) -> Option<(String, String)> {
+    let (host, path) = host_and_path(url.trim())?;
+
+    if !configured_host_ok(host) {
+        return None;
+    }
+
+    let path = path.trim_end_matches('/');
     let path = path.strip_suffix(".git").unwrap_or(path);
 
-    repo_ok(path).then(|| path.to_owned())
+    repo_ok(path).then(|| (host.to_ascii_lowercase(), path.to_owned()))
+}
+
+pub fn repo_of_remote(url: &str) -> Option<String> {
+    host_and_repo_of_remote(url).map(|(_, repo)| repo)
 }
 
 fn not_github() -> OpError {
@@ -76,7 +87,11 @@ pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
         Err(other) => return Err(other.into()),
     };
 
-    repo_of_remote(&url).ok_or_else(not_github)
+    let (host, repo) = host_and_repo_of_remote(&url).ok_or_else(not_github)?;
+
+    pin(dir, &host);
+
+    Ok(repo)
 }
 
 #[cfg(test)]
@@ -93,6 +108,8 @@ mod tests {
             "https://GitHub.com/zain/site",
             "git@github.com:zain/site.git",
             "ssh://git@github.com/zain/site.git",
+            "https://acme.ghe.com/zain/site.git",
+            "git@acme.ghe.com:zain/site.git",
             "  https://github.com/zain/site.git\n",
         ] {
             assert_eq!(repo_of_remote(url).as_deref(), Some("zain/site"), "{url}");

@@ -3,6 +3,7 @@ use markhor_contract::pull_request_detail::PrHeader;
 use markhor_contract::pull_request_facts::{Mergeable, PrFailure, ReviewDecision};
 use serde::Deserialize;
 
+use crate::git::gh_host::configured_host_ok;
 use crate::git::pr_read::valid_oid;
 use crate::pull_request::gh::{JSON_CAP, read_text};
 use crate::pull_request::json::{Author, author_name, unreadable};
@@ -108,12 +109,19 @@ pub fn parse_header(text: &str, asked: u64) -> Result<PrHeader, PrFailure> {
 
 /* exact host, never a lookalike */
 pub fn repo_of_url(url: &str) -> Option<String> {
-    let path = url.strip_prefix("https://github.com/")?;
+    let path = https_path(url)?;
     let mut parts = path.split('/');
     let owner = parts.next().filter(|part| !part.is_empty())?;
     let name = parts.next().filter(|part| !part.is_empty())?;
 
     Some(format!("{owner}/{name}"))
+}
+
+/* path after an https host that passes the host rule */
+pub fn https_path(url: &str) -> Option<&str> {
+    let (host, path) = url.strip_prefix("https://")?.split_once('/')?;
+
+    configured_host_ok(host).then_some(path)
 }
 
 fn state_of(state: &str, draft: bool) -> Result<PrState, PrFailure> {

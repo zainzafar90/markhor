@@ -34,6 +34,8 @@ pub mod diff_stream;
 pub mod failure;
 #[path = "git-gh.rs"]
 pub mod gh;
+#[path = "git-gh-host.rs"]
+pub mod gh_host;
 #[path = "git-hook-trace.rs"]
 pub mod hook_trace;
 #[cfg(test)]

@@ -8,6 +8,7 @@ use crate::pull_request::checks_shape::{Context, Envelope, Pull};
 use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 use crate::pull_request::time::duration_ms;
+use crate::pull_request::view::https_path;
 
 pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$after:String){repository(owner:$owner,name:$name){pullRequest(number:$number){headRefOid viewerDidAuthor viewerLatestReviewRequest{id} commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100,after:$after){totalCount pageInfo{hasNextPage endCursor} nodes{__typename ... on CheckRun{name status conclusion detailsUrl startedAt completedAt isRequired(pullRequestNumber:$number)} ... on StatusContext{context state targetUrl isRequired(pullRequestNumber:$number)}}}}}}}}}}";
 
@@ -160,8 +161,7 @@ fn safe_link(url: Option<String>) -> Option<String> {
 }
 
 fn is_actions_run(url: &str) -> bool {
-    url.strip_prefix("https://github.com/")
-        .is_some_and(|path| path.contains("/actions/runs/"))
+    https_path(url).is_some_and(|path| path.contains("/actions/runs/"))
 }
 
 /* cancelled counts failing, as the ship bar does */
