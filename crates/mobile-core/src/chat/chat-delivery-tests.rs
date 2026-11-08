@@ -95,7 +95,11 @@ async fn a_refused_plain_send_held_for_the_user_notifies_the_inbox() {
     .await
     .unwrap();
 
-    assert!(seen.contains(&ChangeScope::Inbox), "{seen:?} {}", rig.posts());
+    assert!(
+        seen.contains(&ChangeScope::Inbox),
+        "{seen:?} {}",
+        rig.posts()
+    );
 }
 
 #[tokio::test(start_paused = true)]

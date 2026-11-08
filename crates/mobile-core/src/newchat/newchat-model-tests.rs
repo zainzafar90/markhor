@@ -56,7 +56,8 @@ async fn the_first_send_does_not_wait_for_a_stalled_model_save() {
 
     tokio::time::timeout(
         Duration::from_secs(5),
-        rig.session.create_chat(input(Some("claude-opus-5-5"), None)),
+        rig.session
+            .create_chat(input(Some("claude-opus-5-5"), None)),
     )
     .await
     .unwrap()

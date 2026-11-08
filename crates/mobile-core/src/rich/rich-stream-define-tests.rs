@@ -19,7 +19,10 @@ fn a_definition_that_arrives_late_resolves_earlier_references() {
 
 #[test]
 fn a_definition_nested_in_a_container_resolves_earlier_references() {
-    for tail in ["> [id]: https://example.test", "- [id]: https://example.test"] {
+    for tail in [
+        "> [id]: https://example.test",
+        "- [id]: https://example.test",
+    ] {
         let doc = format!("[x][id]\n\nNext\n\n{tail}");
         let mut stream = RichStream::default();
 
