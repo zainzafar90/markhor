@@ -21,16 +21,16 @@ export type ChatGroupDraft = {
   base?: string | null;
 };
 
-/* target 0 is the open chat */
+/* target 0 is the open chat unless it sits out */
 export function newChatGroupIds(
-  openChatId: string,
+  openChatId: string | null,
   count: number,
   mint: () => string = uuidV7,
 ): ChatGroupIds {
   return {
     groupId: mint(),
     targets: Array.from({ length: count }, (_, index) => ({
-      conversationId: index === 0 ? openChatId : mint(),
+      conversationId: index === 0 && openChatId !== null ? openChatId : mint(),
       commandId: mint(),
     })),
   };

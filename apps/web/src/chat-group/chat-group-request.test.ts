@@ -112,3 +112,14 @@ test("the built request is one the contract reader accepts", () => {
 
   assert.equal(parseWith(readCreateChatGroup, wire).ok, true);
 });
+
+test("with the open chat out of the group every target gets a new chat id", () => {
+  const ids = newChatGroupIds(null, 2, counter());
+  const request = buildGroupRequest(ids, { ...DRAFT, targets: DRAFT.targets.slice(0, 2) });
+
+  assert.equal(
+    request.targets.some((target) => target.conversation_id === OPEN_CHAT),
+    false,
+  );
+  assert.equal(new Set(request.targets.map((target) => target.conversation_id)).size, 2);
+});

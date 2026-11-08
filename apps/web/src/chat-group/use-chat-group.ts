@@ -11,7 +11,7 @@ import { checkChatGroup, type ChatGroupCheck } from "./chat-group-rules.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import type { ChatGroupPayload, ChatGroupSender } from "./chat-group-sender.ts";
 import { partnerTarget, targetFromChat, type ChatGroupTarget } from "./chat-group-target.ts";
-import { OFF, planReducer } from "./chat-group-targets.ts";
+import { OFF, planReducer, type OpenSeat } from "./chat-group-targets.ts";
 import { useChatGroupBase, type ChatGroupBase } from "./use-chat-group-base.ts";
 import { useChatGroupSend, type ChatGroupSendControls } from "./use-chat-group-send.ts";
 
@@ -28,6 +28,7 @@ export type ChatGroup = {
   on: boolean;
   targets: ChatGroupTarget[];
   others: ChatGroupTarget[];
+  open: OpenSeat;
   check: ChatGroupCheck;
   first: ChatGroupFirst | null;
   send: ChatGroupSendControls;
@@ -39,6 +40,8 @@ export type ChatGroup = {
   addPartner(): void;
   change(index: number, patch: Partial<ChatGroupTarget>): void;
   remove(index: number): void;
+  leaveOpen(): void;
+  joinOpen(): void;
 };
 
 type ChatGroupInput = {
@@ -49,6 +52,18 @@ type ChatGroupInput = {
   controls: ChatControls;
   summary: ConversationSummary | null;
 };
+
+function groupTargets(
+  first: ChatGroupTarget | null,
+  others: ChatGroupTarget[],
+  open: OpenSeat,
+): ChatGroupTarget[] {
+  if (first === null) {
+    return [];
+  }
+
+  return open === "in" ? [first, ...others] : others;
+}
 
 export function useChatGroup(input: ChatGroupInput): ChatGroup {
   const { store, harness, chat, controls, summary } = input;
@@ -68,7 +83,8 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
     environment !== null;
   const on = available && plan.on;
   const others = on ? plan.others : [];
-  const targets = first === null ? [] : [first, ...others];
+  const open: OpenSeat = on ? plan.open : "in";
+  const targets = groupTargets(first, others, open);
   const place = {
     projectId: summary?.project_id ?? null,
     worktree: (summary?.worktree_id ?? null) !== null,
@@ -85,15 +101,18 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
       return;
     }
 
-    const request = buildGroupRequest(newChatGroupIds(input.conversationId, targets.length), {
-      text: payload.text,
-      projectId: place.projectId,
-      placement: check.placement,
-      targets,
-      attachments: payload.attachments,
-      imagesAsFiles: payload.imagesAsFiles,
-      base: base.value,
-    });
+    const request = buildGroupRequest(
+      newChatGroupIds(open === "in" ? input.conversationId : null, targets.length),
+      {
+        text: payload.text,
+        projectId: place.projectId,
+        placement: check.placement,
+        targets,
+        attachments: payload.attachments,
+        imagesAsFiles: payload.imagesAsFiles,
+        base: base.value,
+      },
+    );
 
     send.begin(request, () => {
       onSent();
@@ -107,6 +126,7 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
     on,
     targets,
     others,
+    open,
     check,
     first:
       first === null
@@ -140,5 +160,7 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
     add: (target) => dispatch({ kind: "add", target }),
     change: (index, patch) => dispatch({ kind: "change", index, patch }),
     remove: (index) => dispatch({ kind: "remove", index }),
+    leaveOpen: () => dispatch({ kind: "leave-open" }),
+    joinOpen: () => dispatch({ kind: "join-open" }),
   };
 }
