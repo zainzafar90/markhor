@@ -1,4 +1,8 @@
-import { readAttachmentStatus, readCopyAttachment, readNewAttachment } from "./attachment-contract.ts";
+import {
+  readAttachmentStatus,
+  readCopyAttachment,
+  readNewAttachment,
+} from "./attachment-contract.ts";
 import { readBlock } from "../run/block-contract.ts";
 import { readSubmitCommand } from "../run/command-contract.ts";
 import { readEvent } from "../run/event-contract.ts";

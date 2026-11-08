@@ -234,5 +234,8 @@ test("the images-as-files choice survives a reload and a settle", () => {
   reloaded.settle("c1", held.record.id, "edited");
 
   assert.equal(createUnsentStore(storage).list("c1")[0]?.imagesAsFiles, true);
-  assert.equal(createUnsentStore(memoryStorage()).begin("c1", "x", null).record.imagesAsFiles, false);
+  assert.equal(
+    createUnsentStore(memoryStorage()).begin("c1", "x", null).record.imagesAsFiles,
+    false,
+  );
 });

@@ -72,7 +72,7 @@ pub struct AttachmentStatus {
     pub state: UploadState,
 }
 
-/* the chat that will send the copy; none keeps the owner */
+/* the chat sending the copy */
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CopyAttachment {

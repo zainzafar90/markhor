@@ -42,7 +42,7 @@ export type NewAttachment = {
   thumbnail?: string;
 };
 
-/* the chat that will send the copy; none keeps the owner */
+/* the chat sending the copy */
 export type CopyAttachment = { conversation_id?: string };
 
 export type AttachmentStatus = {

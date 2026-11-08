@@ -21,8 +21,11 @@ export type AttachmentApi = {
     offset: number,
     chunk: Blob,
   ): Promise<ApiResult<AttachmentStatus>>;
-  /* a new id for a sent file, claimable in that chat */
-  copyAttachment(attachmentId: string, conversationId: string): Promise<ApiResult<AttachmentStatus>>;
+  /* copy claimable in the given chat */
+  copyAttachment(
+    attachmentId: string,
+    conversationId: string,
+  ): Promise<ApiResult<AttachmentStatus>>;
   removeAttachment(attachmentId: string): Promise<ApiResult<OkReply>>;
   /* needs the bearer header; never a bare URL */
   attachmentBytes(attachmentId: string, which: AttachmentBytes): Promise<ApiResult<Blob>>;

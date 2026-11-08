@@ -193,3 +193,23 @@ test("dispose revokes previews and stops uploads and their retry timers", async 
   assert.equal(server.log.length, calls);
   assert.equal(urls.live.size, 0);
 });
+
+test("adopted files show as ready tiles and are kept in the draft", () => {
+  const { staging, storage } = setup();
+  const ref = {
+    attachment_id: "01920000-0000-7000-8000-0000000000f1",
+    name: "kept.png",
+    mime: "image/png",
+    kind: "image" as const,
+    size: 4,
+    width: null,
+    height: null,
+    thumbnail: false,
+  };
+
+  staging.adopt(CONVERSATION, [ref]);
+
+  assert.equal(staging.tiles(CONVERSATION)[0]?.name, "kept.png");
+  assert.equal(staging.tiles(CONVERSATION)[0]?.state.kind, "ready");
+  assert.equal(storage.items.size, 1);
+});

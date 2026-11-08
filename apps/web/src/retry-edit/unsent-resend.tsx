@@ -9,6 +9,7 @@ import { finishResend } from "./resend-finish.ts";
 import { surelyNotDone } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { resendUnsent, useUnsent } from "./resend-unsent.ts";
+import { restoreFiles } from "./files/resend-unsent-restore.ts";
 import type { Unsent } from "./resend-unsent-store.ts";
 
 /* one article per operation that did not finish */
@@ -65,7 +66,21 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
   }
 
   /* never discard: text would be lost */
-  function toComposer(): void {
+  async function toComposer(): Promise<void> {
+    const restored = await restoreFiles(
+      session.api,
+      session.staging,
+      chat,
+      unsent.attachments,
+      session.reportUnauthorized,
+    );
+
+    if (restored.kind === "failed") {
+      resendUnsent.fail(chat, unsent.id, `Files not restored. ${restored.message}`);
+
+      return;
+    }
+
     insertIntoComposer(chat, unsent.text ?? "");
     resendUnsent.remove(chat, unsent.id);
   }
@@ -102,7 +117,7 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
           busy={false}
           error={null}
           onSend={rewind === null ? sendAgain : (text) => void finishRewind(text)}
-          onCancel={toComposer}
+          onCancel={() => void toComposer()}
         />
       )}
     </article>
