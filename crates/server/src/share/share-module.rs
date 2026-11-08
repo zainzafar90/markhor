@@ -11,6 +11,8 @@ pub mod items;
 pub mod markdown;
 #[path = "share-options.rs"]
 pub mod options;
+#[path = "share-question.rs"]
+pub mod question;
 #[path = "share-read.rs"]
 pub mod read;
 #[path = "share-redact.rs"]
