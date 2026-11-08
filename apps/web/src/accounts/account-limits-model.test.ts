@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { AgentCliList } from "../contract/agent/agent-cli-contract.ts";
 import type { AccountView } from "../contract/agent/account-contract.ts";
 import type { AccountLimits, LimitsReply } from "../contract/agent/usage-limits-contract.ts";
-import { limitChipLines, limitEndView } from "./account-limits-model.ts";
+import { cachedSignIn, limitChipLines, limitEndView } from "./account-limits-model.ts";
 
 const WORK = "01920000-0000-7000-8000-00000000a001";
 const PERSONAL = "01920000-0000-7000-8000-00000000a002";
@@ -194,4 +195,15 @@ test("a chat whose account was removed is named as such, not as Default", () => 
   });
 
   assert.equal(view?.head, "Limit reached on removed account");
+});
+
+test("a missing agents cache reads as no native sign-in, so Default is not offered", () => {
+  const list = {
+    environment_id: "env",
+    agents: [{ harness: "claude", sign_in: "signed_in" }],
+  } as unknown as AgentCliList;
+
+  assert.equal(cachedSignIn(undefined, "claude"), undefined);
+  assert.equal(cachedSignIn(list, "codex"), undefined);
+  assert.equal(cachedSignIn(list, "claude"), "signed_in");
 });

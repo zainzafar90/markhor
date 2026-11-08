@@ -1,6 +1,6 @@
 import { formatClock } from "../schedule/schedule-describe.ts";
 import type { AccountView } from "../contract/agent/account-contract.ts";
-import type { SignInState } from "../contract/agent/agent-cli-contract.ts";
+import type { AgentCliList, SignInState } from "../contract/agent/agent-cli-contract.ts";
 import type { EndReason } from "../contract/run/run-end-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type {
@@ -71,6 +71,14 @@ function limitsOf(
   }
 
   return reply.accounts.find((each) => each.account_id === account)?.latest ?? null;
+}
+
+/* cached list only: reading it never probes agents */
+export function cachedSignIn(
+  list: AgentCliList | undefined,
+  harness: Harness,
+): SignInState | undefined {
+  return list?.agents.find((agent) => agent.harness === harness)?.sign_in;
 }
 
 export function limitEndView(input: {
