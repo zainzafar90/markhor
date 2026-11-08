@@ -187,6 +187,7 @@ export function createTranscriptStore(
       setPhase(phase);
     },
     activeRunId: () => runs.activeRunId(blocks),
+    queueSkip: runs.queueSkip,
     runClock: runs.clock,
     appliedSeq: () => seq,
     applyEvent(event) {

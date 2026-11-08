@@ -13,6 +13,8 @@ import { SendNowButton } from "../steer/send-now-button.tsx";
 import { useQueuedSteer } from "../steer/use-queued-steer.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import "../styles/queued-message.css";
+import { useQueueSkip } from "../transcript/view/transcript-hooks.ts";
+import { queueSkipText } from "./queue-skip-text.ts";
 import { moveTarget, useQueueOrder } from "./queue-order.ts";
 import { QueuedActions } from "./queued-actions.tsx";
 import { QueuedEditForm } from "./queued-edit-form.tsx";
@@ -40,6 +42,7 @@ export function QueuedMessage(props: {
   const up = moveTarget(order, props.commandId, -1);
   const down = moveTarget(order, props.commandId, 1);
   const queuedSteer = useQueuedSteer(props.store, props.block, draft ?? props.block.text);
+  const skip = useQueueSkip(props.store);
   const mounted = useHeldEdit(props.commandId, draft, props.block.text);
 
   async function run(call: () => Promise<ApiResult<unknown>>, onDone?: () => void) {
@@ -165,7 +168,7 @@ export function QueuedMessage(props: {
         </p>
       )}
       <p className="message-hint" role="status">
-        {action.kind === "note" ? action.message : null}
+        {action.kind === "note" ? action.message : queueSkipText(skip)}
       </p>
     </article>
   );
