@@ -24,4 +24,17 @@ class ComposerImageShrinkTest {
         assertEquals(1500 to 750, fitEdge(4000, 2000, 2000, 0.75f))
         assertEquals(800 to 600, fitEdge(800, 600, 2000, 1f))
     }
+
+    @Test
+    fun exifOrientationBecomesRotationAndMirror() {
+        assertEquals(ExifTurn(0, false), exifTurn(1))
+        assertEquals(ExifTurn(0, true), exifTurn(2))
+        assertEquals(ExifTurn(180, false), exifTurn(3))
+        assertEquals(ExifTurn(180, true), exifTurn(4))
+        assertEquals(ExifTurn(90, true), exifTurn(5))
+        assertEquals(ExifTurn(90, false), exifTurn(6))
+        assertEquals(ExifTurn(270, true), exifTurn(7))
+        assertEquals(ExifTurn(270, false), exifTurn(8))
+        assertEquals(ExifTurn(0, false), exifTurn(0))
+    }
 }
