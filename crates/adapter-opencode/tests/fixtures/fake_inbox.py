@@ -49,6 +49,7 @@ def steer_prompt(handler, session, body, emit, conf):
 
 
 def cancel_steer(handler, session, inbox, conf):
+    time.sleep(conf.get("cancel_delay", 0))
     if conf.get("cancel") == "fail":
         return handler.reply(500, {"name": "UnknownError", "message": "database is locked"})
     with cond:

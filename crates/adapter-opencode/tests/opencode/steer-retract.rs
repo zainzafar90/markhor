@@ -100,3 +100,18 @@ async fn a_5xx_steer_that_then_runs_is_still_delivered_once() {
     assert_eq!(delivered(&events), [only.command_id], "{events:?}");
     assert!(unknown(&events).is_empty(), "{events:?}");
 }
+
+#[tokio::test]
+async fn a_hung_post_and_take_back_share_one_request_deadline() {
+    let fake = fake_with(
+        "stuck-steer-turn",
+        json!({"steer": "hang", "cancel_delay": 30.0}),
+    );
+    let timeouts = Timeouts {
+        request: Duration::from_secs(1),
+        ..hold(SHORT_HOLD)
+    };
+    let (_, waited) = steered(&fake, timeouts, &[steer("stranded")]).await;
+
+    assert!(waited < Duration::from_millis(1600), "waited {waited:?}");
+}

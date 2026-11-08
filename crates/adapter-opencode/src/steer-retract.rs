@@ -1,6 +1,6 @@
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::ids::CommandId;
-use tokio::time::{Instant, timeout, timeout_at};
+use tokio::time::{Instant, timeout_at};
 
 use crate::drive::Driver;
 use crate::http::HttpError;
@@ -67,12 +67,12 @@ impl Driver {
     pub(crate) async fn cancel_stranded_steers(&mut self) {
         let (posting, mut stranded) = self.steering.stranded();
 
-        if let Some(post) = posting {
-            stranded.extend(self.settle_posting(post).await);
-        }
-
-        /* one DELETE at a time, one deadline */
+        /* the POST wait and every DELETE share one deadline */
         let deadline = Instant::now() + self.timeouts.request;
+
+        if let Some(post) = posting {
+            stranded.extend(self.settle_posting(post, deadline).await);
+        }
 
         for (inbox, sent) in stranded {
             let Some(reason) = self.retract(&inbox, sent.unknown, deadline).await else {
@@ -92,14 +92,14 @@ impl Driver {
         }
     }
 
-    async fn settle_posting(&self, post: Posting) -> Option<(String, Sent)> {
+    async fn settle_posting(&self, post: Posting, deadline: Instant) -> Option<(String, Sent)> {
         let Posting {
             inbox,
             command_id,
             mut task,
         } = post;
 
-        let outcome = match timeout(self.timeouts.request, &mut task).await {
+        let outcome = match timeout_at(deadline, &mut task).await {
             Ok(joined) => post_outcome(command_id, joined),
             Err(_) => {
                 task.abort();
