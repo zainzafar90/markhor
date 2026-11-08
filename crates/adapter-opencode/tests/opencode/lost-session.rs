@@ -2,7 +2,9 @@ use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::run_end::RunNotice;
 
-use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts, text_of};
+use serde_json::json;
+
+use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fake_with, fast_timeouts, text_of};
 
 async fn resume(fake: &FakeOpenCode, session: &str) -> Vec<AdapterEvent> {
     let mut request = fake.request();
@@ -51,4 +53,31 @@ async fn a_session_lookup_that_errors_otherwise_stays_a_failure() {
         "{events:?}"
     );
     assert!(fake.calls("POST", "/api/session").is_empty());
+}
+
+#[tokio::test]
+async fn a_session_lost_after_lookup_starts_fresh_once_with_a_notice() {
+    let fake = fake_with("text-turn", json!({ "prompt_failure": "gone" }));
+    let events = resume(&fake, "ses_existing1").await;
+
+    assert_eq!(events[1], AdapterEvent::Notice(RunNotice::context_lost()));
+    assert!(matches!(
+        &events[2],
+        AdapterEvent::SessionStarted { native_session_id, .. } if native_session_id.0 == "ses_fake2"
+    ));
+    assert_eq!(text_of(&events), "Hello there!");
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            ..
+        }
+    ));
+    assert_eq!(fake.calls("POST", "/api/session").len(), 1);
+    assert_eq!(
+        fake.calls("POST", "/api/session/ses_existing1/prompt")
+            .len(),
+        1
+    );
+    assert_eq!(fake.calls("POST", "/api/session/ses_fake2/prompt").len(), 1);
 }

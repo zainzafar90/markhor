@@ -32,6 +32,7 @@ impl Driver {
                         .map(str::to_owned)
                 });
             }
+            Ok(Ok(reply)) if self.session_vanished(&reply) => return self.start_fresh().await,
             Ok(Ok(reply)) => {
                 if reply.status < 500 || !self.prompt_stored().await {
                     return Some(Outcome::Rejected(format!(

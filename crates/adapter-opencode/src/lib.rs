@@ -34,6 +34,8 @@ mod form;
 mod form_answer;
 #[path = "form-drive.rs"]
 mod form_drive;
+#[path = "fresh-start.rs"]
+mod fresh_start;
 #[path = "opencode-group.rs"]
 mod group;
 #[path = "opencode-history.rs"]

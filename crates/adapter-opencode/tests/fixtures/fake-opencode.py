@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
-# error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
+# error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500; gone: existing sessions 404).
 # mcp_delay (seconds before /api/mcp replies), mcp_data, shell (fake_shell.py).
 # busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
@@ -178,6 +178,8 @@ class Handler(JsonHandler):
             user, failure = (body or {}).get("id") or f"msg_user_{session}", conf.get("prompt_failure")
             if failure == "lost":
                 return self.reply(500, {"name": "UnknownError"})
+            if failure == "gone" and session.startswith("ses_existing"):
+                return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
             prompted[session] = user
             return prompt_reply(self, conf, session, user, tail, run)
         return self.reply(404, {"name": "NotFound"})

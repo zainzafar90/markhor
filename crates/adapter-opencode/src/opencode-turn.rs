@@ -11,6 +11,7 @@ use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, native_end};
+use crate::fresh_start::FreshStart;
 use crate::interrupt::became_true;
 use crate::model_list::PROBE_LIMIT;
 use crate::prompt_api::first_input;
@@ -69,6 +70,7 @@ pub async fn run_turn(setup: TurnSetup) {
         api,
         model,
         lost,
+        fresh_model,
     } = match prepared {
         Ok(prepared) => prepared,
         Err(reason) => {
@@ -91,7 +93,7 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    let (prompt, steering) = first_input(&api, &request, files, steers);
+    let (prompt, steering) = first_input(&api, &request, files.clone(), steers);
     let mut driver = Driver::new(
         api,
         live,
@@ -102,6 +104,12 @@ pub async fn run_turn(setup: TurnSetup) {
         steering,
     );
 
+    driver.fresh = fresh_model.map(|model| FreshStart {
+        request: request.clone(),
+        rules,
+        files,
+        model,
+    });
     driver.expect(&request);
     driver.trigger_mcp();
 
