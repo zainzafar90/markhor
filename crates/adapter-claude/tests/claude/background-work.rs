@@ -101,3 +101,29 @@ async fn a_wake_turn_that_switches_plan_mode_while_parked_is_never_reused() {
     assert!(parked_then_completed(&events), "{events:?}");
     assert_eq!(spawns(&fake), 2, "the drifted process was reused");
 }
+
+#[tokio::test]
+async fn a_parked_agent_holding_a_run_credential_is_never_reused() {
+    use markhor_contract::agent_mcp::{McpAttach, McpToken, TurnSpawn};
+
+    let fake = fake("warm", "background-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let mut first = fake.request(false, None);
+
+    first.spawn = TurnSpawn {
+        mcp: Some(McpAttach {
+            url: "http://127.0.0.1:4455/mcp".to_owned(),
+            token: McpToken::new("zmcp_first-run".to_owned()),
+            read_only_tools: Vec::new(),
+        }),
+        ..TurnSpawn::default()
+    };
+
+    let (_, events) = run(&adapter, first.clone()).await;
+
+    assert!(parked_then_completed(&events), "{events:?}");
+
+    run(&adapter, next_turn(&first, "Second prompt")).await;
+
+    assert_eq!(spawns(&fake), 2, "a stale credential was reused");
+}
