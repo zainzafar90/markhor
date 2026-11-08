@@ -26,6 +26,7 @@ pub fn parse_pull(text: &str) -> Result<Pull, PrFailure> {
         .ok_or_else(|| unreadable("conversation", "no pull request in the reply"))
 }
 
+#[cfg(test)]
 pub fn parse_conversation(text: &str) -> Result<PrConversation, PrFailure> {
     build_conversation(parse_pull(text)?)
 }
