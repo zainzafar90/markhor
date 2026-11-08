@@ -8,7 +8,7 @@ use markhor_contract::agent_cli::SignInState;
 use crate::account::chat_counts::chat_counts;
 use crate::account::folder::found_folders;
 use crate::account::login::login_command;
-use crate::account::status::{AccountStatus, StatusCache};
+use crate::account::status::{AccountStatus, InFlight, StatusCache};
 use crate::account::store::{AccountRow, all_ids, list_active};
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
@@ -24,6 +24,7 @@ pub struct Accounts {
     pub(super) cli: AgentCliConfig,
     pub(super) warm: Arc<WarmChats>,
     pub(super) cache: StatusCache,
+    probing: InFlight,
 }
 
 impl Accounts {
@@ -39,21 +40,27 @@ impl Accounts {
             cli: cli.clone(),
             warm: warm.clone(),
             cache: StatusCache::default(),
+            probing: InFlight::default(),
         })
     }
 
-    /* refresh asks every CLI; else only never-asked accounts */
-    pub async fn list(&self, refresh: bool) -> Result<AccountList, OpError> {
+    /* refresh waits on every CLI; else never-asked accounts fill in later */
+    pub async fn list(self: &Arc<Self>, refresh: bool) -> Result<AccountList, OpError> {
         let (rows, counts, known) = self
             .store
             .read(|conn| Ok((list_active(conn)?, chat_counts(conn)?, all_ids(conn)?)))
             .await?;
-        let asks = rows
-            .iter()
-            .filter(|row| refresh || self.cache.get(row.account_id).is_none())
-            .map(|row| self.check(row));
 
-        join_all(asks).await;
+        if refresh {
+            join_all(rows.iter().map(|row| self.check(row))).await;
+        } else {
+            for row in rows
+                .iter()
+                .filter(|row| self.cache.get(row.account_id).is_none())
+            {
+                self.probe_later(row);
+            }
+        }
 
         let mut accounts = Vec::new();
 
@@ -71,6 +78,20 @@ impl Accounts {
             accounts,
             found,
         })
+    }
+
+    fn probe_later(self: &Arc<Self>, row: &AccountRow) {
+        if !self.probing.claim(row.account_id) {
+            return;
+        }
+
+        let service = self.clone();
+        let row = row.clone();
+
+        tokio::spawn(async move {
+            service.check(&row).await;
+            service.probing.release(row.account_id);
+        });
     }
 
     pub(super) fn view(&self, row: &AccountRow, chats: u64) -> Result<AccountView, OpError> {

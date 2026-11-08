@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use markhor_contract::agent_cli::SignInState;
@@ -34,6 +34,23 @@ impl StatusCache {
     }
 }
 
+/* accounts whose probe is running now */
+#[derive(Default)]
+pub struct InFlight {
+    ids: Mutex<HashSet<AccountId>>,
+}
+
+impl InFlight {
+    /* false when a probe already holds it */
+    pub fn claim(&self, id: AccountId) -> bool {
+        lock(&self.ids).insert(id)
+    }
+
+    pub fn release(&self, id: AccountId) {
+        lock(&self.ids).remove(&id);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,5 +76,17 @@ mod tests {
 
         cache.forget(id);
         assert_eq!(cache.get(id), None);
+    }
+
+    #[test]
+    fn a_probe_is_claimed_once_until_it_is_released() {
+        let flight = InFlight::default();
+        let id = AccountId::new_v7();
+
+        assert!(flight.claim(id));
+        assert!(!flight.claim(id));
+
+        flight.release(id);
+        assert!(flight.claim(id));
     }
 }
