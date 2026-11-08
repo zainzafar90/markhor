@@ -1,6 +1,8 @@
+import type { ApiResult } from "../../api/api-result.ts";
 import type { WorktreeApi } from "../../worktrees/worktree-api.ts";
 import type { MockJournal } from "../mock-journal.ts";
-import type { Run } from "../mock-reply.ts";
+import type { MockDevicesOptions } from "../mock-devices.ts";
+import { rejection, type Run } from "../mock-reply.ts";
 import {
   getMockEnvCopy,
   getMockWorktreeSettings,
@@ -19,16 +21,31 @@ import {
   rerunMockSetup,
 } from "./mock-worktree-move.ts";
 
-export function mockWorktreeApi(journal: MockJournal, read: Run, write: Run): WorktreeApi {
+export function mockWorktreeApi(
+  journal: MockJournal,
+  read: Run,
+  write: Run,
+  devices: MockDevicesOptions,
+): WorktreeApi {
+  /* the server refuses link-paired devices */
+  const ownerWrite =
+    <T>(change: () => ApiResult<T>) =>
+    () =>
+      devices.owner
+        ? change()
+        : rejection(journal, "owner_only", "only an owner device may change worktree settings");
+
   return {
     listBases: (projectId) => read(() => listMockBases(journal, projectId)),
     listReusableWorktrees: (projectId) => read(() => listMockReusable(journal, projectId)),
     getWorktreeSettings: () => read(() => getMockWorktreeSettings(journal)),
-    setWorktreeSettings: (body) => write(() => setMockWorktreeSettings(journal, body)),
+    setWorktreeSettings: (body) => write(ownerWrite(() => setMockWorktreeSettings(journal, body))),
     getEnvCopy: (projectId) => read(() => getMockEnvCopy(journal, projectId)),
-    setEnvCopy: (projectId, body) => write(() => setMockEnvCopy(journal, projectId, body)),
+    setEnvCopy: (projectId, body) =>
+      write(ownerWrite(() => setMockEnvCopy(journal, projectId, body))),
     getNewChats: (projectId) => read(() => getMockNewChats(journal, projectId)),
-    setNewChats: (projectId, body) => write(() => setMockNewChats(journal, projectId, body)),
+    setNewChats: (projectId, body) =>
+      write(ownerWrite(() => setMockNewChats(journal, projectId, body))),
     renameBranch: (worktreeId, branch) =>
       write(() => renameMockBranch(journal, worktreeId, branch)),
     forceRemoveWorktree: (worktreeId, body) =>

@@ -16,6 +16,7 @@ fn main() {
         "speech_resume",
         "speech_stop",
         "preview_pop_out",
+        "folder_reveal",
         "mobile_pair",
         "mobile_page_token",
         "mobile_store_token",

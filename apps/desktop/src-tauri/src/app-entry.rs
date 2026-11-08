@@ -142,6 +142,8 @@ mod window {
     pub mod commands;
     #[path = "external-links.rs"]
     pub mod external;
+    #[path = "folder-reveal.rs"]
+    pub mod folder;
     #[path = "main-window.rs"]
     pub mod main;
     #[path = "app-menu.rs"]

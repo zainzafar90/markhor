@@ -44,6 +44,7 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .permission("allow-speech-resume")
         .permission("allow-speech-stop")
         .permission("allow-preview-pop-out")
+        .permission("allow-folder-reveal")
         .permission("core:window:allow-start-dragging")
         .permission("core:window:allow-internal-toggle-maximize");
 
