@@ -4,7 +4,11 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::ChildStdout;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc};
 
+use crate::acp_sign_in_link::{SignInLink, link_in_stdout_line};
 use crate::acp_wire::{Incoming, parse_line};
+
+/* sign-in only: gets links found among stray lines */
+pub type LinkSink = Box<dyn FnMut(SignInLink) + Send>;
 
 /* cap one frame; memory guard */
 pub const MAX_LINE: usize = 16 * 1024 * 1024;
@@ -26,6 +30,7 @@ pub async fn read_loop(
     stdout: ChildStdout,
     inbound: mpsc::Sender<Inbound>,
     budget: Arc<Semaphore>,
+    mut on_link: Option<LinkSink>,
 ) {
     let mut reader = BufReader::new(stdout);
     let mut line = Vec::new();
@@ -41,7 +46,7 @@ pub async fn read_loop(
         let frame = match read {
             Ok(0) => return,
             Ok(_) if line.len() > MAX_LINE => Inbound::Failed("an agent line was too long".into()),
-            Ok(_) => frame_of(&line, &budget).await,
+            Ok(_) => frame_of(&line, &budget, on_link.as_mut()).await,
             Err(error) => Inbound::Failed(format!("cannot read the agent: {error}")),
         };
         let stop = matches!(frame, Inbound::Failed(_));
@@ -52,7 +57,7 @@ pub async fn read_loop(
     }
 }
 
-async fn frame_of(line: &[u8], budget: &Arc<Semaphore>) -> Inbound {
+async fn frame_of(line: &[u8], budget: &Arc<Semaphore>, on_link: Option<&mut LinkSink>) -> Inbound {
     let Ok(text) = std::str::from_utf8(line) else {
         tracing::debug!(bytes = line.len(), "agent line is not UTF-8");
 
@@ -63,6 +68,10 @@ async fn frame_of(line: &[u8], budget: &Arc<Semaphore>) -> Inbound {
         Ok(message) => hold(message, line.len(), budget).await,
         Err(error) => {
             tracing::debug!(%error, bytes = line.len(), "agent line is not JSON-RPC");
+
+            if let (Some(on_link), Some(link)) = (on_link, link_in_stdout_line(text)) {
+                on_link(link);
+            }
 
             Inbound::Bad
         }

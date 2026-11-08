@@ -196,6 +196,18 @@ async fn the_link_the_agent_gives_its_browser_command_is_reported() {
 }
 
 #[tokio::test]
+async fn the_link_line_the_agent_prints_on_stdout_is_reported() {
+    let agy = Agy::new(json!({ "stdout_url": AUTH_URL, "authenticate_sleep": 1 }));
+
+    agy.sign_in(Duration::from_secs(10)).await.unwrap();
+
+    let links = agy.links.lock().unwrap();
+
+    assert_eq!(links.first().map(|link| link.state.as_str()), Some("abc"));
+    assert_eq!(links[0].authorization_url, AUTH_URL);
+}
+
+#[tokio::test]
 async fn a_terminal_method_gives_the_args_and_env_to_run_and_signs_nobody_in() {
     let agy = Agy::new(json!({ "methods": [
         { "id": "key", "name": "Key" },

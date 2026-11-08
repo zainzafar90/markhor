@@ -13,6 +13,16 @@ fn google_consent_url_with_a_loopback_return_is_read() {
 }
 
 #[test]
+fn the_agy_stdout_line_carries_a_link_but_a_foreign_url_does_not() {
+    let line = format!("{STDOUT_PREFIX}{GOOD}\n");
+    let foreign = format!("{STDOUT_PREFIX}https://evil.example/o/oauth2/v2/auth?state=a\n");
+
+    assert!(link_in_stdout_line(&line).is_some());
+    assert!(link_in_stdout_line(&foreign).is_none());
+    assert!(link_in_stdout_line(GOOD).is_none());
+}
+
+#[test]
 fn only_the_helper_line_carries_a_link() {
     let line = format!("{LINK_MARKER}{GOOD}\n");
 

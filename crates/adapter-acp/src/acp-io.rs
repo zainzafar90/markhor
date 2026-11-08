@@ -7,7 +7,7 @@ use tokio::process::{ChildStdin, ChildStdout};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
 use tokio::task::JoinSet;
 
-use crate::acp_inbound::{Inbound, buffer_budget, read_loop};
+use crate::acp_inbound::{Inbound, LinkSink, buffer_budget, read_loop};
 use crate::acp_watch::Watch;
 use crate::acp_wire::{Incoming, notification_line, request_line, result_line};
 
@@ -36,12 +36,20 @@ pub struct Conn {
 
 impl Conn {
     pub fn attach(stdin: ChildStdin, stdout: ChildStdout) -> Self {
+        Self::attach_with_links(stdin, stdout, None)
+    }
+
+    pub fn attach_with_links(
+        stdin: ChildStdin,
+        stdout: ChildStdout,
+        on_link: Option<LinkSink>,
+    ) -> Self {
         let (out, lines) = mpsc::channel(OUTBOUND_BUFFER);
         let (inbound, input) = mpsc::channel(INBOUND_BUFFER);
         let mut tasks = JoinSet::new();
 
         tasks.spawn(write_loop(stdin, lines, inbound.downgrade()));
-        tasks.spawn(read_loop(stdout, inbound, buffer_budget()));
+        tasks.spawn(read_loop(stdout, inbound, buffer_budget(), on_link));
 
         Self {
             out,
