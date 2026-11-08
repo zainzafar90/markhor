@@ -42,6 +42,8 @@ mod steer_gap;
 mod turn;
 #[path = "pi-warm.rs"]
 mod warm;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "warm-barrier.rs"]
 mod warm_barrier;
 #[path = "warm-parked.rs"]

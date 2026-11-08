@@ -28,3 +28,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+`tests/fixtures/t3/real-turn.jsonl` is trimmed from the T3 Code (MIT) recorded pi transcript
+`apps/server/src/orchestration-v2/testkit/fixtures/simple/pi_transcript.ndjson` and is used by
+`tests/pi/t3-wire.rs`.
