@@ -2,6 +2,8 @@ import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import type { CommandStatus } from "../../contract/run/command-contract.ts";
+import { AttachmentPicker } from "../../attachments/attachment-picker.tsx";
+import { AttachmentStrip } from "../../attachments/attachment-strip.tsx";
 import { MessageAttachments } from "../../attachments/message-attachments.tsx";
 import { QueuedMessage } from "../../queue/queued-message.tsx";
 import { ResendButtons } from "../../retry-edit/resend-buttons.tsx";
@@ -81,6 +83,10 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
         <MessageEditBox
           initial={readEditDraft(draftKey) ?? block.text}
           onChange={(text) => writeEditDraft(draftKey, text)}
+          files={{
+            above: <AttachmentStrip conversationId={resend.files.key} tiles={resend.files.tiles} />,
+            picker: <AttachmentPicker onFiles={resend.files.add} />,
+          }}
           label="Edit message"
           sendLabel="Send"
           busy={resend.state.kind === "checking"}

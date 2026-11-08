@@ -8,6 +8,7 @@ import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import { clearEditDraft, editDraftKey } from "../transcript/message/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { planFailedRetry, type FailedRetryPlan } from "./resend-failed-plan.ts";
+import { useEditFiles } from "./files/use-edit-files.ts";
 import { useResendCopies } from "./files/use-resend-copies.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
 import type { ResendRewind } from "./resend-rewind.ts";
@@ -27,6 +28,8 @@ export type Resend = {
   afterRewind(text: string | null): (reply: RewindReply) => void;
   /* stored before it is sent */
   rewind: ResendRewind;
+  /* new files added while editing */
+  files: ReturnType<typeof useEditFiles>;
 };
 
 export function useResend(
@@ -42,7 +45,15 @@ export function useResend(
   const retryId = useRef<string | undefined>(undefined);
   const retryOf = useRef<string | undefined>(undefined);
   const attempt = useRef(0);
-  const { dropCopies, keepingFiles, keepFiles } = useResendCopies(block, chat, attempt);
+  const files = useEditFiles(chat, blockId);
+  const { dropCopies, keepingFiles, keepFiles } = useResendCopies(block, chat, attempt, {
+    ids: () => {
+      const gate = files.gate();
+
+      return gate.kind === "ready" ? gate.ids : [];
+    },
+    sent: files.taken,
+  });
 
   function finish(text: string, id: string): ResendOutcome {
     return finishResend(resendSendDeps(session, store), chat, id, text);
@@ -80,6 +91,14 @@ export function useResend(
             : { kind: "failed", message: failureMessage(sent, session.reportUnauthorized) },
         );
       }
+
+      return;
+    }
+
+    const newFiles = text === null ? null : files.gate();
+
+    if (newFiles?.kind === "blocked") {
+      setState({ kind: "failed", message: newFiles.message });
 
       return;
     }
@@ -129,6 +148,7 @@ export function useResend(
 
   return {
     state,
+    files,
     start: (text) => {
       if (state.kind !== "checking") {
         void start(text);
@@ -137,6 +157,7 @@ export function useResend(
     close: () => {
       attempt.current += 1;
       dropCopies();
+      files.discard();
       setState({ kind: "idle" });
     },
     afterRewind: (text) => (reply) => {
