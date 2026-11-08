@@ -16,14 +16,30 @@ extension ChatViewModel {
         }
     }
 
-    func flushDraft() {
+    @discardableResult
+    func flushDraft() -> Bool {
         draftTask?.cancel()
 
         do {
             try core.setDraft(text)
+
+            return true
         } catch {
             CoreLog.failed("set-draft", error)
+
+            return false
         }
+    }
+
+    /* the held send goes only once its text is saved */
+    func resolveEdited(_ commandId: String) {
+        guard flushDraft() else {
+            onProblem("Your message could not be saved to edit.")
+
+            return
+        }
+
+        resolve(commandId, .discard)
     }
 
     func send(mode: SendMode) {

@@ -35,7 +35,7 @@ final class ComposerQueueView: UIStackView {
 
         let stack = UIStackView(arrangedSubviews: [text, now])
 
-        if message.state == .rejected {
+        if message.state == .rejected, message.attachments == 0 {
             stack.addArrangedSubview(button("Edit") { [weak self] in self?.edit(message) })
         }
 

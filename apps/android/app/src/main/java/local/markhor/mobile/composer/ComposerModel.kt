@@ -85,10 +85,14 @@ class ComposerModel(
         appScope.launch { actions.resolve(id, action).onFailure { error = failureMessage(it) } }
     }
 
-    /* the text returns to the field; the held send goes */
+    /* the draft is saved before the held send goes */
     fun edit(message: QueuedMessage) {
-        text = if (text.isEmpty()) message.text else text + "\n" + message.text
-        resolve(message.commandId, SendResolution.DISCARD)
+        val next = editedText(text, message.text)
+
+        error = null
+        actions.saveDraft(next)
+            .onSuccess { text = next; resolve(message.commandId, SendResolution.DISCARD) }
+            .onFailure { error = failureMessage(it) }
     }
 
     fun sendNow(id: String, runId: String?) {

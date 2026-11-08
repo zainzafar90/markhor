@@ -40,6 +40,9 @@ pub mod newchat_memo;
 #[cfg(test)]
 #[path = "newchat-model-tests.rs"]
 mod newchat_model_tests;
+#[cfg(test)]
+#[path = "newchat-model-note-tests.rs"]
+mod newchat_model_note_tests;
 #[path = "newchat-options.rs"]
 pub mod newchat_options;
 #[cfg(test)]

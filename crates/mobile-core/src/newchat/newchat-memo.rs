@@ -1,11 +1,19 @@
+use std::collections::HashMap;
+
 use markhor_contract::ids::{CommandId, ConversationId};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ModelOutcome {
+    Refused,
+    Unconfirmed,
+}
 
 /* a retry keeps both ids, so nothing repeats */
 #[derive(Default)]
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
     base_note: Option<(String, String)>,
-    model_note: Option<String>,
+    model_notes: HashMap<String, ModelOutcome>,
 }
 
 impl Memo {
@@ -37,11 +45,11 @@ impl Memo {
             .map(|(_, reason)| reason)
     }
 
-    pub fn note_model(&mut self, chat: &str) {
-        self.model_note = Some(chat.to_owned());
+    pub fn note_model(&mut self, chat: &str, outcome: ModelOutcome) {
+        self.model_notes.insert(chat.to_owned(), outcome);
     }
 
-    pub fn take_model_note(&mut self, chat: &str) -> bool {
-        self.model_note.take_if(|noted| noted == chat).is_some()
+    pub fn take_model_note(&mut self, chat: &str) -> Option<ModelOutcome> {
+        self.model_notes.remove(chat)
     }
 }

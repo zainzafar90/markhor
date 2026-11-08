@@ -5,6 +5,8 @@ enum ComposerImageShrink {
     /* Claude refuses inline images over 5 MiB */
     static let overBytes = 5 * 1024 * 1024
     static let maxEdge = 2000
+    /* same ceiling as the web shrink path */
+    static let maxSourceBytes = 50 * 1024 * 1024
     /* ported from T3 Code (MIT): apps/web/src/lib/imageCompression.ts */
     private static let qualities: [CGFloat] = [0.92, 0.85, 0.78, 0.68]
     private static let scales: [CGFloat] = [1, 0.75, 0.55]
@@ -12,6 +14,10 @@ enum ComposerImageShrink {
     /* gifs stay as they are */
     static func needs(mime: String, bytes: Int) -> Bool {
         mime.hasPrefix("image/") && mime != "image/gif" && bytes > overBytes
+    }
+
+    static func readable(bytes: Int) -> Bool {
+        bytes <= maxSourceBytes
     }
 
     /* a jpeg of at most 5 MiB, or nil */

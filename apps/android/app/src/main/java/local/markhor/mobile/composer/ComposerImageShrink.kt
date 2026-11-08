@@ -2,6 +2,8 @@ package local.markhor.mobile.composer
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
@@ -25,6 +27,48 @@ fun fitEdge(width: Int, height: Int, maxEdge: Int, scale: Float): Pair<Int, Int>
     return max(1, (width * ratio).roundToInt()) to max(1, (height * ratio).roundToInt())
 }
 
+data class ExifTurn(val degrees: Int, val mirror: Boolean)
+
+/* rotate first, then mirror across the vertical axis */
+fun exifTurn(orientation: Int): ExifTurn = when (orientation) {
+    ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> ExifTurn(0, true)
+    ExifInterface.ORIENTATION_ROTATE_180 -> ExifTurn(180, false)
+    ExifInterface.ORIENTATION_FLIP_VERTICAL -> ExifTurn(180, true)
+    ExifInterface.ORIENTATION_TRANSPOSE -> ExifTurn(90, true)
+    ExifInterface.ORIENTATION_ROTATE_90 -> ExifTurn(90, false)
+    ExifInterface.ORIENTATION_TRANSVERSE -> ExifTurn(270, true)
+    ExifInterface.ORIENTATION_ROTATE_270 -> ExifTurn(270, false)
+    else -> ExifTurn(0, false)
+}
+
+private fun upright(decoded: Bitmap, source: File): Bitmap {
+    val orientation = try {
+        ExifInterface(source.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    } catch (_: IOException) {
+        ExifInterface.ORIENTATION_NORMAL
+    }
+    val turn = exifTurn(orientation)
+
+    if (turn == ExifTurn(0, false)) {
+        return decoded
+    }
+
+    val matrix = Matrix().apply {
+        postRotate(turn.degrees.toFloat())
+
+        if (turn.mirror) {
+            postScale(-1f, 1f)
+        }
+    }
+    val turned = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+
+    if (turned !== decoded) {
+        decoded.recycle()
+    }
+
+    return turned
+}
+
 private fun sampleSize(width: Int, height: Int): Int {
     var sample = 1
 
@@ -45,10 +89,11 @@ fun shrinkImage(source: File, into: File): Result<File> {
         return Result.failure(IOException("that image could not be read"))
     }
 
-    val decoded = BitmapFactory.decodeFile(
+    val sampled = BitmapFactory.decodeFile(
         source.path,
         BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight) },
     ) ?: return Result.failure(IOException("that image could not be read"))
+    val decoded = upright(sampled, source)
 
     try {
         for (scale in SCALE_STEPS) {

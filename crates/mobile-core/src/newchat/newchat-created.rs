@@ -7,10 +7,13 @@ use markhor_contract::write::ConversationCreatedReply;
 
 use crate::cache::cache_outbox::StoredSend;
 use crate::chat::chat_notifier::ChatChange;
+use crate::newchat::newchat_memo::ModelOutcome;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_chat as chat_api;
+use crate::wire::wire_result::Failure;
 
-const MODEL_NOTE: &str = "Your model was not saved; this chat uses the default.";
+const REFUSED_NOTE: &str = "Your model was not saved; this chat uses the default.";
+const UNCONFIRMED_NOTE: &str = "Your model choice could not be confirmed.";
 
 impl Session {
     pub(crate) fn note_base_fetch(&self, chat: &str, reply: &ConversationCreatedReply) {
@@ -32,20 +35,31 @@ impl Session {
 
     /* once: the chosen model was not kept */
     pub fn take_model_note(&self, chat: &str) -> Option<String> {
-        let unsaved = self
+        let outcome = self
             .new_chat
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .take_model_note(chat);
+            .take_model_note(chat)?;
 
-        unsaved.then(|| MODEL_NOTE.to_owned())
+        Some(
+            match outcome {
+                ModelOutcome::Refused => REFUSED_NOTE,
+                ModelOutcome::Unconfirmed => UNCONFIRMED_NOTE,
+            }
+            .to_owned(),
+        )
     }
 
-    fn model_unsaved(&self, chat: &str) {
+    fn model_unsaved(&self, chat: &str, failure: &Failure) {
+        let outcome = match failure {
+            Failure::Rejected { .. } => ModelOutcome::Refused,
+            Failure::Unauthorized | Failure::Unknown { .. } => ModelOutcome::Unconfirmed,
+        };
+
         self.new_chat
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .note_model(chat);
+            .note_model(chat, outcome);
         self.live_chats()
             .iter()
             .filter(|ctx| ctx.id == chat)
@@ -80,7 +94,7 @@ impl Session {
         self.handle.spawn(async move {
             if let Err(failure) = chat_api::change_settings(&pinned, chat, &body).await {
                 tracing::warn!(class = failure.class(), "could not keep the chosen model");
-                session.model_unsaved(&shown);
+                session.model_unsaved(&shown, &failure);
             }
         });
     }
