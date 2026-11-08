@@ -150,3 +150,24 @@ async fn a_failed_command_lookup_stops_the_turn_before_any_prompt() {
         } if reason.contains("command")
     ));
 }
+
+#[tokio::test]
+async fn a_command_that_errors_may_have_run_so_it_is_not_reported_rejected() {
+    let fake = fake_with(
+        "text-turn",
+        json!({ "command_list": listing(), "prompt_failure": "lost" }),
+    );
+    let events = run(&fake, "/hello WORLD").await;
+
+    assert_eq!(
+        fake.calls("POST", "/api/session/ses_fake1/command").len(),
+        1
+    );
+    assert!(!matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            error: Some(reason),
+            ..
+        } if reason.contains("rejected")
+    ));
+}
