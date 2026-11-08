@@ -11,7 +11,7 @@ import {
   type PressSource,
   type ReleaseOutcome,
 } from "./dictation-take.ts";
-import type { Mode, TakeView } from "./dictation-take-types.ts";
+import type { Mode, TakeDeps, TakeView } from "./dictation-take-types.ts";
 
 /* one take, press to inserted words */
 export type Run<C> = {
@@ -56,6 +56,23 @@ export function newRun<C>(start: {
     stopTick: null,
     stopGrace: null,
   };
+}
+
+/* falls back to last partial */
+export function deliverText<C>(
+  deps: Pick<TakeDeps<C>, "finish">,
+  run: Run<C>,
+  text: string,
+): Notice | null {
+  const spoken = text.trim() === "" ? run.partial : text;
+
+  if (spoken.trim() === "") {
+    return null;
+  }
+
+  run.inserted = spoken.trim();
+
+  return deps.finish({ text: spoken, context: run.context });
 }
 
 export function retainHandle(run: Run<unknown>, handle: TakeHandle, active: boolean): void {

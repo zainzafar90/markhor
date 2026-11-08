@@ -1,6 +1,8 @@
 import { HINT, NO_SPEECH, noticeForFailure, type Notice } from "./dictation-notice.ts";
 import type { Failure, RecognizerEvent } from "./dictation-recognizer.ts";
+import { cancelHandle } from "./dictation-take-uncertain.ts";
 import {
+  deliverText,
   hear,
   newRun,
   nextListeningView,
@@ -42,21 +44,11 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     }
   }
 
-  /* falls back to last partial */
-  function deliver(r: Run<C>, text: string): Notice | null {
-    const spoken = text.trim() === "" ? r.partial : text;
-
-    if (spoken.trim() === "") {
-      return null;
-    }
-
-    r.inserted = spoken.trim();
-
-    return deps.finish({ text: spoken, context: r.context });
-  }
+  const deliver = (r: Run<C>, text: string): Notice | null => deliverText(deps, r, text);
+  const shown = { get: () => state, show: (notice: Notice | null) => set({ notice }) };
 
   function abort(r: Run<C>, notice: Notice | null): void {
-    r.handle?.cancel();
+    cancelHandle(r.handle, shown);
     end(r, notice);
   }
 
@@ -75,7 +67,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     r.stopTick = null;
     set({ view: { phase: "finishing" } });
     r.stopGrace = deps.later(() => {
-      r.handle?.cancel();
+      cancelHandle(r.handle, shown);
       end(r, settledNote(r, "", deliver(r, "")));
     }, STOP_GRACE_MS);
     r.handle?.stop();
@@ -97,7 +89,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
   }
 
   function fail(r: Run<C>, failure: Failure): void {
-    r.handle?.cancel();
+    cancelHandle(r.handle, shown);
 
     /* a failure never throws away words already heard */
     if (failure.reason !== "denied") {

@@ -70,7 +70,12 @@ export type Rig = {
 };
 
 export function rig(
-  options: { notice?: Notice | null; recognizer?: boolean; foreground?: () => boolean } = {},
+  options: {
+    notice?: Notice | null;
+    recognizer?: boolean;
+    foreground?: () => boolean;
+    handle?: Partial<TakeHandle>;
+  } = {},
 ): Rig {
   const clock = fakeClock();
   const calls: string[] = [];
@@ -80,6 +85,7 @@ export function rig(
   const handle: TakeHandle = {
     stop: () => void calls.push("stop"),
     cancel: () => (calls.push("cancel"), Promise.resolve(true)),
+    ...options.handle,
   };
   const recognizer: Recognizer = {
     kind: "desktop",
