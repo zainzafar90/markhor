@@ -32,6 +32,7 @@ pub fn config(dir: &Path, pin: Result<Pin, Unsupported>, args: Vec<String>) -> C
         sign_in_wait: Duration::from_secs(20),
         home: None,
         is_loaded: Box::new(|| false),
+        on_saved: Box::new(|| {}),
     }
 }
 

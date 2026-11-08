@@ -31,7 +31,16 @@ pub fn reload_once(
 pub async fn watch_acp_agents(
     adapters: Arc<Adapters>,
     data_dir: PathBuf,
+    shutdown: watch::Receiver<bool>,
+) {
+    watch_every(adapters, data_dir, shutdown, POLL_EVERY).await;
+}
+
+async fn watch_every(
+    adapters: Arc<Adapters>,
+    data_dir: PathBuf,
     mut shutdown: watch::Receiver<bool>,
+    every: Duration,
 ) {
     let mut last = None;
     let mut last_problem = String::new();
@@ -51,8 +60,18 @@ pub async fn watch_acp_agents(
             Err(_) => {}
         }
 
+        /* no agents: nothing to poll for */
+        let idle = adapters.acp_agents().is_empty();
+        let tick = async {
+            match idle {
+                true => std::future::pending().await,
+                false => tokio::time::sleep(every).await,
+            }
+        };
+
         tokio::select! {
-            () = tokio::time::sleep(POLL_EVERY) => {}
+            () = tick => {}
+            () = adapters.acp_changed() => {}
             _ = shutdown.changed() => return,
         }
     }
