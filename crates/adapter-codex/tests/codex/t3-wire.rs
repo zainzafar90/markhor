@@ -81,7 +81,7 @@ async fn a_real_resumed_turn_streams_the_answer_and_counts_cache_apart() {
         })
         .collect();
     let run = events.iter().find_map(|event| match event {
-        AdapterEvent::Usage(usage) => usage.run.clone(),
+        AdapterEvent::Usage(usage) => usage.run,
         _ => None,
     });
     let run = run.unwrap();
