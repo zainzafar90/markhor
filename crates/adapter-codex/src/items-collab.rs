@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use crate::items::ToolItem;
 use crate::wire::text_at;
 
-/* the name Agent plus a description reads as sub-agent */
+/* Agent name plus description reads as sub-agent */
 pub const AGENT: &str = "Agent";
 
 pub fn collab_item(item: &Value) -> Option<ToolItem> {

@@ -13,7 +13,7 @@ use crate::journal::append::now;
 use crate::process::marker::read_start_marker_async;
 use crate::process::shared::{forget_shared, record_shared, update_key};
 
-/* fixed argv, no shell; env is folder variables only */
+/* fixed argv, no shell, folder variables only */
 pub struct UpdateCommand {
     pub program: PathBuf,
     pub args: Vec<String>,

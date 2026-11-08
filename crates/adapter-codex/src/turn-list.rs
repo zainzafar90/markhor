@@ -7,7 +7,7 @@ use crate::wire::text_at;
 pub const MAX_PAGES: usize = 20;
 pub const PAGE_SIZE: u32 = 100;
 
-/* order and detail are named, never left to the default */
+/* order and detail named, never left to defaults */
 pub fn list_params(thread: &str, cursor: Option<&str>) -> Value {
     json!({
         "threadId": thread,
@@ -18,7 +18,7 @@ pub fn list_params(thread: &str, cursor: Option<&str>) -> Value {
     })
 }
 
-/* newest first: turn id, and whether this run sent it */
+/* newest first: turn id, sent by this run */
 #[derive(Debug, PartialEq, Eq)]
 pub struct TurnPage {
     pub turns: Vec<(String, bool)>,

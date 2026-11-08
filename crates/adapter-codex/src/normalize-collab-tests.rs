@@ -1,4 +1,4 @@
-/* item shapes from T3 Code (MIT): subagent and subagent_v2 codex transcripts */
+/* shapes from T3 Code (MIT): subagent codex transcripts */
 use markhor_contract::adapter::AdapterEvent;
 use serde_json::{Value, json};
 

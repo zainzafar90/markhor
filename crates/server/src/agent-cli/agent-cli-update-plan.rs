@@ -33,7 +33,7 @@ pub fn plan_update(spec: &CliSpec, resolved: &Path, real: &Path) -> UpdatePlan {
     let paths = [resolved, real].map(slashed);
     let npm = npm_prefix(&real.to_string_lossy());
 
-    /* codex update acts on the wrong install when npm owns it */
+    /* codex update hits the wrong install under npm */
     if npm.is_none()
         && let Some(home) = [real, resolved].into_iter().find_map(standalone_home)
     {
@@ -120,7 +120,7 @@ fn is_yarn_global(path: &str) -> bool {
     path.contains("/yarn/global/node_modules/") || path.contains("/yarn/data/global/node_modules/")
 }
 
-/* a nested node_modules means a project, not a global */
+/* nested node_modules means a project install */
 fn npm_prefix(real: &str) -> Option<String> {
     let slashed = real.replace('\\', "/");
     let at = slashed.to_ascii_lowercase().rfind(NPM_PACKAGE_DIR)?;

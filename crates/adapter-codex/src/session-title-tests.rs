@@ -1,4 +1,4 @@
-/* cases from T3 Code (MIT): AgentSessionScanner codex title tests */
+/* cases from T3 Code (MIT): AgentSessionScanner tests */
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use markhor_contract::session_store::SessionStore;
