@@ -36,6 +36,8 @@ pub mod failure;
 pub mod gh;
 #[path = "git-gh-host.rs"]
 pub mod gh_host;
+#[path = "git-gh-host-config.rs"]
+pub mod gh_host_config;
 #[path = "git-hook-trace.rs"]
 pub mod hook_trace;
 #[cfg(test)]
