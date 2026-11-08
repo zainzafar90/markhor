@@ -3,7 +3,6 @@ import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
 import { projectsQuery } from "../../projects/use-projects.ts";
-import { ScriptEditor } from "../../scripts/script-editor.tsx";
 import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
 import { pickProject } from "../page/settings-target.ts";
@@ -48,7 +47,7 @@ export function WorktreeProjectBlock(props: {
       <SettingsGroup title="Per project">
         <SettingsRow
           title="Projects"
-          note="Add a project to choose which files its worktrees copy and what runs when one starts."
+          note="Add a project to choose which files its worktrees copy."
         />
       </SettingsGroup>
     );
@@ -76,13 +75,6 @@ export function WorktreeProjectBlock(props: {
         projectId={project.project_id}
         readOnly={props.readOnly}
       />
-      <div className="settings-script">
-        <ScriptEditor
-          key={project.project_id}
-          session={props.session}
-          projectId={project.project_id}
-        />
-      </div>
     </SettingsGroup>
   );
 }

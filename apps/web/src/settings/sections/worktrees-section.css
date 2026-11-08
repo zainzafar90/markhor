@@ -13,31 +13,3 @@
   font-family: var(--font-mono);
   font-size: var(--settings-note-size);
 }
-
-/* script editor without its dialog look */
-.settings-script {
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline) solid var(--border);
-}
-
-.settings-script .script-editor {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.settings-script .script-editor legend {
-  padding: 0;
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: var(--settings-row-size);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.settings-script .form-hint {
-  color: var(--text-muted);
-  font-size: var(--settings-note-size);
-}
