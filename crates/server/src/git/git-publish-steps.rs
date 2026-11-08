@@ -5,6 +5,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::git::action_run::{git_step, refuse};
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, failure, run};
 use crate::git::repo::{branch_exists, current_branch, git};
+use crate::git::signing::require_signable;
 use crate::op_error::OpError;
 
 pub async fn check_out(dir: &Path, branch: &str) -> Result<(), OpError> {
@@ -43,6 +44,7 @@ pub async fn commit_all(dir: &Path, message: Option<&str>, title: &str) -> Resul
         None => template(title, &status),
     };
 
+    require_signable(dir).await?;
     git_step(dir, &["add", "-A"]).await?;
     git_step(dir, &["commit", "-q", "-m", &message]).await?;
 

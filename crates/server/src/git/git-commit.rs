@@ -12,6 +12,7 @@ use crate::git::message::{checked_message, template_for};
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, with_commit};
 use crate::git::repo::{commit_of, require_repo};
+use crate::git::signing::require_signable;
 use crate::git::status::read_status;
 use crate::op_error::OpError;
 
@@ -35,6 +36,8 @@ pub async fn commit_action(
     if chosen.is_empty() {
         return Ok(reply(false, facts.branch.clone()));
     }
+
+    require_signable(&dir).await?;
 
     let answer = (body.confirmed, body.branch_off);
     let branch = settle_branch(ctx, &chat, &dir, &facts, GitActionKind::Commit, answer).await?;
