@@ -18,6 +18,7 @@ impl Driver {
         loop {
             let watchdog = self.watchdog_deadline();
             let escalation = self.escalation_deadline();
+            self.sync_drain_pause();
             let drain = self.drain_deadline();
             let reading = !self.outbox_full();
             let watching = self.watchdog_armed() && reading;
@@ -53,7 +54,7 @@ impl Driver {
                     self.on_interrupt_signal(changed.is_ok(), group);
                 }
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
-                _ = sleep_until(drain), if self.exited() => return Outcome::NoResult(None),
+                _ = sleep_until(drain), if self.drain_armed() => return Outcome::NoResult(None),
                 _ = sleep_until(watchdog), if watching => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
