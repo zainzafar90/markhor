@@ -45,7 +45,7 @@ export function previewMoreItems(props: PreviewMoreProps): MenuItem[] {
   const popOut = props.canPopOut ? [{ id: "pop", label: "Pop out", run: props.onPopOut }] : [];
 
   return [
-    { id: "copy", label: "Copy URL", run: props.onCopy },
+    { id: "copy", label: "Copy host-local URL", run: props.onCopy },
     ...popOut,
     ...servers,
     ...widths,
