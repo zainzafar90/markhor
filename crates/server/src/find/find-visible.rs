@@ -1,0 +1,196 @@
+use std::borrow::Cow;
+
+/* the SQL prefilter uses these too */
+pub const HIDING_MARKS: [&str; 4] = ["](", "```", "~~~", "]:"];
+
+#[derive(Clone, Copy)]
+struct Fence {
+    mark: char,
+    len: usize,
+}
+
+pub fn visible_text(source: &str) -> Cow<'_, str> {
+    if !HIDING_MARKS.iter().any(|mark| source.contains(mark)) {
+        return Cow::Borrowed(source);
+    }
+
+    let mut out = String::with_capacity(source.len());
+    let mut open: Option<Fence> = None;
+
+    for line in source.split_inclusive('\n') {
+        match open {
+            Some(fence) => {
+                if closes(line, fence) {
+                    open = None;
+                }
+
+                out.push_str(line);
+            }
+            None => match opens(line) {
+                Some((fence, end)) => {
+                    open = Some(fence);
+                    out.push_str(&line[..end]);
+                    out.push_str(&line[line.trim_end_matches(['\r', '\n']).len()..]);
+                }
+                None if is_definition(line) => {}
+                None => strip_links(line, &mut out),
+            },
+        }
+    }
+
+    Cow::Owned(out)
+}
+
+fn indented(line: &str) -> &str {
+    let rest = line.trim_start_matches(' ');
+
+    if line.len() - rest.len() <= 3 {
+        rest
+    } else {
+        ""
+    }
+}
+
+fn run_of(text: &str, mark: char) -> usize {
+    text.chars().take_while(|&c| c == mark).count()
+}
+
+/* backtick info holds no backtick */
+fn opens(line: &str) -> Option<(Fence, usize)> {
+    let rest = indented(line);
+    let mark = rest.chars().next().filter(|c| matches!(c, '`' | '~'))?;
+    let len = run_of(rest, mark);
+
+    if len < 3 || (mark == '`' && rest[len..].contains('`')) {
+        return None;
+    }
+
+    Some((Fence { mark, len }, line.len() - rest.len() + len))
+}
+
+fn closes(line: &str, fence: Fence) -> bool {
+    let rest = indented(line);
+    let len = run_of(rest, fence.mark);
+
+    len >= fence.len && rest[len..].trim().is_empty()
+}
+
+/* [^id]: is a footnote body, shown */
+fn is_definition(line: &str) -> bool {
+    let Some(rest) = indented(line).strip_prefix('[') else {
+        return false;
+    };
+    let Some((id, after)) = rest.split_once("]:") else {
+        return false;
+    };
+
+    !id.starts_with('^') && !id.contains(']') && !after.trim().is_empty()
+}
+
+fn strip_links(line: &str, out: &mut String) {
+    let mut from = 0;
+    let mut kept = 0;
+
+    while let Some(found) = line[from..].find("](") {
+        let close = from + found;
+
+        match target_end(line, close + 2) {
+            Some(end) => {
+                let image = image_start(line, kept, close);
+
+                out.push_str(&line[kept..image.unwrap_or(close + 1)]);
+                kept = end;
+                from = end;
+            }
+            None => from = close + 2,
+        }
+    }
+
+    out.push_str(&line[kept..]);
+}
+
+fn image_start(line: &str, floor: usize, close: usize) -> Option<usize> {
+    let mut depth = 0;
+
+    for (at, c) in line[floor..close].char_indices().rev() {
+        let start = floor + at;
+
+        match c {
+            ']' => depth += 1,
+            '[' if depth > 0 => depth -= 1,
+            '[' => return (start > floor && line[..start].ends_with('!')).then(|| start - 1),
+            _ => {}
+        }
+    }
+
+    None
+}
+
+fn skip_blanks(line: &str, at: usize) -> usize {
+    at + line[at..].len() - line[at..].trim_start_matches([' ', '\t']).len()
+}
+
+fn target_end(line: &str, from: usize) -> Option<usize> {
+    let mut at = skip_blanks(line, from);
+
+    at = if line[at..].starts_with('<') {
+        at + line[at..].find('>')? + 1
+    } else {
+        bare_target_end(line, at)
+    };
+    at = skip_blanks(line, at);
+
+    if let Some(closer) = line[at..].chars().next().and_then(title_closer) {
+        at += 1 + quoted_len(&line[at + 1..], closer)?;
+        at = skip_blanks(line, at);
+    }
+
+    line[at..].starts_with(')').then_some(at + 1)
+}
+
+fn bare_target_end(line: &str, from: usize) -> usize {
+    let mut depth = 0;
+    let mut chars = line[from..].char_indices();
+
+    while let Some((at, c)) = chars.next() {
+        match c {
+            '\\' => {
+                chars.next();
+            }
+            '(' => depth += 1,
+            ')' if depth == 0 => return from + at,
+            ')' => depth -= 1,
+            c if c.is_whitespace() => return from + at,
+            _ => {}
+        }
+    }
+
+    line.len()
+}
+
+fn title_closer(open: char) -> Option<char> {
+    match open {
+        '"' | '\'' => Some(open),
+        '(' => Some(')'),
+        _ => None,
+    }
+}
+
+/* bytes through the closing mark, honoring backslashes */
+fn quoted_len(text: &str, closer: char) -> Option<usize> {
+    let mut chars = text.char_indices();
+
+    while let Some((at, c)) = chars.next() {
+        if c == '\\' {
+            chars.next();
+        } else if c == closer {
+            return Some(at + 1);
+        }
+    }
+
+    None
+}
+
+#[cfg(test)]
+#[path = "find-visible-tests.rs"]
+mod tests;

@@ -8,3 +8,5 @@ pub mod read;
 pub mod text;
 #[path = "find-vocab.rs"]
 pub mod vocab;
+#[path = "find-visible.rs"]
+pub mod visible;

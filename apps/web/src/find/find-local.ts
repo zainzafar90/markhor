@@ -1,17 +1,20 @@
 import type { Block } from "../contract/run/block-contract.ts";
 import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { countMatches, isBroad } from "./find-match.ts";
+import { visibleText } from "./find-visible.ts";
 
-/* what the server indexes; thinking is left out */
+/* as the server counts; thinking left out */
 export function searchableText(block: Block): string | null {
   if (block.rewound !== undefined) {
     return null;
   }
 
   switch (block.kind) {
-    case "user_text":
-    case "assistant_text": {
+    case "user_text": {
       return block.text;
+    }
+    case "assistant_text": {
+      return visibleText(block.text);
     }
     case "tool": {
       return `${block.input_preview}\n${block.output_preview ?? ""}`;
