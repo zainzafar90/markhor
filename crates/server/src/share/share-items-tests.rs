@@ -118,6 +118,7 @@ fn only_image_names_are_listed_and_only_when_asked() {
         width: None,
         height: None,
         thumbnail: false,
+        as_file: false,
     };
 
     if let BlockKind::UserText { attachments, .. } = &mut with_files.kind {

@@ -26,34 +26,96 @@ pub fn reference_ids(source: &str) -> HashSet<String> {
     ids
 }
 
-/* [label][id] shows the label only; undefined ids are text */
+/* false inside code spans and after a backslash */
+fn live_marks(line: &str) -> Vec<bool> {
+    let bytes = line.as_bytes();
+    let mut live = vec![true; bytes.len()];
+    let mut at = 0;
+
+    while at < bytes.len() {
+        match bytes[at] {
+            b'\\' if at + 1 < bytes.len() => {
+                live[at + 1] = false;
+                at += 2;
+            }
+            b'`' => {
+                let open = run_len(bytes, at);
+                let close = closing_run(bytes, at + open, open);
+
+                if let Some(end) = close {
+                    live[at..end].fill(false);
+                    at = end;
+                } else {
+                    at += open;
+                }
+            }
+            _ => at += 1,
+        }
+    }
+
+    live
+}
+
+fn run_len(bytes: &[u8], from: usize) -> usize {
+    bytes[from..].iter().take_while(|&&b| b == b'`').count()
+}
+
+/* end of next backtick run of len */
+fn closing_run(bytes: &[u8], mut from: usize, len: usize) -> Option<usize> {
+    while from < bytes.len() {
+        if bytes[from] != b'`' {
+            from += 1;
+            continue;
+        }
+
+        let run = run_len(bytes, from);
+
+        if run == len {
+            return Some(from + run);
+        }
+
+        from += run;
+    }
+
+    None
+}
+
+/* [label][id] shows the label; undefined ids stay */
 pub fn strip_references<'a>(line: &'a str, ids: &HashSet<String>) -> Cow<'a, str> {
     if ids.is_empty() {
         return Cow::Borrowed(line);
     }
 
+    let live = live_marks(line);
+    let bytes = line.as_bytes();
     let mut out = String::with_capacity(line.len());
-    let mut rest = line;
+    let mut kept = 0;
+    let mut at = 0;
 
-    while let Some(found) = rest.find("][") {
-        let tail = &rest[found + 2..];
-        let id_len = tail
-            .find(['[', ']'])
-            .filter(|&at| tail.as_bytes()[at] == b']');
+    while let Some(offset) = line[at..].find("][") {
+        let found = at + offset;
 
-        match id_len {
-            Some(len) if ids.contains(&normalize(&tail[..len])) => {
-                out.push_str(&rest[..found + 1]);
-                rest = &tail[len + 1..];
-            }
-            _ => {
-                out.push_str(&rest[..found + 2]);
-                rest = tail;
-            }
+        if !(live[found] && live[found + 1]) {
+            at = found + 1;
+            continue;
+        }
+
+        let start = found + 2;
+        let end = (start..bytes.len()).find(|&i| live[i] && matches!(bytes[i], b'[' | b']'));
+
+        at = start;
+
+        if let Some(end) = end
+            && bytes[end] == b']'
+            && ids.contains(&normalize(&line[start..end]))
+        {
+            out.push_str(&line[kept..found + 1]);
+            kept = end + 1;
+            at = kept;
         }
     }
 
-    out.push_str(rest);
+    out.push_str(&line[kept..]);
 
     Cow::Owned(out)
 }

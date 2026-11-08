@@ -17,6 +17,12 @@ test("reference ids inside fences stay", () => {
   assert.equal(visibleText("```\n[a][ref]\n```\n[ref]: u\n"), "```\n[a][ref]\n```\n");
 });
 
+test("reference syntax in code spans and escapes stays text", () => {
+  assert.equal(visibleText("`[x][ref]` and [y][ref]\n[ref]: u\n"), "`[x][ref]` and [y]\n");
+  assert.equal(visibleText("``a ` [x][ref]`` [z][ref]\n[ref]: u"), "``a ` [x][ref]`` [z]\n");
+  assert.equal(visibleText("\\[x\\][ref] [x]\\[ref]\n[ref]: u"), "\\[x\\][ref] [x]\\[ref]\n");
+});
+
 test("plain text comes back untouched", () => {
   assert.equal(visibleText("a **b** `c`"), "a **b** `c`");
 });

@@ -4,6 +4,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use markhor_contract::agent_cli::AgentCliList;
+use markhor_contract::attachment::CopyAttachment;
 use markhor_contract::model_list::ModelsReply;
 use markhor_contract::todo_list::TodoListReply;
 use serde::de::DeserializeOwned;
@@ -40,4 +41,11 @@ fn an_agent_list_without_update_facts_still_parses() {
 
     assert!(list.agents.iter().all(|a| a.latest_version.is_none()));
     assert!(list.agents.iter().all(|a| a.update_available.is_none()));
+}
+
+#[test]
+fn a_copy_request_without_a_destination_still_parses() {
+    let body: CopyAttachment = legacy("attachment-copy-before-destination");
+
+    assert_eq!(body.conversation_id, None);
 }

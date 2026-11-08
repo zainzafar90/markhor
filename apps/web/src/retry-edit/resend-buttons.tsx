@@ -13,6 +13,7 @@ import { LazyRewindDialog } from "../rewind/rewind-dialog-lazy.tsx";
 import { useChatGate } from "../rewind/use-chat-gate.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { failedRunOfTurn } from "./limit/resend-usage-limit.ts";
 import { resendPreviewQuery } from "./resend-queries.ts";
 import { resendGate, type ResendKind } from "./resend-route.ts";
 import type { Resend } from "./use-resend.ts";
@@ -53,11 +54,11 @@ export function ResendButtons(props: {
   const activeRun = useActiveRunId(store) !== null;
   const chatGate = useChatGate(store, activeRun);
   const [openedAt] = useState(Date.now);
-  const failedRun = block.status === "failed" ? block.run_id : null;
   const offers = useQuery({
     ...resumeOfferQuery(session, store.conversationId),
-    enabled: failedRun !== null,
+    enabled: block.status === "failed",
   });
+  const failedRun = failedRunOfTurn(block, offers.data?.offer ?? null, store.blocks.get);
   const resetAt = usageLimitResetAt(
     failedRun !== null && offers.data ? offerFor(offers.data, failedRun) : null,
     failedRun,

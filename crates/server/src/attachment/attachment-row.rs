@@ -183,6 +183,7 @@ pub(crate) fn into_row(raw: Raw) -> Result<AttachmentRow, OpError> {
             width: raw.width,
             height: raw.height,
             thumbnail: raw.thumbnail,
+            as_file: raw.as_file,
         },
         received: to_u64(raw.received)?,
         state,

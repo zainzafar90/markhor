@@ -1,3 +1,4 @@
+import { normalizeId, stripReferences } from "./visible/find-visible-reference.ts";
 import { targetEnd } from "./find-visible-target.ts";
 
 const HIDING_MARKS = ["](", "```", "~~~", "]:"];
@@ -91,10 +92,6 @@ function definitionId(line: string): string | null {
   return hidden ? id : null;
 }
 
-function normalizeId(id: string): string {
-  return id.trim().toLowerCase();
-}
-
 /* ids defined outside code fences */
 function referenceIds(source: string): Set<string> {
   const ids = new Set<string>();
@@ -117,23 +114,6 @@ function referenceIds(source: string): Set<string> {
   }
 
   return ids;
-}
-
-/* [label][id] shows the label only; undefined ids are text */
-function stripReferences(line: string, ids: ReadonlySet<string>): string {
-  let out = "";
-  let rest = line;
-
-  for (let found = rest.indexOf("]["); ids.size > 0 && found >= 0; found = rest.indexOf("][")) {
-    const tail = rest.slice(found + 2);
-    const end = tail.search(/[[\]]/);
-    const defined = end >= 0 && tail[end] === "]" && ids.has(normalizeId(tail.slice(0, end)));
-
-    out += rest.slice(0, found + (defined ? 1 : 2));
-    rest = defined ? tail.slice(end + 1) : tail;
-  }
-
-  return out + rest;
 }
 
 function stripLinks(line: string): string {

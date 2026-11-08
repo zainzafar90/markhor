@@ -24,3 +24,6 @@ pub mod stream;
 pub mod sweep;
 #[path = "attachment-upload.rs"]
 pub mod upload;
+#[cfg(test)]
+#[path = "attachment-test-kit.rs"]
+pub mod test_kit;

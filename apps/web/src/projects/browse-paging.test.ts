@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { BrowsePage } from "../contract/workspace/browse-contract.ts";
-import { absolutePath, childPath, crumbs, mergedEntries, readTypedPath } from "./browse-paging.ts";
+import {
+  absolutePath,
+  childPath,
+  crumbs,
+  listingMatches,
+  mergedEntries,
+  readTypedPath,
+} from "./browse-paging.ts";
 
 function page(names: string[], next: string | null): BrowsePage {
   return {
@@ -78,4 +85,11 @@ test("a relative path starts at the folder being shown", () => {
 test("an absolute path waits for home to be known", () => {
   assert.deepEqual(readTypedPath("~/code/", null, ""), { kind: "waiting" });
   assert.deepEqual(readTypedPath("pro", null, ""), { kind: "at", path: "", q: "pro" });
+});
+
+test("Enter waits for the listing of what is typed now", () => {
+  assert.equal(listingMatches("pro", "pro", false), true);
+  assert.equal(listingMatches("pro ", "pro", false), true);
+  assert.equal(listingMatches("proj", "pro", false), false);
+  assert.equal(listingMatches("pro", "pro", true), false);
 });

@@ -61,6 +61,14 @@ test("an image over 10 MB is sent to be shrunk, and refused where nothing can", 
   assert.match(result.reason, /cannot process images/);
 });
 
+test("a shrinkable image is not charged 10 MB against a nearly full message", async () => {
+  const staged = [{ size: 45 * MIB }];
+  const result = await prepareAttachment(png(100, 100, 11 * MIB), ID, staged, 1);
+
+  assert.ok(!result.ok);
+  assert.match(result.reason, /cannot process images/);
+});
+
 test("a gif over 10 MB is refused, not flattened", async () => {
   const gif = new File([new Uint8Array(11 * MIB)], "a.gif", { type: "image/gif" });
   const result = await prepareAttachment(gif, ID, [], 1);

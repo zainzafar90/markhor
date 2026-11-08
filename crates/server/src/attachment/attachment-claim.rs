@@ -84,7 +84,10 @@ pub fn claim_attachments(
             return Err(OpError::invalid(format!("{name} changed while sending")));
         }
 
-        refs.push(row.reference);
+        refs.push(AttachmentRef {
+            as_file,
+            ..row.reference
+        });
     }
 
     Ok(refs)
@@ -152,3 +155,7 @@ pub fn with_files(text: String, files: &TurnFiles) -> String {
 #[cfg(test)]
 #[path = "attachment-claim-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "attachment-as-file-tests.rs"]
+mod as_file_tests;

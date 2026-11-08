@@ -6,7 +6,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
-use markhor_contract::attachment::{AttachmentStatus, NewAttachment};
+use markhor_contract::attachment::{AttachmentStatus, CopyAttachment, NewAttachment};
 use markhor_contract::ids::{AttachmentId, ConversationId};
 use markhor_contract::write::OkReply;
 use serde::Deserialize;
@@ -75,9 +75,17 @@ pub async fn put_attachment_content(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
-pub async fn post_attachment_copy(State(app): State<Arc<App>>, Path(id): Path<String>) -> Reply {
+pub async fn post_attachment_copy(
+    State(app): State<Arc<App>>,
+    Path(id): Path<String>,
+    body: Result<Json<CopyAttachment>, JsonRejection>,
+) -> Reply {
     let env = app.environment_id();
-    let copied = app.uploads.copy(attachment(&app, &id)?).await;
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let copied = app
+        .uploads
+        .copy(attachment(&app, &id)?, body.conversation_id)
+        .await;
 
     copied
         .map(Json)

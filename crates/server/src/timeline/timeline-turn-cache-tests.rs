@@ -165,3 +165,14 @@ fn changes_to_a_chat_that_is_not_held_add_nothing() {
 
     assert!(!cache.holds(id));
 }
+
+#[test]
+fn a_lone_list_that_grows_past_the_cap_on_append_is_evicted() {
+    let cache = TurnCache::with_cap_bytes(100 * TURN_BYTES + ENTRY_BYTES + 1);
+    let only = filled(&cache, &ordinals(100));
+    let appends: Vec<TurnChange> = (101..=300).map(|n| TurnChange::Appended(only, n)).collect();
+
+    cache.apply(&appends);
+
+    assert!(!cache.holds(only));
+}

@@ -45,13 +45,25 @@ export function useResend(
   const attempt = useRef(0);
   /* file copies until a record holds them */
   const copies = useRef<string[]>([]);
-  const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
-
   const keepingFiles: ResendRewind = async (request, text, sendId, original) => {
-    const result = await keeping(request, text, sendId, original, copies.current);
+    const mine = copies.current;
+    const keeping = resendRewind(
+      {
+        api: session.api,
+        unsent: resendUnsent,
+        held: () => {
+          copies.current = [];
+        },
+      },
+      chat,
+    );
+    const result = await keeping(request, text, sendId, original, mine, {
+      imagesAsFiles: block.attachments?.some((file) => file.as_file === true) ?? false,
+    });
 
-    if (!surelyNotDone(result)) {
-      copies.current = [];
+    /* refused: copies are ours again */
+    if (surelyNotDone(result) && copies.current.length === 0) {
+      copies.current = mine;
     }
 
     return result;
@@ -64,7 +76,7 @@ export function useResend(
       return null;
     }
 
-    const copied = await copyForResend(session.api, files, session.reportUnauthorized);
+    const copied = await copyForResend(session.api, chat, files, session.reportUnauthorized);
 
     if (copied.kind === "failed") {
       return copied.message;

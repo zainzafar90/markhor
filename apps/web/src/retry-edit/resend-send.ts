@@ -16,6 +16,7 @@ export function resendSendDeps(
       commandId: string,
       retryOf?: string,
       attachments: readonly string[] = [],
+      extras: { imagesAsFiles: boolean } = { imagesAsFiles: false },
     ): ChatSendResult =>
       sendChatMessage(
         session,
@@ -25,6 +26,7 @@ export function resendSendDeps(
         {
           ...NO_EXTRAS,
           attachments: [...attachments],
+          images_as_files: extras.imagesAsFiles,
           ...(retryOf !== undefined && { retry_of: retryOf }),
         },
         commandId,

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ids::{AttachmentId, EnvironmentId};
+use crate::ids::{AttachmentId, ConversationId, EnvironmentId};
 
 pub const MAX_FILES_PER_MESSAGE: usize = 20;
 pub const MAX_IMAGE_BYTES: u64 = 10 * 1024 * 1024;
@@ -32,6 +32,9 @@ pub struct AttachmentRef {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub thumbnail: bool,
+    /* image sent as a plain file */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub as_file: bool,
 }
 
 /* idempotent by attachment_id; bytes follow in chunks */
@@ -67,4 +70,12 @@ pub struct AttachmentStatus {
     /* bytes stored; resume from here */
     pub received: u64,
     pub state: UploadState,
+}
+
+/* the chat sending the copy */
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopyAttachment {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conversation_id: Option<ConversationId>,
 }

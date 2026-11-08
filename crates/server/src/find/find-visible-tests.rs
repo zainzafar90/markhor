@@ -60,3 +60,19 @@ fn reference_ids_inside_fences_stay() {
         "```\n[a][ref]\n```\n"
     );
 }
+
+#[test]
+fn reference_syntax_in_code_spans_and_escapes_stays_text() {
+    assert_eq!(
+        shown("`[x][ref]` and [y][ref]\n[ref]: u\n"),
+        "`[x][ref]` and [y]\n"
+    );
+    assert_eq!(
+        shown("``a ` [x][ref]`` [z][ref]\n[ref]: u"),
+        "``a ` [x][ref]`` [z]\n"
+    );
+    assert_eq!(
+        shown("\\[x\\][ref] [x]\\[ref]\n[ref]: u"),
+        "\\[x\\][ref] [x]\\[ref]\n"
+    );
+}

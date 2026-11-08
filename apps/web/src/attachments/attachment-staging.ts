@@ -1,3 +1,4 @@
+import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createSubscribers } from "../state/store-subscribers.ts";
 import { removeUnsent } from "./attachment-api.ts";
@@ -8,6 +9,7 @@ import { checkUploads, restoreTiles, type UploadWait } from "./attachment-stagin
 import {
   isSendable,
   pendingTile,
+  restoredTile,
   preparedPatch,
   tileRef,
   type Tile,
@@ -148,6 +150,17 @@ export function createAttachmentStaging(options: StagingOptions) {
       }
 
       publish(conversationId);
+    },
+    /* finished uploads the server already holds */
+    adopt(conversationId: string, refs: readonly AttachmentRef[]): void {
+      ensure(conversationId);
+
+      for (const ref of refs) {
+        track(conversationId, restoredTile(ref));
+      }
+
+      publish(conversationId);
+      refs.forEach((ref) => finish(ref.attachment_id, true));
     },
     remove(conversationId: string, id: string): void {
       const entry = entries.get(id);

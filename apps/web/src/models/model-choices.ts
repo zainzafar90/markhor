@@ -126,3 +126,14 @@ export function modelIdProblem(id: string): string | null {
 
   return null;
 }
+
+/* null: unlisted, loading or not said */
+export function imageInput(list: ModelList, current: string): boolean | null {
+  const models = list.kind === "listed" ? (list.agent.models ?? []) : [];
+  const found =
+    current === DEFAULT_MODEL
+      ? models.find((model) => model.is_default && model.id !== DEFAULT_MODEL)
+      : models.find((model) => model.id === current);
+
+  return found?.accepts_images ?? null;
+}
