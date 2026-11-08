@@ -1,4 +1,5 @@
-use serde_json::Value;
+/* ported from T3 Code (MIT): packages/provider-opencode/src/server/v2/adapter.ts */
+use serde_json::{Value, json};
 
 use crate::http::encode_directory;
 use crate::session_api::{SessionApi, success_json};
@@ -6,8 +7,6 @@ use crate::session_api::{SessionApi, success_json};
 const PAGE: &str = "200";
 /* ponytail: one page; longer turns reconcile partially */
 const MESSAGE_WINDOW: usize = 200;
-/* ponytail: caps a fork-point search at 10,000 messages */
-const HISTORY_PAGES: usize = 50;
 const MAX_PAGES: usize = 5;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -15,6 +14,10 @@ pub enum Lookup {
     /* oldest first, back to the window start */
     Found(Vec<Value>),
     SessionMissing,
+}
+
+fn only_id(message: &Value) -> Value {
+    json!({ "id": message.get("id") })
 }
 
 pub fn created(message: &Value) -> Option<f64> {
@@ -47,12 +50,12 @@ impl SessionApi {
         Ok(messages)
     }
 
-    /* oldest first, paged back until id appears */
+    /* oldest first, ids only; paged until id appears */
     pub async fn history_back_to(&self, id: &str) -> Result<Vec<Value>, String> {
         let mut query = format!("order=desc&limit={MESSAGE_WINDOW}");
         let mut newest_first = Vec::new();
 
-        for _ in 0..HISTORY_PAGES {
+        loop {
             let path = self.path(&self.session, &format!("/message?{query}"));
             let reply = self
                 .call("GET", &path, None)
@@ -67,7 +70,7 @@ impl SessionApi {
                 .iter()
                 .any(|message| message.get("id").and_then(Value::as_str) == Some(id));
 
-            newest_first.extend(messages.iter().cloned());
+            newest_first.extend(messages.iter().map(only_id));
 
             match value.pointer("/cursor/next").and_then(Value::as_str) {
                 Some(cursor) if !found => {
@@ -80,10 +83,6 @@ impl SessionApi {
                 }
             }
         }
-
-        Err(format!(
-            "OpenCode history is longer than {HISTORY_PAGES} pages"
-        ))
     }
 
     pub async fn holds_message(&self, id: &str) -> Result<bool, String> {
