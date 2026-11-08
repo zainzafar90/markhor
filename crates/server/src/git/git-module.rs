@@ -83,6 +83,8 @@ pub mod remote_url;
 pub mod reply;
 #[path = "git-repo.rs"]
 pub mod repo;
+#[path = "git-signing.rs"]
+pub mod signing;
 #[path = "git-status.rs"]
 pub mod status;
 #[path = "git-status-parse.rs"]
