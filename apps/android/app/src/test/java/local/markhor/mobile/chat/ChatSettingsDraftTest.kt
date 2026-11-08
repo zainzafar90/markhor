@@ -44,4 +44,43 @@ class ChatSettingsDraftTest {
         assertEquals(listOf("b"), visibleModels(models, " hai ").map { it.id })
         assertEquals(2, visibleModels(models, "").size)
     }
+
+    private fun option(id: String) = ModelOption(id, id, false, emptyList(), null)
+
+    @Test
+    fun twoProvidersMakeTwoTitledGroups() {
+        val groups = groupModels(listOf(option("anthropic/a"), option("openai/b"), option("anthropic/c")))
+
+        assertEquals(listOf("Anthropic", "Openai"), groups.map { it.title })
+        assertEquals(2, groups[0].models.size)
+    }
+
+    @Test
+    fun oneProviderOrNoneStaysOneUntitledGroup() {
+        assertNull(groupModels(listOf(option("anthropic/a"), option("anthropic/c"))).single().title)
+        assertNull(groupModels(listOf(option("a"), option("b"))).single().title)
+    }
+
+    @Test
+    fun agentPanelShowsForTwoAgentsExceptAcp() {
+        val two = listOf(AgentKind.CLAUDE, AgentKind.CODEX)
+
+        assertTrue(showsAgents(two, AgentKind.CLAUDE))
+        assertFalse(showsAgents(listOf(AgentKind.CLAUDE), AgentKind.CLAUDE))
+        assertFalse(showsAgents(two, AgentKind.ACP))
+    }
+
+    @Test
+    fun agentChangeIsBlockedOfflineOrBusy() {
+        assertEquals(WaitForTurn, agentBlockReason(TurnFacts(offline = false, busy = true)))
+        assertEquals("This server is offline.", agentBlockReason(TurnFacts(offline = true, busy = true)))
+        assertNull(agentBlockReason(TurnFacts(offline = false, busy = false)))
+    }
+
+    @Test
+    fun switchKeepsOnlyARealModel() {
+        assertNull(switchModel("default"))
+        assertNull(switchModel(""))
+        assertEquals("opus", switchModel("opus"))
+    }
 }

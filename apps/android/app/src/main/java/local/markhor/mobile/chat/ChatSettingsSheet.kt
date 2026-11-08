@@ -19,10 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.app.client
 import local.markhor.mobile.ask.Load
 import local.markhor.mobile.ask.rememberLoad
 import local.markhor.mobile.composer.ComposerChip
 import local.markhor.mobile.composer.effortLabel
+import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.core.ModelsView
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
@@ -35,20 +38,29 @@ private enum class Page { Main, Effort, Permission }
 
 /* Cancel discards; Done applies changed fields */
 @Composable
-fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
+fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
     val settings = chat.settings
     val scope = rememberCoroutineScope()
     val haptics = LocalHaptics.current
     var draft by remember { mutableStateOf(draftOf(settings)) }
     var page by remember { mutableStateOf(Page.Main) }
     var failure by remember { mutableStateOf<String?>(null) }
-    val models by rememberLoad(settings.agent, { actions.models(settings.agent) }, ::failureMessage)
+    var picked by remember { mutableStateOf(settings.agent) }
+    val agents = remember(serverId) { model.client(serverId)?.agents()?.map { it.agent }.orEmpty() }
+    val blocked = agentBlockReason(turnFacts(chat))
+    val models by rememberLoad(picked, { actions.models(picked) }, ::failureMessage)
 
     ZSheet(onClose) {
         SettingsHeader(page != Page.Main, onCancel = { if (page == Page.Main) onClose() else page = Page.Main }) {
             val change = changeOf(settings, draft)
 
-            if (change == null) {
+            if (picked != settings.agent) {
+                scope.launch {
+                    actions.switchAgent(picked, switchModel(draft.model))
+                        .onSuccess { haptics.play(Haptic.Tick); onClose() }
+                        .onFailure { failure = failureMessage(it) }
+                }
+            } else if (change == null) {
                 onClose()
             } else {
                 scope.launch {
@@ -64,7 +76,14 @@ fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit
 
             when (page) {
                 Page.Main -> {
-                    ChatSettingsModels(settings.agent, models, draft.model) { draft = draft.copy(model = it) }
+                    if (showsAgents(agents, settings.agent)) {
+                        ChatSettingsAgents(agents, picked, blocked) { next ->
+                            picked = next
+                            draft = draft.copy(model = if (next == settings.agent) settings.model else "default")
+                        }
+                    }
+
+                    ChatSettingsModels(picked, models, draft.model) { draft = draft.copy(model = it) }
                     ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
                 }
                 Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(effortLabel(it), null, it == draft.effort) }) { label ->
@@ -78,6 +97,12 @@ fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit
             }
         }
     }
+}
+
+private fun turnFacts(chat: ChatModel): TurnFacts {
+    val composer = runCatching { chat.handle.composerState("", 0u) }.getOrNull()
+
+    return TurnFacts(composer?.offline == true, composer?.running == true || chat.header?.status == CardStatus.NEEDS_YOU)
 }
 
 private fun efforts(load: Load<ModelsView>, model: String): List<String> {

@@ -38,7 +38,6 @@ import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 import local.markhor.mobile.design.styleOf
 
-/* agent is shown, not switched */
 @Composable
 fun ChatSettingsModels(agent: AgentKind, load: Load<ModelsView>, selected: String, onPick: (String) -> Unit) {
     val colors = Design.colors
@@ -52,8 +51,11 @@ fun ChatSettingsModels(agent: AgentKind, load: Load<ModelsView>, selected: Strin
 
     when (load) {
         Load.Loading -> ZText("Loading models…", TextKind.Body, colors.muted, Modifier.padding(start = 4.dp))
-        is Load.Failed -> ZText(load.message, TextKind.Body, colors.failed, Modifier.padding(start = 4.dp))
-        is Load.Ready -> ModelRows(visibleModels(all, query), selected, onPick)
+        is Load.Failed -> ZText("Models unavailable: ${load.message}", TextKind.Body, colors.failed, Modifier.padding(start = 4.dp))
+        is Load.Ready -> groupModels(visibleModels(all, query)).forEach { group ->
+            group.title?.let { ZText(it, TextKind.MetaStrong, colors.muted, Modifier.padding(start = 4.dp, top = 4.dp)) }
+            ModelRows(group.models, selected, onPick)
+        }
     }
 
     (load as? Load.Ready)?.value?.problem?.let { ZText(it, TextKind.Meta, colors.faint, Modifier.padding(start = 4.dp)) }
