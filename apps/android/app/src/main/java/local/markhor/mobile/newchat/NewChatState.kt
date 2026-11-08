@@ -36,6 +36,7 @@ class NewChatState {
     var error by mutableStateOf<String?>(null)
     var starting by mutableStateOf(false)
     var page by mutableStateOf<NewChatPage>(NewChatPage.Form)
+    var lostServer by mutableStateOf<String?>(null)
 
     val several: Boolean get() = groups.size > 1
 
@@ -45,12 +46,20 @@ class NewChatState {
 
     val chip: String get() = chipTitle(project?.name, group?.name, several)
 
-    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank()
+    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank() && lostServer == null
 
     fun restore(input: StartInput) {
         projectId = input.projectId
         agent = input.agent
         text = input.text
+    }
+
+    /* the draft keeps its server; the person must pick another */
+    fun keepDraft(input: StartInput) {
+        text = input.text
+        lostServer = input.serverId
+        projectId = null
+        error = "That server is gone. Pick a project to send this."
     }
 
     fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text) }
@@ -77,6 +86,7 @@ class NewChatState {
 
     fun choose(id: String?) {
         projectId = id
+        lostServer = null
         followProjectDefault()
         page = NewChatPage.Form
     }

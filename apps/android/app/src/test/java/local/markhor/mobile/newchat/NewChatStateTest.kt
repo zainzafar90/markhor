@@ -30,4 +30,19 @@ class NewChatStateTest {
 
         assertEquals(AgentKind.CLAUDE, state.agent)
     }
+
+    @Test
+    fun aDraftWhoseServerIsGoneStaysUnsendableUntilAServerIsPicked() {
+        val state = NewChatState()
+
+        state.loaded(emptyList(), binding, listOf(AgentOption(AgentKind.CLAUDE, true)))
+        state.keepDraft(StartInput("gone", "p1", AgentKind.CLAUDE, "fix the build"))
+
+        assertEquals("fix the build", state.text)
+        assertFalse(state.canStart)
+
+        state.choose("p2")
+
+        assertTrue(state.canStart)
+    }
 }
