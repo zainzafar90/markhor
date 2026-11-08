@@ -52,7 +52,7 @@ pub fn settings_of(
         agent: agent_kind(summary.harness),
         model: summary.default_model.clone(),
         model_label: models.map_or_else(
-            || shown_id(&summary.default_model),
+            || shown_id(agent_kind(summary.harness), &summary.default_model),
             |known| label_of(known, &summary.default_model),
         ),
         effort: summary.effort.clone(),
@@ -118,10 +118,22 @@ pub fn demo_models(agent: AgentKind) -> ModelsView {
     }
 }
 
-/* the word "default" is never shown */
-pub fn shown_id(id: &str) -> String {
+fn agent_name(agent: AgentKind) -> &'static str {
+    match agent {
+        AgentKind::Claude => "Claude",
+        AgentKind::Codex => "Codex",
+        AgentKind::Opencode => "OpenCode",
+        AgentKind::Pi => "Pi",
+        AgentKind::Cursor => "Cursor",
+        AgentKind::Acp => "ACP agent",
+        AgentKind::Fake => "Fake agent",
+    }
+}
+
+/* the word "default" is never shown bare */
+pub fn shown_id(agent: AgentKind, id: &str) -> String {
     if id == "default" {
-        "Agent default".to_owned()
+        format!("{} default", agent_name(agent))
     } else {
         id.to_owned()
     }
@@ -137,7 +149,10 @@ pub fn label_of(models: &ModelsView, id: &str) -> String {
         }
     });
 
-    found.map_or_else(|| shown_id(id), |option| option.label.clone())
+    match found {
+        Some(option) if option.label != "Agent default" => option.label.clone(),
+        _ => shown_id(models.agent, id),
+    }
 }
 
 /* a live chat before its list entry arrives */
