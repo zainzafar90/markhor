@@ -1,3 +1,4 @@
+#[path = "cursor-adapter.rs"]
 mod adapter;
 #[path = "control-args.rs"]
 mod control_args;
@@ -9,15 +10,19 @@ mod cursor_model_probe;
 mod cursor_usage;
 #[path = "cursor-version.rs"]
 mod cursor_version;
+#[path = "cursor-ending.rs"]
 mod ending;
 #[path = "failure-class.rs"]
 mod failure_class;
+#[path = "cursor-group.rs"]
 mod group;
+#[path = "cursor-launch.rs"]
 mod launch;
 #[path = "cursor-launcher.rs"]
 mod launcher;
 #[path = "leader-exit.rs"]
 mod leader_exit;
+#[path = "cursor-normalize.rs"]
 mod normalize;
 #[path = "stderr-drain.rs"]
 mod stderr_drain;
@@ -25,11 +30,13 @@ mod stderr_drain;
 mod timeouts;
 #[path = "tool-call.rs"]
 mod tool_call;
+#[path = "cursor-turn.rs"]
 mod turn;
 #[path = "turn-drive.rs"]
 mod turn_drive;
 #[path = "turn-state.rs"]
 mod turn_state;
+#[path = "cursor-wire.rs"]
 mod wire;
 
 pub use adapter::{CursorAdapter, Timeouts};
