@@ -36,6 +36,16 @@
   position: relative;
 }
 
+.panel-tab-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .panel-tab:hover {
   color: var(--text);
 }

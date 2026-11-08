@@ -10,6 +10,7 @@ import { FileEditorBar } from "./file-editor-bar.tsx";
 import { FileEditorConflict } from "./file-editor-conflict.tsx";
 import { draftKey } from "./file-editor-draft.ts";
 import { holdLeave } from "./file-editor-leave.ts";
+import { agentWorksHere } from "./file-editor-run.ts";
 import { FileEditorNotices } from "./file-editor-notices.tsx";
 import { canSave, isDirty, type SaveBase } from "./file-editor-model.ts";
 import { FileEditorSurface } from "./file-editor-surface.tsx";
@@ -45,9 +46,7 @@ function useUnloadGuard(dirty: boolean): void {
 }
 
 function useRunActive(conversationId: string): boolean {
-  const chats = useConversations();
-
-  return chats.data?.find((chat) => chat.conversation_id === conversationId)?.status === "running";
+  return agentWorksHere(useConversations().data, conversationId);
 }
 
 export function FileEditorPanel(props: FileEditorPanelProps): ReactElement {

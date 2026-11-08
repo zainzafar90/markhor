@@ -10,6 +10,7 @@ import {
 
 import { FolderIcon } from "../art/icon.tsx";
 import { DetailsIcon, DiffIcon, GlobeIcon, TerminalIcon } from "../art/panel-icons.tsx";
+import { useAnyEditorDirty } from "../file-editor/use-file-dirty.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { warmPane } from "./pane-chunks.ts";
 import { createFocusRequest, requestFocus, takeFocus } from "./panel-tab-focus.ts";
@@ -39,6 +40,7 @@ export function PanelTabStrip(): ReactElement | null {
   const scope = useId();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const pane = tabs?.pane ?? null;
+  const unsaved = useAnyEditorDirty();
 
   useLayoutEffect(() => {
     const button = pane === null ? undefined : buttons.current.get(pane);
@@ -85,7 +87,7 @@ export function PanelTabStrip(): ReactElement | null {
             type="button"
             role="tab"
             className="panel-tab"
-            aria-label={tab.label}
+            aria-label={tab.id === "files" && unsaved ? `${tab.label}, unsaved changes` : tab.label}
             aria-selected={tabs.pane === tab.id}
             onPointerEnter={() => warmPane(tab.id)}
             onFocus={() => warmPane(tab.id)}
@@ -93,6 +95,7 @@ export function PanelTabStrip(): ReactElement | null {
             onKeyDown={(event) => onKeyDown(event, tab.id)}
           >
             {ICONS[tab.id]()}
+            {tab.id === "files" && unsaved && <span className="panel-tab-dot" aria-hidden="true" />}
           </button>
         </Tooltip>
       ))}
