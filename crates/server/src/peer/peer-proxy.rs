@@ -50,7 +50,7 @@ pub async fn proxy_peer(
     }
 }
 
-/* hub copies of upload chunks share the upload budget */
+/* hub chunks share the upload budget */
 async fn admit_chunk(
     gate: &UploadGate,
     request: Request,

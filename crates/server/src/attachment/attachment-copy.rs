@@ -8,7 +8,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 
 impl Uploads {
-    /* resend needs files that can be claimed again; bytes stay once */
+    /* copy is claimable again; bytes stay once */
     pub async fn copy(&self, source: AttachmentId) -> Result<AttachmentStatus, OpError> {
         let row = self.row(source).await?;
 

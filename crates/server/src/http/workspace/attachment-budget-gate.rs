@@ -105,7 +105,7 @@ pub async fn reserve_upload(
     }
 }
 
-/* body read whole under budget; refused uploads return their bytes */
+/* body read whole under budget */
 pub async fn admit_upload(
     gate: &UploadGate,
     request: Request,

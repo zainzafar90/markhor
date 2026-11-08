@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 
 pub const CHUNK_BYTES: usize = 64 * 1024;
 
-/* one chunk in flight; a slow client stalls the reader */
+/* one chunk in flight; slow client stalls reader */
 pub fn file_chunks(mut file: File) -> impl Stream<Item = std::io::Result<Bytes>> {
     let (send, receive) = mpsc::channel(1);
 
