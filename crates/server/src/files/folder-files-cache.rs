@@ -18,6 +18,7 @@ type Entry = (Instant, Arc<Listing>);
 #[derive(Default)]
 pub struct FileCache {
     entries: Mutex<HashMap<PathBuf, Entry>>,
+    filled: tokio::sync::Notify,
 }
 
 impl FileCache {
@@ -43,6 +44,12 @@ impl FileCache {
         let (at, listing) = entries.get(root)?;
 
         (now.duration_since(*at) < FRESH_FOR).then(|| listing.clone())
+    }
+
+    fn is_empty(&self) -> bool {
+        self.entries
+            .lock()
+            .map_or(true, |entries| entries.is_empty())
     }
 
     /* idle listings can be megabytes; free them */
@@ -71,11 +78,20 @@ impl FileCache {
         }
 
         entries.insert(root.to_path_buf(), (now, listing));
+        self.filled.notify_one();
     }
 }
 
+/* no timer runs while nothing is cached */
 pub async fn drop_idle_listings(app: Arc<App>, mut shutdown: watch::Receiver<bool>) {
     loop {
+        if app.files.is_empty() {
+            tokio::select! {
+                () = app.files.filled.notified() => {}
+                _ = shutdown.changed() => return,
+            }
+        }
+
         tokio::select! {
             () = tokio::time::sleep(FRESH_FOR) => app.files.drop_stale(Instant::now()),
             _ = shutdown.changed() => return,
