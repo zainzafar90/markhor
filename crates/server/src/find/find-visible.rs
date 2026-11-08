@@ -1,12 +1,14 @@
 use std::borrow::Cow;
 
+use crate::find::reference::{reference_ids, strip_references};
+
 /* the SQL prefilter uses these too */
 pub const HIDING_MARKS: [&str; 4] = ["](", "```", "~~~", "]:"];
 
 #[derive(Clone, Copy)]
-struct Fence {
-    mark: char,
-    len: usize,
+pub struct Fence {
+    pub mark: char,
+    pub len: usize,
 }
 
 pub fn visible_text(source: &str) -> Cow<'_, str> {
@@ -14,6 +16,7 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
         return Cow::Borrowed(source);
     }
 
+    let ids = reference_ids(source);
     let mut out = String::with_capacity(source.len());
     let mut open: Option<Fence> = None;
 
@@ -32,8 +35,8 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
                     out.push_str(&line[..end]);
                     out.push_str(&line[line.trim_end_matches(['\r', '\n']).len()..]);
                 }
-                None if is_definition(line) => {}
-                None => strip_links(line, &mut out),
+                None if definition_id(line).is_some() => {}
+                None => strip_links(&strip_references(line, &ids), &mut out),
             },
         }
     }
@@ -56,7 +59,7 @@ fn run_of(text: &str, mark: char) -> usize {
 }
 
 /* backtick info holds no backtick */
-fn opens(line: &str) -> Option<(Fence, usize)> {
+pub fn opens(line: &str) -> Option<(Fence, usize)> {
     let rest = indented(line);
     let mark = rest.chars().next().filter(|c| matches!(c, '`' | '~'))?;
     let len = run_of(rest, mark);
@@ -68,7 +71,7 @@ fn opens(line: &str) -> Option<(Fence, usize)> {
     Some((Fence { mark, len }, line.len() - rest.len() + len))
 }
 
-fn closes(line: &str, fence: Fence) -> bool {
+pub fn closes(line: &str, fence: Fence) -> bool {
     let rest = indented(line);
     let len = run_of(rest, fence.mark);
 
@@ -76,15 +79,11 @@ fn closes(line: &str, fence: Fence) -> bool {
 }
 
 /* [^id]: is a footnote body, shown */
-fn is_definition(line: &str) -> bool {
-    let Some(rest) = indented(line).strip_prefix('[') else {
-        return false;
-    };
-    let Some((id, after)) = rest.split_once("]:") else {
-        return false;
-    };
+pub fn definition_id(line: &str) -> Option<&str> {
+    let rest = indented(line).strip_prefix('[')?;
+    let (id, after) = rest.split_once("]:")?;
 
-    !id.starts_with('^') && !id.contains(']') && !after.trim().is_empty()
+    (!id.starts_with('^') && !id.contains(']') && !after.trim().is_empty()).then_some(id)
 }
 
 fn strip_links(line: &str, out: &mut String) {

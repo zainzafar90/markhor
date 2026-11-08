@@ -5,6 +5,18 @@ import type { Block } from "../contract/run/block-contract.ts";
 import { searchableText } from "./find-local.ts";
 import { visibleText } from "./find-visible.ts";
 
+test("a defined reference id is dropped but the label stays", () => {
+  assert.equal(
+    visibleText("see [docs][Ref] and [x][nope]\n\n[ref]: https://x.dev\n"),
+    "see [docs] and [x][nope]\n\n",
+  );
+  assert.equal(visibleText("[a][ref] [b][]\n[REF]: u"), "[a] [b][]\n");
+});
+
+test("reference ids inside fences stay", () => {
+  assert.equal(visibleText("```\n[a][ref]\n```\n[ref]: u\n"), "```\n[a][ref]\n```\n");
+});
+
 test("plain text comes back untouched", () => {
   assert.equal(visibleText("a **b** `c`"), "a **b** `c`");
 });
