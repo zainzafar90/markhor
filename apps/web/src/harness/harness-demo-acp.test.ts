@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { pickerFor } from "../harness/harness-choice.ts";
-import { createDemoMockApi } from "./mock-demo.ts";
+import { pickerFor } from "./harness-choice.ts";
+import { createDemoMockApi } from "../mock/mock-demo.ts";
 
 test("the demo server offers its ACP agents in the harness picker", () => {
   const api = createDemoMockApi({ perf: false, empty: true, projects: 1 });

@@ -24,7 +24,7 @@ pub struct AcpDirectory {
     timeouts: Timeouts,
 }
 
-/* an unchanged spec keeps its adapter, so its turns carry on */
+/* unchanged spec keeps its adapter */
 fn build(specs: Vec<AcpAgentSpec>, timeouts: Timeouts, current: &Agents) -> Result<Agents, String> {
     let mut agents: Agents = Vec::new();
 
@@ -62,7 +62,6 @@ impl AcpDirectory {
         })
     }
 
-    /* a refused list leaves the current agents in place */
     pub fn replace(&self, specs: Vec<AcpAgentSpec>) -> Result<(), String> {
         let mut state = self.state.write().unwrap_or_else(PoisonError::into_inner);
         let next = build(specs, self.timeouts, &state.agents)?;

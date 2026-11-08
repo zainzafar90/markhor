@@ -29,7 +29,7 @@ pub fn reload_once(
     Ok(true)
 }
 
-/* first agent still needs a restart: acp starts off */
+/* first agent still needs a restart */
 pub async fn watch_acp_agents(
     adapters: Arc<Adapters>,
     data_dir: PathBuf,

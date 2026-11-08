@@ -10,7 +10,6 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/* null on success; a failure leaves the cache as it was */
 export async function saveAgentTools(
   session: SaveSession,
   client: QueryClient,
