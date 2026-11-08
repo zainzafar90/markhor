@@ -31,15 +31,29 @@ export type AntigravityView = {
   /* listed as ACP agent, else restart is due */
   loaded: boolean;
   problem: AntigravityProblem | null;
+  /* Google's page while a sign-in waits; absent from older servers */
+  authorization_url: string | null;
 };
 
 export function readAntigravity(value: unknown): AntigravityView {
-  const view = readExact(value, "antigravity", ["status", "version", "loaded", "problem"]);
+  const view = readExact(
+    value,
+    "antigravity",
+    ["status", "version", "loaded", "problem"],
+    ["authorization_url"],
+  );
 
   return {
     status: view.oneOf("status", ANTIGRAVITY_STATUSES),
     version: view.nullableStr("version"),
     loaded: view.bool("loaded"),
     problem: view.nullableOneOf("problem", ANTIGRAVITY_PROBLEMS),
+    authorization_url: view.nullableStr("authorization_url"),
   };
+}
+
+export type AntigravityCallback = { url: string };
+
+export function readAntigravityCallback(value: unknown): AntigravityCallback {
+  return { url: readExact(value, "antigravity callback", ["url"]).str("url") };
 }

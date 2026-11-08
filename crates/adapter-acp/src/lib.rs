@@ -48,6 +48,14 @@ mod acp_session;
 mod acp_setup;
 #[path = "acp-sign-in.rs"]
 mod acp_sign_in;
+#[path = "acp-sign-in-callback.rs"]
+mod acp_sign_in_callback;
+#[path = "acp-sign-in-link.rs"]
+mod acp_sign_in_link;
+#[path = "acp-sign-in-query.rs"]
+mod acp_sign_in_query;
+#[path = "acp-sign-in-stderr.rs"]
+mod acp_sign_in_stderr;
 #[path = "acp-spec.rs"]
 mod acp_spec;
 #[cfg(test)]
@@ -75,5 +83,7 @@ mod acp_wire;
 pub use acp_adapter::AcpAdapter;
 pub use acp_directory::AcpDirectory;
 pub use acp_sign_in::{AuthState, GOOGLE_METHOD, SignInError, check_auth, sign_in};
+pub use acp_sign_in_callback::{Callback, CallbackRefusal, check_callback};
+pub use acp_sign_in_link::SignInLink;
 pub use acp_spec::{AcpAgentSpec, BASE_ENV, SpecError};
 pub use acp_timeouts::Timeouts;

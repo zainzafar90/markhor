@@ -2,10 +2,13 @@
 """A scripted Antigravity-like ACP server. argv[1] names a JSON scenario file.
 
 Scenario keys: marker (file whose presence means signed in), log, methods,
-authenticate_error, authenticate_sleep, env_log.
+authenticate_error, authenticate_sleep, env_log, auth_url
+(handed to the BROWSER command, as Python webbrowser does).
 """
 import json
 import os
+import shlex
+import subprocess
 import sys
 import time
 
@@ -37,6 +40,9 @@ def signed_in():
 def authenticate(msg_id, params):
     if cfg.get("authenticate_error"):
         return fail(msg_id, -32603, cfg["authenticate_error"])
+    if cfg.get("auth_url"):
+        browser = [a.replace("%s", cfg["auth_url"]) for a in shlex.split(os.environ["BROWSER"])]
+        subprocess.run(browser, check=True)
     time.sleep(cfg.get("authenticate_sleep", 0))
     open(cfg["marker"], "w").write(params.get("methodId", ""))
     reply(msg_id, {})

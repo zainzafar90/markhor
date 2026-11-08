@@ -35,6 +35,14 @@ verbatim:
   `packages/provider-acp-registry/src/server/probe.ts`, `packages/provider-acp/src/server/AcpSessionRuntime.ts`);
   `tests/acp/model-config.rs` follows its `AcpRegistryAdapterV2.test.ts` model switching.
 
+- `src/acp-sign-in-link.rs`, `src/acp-sign-in-callback.rs`, `src/acp-sign-in-stderr.rs`: the Google sign-in link
+  rules (Google's consent page, one `state`, a loopback return on a port of 1024 or more), the rules for a
+  pasted redirect URL (same origin and path, one `state`, one `code` or `error`, a Google `iss` if any) and a
+  browser command that hands the link to Markhor instead of opening a browser (from T3 Code, Copyright (c)
+  T3 Tools Inc., MIT: `apps/server/src/provider/antigravityAuthSupport.ts` and `antigravityCallback.ts`). T3
+  runs its helper with Node; this one is a `/bin/sh` one-liner. The link line the agent prints on stdout is
+  not read; only the browser command's line on stderr is.
+
 Zeron's permission fallback to the first option when no allow option exists is not ported; see
 `src/acp-permission.rs`.
 

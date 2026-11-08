@@ -7,9 +7,11 @@ use tokio::sync::watch;
 use crate::acp_call::{CallError, await_response};
 use crate::acp_init::{AgentCaps, AuthMethod, initialize_params, parse_init};
 use crate::acp_io::Conn;
-use crate::acp_launch::spawn_agent;
+use crate::acp_launch::spawn_agent_with;
 use crate::acp_process::ProcessGroup;
 use crate::acp_session::describe;
+use crate::acp_sign_in_link::{BROWSER_HELPER, SignInLink};
+use crate::acp_sign_in_stderr::read_links;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
@@ -48,14 +50,20 @@ struct Session {
 }
 
 impl Session {
-    fn open(spec: &AcpAgentSpec, cwd: &Path) -> Result<Self, String> {
-        let (group, pipes) =
-            spawn_agent(spec, &cwd.to_string_lossy(), None).map_err(|error| error.to_string())?;
-        let mut stderr = pipes.stderr;
-        /* an unread stderr pipe can stall the agent */
-        let drain = tokio::spawn(async move {
-            let _ = tokio::io::copy(&mut stderr, &mut tokio::io::sink()).await;
-        });
+    fn open(
+        spec: &AcpAgentSpec,
+        cwd: &Path,
+        browser: Option<&str>,
+        on_link: impl FnMut(SignInLink) + Send + 'static,
+    ) -> Result<Self, String> {
+        let env: Vec<(&str, &str)> = browser
+            .map(|helper| ("BROWSER", helper))
+            .into_iter()
+            .collect();
+        let (group, pipes) = spawn_agent_with(spec, &cwd.to_string_lossy(), None, &env)
+            .map_err(|error| error.to_string())?;
+        let stderr = pipes.stderr;
+        let drain = tokio::spawn(read_links(stderr, on_link));
 
         Ok(Self {
             conn: Conn::attach(pipes.stdin, pipes.stdout),
@@ -102,7 +110,7 @@ pub async fn check_auth(
     cwd: &Path,
     timeouts: Timeouts,
 ) -> Result<AuthState, String> {
-    let mut session = Session::open(spec, cwd)?;
+    let mut session = Session::open(spec, cwd, None, |_| {})?;
     let state = probe(&mut session.conn, cwd, timeouts).await;
 
     session.close(timeouts.kill_grace).await;
@@ -141,8 +149,11 @@ pub async fn sign_in(
     timeouts: Timeouts,
     wait: Duration,
     mut cancel: watch::Receiver<bool>,
+    on_link: impl FnMut(SignInLink) + Send + 'static,
 ) -> Result<(), SignInError> {
-    let mut session = Session::open(spec, cwd).map_err(SignInError::Failed)?;
+    /* helper prints the link; no browser */
+    let mut session =
+        Session::open(spec, cwd, Some(BROWSER_HELPER), on_link).map_err(SignInError::Failed)?;
     let outcome = tokio::select! {
         done = run_sign_in(&mut session.conn, timeouts, wait) => done,
         _ = cancel.wait_for(|stop| *stop) => Err(SignInError::Cancelled),

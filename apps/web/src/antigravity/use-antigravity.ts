@@ -32,6 +32,7 @@ export type AntigravityControl = {
   working: boolean;
   problem: string | null;
   run(action: AntigravityAction): void;
+  complete(url: string): void;
 };
 
 export function useAntigravity(session: AppSession): AntigravityControl {
@@ -40,9 +41,7 @@ export function useAntigravity(session: AppSession): AntigravityControl {
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  async function act(action: AntigravityAction): Promise<void> {
-    const call = callFor(session, action);
-
+  async function act(call: (() => Promise<ApiResult<AntigravityView>>) | null): Promise<void> {
     if (call === null) {
       return;
     }
@@ -67,7 +66,8 @@ export function useAntigravity(session: AppSession): AntigravityControl {
     failed: query.isError && query.data === undefined,
     working,
     problem,
-    run: (action) => void act(action),
+    run: (action) => void act(callFor(session, action)),
+    complete: (url) => void act(() => session.api.completeAntigravity(url)),
   };
 }
 

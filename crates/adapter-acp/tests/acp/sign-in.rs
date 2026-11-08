@@ -1,8 +1,9 @@
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use markhor_adapter_acp::{
-    AcpAgentSpec, AuthState, GOOGLE_METHOD, SignInError, Timeouts, check_auth, sign_in,
+    AcpAgentSpec, AuthState, GOOGLE_METHOD, SignInError, SignInLink, Timeouts, check_auth, sign_in,
 };
 use markhor_contract::acp_agent::AcpAgentId;
 use serde_json::{Value, json};
@@ -14,6 +15,7 @@ use crate::fake_acp::fast;
 struct Agy {
     root: TempDir,
     spec: AcpAgentSpec,
+    links: Arc<Mutex<Vec<SignInLink>>>,
 }
 
 fn script() -> PathBuf {
@@ -42,7 +44,11 @@ impl Agy {
             env_allow: Vec::new(),
         };
 
-        Self { root, spec }
+        Self {
+            root,
+            spec,
+            links: Arc::default(),
+        }
     }
 
     fn cwd(&self) -> PathBuf {
@@ -64,7 +70,12 @@ impl Agy {
     async fn sign_in(&self, wait: Duration) -> Result<(), SignInError> {
         let (_keep, cancel) = watch::channel(false);
 
-        sign_in(&self.spec, &self.cwd(), fast(), wait, cancel).await
+        let links = Arc::clone(&self.links);
+
+        sign_in(&self.spec, &self.cwd(), fast(), wait, cancel, move |link| {
+            links.lock().unwrap().push(link);
+        })
+        .await
     }
 
     async fn check(&self) -> AuthState {
@@ -127,7 +138,14 @@ async fn cancelling_a_sign_in_returns_at_once_and_signs_nobody_in() {
     let (stop, cancel) = watch::channel(false);
     let started = Instant::now();
     let cwd = agy.cwd();
-    let flow = sign_in(&agy.spec, &cwd, fast(), Duration::from_secs(60), cancel);
+    let flow = sign_in(
+        &agy.spec,
+        &cwd,
+        fast(),
+        Duration::from_secs(60),
+        cancel,
+        |_| {},
+    );
     let (outcome, ()) = tokio::join!(flow, async {
         tokio::time::sleep(Duration::from_millis(500)).await;
         stop.send(true).unwrap();
@@ -157,4 +175,21 @@ async fn a_missing_binary_is_an_error_not_signed_out() {
             .await
             .is_err()
     );
+}
+
+const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth?response_type=code\
+&redirect_uri=http%3A%2F%2F127.0.0.1%3A51234%2F&state=abc";
+
+#[tokio::test]
+async fn the_link_the_agent_gives_its_browser_command_is_reported() {
+    let agy = Agy::new(json!({ "auth_url": AUTH_URL, "authenticate_sleep": 1 }));
+
+    agy.sign_in(Duration::from_secs(10)).await.unwrap();
+
+    let links = agy.links.lock().unwrap();
+
+    assert_eq!(links.len(), 1);
+    assert_eq!(links[0].authorization_url, AUTH_URL);
+    assert_eq!(links[0].redirect_uri, "http://127.0.0.1:51234/");
+    assert_eq!(links[0].state, "abc");
 }

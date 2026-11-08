@@ -38,4 +38,14 @@ pub struct AntigravityView {
     pub loaded: bool,
     /* why the last install or sign-in ended badly */
     pub problem: Option<AntigravityProblem>,
+    /* Google's page, while a sign-in waits for the person */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorization_url: Option<String>,
+}
+
+/* the redirect URL the person copied from their browser */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AntigravityCallback {
+    pub url: String,
 }

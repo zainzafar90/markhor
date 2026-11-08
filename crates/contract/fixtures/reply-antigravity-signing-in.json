@@ -1,0 +1,7 @@
+{
+  "status": "signing_in",
+  "version": "1.2.1",
+  "loaded": true,
+  "problem": null,
+  "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A51234%2F&state=abc"
+}

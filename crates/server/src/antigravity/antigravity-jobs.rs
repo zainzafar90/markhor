@@ -65,7 +65,7 @@ pub fn spawn_sign_in(service: Arc<Antigravity>, spec: AcpAgentSpec, cancel: watc
 }
 
 async fn run_sign_in(
-    service: &Antigravity,
+    service: &Arc<Antigravity>,
     spec: &AcpAgentSpec,
     cancel: watch::Receiver<bool>,
 ) -> Option<AntigravityProblem> {
@@ -76,7 +76,18 @@ async fn run_sign_in(
         return Some(AntigravityProblem::DiskFailed);
     }
 
-    match sign_in(spec, &folder, config.timeouts, config.sign_in_wait, cancel).await {
+    let owner = service.clone();
+    let outcome = sign_in(
+        spec,
+        &folder,
+        config.timeouts,
+        config.sign_in_wait,
+        cancel,
+        move |link| owner.state().set_link(link),
+    )
+    .await;
+
+    match outcome {
         Ok(()) => None,
         Err(SignInError::Cancelled) => None,
         Err(SignInError::TimedOut) => Some(AntigravityProblem::SignInTimedOut),

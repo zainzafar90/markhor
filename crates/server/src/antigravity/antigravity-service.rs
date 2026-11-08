@@ -2,11 +2,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use markhor_adapter_acp::{AcpAgentSpec, AuthState, check_auth};
+use markhor_adapter_acp::{AcpAgentSpec, AuthState, check_auth, check_callback};
 use markhor_contract::antigravity::{AntigravityStatus, AntigravityView};
 use markhor_contract::reply::ErrorCode;
 use tokio::time::timeout;
 
+use crate::antigravity::callback::{ForwardError, forward};
 use crate::antigravity::config::Config;
 use crate::antigravity::jobs::{spawn_install, spawn_sign_in};
 use crate::antigravity::layout::{agent_root, empty_folder, installed_entry, installed_version};
@@ -54,10 +55,10 @@ impl Antigravity {
     }
 
     pub async fn view(&self) -> AntigravityView {
-        let (running, problem) = {
+        let (running, problem, link) = {
             let state = self.state();
 
-            (state.running(), state.problem)
+            (state.running(), state.problem, state.link())
         };
         let version = self
             .config
@@ -78,6 +79,7 @@ impl Antigravity {
             version,
             loaded: (self.config.is_loaded)(),
             problem,
+            authorization_url: link.map(|found| found.authorization_url),
         }
     }
 
@@ -160,6 +162,27 @@ impl Antigravity {
         if let Some(cancel) = cancel {
             spawn_sign_in(self.clone(), spec, cancel);
         }
+
+        Ok(self.view().await)
+    }
+
+    /* the pasted redirect URL goes to the agent's own listener */
+    pub async fn complete(&self, pasted: &str) -> Result<AntigravityView, OpError> {
+        let link = self
+            .state()
+            .link()
+            .ok_or_else(|| OpError::invalid("Start sign-in first"))?;
+        let callback = check_callback(&link, pasted)
+            .map_err(|refusal| OpError::invalid(refusal.to_string()))?;
+
+        forward(&callback).await.map_err(|error| match error {
+            ForwardError::Failed => {
+                OpError::invalid("Could not deliver the sign-in response. Start sign-in again.")
+            }
+            ForwardError::TimedOut => {
+                OpError::invalid("The sign-in response timed out. Start sign-in again.")
+            }
+        })?;
 
         Ok(self.view().await)
     }

@@ -1,3 +1,5 @@
+#[path = "antigravity-callback.rs"]
+mod callback;
 #[path = "antigravity-config.rs"]
 pub mod config;
 #[path = "antigravity-error.rs"]
@@ -23,6 +25,9 @@ mod state;
 #[path = "antigravity-unzip.rs"]
 mod unzip;
 
+#[cfg(test)]
+#[path = "antigravity-complete-tests.rs"]
+mod complete_tests;
 #[cfg(test)]
 #[path = "antigravity-install-refusal-tests.rs"]
 mod install_refusal_tests;
