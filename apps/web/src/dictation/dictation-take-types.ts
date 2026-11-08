@@ -10,7 +10,8 @@ export type TakeView =
   | { phase: "listening"; mode: Mode; shown: Snapshot; left: number | null }
   | { phase: "finishing" };
 
-export type TakeState = { view: TakeView; notice: Notice | null };
+/* inserted: the words that landed */
+export type TakeState = { view: TakeView; notice: Notice | null; inserted: string | null };
 
 export type TakeDeps<C> = {
   recognizer(): Recognizer | null;

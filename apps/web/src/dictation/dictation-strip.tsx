@@ -96,6 +96,9 @@ export function DictationStrip(props: {
           )}
         </div>
       )}
+      <div role="status" className="visually-hidden">
+        {props.state.inserted !== null && `Added: ${props.state.inserted}`}
+      </div>
       <div role="status" className="dictation-status">
         {notice && (
           <NoticeLine

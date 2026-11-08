@@ -27,6 +27,7 @@ export type Run<C> = {
   lastTextAt: number | null;
   stopping: boolean;
   capped: boolean;
+  inserted: string | null;
   /* window blurred before the microphone opened */
   away: boolean;
   stopTick: (() => void) | null;
@@ -50,6 +51,7 @@ export function newRun<C>(start: {
     lastTextAt: null,
     stopping: false,
     capped: false,
+    inserted: null,
     away: false,
     stopTick: null,
     stopGrace: null,

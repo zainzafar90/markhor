@@ -14,7 +14,7 @@ import {
 import type { Mode, TakeController, TakeDeps, TakeState } from "./dictation-take-types.ts";
 import { STOP_GRACE_MS, TICK_MS, type PressSource } from "./dictation-take.ts";
 
-const IDLE: TakeState = { view: { phase: "idle" }, notice: null };
+const IDLE: TakeState = { view: { phase: "idle" }, notice: null, inserted: null };
 
 export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
   let state = IDLE;
@@ -31,7 +31,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     r.stopGrace?.();
 
     run = run === r ? null : run;
-    set({ view: IDLE.view, notice });
+    set({ view: IDLE.view, notice, inserted: r.inserted });
   }
 
   function publish(r: Run<C>): void {
@@ -46,7 +46,13 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
   function deliver(r: Run<C>, text: string): Notice | null {
     const spoken = text.trim() === "" ? r.partial : text;
 
-    return spoken.trim() === "" ? null : deps.finish({ text: spoken, context: r.context });
+    if (spoken.trim() === "") {
+      return null;
+    }
+
+    r.inserted = spoken.trim();
+
+    return deps.finish({ text: spoken, context: r.context });
   }
 
   function abort(r: Run<C>, notice: Notice | null): void {
@@ -139,7 +145,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     const r = newRun({ context, kind: recognizer.kind, mode, holding: source, now: deps.now() });
 
     run = r;
-    set({ view: { phase: "starting" }, notice: null });
+    set({ view: { phase: "starting" }, notice: null, inserted: null });
 
     try {
       const handle = recognizer.start({ language: deps.language() }, (event) => onEvent(r, event));
