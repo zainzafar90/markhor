@@ -7,6 +7,7 @@ import type { PrPart } from "../contract/git/pull-request-facts-contract.ts";
 import type { PrLineComment, PrWrite } from "../contract/git/pull-request-write-contract.ts";
 import type { PrWriteApi } from "../pull-requests/write/pr-write-api.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
+import { announcePr } from "./mock-pr-announce.ts";
 import { sceneFor } from "./mock-pr-api.ts";
 import { REPO } from "./mock-pr-scenes.ts";
 import { overlayOf, type PrOverlay } from "./mock-pr-write-state.ts";
@@ -182,6 +183,8 @@ export function mockPrWriteApi(
           overlayOf(journal, request.number),
           request.draft_revision,
         );
+
+        announcePr(journal, request.number, live, changed);
 
         return ok(200, {
           environment_id: journal.environmentId,
