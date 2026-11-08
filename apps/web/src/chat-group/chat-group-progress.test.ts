@@ -7,7 +7,13 @@ import type {
 } from "../contract/conversation/chat-group-contract.ts";
 import { memoryStorage } from "../send/send-record.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
-import { clearPending, readPending, savePending } from "./chat-group-pending.ts";
+import {
+  clearPending,
+  clearPendingFor,
+  readPending,
+  savePending,
+  savePendingFor,
+} from "./chat-group-pending.ts";
 import { failedMembers, startedText } from "./chat-group-progress.ts";
 
 function member(position: number, state: GroupMemberView["state"]): GroupMemberView {
@@ -103,4 +109,29 @@ test("a cleared request is gone once every member has started", () => {
   clearPending(storage, chat);
 
   assert.deepEqual(readPending(storage, chat), { kind: "none" });
+});
+
+test("a pending group is found by its group id as well as by the open chat", () => {
+  const storage = memoryStorage();
+  const chat = "01920000-0000-7000-8000-00000000c001";
+  const request = buildGroupRequest(newChatGroupIds(chat, 2), {
+    text: "Fix it",
+    projectId: null,
+    placement: "in_folder",
+    targets: [
+      { harness: "claude", model: null, effort: null },
+      { harness: "codex", model: null, effort: null },
+    ],
+    attachments: [],
+    imagesAsFiles: false,
+  });
+
+  savePendingFor(storage, chat, request);
+
+  assert.deepEqual(readPending(storage, request.group_id), { kind: "found", request });
+
+  clearPendingFor(storage, chat, request);
+
+  assert.equal(readPending(storage, request.group_id).kind, "none");
+  assert.equal(readPending(storage, chat).kind, "none");
 });

@@ -7,6 +7,7 @@ import { ChatGroupColumn } from "./chat-group-column.tsx";
 import { ChatGroupKeepDialog } from "./chat-group-keep-dialog.tsx";
 import { useCompareGroup, type CompareLoad } from "./use-compare-group.ts";
 import { useChatGroupKeep } from "./use-chat-group-keep.ts";
+import { useChatGroupRetry } from "./use-chat-group-retry.ts";
 import type { AppSession } from "../app/app-session.ts";
 import "../styles/chat-group-compare.css";
 import "../styles/usage-summary.css";
@@ -26,6 +27,7 @@ function Columns(props: {
 }): ReactElement {
   const { group, chats } = props.load;
   const keep = useChatGroupKeep(props.session, group.group_id, props.onOpenChat);
+  const retry = useChatGroupRetry(props.session, group.group_id);
 
   return (
     <>
@@ -35,6 +37,7 @@ function Columns(props: {
             <ChatGroupColumn
               member={member}
               chat={chats.get(member.conversation_id) ?? null}
+              retry={retry}
               startedAt={group.created_at}
               position={`${index + 1} of ${group.members.length}`}
               onOpen={props.onOpenChat}

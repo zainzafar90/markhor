@@ -9,6 +9,7 @@ import type {
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { ChatGroupColumnFacts } from "./chat-group-column-facts.tsx";
 import { ChatGroupColumnReply } from "./chat-group-column-reply.tsx";
+import type { GroupRetry } from "./use-chat-group-retry.ts";
 import { useMemberStore } from "./use-member-store.ts";
 
 const STATUS_TEXT: Record<ConversationStatus, string> = {
@@ -19,11 +20,21 @@ const STATUS_TEXT: Record<ConversationStatus, string> = {
   needs_attention: "Needs you",
 };
 
-function StartFailed(props: { member: GroupMemberView }): ReactElement {
+function StartFailed(props: { member: GroupMemberView; retry: GroupRetry }): ReactElement {
+  const { retry } = props;
+
   return (
-    <p className="chat-group-note" role="alert">
-      This agent did not start: {props.member.failure ?? "no reason given"}
-    </p>
+    <>
+      <p className="chat-group-note" role="alert">
+        This agent did not start: {props.member.failure ?? "no reason given"}
+      </p>
+      {retry.problem !== null && <p className="form-error">{retry.problem}</p>}
+      {retry.retry !== null && (
+        <button type="button" className="button small" disabled={retry.busy} onClick={retry.retry}>
+          {retry.busy ? "Retrying…" : "Retry"}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -58,6 +69,7 @@ function LiveColumn(props: {
 export function ChatGroupColumn(props: {
   member: GroupMemberView;
   chat: ConversationSummary | null;
+  retry: GroupRetry;
   startedAt: string;
   /* phones show one column at a time */
   position: string;
@@ -77,7 +89,7 @@ export function ChatGroupColumn(props: {
         <span className="chat-group-page-count">{props.position}</span>
       </header>
       {chat === null ? (
-        <StartFailed member={member} />
+        <StartFailed member={member} retry={props.retry} />
       ) : (
         <LiveColumn
           member={member}
