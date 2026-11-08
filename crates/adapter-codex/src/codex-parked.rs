@@ -9,6 +9,7 @@ use tokio::task::JoinHandle;
 
 use crate::adapter::Timeouts;
 use crate::codex_live::LiveCodex;
+use crate::parked_held::refuse_overflow;
 use crate::session::LiveThread;
 use crate::turn::stop_process;
 use crate::wire::{Message, parse_message, text_at};
@@ -119,6 +120,12 @@ async fn watch_parked(
             }
             line = live.lines.next_line(), if reading => match line {
                 Ok(Some(line)) => {
+                    if let Some(refusal) = refuse_overflow(&background.held, &line) {
+                        live.stdin.send(refusal);
+
+                        continue;
+                    }
+
                     background.observe(&line);
                     watch.saw(background.busy());
                 }

@@ -1,6 +1,7 @@
 use std::sync::atomic::Ordering;
 
 use markhor_contract::adapter::{AdapterEvent, SteerInput};
+use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
 use serde_json::{Value, json};
 
 use crate::drive::{Driver, Outcome};
@@ -29,6 +30,12 @@ impl Driver {
 
         if self.session.compacts() {
             tracing::info!(command_id = %steer.command_id, "codex cannot steer a compact turn");
+
+            return None;
+        }
+
+        if self.steers.waiting.len() >= MAX_QUEUED_LINES {
+            tracing::warn!(command_id = %steer.command_id, "steer refused; waiting list full");
 
             return None;
         }
@@ -65,6 +72,12 @@ impl Driver {
         }
 
         while let Some(steer) = self.steers.waiting.pop_front() {
+            if let Err(overload) = self.stdin.room_for(steer.text.len()) {
+                tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; it stays undelivered");
+
+                continue;
+            }
+
             let request_id = NEXT_STEER_ID.fetch_add(1, Ordering::Relaxed);
             let params = json!({
                 "threadId": thread,
