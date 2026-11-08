@@ -51,7 +51,7 @@ pub async fn change_settings_gated(
     }
 }
 
-/* never end background work to apply a launch setting */
+/* never end background work for a setting */
 async fn refuse_while_busy(
     store: &Store,
     warm: &WarmChats,

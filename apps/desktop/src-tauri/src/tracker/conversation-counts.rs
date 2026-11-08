@@ -2,7 +2,7 @@ use markhor_contract::ids::ConversationId;
 use serde::Deserialize;
 use serde::de::IgnoredAny;
 
-/* only count fields, so newer enum values never fail the parse */
+/* count fields only; newer enums still parse */
 #[derive(Debug, Deserialize)]
 pub struct ConversationList {
     conversations: Vec<Row>,

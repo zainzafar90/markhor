@@ -1,7 +1,7 @@
 use markhor_contract::adapter::{AdapterError, TurnRequest};
 use markhor_contract::agent_controls::{PermissionMode, PlanMode};
 
-/* shell commands run unasked, so references could be written */
+/* shell runs unasked, so references are writable */
 pub fn refuse_unguarded_shell(request: &TurnRequest) -> Result<(), AdapterError> {
     let controls = &request.controls;
     let unasked = controls.plan == PlanMode::Off

@@ -83,7 +83,7 @@ impl WarmChats {
         Ok(())
     }
 
-    /* other launch settings end an idle parked agent first */
+    /* other launch settings end an idle agent first */
     pub async fn before_turn(
         &self,
         conversation_id: ConversationId,
@@ -118,7 +118,7 @@ impl WarmChats {
         })
     }
 
-    /* the parked agent's own adapter knows its background work */
+    /* the parked agent's adapter knows its work */
     pub fn busy_parked(&self, conversation_id: ConversationId) -> Option<WarmEntry> {
         let entry = lock(&self.entries).get(&conversation_id).cloned()?;
         let busy = self

@@ -1,7 +1,4 @@
-import {
-  MAX_NAME_CHARS,
-  type NewAttachment,
-} from "../contract/workspace/attachment-contract.ts";
+import { MAX_NAME_CHARS, type NewAttachment } from "../contract/workspace/attachment-contract.ts";
 import { classifyFile, imageOnlyName, jpegName } from "./attachment-kind.ts";
 import { processImage, shrinkImage } from "./attachment-image-client.ts";
 import { checkLimits, INLINE_IMAGE_BYTES, MAX_SHRINK_SOURCE_BYTES } from "./attachment-limits.ts";

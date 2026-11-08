@@ -12,7 +12,7 @@ use crate::run::record::RunOutcome;
 
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 
-/* a refusal here has taken nothing from the parked agent */
+/* refusal here leaves the parked agent untouched */
 pub(super) fn check_turn(
     ctx: &Arc<Dispatcher>,
     harness: Harness,

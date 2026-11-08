@@ -76,7 +76,7 @@ fn invalid(image: &TurnImage, reason: String) -> AdapterError {
     AdapterError::InvalidRequest(format!("image \"{}\" {reason}", image.name))
 }
 
-/* the checked request, before any warm agent is taken */
+/* checked before any warm agent is taken */
 pub fn validate_turn(request: &TurnRequest) -> Result<(), AdapterError> {
     validate_request(request)?;
 
