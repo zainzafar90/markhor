@@ -16,6 +16,8 @@ pub mod wire_redact;
 pub mod wire_redact_flags;
 #[path = "wire-redact-keyed.rs"]
 pub mod wire_redact_keyed;
+#[path = "wire-redact-value.rs"]
+pub mod wire_redact_value;
 #[path = "wire-request.rs"]
 pub mod wire_request;
 #[path = "wire-result.rs"]

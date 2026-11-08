@@ -1,3 +1,7 @@
+use crate::wire::wire_redact_value::{
+    OpenQuote, bare_end, container_end, is_container_start, open_quote, quoted_end, skips,
+};
+
 const HIDDEN: &str = "[hidden]";
 
 const SECRET_WORDS: [&str; 12] = [
@@ -97,48 +101,32 @@ pub fn mask_keyed(text: &str) -> String {
             i += 1;
         }
 
-        let quote = chars.get(i).copied().filter(|c| *c == '"' || *c == '\'');
+        let open = copy_open_quote(&chars, &mut i, &mut out);
+        let end = match &open {
+            Some(open) => quoted_end(&chars, i, open),
+            None if chars.get(i).is_some_and(|c| is_container_start(*c)) => {
+                container_end(&chars, i)
+            }
+            None => bare_end(&chars, i, header && i < chars.len()),
+        };
 
-        if let Some(quote) = quote {
-            out.push(quote);
-            i += 1;
-        }
-
-        let start = i;
-
-        i = value_end(&chars, start, quote, header && start < chars.len());
-
-        if i > start {
+        if end > i {
             out.push_str(HIDDEN);
         }
+
+        i = end;
     }
 
     out
 }
 
-/* quoted values run to the closing quote */
-fn value_end(chars: &[char], start: usize, quote: Option<char>, whole_line: bool) -> usize {
-    let mut at = start;
+fn copy_open_quote(chars: &[char], at: &mut usize, out: &mut String) -> Option<OpenQuote> {
+    let open = open_quote(chars, *at)?;
 
-    while at < chars.len() {
-        let c = chars[at];
+    out.extend(&chars[*at..*at + open.slashes + 1]);
+    *at += open.slashes + 1;
 
-        match quote {
-            Some(_) if c == '\\' => at += 1,
-            Some(quote) if c == quote => break,
-            None if ends_value(c, whole_line) => break,
-            _ => {}
-        }
-
-        at += 1;
-    }
-
-    at.min(chars.len())
-}
-
-/* header values never start on the next line */
-fn skips(c: char, header: bool) -> bool {
-    c == ' ' || c == '\t' || (!header && c.is_whitespace())
+    Some(open)
 }
 
 fn is_header(before: &str) -> bool {
@@ -149,16 +137,8 @@ fn is_header(before: &str) -> bool {
         .any(|each| name.ends_with(each))
 }
 
-fn ends_value(c: char, whole_line: bool) -> bool {
-    if whole_line {
-        return c == '\n' || c == '\r' || c == '"';
-    }
-
-    c.is_whitespace() || "\"',;&}".contains(c)
-}
-
 fn key_before_is_secret(before: &str) -> bool {
-    let trimmed = before.trim_end_matches(|c: char| c.is_whitespace() || c == '"' || c == '\'');
+    let trimmed = before.trim_end_matches(|c: char| c.is_whitespace() || "\"'\\".contains(c));
     let key: String = trimmed
         .chars()
         .rev()

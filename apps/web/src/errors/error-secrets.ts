@@ -1,3 +1,4 @@
+import { containerEnd } from "./error-secrets-containers.ts";
 import { isCredential, SECRET_KEY } from "./error-secrets-keys.ts";
 import { HIDDEN, withoutSecretRuns } from "./error-secrets-runs.ts";
 
@@ -31,7 +32,7 @@ const KEYED = new RegExp(
   "gi",
 );
 
-const LISTED = new RegExp(String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)[\[{][^\]}\r\n]*[\]}]?`, "gi");
+const LISTED = new RegExp(String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)(?=[\[{])`, "gi");
 
 const PREFIXED = [
   /sk-(?:ant-)?[A-Za-z0-9_-]{16,}/g,
@@ -106,15 +107,37 @@ function maskKeyed(
   return `${key}${separator}${quote}${HIDDEN}`;
 }
 
-function maskListed(match: string, key: string, separator: string): string {
-  return isCredential(key) ? `${key}${separator}${HIDDEN}` : match;
+function maskListed(text: string): string {
+  let masked = "";
+  let copied = 0;
+
+  LISTED.lastIndex = 0;
+
+  for (let head = LISTED.exec(text); head !== null; head = LISTED.exec(text)) {
+    if (!isCredential(head[1] ?? "")) {
+      continue;
+    }
+
+    const valueAt = head.index + head[0].length;
+
+    masked += `${text.slice(copied, valueAt)}${HIDDEN}`;
+    copied = containerEnd(text, valueAt);
+    LISTED.lastIndex = copied;
+  }
+
+  return masked + text.slice(copied);
 }
 
 /* --flag value, space separated; --flag=value is KEYED's */
 const FLAG_HEAD = /(?<![\w-])(--[\w-]+)[ \t]+/g;
 
-const FLAG_VALUE =
-  /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|"[^\r\n]*|'[^\r\n]*|(?:\\\s|[^\s"'-])(?:\\\s|[^\s"'])*/y;
+const FLAG_PIECE = String.raw`"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|"[^\r\n]*|'[^\r\n]*`;
+
+/* adjacent pieces form one word */
+const FLAG_VALUE = new RegExp(
+  String.raw`(?:${FLAG_PIECE}|(?:\\\s|[^\s"'-])(?:\\\s|[^\s"'])*)(?:${FLAG_PIECE}|\\\s|[^\s"'])*`,
+  "y",
+);
 
 /* other flags stay scanned for secrets */
 function maskFlags(text: string): string {
@@ -154,7 +177,7 @@ export function withoutSecrets(raw: string): string {
     (text: string) => text.replace(RAW_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
     (text: string) => (text.includes("\\") ? text.replace(ESCAPED, maskEscaped) : text),
-    (text: string) => text.replace(LISTED, maskListed),
+    maskListed,
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
     maskFlags,

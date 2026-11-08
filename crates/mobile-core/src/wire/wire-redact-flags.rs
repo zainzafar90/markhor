@@ -18,25 +18,45 @@ fn run_end(chars: &[char], from: usize, keep: impl Fn(char) -> bool) -> usize {
 }
 
 /* an unclosed quote hides to the line's end */
-fn piece_end(chars: &[char], start: usize) -> usize {
-    let first = chars[start];
+fn quoted_piece_end(chars: &[char], start: usize) -> usize {
+    let quote = chars[start];
+    let mut at = start + 1;
 
-    if first == '"' || first == '\'' {
-        let body = run_end(chars, start + 1, |c| c != first && c != '\n' && c != '\r');
+    while at < chars.len() && chars[at] != '\n' && chars[at] != '\r' {
+        if chars[at] == quote {
+            return at + 1;
+        }
 
-        return if chars.get(body) == Some(&first) {
-            body + 1
-        } else {
-            body
-        };
+        at += if chars[at] == '\\' { 2 } else { 1 };
     }
 
-    run_end(chars, start, |c| {
-        !c.is_whitespace() && c != '"' && c != '\''
-    })
+    at.min(chars.len())
 }
 
-/* None for a flag; shell joins touching pieces */
+fn bare_piece_end(chars: &[char], start: usize) -> usize {
+    let mut at = start;
+
+    while at < chars.len() && chars[at] != '"' && chars[at] != '\'' {
+        let escaped_blank = chars[at].is_whitespace() && at > start && chars[at - 1] == '\\';
+
+        if chars[at].is_whitespace() && !escaped_blank {
+            break;
+        }
+
+        at += 1;
+    }
+
+    at
+}
+
+fn piece_end(chars: &[char], start: usize) -> usize {
+    match chars[start] {
+        '"' | '\'' => quoted_piece_end(chars, start),
+        _ => bare_piece_end(chars, start),
+    }
+}
+
+/* None for a flag; adjacent pieces join */
 fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
     let first = *chars.get(start)?;
 
@@ -46,7 +66,7 @@ fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
 
     let mut end = piece_end(chars, start);
 
-    while chars.get(end).is_some_and(|c| !c.is_whitespace()) {
+    while end < chars.len() && !chars[end].is_whitespace() {
         end = piece_end(chars, end);
     }
 

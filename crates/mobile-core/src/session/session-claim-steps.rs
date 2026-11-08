@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use markhor_contract::reply::EnvironmentInfo;
 
+use crate::cache::cache_file::prove_removable;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::pair::pair_claim::{claim, credentials};
@@ -36,6 +37,7 @@ impl Session {
             return Err(CoreError::internal("this client cannot pair"));
         };
         let (owed, prepared) = (Arc::clone(self), Arc::clone(self));
+        let dir = self.options.cache_dir.clone();
 
         self.blocking(move || owed.settle_owed_wipe())
             .await
@@ -43,6 +45,10 @@ impl Session {
         self.blocking(move || prepared.prepare_vault(vault.as_ref()))
             .await
             .map_err(|error| scrub_all(error, secrets, &[]))?;
+
+        if !dir.is_empty() {
+            self.blocking(move || prove_removable(&dir)).await?;
+        }
 
         Ok(ClaimFence {
             seen: self.lock().epoch,

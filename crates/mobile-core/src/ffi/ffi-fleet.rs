@@ -53,6 +53,17 @@ impl MarkhorFleet {
         self.inner.prune_empty_slots();
     }
 
+    pub fn unreadable_server_count(&self) -> u32 {
+        u32::try_from(self.inner.unreadable_slots().len()).unwrap_or(u32::MAX)
+    }
+
+    /* drops unsent data; user confirms first */
+    pub fn clear_unreadable_servers(&self) -> Result<u32, CoreError> {
+        let cleared = self.inner.clear_unreadable()?;
+
+        Ok(u32::try_from(cleared).unwrap_or(u32::MAX))
+    }
+
     pub fn resume(&self) {
         self.each(MarkhorClient::resume);
     }
