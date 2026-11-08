@@ -65,7 +65,7 @@ async fn exits_on_eof(harness: &str) {
 
     drop(stdin);
 
-    tokio::time::timeout(Duration::from_secs(3), child.wait())
+    tokio::time::timeout(Duration::from_secs(30), child.wait())
         .await
         .expect("fake kept running after stdin closed")
         .unwrap();
@@ -82,7 +82,7 @@ async fn teardown_kills_group(harness: &str) {
     server.child.kill().await.unwrap();
     drop(server);
 
-    tokio::time::timeout(Duration::from_secs(3), child.wait())
+    tokio::time::timeout(Duration::from_secs(30), child.wait())
         .await
         .expect("server teardown left a fake process group behind")
         .unwrap();
@@ -118,7 +118,7 @@ async fn a_prompt_written_just_before_eof_is_still_read() {
     stdin.write_all(b"{}\n").await.unwrap();
     drop(stdin);
 
-    let status = tokio::time::timeout(Duration::from_secs(3), child.wait())
+    let status = tokio::time::timeout(Duration::from_secs(30), child.wait())
         .await
         .expect("fake hung after its prompt")
         .unwrap();

@@ -80,6 +80,8 @@ pub async fn run_streaming(
         }
 
         tokio::select! {
+            /* ready output beats the drain timer */
+            biased;
             () = sleep_until(deadline) => break Ended::TimedOut,
             read = out.read(&mut out_buf), if out_open => {
                 match read.map_err(|error| format!("cannot read output: {error}"))? {

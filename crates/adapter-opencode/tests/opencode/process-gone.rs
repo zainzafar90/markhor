@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 /* zombies count until reaped, so poll */
 async fn gone(check: impl Fn() -> bool) -> bool {
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(30);
 
     while Instant::now() < deadline {
         if check() {

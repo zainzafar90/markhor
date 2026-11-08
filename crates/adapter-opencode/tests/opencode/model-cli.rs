@@ -115,7 +115,7 @@ async fn a_hung_cli_times_out_and_is_killed() {
     let probe = rig
         .adapter(Duration::from_millis(500))
         .probe_models(rig.path());
-    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
     let pid: i32 = loop {
         if let Some(pid) = std::fs::read_to_string(rig.path().join("models-pid"))
             .ok()

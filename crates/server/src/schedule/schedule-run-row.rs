@@ -94,7 +94,7 @@ pub fn run_view(row: &RunRow) -> Result<ScheduleRunView, OpError> {
 
 pub const WAITING_FOR_YOU: &str = "waiting for you";
 
-/* a running turn stopped at an approval is not busy */
+/* a turn stopped at an approval is waiting */
 pub fn live_run_view(conn: &Connection, row: &RunRow) -> Result<ScheduleRunView, OpError> {
     let mut view = run_view(row)?;
 

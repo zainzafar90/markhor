@@ -19,7 +19,7 @@ pub enum PeerFailure {
     NoReply(String),
 }
 
-/* pooled HTTP/1 over the tailnet or HTTPS; no redirects */
+/* pooled HTTP/1 or HTTPS; never follows redirects */
 #[derive(Clone)]
 pub struct PeerClient {
     client: Client<HttpsConnector<HttpConnector>, Body>,
