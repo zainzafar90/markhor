@@ -27,6 +27,7 @@ fn config(path: &[&Path], usual: &[&Path]) -> AgentCliConfig {
         usual_dirs: usual.iter().map(|dir| dir.to_path_buf()).collect(),
         probe_limit: Duration::from_secs(1),
         update_limit: Duration::from_secs(1),
+        registry: None,
     }
 }
 

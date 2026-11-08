@@ -10,6 +10,8 @@ rewritten, not copied verbatim.
   (from `apps/server/src/project/AgentSessionScanner.ts` `directoryIdentity` and the project merge).
 - `src/pull-request-chat.rs`: the open-in-worktree request for a pull request (from `GitManager.ts` `preparePullRequestThread`).
 
+- `src/session-scan.rs`: the scan result shapes and folder grouping behind Import N projects (from `apps/server/src/project/AgentSessionScanner.ts` and `packages/contracts/src/agentSessions.ts`, `AgentSessionProjectCandidate`).
+
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
 without restriction, including without limitation the rights to use, copy, modify, merge,

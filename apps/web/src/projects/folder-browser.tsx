@@ -2,7 +2,14 @@ import { useEffect, useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { BackIcon, FolderIcon } from "../art/icon.tsx";
-import { absolutePath, childPath, crumbs, homeOf, mergedEntries } from "./browse-paging.ts";
+import {
+  absolutePath,
+  childPath,
+  crumbs,
+  homeOf,
+  mergedEntries,
+  readTypedPath,
+} from "./browse-paging.ts";
 import { useFolderBrowser } from "./use-folder-browser.ts";
 
 const FILTER_DEBOUNCE_MS = 200;
@@ -27,20 +34,36 @@ export function FolderBrowser(props: {
   onChoose(path: string): void;
 }): ReactElement {
   const filterId = useId();
-  const [path, setPath] = useState(props.start ?? "");
+  const [shown, setShown] = useState(props.start ?? "");
   const [filter, setFilter] = useState("");
-  const q = useDebounced(filter);
+  const [knownHome, setKnownHome] = useState<string | null>(null);
+  const settled = useDebounced(filter);
+  const typed = settled === "" ? null : readTypedPath(settled, knownHome, shown);
+  const path = typed?.kind === "at" ? typed.path : shown;
+  const q = typed?.kind === "at" ? typed.q : "";
   const query = useFolderBrowser(props.session, path, q);
   const pages = query.data?.pages ?? [];
   const entries = mergedEntries(pages);
   const home = homeOf(pages);
 
+  if (home !== null && home !== knownHome) {
+    setKnownHome(home);
+  }
+
   const trail = crumbs(path);
   const parent = trail.at(-2);
 
   function enter(next: string): void {
-    setPath(next);
+    setShown(next);
     setFilter("");
+  }
+
+  function enterOnlyMatch(): void {
+    const folders = entries.filter((entry) => entry.is_dir);
+
+    if (folders.length === 1 && folders[0] !== undefined) {
+      enter(childPath(path, folders[0].name));
+    }
   }
 
   return (
@@ -71,18 +94,28 @@ export function FolderBrowser(props: {
         </nav>
       </div>
       <label htmlFor={filterId} className="visually-hidden">
-        Filter this folder
+        Type a path or filter this folder
       </label>
       <input
         id={filterId}
         className="folder-filter"
         type="search"
-        placeholder="Filter this folder…"
+        placeholder="Filter, or type a path like ~/code"
         autoComplete="off"
         spellCheck={false}
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            enterOnlyMatch();
+          }
+        }}
       />
+      {typed?.kind === "outside" && (
+        <p className="form-error" role="alert">
+          That path is outside your home folder.
+        </p>
+      )}
       <ul className="folder-list" aria-label="Folders" aria-busy={query.isFetching}>
         {query.isPending && <li className="folder-note">Reading folder…</li>}
         {query.isError && (

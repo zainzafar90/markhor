@@ -82,7 +82,13 @@ export function createLazyClients(call: HttpCall): LazyClients {
       import("../handoff/handoff-api.ts").then((m) => m.createHttpHandoffApi(call)),
     ),
     ...createLazyApi<ImportApi>(
-      { listSessions: true, importSession: true, getImportStatus: true, getTodos: true },
+      {
+        importCandidates: true,
+        listSessions: true,
+        importSession: true,
+        getImportStatus: true,
+        getTodos: true,
+      },
       () => import("../import/import-api.ts").then((m) => m.createHttpImportApi(call)),
     ),
     ...createLazyApi<PrApi>(

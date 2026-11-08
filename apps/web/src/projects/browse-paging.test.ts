@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { BrowsePage } from "../contract/workspace/browse-contract.ts";
-import { absolutePath, childPath, crumbs, mergedEntries } from "./browse-paging.ts";
+import { absolutePath, childPath, crumbs, mergedEntries, readTypedPath } from "./browse-paging.ts";
 
 function page(names: string[], next: string | null): BrowsePage {
   return {
@@ -41,4 +41,41 @@ test("pages merge in order, folders before files, without repeats", () => {
     ["a", "gsite", "z", "notes.md"],
   );
   assert.equal(entries[1]?.is_git_repo, true);
+});
+
+const HOME = "/home/zain";
+
+test("plain text filters the folder being shown", () => {
+  assert.deepEqual(readTypedPath("pro", HOME, "code"), { kind: "at", path: "code", q: "pro" });
+});
+
+test("a tilde path walks from home and filters by its last part", () => {
+  assert.deepEqual(readTypedPath("~/code/pro", HOME, ""), { kind: "at", path: "code", q: "pro" });
+  assert.deepEqual(readTypedPath("~/code/", HOME, ""), { kind: "at", path: "code", q: "" });
+  assert.deepEqual(readTypedPath("~", HOME, "code"), { kind: "at", path: "", q: "" });
+});
+
+test("an absolute path inside home works and one outside is refused", () => {
+  assert.deepEqual(readTypedPath("/home/zain/code/a", HOME, ""), {
+    kind: "at",
+    path: "code",
+    q: "a",
+  });
+  assert.deepEqual(readTypedPath("/etc/", HOME, ""), { kind: "outside" });
+  assert.deepEqual(readTypedPath("/home/zainx/", HOME, ""), { kind: "outside" });
+});
+
+test("a relative path starts at the folder being shown", () => {
+  assert.deepEqual(readTypedPath("api/sr", HOME, "code"), {
+    kind: "at",
+    path: "code/api",
+    q: "sr",
+  });
+  assert.deepEqual(readTypedPath("../", HOME, "code/api"), { kind: "at", path: "code", q: "" });
+  assert.deepEqual(readTypedPath("../../..", HOME, "code"), { kind: "outside" });
+});
+
+test("an absolute path waits for home to be known", () => {
+  assert.deepEqual(readTypedPath("~/code/", null, ""), { kind: "waiting" });
+  assert.deepEqual(readTypedPath("pro", null, ""), { kind: "at", path: "", q: "pro" });
 });

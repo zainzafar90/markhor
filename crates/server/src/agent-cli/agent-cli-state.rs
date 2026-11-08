@@ -8,6 +8,7 @@ use tokio::sync::{Mutex as AsyncMutex, Notify};
 use crate::adapter_select::Adapters;
 use crate::agent_cli::cache::ProbeCache;
 use crate::agent_cli::config::AgentCliConfig;
+use crate::agent_cli::latest::LatestVersions;
 use crate::agent_cli::probe::probe_agent;
 use crate::agent_cli::update_state::Updates;
 use crate::journal::append::now;
@@ -18,6 +19,7 @@ use crate::warm::chats::WarmChats;
 pub struct AgentCli {
     pub(super) config: AgentCliConfig,
     pub(super) cache: ProbeCache,
+    pub(super) latest: LatestVersions,
     pub updates: Updates,
     pub(super) admission: AsyncMutex<()>,
     pub(super) store: Store,
@@ -37,6 +39,7 @@ impl AgentCli {
         Arc::new(Self {
             config,
             cache: ProbeCache::default(),
+            latest: LatestVersions::default(),
             updates: Updates::default(),
             admission: AsyncMutex::new(()),
             store,

@@ -9,7 +9,7 @@ import { AntigravityCard } from "../antigravity/antigravity-card.tsx";
 import { AcpSignInCards } from "./acp-sign-in-card.tsx";
 import { AgentCard } from "./agent-card.tsx";
 import type { TerminalAnswer } from "./agent-card-model.ts";
-import { agentsQuery, refreshAgents } from "./agents-queries.ts";
+import { agentCardQuery, refreshAgentCard } from "./agents-queries.ts";
 
 function answerOf(access: {
   data?: { permission: TerminalAnswer };
@@ -29,7 +29,7 @@ export function AgentsBody(props: {
 }): ReactElement {
   const { session } = props;
   const client = useQueryClient();
-  const query = useQuery(agentsQuery(session));
+  const query = useQuery(agentCardQuery(session));
   const access = useQuery(terminalAccessQuery(session));
   const [refreshing, setRefreshing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export function AgentsBody(props: {
     setProblem(null);
 
     try {
-      await refreshAgents(session, client);
+      await refreshAgentCard(session, client);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : "Refresh failed.");
     } finally {

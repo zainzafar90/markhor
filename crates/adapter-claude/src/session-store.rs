@@ -1,12 +1,14 @@
 use std::path::{Path, PathBuf};
 
 use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_scan::FolderScan;
 use markhor_contract::session_store::{
     SessionError, SessionPage, SessionQuery, SessionStore, SessionTail, is_uuid,
 };
 
 use crate::session_list::list_page;
 use crate::session_read::read_tail;
+use crate::session_scan::scan_folders;
 use crate::transcript::find_session_file;
 
 /* read-only view of ~/.claude/projects */
@@ -39,5 +41,13 @@ impl SessionStore for ClaudeSessions {
             .ok_or(SessionError::NotFound)?;
 
         read_tail(&path, folders)
+    }
+
+    fn scan_folders(&self) -> Result<FolderScan, SessionError> {
+        scan_folders(self.root()?).map_err(|error| {
+            tracing::warn!(%error, "could not scan claude session folders");
+
+            SessionError::Unreadable(error.kind().to_string())
+        })
     }
 }
