@@ -135,8 +135,15 @@ pub fn fake(harness: Harness) -> (Harness, Arc<FakeAdapter>) {
 }
 
 pub async fn list(client: &Client, refresh: bool) -> AgentCliList {
-    let path = format!("/v1/agents?refresh={refresh}");
-    let reply = client.get(&path).await;
+    list_at(client, &format!("/v1/agents?refresh={refresh}")).await
+}
+
+pub async fn list_latest(client: &Client, refresh: bool) -> AgentCliList {
+    list_at(client, &format!("/v1/agents?refresh={refresh}&latest=true")).await
+}
+
+async fn list_at(client: &Client, path: &str) -> AgentCliList {
+    let reply = client.get(path).await;
 
     assert_eq!(reply.status, 200, "{}", reply.body);
 

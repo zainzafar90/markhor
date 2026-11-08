@@ -20,6 +20,9 @@ use crate::server_app::App;
 pub struct AgentsQuery {
     #[serde(default)]
     pub refresh: bool,
+    /* npm lookup only for the Agents card */
+    #[serde(default)]
+    pub latest: bool,
 }
 
 fn managed(app: &App, text: &str) -> Result<Harness, ApiError> {
@@ -44,11 +47,12 @@ async fn get_agents(
 ) -> Result<Json<AgentCliList>, ApiError> {
     let env = app.environment_id();
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let agents = app
-        .agent_cli
-        .list_with_latest(query.refresh)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let listed = if query.latest {
+        app.agent_cli.list_with_latest(query.refresh).await
+    } else {
+        app.agent_cli.list(query.refresh).await
+    };
+    let agents = listed.map_err(|error| ApiError::from_op(env, error))?;
 
     Ok(Json(AgentCliList {
         environment_id: env,
