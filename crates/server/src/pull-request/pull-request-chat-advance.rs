@@ -73,7 +73,7 @@ async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError>
     Ok(moved)
 }
 
-/* any failure after files change puts the old tree back */
+/* failure after files change restores old tree */
 async fn swap_trees(dir: &Path, old: &str, target: &str) -> Result<bool, OpError> {
     let read = ["read-tree", "-m", "-u", old, target];
 
@@ -113,7 +113,7 @@ async fn clear_marker(dir: &Path) -> Result<(), OpError> {
     Ok(())
 }
 
-/* a cut-short move left target files under the old head */
+/* cut-short move: target files under old head */
 async fn undo_half_move(dir: &Path) -> Result<(), OpError> {
     let target = match commit_of(dir, MOVING_REF).await {
         Ok(target) => target,

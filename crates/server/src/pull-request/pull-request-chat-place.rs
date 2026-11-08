@@ -26,14 +26,14 @@ pub struct Placement {
     pub tracks: Option<String>,
 }
 
-/* what the open asked for, to check a leftover folder against */
+/* what the open asked for */
 pub struct Wanted<'a> {
     pub header: &'a PrHeader,
     pub commit: &'a str,
     pub before: Option<&'a str>,
 }
 
-/* ours: the pr's own branch or a named fallback */
+/* the pr's branch or a named fallback */
 fn is_ours(branch: &str, header: &PrHeader) -> bool {
     branch == header.head_branch || branch.starts_with(&format!("markhor/pr-{}/", header.number))
 }
@@ -42,7 +42,7 @@ fn refuse(code: ErrorCode, text: &str) -> OpError {
     OpError::rejected(code, text)
 }
 
-/* crashed open already made this chat's folder: checked, then moved */
+/* crashed open made this folder: check, then move */
 pub async fn made_branch(
     app: &App,
     dir: &Path,

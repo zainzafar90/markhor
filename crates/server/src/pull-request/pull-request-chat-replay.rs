@@ -44,7 +44,7 @@ pub fn request_of(
     }
 }
 
-/* an identical open may have made the chat while this one waited */
+/* a twin open may have made the chat */
 pub async fn replay_or(
     app: &App,
     project: ProjectId,

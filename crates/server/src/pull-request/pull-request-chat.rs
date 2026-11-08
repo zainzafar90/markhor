@@ -43,7 +43,7 @@ async fn fetch_head(dir: &Path, remote: &str, number: u64, seen: &str) -> Result
     let fetched = run(Tool::Git, dir, &args, FETCH_STEP).await?;
 
     if !fetched.success {
-        /* a parallel open may have fetched the same head */
+        /* a parallel open may fetch the same head */
         if commit_of(dir, &tracking).await.ok().as_deref() == Some(seen) {
             return Ok(seen.to_owned());
         }
