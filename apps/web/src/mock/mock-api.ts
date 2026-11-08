@@ -82,7 +82,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
 
   return {
     ...mockWorkspaceApi(server.journal, read, write),
-    ...mockWorktreeApi(server.journal, read, write),
+    ...mockWorktreeApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockUsageApi(server.journal, read),
     ...mockScheduleApi(server.journal, read, write, options.stepDelayMs),
     ...mockAgentsApi(server.journal, read, write),
