@@ -44,7 +44,7 @@ fun ComposerQueued(
                     Action("Send now") { onSendNow(message.commandId) }
                 }
 
-                if (message.state == SendState.REJECTED) {
+                if (canEdit(message)) {
                     Action("Edit") { onEdit(message) }
                 }
 
@@ -55,6 +55,13 @@ fun ComposerQueued(
         }
     }
 }
+
+/* held files cannot return to the field */
+fun canEdit(message: QueuedMessage): Boolean =
+    message.state == SendState.REJECTED && message.attachments == 0u
+
+fun editedText(current: String, held: String): String =
+    if (current.isEmpty()) held else current + "\n" + held
 
 fun resolutionLabel(action: SendResolution, state: SendState): String = when (action) {
     SendResolution.RETRY -> "Retry"

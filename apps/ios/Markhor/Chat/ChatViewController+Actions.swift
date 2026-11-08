@@ -23,6 +23,7 @@ extension ChatViewController {
             attach: { [weak self] in self.map { $0.picker.present(from: $0) } },
             removeStaged: { [weak self] in self?.viewModel.unstage($0) },
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
+            resolveEdited: { [weak self] in self?.viewModel.resolveEdited($0) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
             openSettings: { [weak self] in self?.showSettings() },
             setAside: { [weak self] in self?.setAsideSaved() }

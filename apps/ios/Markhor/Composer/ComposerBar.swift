@@ -82,12 +82,12 @@ final class ComposerBar: UIView, UITextViewDelegate {
         actions.edit(text)
     }
 
-    /* the text returns to the field; the held send goes */
+    /* the draft is saved before the held send goes */
     private func edit(_ message: QueuedMessage) {
         let kept = field.text ?? ""
 
         prefill(kept.isEmpty ? message.text : "\(kept)\n\(message.text)")
-        actions.resolve(message.commandId, .discard)
+        actions.resolveEdited(message.commandId)
     }
 
     private var wantsCard: Bool {
