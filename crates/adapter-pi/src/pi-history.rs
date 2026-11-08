@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/testkit/fixtures/pi_compaction/pi_transcript.ndjson (test shape) */
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::Value;
 
@@ -121,5 +122,15 @@ mod tests {
         );
 
         assert_eq!(parse_entry("{"), None);
+    }
+
+    #[test]
+    fn a_recorded_compaction_entry_is_a_compaction() {
+        let entry = r#"{"type":"compaction","id":"f5058450","parentId":"705e1e5c","timestamp":"2026-01-01T00:00:34.035Z","summary":"Goal","firstKeptEntryId":"70c802be","tokensBefore":1901,"fromHook":false}"#;
+
+        assert_eq!(
+            parse_entry(entry).map(|entry| entry.kind),
+            Some(EntryKind::Compaction)
+        );
     }
 }

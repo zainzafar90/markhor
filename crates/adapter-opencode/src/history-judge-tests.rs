@@ -36,6 +36,20 @@ fn prompts_before_the_window_do_not_count() {
 }
 
 #[test]
+fn a_slash_text_that_is_not_in_history_may_be_an_expanded_command() {
+    let history = [user("Reply with exactly: HELLO WORLD", 1_500.0)];
+
+    assert_eq!(
+        judge(&history, "/hello WORLD", SINCE, "").outcome(),
+        ReconcileOutcome::Unknown
+    );
+    assert_eq!(
+        judge(&[], "/compact", SINCE, "").outcome(),
+        ReconcileOutcome::NotStarted
+    );
+}
+
+#[test]
 fn a_tool_step_or_a_later_prompt_is_not_an_end() {
     assert_eq!(
         outcome(&[user("go", 1_500.0), assistant("", "tool-calls")]),

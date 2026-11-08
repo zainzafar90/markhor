@@ -1,0 +1,5 @@
+{"type":"compaction_start","reason":"manual"}
+{"type":"compaction_end","reason":"manual","result":{"summary":"## Goal\nRemember the opaque marker.","firstKeptEntryId":"70c802be","tokensBefore":1901,"estimatedTokensAfter":1890,"usage":{"input":0,"output":1003,"cacheRead":693,"cacheWrite":0,"reasoning":660,"totalTokens":1696,"cost":{"input":0,"output":0.00008397116,"cacheRead":0.000005801795999999999,"cacheWrite":0,"total":0.000089772956}},"details":{"readFiles":[],"modifiedFiles":[]}},"aborted":false,"willRetry":false}
+{"id":"markhor-prompt","type":"response","command":"compact","success":true,"data":{"summary":"## Goal\nRemember the opaque marker.","firstKeptEntryId":"70c802be","tokensBefore":1901,"estimatedTokensAfter":1890}}
+WAIT
+{"id":"markhor-stats","type":"response","command":"get_session_stats","success":true,"data":{"userMessages":3,"assistantMessages":3,"toolCalls":0,"toolResults":0,"totalMessages":7,"tokens":{"input":1950,"output":1079,"cacheRead":693,"cacheWrite":0,"total":3722},"cost":0.0001,"contextUsage":{"tokens":null,"contextWindow":1048576,"percent":null}}}

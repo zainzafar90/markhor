@@ -35,7 +35,10 @@ fn moves(fake: &FakeOpenCode) -> Vec<Value> {
 
 #[tokio::test]
 async fn a_fork_that_landed_elsewhere_is_moved_to_the_chat_directory() {
-    let fake = fake_with("text-turn", json!({ "fork_directory": "/source/tree" }));
+    let fake = fake_with(
+        "fork-source-turn",
+        json!({ "fork_directory": "/source/tree" }),
+    );
     let events = fork_in(&fake, "ses_existing1").await;
     let moved = moves(&fake);
 
@@ -62,7 +65,7 @@ async fn a_fork_that_landed_elsewhere_is_moved_to_the_chat_directory() {
 
 #[tokio::test]
 async fn a_fork_already_in_the_chat_directory_is_not_moved() {
-    let fake = fake_with("text-turn", json!({}));
+    let fake = fake_with("fork-source-turn", json!({}));
 
     fork_in(&fake, "ses_existing1").await;
 

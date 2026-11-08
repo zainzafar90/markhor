@@ -14,6 +14,8 @@ mod ask_replies;
 mod auth;
 #[path = "opencode-bus.rs"]
 mod bus;
+#[path = "command-api.rs"]
+mod command_api;
 #[path = "context-window.rs"]
 mod context_window;
 #[path = "opencode-dedupe.rs"]
@@ -58,6 +60,8 @@ mod listen;
 mod mcp_status;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "model-list-live.rs"]
+mod model_list_live;
 #[path = "model-list-images.rs"]
 mod model_list_images;
 #[path = "model-list-cli.rs"]

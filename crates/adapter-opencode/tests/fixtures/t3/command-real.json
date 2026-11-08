@@ -1,0 +1,107 @@
+{
+ "events": [
+  {
+   "emit": "session.inbox.enqueued",
+   "data": {
+    "inboxID": "msg_0f0d833f4001DhEyXmiqfz0kcF",
+    "sessionID": "{{session}}",
+    "item": {
+     "type": "user",
+     "payload": {
+      "text": "Reply with exactly: HELLO WORLD"
+     },
+     "delivery": "steer"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.inbox.delivered",
+   "data": {
+    "sessionID": "{{session}}",
+    "inboxID": "msg_0f0d833f4001DhEyXmiqfz0kcF"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "agent": "build",
+    "model": {
+     "id": "deepseek/deepseek-v4-flash",
+     "providerID": "openrouter",
+     "variant": "default"
+    },
+    "assistantMessageID": "msg_0f0d83436001gPzL6SiRXo8F4I",
+    "snapshot": "5ecf8511987b833d27b391b832f802775c5ca199",
+    "started": 1790747096184
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_0f0d83436001gPzL6SiRXo8F4I",
+    "ordinal": 0,
+    "delta": "HELLO WORLD"
+   }
+  },
+  {
+   "emit": "session.text.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_0f0d83436001gPzL6SiRXo8F4I",
+    "ordinal": 0,
+    "text": "HELLO WORLD"
+   }
+  },
+  {
+   "emit": "session.step.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_0f0d83436001gPzL6SiRXo8F4I",
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.00132454,
+    "tokens": {
+     "input": 9421,
+     "output": 6,
+     "reasoning": 14,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    },
+    "snapshot": "5ecf8511987b833d27b391b832f802775c5ca199",
+    "files": []
+   }
+  },
+  {
+   "emit": "session.usage.updated",
+   "data": {
+    "sessionID": "{{session}}",
+    "cost": 0.00132454,
+    "tokens": {
+     "input": 9421,
+     "output": 6,
+     "reasoning": 14,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

@@ -88,8 +88,12 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
       call("POST", chatPath(conversationId, "settings"), json(readChatSettingsReply), body),
     markConversation: (conversationId, change) =>
       call("POST", chatPath(conversationId, "marks"), json(readMarksReply), change),
-    listModels: (harness, acpAgent) => {
-      const query = new URLSearchParams({ harness, ...(acpAgent ? { acp_agent: acpAgent } : {}) });
+    listModels: (harness, acpAgent, project) => {
+      const query = new URLSearchParams({
+        harness,
+        ...(acpAgent ? { acp_agent: acpAgent } : {}),
+        ...(project ? { project } : {}),
+      });
 
       return call("GET", `/v1/models?${query}`, json(readModelsReply), undefined, ACP_MODELS_MS);
     },

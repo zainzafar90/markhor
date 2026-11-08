@@ -14,7 +14,11 @@ use tokio::time::Instant;
 use crate::probe_deadline::{ACP_PROBE_DEADLINE, PROBE_DEADLINE, answer_in};
 use crate::sync::poison_lock::lock;
 
+#[path = "model-catalog-project.rs"]
+mod project;
+
 pub const MODELS_TTL: Duration = Duration::from_secs(600);
+const MAX_FOLDER_SLOTS: usize = 64;
 
 #[derive(Debug, Clone)]
 struct Cached {
@@ -33,7 +37,7 @@ struct Held {
 
 type Slot = Arc<Mutex<Held>>;
 
-/* one list per ACP agent; others per harness */
+/* per ACP agent or OpenCode folder */
 type Key = (Harness, Option<String>);
 
 pub type AgentEntry = (Harness, Arc<dyn Adapter>);
@@ -123,6 +127,17 @@ impl ModelCatalog {
 
     fn slot(&self, key: Key) -> Slot {
         let mut slots = lock(&self.slots);
+
+        if !slots.contains_key(&key) && slots.len() >= MAX_FOLDER_SLOTS {
+            let idle = slots
+                .iter()
+                .find(|(held, slot)| held.0 == Harness::Opencode && Arc::strong_count(slot) == 1)
+                .map(|(held, _)| held.clone());
+
+            if let Some(idle) = idle {
+                slots.remove(&idle);
+            }
+        }
 
         slots.entry(key).or_default().clone()
     }

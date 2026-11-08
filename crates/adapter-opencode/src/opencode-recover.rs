@@ -6,6 +6,7 @@ use serde_json::Value;
 use tokio::task::JoinError;
 use tokio::time::{sleep, timeout};
 
+use crate::command_api::SlashCommand;
 use crate::drive::{Driver, Outcome, PromptTask};
 use crate::http::{HttpError, Reply};
 use crate::normalize::Step;
@@ -81,9 +82,10 @@ impl Driver {
         }
     }
 
-    /* how this turn's own run shows up */
-    pub fn expect(&mut self, request: &TurnRequest) {
-        self.prompt_id = (!request.compacts()).then(|| prompt_message_id(request.run_id));
+    /* a command's message id is OpenCode's, not ours */
+    pub fn expect(&mut self, request: &TurnRequest, command: Option<&SlashCommand>) {
+        self.prompt_id =
+            (!request.compacts() && command.is_none()).then(|| prompt_message_id(request.run_id));
         /* a lost reply must not lose the anchor */
         self.anchor = self.prompt_id.clone();
     }

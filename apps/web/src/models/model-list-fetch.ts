@@ -7,8 +7,9 @@ export async function fetchAgentModels(
   session: Pick<AppSession, "api" | "reportUnauthorized">,
   harness: Harness,
   acpAgent: string | null = null,
+  project: string | null = null,
 ): Promise<AgentModels> {
-  const reply = await apiValue(session, session.api.listModels(harness, acpAgent));
+  const reply = await apiValue(session, session.api.listModels(harness, acpAgent, project));
   const agent = reply.agents.find((each) => each.harness === harness);
 
   if (!agent) {

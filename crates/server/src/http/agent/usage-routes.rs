@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Json;
@@ -6,7 +7,7 @@ use axum::extract::{Path, Query, State};
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::adapter::Adapter;
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::model_list::ModelsReply;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::usage_limits::LimitsReply;
@@ -18,6 +19,7 @@ use crate::http::error::ApiError;
 use crate::http::write_routes::parse_id;
 use crate::models::catalog::AgentEntry;
 use crate::op_error::OpError;
+use crate::project::row::live_project;
 use crate::server_app::App;
 use crate::usage::chat_usage::chat_usage;
 use crate::usage::limits_read::read_limits;
@@ -40,6 +42,9 @@ pub struct ModelsQuery {
     /* one ACP agent's own list */
     #[serde(default)]
     pub acp_agent: Option<String>,
+    /* the chat's project: OpenCode lists per folder */
+    #[serde(default)]
+    pub project: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -80,6 +85,12 @@ fn chosen_acp_agent(adapters: &Adapters, id: &str) -> Result<Arc<dyn Adapter>, O
         .ok_or_else(|| OpError::not_found("no such ACP agent is configured"))
 }
 
+async fn project_folder(app: &App, id: ProjectId) -> Result<PathBuf, OpError> {
+    let found = app.store.read(move |conn| live_project(conn, id)).await?;
+
+    Ok(PathBuf::from(found.path))
+}
+
 pub async fn get_models(
     State(app): State<Arc<App>>,
     query: Result<Query<ModelsQuery>, QueryRejection>,
@@ -100,7 +111,19 @@ pub async fn get_models(
 
     let agents = chosen_agents(&app.submit.adapters, query.harness.as_deref())
         .map_err(|error| ApiError::from_op(env, error))?;
-    let agents = app.models.list(agents, &app.roots.home).await;
+    let agents = match query.project.as_deref() {
+        Some(text) => {
+            let id = ProjectId(parse_id(env, text)?);
+            let folder = project_folder(&app, id)
+                .await
+                .map_err(|error| ApiError::from_op(env, error))?;
+
+            app.models
+                .list_in_project(agents, &app.roots.home, &folder)
+                .await
+        }
+        None => app.models.list(agents, &app.roots.home).await,
+    };
 
     Ok(Json(ModelsReply {
         environment_id: env,

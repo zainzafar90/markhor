@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/testkit/fixtures/pi_compaction/pi_transcript.ndjson (test shapes) */
 use std::path::Path;
 
 use markhor_contract::adapter::TurnRequest;
@@ -129,6 +130,19 @@ mod tests {
     }
 
     #[test]
+    fn a_recorded_stats_session_id_is_ours_or_a_switch() {
+        let stats = json!({ "sessionFile": "/pi-sessions/session-1.jsonl",
+            "sessionId": "00000000-0000-4000-8000-000000000002", "userMessages": 1 });
+
+        assert!(!switched_session(
+            &stats,
+            "00000000-0000-4000-8000-000000000002"
+        ));
+        assert!(switched_session(&stats, "s1"));
+        assert!(!switched_session(&json!({ "userMessages": 1 }), "s1"));
+    }
+
+    #[test]
     fn the_model_names_its_provider_when_known() {
         let full = json!({ "model": { "provider": "openai", "id": "gpt-5" } });
         let bare = json!({ "model": { "id": "local" } });
@@ -136,6 +150,15 @@ mod tests {
         assert_eq!(state_model(&full), "openai/gpt-5");
         assert_eq!(state_model(&bare), "local");
         assert_eq!(state_model(&json!({})), "");
+    }
+
+    #[test]
+    fn a_recorded_idle_state_is_not_busy_but_compacting_or_queued_is() {
+        let state = |compacting: bool, pending: u64| json!({ "isStreaming": false, "isCompacting": compacting, "pendingMessageCount": pending });
+
+        assert_eq!(native_busy(&state(false, 0)), Ok(false));
+        assert_eq!(native_busy(&state(true, 0)), Ok(true));
+        assert_eq!(native_busy(&state(false, 1)), Ok(true));
     }
 
     #[test]

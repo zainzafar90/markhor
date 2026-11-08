@@ -33,6 +33,19 @@ T3 Code's `forkThread` does (`packages/provider-opencode/src/server/v2/adapter.t
 `src/history-read.rs` pages a fork pin's search through `message.list` with no message cap, as T3 Code's `userMessages`
 does (`packages/provider-opencode/src/server/v2/adapter.ts`); ours keeps ids only and pages 200, not 100.
 
+`src/command-api.rs` lists OpenCode's commands with `GET /api/command` and runs a listed `/name args` with
+`POST /api/session/{id}/command`, as T3 Code does (`packages/provider-opencode/src/server/v2/adapter.ts`, `commandOf`).
+`tests/fixtures/t3/command-list.json` and `tests/fixtures/t3/command-real.json` are trimmed from T3 Code's recorded
+`apps/server/src/orchestration-v2/testkit/fixtures/opencode2_command/opencode_transcript.ndjson` and are used by
+`tests/opencode/opencode-commands.rs`.
+
+`src/model-list-live.rs` reads `GET /api/model` for the chat's folder through the `location[directory]` query on the one
+shared server, as T3 Code's `model.list({ location })` does (`packages/provider-opencode/src/server/v2/adapter.ts`;
+recorded in `opencode2_command/opencode_transcript.ndjson`, used by `tests/opencode/model-folder.rs`).
+
+`src/fork-boundary.rs` refuses a fork whose cut prompt is missing from OpenCode's history, as T3 Code's `forkThread`
+and `boundaryAfter` only cut at prompts it holds (`packages/provider-opencode/src/server/v2/adapter.ts`).
+
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 

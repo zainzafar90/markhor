@@ -8,13 +8,17 @@ use markhor_contract::block::ConversationList;
 use markhor_contract::chat_settings::{ChatSettingsReply, Subagents};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::harness::Harness;
+use markhor_contract::ids::ProjectId;
 use markhor_contract::model_list::{ModelInfo, ModelSource, ModelsReply, ProbedModels};
 use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
+use std::path::{Path, PathBuf};
 
+use support::client::Client;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;
 use support::usage_flow::set_model;
+use support::workspace::{home, make_repo};
 
 fn listed(source: ModelSource) -> ProbedModels {
     ProbedModels {
@@ -143,4 +147,58 @@ async fn a_chat_default_model_sticks_across_turns_and_warns_once() {
     ] {
         assert_eq!(client.post(&path, &bad).await.status, 400, "{bad}");
     }
+}
+
+async fn opencode_project(client: &Client, home: &Path, name: &str) -> (ProjectId, PathBuf) {
+    let repo = make_repo(&home.join(name));
+    let id = ProjectId::new_v7();
+    let body = json!({ "project_id": id, "path": repo, "default_harness": "opencode" });
+
+    assert_eq!(client.post("/v1/projects/open", &body).await.status, 201);
+
+    (id, repo)
+}
+
+#[tokio::test]
+async fn opencode_lists_in_the_chats_project_with_one_list_per_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let fake = FakeAdapter::new(Barriers::new());
+
+    for _ in 0..3 {
+        fake.probes
+            .push_models(ProbePlan::Answer(Ok(listed(ModelSource::Agent))));
+    }
+
+    let server = TestServer::start_harnesses(dir.path(), vec![(Harness::Opencode, fake.clone())]);
+    let client = server.client();
+    let home = home(&server);
+    let (first, first_path) = opencode_project(&client, &home, "first").await;
+    let (second, second_path) = opencode_project(&client, &home, "second").await;
+    let ask =
+        |project: &dyn std::fmt::Display| format!("/v1/models?harness=opencode&project={project}");
+
+    for project in [first, second, first] {
+        let reply: ModelsReply = client.get(&ask(&project)).await.json();
+
+        assert_eq!(reply.agents[0].models.as_ref().unwrap()[0].id, "opus");
+    }
+
+    let folders = fake.probes.models_folders();
+
+    assert_eq!(
+        folders,
+        [first_path, second_path],
+        "the repeat was served from memory"
+    );
+    assert_eq!(
+        client
+            .get("/v1/models?harness=opencode&project=nope")
+            .await
+            .status,
+        400
+    );
+
+    let missing = "00000000-0000-7000-8000-000000000001";
+
+    assert_eq!(client.get(&ask(&missing)).await.status, 404);
 }

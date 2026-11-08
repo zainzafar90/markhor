@@ -8,6 +8,7 @@ use tokio::sync::{mpsc, watch};
 
 use crate::adapter::Timeouts;
 use crate::bus::Native;
+use crate::command_api::command_for;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, native_end};
@@ -93,7 +94,8 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    let (prompt, steering) = first_input(&api, &request, files.clone(), steers);
+    let command = command_for(&api, &request, &files).await;
+    let (prompt, steering) = first_input(&api, &request, files.clone(), command.clone(), steers);
     let mut driver = Driver::new(
         api,
         live,
@@ -110,7 +112,7 @@ pub async fn run_turn(setup: TurnSetup) {
         files,
         model,
     });
-    driver.expect(&request);
+    driver.expect(&request, command.as_ref());
     driver.trigger_mcp();
 
     let outcome = driver.drive(stream).await;

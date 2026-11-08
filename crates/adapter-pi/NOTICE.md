@@ -32,3 +32,12 @@ SOFTWARE.
 `tests/fixtures/t3/real-turn.jsonl` is trimmed from the T3 Code (MIT) recorded pi transcript
 `apps/server/src/orchestration-v2/testkit/fixtures/simple/pi_transcript.ndjson` and is used by
 `tests/pi/t3-wire.rs`.
+
+`tests/fixtures/t3/compact-too-small.jsonl` and `tests/fixtures/t3/compact-real.jsonl` are trimmed from the T3 Code (MIT) recorded pi transcript
+`apps/server/src/orchestration-v2/testkit/fixtures/pi_compaction/pi_transcript.ndjson` and are used by `tests/pi/t3-compaction.rs`;
+the idle `get_state` shape in the `src/session-state.rs` tests comes from the same recording.
+
+Test shapes in `src/session-state.rs` (idle `get_state`, `get_session_stats.sessionId`) and `src/pi-history.rs` (`compaction` entry) come from the same recording.
+The `auto_retry_start` and `auto_retry_end` shapes in `src/normalize-tests.rs` come from `packages/provider-pi/src/server/adapter.test.ts`.
+
+The `get_commands` skill shape in the `src/command-list.rs` tests comes from `packages/provider-pi/src/server/commands.test.ts`.

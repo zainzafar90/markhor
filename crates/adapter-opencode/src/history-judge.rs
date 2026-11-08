@@ -26,6 +26,9 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Recon
     }
 
     match matches.as_slice() {
+        [] if expands_to_other_text(prompt) => {
+            unknown("OpenCode may have expanded the slash command into other text")
+        }
         [] => Reconciled::NotStarted {
             evidence: "OpenCode never received the prompt".to_owned(),
         },
@@ -35,6 +38,11 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Recon
             many.len()
         )),
     }
+}
+
+/* command turns store the expanded template */
+fn expands_to_other_text(prompt: &str) -> bool {
+    prompt.trim_start().starts_with('/') && !is_compact_command(prompt)
 }
 
 /* none: no user message carries that id */
