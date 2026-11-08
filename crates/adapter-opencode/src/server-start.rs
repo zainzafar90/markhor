@@ -17,6 +17,7 @@ use crate::listen::listening_port;
 use crate::ready::wait_ready;
 use crate::server::{Live, ServerProcess};
 use crate::server_diagnostics::ServerDiagnostics;
+use crate::server_gate::Gate;
 use crate::server_lease::Usage;
 use crate::server_register::{Receipt, announce, recorded};
 
@@ -39,6 +40,7 @@ pub fn spawn_server(
         .map_err(|error| format!("could not start {}: {error}", binary.display()))?;
 
     let leader = child.id();
+    let gate = child.stdin.take().map(Gate::new);
 
     let (group, leader) = match leader.map(|pid| (ProcessGroup::from_leader(pid), pid)) {
         Some((Ok(group), pid)) => (group, pid),
@@ -89,7 +91,7 @@ pub fn spawn_server(
         usage: usage.clone(),
     };
 
-    tokio::spawn(report_ready(startup, receipt, ready_tx, abort_tx));
+    tokio::spawn(report_ready(startup, receipt, gate, ready_tx, abort_tx));
 
     Ok(ServerProcess {
         group: leader,
@@ -121,13 +123,14 @@ struct Reaper {
 async fn report_ready(
     startup: Startup,
     receipt: Option<Receipt>,
+    gate: Option<Gate>,
     ready: watch::Sender<Option<Result<Live, String>>>,
     abort: oneshot::Sender<()>,
 ) {
     let diagnostics = startup.diagnostics.clone();
     let mut exited = startup.exited.clone();
-    let result = match connect(startup).await {
-        Ok(live) => recorded(receipt).await.map(|()| live),
+    let result = match release(receipt, gate).await {
+        Ok(()) => connect(startup).await,
         Err(error) => Err(error),
     };
 
@@ -138,6 +141,16 @@ async fn report_ready(
     }
 
     ready.send_replace(Some(result.map_err(|error| diagnostics.explain(&error))));
+}
+
+/* record before release; crash leaves nothing running */
+async fn release(receipt: Option<Receipt>, gate: Option<Gate>) -> Result<(), String> {
+    recorded(receipt).await?;
+
+    match gate {
+        Some(gate) => gate.open().await,
+        None => Err("opencode stdin unavailable".to_owned()),
+    }
 }
 
 async fn connect(startup: Startup) -> Result<Live, String> {

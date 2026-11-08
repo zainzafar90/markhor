@@ -93,16 +93,19 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
 }
 
 /* port 0: opencode binds, then reports it */
+/* exec waits on stdin; eof exits */
 pub fn serve_command(binary: &Path, password: &str, cwd: &str) -> Command {
-    let mut command = Command::new(binary);
+    let mut command = Command::new("/bin/sh");
 
     command
+        .args(["-c", r#"read -r _ || exit 0; exec "$@" </dev/null"#, "sh"])
+        .arg(binary)
         .args(["serve", "--port", "0", "--hostname", "127.0.0.1"])
         .current_dir(cwd)
         .env("OPENCODE_PASSWORD", password)
         .env("OPENCODE_SERVER_PASSWORD", password)
         .env("OPENCODE_CLIENT", "markhor")
-        .stdin(Stdio::null())
+        .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .process_group(0)
