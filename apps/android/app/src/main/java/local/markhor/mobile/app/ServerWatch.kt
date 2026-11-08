@@ -23,7 +23,7 @@ class ServerWatch(private val context: Context) {
     private val scope = MainScope()
     private val listState = MutableStateFlow<List<ServerSummary>>(emptyList())
     private val noticeState = MutableStateFlow<String?>(null)
-    private var view = ServerView.Empty
+    @Volatile private var view = ServerView.Empty
 
     val list: StateFlow<List<ServerSummary>> = listState.asStateFlow()
     val notice: StateFlow<String?> = noticeState.asStateFlow()
@@ -43,8 +43,10 @@ class ServerWatch(private val context: Context) {
     fun noticeTarget(link: String, fleet: MarkhorFleet): ChatRef? =
         noticeTarget(link, fleet::serverForPairing, view.servers.firstOrNull()?.id)
 
-    fun note(fleet: MarkhorFleet): ServerDiff {
-        val next = viewOf(fleet)
+    /* reads the vault; keep off main */
+    fun read(fleet: MarkhorFleet): ServerView = viewOf(fleet)
+
+    fun note(next: ServerView): ServerDiff {
         val diff = diffServers(view, next)
 
         view = next
