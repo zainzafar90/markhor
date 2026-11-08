@@ -8,6 +8,9 @@ use crate::git::command::ToolError;
 /* restore needs every path; past this, partial */
 pub const MAX_SUMMARY_FILES: usize = 10_000;
 
+/* name list over this is refused, never cut */
+const MAX_METADATA_BYTES: usize = 16 * 1024 * 1024;
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Summary {
     pub changes: Vec<FileChange>,
@@ -24,10 +27,20 @@ pub async fn summarize(
     to: &str,
     deadline: Deadline,
 ) -> Result<Summary, ToolError> {
-    let names = ["diff-tree", "-r", "-M", "-z", "--name-status", from, to];
+    let names = [
+        "-c",
+        "diff.relative=false",
+        "diff-tree",
+        "-r",
+        "-M",
+        "-z",
+        "--name-status",
+        from,
+        to,
+    ];
     let counts = ["diff-tree", "-r", "-M", "-z", "--numstat", from, to];
-    let status = store.ok(&names, None, deadline);
-    let numstat = store.ok(&counts, None, deadline);
+    let status = store.ok_capped(&names, MAX_METADATA_BYTES, deadline);
+    let numstat = store.ok_capped(&counts, MAX_METADATA_BYTES, deadline);
     let (status, numstat) = tokio::try_join!(status, numstat)?;
 
     for output in [&status, &numstat] {
