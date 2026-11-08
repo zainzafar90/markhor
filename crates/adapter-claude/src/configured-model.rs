@@ -103,7 +103,7 @@ fn managed_files(managed: &Path) -> Vec<PathBuf> {
 /* worktree .git file names main checkout */
 fn main_checkout(cwd: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(cwd.join(".git")).ok()?;
-    let git_dir = Path::new(text.strip_prefix("gitdir:")?.trim());
+    let git_dir = cwd.join(text.strip_prefix("gitdir:")?.trim());
 
     git_dir.ancestors().nth(3).map(Path::to_path_buf)
 }

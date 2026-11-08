@@ -128,3 +128,13 @@ fn a_worktree_also_reads_the_main_checkout_local_settings() {
 
     assert_eq!(home.resolve(None), Some("haiku".to_owned()));
 }
+
+#[test]
+fn a_relative_gitdir_is_read_from_the_worktree() {
+    let home = Home::new();
+
+    home.write("main/.claude/settings.local.json", r#"{"model":"opus"}"#);
+    home.write("work/.git", "gitdir: ../main/.git/worktrees/work\n");
+
+    assert_eq!(home.resolve(None), Some("opus".to_owned()));
+}
