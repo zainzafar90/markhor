@@ -6,7 +6,9 @@ use markhor_contract::session_import::{ImportedRole, SessionReadiness, SessionRo
 use markhor_contract::session_lines::{
     HEAD_BYTES, TITLE_TAIL_BYTES, first_line, head_lines, tail_lines,
 };
-use markhor_contract::session_store::{OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery};
+use markhor_contract::session_store::{
+    OPEN_WINDOW_MS, SessionCursor, SessionError, SessionPage, SessionQuery,
+};
 
 use crate::session_dirs::{Candidate, candidates};
 use crate::session_folder::verify_folder;
@@ -52,7 +54,7 @@ pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
     })
 }
 
-/* None: unverified folder, or nothing to import */
+/* None: another folder, or nothing to import */
 fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow> {
     let row = |title: String, preview: Option<String>, readiness| SessionRow {
         native_session_id: NativeSessionId(candidate.id.clone()),
@@ -75,10 +77,18 @@ fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow
     let records: Vec<_> = head.iter().filter_map(|line| parse_record(line)).collect();
     let cwd = records.iter().find_map(|record| record.cwd.as_deref());
 
-    if let Err(error) = verify_folder(cwd, &query.folders) {
-        tracing::debug!(%error, id = %candidate.id, "claude session left out");
+    match verify_folder(cwd, &query.folders) {
+        Ok(()) => {}
+        Err(SessionError::Unreadable(reason)) => {
+            let unverified = SessionReadiness::Unreadable { reason };
 
-        return None;
+            return Some(row(UNTITLED.to_owned(), None, unverified));
+        }
+        Err(error) => {
+            tracing::debug!(%error, id = %candidate.id, "claude session left out");
+
+            return None;
+        }
     }
 
     let mut titles = Titles::default();

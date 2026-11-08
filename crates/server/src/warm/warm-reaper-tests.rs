@@ -32,9 +32,9 @@ pub(in crate::warm) async fn warm_chats(
     )
 }
 
-/* one real fake turn leaves its agent parked */
-async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
-    let request = TurnRequest {
+/* the turn that leaves one agent parked */
+pub(in crate::warm) fn parked_request(chat: ConversationId) -> TurnRequest {
+    TurnRequest {
         run_id: RunId::new_v7(),
         conversation_id: chat,
         cwd: "/".into(),
@@ -53,7 +53,12 @@ async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
         keep_warm: true,
         cut: None,
         spawn: Default::default(),
-    };
+    }
+}
+
+/* one real fake turn leaves its agent parked */
+async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
+    let request = parked_request(chat);
     let mut handle = fake.start_turn(request.clone()).unwrap();
 
     while let Some(event) = handle.events.recv().await {

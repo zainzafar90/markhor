@@ -4,6 +4,9 @@ pub mod chats;
 mod files_stamp;
 #[path = "warm-folder-admission.rs"]
 mod folder_admission;
+#[cfg(test)]
+#[path = "warm-launch-busy-tests.rs"]
+mod launch_busy_tests;
 #[path = "warm-park.rs"]
 mod park;
 #[path = "warm-policy.rs"]

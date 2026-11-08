@@ -79,13 +79,16 @@ impl WarmChats {
         Ok(())
     }
 
-    /* other launch settings end the parked agent first */
+    /* other launch settings end an idle parked agent first */
     pub async fn before_turn(
         &self,
         conversation_id: ConversationId,
         fingerprint: &WarmFingerprint,
-    ) -> TurnWarmth {
+    ) -> Result<TurnWarmth, &'static str> {
         let harness = fingerprint.harness();
+
+        self.refuse_busy_launch_change(conversation_id, fingerprint)?;
+
         let taken = lock(&self.entries).remove(&conversation_id);
         let in_place = self
             .adapters
@@ -105,9 +108,31 @@ impl WarmChats {
             }
         };
 
-        TurnWarmth {
+        Ok(TurnWarmth {
             keep_warm: self.settings().enabled && !self.closed.load(Ordering::SeqCst),
             reused,
+        })
+    }
+
+    fn refuse_busy_launch_change(
+        &self,
+        conversation_id: ConversationId,
+        fingerprint: &WarmFingerprint,
+    ) -> Result<(), &'static str> {
+        let adapter = self.adapters.get(fingerprint.harness());
+        let in_place = adapter
+            .as_ref()
+            .is_some_and(|adapter| adapter.capabilities().model_in_place);
+        let parked = lock(&self.entries).get(&conversation_id).cloned();
+        let incompatible =
+            parked.is_some_and(|entry| !can_reuse(Some(&entry), fingerprint, in_place));
+        let busy = adapter
+            .and_then(|adapter| adapter.warm_activity(conversation_id))
+            .is_some_and(|activity| activity.busy);
+
+        match incompatible && busy {
+            true => Err("background work is running; wait before changing launch settings"),
+            false => Ok(()),
         }
     }
 

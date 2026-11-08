@@ -66,6 +66,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     }
 
     validate_controls(&request.controls)
+        .and_then(|()| crate::reference_shell::refuse_unguarded_shell(request))
 }
 
 pub fn turn_args(
