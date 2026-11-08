@@ -55,6 +55,11 @@ export async function closeLanes(lanes: readonly EngineBrowser[]): Promise<void>
   await Promise.all(lanes.map(({ browser }) => browser.close()));
 }
 
+/* the one place engine order is set */
+export function inRunOrder(lanes: readonly EngineBrowser[]): EngineBrowser[] {
+  return ENGINES.flatMap((engine) => lanes.filter((lane) => lane.engine === engine));
+}
+
 /* a throw is that engine's outcome */
 export async function eachEngine<T>(
   lanes: readonly EngineBrowser[],
@@ -62,7 +67,7 @@ export async function eachEngine<T>(
 ): Promise<PerEngine<T>> {
   const outcomes: PerEngine<T> = new Map();
 
-  for (const lane of lanes) {
+  for (const lane of inRunOrder(lanes)) {
     console.log(`bench: on ${ENGINE_LABEL[lane.engine]}`);
 
     try {

@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput};
+use markhor_contract::agent_input_select::next_input;
 use markhor_contract::session_grant::GrantNotices;
 use tokio::process::Child;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -9,7 +10,6 @@ use tokio::time::{Instant, sleep_until};
 use crate::adapter::Timeouts;
 use crate::approval_pending::Pending;
 use crate::codex_live::StdoutLines;
-use crate::steer_ledger::Steers;
 use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
 use crate::interrupt::Escalation;
@@ -17,6 +17,7 @@ use crate::normalize::Normalizer;
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
 use crate::stdin::StdinLink;
+use crate::steer_ledger::Steers;
 
 #[path = "drive-watchdog.rs"]
 mod watchdog;
@@ -50,9 +51,9 @@ pub struct Driver {
     pub steers: Steers,
     shutdown: watch::Receiver<()>,
     pub(crate) decisions: mpsc::Receiver<ApprovalDecision>,
-    decisions_open: bool,
+    pub decisions_open: bool,
     pub(crate) answers: mpsc::Receiver<QuestionAnswer>,
-    answers_open: bool,
+    pub answers_open: bool,
     pub timeouts: Timeouts,
     pub started: Instant,
     pub interrupt_open: bool,
@@ -164,20 +165,13 @@ impl Driver {
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
-                decision = self.decisions.recv(), if self.decisions_open => match decision {
-                    Some(decision) => {
-                        if let Some(outcome) = self.on_decision(decision).await {
-                            return outcome;
-                        }
-                    }
-                    None => self.decisions_open = false,
-                },
-                answer = self.answers.recv(), if self.answers_open => match answer {
-                    Some(answer) => self.on_answer(answer),
-                    None => self.answers_open = false,
-                },
-                steer = self.steers.inbox.recv(), if self.steers.open => {
-                    if let Some(outcome) = self.on_steer(steer).await {
+                input = next_input(
+                    self.timeouts.select,
+                    self.decisions_open.then(|| self.decisions.recv()),
+                    self.answers_open.then(|| self.answers.recv()),
+                    self.steers.open.then(|| self.steers.inbox.recv()),
+                ) => {
+                    if let Some(outcome) = self.on_input(input).await {
                         return outcome;
                     }
                 }

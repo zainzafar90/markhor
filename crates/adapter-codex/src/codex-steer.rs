@@ -1,7 +1,8 @@
 use std::sync::atomic::Ordering;
 
-use markhor_contract::adapter::{AdapterEvent, SteerInput};
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput};
 use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
+use markhor_contract::agent_input_select::Input;
 use serde_json::{Value, json};
 
 use crate::drive::{Driver, Outcome};
@@ -11,6 +12,21 @@ use crate::turn_input::text_input;
 use crate::wire::{request_line, text_at};
 
 impl Driver {
+    pub async fn on_input(
+        &mut self,
+        input: Input<Option<ApprovalDecision>, Option<QuestionAnswer>, Option<SteerInput>>,
+    ) -> Option<Outcome> {
+        match input {
+            Input::Decision(Some(decision)) => return self.on_decision(decision).await,
+            Input::Decision(None) => self.decisions_open = false,
+            Input::Answer(Some(answer)) => self.on_answer(answer),
+            Input::Answer(None) => self.answers_open = false,
+            Input::Steer(steer) => return self.on_steer(steer).await,
+        }
+
+        None
+    }
+
     pub async fn on_steer(&mut self, steer: Option<SteerInput>) -> Option<Outcome> {
         let Some(steer) = steer else {
             self.steers.open = false;

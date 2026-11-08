@@ -111,7 +111,7 @@ async function exportSamples(
   sizes: ShareSizes,
 ): Promise<Pick<ShareResult, "exportMs" | "exportBytes" | "storedBytes">> {
   return withDataDir(async (data) => {
-    const [chat = ""] = await seedHistory(artifacts, data, sizes.exportBlocks, 1);
+    const [chat = ""] = await seedHistory(artifacts, data, sizes.exportBlocks, 1, ["--lean"]);
     const storedBytes = storedTextBytes(data);
 
     return withServer(

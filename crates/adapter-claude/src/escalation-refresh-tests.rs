@@ -62,6 +62,7 @@ async fn interrupted_driver(stop: StopBy) {
         silence: Duration::from_secs(5),
         interrupt_grace: Duration::from_millis(30),
         kill_grace: Duration::from_millis(30),
+        ..Timeouts::default()
     };
     let mut driver = Driver::new(
         spawn_writer(child.stdin.take().unwrap()),

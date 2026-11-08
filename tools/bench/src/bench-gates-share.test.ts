@@ -10,8 +10,8 @@ function measured(overrides: Partial<ShareResult> = {}): ShareResult {
     previewMs: [120, 130, 150],
     exportBlocks: 10_000,
     exportMs: [700, 720, 800],
-    exportBytes: 10_300_000,
-    storedBytes: 10_000_000,
+    exportBytes: 1_340_000,
+    storedBytes: 1_300_000,
     redactMs: 20,
     chunkGzipBytes: 9_000,
     builderGzipBytes: 42_000,
@@ -43,14 +43,21 @@ describe("share gates", () => {
   });
 
   it("fail an export that grows far past the stored text", () => {
-    assert.deepEqual(failing({ exportBytes: 12_000_000 }), [
+    assert.deepEqual(failing({ exportBytes: 2_000_000 }), [
       "Export size against the stored text, 10,000 blocks",
+    ]);
+  });
+
+  it("fail an export past 5 MiB", () => {
+    assert.deepEqual(failing({ exportBytes: 6_000_000, storedBytes: 5_900_000 }), [
+      "Export size, 10,000 blocks",
     ]);
   });
 
   it("fail an export of nothing as too small to judge", () => {
     assert.deepEqual(failing({ exportBytes: 0, storedBytes: 0 }), [
       "Export size against the stored text, 10,000 blocks",
+      "Export size, 10,000 blocks",
     ]);
   });
 

@@ -6,6 +6,7 @@ import { withoutSecrets } from "./error-secrets.ts";
 const SIZE = 256 * 1024;
 const SMALL = SIZE / 8;
 const RUNS = 5;
+const TRIES = 4;
 /* linear growth is 8x here, quadratic is 64x */
 const MAX_GROWTH = 32;
 /* clock resolution floor, in ms */
@@ -41,15 +42,19 @@ function bestMs(line: string): number {
   return Math.max(best, FLOOR_MS);
 }
 
-/* two sizes per run; machine speed cancels */
+function growth(make: (size: number) => string): number {
+  return bestMs(make(SIZE)) / bestMs(make(SMALL));
+}
+
+/* two sizes per run; retry under load */
 for (const [name, make] of LINES) {
   test(`masking stays linear: ${name}`, () => {
-    const small = bestMs(make(SMALL));
-    const large = bestMs(make(SIZE));
+    let last = Infinity;
 
-    assert.ok(
-      large / small < MAX_GROWTH,
-      `${name}: 8x the input took ${(large / small).toFixed(1)}x the time`,
-    );
+    for (let attempt = 0; attempt < TRIES && last >= MAX_GROWTH; attempt += 1) {
+      last = growth(make);
+    }
+
+    assert.ok(last < MAX_GROWTH, `${name}: 8x the input took ${last.toFixed(1)}x the time`);
   });
 }

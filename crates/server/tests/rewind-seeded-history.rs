@@ -21,7 +21,8 @@ async fn a_rewindable_seed_folds_at_a_turn_past_the_first() {
     let chat = create_conversation(&server.client()).await;
 
     server.stop();
-    seed_rows::seed_conversation(&db, &chat.to_string(), 8, true).unwrap();
+    seed_rows::seed_conversation(&db, &chat.to_string(), 8, true, seed_rows::ReplySize::Real)
+        .unwrap();
 
     let block: String = Connection::open(&db)
         .unwrap()

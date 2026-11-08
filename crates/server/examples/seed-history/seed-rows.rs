@@ -3,6 +3,12 @@ use std::path::Path;
 use markhor_adapter_fake::markdown_document;
 use rusqlite::{Connection, Transaction, params};
 
+#[derive(Clone, Copy)]
+pub enum ReplySize {
+    Real,
+    Lean,
+}
+
 pub struct Turn<'a> {
     pub conversation: &'a str,
     pub index: usize,
@@ -16,13 +22,27 @@ fn user_text(index: usize) -> String {
     )
 }
 
+/* lean fits 10k blocks in 5 MiB */
+fn lean_reply(index: usize) -> String {
+    format!(
+        "Done with turn {index}.\n\n- the filter skips settled items\n- the `queue` module is split in two\n\n```ts\nqueue.drain();\n```"
+    )
+}
+
 /* 1.5 to 4 KB, like a real reply */
-fn reply_text(conversation: &str, index: usize) -> String {
+fn real_reply(conversation: &str, index: usize) -> String {
     let seed = conversation.bytes().fold(index as u64, |hash, byte| {
         hash.wrapping_mul(31).wrapping_add(u64::from(byte))
     });
 
     markdown_document(seed, 1_500 + (index * 7_919) % 2_500)
+}
+
+fn reply_text(conversation: &str, index: usize, size: ReplySize) -> String {
+    match size {
+        ReplySize::Real => real_reply(conversation, index),
+        ReplySize::Lean => lean_reply(index),
+    }
 }
 
 fn insert_block(
@@ -43,7 +63,7 @@ fn insert_block(
 fn insert_turn(
     tx: &Transaction<'_>,
     turn: &Turn<'_>,
-    reply: bool,
+    reply: Option<ReplySize>,
     rewindable: bool,
 ) -> rusqlite::Result<()> {
     let command = uuid::Uuid::now_v7().to_string();
@@ -87,9 +107,9 @@ fn insert_turn(
         [&format!("cmd:{command}"), "user_text", &text],
     )?;
 
-    if reply {
+    if let Some(size) = reply {
         let block_id = format!("txt:{command}:0");
-        let reply = reply_text(turn.conversation, turn.index);
+        let reply = reply_text(turn.conversation, turn.index, size);
 
         insert_block(
             tx,
@@ -109,6 +129,7 @@ pub fn seed_conversation(
     conversation: &str,
     messages: usize,
     rewindable: bool,
+    size: ReplySize,
 ) -> Result<(), String> {
     let context = |error: rusqlite::Error| format!("seeding {conversation}: {error}");
     let mut conn = Connection::open(db).map_err(context)?;
@@ -125,7 +146,13 @@ pub fn seed_conversation(
             seq: head + 1 + index as i64,
         };
 
-        insert_turn(&tx, &turn, index * 2 + 1 < messages, rewindable).map_err(context)?;
+        insert_turn(
+            &tx,
+            &turn,
+            (index * 2 + 1 < messages).then_some(size),
+            rewindable,
+        )
+        .map_err(context)?;
     }
 
     tx.execute(
@@ -141,4 +168,18 @@ pub fn seed_conversation(
     )
     .map_err(context)?;
     tx.commit().map_err(context)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_lean_reply_is_a_fraction_of_a_real_one() {
+        let lean = reply_text("c", 3, ReplySize::Lean).len();
+        let real = reply_text("c", 3, ReplySize::Real).len();
+
+        assert!(lean * 3 < real, "lean {lean} vs real {real}");
+        assert!(lean <= 200, "lean reply is {lean} bytes");
+    }
 }

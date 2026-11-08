@@ -127,6 +127,7 @@ pub fn fast_timeouts() -> Timeouts {
         silence: Duration::from_secs(5),
         interrupt_grace: Duration::from_millis(300),
         kill_grace: Duration::from_millis(300),
+        ..Timeouts::default()
     }
 }
 
