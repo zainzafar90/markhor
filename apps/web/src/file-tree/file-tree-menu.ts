@@ -1,10 +1,11 @@
-export type MenuAction = "copy-path" | "copy-relative" | "insert" | "editor";
+export type MenuAction = "copy-path" | "copy-relative" | "insert" | "editor" | "search";
 
 export const MENU_LABELS: Record<MenuAction, string> = {
   "copy-path": "Copy path",
   "copy-relative": "Copy relative path",
   insert: "Insert into message",
   editor: "Open in editor",
+  search: "Search in this folder",
 };
 
 /* editor opens files, never folders; phones lack one */

@@ -6,6 +6,7 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
 import { TurnDiffLinkProvider } from "../git/turn-diff-link.tsx";
 import { BrokenSends } from "../send/broken-sends.tsx";
+import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { RightPane } from "./right-pane.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
@@ -74,7 +75,14 @@ export function MainContent(props: MainContentProps): ReactElement {
             conversationId={selected}
             onOpenDiff={() => props.panel.openTab("diff")}
           >
-            {body}
+            <OpenInTerminalContext
+              value={(code) => {
+                terminalHandoff.queue(selected, code, Date.now());
+                props.panel.openTab("terminal");
+              }}
+            >
+              {body}
+            </OpenInTerminalContext>
           </TurnDiffLinkProvider>
         </FileLinksProvider>
       ) : (

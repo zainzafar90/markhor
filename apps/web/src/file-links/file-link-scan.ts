@@ -15,8 +15,8 @@ export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string>; folder
 
 type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
 
-const HASH_POSITION = /^(.+?)#L(\d{1,7})(?:C(\d{1,7}))?(?:-L(\d{1,7})(?:C\d{1,7})?)?$/;
-const COLON_POSITION = /^(.+?):(\d{1,7})(?::(\d{1,7}))?$/;
+const HASH_POSITION = /^(.+?)#L(\d{1,7})(?:C(\d{1,7}))?(?:-L?(\d{1,7})(?:C\d{1,7})?)?$/;
+const COLON_POSITION = /^(.+?):(\d{1,7})(?::(\d{1,7})|-(\d{1,7}))?$/;
 const TOKEN = /"([^"\n]{1,300})"|'([^'\n]{1,300})'|[^\s"'`]+/g;
 const MAX_TOKEN = 1_024;
 const OPENERS = "([{<";
@@ -118,7 +118,7 @@ function withPosition(text: string, index: FileIndex): FileRef | null {
   return {
     path,
     line: position(found[2]),
-    endLine: position(hash?.[4]),
+    endLine: position(found[4]),
     column: position(found[3]),
   };
 }

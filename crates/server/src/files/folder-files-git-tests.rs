@@ -23,9 +23,34 @@ async fn git_listing_uses_the_pinned_folder_after_its_name_is_replaced() {
     std::fs::rename(&root, temp.path().join("moved")).unwrap();
     std::os::unix::fs::symlink(&outside, &root).unwrap();
 
-    let listing = git_files_at(&root, &pinned).await.unwrap().unwrap();
+    let listing = git_files_at(&pinned).await.unwrap().unwrap();
 
     assert_eq!(listing.files, ["inside"]);
+}
+
+#[tokio::test]
+async fn git_listing_needs_no_path_once_the_folder_is_pinned() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("repo");
+
+    std::fs::create_dir(&root).unwrap();
+    assert!(
+        std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(&root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    std::fs::write(root.join("kept"), "x").unwrap();
+
+    let pinned = Dir::open_pinned(&std::fs::canonicalize(&root).unwrap()).unwrap();
+
+    std::fs::rename(&root, temp.path().join("moved")).unwrap();
+
+    let listing = git_files_at(&pinned).await.unwrap().unwrap();
+
+    assert_eq!(listing.files, ["kept"]);
 }
 
 #[tokio::test]

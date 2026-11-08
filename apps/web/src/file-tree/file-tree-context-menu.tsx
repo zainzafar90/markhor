@@ -4,6 +4,7 @@ import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { insertPathMention, openInEditor } from "../files/file-actions.ts";
 import { copyText } from "../ui/browser-copy.ts";
+import { seedScopedSearch } from "../project-search/project-search-scope.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TreeNode } from "./file-tree-build.ts";
@@ -18,6 +19,7 @@ export function FileTreeContextMenu(props: {
   rootId: RootId;
   /* null until the list loads */
   root: string | null;
+  onSearchProject: (() => void) | null;
   onNote(note: string | null): void;
   onClose(): void;
 }): ReactElement {
@@ -56,12 +58,27 @@ export function FileTreeContextMenu(props: {
       props.onNote("Inserted into the message.");
     },
     editor: () => void editor(),
+    search: () => {
+      if (
+        props.onSearchProject &&
+        seedScopedSearch(props.envKey, props.conversationId, node.path)
+      ) {
+        props.onSearchProject();
+      } else {
+        props.onNote("Cannot search a folder name with spaces.");
+      }
+    },
   };
-  const items: MenuItem[] = menuActions(node.kind, { touch: isTouchOnly() }).map((action) => ({
-    id: action,
-    label: MENU_LABELS[action],
-    run: run[action],
-  }));
+  /* project search covers the chat folder only */
+  const searchable = node.kind === "dir" && props.rootId === null && props.onSearchProject !== null;
+  const actions: MenuAction[] = menuActions(node.kind, { touch: isTouchOnly() });
+  const items: MenuItem[] = (searchable ? [...actions, "search" as const] : actions).map(
+    (action) => ({
+      id: action,
+      label: MENU_LABELS[action],
+      run: run[action],
+    }),
+  );
 
   return (
     <Menu

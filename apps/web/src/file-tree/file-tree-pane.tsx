@@ -181,6 +181,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
           conversationId={conversationId}
           rootId={rootId}
           root={listing.root}
+          onSearchProject={props.onSearchProject}
           onNote={setNote}
           onClose={() => setMenu(null)}
         />

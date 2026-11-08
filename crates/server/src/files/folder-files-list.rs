@@ -54,7 +54,7 @@ pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
     let dir = Dir::open_root(root)
         .map_err(|error| OpError::Persistence(format!("cannot open the folder: {error}")))?;
 
-    list_at(root, dir).await
+    list_at(dir).await
 }
 
 pub async fn list_reference(root: &Path) -> Result<Listing, OpError> {
@@ -65,11 +65,11 @@ pub async fn list_reference(root: &Path) -> Result<Listing, OpError> {
         )
     })?;
 
-    list_at(root, dir).await
+    list_at(dir).await
 }
 
-async fn list_at(root: &Path, dir: Dir) -> Result<Listing, OpError> {
-    match git_files_at(root, &dir).await {
+async fn list_at(dir: Dir) -> Result<Listing, OpError> {
+    match git_files_at(&dir).await {
         Ok(Some(listing)) => return Ok(listing),
         Ok(None) | Err(ToolError::Missing(Tool::Git)) => {}
         Err(error) => return Err(error.into()),
