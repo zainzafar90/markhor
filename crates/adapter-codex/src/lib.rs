@@ -106,6 +106,8 @@ mod session_walk;
 mod spawn_extras;
 #[path = "codex-stdin.rs"]
 mod stdin;
+#[path = "thread-config.rs"]
+mod thread_config;
 #[path = "codex-timeouts.rs"]
 mod timeouts;
 #[path = "codex-turn.rs"]

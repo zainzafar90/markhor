@@ -54,7 +54,7 @@ pub fn claim_agent(
     }
 
     let binary = resolve_binary(binary, std::env::var_os("PATH"))?;
-    let args = app_server_argv(app_server_args(request.subagents), &request.spawn);
+    let args = app_server_argv(app_server_args(request.subagents));
     let (child, group, leader) = spawn_app_server(&binary, &request.cwd, &args, &request.spawn)?;
 
     Ok((Agent::Spawned(child, group), leader))

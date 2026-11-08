@@ -38,7 +38,7 @@ fn with_tools_off_the_argv_is_the_old_one_and_the_env_gains_only_the_origin_mark
             .chain(&["-c", "notify=[]"])
             .map(|arg| (*arg).to_owned())
             .collect();
-        let argv = app_server_argv(app_server_args(subagents), &spawn(Some("chat-1"), false));
+        let argv = app_server_argv(app_server_args(subagents));
 
         assert_eq!(argv, old);
     }
@@ -63,58 +63,34 @@ fn with_tools_off_the_argv_is_the_old_one_and_the_env_gains_only_the_origin_mark
 }
 
 #[test]
-fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
+fn with_tools_on_neither_argv_nor_the_environment_carry_the_url_or_token() {
     let tools = spawn(Some("chat-1"), true);
-    let argv = app_server_argv(app_server_args(Subagents::On), &tools);
+    let argv = app_server_argv(app_server_args(Subagents::On));
     let command = app_server_command(Path::new("codex"), "/", &argv, &tools);
     let env = envs(&command);
 
-    assert!(argv.contains(&"mcp_servers.markhor.url=\"http://127.0.0.1:4455/mcp\"".to_owned()));
-    assert!(
-        argv.contains(&"mcp_servers.markhor.bearer_token_env_var=\"MARKHOR_MCP_TOKEN\"".to_owned())
-    );
+    /* both ride the thread config on stdin */
     assert!(argv.iter().all(|arg| !arg.contains("zmcp_secret-token")));
-    assert!(env.contains(&(
-        OsString::from("MARKHOR_MCP_TOKEN"),
-        Some(OsString::from("zmcp_secret-token"))
-    )));
+    assert!(argv.iter().all(|arg| !arg.contains("127.0.0.1:4455")));
+    assert!(env.iter().all(|(key, _)| key != "MARKHOR_MCP_TOKEN"));
+    assert!(env.iter().all(|(_, value)| {
+        value
+            .as_ref()
+            .is_none_or(|value| !value.to_string_lossy().contains("zmcp_secret-token"))
+    }));
 }
 
 #[test]
-fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_alone() {
-    let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
-    let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
-    let leaf = "shell_environment_policy.set.MARKHOR_MCP_TOKEN=\"\"".to_owned();
-    let policy: Vec<&String> = on
-        .iter()
-        .filter(|arg| arg.starts_with("shell_environment_policy"))
-        .collect();
+fn the_argv_leaves_the_users_shell_policy_and_snapshots_alone() {
+    let argv = app_server_argv(app_server_args(Subagents::On));
 
-    assert_eq!(policy, [&leaf]);
-    /* 0.146 snapshots inherited exports, token included */
-    assert!(on.contains(&"features.shell_snapshot=false".to_owned()));
-    assert!(!off.iter().any(|arg| arg.contains("shell_snapshot")));
     assert!(
-        !off.iter()
+        !argv
+            .iter()
             .any(|arg| arg.contains("shell_environment_policy"))
     );
-}
-
-#[test]
-fn the_tool_timeout_outlasts_the_longest_wait_the_server_allows() {
-    let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
-    let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
-    let key = "mcp_servers.markhor.tool_timeout_sec=";
-    let seconds: u64 = on
-        .iter()
-        .find_map(|arg| arg.strip_prefix(key))
-        .expect("a timeout is set")
-        .parse()
-        .unwrap();
-
-    /* wait_for_turn allows 1800 seconds */
-    assert!(seconds > 1_800);
-    assert!(!off.iter().any(|arg| arg.contains("tool_timeout_sec")));
+    assert!(!argv.iter().any(|arg| arg.contains("shell_snapshot")));
+    assert!(!argv.iter().any(|arg| arg.contains("mcp_servers")));
 }
 
 #[test]
@@ -136,7 +112,7 @@ fn an_account_folder_adds_only_codex_home_to_the_environment() {
         )]
     );
     assert_eq!(
-        app_server_argv(app_server_args(Subagents::On), &account),
-        app_server_argv(app_server_args(Subagents::On), &TurnSpawn::default())
+        app_server_argv(app_server_args(Subagents::On)),
+        app_server_argv(app_server_args(Subagents::On))
     );
 }

@@ -27,6 +27,9 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
   fixture). `thread/revert` was not ported: it drops turns in place, and Markhor rewinds by forking.
 - `src/normalize-summary.rs`: reasoning parts keyed by item, stream and index, so distinct parts get a break
   (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, `appendReasoning`).
+- `src/thread-config.rs`: the thread config passed on `thread/start`, `thread/resume` and `thread/fork`: `mcp_servers.<name>`
+  with `tool_timeout_sec` and `http_headers.Authorization`, and `shell_environment_policy.set.<VAR>` for the origin
+  marker (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, `codexThreadRuntimeParams`).
 - `src/items-collab.rs` and its tests: the `collabAgentToolCall` and `subAgentActivity` item shapes (from
   `packages/effect-codex-app-server/src/_generated/schema.gen.ts` and the `subagent` and `subagent_v2` transcripts).
 

@@ -3,6 +3,8 @@ use markhor_contract::adapter::TurnRequest;
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
 
+use crate::thread_config::thread_config;
+
 pub const INITIALIZE_ID: u64 = 1;
 pub const THREAD_ID: u64 = 2;
 pub const TURN_ID: u64 = 3;
@@ -137,6 +139,10 @@ pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
 
     if let (true, Some(model)) = (request.resume, reset_model) {
         params["model"] = Value::String(model.to_owned());
+    }
+
+    if let Some(config) = thread_config(&request.spawn) {
+        params["config"] = config;
     }
 
     request_line(THREAD_ID, thread_method(request), params)
