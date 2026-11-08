@@ -42,7 +42,7 @@ fn account_store(harness: Harness, folder: &Path) -> Option<Box<dyn SessionStore
     }
 }
 
-/* any folder's error fails the list; never looks empty */
+/* a broken folder fails the list */
 pub fn list_all(
     default: &dyn SessionStore,
     accounts: &[Box<dyn SessionStore>],

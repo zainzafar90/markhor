@@ -101,6 +101,15 @@ pub async fn accounts(client: &Client, refresh: bool) -> AccountList {
     reply.json()
 }
 
+/* held until background probes finish */
+pub async fn accounts_settled(client: &Client) -> AccountList {
+    let reply = client.get("/v1/accounts?settled=true").await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+
+    reply.json()
+}
+
 pub async fn pick_account(
     client: &Client,
     chat: ConversationId,

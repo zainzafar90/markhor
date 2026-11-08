@@ -5,7 +5,7 @@ mod support;
 use std::time::{Duration, Instant};
 
 use markhor_contract::agent_cli::SignInState;
-use support::accounts::{World, accounts, added, start, start_with};
+use support::accounts::{World, accounts, accounts_settled, added, start, start_with};
 
 /* every probe takes a second */
 const SLOW_CLAUDE: &str = r#"case "$1" in
@@ -83,6 +83,42 @@ async fn a_second_list_while_probes_run_does_not_start_them_again() {
     accounts(&client, false).await;
     tokio::time::sleep(Duration::from_millis(2_000)).await;
 
+    assert_eq!(probe_count(&again) - before, 1);
+    again.server.stop();
+}
+
+#[tokio::test]
+async fn a_settled_list_waits_for_the_probes_and_returns_their_answers() {
+    let dir = tempfile::tempdir().unwrap();
+    let world = start(dir.path());
+    let client = world.server.client();
+
+    added(&client, "claude", "One").await;
+    world.server.crash();
+
+    let again = start_with(dir.path(), world.claude.clone(), world.codex.clone());
+
+    again.cli.install("claude", SLOW_CLAUDE);
+
+    let client = again.server.client();
+    let before = probe_count(&again);
+    let first = accounts(&client, false).await;
+
+    assert!(
+        first
+            .accounts
+            .iter()
+            .all(|account| account.sign_in == SignInState::Unknown)
+    );
+
+    let settled = accounts_settled(&client).await;
+
+    assert!(
+        settled
+            .accounts
+            .iter()
+            .all(|account| account.sign_in == SignInState::SignedOut)
+    );
     assert_eq!(probe_count(&again) - before, 1);
     again.server.stop();
 }
