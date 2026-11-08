@@ -13,10 +13,10 @@ test("a quote of rendered text finds the Markdown reply that holds it", () => {
   assert.deepEqual(findQuotedReply(replies, "bold and code here"), { blockId: "a", ordinal: 1 });
 });
 
-test("the newest reply wins when two hold the same words", () => {
+test("two replies holding the same words decline the jump", () => {
   const replies = [reply("old", 1, "same words"), reply("new", 5, "same words")];
 
-  assert.equal(findQuotedReply(replies, "same words")?.blockId, "new");
+  assert.equal(findQuotedReply(replies, "same words"), null);
 });
 
 test("a quote cut with an ellipsis still matches by its start", () => {

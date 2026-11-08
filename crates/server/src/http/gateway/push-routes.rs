@@ -36,6 +36,8 @@ pub struct SubscribedReply {
 pub struct PresenceBody {
     pub subscription_id: Uuid,
     pub conversation_id: Option<ConversationId>,
+    #[serde(default)]
+    pub window_id: Option<Uuid>,
 }
 
 pub async fn get_push_key(State(app): State<Arc<App>>) -> Reply<PushKeyReply> {
@@ -87,7 +89,7 @@ pub async fn post_push_unsubscribe(
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
-    app.push.presence.report(id, None, Instant::now());
+    app.push.presence.forget(id);
     tracing::info!(subscription_id = %id, removed, "push subscription removed");
 
     Ok((
@@ -105,9 +107,12 @@ pub async fn post_push_presence(
     let env = app.environment_id();
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    app.push
-        .presence
-        .report(body.subscription_id, body.conversation_id, Instant::now());
+    app.push.presence.report(
+        body.subscription_id,
+        body.window_id.unwrap_or_default(),
+        body.conversation_id,
+        Instant::now(),
+    );
 
     Ok((
         StatusCode::OK,

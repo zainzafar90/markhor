@@ -9,7 +9,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::access::device_capability::{Capabilities, Capability};
 use crate::access::device_store::{device_state, now_unix};
 use crate::access::rate_limit::Admission;
-use crate::access::rate_limit_keyed::is_device_admin;
+use crate::access::rate_limit_keyed::{is_chunk_upload, is_device_admin, is_presence};
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -73,24 +73,28 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
         }
     };
 
-    let path = request.uri().path().to_owned();
+    let owner = owner_of(&caller);
 
-    if request.method() == Method::POST
-        && !is_terminal_input(&path)
-        && !is_device_admin(&path)
-        && let Admission::Limited { retry_after_secs } = app.limiter.check()
-    {
-        tracing::warn!(path = %request.uri().path(), retry_after_secs, "rate limited a mutation");
-
-        return ApiError::rate_limited(
-            app.environment_id(),
-            "too many requests; nothing was stored",
-            retry_after_secs,
-        )
-        .into_response();
+    if let Some(limited) = spend_mutation(&app, request.method(), request.uri().path(), &owner) {
+        return limited;
     }
 
-    let owner = match &caller {
+    request.extensions_mut().insert(owner);
+
+    let response = next.run(request).await;
+
+    match caller {
+        Caller::Master => response,
+        Caller::Device { token, .. } => {
+            let required = response.extensions().get::<Capability>().copied();
+
+            end_stream_on_revoke(response, app.data_dir.clone(), token, required)
+        }
+    }
+}
+
+fn owner_of(caller: &Caller) -> DeviceOwner {
+    match caller {
         Caller::Master => DeviceOwner {
             id: None,
             capabilities: Capabilities::ALL,
@@ -106,20 +110,40 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
             capabilities: *capabilities,
             is_owner: *is_owner,
         },
+    }
+}
+
+/* presence beats spend their own per-device bucket */
+fn spend_mutation(app: &App, method: &Method, path: &str, owner: &DeviceOwner) -> Option<Response> {
+    let mutates = matches!(
+        *method,
+        Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+    );
+
+    if !mutates || is_terminal_input(path) || is_device_admin(path) || is_chunk_upload(path) {
+        return None;
+    }
+
+    let admission = if is_presence(path) {
+        app.push.presence_limiter.check(owner.label())
+    } else {
+        app.limiter.check()
     };
 
-    request.extensions_mut().insert(owner);
+    let Admission::Limited { retry_after_secs } = admission else {
+        return None;
+    };
 
-    let response = next.run(request).await;
+    tracing::warn!(path, retry_after_secs, "rate limited a mutation");
 
-    match caller {
-        Caller::Master => response,
-        Caller::Device { token, .. } => {
-            let required = response.extensions().get::<Capability>().copied();
-
-            end_stream_on_revoke(response, app.data_dir.clone(), token, required)
-        }
-    }
+    Some(
+        ApiError::rate_limited(
+            app.environment_id(),
+            "too many requests; nothing was stored",
+            retry_after_secs,
+        )
+        .into_response(),
+    )
 }
 
 fn identify(app: &App, presented: Option<String>) -> Result<Option<Caller>, String> {

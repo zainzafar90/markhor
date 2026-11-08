@@ -4,12 +4,13 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use markhor_contract::agent_cli::{AgentCliList, AgentUpdateReply, AgentUpdateView};
 use markhor_contract::harness::Harness;
 use markhor_contract::reply::ErrorCode;
 use serde::Deserialize;
 
+use crate::access::auth::DeviceOwner;
 use crate::agent_cli::spec::spec_of;
 use crate::http::error::ApiError;
 use crate::http::write_routes::Reply;
@@ -78,9 +79,21 @@ async fn get_update(
 
 async fn post_update(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(harness): Path<String>,
 ) -> Reply<AgentUpdateReply> {
     let env = app.environment_id();
+
+    if !asker.is_owner {
+        tracing::warn!(by = asker.label(), "agent update refused: not an owner");
+
+        return Err(ApiError::new(
+            Some(env),
+            ErrorCode::OwnerOnly,
+            "only an owner device may update an agent",
+        ));
+    }
+
     let harness = managed(&app, &harness)?;
     let started = app
         .agent_cli

@@ -36,7 +36,7 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
         return None;
     }
 
-    if is_transfer_step(&segments) {
+    if is_transfer_step(&segments) || is_agent_update(&segments) {
         return None;
     }
 
@@ -56,6 +56,11 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
     }
 
     Some(Forward::Call(CALL_DEADLINE))
+}
+
+/* updates need an owner on the machine itself */
+fn is_agent_update(segments: &[&str]) -> bool {
+    matches!(segments, ["agents", _, "update"])
 }
 
 /* conversations/{id}/git/{commit,push,...}; reads keep the short budget */
@@ -111,14 +116,13 @@ mod tests {
     }
 
     #[test]
-    fn agent_routes_forward_so_the_hub_lists_and_updates_each_machine() {
-        for rest in ["agents", "agents/codex/update"] {
-            assert_eq!(
-                forward_rule(rest),
-                Some(Forward::Call(CALL_DEADLINE)),
-                "{rest}"
-            );
-        }
+    fn agent_routes_forward_so_the_hub_lists_each_machine() {
+        assert_eq!(forward_rule("agents"), Some(Forward::Call(CALL_DEADLINE)));
+    }
+
+    #[test]
+    fn agent_updates_never_forward_so_the_hub_cannot_run_one_on_a_machine() {
+        assert_eq!(forward_rule("agents/codex/update"), None);
     }
 
     #[test]
@@ -187,11 +191,11 @@ mod tests {
 }
 
 #[cfg(test)]
+#[path = "peer-route-account-tests.rs"]
+mod account_tests;
+#[cfg(test)]
 #[path = "peer-route-schedule-tests.rs"]
 mod schedule_tests;
 #[cfg(test)]
 #[path = "peer-route-transfer-tests.rs"]
 mod transfer_tests;
-#[cfg(test)]
-#[path = "peer-route-account-tests.rs"]
-mod account_tests;

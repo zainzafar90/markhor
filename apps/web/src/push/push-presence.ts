@@ -8,9 +8,27 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type LastBeat = { chat: string | null; at: number } | null;
 
-/* spares the shared mutation rate limit */
+/* hidden pages report away once, then stay quiet */
 export function beatDue(last: LastBeat, chat: string | null, now: number): boolean {
+  if (chat === null) {
+    return last !== null && last.chat !== null;
+  }
+
   return last === null || last.chat !== chat || now - last.at >= BEAT_MS;
+}
+
+export type PresenceBody = {
+  subscription_id: string;
+  conversation_id: string | null;
+  window_id: string;
+};
+
+export function presenceBody(
+  subscriptionId: string,
+  chat: string | null,
+  windowId: string,
+): PresenceBody {
+  return { subscription_id: subscriptionId, conversation_id: chat, window_id: windowId };
 }
 
 export function openChatRequest(data: unknown): string | null {

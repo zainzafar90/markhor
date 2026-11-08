@@ -1,12 +1,12 @@
 import type { PrChecks } from "../../contract/git/pull-request-checks-contract.ts";
 
-const PENDING_POLL_MS = 30_000;
-const SETTLED_POLL_MS = 120_000;
+const PENDING_POLL_MS = 15_000;
 
-export function checksPollMs(checks: PrChecks | undefined): number {
+/* false stops polling when nothing is pending */
+export function checksPollMs(checks: PrChecks | undefined): number | false {
   const pending = checks?.checks.some((each) => each.state === "pending") ?? false;
 
-  return pending ? PENDING_POLL_MS : SETTLED_POLL_MS;
+  return pending ? PENDING_POLL_MS : false;
 }
 
 export function headMoved(bound: string | null, live: string): boolean {

@@ -8,7 +8,7 @@ function squash(text: string): string {
   return text.replace(MARKS, "").toLowerCase();
 }
 
-/* oldest first; newest holding the quote's start wins */
+/* tied replies have no single target */
 export function findQuotedReply(
   replies: readonly ReplyRef[],
   quote: string,
@@ -19,13 +19,12 @@ export function findQuotedReply(
     return null;
   }
 
-  for (let index = replies.length - 1; index >= 0; index -= 1) {
-    const hit = replies[index];
+  const hits = replies.filter((each) => squash(each.text).includes(start));
+  const [only] = hits;
 
-    if (hit && squash(hit.text).includes(start)) {
-      return { blockId: hit.blockId, ordinal: hit.ordinal };
-    }
+  if (hits.length !== 1 || !only) {
+    return null;
   }
 
-  return null;
+  return { blockId: only.blockId, ordinal: only.ordinal };
 }

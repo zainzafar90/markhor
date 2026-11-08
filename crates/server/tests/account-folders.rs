@@ -10,7 +10,9 @@ async fn an_account_on_a_folder_the_user_already_has_keeps_that_folder_and_makes
     let dir = tempfile::tempdir().unwrap();
     let world = start(dir.path());
     let client = world.server.client();
-    let own = dir.path().join("my-codex-folder");
+    let own = std::fs::canonicalize(dir.path())
+        .unwrap()
+        .join("my-codex-folder");
 
     std::fs::create_dir(&own).unwrap();
 
@@ -37,6 +39,31 @@ async fn an_account_on_a_folder_the_user_already_has_keeps_that_folder_and_makes
         .await;
 
     assert_eq!(twice.status, 400, "{}", twice.body);
+    world.server.stop();
+}
+
+#[tokio::test]
+async fn a_symlinked_account_folder_is_refused_and_nothing_is_added() {
+    let dir = tempfile::tempdir().unwrap();
+    let world = start(dir.path());
+    let client = world.server.client();
+    let base = std::fs::canonicalize(dir.path()).unwrap();
+    let real = base.join("real");
+    let link = base.join("link");
+
+    std::fs::create_dir(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+
+    let reply = client
+        .post(
+            "/v1/accounts",
+            &json!({ "harness": "codex", "label": "Linked", "folder": link }),
+        )
+        .await;
+
+    assert_eq!(reply.status, 400, "{}", reply.body);
+    assert!(reply.body.contains("symlink"));
+    assert!(accounts(&client, false).await.accounts.is_empty());
     world.server.stop();
 }
 
