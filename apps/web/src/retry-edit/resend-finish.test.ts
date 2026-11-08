@@ -110,3 +110,27 @@ test("the files kept with a record go out with the send", () => {
 
   assert.deepEqual(sentWith, files);
 });
+
+test("the saved images-as-files choice goes out with the send", () => {
+  const unsent = createUnsentStore(memoryStorage());
+  const seen: Array<boolean | undefined> = [];
+  const deps = {
+    unsent,
+    send: (
+      _text: string,
+      _id: string,
+      _retryOf?: string,
+      _files?: readonly string[],
+      extras?: { imagesAsFiles: boolean },
+    ): ChatSendResult => {
+      seen.push(extras?.imagesAsFiles);
+
+      return { kind: "sent" };
+    },
+  };
+  const held = unsent.begin("c1", "again", null, undefined, undefined, [], { imagesAsFiles: true });
+
+  finishResend(deps, "c1", held.record.id, "again");
+
+  assert.deepEqual(seen, [true]);
+});

@@ -26,6 +26,8 @@ export type AttachmentRef = {
   width: number | null;
   height: number | null;
   thumbnail: boolean;
+  /* image sent as a plain file */
+  as_file?: boolean;
 };
 
 export type NewAttachment = {
@@ -53,7 +55,7 @@ export type AttachmentStatus = {
 const REF_KEYS = ["attachment_id", "name", "mime", "kind", "size", "width", "height", "thumbnail"];
 
 export function readAttachmentRef(value: unknown, path: string): AttachmentRef {
-  const ref = readExact(value, path, REF_KEYS);
+  const ref = readExact(value, path, REF_KEYS, ["as_file"]);
 
   return {
     attachment_id: readUuid(ref, "attachment_id"),
@@ -64,6 +66,7 @@ export function readAttachmentRef(value: unknown, path: string): AttachmentRef {
     width: ref.nullableUint("width"),
     height: ref.nullableUint("height"),
     thumbnail: ref.bool("thumbnail"),
+    ...(readOptionalFlag(ref, "as_file") && { as_file: true }),
   };
 }
 

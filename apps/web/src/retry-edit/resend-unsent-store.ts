@@ -135,8 +135,12 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       sendId?: string,
       retryOf?: string,
       attachments: readonly string[] = [],
+      extras: { imagesAsFiles: boolean } = { imagesAsFiles: false },
     ): UnsentHold {
-      const record = newRecord({ text, rewind, retryOf, attachments }, sendId);
+      const record = newRecord(
+        { text, rewind, retryOf, attachments, imagesAsFiles: extras.imagesAsFiles },
+        sendId,
+      );
 
       /* intents dying with the page are no intent */
       if (!durable && rewind !== null) {
@@ -152,7 +156,13 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
 
       /* edited words are a new send */
       const retryOf = sendId === earlier?.sendId ? earlier?.retryOf : undefined;
-      const kept = { text, rewind: null, retryOf, attachments: earlier?.attachments };
+      const kept = {
+        text,
+        rewind: null,
+        retryOf,
+        attachments: earlier?.attachments,
+        imagesAsFiles: earlier?.imagesAsFiles,
+      };
 
       return write(chat, { ...newRecord(kept, sendId), id: earlier?.id ?? id });
     },

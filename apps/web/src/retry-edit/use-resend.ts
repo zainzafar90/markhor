@@ -58,7 +58,9 @@ export function useResend(
 
   const keepingFiles: ResendRewind = async (request, text, sendId, original) => {
     const mine = copies.current;
-    const result = await keeping(request, text, sendId, original, mine);
+    const result = await keeping(request, text, sendId, original, mine, {
+      imagesAsFiles: block.attachments?.some((file) => file.as_file === true) ?? false,
+    });
 
     /* refused: the record is gone, the copies are ours again */
     if (surelyNotDone(result) && copies.current.length === 0) {

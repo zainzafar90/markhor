@@ -32,6 +32,9 @@ pub struct AttachmentRef {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub thumbnail: bool,
+    /* image sent as a plain file */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub as_file: bool,
 }
 
 /* idempotent by attachment_id; bytes follow in chunks */

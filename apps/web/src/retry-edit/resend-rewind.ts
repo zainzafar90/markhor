@@ -14,6 +14,8 @@ export type ResendRewind = (
   retryOf?: string,
   /* copies of the old files */
   attachments?: readonly string[],
+  /* the original send's choice */
+  extras?: { imagesAsFiles: boolean },
 ) => Promise<ApiResult<RewindReply>>;
 
 const NOT_KEPT =
@@ -34,8 +36,8 @@ export function resendRewind(
   },
   chat: string,
 ): ResendRewind {
-  return async (request, text, sendId, retryOf, attachments) => {
-    const held = deps.unsent.begin(chat, text, request, sendId, retryOf, attachments);
+  return async (request, text, sendId, retryOf, attachments, extras) => {
+    const held = deps.unsent.begin(chat, text, request, sendId, retryOf, attachments, extras);
 
     /* no durable intent, no mutation */
     if (held.kind === "unsaved") {

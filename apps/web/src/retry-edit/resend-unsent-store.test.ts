@@ -221,3 +221,18 @@ test("a record saved before files were kept reads with none", () => {
 
   assert.deepEqual(createUnsentStore(storage).list("c1")[0]?.attachments, []);
 });
+
+test("the images-as-files choice survives a reload and a settle", () => {
+  const storage = memoryStorage();
+  const held = createUnsentStore(storage).begin("c1", null, REQUEST, undefined, undefined, [FILE], {
+    imagesAsFiles: true,
+  });
+  const reloaded = createUnsentStore(storage);
+
+  assert.equal(reloaded.list("c1")[0]?.imagesAsFiles, true);
+
+  reloaded.settle("c1", held.record.id, "edited");
+
+  assert.equal(createUnsentStore(storage).list("c1")[0]?.imagesAsFiles, true);
+  assert.equal(createUnsentStore(memoryStorage()).begin("c1", "x", null).record.imagesAsFiles, false);
+});

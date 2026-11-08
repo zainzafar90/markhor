@@ -12,6 +12,7 @@ export function finishResend(
       commandId: string,
       retryOf?: string,
       attachments?: readonly string[],
+      extras?: { imagesAsFiles: boolean },
     ): ChatSendResult;
   },
   chat: string,
@@ -20,8 +21,8 @@ export function finishResend(
   shown: Shown | null = null,
 ): ResendOutcome {
   const held = deps.unsent.settle(chat, id, text, shown);
-  const { sendId, retryOf, attachments } = held.record;
-  const sent = deps.send(text, sendId, retryOf ?? undefined, attachments);
+  const { sendId, retryOf, attachments, imagesAsFiles } = held.record;
+  const sent = deps.send(text, sendId, retryOf ?? undefined, attachments, { imagesAsFiles });
 
   if (sent.kind === "sent") {
     deps.unsent.remove(chat, id);
