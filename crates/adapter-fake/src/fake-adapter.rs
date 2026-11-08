@@ -61,6 +61,13 @@ impl Adapter for FakeAdapter {
         }
     }
 
+    fn validate_turn(&self, _request: &TurnRequest) -> Result<(), AdapterError> {
+        match lock(&self.plans).front() {
+            Some(Plan::Refuse(message)) => Err(AdapterError::InvalidRequest(message.clone())),
+            _ => Ok(()),
+        }
+    }
+
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
@@ -69,6 +76,7 @@ impl Adapter for FakeAdapter {
         let plan = lock(&self.plans).pop_front();
         let script = match plan {
             Some(Plan::FailStart(message)) => return Err(AdapterError::Spawn(message)),
+            Some(Plan::Refuse(message)) => return Err(AdapterError::InvalidRequest(message)),
             Some(Plan::Run(script)) => script,
             None => Script::echo(&request),
         };

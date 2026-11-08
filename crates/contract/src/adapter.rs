@@ -103,6 +103,11 @@ impl TurnHandle {
 pub trait Adapter: Send + Sync {
     fn capabilities(&self) -> Capabilities;
 
+    /* refusals here leave a parked agent untouched */
+    fn validate_turn(&self, _request: &TurnRequest) -> Result<(), AdapterError> {
+        Ok(())
+    }
+
     /* must spawn its own process group */
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError>;
 

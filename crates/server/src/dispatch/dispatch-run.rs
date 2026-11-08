@@ -22,7 +22,7 @@ use crate::warm::policy::WarmFingerprint;
 #[path = "dispatch-start.rs"]
 mod start;
 
-use start::start_turn;
+use start::{check_turn, start_turn};
 
 pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::Receiver<bool>) {
     let scope = RunScope {
@@ -107,6 +107,10 @@ async fn drive(
         spawn,
     };
     let fingerprint = WarmFingerprint::of(harness, &request);
+    if let Err(outcome) = check_turn(ctx, harness, &request) {
+        return finish(ctx, scope, outcome).await;
+    }
+
     let warmth = match ctx.warm.before_turn(conversation_id, &fingerprint).await {
         Ok(warmth) => warmth,
         Err(reason) => {

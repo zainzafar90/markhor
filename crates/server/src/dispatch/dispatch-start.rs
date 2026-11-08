@@ -12,6 +12,21 @@ use crate::run::record::RunOutcome;
 
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 
+/* a refusal here has taken nothing from the parked agent */
+pub(super) fn check_turn(
+    ctx: &Arc<Dispatcher>,
+    harness: Harness,
+    request: &TurnRequest,
+) -> Result<(), RunOutcome> {
+    let Some(adapter) = ctx.adapters.get(harness) else {
+        return Ok(());
+    };
+
+    adapter
+        .validate_turn(request)
+        .map_err(|error| ended(RunEndStatus::Failed, start_error_text(&error)))
+}
+
 pub(super) async fn start_turn(
     ctx: &Arc<Dispatcher>,
     harness: Harness,

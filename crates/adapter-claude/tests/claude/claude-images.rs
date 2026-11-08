@@ -100,3 +100,15 @@ async fn an_unreadable_image_fails_the_turn_start_naming_the_file() {
 
     assert!(!fake.log.join("pid").exists(), "no agent was spawned");
 }
+
+#[tokio::test]
+async fn an_oversized_image_is_refused_by_validation_before_any_start() {
+    let fake = fake("replay", "text-turn.jsonl");
+    let big = image(&fake, "big.gif", &vec![0; INLINE_CAP + 1]);
+    let adapter = fake.adapter(fast_timeouts());
+    let refused =
+        markhor_contract::adapter::Adapter::validate_turn(&adapter, &with_images(&fake, vec![big]));
+
+    assert!(matches!(refused, Err(AdapterError::InvalidRequest(_))));
+    assert!(!fake.log.join("pid").exists(), "no agent was spawned");
+}

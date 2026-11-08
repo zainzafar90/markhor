@@ -7,6 +7,7 @@ use crate::fake_script::Script;
 pub(crate) enum Plan {
     Run(Script),
     FailStart(String),
+    Refuse(String),
 }
 
 impl FakeAdapter {
@@ -16,6 +17,11 @@ impl FakeAdapter {
 
     pub fn fail_next_start(&self, message: &str) {
         lock(&self.plans).push_back(Plan::FailStart(message.to_owned()));
+    }
+
+    /* refused before any parked agent is taken */
+    pub fn refuse_next_turn(&self, message: &str) {
+        lock(&self.plans).push_back(Plan::Refuse(message.to_owned()));
     }
 
     /* every cut check fails with this until cleared */
