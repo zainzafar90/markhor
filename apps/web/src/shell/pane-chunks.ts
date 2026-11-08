@@ -1,9 +1,9 @@
 import { createElement, lazy, useState, type ComponentType, type ReactElement } from "react";
 
-import type { DiffPane as DiffPaneType } from "../git/diff-pane.tsx";
-import type { FileTreePane as FileTreePaneType } from "../file-tree/file-tree-pane.tsx";
+import type { DiffPaneProps } from "../git/diff-pane-props.ts";
+import type { FileTreePaneProps } from "../file-tree/file-tree-pane-props.ts";
 import type { FileViewerDialog as FileViewerDialogType } from "../files/file-viewer-dialog.tsx";
-import type { PreviewPane as PreviewPaneType } from "../preview/preview-pane.tsx";
+import type { PreviewPaneProps } from "../preview/preview-pane-props.ts";
 import { loadOnce } from "./load-once.ts";
 
 type Pane<Props extends object> = {
@@ -36,13 +36,13 @@ function pane<Props extends object>(importer: () => Promise<ComponentType<Props>
 const fileViewer = pane<Parameters<typeof FileViewerDialogType>[0]>(() =>
   import("../files/file-viewer-dialog.tsx").then((module) => module.FileViewerDialog),
 );
-const fileTree = pane<Parameters<typeof FileTreePaneType>[0]>(() =>
+const fileTree = pane<FileTreePaneProps>(() =>
   import("../file-tree/file-tree-pane.tsx").then((module) => module.FileTreePane),
 );
-const preview = pane<Parameters<typeof PreviewPaneType>[0]>(() =>
+const preview = pane<PreviewPaneProps>(() =>
   import("../preview/preview-pane.tsx").then((module) => module.PreviewPane),
 );
-const diff = pane<Parameters<typeof DiffPaneType>[0]>(() =>
+const diff = pane<DiffPaneProps>(() =>
   import("../git/diff-pane.tsx").then((module) => module.DiffPane),
 );
 

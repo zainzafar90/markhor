@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { DiffPaneProps } from "./diff-pane-props.ts";
 import { useEffect, useMemo, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
@@ -71,11 +72,7 @@ function AllChanges(props: { conversationId: string; envLabel: string }): ReactE
   );
 }
 
-export function DiffPane(props: {
-  conversationId: string;
-  envLabel: string;
-  onClose(): void;
-}): ReactElement {
+export function DiffPane(props: DiffPaneProps): ReactElement {
   const session = useAppSession();
   const client = useQueryClient();
   const scope = useDiffScope(props.conversationId);

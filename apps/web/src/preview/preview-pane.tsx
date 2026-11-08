@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 
+import type { PreviewPaneProps } from "./preview-pane-props.ts";
 import "../styles/preview.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
@@ -94,12 +95,7 @@ function Stage(props: {
   }
 }
 
-export function PreviewPane(props: {
-  conversationId: string;
-  intent: string | null;
-  hidden: boolean;
-  onIntentUsed(): void;
-}): ReactElement {
+export function PreviewPane(props: PreviewPaneProps): ReactElement {
   const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed, props.hidden);
   const [width, setWidth] = useState<PreviewWidth>("full");
   const [painted, setPainted] = useState<string | null>(null);
