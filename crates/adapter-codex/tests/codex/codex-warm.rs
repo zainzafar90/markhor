@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::ids::{ConversationId, NativeSessionId};
 use markhor_contract::usage::TokenCounts;
 use serde_json::Value;
@@ -158,4 +159,30 @@ async fn without_keep_warm_the_turn_never_parks_and_the_process_exits() {
         process_gone(fake.logged_pid("pid")).await,
         "process survived"
     );
+}
+
+#[tokio::test]
+async fn plan_mode_turning_on_reuses_the_warm_process_and_names_plan() {
+    let fake = warm_fake();
+    let chat = ConversationId::new_v7();
+    let adapter = fake.adapter(fast_timeouts());
+
+    let mut first = adapter
+        .start_turn(warm_request(&fake, chat, "Say hello", true))
+        .unwrap();
+
+    collect(&mut first).await;
+
+    let mut request = warm_request(&fake, chat, "Plan it", false);
+
+    request.controls.plan = PlanMode::On;
+
+    let mut second = adapter.start_turn(request).unwrap();
+    let events = collect(&mut second).await;
+    let sent = fake.sent();
+    let last: &Value = sent.last().unwrap();
+
+    assert!(parked_then_completed(&events), "{events:?}");
+    assert_eq!(spawns(&fake), 1, "plan on must not go cold");
+    assert_eq!(last["params"]["collaborationMode"]["mode"], "plan");
 }

@@ -18,6 +18,11 @@ from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not c
 - `tests/fixtures/fake-codex.sh`: the idea of a scripted fake app-server and its `rid` id
   extraction (from `tests/fixtures/fake-codex.sh`).
 
+Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
+
+- `src/codex-wire.rs`: `initialize` always sends `experimentalApi: true`
+  (from `apps/server/src/provider/CodexProvider.ts`).
+
 deesign's auto-resume fallback (a fresh `thread/start` after a failed `thread/resume`) was
 deliberately not carried over.
 

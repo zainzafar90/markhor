@@ -14,13 +14,14 @@ pub struct LiveThread {
     /* sent on turn/start, like the first turn */
     pub model: Option<String>,
     pub reported_model: String,
-    /* process started with experimentalApi */
-    pub experimental: bool,
+    /* may name a collaboration mode */
+    pub holds_mode: bool,
 }
 
 impl Session {
     /* a new model rides this turn/start */
     pub fn warm(request: TurnRequest, thread: LiveThread) -> Self {
+        let plans = request.controls.plan == PlanMode::On;
         let model = request.model.clone().or(thread.model);
         let reported_model = match &request.model {
             Some(asked) if *asked != thread.reported_model => asked.clone(),
@@ -35,7 +36,7 @@ impl Session {
                 id: thread.id,
                 model,
                 reported_model,
-                experimental: thread.experimental,
+                holds_mode: thread.holds_mode || plans,
             }),
             turn_id: None,
             accepted: false,
@@ -74,7 +75,7 @@ impl Session {
             id: thread.to_owned(),
             model: self.model.clone(),
             reported_model,
-            experimental: self.experimental(),
+            holds_mode: self.holds_mode(),
         });
 
         if self.keeps_effort(result) {
@@ -85,7 +86,7 @@ impl Session {
     }
 
     /* a resumed thread may still hold plan mode */
-    fn experimental(&self) -> bool {
+    fn holds_mode(&self) -> bool {
         self.request.resume || self.request.controls.plan == PlanMode::On
     }
 
@@ -95,7 +96,7 @@ impl Session {
 
     pub fn opening(&self) -> Advance {
         let Some(thread) = &self.opened else {
-            return Advance::OpenThread(vec![initialize_line(self.experimental())]);
+            return Advance::OpenThread(vec![initialize_line()]);
         };
 
         let line = match self.first_line(thread) {

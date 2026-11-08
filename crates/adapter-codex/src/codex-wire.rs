@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/provider/CodexProvider.ts */
 use markhor_contract::adapter::TurnRequest;
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
@@ -93,10 +94,10 @@ pub fn error_reply_line(id: &Value, code: i64, message: &str) -> String {
 }
 
 /* plan mode needs the experimental API */
-pub fn initialize_line(experimental: bool) -> String {
+pub fn initialize_line() -> String {
     let params = json!({
         "clientInfo": { "name": "markhor", "version": env!("CARGO_PKG_VERSION") },
-        "capabilities": { "experimentalApi": experimental },
+        "capabilities": { "experimentalApi": true },
     });
 
     request_line(INITIALIZE_ID, "initialize", params)

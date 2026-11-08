@@ -1,10 +1,10 @@
 use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use serde_json::{Value, json};
 
-/* only an experimental process may name a mode */
+/* fresh thread without plan names no mode */
 pub fn collaboration_mode(
     controls: &TurnControls,
-    experimental: bool,
+    holds_mode: bool,
     model: &str,
     default_effort: Option<&str>,
 ) -> Option<Value> {
@@ -14,7 +14,7 @@ pub fn collaboration_mode(
     };
     let effort = controls.effort.as_deref().or(default_effort);
 
-    experimental.then(|| {
+    holds_mode.then(|| {
         json!({
             "mode": mode,
             "settings": {

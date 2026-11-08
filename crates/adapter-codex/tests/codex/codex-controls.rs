@@ -47,7 +47,7 @@ async fn plan_on_starts_experimental_with_plan_mode_and_yields_the_card_call() {
 }
 
 #[tokio::test]
-async fn plan_off_keeps_the_experimental_api_and_modes_off_the_wire() {
+async fn plan_off_still_starts_experimental_and_keeps_modes_off_the_wire() {
     let fake = fake("turn", "text-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
 
@@ -55,7 +55,7 @@ async fn plan_off_keeps_the_experimental_api_and_modes_off_the_wire() {
 
     let sent = fake.sent();
 
-    assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], false);
+    assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], true);
     assert!(sent[3]["params"].get("collaborationMode").is_none());
 }
 
