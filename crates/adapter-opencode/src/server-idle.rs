@@ -124,6 +124,11 @@ async fn native_busy(endpoint: &Endpoint, directories: &[String]) -> Result<bool
             .await
             .map_err(|error| format!("activity check failed: {error}"))?;
 
+        /* no activity list, so no native work to see */
+        if reply.status == 404 {
+            continue;
+        }
+
         if listed_busy(&success_json(&reply, "activity check")?)? {
             return Ok(true);
         }

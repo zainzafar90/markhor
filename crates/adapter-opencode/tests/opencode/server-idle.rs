@@ -75,6 +75,17 @@ async fn a_failed_activity_check_keeps_the_idle_server() {
 }
 
 #[tokio::test]
+async fn a_server_without_an_activity_list_is_still_stopped_when_idle() {
+    let fake = fake_with("text-turn", json!({"busy_status": 404}));
+    let _adapter = finished_turn(&fake).await;
+
+    assert!(
+        process_gone(fake.logged_pid("pid")).await,
+        "a 404 activity check kept the idle server"
+    );
+}
+
+#[tokio::test]
 async fn a_changed_binary_waits_while_the_old_server_has_native_work() {
     let fake = fake_with(
         "text-turn",
