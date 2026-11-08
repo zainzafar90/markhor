@@ -7,17 +7,10 @@ import type { AppSession } from "../app/app-session.ts";
 import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { mockFrameUrl } from "../mock/mock-preview-frame.ts";
+import type { PreviewView } from "./preview-view.ts";
 import { openOutcome } from "./preview-outcome.ts";
 import { previewFrameUrl } from "./preview-frame-url.ts";
 import { confirmHeld, openReusing } from "./preview-slot-reuse.ts";
-
-export type PreviewView =
-  | { kind: "idle" }
-  | { kind: "opening"; port: number }
-  | { kind: "confirm"; port: number; path: string }
-  | { kind: "open"; slot: PreviewSlot; frame: string; path: string; shown: number }
-  | { kind: "off" }
-  | { kind: "failed"; message: string };
 
 /* fresh: skip slot reuse */
 export type OpenRequest = { port: number; confirmed: boolean; path: string; fresh?: boolean };

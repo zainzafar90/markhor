@@ -9,12 +9,8 @@ import { previewScanQuery } from "./preview-queries.ts";
 import { goneSlot } from "./preview-gone-slot.ts";
 import { createScanPace, type PreviewScan } from "./preview-scan-pace.ts";
 import { usePreviewNav } from "./use-preview-nav.ts";
-import {
-  usePreviewView,
-  type OpenRequest,
-  type PreviewView,
-  type PreviewViewControls,
-} from "./use-preview-view.ts";
+import { usePreviewView, type OpenRequest, type PreviewViewControls } from "./use-preview-view.ts";
+import type { PreviewView } from "./preview-view.ts";
 
 export type PreviewPaneState = {
   scan: UseQueryResult<PreviewScan, Error>;
