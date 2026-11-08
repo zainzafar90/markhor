@@ -29,6 +29,8 @@ fail() { echo "install: $*" >&2; exit 1; }
 . "$(dirname "$0")/markhor-plist.sh"
 # shellcheck source=deploy/macos/markhor-settings.sh
 . "$(dirname "$0")/markhor-settings.sh"
+# shellcheck source=deploy/macos/markhor-backup-plist.sh
+. "$(dirname "$0")/markhor-backup-plist.sh"
 
 run() {
   if [[ "$dry_run" == true ]]; then
@@ -54,6 +56,7 @@ apps_dir="$HOME/Applications"
 if [[ "$uninstall" == true ]]; then
   run launchctl bootout "$domain/$label" 2>/dev/null || true
   run rm -f "$plist"
+  remove_backup_agent
   run rm -rf "$apps_dir/Markhor.app"
   echo "Markhor is stopped and won't start at login, and its menu bar app is removed. Kept your data folder and $env_file."
   exit 0
@@ -162,6 +165,8 @@ for attempt in 1 2 3 4 5 6 7 8 9 10; do
   [[ "$attempt" -lt 10 ]] || fail "launchctl bootstrap failed; run: launchctl bootstrap $domain $plist"
   sleep 0.5
 done
+
+install_backup_agent
 
 if [[ "$dry_run" == true ]]; then
   echo "dry run: nothing was installed; the pairing link prints on a real run"

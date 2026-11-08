@@ -106,7 +106,9 @@ posts its own system notices.
 | Hub for a device (off by default) | `~/.local/bin/markhor device hub <id> on --data-dir <data>` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
 | Backup now | `~/.local/bin/markhor backup --data-dir <data> --to ~/markhor-now.db` |
 
-There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `<data>`.
+The installer also adds a launchd job (`local.markhor.backup`) that backs up to `<data>/backups` at 03:00 daily
+(run at wake if the Mac was asleep) and deletes copies older than 14 days. Errors go to
+`~/Library/Logs/markhor/backup.log`.
 
 ## 6. Uninstall
 
