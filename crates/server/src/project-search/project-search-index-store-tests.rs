@@ -63,3 +63,29 @@ async fn a_refresh_replaces_the_stored_index_with_one_that_lists_the_new_file() 
 
     assert_eq!(current.entries.len(), 2);
 }
+
+#[tokio::test]
+async fn a_run_end_refreshes_a_built_index_in_the_background() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = IndexStore::default();
+
+    std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
+
+    let Lookup::Building(mut waiting) = store.lookup(dir.path()) else {
+        panic!("a new folder starts as building");
+    };
+
+    waiting.wait_for(|done| *done).await.unwrap();
+    std::fs::write(dir.path().join("b.txt"), "two\n").unwrap();
+    store.refresh_known(dir.path());
+
+    for _ in 0..100 {
+        if matches!(store.lookup(dir.path()), Lookup::Ready(index) if index.entries.len() == 2) {
+            return;
+        }
+
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    panic!("the index never listed the new file");
+}

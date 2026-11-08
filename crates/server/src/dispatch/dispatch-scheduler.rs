@@ -19,6 +19,7 @@ use crate::dispatch::run::run_claimed;
 use crate::dispatch::start_stagger::StartStagger;
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
+use crate::project_search::index_store::IndexStore;
 use crate::queue::ready::ready_conversations;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
@@ -39,6 +40,7 @@ pub struct Dispatcher {
     pub attachments: AttachmentDir,
     pub checkpoints: Checkpoints,
     pub mcp: McpSessions,
+    pub search_index: IndexStore,
 }
 
 /* the claim enforces one run per conversation */

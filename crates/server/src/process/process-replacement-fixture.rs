@@ -172,6 +172,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         attachments: AttachmentDir::open(root.path()).unwrap(),
         checkpoints,
         mcp: Default::default(),
+        search_index: Default::default(),
     });
 
     Fixture {

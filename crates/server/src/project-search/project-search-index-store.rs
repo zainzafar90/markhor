@@ -149,6 +149,18 @@ impl IndexStore {
         });
     }
 
+    /* run end; unsearched folders stay unbuilt */
+    pub fn refresh_known(&self, root: &Path) {
+        let ready = match self.state().live.get(root).map(|live| &live.slot) {
+            Some(Slot::Ready(index)) => Some(index.clone()),
+            _ => None,
+        };
+
+        if let Some(index) = ready {
+            self.refresh_later(root, index);
+        }
+    }
+
     /* the timer exists only while some index does */
     fn ensure_reaper(&self, state: &mut State) {
         if state.reaping {

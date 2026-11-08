@@ -59,13 +59,27 @@ impl Index {
 #[derive(Debug)]
 pub struct Budget {
     left: AtomicUsize,
+    deadline: Option<Instant>,
 }
 
 impl Budget {
     pub fn new(cap: usize) -> Self {
         Self {
             left: AtomicUsize::new(cap),
+            deadline: None,
         }
+    }
+
+    pub fn with_deadline(cap: usize, deadline: Instant) -> Self {
+        Self {
+            deadline: Some(deadline),
+            ..Self::new(cap)
+        }
+    }
+
+    pub fn expired(&self) -> bool {
+        self.deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
     }
 
     pub fn take(&self, bytes: usize) -> bool {
