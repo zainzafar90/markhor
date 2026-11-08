@@ -4,7 +4,12 @@ import { test } from "node:test";
 import { PERMISSION_MODES } from "../contract/agent/agent-controls-contract.ts";
 import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
-import { checkChatGroup, IN_FOLDER_BLOCKED, permissionFor } from "./chat-group-rules.ts";
+import {
+  checkChatGroup,
+  IN_FOLDER_BLOCKED,
+  openSeatRefusal,
+  permissionFor,
+} from "./chat-group-rules.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 
 const rank = (mode: (typeof PERMISSION_MODES)[number]): number => PERMISSION_MODES.indexOf(mode);
@@ -93,4 +98,10 @@ test("no sent mode is ever above the agent's start mode", () => {
 
 test("an agent without ask never gets ask sent, so pi is not given a mode it lacks", () => {
   assert.equal(permissionFor("pi", "in_folder"), null);
+});
+
+test("files are refused while the open chat sits out, since the server shares them from it", () => {
+  assert.match(openSeatRefusal("out", 1) ?? "", /Include it/);
+  assert.equal(openSeatRefusal("out", 0), null);
+  assert.equal(openSeatRefusal("in", 2), null);
 });

@@ -7,7 +7,7 @@ import type { ChatControls } from "../controls/use-chat-controls.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import { useBlockOrder, useTranscriptPhase } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
-import { checkChatGroup, type ChatGroupCheck } from "./chat-group-rules.ts";
+import { checkChatGroup, openSeatRefusal, type ChatGroupCheck } from "./chat-group-rules.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import type { ChatGroupPayload, ChatGroupSender } from "./chat-group-sender.ts";
 import { partnerTarget, targetFromChat, type ChatGroupTarget } from "./chat-group-target.ts";
@@ -138,6 +138,7 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
       armed: on,
       blocked: sendBlock,
       sending: send.state.kind === "sending",
+      refuse: (payload) => openSeatRefusal(open, payload.attachments.length),
       send: submit,
     },
     start() {

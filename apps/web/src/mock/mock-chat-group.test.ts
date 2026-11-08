@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { buildGroupRequest, newChatGroupIds } from "../chat-group/chat-group-request.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { errorOf, groupBody, groupSetup, later, THREE, value } from "./mock-chat-group-fixture.ts";
 
@@ -132,4 +133,25 @@ test("a file staged on the open chat is linked to every chat, so it is uploaded 
   assert.equal(uploads.length, 3);
   assert.ok(uploads.every((each) => each.state === "claimed" && each.ref.size === 3));
   assert.equal(new Set(uploads.map((each) => each.conversationId)).size, 3);
+});
+
+test("with the open chat out every target is a new started chat and the open chat stays empty", async () => {
+  const setup = await groupSetup();
+  const request = buildGroupRequest(newChatGroupIds(null, 3), {
+    text: "Fix the flaky login test.",
+    projectId: setup.projectId,
+    placement: "worktree",
+    targets: THREE,
+    attachments: [],
+    imagesAsFiles: false,
+  });
+  const made = value(await setup.api.createChatGroup(request));
+  const chats = value(await setup.api.listConversations()).conversations;
+
+  assert.ok(made.group.members.every((member) => member.state === "started"));
+  assert.equal(chats.length, 4);
+  assert.equal(
+    made.group.members.some((member) => member.conversation_id === setup.openChat),
+    false,
+  );
 });
