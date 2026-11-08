@@ -5,7 +5,7 @@ import type { ApiResult } from "../api/api-result.ts";
 import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import { resendRewind } from "./resend-rewind.ts";
+import { filesTaken, resendRewind } from "./resend-rewind.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
 const A = "01920000-0000-7000-8000-00000000000a";
@@ -78,6 +78,7 @@ test("a failed save leaves the intents already stored alone and sends nothing", 
   const second = await rewind(request(B, "cmd:two"), "edit two");
 
   assert.equal(second.kind, "unknown");
+  assert.equal(filesTaken(second), false);
   assert.equal(sent, 1);
   assert.deepEqual(
     unsent.list("c1").map((each) => each.rewind?.command_id),
@@ -162,4 +163,10 @@ test("the intent owns the files before the rewind is awaited", async () => {
   void resendRewind({ api, unsent, held }, "c1")(request(A, "cmd:one"), "edit");
 
   assert.deepEqual(order, ["held:1", "rewind"]);
+});
+
+test("only a possibly sent rewind takes the files", () => {
+  assert.equal(filesTaken(refused(409)), false);
+  assert.equal(filesTaken(refused(500)), true);
+  assert.equal(filesTaken({ kind: "unknown", reason: "network down" }), true);
 });

@@ -1,6 +1,8 @@
+import type { ApiResult } from "../../api/api-result.ts";
 import { isUploading, type Tile } from "../../attachments/attachment-tile.ts";
+import type { RewindReply } from "../../contract/transfer/rewind-reply-contract.ts";
 
-type EditFiles = { kind: "ready"; ids: string[] } | { kind: "blocked"; message: string };
+export type EditFiles = { kind: "ready"; ids: string[] } | { kind: "blocked"; message: string };
 
 export function filesToSend(
   copies: readonly string[],
@@ -21,4 +23,14 @@ export function editFilesGate(tiles: readonly Tile[]): EditFiles {
   }
 
   return { kind: "ready", ids: tiles.map((tile) => tile.id) };
+}
+
+/* refuse a closed gate before any record */
+export function blockedFiles(message: string): ApiResult<RewindReply> {
+  return {
+    kind: "rejected",
+    status: 409,
+    error: { environment_id: null, error: "invalid", message: message.replace(/\.$/, "") },
+    retryAfterMs: null,
+  };
 }

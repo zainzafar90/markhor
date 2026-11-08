@@ -47,11 +47,7 @@ export function useResend(
   const attempt = useRef(0);
   const files = useEditFiles(chat, blockId);
   const { dropCopies, keepingFiles, keepFiles } = useResendCopies(block, chat, attempt, {
-    ids: () => {
-      const gate = files.gate();
-
-      return gate.kind === "ready" ? gate.ids : [];
-    },
+    gate: files.gate,
     sent: files.taken,
   });
 

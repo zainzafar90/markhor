@@ -31,15 +31,15 @@ function fresh(commandId: string, text: string) {
   };
 }
 
-function keeping(back: string[]): (text: string) => boolean {
-  return (text) => back.push(text) > 0;
+function keeping(back: string[]): (text: string) => Promise<boolean> {
+  return async (text) => back.push(text) > 0;
 }
 
 async function steer(
   storage: ReturnType<typeof memoryStorage>,
   api: Pick<ScriptedApi, "submitCommand">,
   record: ReturnType<typeof fresh> | null,
-  restore: (text: string) => boolean = () => false,
+  restore: (text: string) => Promise<boolean> = async () => false,
 ): Promise<ComposerSteerResult> {
   const clock = manualClock();
   const deps = { api, clock, storage, restore, onUnauthorized: () => undefined };
@@ -137,7 +137,7 @@ test("a fresh steer whose draft was replaced meanwhile still goes back in the bo
 
 test("a refused steer the box still holds keeps its own message and is released", async () => {
   const [api, storage] = [scriptedApi([() => rejected(422, "unsupported")]), memoryStorage()];
-  const outcome = await steer(storage, api, fresh(FIRST, "late"), () => false);
+  const outcome = await steer(storage, api, fresh(FIRST, "late"), async () => false);
 
   assert.ok(outcome.kind === "refused" && outcome.message.startsWith("The agent cannot"));
   assert.equal(storage.items.size, 0);

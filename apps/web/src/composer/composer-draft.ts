@@ -22,11 +22,18 @@ export function persistDraft(conversationId: string, text: string): void {
   }
 }
 
+/* one writer per chat across tabs */
+export function withDraftLock<T>(conversationId: string, work: () => T): Promise<T> {
+  if (typeof navigator === "undefined" || navigator.locks === undefined) {
+    return new Promise((resolve) => resolve(work()));
+  }
+
+  return navigator.locks.request(DRAFT_PREFIX + conversationId, work);
+}
+
 /* only typing may ignore storage failures */
 export function writeDraft(conversationId: string, text: string): void {
-  try {
-    persistDraft(conversationId, text);
-  } catch {
-    return;
-  }
+  void withDraftLock(conversationId, () => persistDraft(conversationId, text)).catch(
+    () => undefined,
+  );
 }
