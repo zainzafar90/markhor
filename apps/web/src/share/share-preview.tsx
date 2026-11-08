@@ -1,9 +1,8 @@
-import { useMemo, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import type { ShareExport, ShareFormat } from "../contract/transfer/share-contract.ts";
-import { buildShareFile, type HtmlRenderer } from "./share-file.ts";
-import type { ShareTheme } from "./share-html-style.ts";
+import type { BuiltFile } from "./share-file.ts";
 import type { RendererState } from "./use-html-renderer.ts";
 import type { ShareView } from "./use-share-export.ts";
 
@@ -39,35 +38,21 @@ function hiddenLine(count: number): string {
   return `${count} ${count === 1 ? "value" : "values"} hidden`;
 }
 
-function turnsLine(result: ShareExport): string | null {
-  return result.shown_turns < result.turns
-    ? `Showing the first ${result.shown_turns} of ${result.turns} turns`
-    : null;
-}
-
 function ReadyPreview(props: {
   result: ShareExport;
   format: ShareFormat;
-  theme: ShareTheme | null;
-  html: HtmlRenderer | null;
+  built: BuiltFile;
   stale: boolean;
 }): ReactElement {
-  const { result, format, theme, html } = props;
-  const built = useMemo(
-    () => buildShareFile(result, format, theme, html),
-    [result, format, theme, html],
-  );
+  const { result, format, built } = props;
   const size =
     built.kind === "ok" ? formatBytes(new TextEncoder().encode(built.file.text).length) : null;
-  const cut = turnsLine(result);
 
   return (
     <div className="share-preview" aria-busy={props.stale}>
       <p className="share-summary" role="status">
         <strong>{hiddenLine(result.hidden)}</strong>
-        {size !== null &&
-          ` · ${size}${cut === null ? "" : ` of ${formatBytes(result.bytes)} in all`}`}
-        {cut !== null && ` · ${cut}`}
+        {size !== null && ` · ${size} · ${result.turns} turns`}
       </p>
       {built.kind === "failed" && (
         <p className="form-error" role="alert">
@@ -93,7 +78,7 @@ function ReadyPreview(props: {
 
 export function SharePreview(props: {
   view: ShareView;
-  theme: ShareTheme | null;
+  built: BuiltFile | null;
   renderer: RendererState;
 }): ReactElement {
   const { view, renderer } = props;
@@ -124,7 +109,7 @@ export function SharePreview(props: {
     );
   }
 
-  if (result.body.kind === "items" && renderer.kind === "idle") {
+  if (props.built === null || (result.body.kind === "items" && renderer.kind === "idle")) {
     return (
       <p className="share-note" role="status">
         Preparing the preview…
@@ -137,8 +122,7 @@ export function SharePreview(props: {
     <ReadyPreview
       result={result}
       format={result.body.kind === "items" ? "html" : "markdown"}
-      theme={props.theme}
-      html={renderer.kind === "ready" ? renderer.render : null}
+      built={props.built}
       stale={view.kind === "loading"}
     />
   );

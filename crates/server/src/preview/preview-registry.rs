@@ -128,6 +128,15 @@ impl Previews {
         true
     }
 
+    /* switch-off cuts tickets and cookies now, slots stay */
+    pub async fn cut_device(&self, device_id: &str) {
+        let table = self.inner.table.lock().await;
+
+        for entry in table.iter().flatten() {
+            entry.shared.access.release(Some(device_id));
+        }
+    }
+
     pub async fn close_all(&self) {
         let mut table = self.inner.table.lock().await;
 

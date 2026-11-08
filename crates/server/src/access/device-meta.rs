@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use markhor_contract::device::DeviceKind;
 use serde::{Deserialize, Serialize};
 
+use crate::access::device_capability::Capability;
 use crate::access::device_store::DeviceFile;
 use crate::access::private_file::read_private_json;
 
@@ -24,10 +25,17 @@ pub(in crate::access) struct DeviceMeta {
 #[serde(deny_unknown_fields)]
 struct DeviceExtra {
     owner: bool,
+    /* absent: device predates the switch, keeps preview */
+    #[serde(default = "preview_on")]
+    preview: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     last_seen_unix: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kind: Option<DeviceKind>,
+}
+
+fn preview_on() -> bool {
+    true
 }
 
 pub(in crate::access) fn meta_path(data_dir: &Path) -> PathBuf {
@@ -43,6 +51,7 @@ pub(in crate::access) fn apply(file: &mut DeviceFile, meta: &DeviceMeta) {
     for device in &mut file.devices {
         if let Some(extra) = meta.devices.get(&device.device_id) {
             device.owner = extra.owner;
+            device.capabilities.set(Capability::Preview, extra.preview);
             device.last_seen_unix = extra.last_seen_unix;
             device.kind = extra.kind;
         }
@@ -61,6 +70,7 @@ pub(in crate::access) fn split(file: &DeviceFile) -> DeviceMeta {
             .map(|device| {
                 let extra = DeviceExtra {
                     owner: device.owner,
+                    preview: device.capabilities.has(Capability::Preview),
                     last_seen_unix: device.last_seen_unix,
                     kind: device.kind,
                 };

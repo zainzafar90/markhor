@@ -22,6 +22,8 @@ pub mod endpoint_target;
 pub mod files;
 #[path = "transfer-hub.rs"]
 pub mod hub;
+#[path = "transfer-hub-guard.rs"]
+pub mod hub_guard;
 #[path = "transfer-hub-state.rs"]
 pub mod hub_state;
 #[path = "transfer-hub-store.rs"]

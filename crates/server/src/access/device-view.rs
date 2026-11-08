@@ -21,6 +21,7 @@ fn device_info(device: &Device, asker: &DeviceOwner) -> DeviceInfo {
         paired_at_unix: device.created_at_unix,
         last_seen_unix: device.last_seen_unix,
         terminal: device.capabilities.has(Capability::Terminal),
+        preview: device.capabilities.has(Capability::Preview),
         hub: device.capabilities.has(Capability::Hub),
         owner: device.owner,
         current: asker.id.as_deref() == Some(device.device_id.as_str()),

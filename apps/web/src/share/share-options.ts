@@ -59,6 +59,11 @@ export function utcOffsetMinutes(
   return -zoneBehindMinutes(now);
 }
 
+/* review the whole file, never a cut */
+export function reviewRequest(options: ShareOptions, offsetMinutes: number): ShareRequest {
+  return buildRequest(options, offsetMinutes, false);
+}
+
 export function buildRequest(
   options: ShareOptions,
   offsetMinutes: number,

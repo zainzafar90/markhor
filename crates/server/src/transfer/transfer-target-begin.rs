@@ -13,6 +13,7 @@ use crate::conversation::controls::valid_effort;
 use crate::conversation::settings::valid_model_name;
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::hub_guard::durable_write;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
 use crate::transfer::refusal::{FOLDER_WAIT, refused};
@@ -167,16 +168,14 @@ pub async fn begin_inbox(
 
     let folder = prepare_folder(app, &begin).await?;
 
-    let status = app
-        .store
-        .write(move |tx| {
-            if read_inbox(tx, tid)?.is_none() {
-                insert_inbox(tx, tid, &begin, folder.as_ref())?;
-            }
+    let status = durable_write(app, move |tx| {
+        if read_inbox(tx, tid)?.is_none() {
+            insert_inbox(tx, tid, &begin, folder.as_ref())?;
+        }
 
-            status_of(tx, env, tid)
-        })
-        .await?;
+        status_of(tx, env, tid)
+    })
+    .await?;
 
     app.barriers.reach(Point::AfterTransferBegin).await;
 

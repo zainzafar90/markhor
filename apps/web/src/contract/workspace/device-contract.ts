@@ -12,6 +12,8 @@ export type DeviceInfo = {
   paired_at_unix: number;
   last_seen_unix: number | null;
   terminal: boolean;
+  /* absent from older servers, which never gated it */
+  preview: boolean;
   hub: boolean;
   owner: boolean;
   /* the device that asked */
@@ -48,7 +50,7 @@ const INFO_KEYS = [
 ] as const;
 
 function readDeviceInfo(value: unknown, path: string): DeviceInfo {
-  const info = readExact(value, path, [...INFO_KEYS], ["kind", "last_seen_unix"]);
+  const info = readExact(value, path, [...INFO_KEYS], ["kind", "last_seen_unix", "preview"]);
 
   return {
     device_id: info.str("device_id"),
@@ -57,6 +59,7 @@ function readDeviceInfo(value: unknown, path: string): DeviceInfo {
     paired_at_unix: info.uint("paired_at_unix"),
     last_seen_unix: info.raw("last_seen_unix") === undefined ? null : info.uint("last_seen_unix"),
     terminal: info.bool("terminal"),
+    preview: info.raw("preview") === undefined ? true : info.bool("preview"),
     hub: info.bool("hub"),
     owner: info.bool("owner"),
     current: info.bool("current"),

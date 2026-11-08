@@ -47,7 +47,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(device_router())
         .merge(agent_cli_router())
         .merge(antigravity_router())
-        .merge(preview_router())
+        .merge(preview_router(app.clone()))
         .merge(agent_tools_router())
         .merge(share_router())
         .merge(handoff_router())

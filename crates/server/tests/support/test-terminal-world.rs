@@ -67,6 +67,19 @@ pub fn switch(server: &TestServer, device: &Device, state: &str) {
     .unwrap();
 }
 
+/* preview is off for a new device */
+pub fn preview_switch(server: &TestServer, device: &Device, state: &str) {
+    markhor(&[
+        "device",
+        "preview",
+        &device.id,
+        state,
+        "--data-dir",
+        dir(&server.data_dir),
+    ])
+    .unwrap();
+}
+
 /* starts a background job and returns its pid */
 pub async fn start_job(client: &Client, shell: &mut Shell, watch: &mut Watch) -> libc::pid_t {
     shell.type_text(client, "sleep 999 & echo job=$!\n").await;

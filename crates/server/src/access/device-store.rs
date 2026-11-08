@@ -10,7 +10,9 @@ use crate::access::device_meta::{DeviceMeta, apply, meta_path, read_meta, split}
 use crate::access::device_pairing::PendingPairing;
 use crate::access::device_record::Device;
 use crate::access::device_token::{device_id_of, device_name, hash_matches, new_device_token};
-use crate::access::private_file::{lock_private, read_private_json, write_private_json};
+use crate::access::private_file::{
+    PrivateLock, lock_private, lock_private_shared, read_private_json, write_private_json,
+};
 
 const DEVICES_FILE: &str = "devices.json";
 
@@ -42,6 +44,11 @@ pub fn mint_device(data_dir: &Path, name: &str) -> Result<Minted, String> {
 
 pub fn list_devices(data_dir: &Path) -> Result<Vec<Device>, String> {
     load(data_dir).map(|(file, _)| file.devices)
+}
+
+/* device changes wait until this drops */
+pub fn hold_devices(data_dir: &Path) -> Result<PrivateLock, String> {
+    lock_private_shared(&devices_path(data_dir))
 }
 
 /* devices.json read first; written last, meta never older */

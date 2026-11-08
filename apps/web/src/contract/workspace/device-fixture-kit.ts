@@ -37,6 +37,6 @@ export const DEVICE_READERS: Record<string, (value: unknown) => unknown> = {
 };
 
 export const DEVICE_OPTIONAL: Record<string, readonly string[]> = {
-  "device-list.json": ["kind", "last_seen_unix"],
+  "device-list.json": ["kind", "last_seen_unix", "preview"],
   "device-revoke.json": ["confirm_self"],
 };

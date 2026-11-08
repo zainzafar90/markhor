@@ -166,3 +166,30 @@ fn an_existing_device_can_be_marked_and_unmarked_as_the_hub() {
             .has(Capability::Hub)
     );
 }
+
+#[test]
+fn a_revoke_waits_for_a_held_device_lock_and_then_lands() {
+    let dir = tempfile::tempdir().unwrap();
+    let minted = mint_hub_device(dir.path(), "vps").unwrap();
+    let held = hold_devices(dir.path()).unwrap();
+    let path = dir.path().to_owned();
+    let id = minted.device_id.clone();
+    let revoke = std::thread::spawn(move || revoke_device(&path, &id));
+
+    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    assert!(!revoke.is_finished(), "the revoke ran under a held lock");
+
+    drop(held);
+
+    assert!(revoke.join().unwrap().unwrap());
+}
+
+#[test]
+fn held_device_locks_do_not_block_each_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = hold_devices(dir.path()).unwrap();
+    let second = hold_devices(dir.path()).unwrap();
+
+    drop((first, second));
+}

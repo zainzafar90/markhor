@@ -55,6 +55,20 @@ pub fn write_private_json<T: Serialize>(path: &Path, value: &T) -> Result<(), St
 }
 
 pub fn lock_private(path: &Path) -> Result<PrivateLock, String> {
+    lock_file(path, Hold::Exclusive)
+}
+
+/* readers share; writers via lock_private wait for them */
+pub fn lock_private_shared(path: &Path) -> Result<PrivateLock, String> {
+    lock_file(path, Hold::Shared)
+}
+
+enum Hold {
+    Shared,
+    Exclusive,
+}
+
+fn lock_file(path: &Path, hold: Hold) -> Result<PrivateLock, String> {
     let lock_path = sibling(path, "lock");
     let file = OpenOptions::new()
         .create(true)
@@ -64,8 +78,12 @@ pub fn lock_private(path: &Path) -> Result<PrivateLock, String> {
         .open(&lock_path)
         .map_err(|error| format!("cannot open {}: {error}", lock_path.display()))?;
 
-    file.lock()
-        .map_err(|error| format!("cannot lock {}: {error}", lock_path.display()))?;
+    let locked = match hold {
+        Hold::Shared => file.lock_shared(),
+        Hold::Exclusive => file.lock(),
+    };
+
+    locked.map_err(|error| format!("cannot lock {}: {error}", lock_path.display()))?;
 
     Ok(PrivateLock { _file: file })
 }

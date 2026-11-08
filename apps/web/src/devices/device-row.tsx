@@ -11,7 +11,7 @@ import type { DeviceActions } from "./use-device-actions.ts";
 
 type Mode = "idle" | "renaming" | "revoking";
 
-/* server enforces shell and hub; this only asks */
+/* server enforces these; this only asks */
 function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boolean): MenuItem[] {
   return [
     {
@@ -21,6 +21,14 @@ function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boo
       checkbox: true,
       disabled: locked,
       run: () => void actions.switchTerminal(device, !device.terminal),
+    },
+    {
+      id: "preview",
+      label: "Preview",
+      checked: device.preview,
+      checkbox: true,
+      disabled: locked,
+      run: () => void actions.switchPreview(device, !device.preview),
     },
     {
       id: "hub",
@@ -34,7 +42,11 @@ function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boo
 }
 
 function grantedText(device: DeviceInfo): string {
-  const granted = [device.terminal ? "Shell" : null, device.hub ? "Hub" : null];
+  const granted = [
+    device.terminal ? "Shell" : null,
+    device.preview ? "Preview" : null,
+    device.hub ? "Hub" : null,
+  ];
 
   return granted.filter((each) => each !== null).join(" and ") || "No extra access";
 }

@@ -28,6 +28,10 @@ pub enum DeviceKind {
     Hub,
 }
 
+fn preview_on() -> bool {
+    true
+}
+
 /* never carries a token or its hash */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,6 +45,9 @@ pub struct DeviceInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_seen_unix: Option<u64>,
     pub terminal: bool,
+    /* absent from older servers, which never gated it */
+    #[serde(default = "preview_on")]
+    pub preview: bool,
     pub hub: bool,
     pub owner: bool,
     /* the device that asked */

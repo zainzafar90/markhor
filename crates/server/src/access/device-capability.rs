@@ -3,24 +3,29 @@ pub enum Capability {
     Terminal,
     /* hub token drives moves, not a user device */
     Hub,
+    /* reaches the host's loopback dev servers */
+    Preview,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Capabilities {
     terminal: bool,
     hub: bool,
+    preview: bool,
 }
 
 impl Capabilities {
     pub const ALL: Self = Self {
         terminal: true,
         hub: true,
+        preview: true,
     };
 
     pub fn has(self, capability: Capability) -> bool {
         match capability {
             Capability::Terminal => self.terminal,
             Capability::Hub => self.hub,
+            Capability::Preview => self.preview,
         }
     }
 
@@ -28,6 +33,7 @@ impl Capabilities {
         match capability {
             Capability::Terminal => self.terminal = enabled,
             Capability::Hub => self.hub = enabled,
+            Capability::Preview => self.preview = enabled,
         }
     }
 }
@@ -42,6 +48,8 @@ mod tests {
         assert!(!Capabilities::default().has(Capability::Hub));
         assert!(Capabilities::ALL.has(Capability::Terminal));
         assert!(Capabilities::ALL.has(Capability::Hub));
+        assert!(!Capabilities::default().has(Capability::Preview));
+        assert!(Capabilities::ALL.has(Capability::Preview));
     }
 
     #[test]

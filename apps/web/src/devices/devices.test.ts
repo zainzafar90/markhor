@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readDeviceList } from "../contract/workspace/device-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { ageText, lastSeenText, pairedText } from "./device-format.ts";
 import { countdownText, secondsLeft } from "./pairing-countdown.ts";
@@ -66,6 +67,7 @@ test("a device paired by link cannot change the list, rename, switch, revoke or 
   const attempts = [
     guest.renameDevice("0f1e2d3c4b5a", { name: "x" }),
     guest.switchDeviceTerminal("0f1e2d3c4b5a", { enabled: true }),
+    guest.switchDevicePreview("0f1e2d3c4b5a", { enabled: true }),
     guest.switchDeviceHub("0f1e2d3c4b5a", { enabled: true }),
     guest.revokeDevice("0f1e2d3c4b5a", { confirm_self: false }),
     guest.createPairingLink({ name: "new" }),
@@ -153,4 +155,23 @@ test("terminal switches are read-only until the list says this device may manage
   assert.equal(terminalSwitchesLocked(undefined), true);
   assert.equal(terminalSwitchesLocked({ ...base, can_manage: false }), true);
   assert.equal(terminalSwitchesLocked({ ...base, can_manage: true }), false);
+});
+
+test("a device list from a server that predates the preview switch reads preview on", () => {
+  const device = {
+    device_id: "a",
+    name: "mac",
+    paired_at_unix: 1,
+    terminal: false,
+    hub: false,
+    owner: true,
+    current: true,
+  };
+  const list = readDeviceList({
+    environment_id: "01920000-0000-7000-8000-00000000e001",
+    can_manage: true,
+    devices: [device],
+  });
+
+  assert.equal(list.devices[0]?.preview, true);
 });

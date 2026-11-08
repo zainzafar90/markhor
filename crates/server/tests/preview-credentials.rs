@@ -11,7 +11,7 @@ use support::hub::{dir, markhor};
 use support::preview_world::{Dev, gateway, get_with_cookie, sign_in, wait_listed};
 use support::server::TestServer;
 use support::terminal::chat;
-use support::terminal_world::{device, server};
+use support::terminal_world::{device, preview_switch, server};
 
 #[tokio::test]
 async fn a_preview_cookie_is_not_a_markhor_credential_and_the_api_ignores_it() {
@@ -120,6 +120,7 @@ async fn revoking_a_device_ends_its_preview_cookie_within_five_seconds() {
     let phone = device(&server, "phone");
     let dev = Dev::start(root.path(), Some(&chat.to_string()));
 
+    preview_switch(&server, &phone, "on");
     wait_listed(&phone.client, chat, dev.port).await;
 
     let (slot, cookie) = sign_in(&phone.client, chat, dev.port).await;
