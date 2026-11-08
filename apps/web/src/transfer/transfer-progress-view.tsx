@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import { progressView } from "./transfer-progress.ts";
@@ -48,6 +48,49 @@ export function TransferProgressView(props: {
         <div className="modal-actions">
           <button type="button" className="button primary" onClick={props.onTryAgain}>
             Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* no force unlock; hub verifies target first */
+export function TransferRecoveryView(props: {
+  note: string;
+  onResolve(): void;
+  onCancel(): void;
+}): ReactElement {
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <div className="transfer-progress" data-tone="waiting">
+      <p role="alert" className="transfer-progress-text">
+        This move did not finish. The chat stays locked and nothing is lost.
+      </p>
+      <p className="transfer-progress-note">{props.note}</p>
+      {confirming ? (
+        <>
+          <p className="transfer-progress-note">
+            Cancelling removes the partial copy once the other machine confirms it never finished,
+            then unlocks this chat. If it cannot be reached, the chat stays locked.
+          </p>
+          <div className="modal-actions">
+            <button type="button" className="button" onClick={() => setConfirming(false)}>
+              Keep waiting
+            </button>
+            <button type="button" className="button primary" onClick={props.onCancel}>
+              Cancel move
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="modal-actions">
+          <button type="button" className="button" onClick={() => setConfirming(true)}>
+            Cancel move
+          </button>
+          <button type="button" className="button primary" onClick={props.onResolve}>
+            Ask again
           </button>
         </div>
       )}

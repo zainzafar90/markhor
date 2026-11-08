@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseMainView, settingsView } from "./use-main-view.ts";
+import type { CreationState } from "../conversations/use-conversation-creator.ts";
+import { changeBaseView, parseMainView, settingsView } from "./use-main-view.ts";
 
 test("usage links name their server, so one without it opens chat", () => {
   assert.deepEqual(parseMainView("usage\nmac\n"), { kind: "usage", envKey: "mac" });
@@ -54,4 +55,26 @@ test("a compare link names its server and group, so one without either opens cha
 
 test("the away summary needs no server", () => {
   assert.deepEqual(parseMainView("away\n\n"), { kind: "away" });
+});
+
+const failedCreation: CreationState = {
+  kind: "failed",
+  message: "gone is not a branch or commit here",
+  envKey: "env-1",
+  harness: null,
+  projectId: "p1",
+  mode: "worktree",
+};
+
+test("a failed worktree chat links to that project's worktree settings", () => {
+  assert.deepEqual(
+    changeBaseView(failedCreation),
+    settingsView("worktrees", { envKey: "env-1", projectId: "p1" }),
+  );
+});
+
+test("only a failed worktree chat in a project gets the change-base link", () => {
+  assert.equal(changeBaseView({ ...failedCreation, mode: "in_folder" }), null);
+  assert.equal(changeBaseView({ ...failedCreation, projectId: null }), null);
+  assert.equal(changeBaseView({ ...failedCreation, kind: "creating" }), null);
 });

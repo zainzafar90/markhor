@@ -24,6 +24,9 @@ type MoveRun = {
   run: RunState;
   start(request: PreviewTransferRequest): void;
   cancel(): void;
+  /* resumed move the hub could not read */
+  reread(): void;
+  undoResumed(): void;
   reset(): void;
 };
 
@@ -61,20 +64,39 @@ export function useMoveRun(input: {
     );
   }, []);
 
-  useEffect(() => {
-    if (resume === null) {
-      return;
-    }
-
-    void hub.getMove(resume).then((result) => {
+  const settleRead = useCallback(
+    (result: ApiResult<TransferView>) => {
       if (result.kind === "ok") {
         accept(result);
         return;
       }
 
       setRun({ kind: "failed", message: failureText(result) });
-    });
-  }, [hub, resume, accept]);
+    },
+    [accept],
+  );
+
+  useEffect(() => {
+    if (resume === null) {
+      return;
+    }
+
+    void hub.getMove(resume).then(settleRead);
+  }, [hub, resume, settleRead]);
+
+  const reread = useCallback(() => {
+    if (resume !== null) {
+      setRun({ kind: "loading" });
+      void hub.resolveMove(resume).then(settleRead);
+    }
+  }, [hub, resume, settleRead]);
+
+  const undoResumed = useCallback(() => {
+    if (resume !== null) {
+      setRun({ kind: "loading" });
+      void hub.cancelMove(resume).then(settleRead);
+    }
+  }, [hub, resume, settleRead]);
 
   useEffect(() => {
     if (pollId === null) {
@@ -141,5 +163,5 @@ export function useMoveRun(input: {
     setRun({ kind: "idle" });
   }, []);
 
-  return { run, start, cancel, reset };
+  return { run, start, cancel, reread, undoResumed, reset };
 }

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
+import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { parseSection, type SettingsSectionId } from "../settings/page/settings-sections.ts";
 
 export type MainView =
@@ -32,6 +33,15 @@ export function settingsView(
     envKey: scope.envKey ?? null,
     projectId: scope.projectId ?? null,
   };
+}
+
+/* saved base may have been deleted */
+export function changeBaseView(creation: CreationState): MainView | null {
+  if (creation.kind !== "failed" || creation.mode !== "worktree" || creation.projectId === null) {
+    return null;
+  }
+
+  return settingsView("worktrees", { envKey: creation.envKey, projectId: creation.projectId });
 }
 
 function orNull(value: string): string | null {

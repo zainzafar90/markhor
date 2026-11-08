@@ -30,10 +30,23 @@ test("a busy mic and an unsupported language keep the recognizer's own message",
     "Microphone is busy",
   );
   assert.equal(
-    noticeForFailure({ reason: "unsupported-language", message: "No on-device German" }, "desktop")
+    noticeForFailure({ reason: "unsupported-language", message: "No on-device German" }, "browser")
       .text,
     "No on-device German",
   );
+});
+
+test("a desktop language with no assets points to System Settings", () => {
+  const notice = noticeForFailure(
+    { reason: "unsupported-language", message: "No on-device German" },
+    "desktop",
+  );
+
+  assert.equal(
+    notice.text,
+    "No on-device German; add the language in System Settings → Keyboard → Dictation",
+  );
+  assert.equal(notice.action, "open-settings");
 });
 
 test("no speech is a plain note, not an error", () => {

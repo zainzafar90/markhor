@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { StateArt } from "../art/state-art.tsx";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { PaneHeader } from "./pane-header.tsx";
+import { changeBaseView, type MainView } from "./use-main-view.ts";
 
 export function EmptyPane(props: {
   onCreate(): void;
@@ -48,9 +49,11 @@ export function Creating(props: {
   conversationId: string;
   creation: CreationState;
   onRetryCreate(conversationId: string): void;
+  onOpenView(view: MainView): void;
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   const { creation, conversationId } = props;
+  const baseFix = changeBaseView(creation);
 
   return (
     <>
@@ -70,6 +73,11 @@ export function Creating(props: {
             >
               Try again
             </button>
+            {baseFix !== null && (
+              <button type="button" className="button" onClick={() => props.onOpenView(baseFix)}>
+                Change base branch
+              </button>
+            )}
           </>
         )}
       </section>

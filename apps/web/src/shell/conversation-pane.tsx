@@ -4,6 +4,7 @@ import type { CreationState } from "../conversations/use-conversation-creator.ts
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab } from "./panel-memory.ts";
 import { Creating, EmptyPane, NotFound } from "./conversation-pane-states.tsx";
+import type { MainView } from "./use-main-view.ts";
 import { ConversationView } from "./conversation-view.tsx";
 
 type PaneProps = {
@@ -17,6 +18,7 @@ type PaneProps = {
   onOpenSession(): void;
   onOpenTab(tab: PanelTab): void;
   onRetryCreate(conversationId: string): void;
+  onOpenView(view: MainView): void;
   onCreate(): void;
   onAddProject(): void;
   onOpenDrawer: (() => void) | null;
@@ -44,6 +46,7 @@ export function ConversationPane(props: PaneProps): ReactElement {
         conversationId={conversationId}
         creation={creation}
         onRetryCreate={props.onRetryCreate}
+        onOpenView={props.onOpenView}
         onOpenDrawer={props.onOpenDrawer}
       />
     );

@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } fro
 
 import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
-import { TransferProgressView } from "./transfer-progress-view.tsx";
+import { TransferProgressView, TransferRecoveryView } from "./transfer-progress-view.tsx";
+import { recoveryNote } from "./transfer-progress.ts";
 import { TransferPlanPhase } from "./transfer-plan-phase.tsx";
 import { machineLabel, type MoveEnv } from "./transfer-machines.ts";
 import { useMovePreview } from "./use-move-preview.ts";
@@ -35,12 +36,13 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
   const target = targets.find((each) => each.key === targetKey) ?? targets[0];
   const envKeys = useMemo(() => sessions.map((s) => s.environment.key), [sessions]);
   const refresh = useMoveRefresh(envKeys);
-  const { run, start, cancel, reset } = useMoveRun({
+  const { run, start, cancel, reread, undoResumed, reset } = useMoveRun({
     hub: props.hub.api,
     resume: props.resume,
     onView: refresh,
   });
-  const planning = run.kind === "idle" || run.kind === "failed";
+  const recovery = recoveryNote(run.kind === "failed" ? run.message : null, props.resume);
+  const planning = recovery === null && (run.kind === "idle" || run.kind === "failed");
   const request = useMemo(
     () =>
       planning && target
@@ -69,6 +71,10 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
         onCancel={cancel}
       />
     );
+  }
+
+  if (recovery !== null) {
+    return <TransferRecoveryView note={recovery} onResolve={reread} onCancel={undoResumed} />;
   }
 
   if (!planning || !target) {
