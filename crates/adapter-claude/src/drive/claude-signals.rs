@@ -68,7 +68,8 @@ impl Driver {
                 let (done, written) = oneshot::channel();
 
                 self.stdin.send_tracked(line, done);
-                self.grants.announce(written, self.events.clone(), native_id);
+                self.grants
+                    .announce(written, self.events.clone(), native_id);
             } else {
                 self.stdin.send(line);
             }

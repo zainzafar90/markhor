@@ -3,11 +3,11 @@
 Parts of this crate are adapted from deesign's `crates/harness/src/claude/`, which is carried
 from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not copied verbatim:
 
-- `src/wire.rs`: the stream-json frame shapes, the user message line and the interrupt
+- `src/claude-wire.rs`: the stream-json frame shapes, the user message line and the interrupt
   control request line (from `wire.rs` and `wire_messages.rs`).
-- `src/failure.rs`: the assistant error code wording, the result subtype fallbacks and the
+- `src/claude-failure.rs`: the assistant error code wording, the result subtype fallbacks and the
   `[ede_diagnostic]` filter (from `normalize.rs`).
-- `src/launch.rs`: the list of nested Claude environment markers to remove (from
+- `src/claude-launch.rs`: the list of nested Claude environment markers to remove (from
   `process/owned.rs`).
 - `tests/fixtures/frames/*.jsonl`: small hand-written frames modelled on deesign's recorded
   Claude CLI 2.1.228 capture (`tests/fixtures/claude/live-2.1.228-background-subagent.jsonl`).

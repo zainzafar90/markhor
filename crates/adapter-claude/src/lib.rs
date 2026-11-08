@@ -1,6 +1,8 @@
+#[path = "claude-adapter.rs"]
 mod adapter;
 #[path = "agent-process.rs"]
 mod agent_process;
+#[path = "claude-approval.rs"]
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;
@@ -10,23 +12,32 @@ mod cli_version;
 mod command_list;
 #[path = "configured-model.rs"]
 mod configured_model;
+#[path = "claude-content.rs"]
 mod content;
 #[path = "context-window.rs"]
 mod context_window;
+#[path = "claude-control.rs"]
 mod control;
 #[path = "control-args.rs"]
 mod control_args;
+#[path = "claude-cut.rs"]
 mod cut;
 mod drive;
+#[path = "claude-ending.rs"]
 mod ending;
+#[path = "claude-escalation.rs"]
 mod escalation;
+#[path = "claude-failure.rs"]
 mod failure;
 #[path = "fork-args.rs"]
 mod fork_args;
+#[path = "claude-group.rs"]
 mod group;
 #[path = "group-exit.rs"]
 mod group_exit;
+#[path = "claude-history.rs"]
 mod history;
+#[path = "claude-launch.rs"]
 mod launch;
 #[path = "mcp-config.rs"]
 mod mcp_config;
@@ -36,6 +47,7 @@ mod model_arg;
 mod model_handshake;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "claude-normalize.rs"]
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-mcp-tests.rs"]
@@ -55,11 +67,13 @@ mod permission_args;
 mod permission_policy;
 #[path = "process-owner.rs"]
 mod process_owner;
+#[path = "claude-question.rs"]
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
 #[path = "reconcile-start.rs"]
 mod reconcile_start;
+#[path = "claude-reference.rs"]
 mod reference;
 #[path = "refresh-lock.rs"]
 mod refresh_lock;
@@ -90,6 +104,7 @@ mod session_test_home;
 mod session_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
+#[path = "claude-stdin.rs"]
 mod stdin;
 #[path = "steer-held.rs"]
 mod steer_held;
@@ -104,21 +119,29 @@ mod subagent_tasks;
 #[cfg(test)]
 #[path = "subagent-tasks-tests.rs"]
 mod subagent_tasks_tests;
+#[path = "claude-summary.rs"]
 mod summary;
+#[path = "claude-tail.rs"]
 mod tail;
+#[path = "claude-timeouts.rs"]
 mod timeouts;
+#[path = "claude-transcript.rs"]
 mod transcript;
+#[path = "claude-turn.rs"]
 mod turn;
 #[path = "turn-input.rs"]
 mod turn_input;
+#[path = "claude-usage.rs"]
 mod usage;
 #[path = "usage-segments.rs"]
 mod usage_segments;
+#[path = "claude-verdict.rs"]
 mod verdict;
 #[path = "verdict-turn.rs"]
 mod verdict_turn;
 #[path = "verdict-unseen.rs"]
 mod verdict_unseen;
+#[path = "claude-wire.rs"]
 mod wire;
 #[path = "wire-control.rs"]
 mod wire_control;
