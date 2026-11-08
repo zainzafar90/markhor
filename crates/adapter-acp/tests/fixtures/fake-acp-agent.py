@@ -188,9 +188,9 @@ if "info" in cfg:
 while True:
     msg = read()
     if msg is None:
+        time.sleep(cfg.get("linger_on_eof", 0))
         if "saved" in cfg:
             open(cfg["saved"], "w").write("saved")
-        time.sleep(cfg.get("linger_on_eof", 0))
         break
     method, msg_id = msg.get("method"), msg.get("id")
     if method == "initialize":

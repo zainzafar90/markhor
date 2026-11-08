@@ -44,15 +44,10 @@ pub async fn run_turn(setup: TurnSetup) {
     let tail = StderrTail::default();
     let mut drain = start_stderr(pipes.stderr, tail.clone());
     let mut conn = Conn::attach(pipes.stdin, pipes.stdout);
-    let mut end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
+    let end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
     let graceful = end
         .as_ref()
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
-
-    /* the result must not wait on stop and drain */
-    if graceful && let Some(done) = end.take() {
-        send_end(&events, done).await;
-    }
 
     let broken = end
         .as_ref()
