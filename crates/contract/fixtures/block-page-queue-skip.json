@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 9,
+  "next_before": null,
+  "queue_skip": "restore_blocked",
+  "blocks": [
+    {
+      "block_id": "cmd:01920000-0000-7000-8000-00000000a003",
+      "ordinal": 2,
+      "command_id": "01920000-0000-7000-8000-00000000a003",
+      "run_id": null,
+      "kind": "user_text",
+      "text": "Run the tests.",
+      "status": "queued",
+      "recovery": null
+    }
+  ]
+}

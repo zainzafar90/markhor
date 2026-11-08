@@ -1,4 +1,5 @@
 use markhor_contract::git_action::GitMergeBody;
+use markhor_contract::git_status::ChecksSummary;
 use markhor_contract::reply::ErrorCode;
 
 use crate::git::pr_target::PrTarget;
@@ -23,6 +24,34 @@ pub fn require_seen_number(target: &PrTarget, body: &GitMergeBody) -> Result<(),
             "pull request #{} is not this branch's pull request any more. Refresh and look again.",
             body.pr_number
         ),
+    ))
+}
+
+fn rank(checks: Option<ChecksSummary>) -> u8 {
+    match checks {
+        Some(ChecksSummary::Failing) => 2,
+        Some(ChecksSummary::Pending) => 1,
+        _ => 0,
+    }
+}
+
+/* a yes covers seen checks, not worse */
+pub fn require_checks_not_worse(
+    body: &GitMergeBody,
+    now: Option<ChecksSummary>,
+) -> Result<(), OpError> {
+    if body.checks.is_none() || rank(now) <= rank(body.checks) {
+        return Ok(());
+    }
+
+    let state = match now {
+        Some(ChecksSummary::Failing) => "failing",
+        _ => "still running",
+    };
+
+    Err(OpError::rejected(
+        ErrorCode::ConfirmRequired,
+        format!("Checks are {state} now, not as you saw them. Look again before merging."),
     ))
 }
 
@@ -53,7 +82,25 @@ mod tests {
             head: head.to_owned(),
             confirmed: false,
             method: None,
+            checks: None,
         }
+    }
+
+    #[test]
+    fn worse_checks_than_seen_need_a_new_yes() {
+        let seen = |checks| GitMergeBody {
+            checks,
+            ..body(7, "a")
+        };
+        let pending = Some(ChecksSummary::Pending);
+        let failing = Some(ChecksSummary::Failing);
+        let passing = Some(ChecksSummary::Passing);
+
+        assert!(require_checks_not_worse(&seen(pending), failing).is_err());
+        assert!(require_checks_not_worse(&seen(passing), pending).is_err());
+        assert!(require_checks_not_worse(&seen(pending), pending).is_ok());
+        assert!(require_checks_not_worse(&seen(failing), pending).is_ok());
+        assert!(require_checks_not_worse(&seen(None), failing).is_ok());
     }
 
     #[test]

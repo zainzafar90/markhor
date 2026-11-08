@@ -34,6 +34,7 @@ fn step_line(block: &Block, scrub: &Scrub<'_>) -> Option<String> {
         input_preview,
         is_error,
         output_preview,
+        facts,
         ..
     } = &block.kind
     else {
@@ -44,6 +45,7 @@ fn step_line(block: &Block, scrub: &Scrub<'_>) -> Option<String> {
         input_preview: input_preview.clone(),
         is_error: *is_error,
         output_preview: output_preview.clone(),
+        exit_code: facts.exit_code,
     };
 
     Some(clean(&tool_line(&step, scrub.cwd), scrub))

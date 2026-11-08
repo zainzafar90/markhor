@@ -8,8 +8,9 @@ use crate::checkpoint::restore_log::RestoreRow;
 use crate::checkpoint::restore_plan::{Plan, PlanItem};
 use crate::checkpoint::restore_tree::Entry;
 use crate::checkpoint::service::Checkpoints;
+use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_locks::FolderGuard;
-use crate::dispatch::folder_run_active::run_active_sharing_folder;
+use crate::dispatch::folder_run_active::{run_active_sharing_folder, shares_folder};
 use crate::op_error::OpError;
 use crate::sync::poison_lock::lock;
 
@@ -31,6 +32,15 @@ impl Checkpoints {
                 checkpoint_unavailable("another operation still holds this folder")
             })
             .await
+    }
+
+    /* a failed repair still holds it */
+    pub fn repair_blocked(&self, folder: &str) -> Result<bool, OpError> {
+        let identity = folder_identity(Path::new(folder))?;
+
+        Ok(lock(&self.inner.repairs)
+            .iter()
+            .any(|guard| shares_folder(guard.folder(), &identity)))
     }
 
     /* active run here, in a parent, or child */

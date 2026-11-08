@@ -92,6 +92,13 @@ impl FolderLocks {
         Ok(Some(claim.await))
     }
 
+    /* true while an operation holds it */
+    pub fn holds(&self, folder: &str) -> Result<bool, OpError> {
+        let identity = folder_identity(Path::new(folder))?;
+
+        Ok(is_held(&self.lock(), &identity))
+    }
+
     pub fn require_available(&self, folders: &[String]) -> Result<(), OpError> {
         for folder in folders {
             let identity = folder_identity(Path::new(folder))?;

@@ -78,6 +78,7 @@ impl Normalizer {
         let mut events = self.open(&tool);
 
         if !self.declined.contains(&tool.id) {
+            events.extend(tool.exit());
             events.push(tool.result());
         }
 

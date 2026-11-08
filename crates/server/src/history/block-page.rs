@@ -109,6 +109,7 @@ pub async fn read_block_page(
                 blocks,
                 next_before,
                 active_run,
+                queue_skip: None,
             })
         })
         .await

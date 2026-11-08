@@ -6,7 +6,33 @@ fn step(name: &str, input: &str, failed: Option<bool>, output: Option<&str>) -> 
         input_preview: input.to_owned(),
         is_error: failed,
         output_preview: output.map(str::to_owned),
+        exit_code: None,
     }
+}
+
+#[test]
+fn a_reported_exit_code_beats_the_output_text() {
+    let failed = ToolStep {
+        exit_code: Some(127),
+        ..step(
+            "Bash",
+            r#"{"command":"nope"}"#,
+            Some(true),
+            Some("Exit code 1"),
+        )
+    };
+    let quiet = ToolStep {
+        exit_code: Some(2),
+        ..step("Bash", r#"{"command":"nope"}"#, None, Some("no words"))
+    };
+    let clean = ToolStep {
+        exit_code: Some(0),
+        ..step("Bash", r#"{"command":"ok"}"#, Some(false), None)
+    };
+
+    assert_eq!(tool_line(&failed, "/work"), "Ran `nope` · exit 127");
+    assert_eq!(tool_line(&quiet, "/work"), "Ran `nope` · exit 2");
+    assert_eq!(tool_line(&clean, "/work"), "Ran `ok`");
 }
 
 fn line(name: &str, input: &str) -> String {

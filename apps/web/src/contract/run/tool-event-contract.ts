@@ -1,5 +1,5 @@
 import { readExact } from "../contract-reader.ts";
-import { readToolFacts, type ToolFacts } from "./tool-facts-contract.ts";
+import { readExitCode, readToolFacts, type ToolFacts } from "./tool-facts-contract.ts";
 
 export type ToolEventBody =
   | {
@@ -15,7 +15,14 @@ export type ToolEventBody =
     }
   | {
       type: "run.tool_result";
-      data: { tool_id: string; is_error: boolean; output_preview: string; blob_id: string | null };
+      data: {
+        tool_id: string;
+        is_error: boolean;
+        output_preview: string;
+        blob_id: string | null;
+        /* absent unless the agent reported one */
+        exit_code?: number;
+      };
     };
 
 export function readToolEvent(
@@ -44,7 +51,13 @@ export function readToolEvent(
     };
   }
 
-  const data = readExact(value, path, ["tool_id", "is_error", "output_preview", "blob_id"]);
+  const data = readExact(
+    value,
+    path,
+    ["tool_id", "is_error", "output_preview", "blob_id"],
+    ["exit_code"],
+  );
+  const exit = readExitCode(data);
 
   return {
     type,
@@ -53,6 +66,7 @@ export function readToolEvent(
       is_error: data.bool("is_error"),
       output_preview: data.str("output_preview"),
       blob_id: data.nullableStr("blob_id"),
+      ...(exit !== undefined && { exit_code: exit }),
     },
   };
 }

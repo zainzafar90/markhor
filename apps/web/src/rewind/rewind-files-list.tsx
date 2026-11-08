@@ -7,12 +7,22 @@ const ACTION_TEXT: Record<RestoreFile["action"], string> = {
   delete: "Remove",
 };
 
+const UNAVAILABLE_TEXT = {
+  not_saved: "Not saved when the turn began",
+  content_pruned: "Saved copy was removed",
+  unreadable: "Can't be read safely now",
+} as const;
+
 function note(file: RestoreFile): string | null {
   if (file.state === "changed_since") {
     return "Changed since the agent's last turn";
   }
 
-  return file.state === "unavailable" ? "No longer saved" : null;
+  if (file.state !== "unavailable") {
+    return null;
+  }
+
+  return file.reason === undefined ? "No longer saved" : UNAVAILABLE_TEXT[file.reason];
 }
 
 /* saved files start ticked; undo is the default */

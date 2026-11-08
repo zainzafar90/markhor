@@ -7,7 +7,7 @@ export const FOLDER_FILE_CAPS: Readonly<Record<string, number>> = {
   "/composer": 32,
   "/contract/agent": 21,
   "/contract/conversation": 28,
-  "/contract/git": 22,
+  "/contract/git": 23,
   "/contract/run": 24,
   "/contract/transfer": 23,
   "/contract/workspace": 25,

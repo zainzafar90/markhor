@@ -1,9 +1,11 @@
+use markhor_contract::block::tool_block_id;
 use markhor_contract::event::Event;
 use markhor_contract::event_tool::ToolCallFacts;
 use markhor_contract::tool_facts::{ToolFacts, tool_facts};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::handoff::start::project_run_settled;
+use crate::history::block_facts::set_tool_exit;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, notice_block, text_block, tool_result_block,
@@ -59,14 +61,23 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
                 facts,
             )
         }
-        Event::RunToolResult(result) => tool_result_block(
-            conn,
-            row,
-            result.tool_id,
-            result.is_error,
-            result.output_preview,
-            result.blob_id,
-        ),
+        Event::RunToolResult(result) => {
+            let block_id = tool_block_id(row.run()?, &result.tool_id).0;
+
+            tool_result_block(
+                conn,
+                row,
+                result.tool_id,
+                result.is_error,
+                result.output_preview,
+                result.blob_id,
+            )?;
+
+            match result.exit_code {
+                Some(code) => set_tool_exit(conn, &block_id, code),
+                None => Ok(()),
+            }
+        }
         Event::RunEnded {
             status,
             error,

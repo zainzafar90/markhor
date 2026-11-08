@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -32,6 +33,8 @@ struct Pump<'a> {
     /* the adapter's classification for its Ended */
     reason: Option<EndReason>,
     parked: bool,
+    /* exit codes wait here for their tool result */
+    exits: HashMap<String, i32>,
 }
 
 /* dispatch step 3: journal each event before SSE */
@@ -52,6 +55,7 @@ pub async fn pump_events(
         notices: 0,
         reason: None,
         parked: false,
+        exits: HashMap::new(),
     };
     let outcome = pump.run(handle, interrupt).await;
 

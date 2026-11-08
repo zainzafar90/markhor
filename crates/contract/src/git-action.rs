@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::git_status::ChecksSummary;
 use crate::ids::{ConversationId, EnvironmentId};
 
 fn is_false(value: &bool) -> bool {
@@ -87,6 +88,9 @@ pub struct GitMergeBody {
     /* none means the remembered or default method */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub method: Option<MergeMethod>,
+    /* seen checks; worse now needs new yes */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checks: Option<ChecksSummary>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

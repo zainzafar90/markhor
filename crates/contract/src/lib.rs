@@ -105,6 +105,8 @@ pub mod pull_request_write;
 pub mod question;
 #[path = "queue-edit.rs"]
 pub mod queue_edit;
+#[path = "queue-skip.rs"]
+pub mod queue_skip;
 pub mod reconcile;
 pub mod reply;
 pub mod resync;

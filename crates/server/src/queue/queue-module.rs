@@ -14,6 +14,8 @@ pub mod reorder;
 pub mod resume;
 #[path = "queue-retire.rs"]
 pub mod retire;
+#[path = "queue-skip.rs"]
+pub mod skip;
 #[path = "queue-state.rs"]
 pub mod state;
 #[path = "queue-steer.rs"]

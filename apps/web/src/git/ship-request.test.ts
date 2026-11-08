@@ -35,19 +35,25 @@ test("merge and publish only confirm; only commit and push can branch off", () =
   assert.equal(canBranchOff(COMMIT), true);
   assert.deepEqual(
     withAnswer(
-      { action: "merge", body: { confirmed: false, method: "rebase", pr_number: 7, head: HEAD } },
+      {
+        action: "merge",
+        body: { confirmed: false, method: "rebase", checks: null, pr_number: 7, head: HEAD },
+      },
       "confirmed",
     ),
-    { action: "merge", body: { confirmed: true, method: "rebase", pr_number: 7, head: HEAD } },
+    {
+      action: "merge",
+      body: { confirmed: true, method: "rebase", checks: null, pr_number: 7, head: HEAD },
+    },
   );
 });
 
-test("a merge request carries the PR number and head the bar showed", () => {
-  const shown = { number: 7, url: "u", state: "open", checks: "passing", head: HEAD } as const;
+test("a merge request carries the PR number, head and checks the bar showed", () => {
+  const shown = { number: 7, url: "u", state: "open", checks: "pending", head: HEAD } as const;
 
   assert.deepEqual(mergeRequest(shown, "squash"), {
     action: "merge",
-    body: { confirmed: false, method: "squash", pr_number: 7, head: HEAD },
+    body: { confirmed: false, method: "squash", checks: "pending", pr_number: 7, head: HEAD },
   });
 });
 

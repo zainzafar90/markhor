@@ -74,15 +74,22 @@ impl Pump<'_> {
                     false => live.push(scope.run_id, tool_id, delta),
                 }
             }
+            AdapterEvent::ToolExit { tool_id, code } => {
+                self.exits.insert(tool_id, code);
+            }
             AdapterEvent::ToolResult {
                 tool_id,
                 is_error,
                 output,
             } => {
+                let exit = self.exits.remove(&tool_id);
+
                 self.ctx.store.live_outputs().finish(scope.run_id, &tool_id);
                 self.break_text().await?;
-                self.write(move |tx| record_tool_result(tx, &scope, tool_id, is_error, output))
-                    .await?;
+                self.write(move |tx| {
+                    record_tool_result(tx, &scope, tool_id, is_error, output, exit)
+                })
+                .await?;
             }
             AdapterEvent::ApprovalRequested {
                 native_id,

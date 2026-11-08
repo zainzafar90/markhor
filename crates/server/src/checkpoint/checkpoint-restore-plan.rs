@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use markhor_contract::checkpoint::{RestoreAction, RestoreFile, RestoreState};
+use markhor_contract::checkpoint::{RestoreAction, RestoreFile, RestoreReason, RestoreState};
 use markhor_contract::ids::{ConversationId, RunId};
 use markhor_contract::reply::ErrorCode;
 
@@ -102,7 +102,7 @@ impl Checkpoints {
                 .iter()
                 .any(|skip| Path::new(&path).starts_with(skip.trim_end_matches('/')))
             {
-                items.push(item(path, source, RestoreState::Unavailable));
+                items.push(not_saved(path, source));
 
                 continue;
             }
@@ -111,15 +111,12 @@ impl Checkpoints {
                 continue;
             }
 
-            let state = state_of(&source, &gone, last.get(&path), current.as_ref());
+            let (state, reason) = state_of(&source, &gone, last.get(&path), current.as_ref());
 
-            items.push(item(path, source, state));
+            items.push(item(path, source, state, reason));
         }
 
-        items.extend(
-            odd.into_iter()
-                .map(|path| item(path, None, RestoreState::Unavailable)),
-        );
+        items.extend(odd.into_iter().map(|path| not_saved(path, None)));
         items.sort_by(|a, b| a.file.path.cmp(&b.file.path));
 
         identify_all(root, items, range).await
@@ -131,22 +128,39 @@ fn state_of(
     gone: &HashSet<String>,
     last: Option<&Entry>,
     current: Option<&String>,
-) -> RestoreState {
+) -> (RestoreState, Option<RestoreReason>) {
     if source
         .as_ref()
         .is_some_and(|entry| gone.contains(&entry.oid))
     {
-        return RestoreState::Unavailable;
+        return (
+            RestoreState::Unavailable,
+            Some(RestoreReason::ContentPruned),
+        );
     }
 
     if last.map(|entry| &entry.oid) != current {
-        return RestoreState::ChangedSince;
+        return (RestoreState::ChangedSince, None);
     }
 
-    RestoreState::Clean
+    (RestoreState::Clean, None)
 }
 
-fn item(path: String, source: Option<Entry>, state: RestoreState) -> PlanItem {
+fn not_saved(path: String, source: Option<Entry>) -> PlanItem {
+    item(
+        path,
+        source,
+        RestoreState::Unavailable,
+        Some(RestoreReason::NotSaved),
+    )
+}
+
+fn item(
+    path: String,
+    source: Option<Entry>,
+    state: RestoreState,
+    reason: Option<RestoreReason>,
+) -> PlanItem {
     let action = if source.is_some() {
         RestoreAction::Write
     } else {
@@ -159,6 +173,7 @@ fn item(path: String, source: Option<Entry>, state: RestoreState) -> PlanItem {
             path,
             action,
             state,
+            reason,
         },
         source,
     }

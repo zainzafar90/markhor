@@ -28,6 +28,9 @@ pub struct BlockPage {
     /* newest page only; absent when nothing is running */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub active_run: Option<ActiveRun>,
+    /* newest page only; why queued sends wait */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub queue_skip: Option<crate::queue_skip::QueueSkipReason>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

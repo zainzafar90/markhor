@@ -10,6 +10,7 @@ use markhor_contract::adapter::Adapter;
 use markhor_contract::harness::Harness;
 use markhor_server::{Adapters, ServerConfig, WorkspaceRoots, start_server};
 use support::checkpoint::{restore, rig, turn, write};
+use support::client::Client;
 use support::control::reached;
 use support::recovery::database;
 use uuid::Uuid;
@@ -89,6 +90,73 @@ async fn startup_still_serves_when_an_interrupted_restore_folder_was_deleted() {
         .unwrap();
 
     assert_eq!(state, "started");
+    server.shutdown().await;
+}
+
+fn queue_a_send(dir: &std::path::Path, chat: &str, cwd: &str) {
+    let db = database(dir);
+    let seq: i64 = db
+        .query_row("SELECT MAX(seq) + 1 FROM journal", [], |row| row.get(0))
+        .unwrap();
+
+    db.execute(
+        "INSERT INTO journal (seq, generation, conversation_id, type, envelope)
+         VALUES (?1, (SELECT MAX(generation) FROM journal), ?2, 'command.accepted', '{}')",
+        rusqlite::params![seq, chat],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO receipts (command_id, conversation_id, kind, fingerprint, text,
+             queue_position, seq, revision, accepted_at, harness, snapshot_model, cwd)
+         VALUES ('queued-send', ?1, 'queue_next', 'f', 'hi', 99, ?2, ?2, 'now', 'fake', 'default', ?3)",
+        rusqlite::params![chat, seq, cwd],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO command_states (command_id, conversation_id, queue_position, status)
+         VALUES ('queued-send', ?1, 99, 'queued')",
+        [chat],
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_send_queued_behind_a_failed_restore_repair_says_why() {
+    let dir = tempfile::tempdir().unwrap();
+    let rig = rig(dir.path()).await;
+    let run = turn(&rig, |repo| write(repo, "README.md", "agent\n")).await;
+    let reply = restore(&rig, run, Uuid::now_v7(), &["README.md"]).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    rig.server.stop();
+    database(dir.path())
+        .execute("UPDATE checkpoint_restores SET state = 'started'", [])
+        .unwrap();
+    queue_a_send(
+        dir.path(),
+        &rig.chat.to_string(),
+        rig.repo.to_str().unwrap(),
+    );
+    std::fs::remove_dir_all(&rig.repo).unwrap();
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    drop(listener);
+
+    let server = start_server(config(dir.path(), addr, Barriers::new()))
+        .await
+        .unwrap();
+    let client = Client {
+        addr,
+        ..rig.client.clone()
+    };
+    let blocks = client
+        .get(&format!("/v1/conversations/{}/blocks", rig.chat))
+        .await;
+
+    assert_eq!(blocks.status, 200, "{}", blocks.body);
+    assert_eq!(blocks.value()["queue_skip"], "restore_blocked");
     server.shutdown().await;
 }
 

@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 11,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "at": "2026-10-24T03:00:00Z",
+  "type": "run.tool_result",
+  "data": {
+    "tool_id": "t2",
+    "is_error": true,
+    "output_preview": "FAIL src/a.test.ts",
+    "blob_id": null,
+    "exit_code": 2
+  }
+}

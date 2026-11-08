@@ -100,13 +100,17 @@ async fn tool_items_report_calls_and_results() {
     };
 
     assert_eq!(
-        events[2..8],
+        events[2..9],
         [
             call(
                 "call_1",
                 "commandExecution",
                 r#"{"command":"ls","cwd":"/w"}"#
             ),
+            AdapterEvent::ToolExit {
+                tool_id: "call_1".into(),
+                code: 0,
+            },
             result("call_1", false, "a.txt\nb.txt"),
             call(
                 "call_2",
@@ -123,7 +127,7 @@ async fn tool_items_report_calls_and_results() {
         ]
     );
 
-    assert_eq!(events[8], AdapterEvent::TextDelta("Two files.".into()));
+    assert_eq!(events[9], AdapterEvent::TextDelta("Two files.".into()));
 
     assert!(matches!(
         ended(&events),

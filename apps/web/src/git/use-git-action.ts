@@ -56,6 +56,15 @@ function failed(failure: Failed, context: CopyContext): ActionState {
   };
 }
 
+/* answered merge asked again: checks changed */
+function askAgain(question: string, request: ShipRequest): ActionState {
+  if (request.action === "merge" && request.body.confirmed) {
+    return { kind: "failed", message: question, detail: null, unknown: false, code: null };
+  }
+
+  return { kind: "confirm", question, request };
+}
+
 async function call(session: AppSession, id: string, request: ShipRequest) {
   if (request.action !== "publish") {
     const result = await session.api.gitAction(id, request);
@@ -130,7 +139,7 @@ export function useGitAction(
         }
 
         if (result.kind === "rejected" && result.error.error === "confirm_required") {
-          setState({ kind: "confirm", question: result.error.message, request });
+          setState(askAgain(result.error.message, request));
           return;
         }
 

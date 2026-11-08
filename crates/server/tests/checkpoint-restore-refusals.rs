@@ -5,7 +5,7 @@ mod support;
 use serde_json::Value;
 use uuid::Uuid;
 
-use support::checkpoint::{digest, files, preview, restore, rig, two_turns};
+use support::checkpoint::{digest, files, preview, reason, restore, rig, two_turns};
 use support::workspace::{error_code, git};
 
 #[tokio::test]
@@ -61,6 +61,7 @@ async fn a_file_whose_saved_content_was_pruned_is_listed_and_blocks_the_restore(
         files(&dry)[0],
         ("README.md".into(), "write".into(), "unavailable".into())
     );
+    assert_eq!(reason(&dry, "README.md").as_deref(), Some("content_pruned"));
 
     let reply = restore(&rig, first, Uuid::now_v7(), &["README.md", "new.txt"]).await;
 

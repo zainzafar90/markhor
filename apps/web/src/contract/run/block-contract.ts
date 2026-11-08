@@ -32,7 +32,13 @@ export type BlockPage = {
   next_before: number | null;
   /* absent unless a run is going */
   active_run?: ActiveRun;
+  /* newest page only; why queued sends wait */
+  queue_skip?: QueueSkipReason;
 };
+
+const QUEUE_SKIP_REASONS = ["folder_busy", "restore_blocked"] as const;
+
+export type QueueSkipReason = (typeof QUEUE_SKIP_REASONS)[number];
 
 const BASE_KEYS = ["block_id", "ordinal", "command_id", "run_id", "kind"];
 
@@ -101,9 +107,10 @@ export function readBlockPage(value: unknown): BlockPage {
     value,
     "page",
     ["environment_id", "journal_generation", "seq", "blocks", "next_before"],
-    ["active_run"],
+    ["active_run", "queue_skip"],
   );
   const activeRun = page.raw("active_run");
+  const skip = page.nullableOneOf("queue_skip", QUEUE_SKIP_REASONS);
 
   return {
     environment_id: readUuid(page, "environment_id"),
@@ -112,5 +119,6 @@ export function readBlockPage(value: unknown): BlockPage {
     blocks: page.list("blocks").map((block, index) => readBlock(block, `page.blocks[${index}]`)),
     next_before: page.nullableUint("next_before"),
     ...(activeRun !== undefined && { active_run: readActiveRun(activeRun, "page.active_run") }),
+    ...(skip !== null && { queue_skip: skip }),
   };
 }
