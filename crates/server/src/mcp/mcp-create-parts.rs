@@ -1,3 +1,5 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/ThreadLaunchService.ts */
+
 use std::path::Path;
 
 use markhor_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
@@ -31,11 +33,12 @@ pub async fn prepare(
         .read(move |conn| Ok((load_config(conn)?, env_copy_of(conn, project_id)?)))
         .await
         .map_err(McpFailure::from)?;
+    let branch_title = auto_title(&request.prompt);
     let add = AddRequest {
         project: Path::new(&fresh.project.path),
         project_id,
         conversation_id: ids.chat,
-        title: None,
+        title: branch_title.as_deref(),
         base: None,
         config: &loaded.0,
         copy_paths: &loaded.1,

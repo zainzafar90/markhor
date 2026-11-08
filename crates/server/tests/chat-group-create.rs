@@ -70,6 +70,18 @@ async fn three_targets_make_three_chats_in_three_worktrees_with_the_same_first_p
     );
     assert_eq!(chat_count(&client).await, 3);
 
+    let mut named = branches.clone();
+
+    named.sort();
+    assert_eq!(
+        named,
+        [
+            "markhor/fix-the-flaky-login-test",
+            "markhor/fix-the-flaky-login-test-2",
+            "markhor/fix-the-flaky-login-test-3",
+        ]
+    );
+
     let labels: Vec<String> = reply.value()["group"]["members"]
         .as_array()
         .unwrap()
