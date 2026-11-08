@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TodoItem, TodoStatus } from "../contract/run/todo-contract.ts";
-import { todoLabel, todoRows, todoSignature, todoSummary, type TodoRow } from "./todo-model.ts";
+import {
+  staleLabel,
+  todoLabel,
+  todoRows,
+  todoSignature,
+  todoSummary,
+  type TodoRow,
+} from "./todo-model.ts";
 
 const CLOSED = { earlier: false, later: false };
 
@@ -99,4 +106,12 @@ test("the screen reader label names progress and the current item", () => {
   const items = list(["completed", "in_progress", "pending"]);
 
   assert.equal(todoLabel(items, todoSummary(items)), "1 of 3 complete. Current: Step 1");
+});
+
+test("an offline list says it may be out of date, a connected one is unchanged", () => {
+  assert.equal(staleLabel("1 of 3 complete.", null), "1 of 3 complete.");
+  assert.equal(
+    staleLabel("1 of 3 complete.", "Not connected"),
+    "1 of 3 complete. Offline, may be out of date.",
+  );
 });

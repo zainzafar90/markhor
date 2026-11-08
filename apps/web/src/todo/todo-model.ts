@@ -85,6 +85,11 @@ export function todoLabel(items: readonly TodoItem[], summary: TodoSummary): str
   return current ? `${counted} Current: ${current.text}` : counted;
 }
 
+/* offline: the list may lag the agent */
+export function staleLabel(label: string, offlineReason: string | null): string {
+  return offlineReason === null ? label : `${label} Offline, may be out of date.`;
+}
+
 /* segment strips only fit short lists */
 export const MAX_SEGMENTS = 10;
 

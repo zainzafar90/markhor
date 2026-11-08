@@ -169,3 +169,7 @@
     display: none;
   }
 }
+
+.todo-panel[data-stale] {
+  opacity: 0.6;
+}

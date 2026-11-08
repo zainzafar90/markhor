@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
+import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import type { TodoItem } from "../contract/run/todo-contract.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
@@ -9,6 +10,7 @@ import { useTodoDismissal } from "./todo-dismiss.ts";
 import {
   DESKTOP_FOLD_ABOVE,
   MAX_SEGMENTS,
+  staleLabel,
   todoLabel,
   todoRows,
   todoSignature,
@@ -38,6 +40,7 @@ export function TodoPanel(props: {
   const signature = useMemo(() => todoSignature(items), [items]);
   const [dismissed, dismiss] = useTodoDismissal(props.conversationId, signature);
   const desktop = useDrawerScope() === null;
+  const offline = useOfflineReason();
 
   if (failed) {
     return <TodoLoadFailed onRetry={retry} />;
@@ -55,6 +58,7 @@ export function TodoPanel(props: {
       live={runId !== null}
       startedAt={startedAt}
       desktop={desktop}
+      offline={offline}
       onDismiss={dismiss}
     />
   );
@@ -65,6 +69,7 @@ function ShownPanel(props: {
   live: boolean;
   startedAt: number | null;
   desktop: boolean;
+  offline: string | null;
   onDismiss(): void;
 }): ReactElement {
   const { items, live } = props;
@@ -94,13 +99,14 @@ function ShownPanel(props: {
       aria-label="Agent tasks"
       data-live={live ? "true" : undefined}
       data-finished={summary.finished ? "true" : undefined}
+      data-stale={props.offline === null ? undefined : "true"}
     >
       <div className="todo-head">
         <button
           type="button"
           className="todo-toggle"
           aria-expanded={expanded}
-          aria-label={todoLabel(items, summary)}
+          aria-label={staleLabel(todoLabel(items, summary), props.offline)}
           onClick={() => setExpanded(!expanded)}
         >
           {props.desktop ? (
