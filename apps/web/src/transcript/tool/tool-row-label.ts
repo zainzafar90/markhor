@@ -6,7 +6,7 @@ import {
 } from "../../contract/run/tool-facts-contract.ts";
 import { clampLabel, shortPath } from "../activity/activity-text.ts";
 import { activityOf, type Activity } from "./tool-summary.ts";
-import { innerCommand } from "./shell-command-text.ts";
+import { commandLabel } from "../command-label/command-label.ts";
 import { toolRowTitle } from "./tool-row-title.ts";
 
 type Tool = Extract<Block, { kind: "tool" }>;
@@ -103,7 +103,7 @@ export function toolRowLabel(
 ): RowLabel | null {
   switch (facts.kind) {
     case "command": {
-      const command = facts.target === null ? null : innerCommand(facts.target);
+      const command = facts.target === null ? null : commandLabel(facts.target);
 
       return withTarget(pick(tense, "Ran", "Running"), "a command", command, true);
     }

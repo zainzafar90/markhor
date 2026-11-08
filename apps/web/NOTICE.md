@@ -26,3 +26,5 @@
 - Shades of Purple is left out: comet lists its licence as MIT with an additional upstream condition, which is not
   clearly permissive.
 - Outfit (headlines in setup) is by The Outfit Project Authors, SIL Open Font License 1.1, via `@fontsource-variable/outfit`.
+- `src/transcript/command-label/` ports the shell, PowerShell, cd, env and sudo unwrapping and its tests from T3 Code
+  (`packages/client-runtime/src/work-log/commandLabel.ts`, `commandLabel.test.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.

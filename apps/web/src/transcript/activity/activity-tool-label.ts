@@ -1,6 +1,6 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 import { clampLabel, previewField, shortPath } from "./activity-text.ts";
-import { innerCommand } from "../tool/shell-command-text.ts";
+import { commandLabel } from "../command-label/command-label.ts";
 import { activityOf, type Activity } from "../tool/tool-summary.ts";
 
 type Tool = Extract<Block, { kind: "tool" }>;
@@ -49,7 +49,7 @@ function verb(activity: keyof typeof VERBS, tense: Tense): string {
 function commandOf(preview: string): string | null {
   const command = previewField(preview, ["command"]);
 
-  return command === null ? null : innerCommand(command);
+  return command === null ? null : commandLabel(command);
 }
 
 function verbLabel(activity: Activity, preview: string, tense: Tense): string | null {
