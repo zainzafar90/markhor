@@ -8,7 +8,7 @@ export type TerminalHandoff = {
   subscribe(listener: () => void): () => void;
 };
 
-/* a shell that never opens must not paste later */
+/* stale commands never paste later */
 const EXPIRES_MS = 30_000;
 
 export function createTerminalHandoff(expiresMs: number): TerminalHandoff {
