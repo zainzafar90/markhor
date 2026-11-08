@@ -1,6 +1,8 @@
 use super::*;
 use crate::antigravity::layout::{installed_version, marker_path};
-use crate::antigravity::test_kit::{ENTRY, Reply, archive, live, names, pin_for, serve, zip_of};
+use crate::antigravity::test_kit::{
+    ENTRY, HARNESS, Reply, archive, live, names, pin_for, serve, zip_of,
+};
 
 #[tokio::test]
 async fn a_verified_archive_unpacks_and_only_then_becomes_executable() {
@@ -30,7 +32,7 @@ async fn a_verified_archive_unpacks_and_only_then_becomes_executable() {
 async fn reinstalling_replaces_the_old_install_whole() {
     let root = tempfile::tempdir().unwrap();
     let first = archive("one");
-    let second = zip_of(&[(ENTRY, b"two"), ("lib/new", b"n")]);
+    let second = zip_of(&[(ENTRY, b"two"), (HARNESS, b"h"), ("lib/new", b"n")]);
 
     for (bytes, version) in [(&first, "1.0.0"), (&second, "1.1.0")] {
         let pin = pin_for(&serve(Reply::Whole(bytes.clone())).await, bytes, version);

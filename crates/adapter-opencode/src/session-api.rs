@@ -13,6 +13,7 @@ pub struct SessionInfo {
     pub model: Option<String>,
     pub permissions: Vec<Value>,
     pub agent: Option<String>,
+    pub directory: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -76,6 +77,10 @@ pub(crate) fn session_info(value: &Value) -> Result<SessionInfo, String> {
             .cloned()
             .unwrap_or_default(),
         agent: data.get("agent").and_then(Value::as_str).map(str::to_owned),
+        directory: data
+            .pointer("/location/directory")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
     })
 }
 

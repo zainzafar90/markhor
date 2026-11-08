@@ -151,6 +151,14 @@ async fn forked_session(
     let forked = fork_from(&source, request.cut.as_ref()).await?;
     let target = session_api(live, &forked.id, request, timeouts);
 
+    if forked
+        .directory
+        .as_deref()
+        .is_some_and(|dir| dir != request.cwd)
+    {
+        target.move_to(&request.cwd).await?;
+    }
+
     configured(&target, forked, request, rules, model).await
 }
 

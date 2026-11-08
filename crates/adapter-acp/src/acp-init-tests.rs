@@ -46,6 +46,41 @@ fn another_protocol_version_is_refused_with_both_versions_named() {
 }
 
 #[test]
+fn the_real_antigravity_reply_reports_version_2_with_the_v1_shape_and_is_accepted() {
+    /* ported from T3 Code (MIT): packages/effect-acp/test/fixtures/antigravity-initialize.json */
+    let reply: Value = serde_json::from_str(include_str!(
+        "../tests/fixtures/antigravity-initialize.json"
+    ))
+    .unwrap();
+    let caps = parse_init(&reply).unwrap();
+    let ids: Vec<&str> = caps.auth_methods.iter().map(|m| m.id.as_str()).collect();
+
+    assert_eq!(
+        ids,
+        [
+            "oauth-personal",
+            "oauth-business",
+            "gemini-api-key",
+            "agent-platform"
+        ]
+    );
+    assert!(caps.load_session && caps.resume && caps.image);
+    assert_eq!(caps.agent_name.as_deref(), Some("antigravity-acp"));
+}
+
+#[test]
+fn a_version_2_reply_in_the_v2_shape_is_still_refused() {
+    let error = parse_init(&json!({
+        "protocolVersion": 2,
+        "info": { "name": "newer" },
+        "capabilities": {},
+    }))
+    .unwrap_err();
+
+    assert!(error.contains("version 2"), "{error}");
+}
+
+#[test]
 fn a_terminal_auth_method_keeps_its_args_and_another_kind_keeps_none() {
     let caps = parse_init(&json!({
         "protocolVersion": 1,

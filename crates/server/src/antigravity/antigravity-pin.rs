@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/provider/antigravityRelease.ts */
 /* Google's ACP server release; checksums from registry manifest */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pin {
@@ -5,6 +6,8 @@ pub struct Pin {
     pub url: String,
     /* the executable inside the archive */
     pub entry: String,
+    /* the sibling the entry launches */
+    pub harness: String,
     pub sha256: String,
 }
 
@@ -17,6 +20,7 @@ pub struct Unsupported {
 
 const VERSION: &str = "1.4.5";
 const ENTRY: &str = "agy_acp_server.par";
+const HARNESS: &str = "localharness_external";
 const HOST: &str = "https://dl.google.com/agy-extensions/releases/";
 
 struct Build {
@@ -61,6 +65,7 @@ pub fn pin_for(os: &'static str, arch: &'static str) -> Result<Pin, Unsupported>
             version: VERSION.to_owned(),
             url: format!("{HOST}{}", build.file),
             entry: ENTRY.to_owned(),
+            harness: HARNESS.to_owned(),
             sha256: build.sha256.to_owned(),
         })
         .ok_or(Unsupported { os, arch })

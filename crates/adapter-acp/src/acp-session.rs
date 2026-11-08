@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use crate::acp_call::{CallError, await_response};
 use crate::acp_init::AgentCaps;
 use crate::acp_io::Conn;
+use crate::acp_load::await_load;
 use crate::acp_timeouts::Timeouts;
 use crate::acp_wire::METHOD_NOT_FOUND;
 
@@ -48,9 +49,9 @@ pub fn describe(call: &str, error: &CallError) -> String {
 }
 
 pub fn restore_method(caps: &AgentCaps) -> Option<&'static str> {
-    match (caps.load_session, caps.resume) {
-        (true, _) => Some("session/load"),
-        (false, true) => Some("session/resume"),
+    match (caps.resume, caps.load_session) {
+        (true, _) => Some("session/resume"),
+        (false, true) => Some("session/load"),
         (false, false) => None,
     }
 }
@@ -133,13 +134,12 @@ pub async fn open_session(
     };
     let id = request.native_session_id.0.clone();
     let params = json!({ "sessionId": id, "cwd": request.cwd, "mcpServers": [] });
-    let wait = match method {
-        "session/load" => timeouts.session_load,
-        _ => timeouts.session_new,
-    };
     let sent = conn.request(method, &params);
     /* load replay is dropped, not shown */
-    let restored = await_response(conn, sent, wait, |_, _| {}).await;
+    let restored = match method {
+        "session/load" => await_load(conn, sent, &id, timeouts.session_load).await,
+        _ => await_response(conn, sent, timeouts.session_new, |_, _| {}).await,
+    };
 
     match restored {
         Ok(response) => Ok(opened(id, &response, None)),

@@ -156,6 +156,8 @@ class Handler(JsonHandler):
             model = saved.get("model") or {"providerID": "opencode", "id": "muse"}
             return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules, "agent": saved.get("agent", conf.get("agent"))}})
         if tail == ["fork"] and method == "POST": return self.reply(200, fork_session(sessions, lock, session, body, conf))
+        if tail == ["move"] and method == "POST":
+            return self.reply(204, None)
         if tail in (["model"], ["agent"]):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})

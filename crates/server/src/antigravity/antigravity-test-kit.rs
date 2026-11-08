@@ -10,6 +10,7 @@ use tokio::sync::watch;
 use crate::antigravity::pin::Pin;
 
 pub const ENTRY: &str = "agy_acp_server.par";
+pub const HARNESS: &str = "localharness_external";
 
 /* a local archive: no network, no Google */
 pub fn zip_of(files: &[(&str, &[u8])]) -> Vec<u8> {
@@ -34,6 +35,7 @@ pub fn pin_for(url: &str, archive: &[u8], version: &str) -> Pin {
         version: version.to_owned(),
         url: url.to_owned(),
         entry: ENTRY.to_owned(),
+        harness: HARNESS.to_owned(),
         sha256: sha256_of(archive),
     }
 }
@@ -89,7 +91,11 @@ pub fn live() -> (watch::Sender<bool>, watch::Receiver<bool>) {
 }
 
 pub fn archive(entry_body: &str) -> Vec<u8> {
-    zip_of(&[(ENTRY, entry_body.as_bytes()), ("lib/helper", b"help")])
+    zip_of(&[
+        (ENTRY, entry_body.as_bytes()),
+        (HARNESS, b"harness"),
+        ("lib/helper", b"help"),
+    ])
 }
 
 pub fn names(root: &Path) -> Vec<String> {

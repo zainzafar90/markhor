@@ -1,0 +1,11 @@
+{"events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Hello there!"}},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+],
+ "messages": [
+  {"type": "user", "id": "msg_pin", "time": {"created": 1792843196000}, "text": "first"},
+  {"type": "assistant", "id": "msg_next", "time": {"created": 1792843197000}},
+  {"repeat": 10100, "message": {"type": "assistant", "id": "msg_filler", "time": {"created": 1792843198000}}}
+]
+}

@@ -28,6 +28,10 @@ mod failures;
 mod fake_opencode;
 #[path = "opencode-fork.rs"]
 mod fork;
+#[path = "fork-deep.rs"]
+mod fork_deep;
+#[path = "fork-move.rs"]
+mod fork_move;
 #[path = "fork-tail.rs"]
 mod fork_tail;
 #[path = "opencode-form.rs"]

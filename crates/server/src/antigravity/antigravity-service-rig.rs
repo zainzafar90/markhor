@@ -11,7 +11,7 @@ use crate::antigravity::config::Config;
 use crate::antigravity::error::Limits;
 use crate::antigravity::pin::{Pin, Unsupported};
 use crate::antigravity::service::Antigravity;
-use crate::antigravity::test_kit::{ENTRY, Reply, pin_for, serve, zip_of};
+use crate::antigravity::test_kit::{ENTRY, HARNESS, Reply, pin_for, serve, zip_of};
 
 const AGENT: &str = include_str!("../../../adapter-acp/tests/fixtures/fake-antigravity-acp.py");
 
@@ -46,7 +46,7 @@ pub fn timeouts() -> Timeouts {
 
 pub async fn rig_with(reply: impl FnOnce(Vec<u8>) -> Reply, scenario: serde_json::Value) -> Rig {
     let dir = tempfile::tempdir().unwrap();
-    let archive = zip_of(&[(ENTRY, AGENT.as_bytes())]);
+    let archive = zip_of(&[(ENTRY, AGENT.as_bytes()), (HARNESS, b"harness")]);
     let pin = pin_for(&serve(reply(archive.clone())).await, &archive, "9.9.9");
     let mut scenario = scenario;
 

@@ -94,4 +94,7 @@ def fork_session(sessions, lock, session, body, conf):
         forked = f"{conf.get('fork_prefix', 'ses_fork')}{len(sessions) + 1}"
         source = sessions.get(session) or {}
         sessions[forked] = {**source, "forked_from": session, "before": (body or {}).get("before")}
-    return {"data": {"id": forked, "model": source.get("model"), "permissions": conf.get("permissions", [])}}
+    data = {"id": forked, "model": source.get("model"), "permissions": conf.get("permissions", [])}
+    if "fork_directory" in conf:
+        data["location"] = {"directory": conf["fork_directory"]}
+    return {"data": data}

@@ -81,7 +81,7 @@ async fn stage(
     unzip(archive, files.clone(), *limits).await?;
     check_live(cancel)?;
 
-    if !files.join(&pin.entry).is_file() {
+    if !files.join(&pin.entry).is_file() || !files.join(&pin.harness).is_file() {
         return Err(InstallError::Archive);
     }
 
