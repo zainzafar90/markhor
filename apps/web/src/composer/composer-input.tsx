@@ -16,29 +16,31 @@ export function ComposerInput(props: {
   const { handlers } = draft;
 
   return (
-    <textarea
-      ref={inputRef}
-      id={props.id}
-      className="composer-input"
-      autoCorrect="off"
-      autoCapitalize="off"
-      spellCheck={false}
-      rows={1}
-      placeholder={props.placeholder}
-      value={draft.text}
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded={menu.open}
-      aria-controls={menu.open ? menu.listId : undefined}
-      aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
-      onChange={handlers.onChange}
-      onSelect={handlers.onSelect}
-      onFocus={handlers.onFocus}
-      onBlur={handlers.onBlur}
-      onCompositionStart={handlers.onCompositionStart}
-      onCompositionEnd={handlers.onCompositionEnd}
-      onPaste={props.onPaste}
-      onKeyDown={props.onKeyDown}
-    />
+    <div className="composer-field">
+      <textarea
+        ref={inputRef}
+        id={props.id}
+        className="composer-input"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        rows={1}
+        placeholder={props.placeholder}
+        value={draft.text}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={menu.open}
+        aria-controls={menu.open ? menu.listId : undefined}
+        aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
+        onChange={handlers.onChange}
+        onSelect={handlers.onSelect}
+        onFocus={handlers.onFocus}
+        onBlur={handlers.onBlur}
+        onCompositionStart={handlers.onCompositionStart}
+        onCompositionEnd={handlers.onCompositionEnd}
+        onPaste={props.onPaste}
+        onKeyDown={props.onKeyDown}
+      />
+    </div>
   );
 }

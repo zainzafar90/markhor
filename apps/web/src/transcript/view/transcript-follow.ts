@@ -6,6 +6,8 @@ export type FollowState = {
   /* scrollTop at the previous reading or follow write */
   lastTop: number | null;
   followWrite?: number | null;
+  /* furthest scrollTop at the previous reading */
+  lastMax?: number | null;
 };
 
 export type ScrollReading = { scrollTop: number; scrollHeight: number; clientHeight: number };
@@ -38,5 +40,12 @@ export function keepsFollowing(
 
 /* null top: a swap is not scrolling up */
 export function followLatest(): FollowState {
-  return { stuck: true, lastTop: null, followWrite: null };
+  return { stuck: true, lastTop: null, followWrite: null, lastMax: null };
+}
+
+/* only a shorter page clamps scrollTop */
+export function shrankUnderReader(state: FollowState, reading: ScrollReading): boolean {
+  const max = reading.scrollHeight - reading.clientHeight;
+
+  return state.lastMax != null && max < state.lastMax;
 }

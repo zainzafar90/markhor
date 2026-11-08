@@ -1,5 +1,7 @@
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
+const SETTLE_ATTEMPTS = 3;
+
 /* carried: tray comment ids the steer holds */
 type RestorePlan = { draft: string; carried: readonly string[] };
 
@@ -60,12 +62,26 @@ export function planRestore(
 
 /* true: saved; throws when it could not save */
 export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
-  const plan = planRestore(reconcileDrafts(io.visible(), io.readPersisted()), io.tray(), steer);
+  for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
+    const base = io.readPersisted();
+    const plan = planRestore(reconcileDrafts(io.visible(), base), io.tray(), steer);
 
-  if (plan === null) {
-    return false;
+    if (plan === null) {
+      return false;
+    }
+
+    /* another tab saved since the read: plan again */
+    if (io.readPersisted() === base) {
+      saveRestore(io, plan);
+
+      return true;
+    }
   }
 
+  throw new Error("the draft kept changing in another tab");
+}
+
+function saveRestore(io: RestoreIo, plan: RestorePlan): void {
   io.writePersisted(plan.draft);
 
   if (io.readPersisted() !== plan.draft) {
@@ -77,6 +93,4 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
   if (plan.carried.length > 0) {
     io.removeComments(plan.carried);
   }
-
-  return true;
 }

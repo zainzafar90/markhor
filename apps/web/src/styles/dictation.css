@@ -63,14 +63,41 @@
   color: var(--tone-amber);
 }
 
+/* mirror shows the words; this is for readers */
 .dictation-partial {
-  flex: 1 1 8ch;
-  min-width: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dictation-mirror {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  color: var(--text);
+  overflow-wrap: break-word;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+.dictation-ghost {
   color: var(--text-faint);
   font-style: italic;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+/* mirror sizes the field */
+.composer-field[data-dictating] .composer-input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  color: transparent;
+}
+
+.composer-field[data-dictating] .composer-input::selection {
+  background: transparent;
 }
 
 .dictation-hint {

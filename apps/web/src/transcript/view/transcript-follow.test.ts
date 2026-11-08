@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { followLatest, keepsFollowing } from "./transcript-follow.ts";
+import { followLatest, keepsFollowing, shrankUnderReader } from "./transcript-follow.ts";
 
 const VIEW = { clientHeight: 600 };
 
@@ -104,4 +104,22 @@ test("jump to latest follows through the clamp that the swap causes", () => {
 
   assert.equal(state.stuck, true);
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 120, scrollHeight: 9_000 }), true);
+});
+
+test("a jump up with no shrink is a scroll, not a layout clamp", () => {
+  const state = { stuck: true, lastTop: 1_700, lastMax: 1_700 };
+
+  assert.equal(shrankUnderReader(state, { ...VIEW, scrollTop: 900, scrollHeight: 2_300 }), false);
+});
+
+test("a shorter page that clamps the scroll is layout", () => {
+  const state = { stuck: true, lastTop: 1_700, lastMax: 1_700 };
+
+  assert.equal(shrankUnderReader(state, { ...VIEW, scrollTop: 1_500, scrollHeight: 2_100 }), true);
+});
+
+test("with no earlier reading nothing counts as a clamp", () => {
+  const state = { stuck: true, lastTop: null };
+
+  assert.equal(shrankUnderReader(state, { ...VIEW, scrollTop: 0, scrollHeight: 900 }), false);
 });
