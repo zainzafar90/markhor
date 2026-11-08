@@ -93,6 +93,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("git-pr-request", assert_round_trip::<GitPrBody>),
     ("git-merge-request", assert_round_trip::<GitMergeBody>),
     (
+        "git-merge-request-checks",
+        assert_round_trip::<GitMergeBody>,
+    ),
+    (
         "git-merge-request-squash",
         assert_round_trip::<GitMergeBody>,
     ),

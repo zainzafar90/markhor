@@ -37,7 +37,7 @@ export function mergeRequest(pr: PrSummary, method: MergeMethod): ShipRequest | 
 
   return {
     action: "merge",
-    body: { confirmed: false, method, pr_number: pr.number, head: pr.head },
+    body: { confirmed: false, method, checks: pr.checks, pr_number: pr.number, head: pr.head },
   };
 }
 

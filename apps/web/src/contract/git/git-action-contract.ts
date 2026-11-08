@@ -6,6 +6,7 @@ import {
   readUuid,
   type Reader,
 } from "../contract-reader.ts";
+import { CHECKS_SUMMARIES, type ChecksSummary } from "./git-status-contract.ts";
 
 const GIT_ACTION_KINDS = [
   "commit",
@@ -50,6 +51,8 @@ export type MergeMethod = (typeof MERGE_METHODS)[number];
 export type GitMergeBody = {
   confirmed: boolean;
   method: MergeMethod | null;
+  /* seen checks; worse now needs new yes */
+  checks?: ChecksSummary | null;
   pr_number: number;
   head: string;
 };
@@ -131,11 +134,17 @@ export function readGitPrBody(value: unknown): GitPrBody {
 }
 
 export function readGitMergeBody(value: unknown): GitMergeBody {
-  const body = readExact(value, "git_merge", ["pr_number", "head"], ["confirmed", "method"]);
+  const body = readExact(
+    value,
+    "git_merge",
+    ["pr_number", "head"],
+    ["confirmed", "method", "checks"],
+  );
 
   return {
     confirmed: readOptionalFlag(body, "confirmed"),
     method: body.nullableOneOf("method", MERGE_METHODS),
+    checks: body.nullableOneOf("checks", CHECKS_SUMMARIES),
     pr_number: body.uint("pr_number"),
     head: body.str("head"),
   };

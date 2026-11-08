@@ -24,7 +24,6 @@ import {
   readGitActionReply,
   readGitBranchBody,
   readGitCommitBody,
-  readGitMergeBody,
   readGitMergeOptions,
   readGitPrBody,
   readGitPushBody,
@@ -57,6 +56,7 @@ import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer/transfer-fixture
 import { readLimitsReply } from "./agent/usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./agent/usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./git/worktree-contract.ts";
+import { GIT_MERGE_OPTIONAL, GIT_MERGE_READERS } from "./git/git-merge-fixture-kit.ts";
 import { WORKTREE_OPTIONAL, WORKTREE_READERS } from "./git/worktree-fixture-kit.ts";
 
 const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
@@ -78,8 +78,6 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "git-commit-request.json": readGitCommitBody,
   "git-push-request.json": readGitPushBody,
   "git-pr-request.json": readGitPrBody,
-  "git-merge-request.json": readGitMergeBody,
-  "git-merge-request-squash.json": readGitMergeBody,
   "reply-git-merge-options.json": readGitMergeOptions,
   "git-branch-request.json": readGitBranchBody,
   "reply-git-action.json": readGitActionReply,
@@ -148,6 +146,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...ACCOUNT_READERS,
   ...TRANSFER_READERS,
   ...WORKTREE_READERS,
+  ...GIT_MERGE_READERS,
 };
 
 /* fields the contract lets a client omit */
@@ -179,8 +178,6 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "git-commit-request.json": ["message", "files", "confirmed", "branch_off"],
   "git-push-request.json": ["confirmed", "branch_off"],
   "git-pr-request.json": ["title", "body"],
-  "git-merge-request.json": ["confirmed", "method"],
-  "git-merge-request-squash.json": ["confirmed", "method"],
   "reply-error-hook-failed.json": ["detail"],
   "reply-git-action-queued.json": ["queued"],
   "reply-git-action.json": ["queued"],
@@ -196,4 +193,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...ACCOUNT_OPTIONAL,
   ...TRANSFER_OPTIONAL,
   ...WORKTREE_OPTIONAL,
+  ...GIT_MERGE_OPTIONAL,
 };

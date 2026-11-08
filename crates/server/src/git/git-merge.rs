@@ -11,7 +11,7 @@ use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
-use crate::git::merge_pin::{no_pr_for_branch, require_seen_number};
+use crate::git::merge_pin::{no_pr_for_branch, require_checks_not_worse, require_seen_number};
 use crate::git::merge_verify::host_merged;
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
@@ -83,6 +83,8 @@ pub async fn merge_action(
     if let Some(question) = checks_question(pr.checks) {
         require_confirmed(body.confirmed, question)?;
     }
+
+    require_checks_not_worse(&body, pr.checks)?;
 
     let number = pr.number.to_string();
     let merge = async {
