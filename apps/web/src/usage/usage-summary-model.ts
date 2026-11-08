@@ -30,6 +30,9 @@ const NO_USAGE: Cell = { text: "—", exact: "No run reported usage" };
 
 export type Completeness = "exact" | "lower-bound" | "maybe-partial";
 
+export const RUN_SUM_NOTE =
+  "Sums each run's own tokens. Claude sub-agents still running when a run ends are not counted. Costs are what the agent reported.";
+
 const MAY_EXCLUDE = "may exclude sub-agent tokens";
 
 /* null partial_runs: an older server can't tell */

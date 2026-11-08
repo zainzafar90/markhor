@@ -62,3 +62,13 @@ export function machineState(status: EnvStatus): "Offline" | "Reconnecting" | nu
     }
   }
 }
+
+/* loading counts: row must not pop in */
+export function showsBranchRow(state: {
+  branch: string | null;
+  inProject: boolean;
+  detached: boolean;
+  loading: boolean;
+}): boolean {
+  return state.branch !== null || state.inProject || state.detached || state.loading;
+}

@@ -4,6 +4,8 @@ mod adapter;
 mod agent_process;
 #[path = "claude-approval.rs"]
 mod approval;
+#[path = "available-models.rs"]
+mod available_models;
 #[path = "claude-binary.rs"]
 mod claude_binary;
 #[path = "cli-version.rs"]

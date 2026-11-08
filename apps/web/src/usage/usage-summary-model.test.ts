@@ -7,6 +7,7 @@ import {
   completeness,
   costCell,
   lowerBoundNote,
+  RUN_SUM_NOTE,
   tokenCell,
 } from "./usage-summary-model.ts";
 
@@ -98,4 +99,8 @@ test("a chat's line is short enough for one panel line and marks partial totals"
     chatUsageCell({ runs: 2, unknown_runs: 2, partial_runs: 0, counts: null }).text,
     "2 runs · usage unknown",
   );
+});
+
+test("the totals note says unfinished Claude sub-agents are not counted", () => {
+  assert.match(RUN_SUM_NOTE, /sub-agents still running/);
 });
