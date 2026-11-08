@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ComposerText } from "../composer/use-composer-text.ts";
+import type { ComposerText } from "../../composer/use-composer-text.ts";
 
 /* the tray module listens on window at load */
 Object.defineProperty(globalThis, "window", { value: { addEventListener: () => undefined } });
 
-const { writeDraft } = await import("../composer/composer-draft.ts");
+const { writeDraft } = await import("../../composer/composer-draft.ts");
 const { restoreIntoComposer } = await import("./steer-restore-composer.ts");
 
 function memoryLocks(): Pick<LockManager, "request"> {
