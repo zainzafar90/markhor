@@ -7,7 +7,7 @@ use crate::terminal::end::attached_groups;
 /* sample after output, never on a timer */
 pub const SAMPLE_DELAY: Duration = Duration::from_millis(500);
 
-/* groups last seen on the tty; they lose it when the shell exits */
+/* shell exit detaches jobs from the tty */
 #[derive(Default)]
 pub struct Tracked {
     groups: Mutex<Vec<u32>>,

@@ -87,6 +87,30 @@ async fn a_watched_terminal_is_not_ended_as_idle() {
 }
 
 #[tokio::test]
+async fn an_idle_terminal_wakes_no_sampler_until_it_prints_again() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "echo hi-$((1+1))\n").await;
+    output_has(&rig.session, "hi-2\r\n").await;
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+
+    let settled = rig.session.tracked.samples();
+
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+
+    let idle = rig.session.tracked.samples();
+
+    type_line(&rig.session, "c", 1, "echo again-$((1+1))\n").await;
+    output_has(&rig.session, "again-2\r\n").await;
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+
+    assert_eq!(settled, idle, "an idle terminal sampled");
+    assert!(settled > 0 && rig.session.tracked.samples() > idle);
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+}
+
+#[tokio::test]
 async fn a_shell_that_exits_alone_takes_its_job_in_another_group_with_it() {
     let rig = start();
 
