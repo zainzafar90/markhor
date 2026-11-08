@@ -36,7 +36,7 @@ fn piece_end(chars: &[char], start: usize) -> usize {
     })
 }
 
-/* None when it looks like a flag; the shell joins touching pieces */
+/* None for a flag; shell joins touching pieces */
 fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
     let first = *chars.get(start)?;
 

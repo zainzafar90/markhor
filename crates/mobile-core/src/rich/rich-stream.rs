@@ -48,7 +48,7 @@ fn tail_of(source: &str, parsed: &Parsed, streaming: bool) -> (usize, Vec<RichBl
     )
 }
 
-/* quote and list prefixes; definitions inside them are global */
+/* definitions in quotes and lists are global */
 fn without_containers(mut line: &str) -> &str {
     loop {
         line = line.trim_start();

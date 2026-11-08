@@ -27,7 +27,7 @@ impl Session {
             .take_base_note(chat)
     }
 
-    /* one try off the send's path; the command names the model */
+    /* off the send path; command names the model */
     pub(crate) fn pin_model(&self, record: &StoredSend, pairing_gen: u64, chat: ConversationId) {
         let Some(model) = record.command.settings.model.clone() else {
             return;
