@@ -58,3 +58,7 @@ IN THE SOFTWARE.
   `owner/name`) is the pull request repo, ahead of origin; two marks are refused (from
   `packages/source-control-github/src/server/gitHubRepositoryResolution.ts`, `selectGitHubBaseRepository`). The
   upstream/github/origin ranking is not ported.
+- `src/checkpoint/checkpoint-snapshot-reseed.rs`: a checkpoint index rebuilt from HEAD in a cone sparse checkout is
+  read with `index.sparse=true` so out-of-cone files stay flagged and are not saved as deletions, and a non-cone
+  sparse checkout refuses the rebuild (from `apps/server/src/vcs/GitVcsDriver.ts`, the checkpoint index setup). The
+  racy-timestamp restore and the flagged-entry rescan are not ported.
