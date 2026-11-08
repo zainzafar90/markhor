@@ -90,6 +90,8 @@ pub mod chat_live_apply;
 pub mod chat_live_cache;
 #[path = "chat-live-discard.rs"]
 pub mod chat_live_discard;
+#[path = "chat-live-discard-create.rs"]
+pub mod chat_live_discard_create;
 #[path = "chat-live-download.rs"]
 pub mod chat_live_download;
 #[path = "chat-live-files.rs"]

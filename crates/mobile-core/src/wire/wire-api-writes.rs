@@ -5,8 +5,8 @@ use markhor_contract::project::{OpenProject, ProjectReply};
 use markhor_contract::question::{QuestionAnswerBody, QuestionReply};
 use markhor_contract::reply::AcceptedReply;
 use markhor_contract::write::{
-    AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply,
-    CreateConversation, Decision, SendAgainReply,
+    AbandonReply, ApprovalDecisionBody, ApprovalReply, ArchiveConversation, ArchiveReply,
+    ConversationCreatedReply, CreateConversation, Decision, SendAgainReply,
 };
 
 use crate::wire::wire_result::ApiResult;
@@ -56,6 +56,15 @@ pub async fn abandon_command(
     let path = chat_path(chat, &format!("commands/{id}/abandon"));
 
     post_json(transport, path, &serde_json::json!({})).await
+}
+
+/* idempotent; an unknown chat is a 404 */
+pub async fn archive_chat(transport: &Transport, chat: ConversationId) -> ApiResult<ArchiveReply> {
+    let body = ArchiveConversation {
+        remove_worktree: false,
+    };
+
+    post_json(transport, chat_path(chat, "archive"), &body).await
 }
 
 /* one transaction; repeats return the same new id */

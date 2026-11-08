@@ -11,7 +11,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::wire::wire_api_writes as writes;
 
-const CHECK_FAILED: &str = "Could not check. Try again.";
+pub(crate) const CHECK_FAILED: &str = "Could not check. Try again.";
 
 impl ChatCtx {
     /* server fences the id first; record goes after */
@@ -27,9 +27,8 @@ impl ChatCtx {
     async fn discard_begun(self: &Arc<Self>, id: &str, attempt: u64) -> Result<(), CoreError> {
         let command = parse(id)?;
 
-        /* the server never heard of it */
         if self.session.outbox.is_uncreated(id) {
-            return self.drop_uncreated(id, attempt, self.held_state(id));
+            return self.discard_uncreated(id, attempt).await;
         }
 
         let held = self.held_state(id);
@@ -52,7 +51,7 @@ impl ChatCtx {
         }
     }
 
-    fn drop_uncreated(
+    pub(crate) fn drop_uncreated(
         self: &Arc<Self>,
         id: &str,
         attempt: u64,
@@ -115,7 +114,7 @@ impl ChatCtx {
     }
 
     /* held shows refused or unknown */
-    fn held_state(&self, id: &str) -> SendState {
+    pub(crate) fn held_state(&self, id: &str) -> SendState {
         match self.session.outbox.is_rejected(id) {
             true => SendState::Rejected,
             false => SendState::Unconfirmed,
