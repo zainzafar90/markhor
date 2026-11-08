@@ -38,10 +38,14 @@ impl WarmChats {
                     OpError::rejected(ErrorCode::GitFailed, "native owner has no adapter")
                 })?;
 
-            if adapter
-                .warm_activity(id)
-                .is_some_and(|activity| activity.busy)
-            {
+            let activity = adapter.warm_activity(id).ok_or_else(|| {
+                OpError::rejected(
+                    ErrorCode::RunActive,
+                    "native background work cannot be checked in this folder",
+                )
+            })?;
+
+            if activity.busy {
                 return Err(OpError::rejected(
                     ErrorCode::RunActive,
                     "native background work is active in this folder",
