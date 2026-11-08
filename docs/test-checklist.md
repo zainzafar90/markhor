@@ -4,6 +4,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real iPhone
 
+- 2026-11-09 · P3 · **iOS shell**: Not seen on screen: the first suggestion chip no longer cut to "Yes, ...", and the Stop dialog closing when the run ends.
 - 2026-11-08 · P2 · **Phone wave 2**: Not tried in the app: the picker shrinking an oversize photo, a refused send with its reason, Edit and Discard, the unsaved model note, recovery evidence and the cancel note rows.
 - 2026-11-02 · P3 · **Android several servers**: Not built on the iPhone: a filter by server, renaming a server, going through the hub.
 - 2026-11-02 · P3 · **Android several servers**: Merge, launch and background budgets are not measured on the phone.
