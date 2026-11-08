@@ -15,7 +15,7 @@ use crate::conversation::archive::archive_conversation;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* a turn that ended meanwhile is fine; any other failure is logged */
+/* an ended turn is fine; failures logged */
 async fn stop_turn(app: &App, chat: ConversationId) {
     let found = app.store.read(move |conn| active_run(conn, chat)).await;
     let run = match found {
@@ -40,7 +40,7 @@ async fn stop_turn(app: &App, chat: ConversationId) {
     }
 }
 
-/* the others are stopped and archived; no worktree is removed */
+/* others stopped, archived; no worktree removed */
 pub async fn keep_group_chat(
     app: &App,
     group: GroupId,
