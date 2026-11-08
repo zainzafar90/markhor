@@ -167,5 +167,5 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **PR review writes**: Not run live: the REST review and edit calls (`gh api repos/{repo}/pulls/N/reviews`, PATCH), the GraphQL reply and resolve mutations, `gh pr ready --undo`, `gh run rerun --failed` on fork PRs.
 - 2026-10-26 · P2 · **PR read**: Every gh field and GraphQL name (`viewerLatestReviewRequest`, `isRequired(pullRequestNumber:)`, `reviewThreads`, `mergeable`) was tested against a fake gh only; check once against a real repo.
 - 2026-10-26 · P2 · **Shortcut registry**: The reserved OS and browser key lists are a starter set; per-browser behaviour is untested.
-- 2026-10-25 · P2 · **WebKit speed**: The iOS Simulator Safari path is not built.
+- 2026-10-25 · P2 · **WebKit speed**: The iOS Simulator Safari path is not built; it needs a simulator with Web Inspector automation.
 - 2026-10-25 · P2 · **Git actions**: `gh pr merge` with branch protection or merge queues was only run against a fake gh.
