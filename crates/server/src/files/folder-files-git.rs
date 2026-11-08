@@ -18,9 +18,10 @@ impl Drop for GitScan {
     }
 }
 
-pub async fn git_files_at(root: &Path, dir: &Dir) -> Result<Option<Listing>, ToolError> {
-    let mut command = crate::git::command::command(Tool::Git, root, LS_FILES);
+pub async fn git_files_at(dir: &Dir) -> Result<Option<Listing>, ToolError> {
+    let mut command = crate::git::command::command(Tool::Git, Path::new("/"), LS_FILES);
 
+    /* fchdir replaces this; no path reopen */
     command.stderr(Stdio::null());
     dir.bind_command(&mut command)
         .map_err(|error| ToolError::Failed(error.to_string()))?;
