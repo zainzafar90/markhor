@@ -164,7 +164,7 @@ impl Session {
             Err(CreateFail::Failed(failure)) => {
                 tracing::debug!(class = failure.class(), "new chat refused");
 
-                self.give_up(&record)
+                self.give_up_rejected(&record, &failure)
             }
             Err(CreateFail::Exhausted(failure)) => {
                 tracing::debug!(class = failure.class(), "new chat not confirmed");

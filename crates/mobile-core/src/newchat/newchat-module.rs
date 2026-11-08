@@ -73,6 +73,9 @@ pub mod newchat_unsent_cards;
 #[path = "newchat-unsent-tests.rs"]
 mod newchat_unsent_tests;
 #[cfg(test)]
+#[path = "newchat-refused-tests.rs"]
+mod newchat_refused_tests;
+#[cfg(test)]
 #[path = "newchat-discard-archive-tests.rs"]
 mod newchat_discard_archive_tests;
 #[cfg(test)]
