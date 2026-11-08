@@ -26,6 +26,8 @@ pub mod gh;
 pub mod graphql;
 #[path = "pull-request-json.rs"]
 pub mod json;
+#[path = "pull-request-pages.rs"]
+pub mod pages;
 #[path = "pull-request-list.rs"]
 pub mod list;
 #[path = "pull-request-list-read.rs"]

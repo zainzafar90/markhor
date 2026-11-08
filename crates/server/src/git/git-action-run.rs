@@ -21,7 +21,6 @@ pub async fn step(tool: Tool, dir: &Path, args: &[&str]) -> Result<ToolOutput, O
     Err(refuse_with_hook(tool, dir, args, &output, hook).await)
 }
 
-/* git runs traced so a hook's exit is known, not guessed */
 pub async fn run_publish(
     tool: Tool,
     dir: &Path,

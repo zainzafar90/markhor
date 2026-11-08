@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::pull_request::json::Author;
+use crate::pull_request::json::{Author, PageInfo};
 
 #[derive(Deserialize)]
 pub struct Envelope {
@@ -31,6 +31,8 @@ pub struct Connection<T> {
     #[serde(rename = "totalCount")]
     pub total: u32,
     pub nodes: Vec<T>,
+    #[serde(rename = "pageInfo", default)]
+    pub page: PageInfo,
 }
 
 #[derive(Deserialize)]

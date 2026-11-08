@@ -20,7 +20,7 @@ pub fn may_open_outside(url: &Url) -> bool {
     known && is_plain_editor_path(url, host)
 }
 
-/* markhor builds no query, fragment or other remote kind */
+/* no query, fragment or other remote kinds */
 fn is_plain_editor_path(url: &Url, host: Option<&str>) -> bool {
     if url.query().is_some() || url.fragment().is_some() {
         return false;

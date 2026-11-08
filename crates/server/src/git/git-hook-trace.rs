@@ -8,7 +8,6 @@ use crate::git::command::{Tool, ToolError, ToolOutput, command, spawn_in, verb_o
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 
-/* what git's own trace says about the hooks it ran */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HookExit {
     Failed,
@@ -16,7 +15,6 @@ pub enum HookExit {
     Unknown,
 }
 
-/* git run with its hook trace; trace lines never reach stderr */
 pub async fn run_git_traced(
     dir: &Path,
     args: &[&str],
@@ -44,7 +42,7 @@ pub async fn run_git_traced(
     ))
 }
 
-/* a hook that started and never exited 0 failed */
+/* started, never exited 0: failed */
 pub fn split_trace(stderr: &str) -> (String, HookExit) {
     let mut text = Vec::new();
     let mut traced = false;
@@ -59,7 +57,7 @@ pub fn split_trace(stderr: &str) -> (String, HookExit) {
 
         traced = true;
 
-        /* nested git calls from a hook carry a longer sid */
+        /* nested hook git calls have longer sid */
         if event["sid"].as_str().is_none_or(|sid| sid.contains('/')) {
             continue;
         }
