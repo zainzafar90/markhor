@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactElement } from "react";
 
 import { SessionPanel } from "../git/session-panel.tsx";
 import { DiffPane, FileTreePane, PreviewPane } from "./pane-chunks.ts";
@@ -50,18 +50,13 @@ export function RightPane(props: {
   onClose(): void;
   inert: boolean;
   onSearchProject: (() => void) | null;
+  address: string | null;
+  onOpenAddress(address: string): void;
+  onAddressUsed(): void;
 }): ReactElement {
   const root = usePaneFocus(props.pane, props.conversationId, props.onClose);
-  const [address, setAddress] = useState<string | null>(null);
   const { onOpenTab } = props;
-  const openPreview = useCallback(
-    (url: string) => {
-      setAddress(url);
-      onOpenTab("preview");
-    },
-    [onOpenTab],
-  );
-  const addressUsed = useCallback(() => setAddress(null), []);
+  const openPreview = props.onOpenAddress;
   const { pane, onCloseTab } = props;
   const terminalKept = useKeptPane(pane === "terminal", props.conversationId);
   const previewKept = useKeptPane(pane === "preview", props.conversationId);
@@ -154,8 +149,8 @@ export function RightPane(props: {
               key={props.conversationId}
               conversationId={props.conversationId}
               hidden={props.pane !== "preview"}
-              intent={address}
-              onIntentUsed={addressUsed}
+              intent={props.address}
+              onIntentUsed={props.onAddressUsed}
             />
           </Suspense>
         )}

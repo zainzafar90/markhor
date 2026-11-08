@@ -68,6 +68,12 @@ test("terminal links to a dev server and script output both open the preview pan
   assert.match(DETAILS, /onOpenPreview=\{props\.onOpenPreview\}/);
 });
 
+test("a loopback link in a reply opens the preview pane through the shell", () => {
+  assert.match(source("../markdown/blocks/markdown-inline-view.tsx"), /usePreviewOpener\(\)/);
+  assert.match(MAIN, /PreviewOpenerContext\.Provider/);
+  assert.match(PANE, /onIntentUsed=\{props\.onAddressUsed\}/);
+});
+
 test("preview code never reads the access token", () => {
   for (const file of [
     "./use-preview-view.ts",
