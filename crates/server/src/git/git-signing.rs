@@ -2,7 +2,7 @@ use std::path::Path;
 
 use markhor_contract::reply::ErrorCode;
 
-use crate::git::command::{READ_STEP, Tool, run, run_command};
+use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run, run_command};
 use crate::op_error::OpError;
 use crate::process::group_run::group_command;
 
@@ -38,7 +38,8 @@ pub async fn require_signable(dir: &Path) -> Result<(), OpError> {
         .unwrap_or_else(|| "gpg".to_owned());
     let mut probe = group_command(&program);
 
-    probe.args(["--batch", "--no-tty", "--pinentry-mode", "error"]);
+    /* gui pinentry may ask; tty pinentry fails */
+    probe.args(["--batch", "--no-tty"]);
 
     if let Some(key) = config(dir, "user.signingkey").await? {
         probe.args(["-u", &key]);
@@ -46,7 +47,7 @@ pub async fn require_signable(dir: &Path) -> Result<(), OpError> {
 
     probe.arg("--clearsign").current_dir(dir);
 
-    let signed = run_command(Tool::Git, probe, "commit signing check", READ_STEP).await;
+    let signed = run_command(Tool::Git, probe, "commit signing check", PUBLISH_STEP).await;
 
     if signed.is_ok_and(|output| output.status.success()) {
         return Ok(());
@@ -54,7 +55,7 @@ pub async fn require_signable(dir: &Path) -> Result<(), OpError> {
 
     Err(OpError::rejected(
         ErrorCode::GitFailed,
-        "commit signing is on but needs a passphrase or key; unlock it in a terminal, then retry",
+        "commit signing is on but the key could not sign here; unlock it, then retry",
     ))
 }
 
