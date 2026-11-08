@@ -28,6 +28,7 @@ fn restore_abilities_come_from_what_the_agent_advertises() {
         Ok(AgentCaps {
             load_session: true,
             resume: true,
+            close: false,
             image: true,
             auth_methods: Vec::new(),
             agent_name: None,
@@ -62,4 +63,16 @@ fn a_terminal_auth_method_keeps_its_args_and_another_kind_keeps_none() {
         Some(vec!["auth".to_owned(), "login".to_owned()])
     );
     assert_eq!(caps.auth_methods[1].terminal_args, None);
+}
+
+#[test]
+fn closing_sessions_is_known_only_when_advertised() {
+    let advertised = parse_init(&json!({
+        "protocolVersion": 1,
+        "agentCapabilities": { "sessionCapabilities": { "close": {} } },
+    }))
+    .unwrap();
+
+    assert!(advertised.close);
+    assert!(!parse_init(&json!({ "protocolVersion": 1 })).unwrap().close);
 }

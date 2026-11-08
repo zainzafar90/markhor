@@ -95,14 +95,30 @@ async fn list_models(
         .await
         .map_err(|error| describe("initialize", &error))?;
 
-    parse_init(&init)?;
+    let caps = parse_init(&init)?;
 
     let id = conn.request("session/new", &json!({ "cwd": cwd, "mcpServers": [] }));
     let session = await_response(conn, id, timeouts.session_new, |_, _| {})
         .await
         .map_err(|error| describe("session/new", &error))?;
 
+    if caps.close {
+        close_listing_session(conn, &session, timeouts).await;
+    }
+
     Ok(listed_models(&session))
+}
+
+/* a failed close never drops the list */
+async fn close_listing_session(conn: &mut Conn, session: &Value, timeouts: Timeouts) {
+    let Some(id) = session.get("sessionId").and_then(Value::as_str) else {
+        return;
+    };
+    let call = conn.request("session/close", &json!({ "sessionId": id }));
+
+    if let Err(error) = await_response(conn, call, timeouts.cancel_grace, |_, _| {}).await {
+        tracing::debug!(error = %describe("session/close", &error), "list session left open");
+    }
 }
 
 #[cfg(test)]

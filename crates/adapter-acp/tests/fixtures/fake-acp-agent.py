@@ -66,8 +66,13 @@ def initialize(msg_id):
         return fail(msg_id, -32000, "Authentication required")
     caps = {"loadSession": cfg.get("load_session", False),
             "promptCapabilities": {"image": cfg.get("image", False)}}
+    session_caps = {}
     if cfg.get("resume"):
-        caps["sessionCapabilities"] = {"resume": {}}
+        session_caps["resume"] = {}
+    if cfg.get("close"):
+        session_caps["close"] = {}
+    if session_caps:
+        caps["sessionCapabilities"] = session_caps
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
                    "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,
@@ -171,6 +176,11 @@ while True:
         new_session(msg_id)
     elif method in ("session/load", "session/resume"):
         restore(msg_id, msg["params"])
+    elif method == "session/close":
+        if cfg.get("close_error"):
+            fail(msg_id, -32000, "cannot close")
+        else:
+            reply(msg_id, {})
     elif method == "session/set_model":
         time.sleep(cfg.get("set_model_sleep", 0))
         if cfg.get("mode_on_set_model"):
