@@ -37,7 +37,8 @@ export function RewindFilesList(props: {
     <section className="rewind-files" aria-label="Files to put back">
       <h3 className="rewind-files-title">Restore files</h3>
       <p className="rewind-files-note">
-        A safety snapshot is taken first, so the files can come back with Undo.
+        A safety snapshot is taken first, so the files can come back with Undo. Only content and
+        mode are restored, not owner or access lists.
       </p>
       <ul className="rewind-file-list">
         {props.files.map((file) => {

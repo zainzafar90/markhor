@@ -57,7 +57,7 @@ function Words(props: { text: string; onEdit(): void }): ReactElement {
       >
         {props.text}
       </button>
-      <p className="voice-mode-note">Sending… tap to edit</p>
+      <p className="voice-mode-note">Sending text only… tap to edit</p>
     </>
   );
 }

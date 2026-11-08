@@ -6,6 +6,7 @@ import type { Block } from "../contract/run/block-contract.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { useAgentSwitch } from "../handoff/use-agent-switch.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { agentsQuery } from "../agents/agents-queries.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";
 import { limitEndView } from "./account-limits-model.ts";
 import { useAccounts } from "./use-accounts.ts";
@@ -23,6 +24,7 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
   );
   const accounts = useAccounts(isLast);
   const limits = useQuery({ ...usageLimitsQuery(session), enabled: isLast });
+  const agents = useQuery({ ...agentsQuery(session), staleTime: 60_000, enabled: isLast });
   const chat = chats.data?.find((each) => each.conversation_id === store.conversationId);
   const agentSwitch = useAgentSwitch(store, chat ?? null);
 
@@ -38,6 +40,7 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
     },
     accounts,
     limits: limits.data,
+    nativeSignIn: agents.data?.agents.find((agent) => agent.harness === chat.harness)?.sign_in,
   });
 
   if (view === null) {
@@ -49,13 +52,17 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
       <span className="limit-end-head">{view.head}</span>
       {view.options.map((option) => (
         <button
-          key={option.account}
+          key={option.account ?? "default"}
           type="button"
           className="button small"
           disabled={agentSwitch.reason !== null || agentSwitch.working}
           title={agentSwitch.reason ?? undefined}
           onClick={() =>
-            agentSwitch.choose({ harness: chat.harness, account: option.account, fresh: false })
+            agentSwitch.choose({
+              harness: chat.harness,
+              ...(option.account === undefined ? {} : { account: option.account }),
+              fresh: false,
+            })
           }
         >
           {option.text}
