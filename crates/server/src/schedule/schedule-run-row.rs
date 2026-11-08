@@ -92,6 +92,29 @@ pub fn run_view(row: &RunRow) -> Result<ScheduleRunView, OpError> {
     })
 }
 
+pub const WAITING_FOR_YOU: &str = "waiting for you";
+
+/* a running turn stopped at an approval is not busy */
+pub fn live_run_view(conn: &Connection, row: &RunRow) -> Result<ScheduleRunView, OpError> {
+    let mut view = run_view(row)?;
+
+    if let (ScheduleRunState::Running, None, Some(command)) =
+        (row.state, row.reason.as_ref(), row.command_id)
+    {
+        let waiting: bool = conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM approvals WHERE command_id = ?1 AND status = 'pending')",
+            [command.to_string()],
+            |found| found.get(0),
+        )?;
+
+        if waiting {
+            view.reason = Some(WAITING_FOR_YOU.to_owned());
+        }
+    }
+
+    Ok(view)
+}
+
 pub fn last_run(conn: &Connection, task_id: ScheduleTaskId) -> Result<Option<RunRow>, OpError> {
     let sql = format!(
         "SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 ORDER BY due_at DESC LIMIT 1"

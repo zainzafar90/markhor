@@ -62,5 +62,8 @@ mod settle_tests;
 #[path = "schedule-test-rig.rs"]
 pub mod test_rig;
 #[cfg(test)]
+#[path = "schedule-wait-tests.rs"]
+mod wait_tests;
+#[cfg(test)]
 #[path = "schedule-worktree-cap-tests.rs"]
 mod worktree_cap_tests;
