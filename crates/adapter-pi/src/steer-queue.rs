@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 
 use markhor_contract::adapter::SteerInput;
+use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
 use markhor_contract::ids::CommandId;
 
 /* pi answers one prompt submission at a time */
@@ -15,6 +16,10 @@ pub struct SteerQueue {
 impl SteerQueue {
     pub fn push(&mut self, steer: SteerInput) {
         self.waiting.push_back(steer);
+    }
+
+    pub fn is_full(&self) -> bool {
+        self.waiting.len() >= MAX_QUEUED_LINES
     }
 
     /* next steer, once pi answered the last */
@@ -91,6 +96,20 @@ mod tests {
 
     fn written(queue: &mut SteerQueue) -> Option<CommandId> {
         queue.next().map(|steer| steer.command_id)
+    }
+
+    #[test]
+    fn the_waiting_list_fills_at_the_limit() {
+        let (mut queue, _) = steers(MAX_QUEUED_LINES - 1);
+
+        assert!(!queue.is_full());
+
+        queue.push(SteerInput {
+            command_id: CommandId::new_v7(),
+            text: "last".to_owned(),
+        });
+
+        assert!(queue.is_full());
     }
 
     #[test]

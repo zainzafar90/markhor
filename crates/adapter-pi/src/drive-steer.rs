@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, SteerInput};
+use markhor_contract::agent_input_limits::{InputOverload, MAX_QUEUED_LINES};
 use serde_json::Value;
 
 use crate::drive_state::{Driver, Phase};
@@ -15,8 +16,24 @@ impl Driver {
             self.on_answer(answer);
         }
 
+        if let Some(overload) = self.steer_refusal(&steer) {
+            tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; it stays undelivered");
+
+            return;
+        }
+
         self.steers.push(steer);
         self.write_steer();
+    }
+
+    fn steer_refusal(&self, steer: &SteerInput) -> Option<InputOverload> {
+        if self.steers.is_full() {
+            return Some(InputOverload::Lines {
+                limit: MAX_QUEUED_LINES,
+            });
+        }
+
+        self.stdin.room_for(steer.text.len()).err()
     }
 
     /* only a running, unsettled prompt takes steers */
