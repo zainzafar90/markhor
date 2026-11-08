@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { agentToolsView, type AgentToolsView } from "./agent-tools-model.ts";
-import { agentToolsKey, agentToolsQuery } from "./agent-tools-queries.ts";
+import { agentToolsQuery } from "./agent-tools-queries.ts";
+import { saveAgentTools } from "./agent-tools-save.ts";
 
 type AgentToolsControl = { view: AgentToolsView; change(enabled: boolean): void };
 
@@ -22,15 +22,8 @@ export function useAgentTools(session: AppSession, projectId: string): AgentTool
     setSaving(true);
     setSaveError(null);
 
-    try {
-      const reply = await apiValue(session, session.api.setAgentTools(projectId, { enabled }));
-
-      client.setQueryData(agentToolsKey(session.environment.key, projectId), reply);
-    } catch (error) {
-      setSaveError(messageOf(error));
-    } finally {
-      setSaving(false);
-    }
+    setSaveError(await saveAgentTools(session, client, projectId, enabled));
+    setSaving(false);
   }
 
   const view = agentToolsView({
