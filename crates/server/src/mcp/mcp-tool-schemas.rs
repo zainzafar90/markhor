@@ -94,7 +94,10 @@ pub fn schedule_task() -> Value {
                 "type": "string",
                 "enum": ["this_chat", "new_chat"],
                 "default": "new_chat"
-            }
+            },
+            "agent": { "type": "string", "enum": ["claude", "codex", "opencode", "pi", "cursor"], "description": "For new_chat; omit for the project default." },
+            "model": { "type": "string", "description": "For new_chat; from list_agents." },
+            "effort": { "type": "string", "description": "For new_chat; omit for the agent's default." }
         },
         "required": ["key", "name", "prompt", "schedule", "time_zone"],
         "additionalProperties": false
