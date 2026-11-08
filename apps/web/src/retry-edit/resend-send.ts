@@ -11,13 +11,22 @@ export function resendSendDeps(
 ) {
   return {
     unsent: resendUnsent,
-    send: (body: string, commandId: string, retryOf?: string): ChatSendResult =>
+    send: (
+      body: string,
+      commandId: string,
+      retryOf?: string,
+      attachments: readonly string[] = [],
+    ): ChatSendResult =>
       sendChatMessage(
         session,
         store,
         body,
         null,
-        retryOf === undefined ? NO_EXTRAS : { ...NO_EXTRAS, retry_of: retryOf },
+        {
+          ...NO_EXTRAS,
+          attachments: [...attachments],
+          ...(retryOf !== undefined && { retry_of: retryOf }),
+        },
         commandId,
       ),
   };

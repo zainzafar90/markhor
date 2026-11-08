@@ -36,3 +36,4 @@
 - `usageLimitResetAt` in `src/schedule/schedule-resume-model.ts` ports the usage-limit reset rule of `packages/shared/src/orchestrationV2ThreadError.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `shrinkUnder` in `src/attachments/attachment-limits.ts` ports the quality and size step ladder of `apps/web/src/lib/imageCompression.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. The `heic-to` decoder is not ported.
 - `src/transcript/stream/transcript-delta-coalescer.ts` ports the per-block text delta merge of `apps/server/src/orchestration-v2/Adapters/ProviderTextDeltaCoalescer.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. Ours flushes per animation frame on the web side only.
+- `src/retry-edit/files/resend-file-copy.ts` follows the keep-existing-files rule of T3 Code `apps/web/src/components/chat/queuedMessageEdit.ts`, Copyright (c) 2026 T3 Tools Inc., MIT License. Adding new files while editing is not ported.

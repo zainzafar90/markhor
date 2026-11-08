@@ -132,3 +132,17 @@ test("blocked storage keeps memory only, and a rewind is not sent on memory", as
   assert.equal(sent, 0);
   assert.equal(unsent.list("c1").length, 0);
 });
+
+test("the files to send are stored with the rewind intent", async () => {
+  const unsent = createUnsentStore(memoryStorage());
+  const file = "01920000-0000-7000-8000-0000000000f1";
+  const api = {
+    rewind: (): Promise<ApiResult<RewindReply>> => new Promise(() => {}),
+  };
+
+  void resendRewind({ api, unsent }, "c1")(request(A, "cmd:one"), "edit", undefined, undefined, [
+    file,
+  ]);
+
+  assert.deepEqual(unsent.list("c1")[0]?.attachments, [file]);
+});

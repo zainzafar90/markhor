@@ -8,8 +8,9 @@ import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import { clearEditDraft, editDraftKey } from "../transcript/message/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { planFailedRetry, type FailedRetryPlan } from "./resend-failed-plan.ts";
+import { copyForResend, discardCopies } from "./files/resend-file-copy.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
-import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
+import { resendRewind, surelyNotDone, type ResendRewind } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { startResend } from "./resend-run.ts";
 import { resendUnsent } from "./resend-unsent.ts";
@@ -42,7 +43,41 @@ export function useResend(
   const retryId = useRef<string | undefined>(undefined);
   const retryOf = useRef<string | undefined>(undefined);
   const attempt = useRef(0);
+  /* file copies until a record holds them */
+  const copies = useRef<string[]>([]);
   const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
+
+  const keepingFiles: ResendRewind = async (request, text, sendId, original) => {
+    const result = await keeping(request, text, sendId, original, copies.current);
+
+    if (!surelyNotDone(result)) {
+      copies.current = [];
+    }
+
+    return result;
+  };
+
+  async function keepFiles(mine: number): Promise<string | null> {
+    const files = block.attachments ?? [];
+
+    if (files.length === 0 || copies.current.length > 0) {
+      return null;
+    }
+
+    const copied = await copyForResend(session.api, files, session.reportUnauthorized);
+
+    if (copied.kind === "failed") {
+      return copied.message;
+    }
+
+    if (attempt.current === mine) {
+      copies.current = copied.ids;
+    } else {
+      await discardCopies(session.api, copied.ids);
+    }
+
+    return null;
+  }
 
   function finish(text: string, id: string): ResendOutcome {
     return finishResend(resendSendDeps(session, store), chat, id, text);
@@ -84,13 +119,25 @@ export function useResend(
       return;
     }
 
+    const notKept = await keepFiles(mine);
+
+    if (attempt.current !== mine) {
+      return;
+    }
+
+    if (notKept !== null) {
+      setState({ kind: "failed", message: notKept });
+
+      return;
+    }
+
     retryId.current = plan.kind === "rewind" ? plan.sendId : undefined;
     retryOf.current = plan.kind === "rewind" ? plan.original : undefined;
 
     const started = await startResend(
       {
         api: session.api,
-        rewind: (request, own) => keeping(request, own, retryId.current, retryOf.current),
+        rewind: (request, own) => keepingFiles(request, own, retryId.current, retryOf.current),
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -124,6 +171,8 @@ export function useResend(
     },
     close: () => {
       attempt.current += 1;
+      void discardCopies(session.api, copies.current);
+      copies.current = [];
       setState({ kind: "idle" });
     },
     afterRewind: (text) => (reply) => {
@@ -137,7 +186,7 @@ export function useResend(
 
       const retrying = text === null;
 
-      return keeping(
+      return keepingFiles(
         request,
         text,
         retrying ? retryId.current : undefined,

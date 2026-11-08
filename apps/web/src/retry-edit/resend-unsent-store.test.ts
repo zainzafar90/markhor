@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { memoryStorage } from "../send/send-test-kit.ts";
+import { unsentRecords } from "./resend-unsent-record.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
 const REQUEST = {
@@ -193,4 +194,30 @@ test("the failed command a send retries survives a reload and a settle", () => {
 
   assert.equal(createUnsentStore(storage).list("c1")[0]?.retryOf, retryOf);
   assert.equal(createUnsentStore(memoryStorage()).begin("c1", "x", null).record.retryOf, null);
+});
+
+const FILE = "01920000-0000-7000-8000-0000000000f1";
+
+test("copied files are kept with the record across a reload and a settle", () => {
+  const storage = memoryStorage();
+  const held = createUnsentStore(storage).begin("c1", null, REQUEST, undefined, undefined, [FILE]);
+  const reloaded = createUnsentStore(storage);
+
+  assert.deepEqual(reloaded.list("c1")[0]?.attachments, [FILE]);
+
+  reloaded.settle("c1", held.record.id, "edited");
+
+  assert.deepEqual(reloaded.list("c1")[0]?.attachments, [FILE]);
+});
+
+test("a record saved before files were kept reads with none", () => {
+  const storage = memoryStorage();
+  const key = unsentRecords.key("c1", "old");
+
+  storage.setItem(
+    key,
+    JSON.stringify({ id: "old", text: "hi", send_id: FILE, rewind: null, retry_of: null }),
+  );
+
+  assert.deepEqual(createUnsentStore(storage).list("c1")[0]?.attachments, []);
 });

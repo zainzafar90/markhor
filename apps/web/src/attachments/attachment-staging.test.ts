@@ -29,6 +29,9 @@ function setup(
       removed.push(id);
       return { kind: "ok", status: 200, value: { environment_id: ENVIRONMENT } };
     },
+    async copyAttachment() {
+      return { kind: "unknown", reason: "not in this test" };
+    },
     async attachmentBytes() {
       return { kind: "unknown", reason: "not in this test" };
     },
