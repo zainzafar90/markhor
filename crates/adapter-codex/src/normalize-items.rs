@@ -63,6 +63,10 @@ impl Normalizer {
             return self.compacted();
         }
 
+        if text_at(item, "/type") == "exitedReviewMode" {
+            return self.unstreamed_review(item);
+        }
+
         if text_at(item, "/type") == "plan" {
             return plan::proposed_plan_events(item);
         }
@@ -88,6 +92,17 @@ impl Normalizer {
             before_tokens: None,
             after_tokens: None,
         })]
+    }
+
+    /* findings arrive only in the exit item */
+    fn unstreamed_review(&self, item: &Value) -> Vec<AdapterEvent> {
+        let text = text_at(item, "/review");
+
+        if text.is_empty() || !self.streamed.is_empty() {
+            return Vec::new();
+        }
+
+        vec![AdapterEvent::TextDelta(text.to_owned())]
     }
 
     fn unstreamed_text(&self, item: &Value) -> Vec<AdapterEvent> {
