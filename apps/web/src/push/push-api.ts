@@ -3,6 +3,7 @@ import type { ApiResult } from "../api/api-result.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
 import { readExact, readUuid } from "../contract/contract-reader.ts";
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
+import type { PresenceBody } from "./push-presence.ts";
 
 /* PushSubscription.toJSON() minus expirationTime */
 export type PushSubscribeBody = { endpoint: string; keys: { p256dh: string; auth: string } };
@@ -11,7 +12,7 @@ export type PushApi = {
   publicKey(): Promise<ApiResult<string>>;
   subscribe(body: PushSubscribeBody): Promise<ApiResult<string>>;
   unsubscribe(subscriptionId: string): Promise<ApiResult<OkReply>>;
-  presence(subscriptionId: string, conversationId: string | null): Promise<ApiResult<OkReply>>;
+  presence(body: PresenceBody): Promise<ApiResult<OkReply>>;
 };
 
 function readKey(value: unknown): string {
@@ -42,10 +43,6 @@ export function createPushApi(): PushApi {
         json(readOkReply),
         {},
       ),
-    presence: (id, conversationId) =>
-      call("POST", "/v1/push/presence", json(readOkReply), {
-        subscription_id: id,
-        conversation_id: conversationId,
-      }),
+    presence: (body) => call("POST", "/v1/push/presence", json(readOkReply), body),
   };
 }

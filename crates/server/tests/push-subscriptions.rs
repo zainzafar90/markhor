@@ -135,3 +135,23 @@ async fn a_new_push_key_drops_subscriptions_made_for_the_old_one() {
     assert_eq!(stored(dir.path()), 0);
     server.stop();
 }
+
+#[tokio::test]
+async fn a_presence_report_may_name_its_window_and_old_reports_still_parse() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(dir.path());
+    let client = server.client();
+    let id = subscribe(
+        &client,
+        "https://web.push.apple.com/QGx",
+        "BTBZMqHH6r4Tts7J_aSIgg",
+    )
+    .await;
+    let window = "01920000-0000-7000-8000-00000000d001";
+    let named = json!({ "subscription_id": id, "conversation_id": null, "window_id": window });
+    let bad = json!({ "subscription_id": id, "conversation_id": null, "window_id": "../x" });
+
+    assert_eq!(client.post("/v1/push/presence", &named).await.status, 200);
+    assert_eq!(client.post("/v1/push/presence", &bad).await.status, 400);
+    server.stop();
+}

@@ -4,7 +4,7 @@ import { openChatId, selectConversation } from "../conversations/use-selected-co
 import { deviceStorage } from "../settings/device-storage.ts";
 import { createPushApi, type PushApi } from "./push-api.ts";
 import { turnPushOn } from "./push-device.ts";
-import { BEAT_MS, beatDue, openChatRequest, type LastBeat } from "./push-presence.ts";
+import { BEAT_MS, beatDue, openChatRequest, presenceBody, type LastBeat } from "./push-presence.ts";
 import { readPushConsent, readPushRecord } from "./push-record.ts";
 import { browserPushSupport } from "./push-support.ts";
 
@@ -33,6 +33,7 @@ export function usePushDevice(enabled: boolean): void {
     }
 
     const api = createPushApi();
+    const windowId = crypto.randomUUID();
     let last: LastBeat = null;
 
     function beat(): void {
@@ -44,7 +45,7 @@ export function usePushDevice(enabled: boolean): void {
       }
 
       last = { chat, at: Date.now() };
-      void api.presence(id, chat);
+      void api.presence(presenceBody(id, chat, windowId));
     }
 
     function openRequested(event: MessageEvent): void {
