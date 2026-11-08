@@ -1,10 +1,10 @@
-import { MAX_IMAGE_BYTES } from "../contract/workspace/attachment-contract.ts";
+import { INLINE_IMAGE_BYTES } from "./attachment-limits.ts";
 
 export type CaptureEncoding = "image/png" | "image/jpeg";
 
-/* JPEG only when PNG breaks the image limit */
+/* JPEG only when PNG passes the inline cap */
 export function captureEncoding(pngBytes: number): CaptureEncoding {
-  return pngBytes > MAX_IMAGE_BYTES ? "image/jpeg" : "image/png";
+  return pngBytes > INLINE_IMAGE_BYTES ? "image/jpeg" : "image/png";
 }
 
 export function screenshotName(now: number, encoding: CaptureEncoding): string {

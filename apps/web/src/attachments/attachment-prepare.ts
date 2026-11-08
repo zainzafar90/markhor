@@ -1,11 +1,10 @@
 import {
-  MAX_IMAGE_BYTES,
   MAX_NAME_CHARS,
   type NewAttachment,
 } from "../contract/workspace/attachment-contract.ts";
 import { classifyFile, imageOnlyName, jpegName } from "./attachment-kind.ts";
 import { processImage, shrinkImage } from "./attachment-image-client.ts";
-import { checkLimits, MAX_SHRINK_SOURCE_BYTES } from "./attachment-limits.ts";
+import { checkLimits, INLINE_IMAGE_BYTES, MAX_SHRINK_SOURCE_BYTES } from "./attachment-limits.ts";
 import {
   HEADER_BYTES,
   MAX_DECODE_PIXELS,
@@ -127,7 +126,7 @@ function canShrink(intake: ReturnType<typeof classifyFile>, bytes: number): bool
   return (
     intake.kind === "image" &&
     intake.mime !== "image/gif" &&
-    bytes > MAX_IMAGE_BYTES &&
+    bytes > INLINE_IMAGE_BYTES &&
     bytes <= MAX_SHRINK_SOURCE_BYTES
   );
 }
@@ -167,7 +166,7 @@ export async function prepareAttachment(
   }
 
   if (shrink && size !== null) {
-    return asJpeg(await shrinkImage(file, MAX_IMAGE_BYTES), file, id, staged, "image.jpg");
+    return asJpeg(await shrinkImage(file, INLINE_IMAGE_BYTES), file, id, staged, "image.jpg");
   }
 
   /* unreadable header: send the bytes as a file */

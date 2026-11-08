@@ -11,6 +11,9 @@ const SHRINK_MAX_EDGE = 2000;
 const QUALITY_STEPS = [0.92, 0.85, 0.78, 0.68] as const;
 const SCALE_STEPS = [1, 0.75, 0.55] as const;
 
+/* claude refuses larger inline images */
+export const INLINE_IMAGE_BYTES = 5 * 1024 * 1024;
+
 /* bounds the decode memory of a shrink */
 export const MAX_SHRINK_SOURCE_BYTES = 50 * 1024 * 1024;
 
