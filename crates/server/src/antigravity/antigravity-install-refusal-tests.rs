@@ -127,3 +127,17 @@ async fn an_archive_without_the_entry_or_with_an_escaping_path_is_refused() {
         assert!(names(root.path()).is_empty());
     }
 }
+
+#[tokio::test]
+async fn an_archive_with_the_entry_but_no_harness_is_refused() {
+    let root = tempfile::tempdir().unwrap();
+    let bytes = zip_of(&[(ENTRY, &b"x"[..])]);
+    let pin = pin_for(&serve(Reply::Whole(bytes.clone())).await, &bytes, "1.0.0");
+    let (_keep, cancel) = live();
+
+    assert_eq!(
+        install(root.path(), &pin, &Limits::default(), cancel).await,
+        Err(InstallError::Archive)
+    );
+    assert!(names(root.path()).is_empty());
+}
