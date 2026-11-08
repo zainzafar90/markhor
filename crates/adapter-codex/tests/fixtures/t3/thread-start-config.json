@@ -1,0 +1,12 @@
+{
+  "cwd": "/workspace",
+  "model": "gpt-5.4",
+  "config": {
+    "shell_environment_policy.set.T3CODE_THREAD_ID": "thread-1",
+    "mcp_servers.t3-code": {
+      "url": "http://127.0.0.1:43123/mcp",
+      "tool_timeout_sec": 3900,
+      "http_headers": { "Authorization": "Bearer secret-codex-token" }
+    }
+  }
+}
