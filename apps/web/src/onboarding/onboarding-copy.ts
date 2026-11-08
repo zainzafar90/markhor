@@ -8,11 +8,32 @@ export const OFF_PATH_LINE = "Installed, but this server can't find it on its PA
 
 export const NO_AGENT_REASON = "No agent is signed in yet; chats can't run until one is";
 
+const MARKHOR = "~/.local/bin/markhor";
+
+export const ADD_MACHINE_MINT: readonly string[] = [
+  MARKHOR,
+  "device",
+  "add",
+  "vps-hub",
+  "--hub",
+  "--data-dir",
+  "~/.markhor",
+];
+
+export const ADD_MACHINE_ADD: readonly string[] = [
+  MARKHOR,
+  "peer",
+  "add",
+  "<name>",
+  "http://<this-machine-tailscale-ip>:7420",
+  "--data-dir",
+  "~/.markhor",
+];
+
 export const ADD_MACHINE_STEPS: readonly { label: string; command: string }[] = [
   {
     label:
       "On the new machine, add it to the hub over SSH. The token goes through the pipe, not a file you handle",
-    command:
-      "~/.local/bin/markhor device add vps-hub --hub --data-dir ~/.markhor | ssh <user>@<hub-address> '~/.local/bin/markhor peer add <name> http://<this-machine-tailscale-ip>:7420 --data-dir ~/.markhor'",
+    command: `${ADD_MACHINE_MINT.join(" ")} | ssh <user>@<hub-address> '${ADD_MACHINE_ADD.join(" ")}'`,
   },
 ];
