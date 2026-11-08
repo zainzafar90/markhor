@@ -118,7 +118,10 @@ mod tests {
             seen.recv().await,
             Some(AdapterEvent::ApprovalSessionGranted { .. })
         ));
-        assert!(matches!(seen.recv().await, Some(AdapterEvent::Ended { .. })));
+        assert!(matches!(
+            seen.recv().await,
+            Some(AdapterEvent::Ended { .. })
+        ));
     }
 
     #[tokio::test]

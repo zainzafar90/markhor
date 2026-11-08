@@ -40,10 +40,19 @@ async fn live_shell_output_streams_before_result() {
     let cwd = tempfile::TempDir::new().unwrap();
     let dir = cwd.path();
 
-    assert!(Command::new("git").args(["init", "-q"]).current_dir(dir).status().unwrap().success());
+    assert!(
+        Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(dir)
+            .status()
+            .unwrap()
+            .success()
+    );
 
     let adapter = OpenCodeAdapter::new(Some(PathBuf::from("opencode")), Timeouts::default());
-    let mut handle = adapter.start_turn(request(&dir.display().to_string())).unwrap();
+    let mut handle = adapter
+        .start_turn(request(&dir.display().to_string()))
+        .unwrap();
     let start = Instant::now();
     let mut events = Vec::new();
 
@@ -76,10 +85,17 @@ async fn live_shell_output_streams_before_result() {
             _ => None,
         })
         .collect();
-    let before: Vec<&str> = outputs.iter().filter(|(i, _)| *i < result).map(|(_, d)| *d).collect();
+    let before: Vec<&str> = outputs
+        .iter()
+        .filter(|(i, _)| *i < result)
+        .map(|(_, d)| *d)
+        .collect();
 
     assert!(before.len() >= 2, "outputs before result: {before:?}");
-    assert!(outputs.iter().all(|(i, _)| *i < result), "output after result");
+    assert!(
+        outputs.iter().all(|(i, _)| *i < result),
+        "output after result"
+    );
 
     let joined = before.concat();
     let mut at = 0;
@@ -87,6 +103,9 @@ async fn live_shell_output_streams_before_result() {
     for n in 1..=5 {
         let needle = format!("line{n}");
 
-        at += joined[at..].find(&needle).unwrap_or_else(|| panic!("{needle} missing in {joined:?}")) + needle.len();
+        at += joined[at..]
+            .find(&needle)
+            .unwrap_or_else(|| panic!("{needle} missing in {joined:?}"))
+            + needle.len();
     }
 }

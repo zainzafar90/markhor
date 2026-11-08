@@ -47,7 +47,11 @@ async fn a_claude_chat_moved_to_codex_keeps_its_history() {
     std::fs::create_dir_all(&home).unwrap();
 
     let barriers = Barriers::new();
-    let adapters = select_adapters(&[Harness::Claude, Harness::Codex, Harness::Opencode], barriers.clone()).unwrap();
+    let adapters = select_adapters(
+        &[Harness::Claude, Harness::Codex, Harness::Opencode],
+        barriers.clone(),
+    )
+    .unwrap();
     let server = start_server(ServerConfig {
         bind: "127.0.0.1:0".parse().unwrap(),
         data_dir: dir.path().to_path_buf(),
