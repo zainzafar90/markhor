@@ -1,17 +1,9 @@
 import { useState, type ReactElement } from "react";
 
-import type {
-  ReconcileOutcome,
-  Reconciled,
-} from "../../contract/conversation/reconcile-contract.ts";
+import type { Reconciled } from "../../contract/conversation/reconcile-contract.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
-
-const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
-  not_started: "Never reached the agent (checked its history)",
-  completed: "Finished while Markhor was down (recovered from the agent's history)",
-  interrupted: "Stopped when Markhor restarted",
-};
+import { recoveryLines } from "./recovery-lines.ts";
 
 type SendAgainState =
   | { kind: "idle" }
@@ -55,14 +47,19 @@ export function RecoveryNote(props: {
   commandId: string;
 }): ReactElement | null {
   const { outcome } = props.recovery;
+  const lines = recoveryLines(props.recovery);
 
-  if (outcome === "unknown") {
+  if (lines.length === 0) {
     return null;
   }
 
   return (
     <div className="message-actions">
-      <p className="message-hint">{RECOVERY_TEXT[outcome]}</p>
+      {lines.map((line) => (
+        <p key={line} className="message-hint">
+          {line}
+        </p>
+      ))}
       {outcome === "not_started" && <SendAgain commandId={props.commandId} />}
     </div>
   );

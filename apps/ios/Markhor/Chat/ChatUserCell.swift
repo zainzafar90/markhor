@@ -5,6 +5,7 @@ final class ChatUserCell: UICollectionViewCell {
     private let text = UILabel()
     private let chips = UIStackView()
     private let footer = UIStackView()
+    private let notes = UIStackView()
     private let column = UIStackView()
     private var commandId: String?
     private var resolve: ((String, SendResolution) -> Void)?
@@ -19,6 +20,8 @@ final class ChatUserCell: UICollectionViewCell {
         chips.spacing = 6
         footer.spacing = 4
         footer.alignment = .center
+        notes.axis = .vertical
+        notes.alignment = .trailing
         buildLayout()
         applyTheme()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: ChatUserCell, _) in
@@ -31,7 +34,7 @@ final class ChatUserCell: UICollectionViewCell {
     }
 
     func configure(_ row: ChatRow, actions: ChatRowActions) {
-        guard case .user(let body, let attachments, let sendState, let command, _) = row.body else {
+        guard case .user(let body, let attachments, let sendState, let command, _, let recovery) = row.body else {
             return
         }
 
@@ -43,6 +46,19 @@ final class ChatUserCell: UICollectionViewCell {
         attachments.forEach { chips.addArrangedSubview(ChatAttachmentChip(name: $0.name, isImage: $0.isImage)) }
         chips.isHidden = attachments.isEmpty
         configureState(sendState)
+        configureNotes(recovery)
+    }
+
+    private func configureNotes(_ lines: [String]) {
+        notes.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        notes.isHidden = lines.isEmpty
+        lines.forEach { line in
+            let label = caption(line, tone: .r4(\.faint))
+
+            label.numberOfLines = 0
+            label.textAlignment = .right
+            notes.addArrangedSubview(label)
+        }
     }
 
     private func configureState(_ value: SendState) {
@@ -96,6 +112,7 @@ final class ChatUserCell: UICollectionViewCell {
         column.spacing = 2
         column.addArrangedSubview(bubble)
         column.addArrangedSubview(footer)
+        column.addArrangedSubview(notes)
         column.pin(to: contentView, top: 6, bottom: 6)
         NSLayoutConstraint.activate([
             inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),

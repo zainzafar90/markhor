@@ -28,6 +28,7 @@ pub fn pending_row(state: &ChatState, id: &str, index: usize) -> (String, RowBod
             state: pending.state,
             command_id: Some(id.to_owned()),
             sent_at: None,
+            recovery: Vec::new(),
         },
     )
 }
