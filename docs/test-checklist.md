@@ -38,6 +38,10 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P2 · **Layout parity**: Needs a device check (not run): iPhone keyboard (`visualViewport` sizing, scroll reset), safe-area insets on a notched device, the composer budget, overlay heights, drawer bottom padding.
 - 2026-10-25 · P2 · **Phone push**: Unverified: Apple accepting the VAPID `sub` (`mailto:push@example.com`), the iOS Home Screen install and permission flow, a tap opening the chat on iOS.
 - 2026-10-25 · P3 · **Run notifications**: Run notifications use `new Notification` (`apps/web/src/notifications/run-notifier.ts`) and were not checked with a real permission prompt.
+- 2026-10-31 · P2 · **Phone reconnect**: Reconnect on network change is tested only in core tests, a simulator launch and an Android compile. No real phone, no Airplane Mode or Tailscale toggle, no Android run.
+- 2026-10-31 · P3 · **First real iPhone run**: Not yet run on the phone: the Deck note, new chat failure, tool row masking.
+- 2026-10-31 · P2 · **Ship pass**: The phone keyboard fix needs a real iPhone. Long-press and touch retests were emulated. VoiceOver is unchecked.
+- 2026-10-30 · P3 · **iOS simulator first use**: Not tried: permission approval, attachments, Queue, a project chat, chat moves, sending from the desktop.
 
 ## Real Android
 
@@ -47,6 +51,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-29 · P2 · **Android shell (Tauri 2)**: Not verified: a real Keystore key invalidation (only a corrupt record was simulated), haptics and external links in the system browser, whether a redirect to `http://tauri.localhost` always serves bundled content on a device, a physical device and the release APK at runtime.
 - 2026-10-29 · P2 · **Android shell (Tauri 2)**: The pair page in dark mode and on iOS 16 is not verified.
 - 2026-10-29 · P3 · **Android shell (Tauri 2)**: Status and navigation bars show a faint window tint and keyboard avoidance is unchecked.
+- 2026-11-02 · P2 · **Phone several servers**: A busy vault on a lone secondary Android slot can still cancel Android's checks.
 
 ## Real Mac
 
@@ -64,6 +69,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P2 · **Tauri shell**: Real sleep, Dock Quit and a shortcut taken by another app are untested.
 - 2026-10-25 · P2 · **Mac install**: launchd may not stop an agent that detaches from Markhor's process group (systemd's `KillMode=control-group` covers it on the VPS).
 - 2026-10-25 · P2 · **Mac install**: Start at login and wake after sleep are untested.
+- 2026-10-26 · P2 · **Dictation**: Nothing ran with a real mic or audio: macOS permission prompts, on-device recognition, press to Listening (300 ms) and release to text (800 ms) are the manual S27 half. The window hooks were not run in a live app. Developer ID signing was not tried (the ad-hoc bundle showed the microphone entitlement). The bundled app was not built, so the `Info.plist` merge is unverified. macOS Dictation in Chrome, Safari and the app, and the iPhone and Android keyboard mic, were not tried on a device or with Fn Fn.
 
 ## Live agent
 
@@ -102,6 +108,11 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P3 · **Usage**: Sub-agent usage: Codex child threads and OpenCode child sessions are not counted (marked `children_unknown`), and the child usage format is unverified without real agents.
 - 2026-10-25 · P2 · **Session import and to-do panel**: Validate a real task-file/list-identity fixture before adopting an import-time read; never request TaskList from the agent.
 - 2026-10-24 · P2 · **Recovery (roadmap)**: Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against their fakes; the first real crash on the VPS is the live test.
+- 2026-11-07 · P2 · **Timeline fold**: Claude Code sends only elapsed seconds for tool output (CLI design), and Cursor's live tool text was not checked, so it may arrive only at the end (spec docs/superpowers/specs/2026-11-07-timeline-fold-design.md).
+- 2026-10-31 · P2 · **Antigravity**: Not run against Google's real binary. `gemini-api-key` and `agent-platform` need credentials that were never handled
+- 2026-10-31 · P2 · **Cursor adapter**: `--sandbox enabled` is not used.
+- 2026-10-25 · P2 · **pi adapter**: Not run against a real pi: the guard extension loading (`--extension`, `import type`), `get_commands` listing it, `--session-id` resume, `agent_settled` and `abort` order. Only the fake proves them. Gaps are in `crates/adapter-pi/PROTOCOL.md`.
+- 2026-10-25 · P2 · **Usage and limits**: Claude `rate_limit_event` with utilization and `unifiedWindows` is fixture-tested only, not seen live.
 
 ## VPS and Linux
 
@@ -169,6 +180,17 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P3 · **Git actions**: S23 browser paint and the idle bar are not measured, the bench times the server only.
 - 2026-10-25 · P3 · **Motion**: S3 event to paint p95 varies by about 4 ms between runs of one build.
 - 2026-10-25 · P3 · **Bench S8**: No per-frame screenshot or CDP frame-stepping check backs it.
+- 2026-10-30 · P2 · **Bench S16 import group**: S16 misses its 8 ms p95 target on Chromium (45.6, 25.3, 27.0 ms, one long task each). Investigate separately.
+- 2026-10-29 · P2 · **Bench v0.1.0**: S13 count after typing swings 111 to 620 ms and fails on Chrome and WebKit. Small WebKit and Chrome misses at the time: S1 warm switch p95 21 ms (gate 20), S3 event to paint 22 to 31 ms (20), S7 18 ms (16), S13 Enter to match 21 ms (20) and two 56 ms long tasks while scrolling with highlights.
+- 2026-10-28 · P2 · **Speed work**: A second tab's event to paint is about 23 ms on Chrome (S3 B, cause not isolated).
+- 2026-10-27 · P2 · **Bench regressions**: None diagnosed.
+- 2026-10-26 · P3 · **Preview bench S40**: The bench measures the server over loopback with a Node stand-in for a dev server (no browser, no Vite HMR, no tailnet hop). The tunnel gate does not parse WebSocket frames. The asset gate (+10%) held at 8%.
+- 2026-10-26 · P2 · **Read aloud**: No network-silence script (S18) was run for reading.
+- 2026-10-26 · P3 · **Terminal bench S41**: The bench measures the server side only.
+- 2026-10-26 · P2 · **File editor**: S32 WebKit miss: a 1 MiB file keypress is 41 ms p95 on desktop WebKit (target 16 ms desktop, 33 ms iPhone; Chrome 13.8 ms). A virtual text layer would be the next step.
+- 2026-10-26 · P2 · **Open in editor**: S25 browser gates not run.
+- 2026-10-26 · P2 · **Turn diffs**: A 200-file "to now" diff is folder-read bound (114 to 417 ms against 150 ms, by machine load).
+- 2026-10-25 · P3 · **Bench S8**: S8 reads each frame's last layout pass (a ResizeObserver tick), not painted pixels.
 
 ## Real browsers and services
 
@@ -178,3 +200,4 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **Shortcut registry**: The reserved OS and browser key lists are a starter set; per-browser behaviour is untested.
 - 2026-10-25 · P2 · **WebKit speed**: The iOS Simulator Safari path is not built; it needs a simulator with Web Inspector automation.
 - 2026-10-25 · P2 · **Git actions**: `gh pr merge` with branch protection or merge queues was only run against a fake gh.
+- 2026-10-25 · P2 · **Phone push**: Web Push is proven only by RFC 8291 vectors, unit tests and a local service worker in Chromium; no push went through a real push service or device.
