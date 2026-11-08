@@ -73,7 +73,7 @@ pub fn parse(source: &str) -> Parsed {
             Event::Text(text) => text_in(&mut build, &text, false),
             Event::Code(text) => text_in(&mut build, &text, true),
             Event::Html(text) | Event::InlineHtml(text) => text_in(&mut build, &text, false),
-            Event::SoftBreak => text_in(&mut build, " ", false),
+            Event::SoftBreak => text_in(&mut build, "\n", false),
             Event::HardBreak => text_in(&mut build, "\n", false),
             Event::TaskListMarker(done) => {
                 if let Some(Node::Item(checked, ..)) = build.stack.last_mut() {

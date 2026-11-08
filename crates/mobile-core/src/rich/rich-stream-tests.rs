@@ -174,3 +174,13 @@ fn the_tail_is_parsed_once_per_update() {
 
     assert_eq!(blocks.len(), 501);
 }
+
+#[test]
+fn a_single_line_break_stays_a_newline() {
+    let blocks = render("rename the field\nupdate the tests", false);
+    let RichBlock::Paragraph { spans } = &blocks[0] else {
+        panic!("paragraph");
+    };
+
+    assert_eq!(texts(spans), "rename the field\nupdate the tests");
+}
