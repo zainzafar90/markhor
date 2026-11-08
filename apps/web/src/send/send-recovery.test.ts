@@ -44,9 +44,7 @@ test("corrupt records are shown as broken and never sent", async () => {
     command_id: commandId,
     conversation_id: CONVERSATION,
     kind: "queue_next",
-    text: "x",
     model: null,
-    steer: true,
   };
 
   storage.setItem(sendStorageKey(ENVIRONMENT, "01920000-0000-7000-8000-00000000a011"), "{not json");

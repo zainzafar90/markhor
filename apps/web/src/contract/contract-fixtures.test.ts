@@ -106,7 +106,7 @@ for (const file of files) {
     assert.equal(parsed.ok, true, parsed.ok ? "" : parsed.error);
   });
 
-  test(`fixture ${file} rejects unknown and missing fields`, () => {
+  test(`fixture ${file} ignores unknown fields and rejects missing ones`, () => {
     const read = readerFor(file);
     assert.ok(read);
 
@@ -114,7 +114,11 @@ for (const file of files) {
       ...(OPTIONAL_FIELDS[file] ?? []),
       ...(GROWN_OPTIONAL[file] ?? []),
     ])) {
-      assert.equal(parseWith(read, mutation.value).ok, false, `${file}: ${mutation.label}`);
+      assert.equal(
+        parseWith(read, mutation.value).ok,
+        mutation.unknown,
+        `${file}: ${mutation.label}`,
+      );
     }
   });
 }

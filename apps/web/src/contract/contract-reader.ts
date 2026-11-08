@@ -27,18 +27,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function checkKeys(
-  fields: Record<string, unknown>,
-  path: string,
-  keys: readonly string[],
-  optional: readonly string[],
-): void {
-  for (const key of Object.keys(fields)) {
-    if (!keys.includes(key) && !optional.includes(key)) {
-      fail(path, `unknown field "${key}"`);
-    }
-  }
-
+function checkKeys(fields: Record<string, unknown>, path: string, keys: readonly string[]): void {
   for (const key of keys) {
     if (!Object.hasOwn(fields, key)) {
       fail(path, `missing field "${key}"`);
@@ -78,18 +67,18 @@ function asBool(value: unknown, path: string): boolean {
   return value;
 }
 
-/* optional keys may be absent, read as null */
+/* unknown fields ignored; newer servers add them */
 export function readExact(
   value: unknown,
   path: string,
   keys: readonly string[],
-  optional: readonly string[] = [],
+  _optional: readonly string[] = [],
 ): Reader {
   if (!isRecord(value)) {
     return fail(path, "expected object");
   }
 
-  checkKeys(value, path, keys, optional);
+  checkKeys(value, path, keys);
 
   const at = (key: string): string => `${path}.${key}`;
 

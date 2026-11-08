@@ -22,16 +22,16 @@ function* objectNodes(value: unknown): Generator<Record<string, unknown>> {
 export function mutations(
   fixture: unknown,
   optional: readonly string[],
-): Array<{ label: string; value: unknown }> {
+): Array<{ label: string; value: unknown; unknown: boolean }> {
   const count = [...objectNodes(fixture)].length;
-  const result: Array<{ label: string; value: unknown }> = [];
+  const result: Array<{ label: string; value: unknown; unknown: boolean }> = [];
 
   for (let index = 0; index < count; index += 1) {
     const extra = structuredClone(fixture);
     const node = [...objectNodes(extra)][index];
     assert.ok(node);
     node["zz_unknown"] = 1;
-    result.push({ label: `unknown field in node ${index}`, value: extra });
+    result.push({ label: `unknown field in node ${index}`, value: extra, unknown: true });
 
     const required = Object.keys(node).filter(
       (name) => name !== "zz_unknown" && !optional.includes(name),
@@ -42,7 +42,11 @@ export function mutations(
       const target = [...objectNodes(missing)][index];
       assert.ok(target);
       delete target[key];
-      result.push({ label: `missing "${key}" in node ${index}`, value: missing });
+      result.push({
+        label: `missing "${key}" in node ${index}`,
+        value: missing,
+        unknown: false,
+      });
     }
   }
 

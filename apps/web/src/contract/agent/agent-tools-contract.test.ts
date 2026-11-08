@@ -35,10 +35,10 @@ test("the agent-tools fixtures read, so a server change shows up here", () => {
   assert.equal(readProjectAgentToolsReply(fixture("reply-project-agent-tools")).enabled, true);
 });
 
-test("an agent-tools body with an extra key is refused", () => {
+test("an agent-tools body with an extra key still reads", () => {
   const body = { ...fixture("project-agent-tools"), extra: 1 };
 
-  assert.equal(parseWith(readProjectAgentTools, body).ok, false);
+  assert.equal(parseWith(readProjectAgentTools, body).ok, true);
 });
 
 test("mcp.tool_called reads instead of failing as an unknown event", () => {

@@ -26,10 +26,12 @@ test("a weekday outside 0 to 6 is refused", () => {
   assert.equal(parseWith((value) => readSchedule(value, "s"), week).ok, false);
 });
 
-test("a target carrying a permission mode is refused, since runs never raise one", () => {
+test("a target carrying a permission mode drops it, since runs never raise one", () => {
   const target = { ...NEW_CHAT, permission_mode: "full_access" };
+  const parsed = parseWith((value) => readScheduleTarget(value, "t"), target);
 
-  assert.equal(parseWith((value) => readScheduleTarget(value, "t"), target).ok, false);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.ok && "permission_mode" in parsed.value, false);
 });
 
 test("a new-chat target in a mode the server does not know is refused", () => {

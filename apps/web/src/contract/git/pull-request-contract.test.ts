@@ -68,12 +68,13 @@ test("a write kind outside the contract is refused", () => {
   assert.equal(parseWith(readPrWriteRequest, request).ok, false);
 });
 
-test("a rerun carries no fields beyond its kind", () => {
+test("a rerun ignores fields beyond its kind", () => {
   const rerun = fixture("pr-write-rerun");
   const extra = { ...rerun, write: { kind: "rerun", force: true } };
 
   assert.equal(parseWith(readPrWriteRequest, rerun).ok, true);
-  assert.equal(parseWith(readPrWriteRequest, extra).ok, false);
+  assert.equal(parseWith(readPrWriteRequest, extra).ok, true);
+  assert.deepEqual(readPrWriteRequest(extra), readPrWriteRequest(rerun));
 });
 
 test("the rate limit error keeps its reset time", () => {
