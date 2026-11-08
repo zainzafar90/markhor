@@ -3,7 +3,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactElement } from "
 
 import type { TreeNode } from "./file-tree-build.ts";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
-import { treeKey } from "./file-tree-keys.ts";
+import { handleTreeKey } from "./file-tree-list-keys.ts";
 import { FileTreeRow } from "./file-tree-row.tsx";
 
 const OVERSCAN = 10;
@@ -60,35 +60,25 @@ export function FileTreeList(props: ListProps): ReactElement {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    const node = rows[index];
+    handleTreeKey({ rows, index, open: props.open }, event, {
+      move: (to) => {
+        setCursor({ key: props.resetKey, index: to });
+        virtualizer.scrollToIndex(to);
+      },
+      toggle: props.onToggle,
+      open: props.onOpen,
+      menu: (node) => {
+        const anchor = menuAnchor(scroll.current, rowId(index));
 
-    if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
-      const anchor = menuAnchor(scroll.current, rowId(index));
+        if (anchor === null) {
+          return false;
+        }
 
-      if (node && anchor) {
-        event.preventDefault();
         props.onMenu(node, anchor);
-      }
 
-      return;
-    }
-
-    const result = treeKey(rows, index, event.key, props.open);
-
-    if (result.kind === "none") {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (result.kind === "move") {
-      setCursor({ key: props.resetKey, index: result.index });
-      virtualizer.scrollToIndex(result.index);
-    } else if (result.kind === "toggle") {
-      props.onToggle(result.path);
-    } else {
-      props.onOpen(result.path);
-    }
+        return true;
+      },
+    });
   }
 
   return (
