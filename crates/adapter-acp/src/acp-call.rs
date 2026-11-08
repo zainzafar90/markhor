@@ -36,6 +36,39 @@ pub fn refuse_request(conn: &Conn, id: &Value, method: &str) {
     }
 }
 
+/* Some: this message ends the wait */
+pub fn settle(
+    conn: &mut Conn,
+    id: u64,
+    received: Recv,
+    aside: &mut impl FnMut(&str, &Value),
+) -> Option<Result<Value, CallError>> {
+    match received {
+        Recv::Closed(reason) => Some(Err(CallError::Closed(reason))),
+        Recv::Msg(Incoming::Response { id: got, result }) if got == id => {
+            Some(result.map_err(CallError::Rpc))
+        }
+        Recv::Msg(Incoming::Response { id: other, .. }) => {
+            tracing::debug!(other, "response to a call nobody waits for");
+
+            None
+        }
+        Recv::Msg(Incoming::Request {
+            id: asked, method, ..
+        }) => {
+            refuse_request(conn, &asked, &method);
+
+            None
+        }
+        Recv::Msg(Incoming::Notification { method, params }) => {
+            conn.watch.note(&method, &params);
+            aside(&method, &params);
+
+            None
+        }
+    }
+}
+
 pub async fn await_response(
     conn: &mut Conn,
     id: u64,
@@ -44,21 +77,10 @@ pub async fn await_response(
 ) -> Result<Value, CallError> {
     let waiting = async {
         loop {
-            match conn.recv().await {
-                Recv::Closed(reason) => return Err(CallError::Closed(reason)),
-                Recv::Msg(Incoming::Response { id: got, result }) if got == id => {
-                    return result.map_err(CallError::Rpc);
-                }
-                Recv::Msg(Incoming::Response { id: other, .. }) => {
-                    tracing::debug!(other, "response to a call nobody waits for");
-                }
-                Recv::Msg(Incoming::Request {
-                    id: asked, method, ..
-                }) => refuse_request(conn, &asked, &method),
-                Recv::Msg(Incoming::Notification { method, params }) => {
-                    conn.watch.note(&method, &params);
-                    aside(&method, &params);
-                }
+            let received = conn.recv().await;
+
+            if let Some(done) = settle(conn, id, received, &mut aside) {
+                return done;
             }
         }
     };

@@ -114,6 +114,13 @@ def restore(msg_id, params):
         return fail(msg_id, cfg["restore_error"]["code"], cfg["restore_error"]["message"])
     for payload in cfg.get("load_replay", []):
         update(params["sessionId"], payload)
+    time.sleep(cfg.get("restore_sleep", 0))
+    if cfg.get("load_never_answers"):
+        # like Antigravity: replays, then answers only after the next request
+        following = read()
+        if following and following.get("method") == "session/prompt":
+            prompt(following["id"], following["params"])
+        return reply(msg_id, with_modes({}))
     reply(msg_id, with_modes({}))
 
 

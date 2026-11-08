@@ -10,6 +10,10 @@ verbatim:
   `cap_text`).
 - `src/acp-session.rs`: when a failed `session/load` may fall back to a fresh session, and which
   restore method an agent gets (from `mod.rs`: `restore_method`, `session_unrestorable`).
+- `src/acp-load.rs`, `src/acp-session.rs`: `session/resume` is preferred when the agent offers it, and a
+  `session/load` that replays and then goes quiet for two seconds counts as loaded (from T3 Code,
+  Copyright (c) T3 Tools Inc., MIT: `packages/provider-acp/src/server/AcpSessionRuntime.ts`). No polling: the
+  wait is one timer that moves with each replay update.
 - `src/acp-init.rs`: the `initialize` request that declines the client file system and terminal
   (from `mod.rs`: `initialize_params`).
 

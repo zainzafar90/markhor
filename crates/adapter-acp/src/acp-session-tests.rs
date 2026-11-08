@@ -18,8 +18,8 @@ fn rpc(code: i64, message: &str) -> CallError {
 }
 
 #[test]
-fn load_is_preferred_then_resume_and_an_agent_with_neither_has_no_method() {
-    assert_eq!(restore_method(&caps(true, true)), Some("session/load"));
+fn resume_is_preferred_then_load_and_an_agent_with_neither_has_no_method() {
+    assert_eq!(restore_method(&caps(true, true)), Some("session/resume"));
     assert_eq!(restore_method(&caps(true, false)), Some("session/load"));
     assert_eq!(restore_method(&caps(false, true)), Some("session/resume"));
     assert_eq!(restore_method(&caps(false, false)), None);
