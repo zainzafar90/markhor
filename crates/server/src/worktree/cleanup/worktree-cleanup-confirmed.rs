@@ -2,14 +2,13 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use markhor_contract::ids::{ProjectId, WorktreeId};
-use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{KeepReason, RemoveOutcome, Worktree, WorktreeState};
 use markhor_contract::worktree_cleanup::{
     CleanupKept, CleanupReason, CleanupRemoved, CleanupReport, CleanupSkipped,
 };
 
 use crate::op_error::OpError;
-use crate::worktree::cleanup::reason_for;
+use crate::worktree::cleanup::{reason_for, skip_reason};
 use crate::worktree::config::load_rules;
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::guards::{Rules, keep_reasons};
@@ -57,11 +56,7 @@ pub(super) async fn run_confirmed(
             }),
             Err(error) => report.skipped.push(CleanupSkipped {
                 worktree_id: id,
-                reason: match error.code() {
-                    ErrorCode::GitBusy => "Worktree is busy; nothing was removed".into(),
-                    ErrorCode::NotFound => "Worktree no longer exists".into(),
-                    code => format!("Could not inspect or remove this worktree ({code:?})"),
-                },
+                reason: skip_reason(&error),
             }),
         }
     }

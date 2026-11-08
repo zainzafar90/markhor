@@ -27,13 +27,8 @@ impl Session {
             .take_base_note(chat)
     }
 
-    /* one try; a retry would hold the send */
-    pub(crate) async fn pin_model(
-        &self,
-        record: &StoredSend,
-        pairing_gen: u64,
-        chat: ConversationId,
-    ) {
+    /* off the send path; command names the model */
+    pub(crate) fn pin_model(&self, record: &StoredSend, pairing_gen: u64, chat: ConversationId) {
         let Some(model) = record.command.settings.model.clone() else {
             return;
         };
@@ -49,9 +44,11 @@ impl Session {
             return;
         };
 
-        if let Err(failure) = chat_api::change_settings(&pinned, chat, &body).await {
-            tracing::warn!(class = failure.class(), "could not keep the chosen model");
-        }
+        self.handle.spawn(async move {
+            if let Err(failure) = chat_api::change_settings(&pinned, chat, &body).await {
+                tracing::warn!(class = failure.class(), "could not keep the chosen model");
+            }
+        });
     }
 
     pub(crate) fn show_created(&self, record: &StoredSend) {

@@ -95,6 +95,7 @@ impl ChatCtx {
         from_row.or_else(|| match self.pending_state_of(command_id)? {
             SendState::DispatchUnknown => Some(CommandStatus::DispatchUnknown),
             SendState::Failed => Some(CommandStatus::Failed),
+            SendState::Interrupted => Some(CommandStatus::Interrupted),
             SendState::Queued => Some(CommandStatus::Queued),
             SendState::Steering => Some(CommandStatus::Steering),
             _ => None,

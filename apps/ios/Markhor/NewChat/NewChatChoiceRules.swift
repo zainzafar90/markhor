@@ -21,6 +21,13 @@ enum NewChatChoiceRules {
     static func offersBranches(_ list: BranchList?) -> Bool {
         list?.branches.contains { $0.name != list?.startsFrom } == true
     }
+
+    /* a local `origin/x` hides the remote one; git resolves it too */
+    static func menuBranches(_ branches: [BranchOption]) -> [BranchOption] {
+        branches.filter { option in
+            option.isRemote == false || !branches.contains { $0.name == option.name && !$0.isRemote }
+        }
+    }
 }
 
 extension ServerProjects {

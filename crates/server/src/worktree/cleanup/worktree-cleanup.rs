@@ -2,7 +2,7 @@ use futures::StreamExt;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{RemoveOutcome, Worktree, WorktreeState};
 use markhor_contract::worktree_cleanup::{
-    CleanupKept, CleanupReason, CleanupRemoved, CleanupReport,
+    CleanupKept, CleanupReason, CleanupRemoved, CleanupReport, CleanupSkipped,
 };
 
 use crate::op_error::OpError;
@@ -45,7 +45,18 @@ pub async fn apply_rules(
     };
 
     for (record, reason) in decided {
-        let reason = reason?;
+        let reason = match reason {
+            Ok(reason) => reason,
+            Err(error) => {
+                tracing::warn!(worktree_id = %record.worktree_id, %error, "could not inspect worktree");
+                report.skipped.push(CleanupSkipped {
+                    worktree_id: record.worktree_id,
+                    reason: skip_reason(&error),
+                });
+
+                continue;
+            }
+        };
 
         if record.state == WorktreeState::Active && reason == Some(CleanupReason::Merged) {
             mark_merged(ctx, record, dry_run).await;
@@ -65,6 +76,14 @@ pub async fn apply_rules(
     }
 
     Ok(report)
+}
+
+pub(super) fn skip_reason(error: &OpError) -> String {
+    match error.code() {
+        ErrorCode::GitBusy => "Worktree is busy; nothing was removed".into(),
+        ErrorCode::NotFound => "Worktree no longer exists".into(),
+        code => format!("Could not inspect or remove this worktree ({code:?})"),
+    }
 }
 
 /* idle only for settled chats */

@@ -148,3 +148,15 @@ async fn confirmed_missing_and_out_of_scope_ids_are_reported() {
     assert_eq!(report.skipped[1].worktree_id, world.id);
     assert!(world.folder.exists());
 }
+
+#[tokio::test]
+async fn one_unreadable_worktree_does_not_abort_the_pass() {
+    let world = world().await;
+
+    std::fs::remove_dir_all(&world.folder).unwrap();
+
+    let report = preview(&world).await;
+
+    assert_eq!(report.skipped.len(), 1);
+    assert_eq!(report.skipped[0].worktree_id, world.id);
+}
