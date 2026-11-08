@@ -55,8 +55,10 @@ impl ClaudeAdapter {
     fn warm_process(&self, request: &TurnRequest) -> Option<ParkedClaude> {
         let mut parked = self.parking.take(request.conversation_id)?;
 
-        (parked.alive() && parked.holds(&request.native_session_id, request.resume))
-            .then_some(parked)
+        (parked.alive()
+            && !parked.credentialed()
+            && parked.holds(&request.native_session_id, request.resume))
+        .then_some(parked)
     }
 }
 

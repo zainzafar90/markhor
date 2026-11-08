@@ -5,6 +5,8 @@ pub struct ToolOutput {
     pub value: Value,
     /* child chat the call acted on, for journal */
     pub target: Option<ConversationId>,
+    /* journal row already committed with the mutation */
+    pub journaled: bool,
 }
 
 impl ToolOutput {
@@ -12,6 +14,7 @@ impl ToolOutput {
         Self {
             value,
             target: None,
+            journaled: false,
         }
     }
 
@@ -19,6 +22,14 @@ impl ToolOutput {
         Self {
             value,
             target: Some(target),
+            journaled: false,
+        }
+    }
+
+    pub fn journaled(self) -> Self {
+        Self {
+            journaled: true,
+            ..self
         }
     }
 }

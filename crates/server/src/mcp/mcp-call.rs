@@ -36,7 +36,16 @@ pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) 
             (McpOutcome::Refused, None, reply)
         }
         Ok(()) => {
-            finished(still_allowed(app, scope, name, dispatch(app, scope, name, args).await).await)
+            let result =
+                still_allowed(app, scope, name, dispatch(app, scope, name, args).await).await;
+            let journaled = result.as_ref().is_ok_and(|output| output.journaled);
+            let finished = finished(result);
+
+            if journaled {
+                return finished.2;
+            }
+
+            finished
         }
     };
     let reason = (outcome != McpOutcome::Ok).then(|| reply.text.clone());
