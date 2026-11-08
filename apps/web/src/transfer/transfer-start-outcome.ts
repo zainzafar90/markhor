@@ -33,3 +33,20 @@ export function startOutcome(result: ApiResult<TransferView>): StartOutcome {
 
   return { kind: "failed", message: failureText(result), keepId: false };
 }
+
+export type RunState =
+  | { kind: "idle" }
+  /* reading a move already running on hub */
+  | { kind: "loading" }
+  | { kind: "starting" }
+  /* recover: id of the unreadable move */
+  | { kind: "failed"; message: string; recover: string | null }
+  | { kind: "tracking"; view: TransferView; problem: string | null };
+
+export function readFailure(transferId: string, message: string): RunState & { kind: "failed" } {
+  return { kind: "failed", message, recover: transferId };
+}
+
+export function startFailure(message: string): RunState & { kind: "failed" } {
+  return { kind: "failed", message, recover: null };
+}

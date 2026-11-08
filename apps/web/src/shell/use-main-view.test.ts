@@ -68,13 +68,24 @@ const failedCreation: CreationState = {
 
 test("a failed worktree chat links to that project's worktree settings", () => {
   assert.deepEqual(
-    changeBaseView(failedCreation),
+    changeBaseView(failedCreation, null),
     settingsView("worktrees", { envKey: "env-1", projectId: "p1" }),
   );
 });
 
 test("only a failed worktree chat in a project gets the change-base link", () => {
-  assert.equal(changeBaseView({ ...failedCreation, mode: "in_folder" }), null);
-  assert.equal(changeBaseView({ ...failedCreation, projectId: null }), null);
-  assert.equal(changeBaseView({ ...failedCreation, kind: "creating" }), null);
+  assert.equal(changeBaseView({ ...failedCreation, mode: "in_folder" }, "worktree"), null);
+  assert.equal(changeBaseView({ ...failedCreation, projectId: null }, "worktree"), null);
+  assert.equal(changeBaseView({ ...failedCreation, kind: "creating" }, "worktree"), null);
+});
+
+test("an ordinary New chat (mode null) gets the link only when the saved default is a worktree", () => {
+  const ordinary = { ...failedCreation, mode: null };
+
+  assert.deepEqual(
+    changeBaseView(ordinary, "worktree"),
+    settingsView("worktrees", { envKey: "env-1", projectId: "p1" }),
+  );
+  assert.equal(changeBaseView(ordinary, "in_folder"), null);
+  assert.equal(changeBaseView(ordinary, null), null);
 });

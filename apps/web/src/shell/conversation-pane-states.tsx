@@ -1,6 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { StateArt } from "../art/state-art.tsx";
+import type { ProjectNewChats } from "../contract/git/worktree-settings-contract.ts";
+import { newChatsKey } from "../worktrees/worktree-queries.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { PaneHeader } from "./pane-header.tsx";
 import { changeBaseView, type MainView } from "./use-main-view.ts";
@@ -53,7 +56,12 @@ export function Creating(props: {
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   const { creation, conversationId } = props;
-  const baseFix = changeBaseView(creation);
+  const client = useQueryClient();
+  const saved =
+    creation.projectId === null
+      ? undefined
+      : client.getQueryData<ProjectNewChats>(newChatsKey(creation.envKey, creation.projectId));
+  const baseFix = changeBaseView(creation, saved?.start_in ?? null);
 
   return (
     <>

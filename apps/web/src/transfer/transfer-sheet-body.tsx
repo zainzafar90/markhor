@@ -41,7 +41,8 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
     resume: props.resume,
     onView: refresh,
   });
-  const recovery = recoveryNote(run.kind === "failed" ? run.message : null, props.resume);
+  const failed = run.kind === "failed" ? run : null;
+  const recovery = recoveryNote(failed?.message ?? null, failed?.recover ?? null);
   const planning = recovery === null && (run.kind === "idle" || run.kind === "failed");
   const request = useMemo(
     () =>
@@ -73,8 +74,16 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
     );
   }
 
-  if (recovery !== null) {
-    return <TransferRecoveryView note={recovery} onResolve={reread} onCancel={undoResumed} />;
+  if (recovery !== null && failed?.recover != null) {
+    const id = failed.recover;
+
+    return (
+      <TransferRecoveryView
+        note={recovery}
+        onResolve={() => reread(id)}
+        onCancel={() => undoResumed(id)}
+      />
+    );
   }
 
   if (!planning || !target) {

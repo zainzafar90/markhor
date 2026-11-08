@@ -1,4 +1,4 @@
-import { CAPPED, NO_SPEECH, type Notice } from "./dictation-notice.ts";
+import { CAPPED, MIC_MAY_BE_ON, NO_SPEECH, type Notice } from "./dictation-notice.ts";
 import type { RecognizerEvent, RecognizerKind, TakeHandle } from "./dictation-recognizer.ts";
 import {
   clockVerdict,
@@ -11,7 +11,7 @@ import {
   type PressSource,
   type ReleaseOutcome,
 } from "./dictation-take.ts";
-import type { Mode, TakeView } from "./dictation-take-types.ts";
+import type { Mode, TakeDeps, TakeView } from "./dictation-take-types.ts";
 
 /* one take, press to inserted words */
 export type Run<C> = {
@@ -56,6 +56,23 @@ export function newRun<C>(start: {
     stopTick: null,
     stopGrace: null,
   };
+}
+
+/* falls back to last partial */
+export function deliverText<C>(
+  deps: Pick<TakeDeps<C>, "finish">,
+  run: Run<C>,
+  text: string,
+): Notice | null {
+  const spoken = text.trim() === "" ? run.partial : text;
+
+  if (spoken.trim() === "") {
+    return null;
+  }
+
+  run.inserted = spoken.trim();
+
+  return deps.finish({ text: spoken, context: run.context });
 }
 
 export function retainHandle(run: Run<unknown>, handle: TakeHandle, active: boolean): void {
@@ -150,4 +167,28 @@ export function settledNote(
   }
 
   return run.capped ? CAPPED : null;
+}
+
+type Shown = { get(): { notice: Notice | null }; show(notice: Notice | null): void };
+
+/* an unconfirmed close shows until real end */
+export function cancelHandle(handle: TakeHandle | null, shown: Shown): void {
+  handle?.cancel().then(
+    (closed) => {
+      if (closed) {
+        return;
+      }
+
+      shown.show(MIC_MAY_BE_ON);
+      handle.closed?.then(() => {
+        if (shown.get().notice === MIC_MAY_BE_ON) {
+          shown.show(null);
+        }
+      });
+    },
+    (error: unknown) => {
+      console.error("markhor: dictation cancel failed", error);
+      shown.show(MIC_MAY_BE_ON);
+    },
+  );
 }

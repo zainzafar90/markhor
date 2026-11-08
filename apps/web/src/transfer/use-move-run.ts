@@ -10,23 +10,23 @@ import type { TransferApi } from "./transfer-api.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { POLL_MS, pollStep } from "./transfer-poll.ts";
 import { isSettled } from "./transfer-progress.ts";
-import { failureText, startOutcome } from "./transfer-start-outcome.ts";
+import {
+  failureText,
+  readFailure,
+  startFailure,
+  startOutcome,
+  type RunState,
+} from "./transfer-start-outcome.ts";
 
-export type RunState =
-  | { kind: "idle" }
-  /* reading a move already running on hub */
-  | { kind: "loading" }
-  | { kind: "starting" }
-  | { kind: "failed"; message: string }
-  | { kind: "tracking"; view: TransferView; problem: string | null };
+export type { RunState };
 
 type MoveRun = {
   run: RunState;
   start(request: PreviewTransferRequest): void;
   cancel(): void;
-  /* resumed move the hub could not read */
-  reread(): void;
-  undoResumed(): void;
+  /* unreadable move, by its own id */
+  reread(transferId: string): void;
+  undoResumed(transferId: string): void;
   reset(): void;
 };
 
@@ -65,13 +65,13 @@ export function useMoveRun(input: {
   }, []);
 
   const settleRead = useCallback(
-    (result: ApiResult<TransferView>) => {
+    (failedId: string, result: ApiResult<TransferView>) => {
       if (result.kind === "ok") {
         accept(result);
         return;
       }
 
-      setRun({ kind: "failed", message: failureText(result) });
+      setRun(readFailure(failedId, failureText(result)));
     },
     [accept],
   );
@@ -81,22 +81,24 @@ export function useMoveRun(input: {
       return;
     }
 
-    void hub.getMove(resume).then(settleRead);
+    void hub.getMove(resume).then((result) => settleRead(resume, result));
   }, [hub, resume, settleRead]);
 
-  const reread = useCallback(() => {
-    if (resume !== null) {
+  const reread = useCallback(
+    (id: string) => {
       setRun({ kind: "loading" });
-      void hub.resolveMove(resume).then(settleRead);
-    }
-  }, [hub, resume, settleRead]);
+      void hub.resolveMove(id).then((result) => settleRead(id, result));
+    },
+    [hub, settleRead],
+  );
 
-  const undoResumed = useCallback(() => {
-    if (resume !== null) {
+  const undoResumed = useCallback(
+    (id: string) => {
       setRun({ kind: "loading" });
-      void hub.cancelMove(resume).then(settleRead);
-    }
-  }, [hub, resume, settleRead]);
+      void hub.cancelMove(id).then((result) => settleRead(id, result));
+    },
+    [hub, settleRead],
+  );
 
   useEffect(() => {
     if (pollId === null) {
@@ -145,7 +147,7 @@ export function useMoveRun(input: {
         }
 
         transferId.current = outcome.keepId ? id : null;
-        setRun({ kind: "failed", message: outcome.message });
+        setRun(startFailure(outcome.message));
       });
     },
     [hub, accept],

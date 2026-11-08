@@ -19,6 +19,12 @@ export function notSavedNotice(text: string): Notice {
   return { kind: "error", text: `Could not save what you said: ${text}`, action: null };
 }
 
+export const MIC_MAY_BE_ON: Notice = {
+  kind: "error",
+  text: "Microphone may still be on. Reload to stop it.",
+  action: null,
+};
+
 export const CAPPED = info("Stopped at the 2 minute limit");
 
 const DENIED_APP =
