@@ -1,15 +1,9 @@
 import type { ReactElement } from "react";
 
-import { PHONE_MAX_PX } from "../../shell/use-shell-width.ts";
+import { usePanelWidth } from "../../shell/use-shell-width.ts";
 import type { PrThread } from "../../contract/git/pull-request-conversation-contract.ts";
 import { PrAuthorLine, PrBody } from "./pr-comment-view.tsx";
 import { PrThreadActions } from "./pr-thread-actions.tsx";
-
-function onPhone(): boolean {
-  return typeof window.matchMedia === "function"
-    ? window.matchMedia(`(max-width: ${PHONE_MAX_PX}px)`).matches
-    : false;
-}
 
 function threadWhere(thread: PrThread): string {
   return thread.line === null ? thread.path : `${thread.path}:${thread.line}`;
@@ -26,6 +20,7 @@ export function PrThreadCard(props: {
   compact?: boolean;
 }): ReactElement {
   const { thread } = props;
+  const phone = usePanelWidth() === "phone";
   const replies = Math.max(0, thread.comments.length - 1);
   const more = hiddenReplies(thread);
   const tags = [
@@ -35,7 +30,7 @@ export function PrThreadCard(props: {
   ];
 
   return (
-    <details className="pr-thread" open={!(props.compact === true && onPhone())}>
+    <details className="pr-thread" open={!(props.compact === true && phone)}>
       <summary>
         <span className="panel-mono">{threadWhere(thread)}</span>
         {tags.map(
