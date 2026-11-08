@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use support::client::Client;
 use support::control::{queue_state, resume};
 use support::flow::{create_conversation, send, send_new, wait_status};
+use support::recovery::database;
 use support::server::TestServer;
 
 /* web derives the same pair; see retry-derived-id.test.ts */
@@ -145,6 +146,24 @@ async fn a_retry_never_clears_a_pause_that_is_not_its_failures() {
     assert_eq!(before.as_deref(), Some("dispatch unknown"));
     assert_eq!(retry(&client, chat, RETRY_ID, original).await, 201);
     assert_eq!(paused(&client, chat).await, before, "the pause stays");
+}
+
+#[tokio::test]
+async fn a_pause_written_before_run_proofs_stays_for_resume() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let (chat, original) = failed_original(&client, &adapter).await;
+
+    database(dir.path())
+        .execute("UPDATE conversations SET queue_paused_reason = 'failed'", [])
+        .unwrap();
+
+    assert_eq!(retry(&client, chat, RETRY_ID, original).await, 201);
+    assert_eq!(paused(&client, chat).await.as_deref(), Some("failed"));
+    assert_eq!(resume(&client, chat).await, 200);
+    assert_eq!(paused(&client, chat).await, None);
 }
 
 #[tokio::test]

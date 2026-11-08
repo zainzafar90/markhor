@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { NO_EXTRAS } from "./send-entry.ts";
 import { sendStorageKey } from "./send-record.ts";
 import {
   accepted,
@@ -124,4 +125,22 @@ test("send again on a full browser keeps the original and reports the failure", 
 
   assert.ok(replacement?.kind === "pending");
   assert.notEqual(replacement.command.command_id, original.command.command_id);
+});
+
+test("send again keeps retry_of so the server still checks the pause", async () => {
+  const api = scriptedApi([() => rejected(409, "environment_mismatch")]);
+  const { outbox } = setup(api);
+  const retryOf = "01890a5d-ac96-774b-bcce-b302099a8057";
+  const original = outbox.send(CONVERSATION, "again", ENVIRONMENT, null, {
+    ...NO_EXTRAS,
+    retry_of: retryOf,
+  });
+
+  await settle();
+  outbox.sendAgain(original.command.command_id, ENVIRONMENT);
+
+  const [replacement] = outbox.entries();
+
+  assert.ok(replacement?.kind === "pending");
+  assert.equal(replacement.command.retry_of, retryOf);
 });

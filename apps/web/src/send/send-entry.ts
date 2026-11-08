@@ -70,6 +70,7 @@ export function commandExtras(command: SubmitCommand): SendExtras {
   return {
     attachments: command.attachments ?? [],
     images_as_files: command.images_as_files ?? false,
+    ...(command.retry_of !== undefined && { retry_of: command.retry_of }),
   };
 }
 
