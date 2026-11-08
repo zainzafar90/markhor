@@ -76,6 +76,8 @@ mod reconcile;
 mod reconcile_history;
 #[path = "codex-reference.rs"]
 mod reference;
+#[path = "reference-sandbox.rs"]
+mod reference_sandbox;
 #[path = "codex-rfc3339.rs"]
 mod rfc3339;
 #[path = "codex-session.rs"]
