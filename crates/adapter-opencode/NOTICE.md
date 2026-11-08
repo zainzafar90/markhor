@@ -27,6 +27,9 @@ a `delivery: "steer"` prompt with a caller-chosen `msg_` id, `session.inbox.deli
 `DELETE /api/session/{id}/inbox/{inboxID}` for stranded steers, a completed end held while steers are
 enqueued, and `files: [{uri: "file:///…", name}]` on the first prompt.
 
+`src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
+(`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
+
 Request and message schemas (`delivery`, `SessionInterruptResponse`, `Session.Message.*`,
 `Permission.Source`, `TokenUsage.Info`) follow OpenCode's own `packages/protocol/openapi.json` at
 `843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License).
