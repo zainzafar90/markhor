@@ -3,14 +3,13 @@ use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, RunEndStatus};
 use markhor_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 use markhor_contract::run_end::EndReason;
-use rusqlite::{Connection, params};
+use rusqlite::Connection;
 
 use crate::command::status::set_status;
-use crate::handoff::start::on_run_started;
+use crate::handoff::start::project_run_started;
 use crate::history::block_write::{BlockRow, append_block_text, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
-use crate::rewind::cut::settle_on_start;
 use crate::store::open::EnvironmentMeta;
 
 #[path = "run-record-end.rs"]
@@ -81,13 +80,7 @@ pub fn record_started(
         scope.conversation_id,
         &user_block_id(scope.command_id),
     )?;
-    conn.execute(
-        "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
-        params![scope.conversation_id.to_string(), native_session_id.0],
-    )?;
-    /* before settle_on_start clears the cut */
-    on_run_started(conn, scope.conversation_id, &native_session_id)?;
-    settle_on_start(conn, scope.conversation_id)?;
+    project_run_started(conn, scope.conversation_id, &native_session_id)?;
 
     scope.journal(
         conn,

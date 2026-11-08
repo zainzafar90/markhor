@@ -3,7 +3,7 @@ use markhor_contract::event_tool::ToolCallFacts;
 use markhor_contract::tool_facts::{ToolFacts, tool_facts};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::handoff::start::{on_run_settled, run_delivered};
+use crate::handoff::start::project_run_settled;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, notice_block, text_block, tool_call_block,
@@ -75,9 +75,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             set_command(conn, row, ended_status(status), None)?;
             end_block(conn, row, status, error, reason)?;
 
-            let delivered = run_delivered(conn, row.conversation_id, row.run()?, row.command()?)?;
-
-            on_run_settled(conn, row.conversation_id, row.run()?, delivered)
+            project_run_settled(conn, row.conversation_id, row.run()?, row.command()?)
         }
         Event::RunNotice {
             block_id,

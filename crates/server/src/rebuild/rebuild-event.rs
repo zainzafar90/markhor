@@ -7,7 +7,7 @@ use rusqlite::Connection;
 use crate::conversation::marks_row::save_marks;
 use crate::handoff::chosen::note_chosen;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
-use crate::handoff::start::{on_run_settled, on_run_started, run_delivered};
+use crate::handoff::start::{project_run_settled, project_run_started};
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
@@ -27,7 +27,7 @@ use crate::rebuild::state::{
     touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
-use crate::rewind::{cut::settle_on_start, replay::replay_rewind_event};
+use crate::rewind::replay::replay_rewind_event;
 use crate::run::usage::save_checkpoint;
 use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
@@ -161,15 +161,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         } => {
             set_command(conn, &row, CommandStatus::Running, None)?;
             move_block_to_end(conn, conversation, &user_block_id(row.command()?))?;
-            /* before settle_on_start clears the cut */
-            on_run_started(conn, conversation, &native_session_id)?;
-            settle_on_start(conn, conversation)?;
-            set_conversation(
-                conn,
-                conversation,
-                ConversationColumn::ResumeSession,
-                Some(&native_session_id.0),
-            )
+
+            project_run_started(conn, conversation, &native_session_id)
         }
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)?;
@@ -178,9 +171,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             let Some(run) = row.run_id else {
                 return Ok(());
             };
-            let delivered = run_delivered(conn, conversation, run, row.command()?)?;
 
-            on_run_settled(conn, conversation, run, delivered)
+            project_run_settled(conn, conversation, run, row.command()?)
         }
         event @ (Event::RunText { .. }
         | Event::RunReasoning { .. }

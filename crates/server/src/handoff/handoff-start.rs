@@ -5,9 +5,10 @@ use crate::handoff::key::AgentKey;
 use crate::handoff::sessions::{record_seen, record_seen_through, record_started};
 use crate::handoff::state::read_agent;
 use crate::op_error::OpError;
+use crate::rewind::cut::settle_on_start;
 
 /* reported session is chat's but holds nothing */
-pub fn on_run_started(
+fn on_run_started(
     conn: &Connection,
     chat: ConversationId,
     session: &NativeSessionId,
@@ -35,7 +36,7 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
 }
 
 /* answer means prompt and brief were received */
-pub fn run_delivered(
+fn run_delivered(
     conn: &Connection,
     chat: ConversationId,
     run: RunId,
@@ -114,7 +115,7 @@ fn ordinal_of(
 }
 
 /* pick spent only by the run carrying it */
-pub fn on_run_settled(
+fn on_run_settled(
     conn: &Connection,
     chat: ConversationId,
     run: RunId,
@@ -158,4 +159,32 @@ pub fn on_run_settled(
         Some(prompt) => record_seen_through(conn, chat, (&sent.key, &sent.sessions), prompt),
         None => Ok(()),
     }
+}
+
+/* shared by live recording and replay */
+pub fn project_run_started(
+    conn: &Connection,
+    chat: ConversationId,
+    session: &NativeSessionId,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
+        params![chat.to_string(), session.0],
+    )?;
+    /* before settle_on_start clears the cut */
+    on_run_started(conn, chat, session)?;
+
+    settle_on_start(conn, chat)
+}
+
+/* shared by live recording and replay */
+pub fn project_run_settled(
+    conn: &Connection,
+    chat: ConversationId,
+    run: RunId,
+    command: CommandId,
+) -> Result<(), OpError> {
+    let delivered = run_delivered(conn, chat, run, command)?;
+
+    on_run_settled(conn, chat, run, delivered)
 }

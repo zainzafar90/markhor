@@ -6,7 +6,7 @@ use rusqlite::Connection;
 
 use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
-use crate::handoff::start::{on_run_settled, run_delivered};
+use crate::handoff::start::project_run_settled;
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -83,7 +83,5 @@ pub fn record_end_keeping_process(
         }
     }
 
-    let delivered = run_delivered(conn, scope.conversation_id, scope.run_id, scope.command_id)?;
-
-    on_run_settled(conn, scope.conversation_id, scope.run_id, delivered)
+    project_run_settled(conn, scope.conversation_id, scope.run_id, scope.command_id)
 }
