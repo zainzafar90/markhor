@@ -81,7 +81,6 @@ impl ProjectStore {
     }
 }
 
-/* absent is empty; any other failure is an error */
 fn read_user_exclude(path: &Path) -> io::Result<String> {
     match fs::read_to_string(path) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
