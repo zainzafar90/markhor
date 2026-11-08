@@ -22,6 +22,7 @@ import local.markhor.mobile.core.ServerSummary
 import local.markhor.mobile.core.UsageIsland
 import local.markhor.mobile.pair.PairVaults
 import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.ServerView
 import local.markhor.mobile.servers.movedNotice
 
 class MarkhorModel(internal val app: Application) : ClientListener {
@@ -104,7 +105,8 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
     /* listener runs on core thread; hop to main */
     override fun onChange(scope: ChangeScope) {
-        main.post { pull(scope) }
+        val seen = if (scope == ChangeScope.CONNECTION) fleet?.let(servers::read) else null
+        main.post { pull(scope, seen) }
     }
 
     fun openLink(link: String?) {
@@ -163,11 +165,11 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         ChangeScope.entries.forEach { pull(it) }
     }
 
-    private fun pull(scope: ChangeScope) {
+    private fun pull(scope: ChangeScope, seen: ServerView? = null) {
         val held = fleet ?: return
 
         if (scope == ChangeScope.CONNECTION) {
-            servers.note(held).voided.forEach { lostState.tryEmit(it); catchUp.forget(it) }
+            servers.note(seen ?: servers.read(held)).voided.forEach { lostState.tryEmit(it); catchUp.forget(it) }
             noteConnection(held.connectionState())
         }
 
