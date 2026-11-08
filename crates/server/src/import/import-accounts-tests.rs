@@ -81,7 +81,7 @@ fn a_session_only_an_account_folder_has_is_read_from_there() {
     let (default, accounts, project) = two_folders();
     let id = NativeSessionId("a-mid".to_owned());
 
-    assert!(read_any(&default, &accounts, &id, &[project.clone()]).is_ok());
+    assert!(read_any(&default, &accounts, &id, std::slice::from_ref(&project)).is_ok());
     assert_eq!(
         read_any(
             &default,
