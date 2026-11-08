@@ -18,6 +18,7 @@ final class ChatSettingsDraft: ObservableObject {
     @Published var query = ""
     @Published var saving = false
     @Published var problem: String?
+    @Published var modelsNote: String?
     @Published private(set) var pickedAgent: AgentKind
     @Published var pending: PendingSwitchView?
     let agents: [AgentKind]

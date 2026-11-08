@@ -18,15 +18,19 @@ struct NewChatModelMenu: View {
                         }
                     }
                 }
-                ForEach(choices.models, id: \.id) { option in
-                    Button {
-                        Haptics.tick()
-                        choices.pick(model: option)
-                    } label: {
-                        if choices.isPicked(model: option) {
-                            Label(option.label, systemImage: "checkmark")
-                        } else {
-                            Text(option.label)
+                ForEach(ModelProviderGroups.groups(choices.models), id: \.title) { group in
+                    Section(group.title ?? "") {
+                        ForEach(group.models, id: \.id) { option in
+                            Button {
+                                Haptics.tick()
+                                choices.pick(model: option)
+                            } label: {
+                                if choices.isPicked(model: option) {
+                                    Label(option.label, systemImage: "checkmark")
+                                } else {
+                                    Text(option.label)
+                                }
+                            }
                         }
                     }
                 }
@@ -41,6 +45,12 @@ struct NewChatModelMenu: View {
             .accessibilityLabel("Model")
             .accessibilityValue(choices.modelTitle)
             .accessibilityIdentifier("new-chat-model")
+        } else if choices.modelsUnavailable {
+            Text("Models unavailable")
+                .font(.r4(14, .medium))
+                .foregroundStyle(Color.r4(\.faint))
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("new-chat-models-unavailable")
         }
     }
 }

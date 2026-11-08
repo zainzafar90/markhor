@@ -88,6 +88,7 @@ struct ChatSettingsSheet: View {
         let agent = draft.pickedAgent
 
         draft.models = saved(agent)
+        draft.modelsNote = nil
 
         do {
             let found = try await load(agent)
@@ -97,7 +98,10 @@ struct ChatSettingsSheet: View {
             }
         } catch {
             CoreLog.failed("chat-settings-models", error)
-            draft.problem = userMessage(for: error)
+
+            if draft.models == nil {
+                draft.modelsNote = "Models unavailable: \(userMessage(for: error))"
+            }
         }
     }
 

@@ -49,7 +49,21 @@ enum ChatSettingsSelfTest {
             ("browsing another agent keeps the effort", keptEffort()),
             ("the reason names a turn", ChatSettingsDraft.reason(offline: false, busy: true) == ChatSettingsDraft.waitForTurn),
             ("no reason when idle", ChatSettingsDraft.reason(offline: false, busy: false) == nil),
+            ("two providers make two titled groups", providerGroups()),
         ]
+    }
+
+    private static func providerGroups() -> Bool {
+        func option(_ id: String) -> ModelOption {
+            ModelOption(id: id, label: id, isDefault: false, efforts: [], defaultEffort: nil)
+        }
+
+        let mixed = ModelProviderGroups.groups([option("anthropic/a"), option("openai/b"), option("anthropic/c")])
+        let single = ModelProviderGroups.groups([option("anthropic/a"), option("anthropic/c")])
+        let plain = ModelProviderGroups.groups([option("a"), option("b")])
+
+        return mixed.map(\.title) == ["Anthropic", "Openai"] && mixed[0].models.count == 2
+            && single.count == 1 && single[0].title == nil && plain.count == 1
     }
 
     private static func keptEffort() -> Bool {

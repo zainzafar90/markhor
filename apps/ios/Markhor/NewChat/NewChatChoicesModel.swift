@@ -23,6 +23,7 @@ final class NewChatChoicesModel: ObservableObject {
     private var modelTask: Task<Void, Never>?
     private var branchTask: Task<Void, Never>?
     @Published private(set) var models: [ModelOption] = []
+    @Published private(set) var modelsUnavailable = false
     @Published private(set) var branches: BranchList?
     /* nil keeps the server's own choice */
     @Published private(set) var modelId: String?
@@ -94,6 +95,7 @@ final class NewChatChoicesModel: ObservableObject {
     private func reloadModels(_ next: NewChatScope) {
         modelTask?.cancel()
         models = []
+        modelsUnavailable = false
         modelId = nil
 
         guard let agent = next.agent else {
@@ -104,7 +106,12 @@ final class NewChatChoicesModel: ObservableObject {
         modelTask = Task { [weak self] in
             let found = await self?.fetchModels(next, agent: agent)
 
-            guard !Task.isCancelled, let self, self.scope?.keepsModels(in: next) == true, let found else {
+            guard !Task.isCancelled, let self, self.scope?.keepsModels(in: next) == true else {
+                return
+            }
+
+            guard let found else {
+                self.modelsUnavailable = self.models.isEmpty
                 return
             }
 
