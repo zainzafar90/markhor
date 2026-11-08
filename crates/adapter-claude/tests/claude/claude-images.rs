@@ -61,17 +61,23 @@ async fn a_turn_without_images_keeps_plain_string_content() {
 }
 
 #[tokio::test]
-async fn an_image_over_the_api_cap_rides_as_a_path_note_instead() {
+async fn an_image_over_the_api_cap_refuses_the_turn_before_any_prompt_is_written() {
     let fake = fake("replay", "text-turn.jsonl");
     let big = image(&fake, "big.png", &vec![0; INLINE_CAP + 1]);
-    let note = big.path_note();
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), with_images(&fake, vec![big]));
+    let adapter = fake.adapter(fast_timeouts());
+    let started =
+        markhor_contract::adapter::Adapter::start_turn(&adapter, with_images(&fake, vec![big]));
 
-    collect(&mut handle).await;
+    match started {
+        Err(AdapterError::InvalidRequest(reason)) => {
+            assert!(reason.contains("big.png"), "{reason}");
+            assert!(reason.contains("Send as saved paths"), "{reason}");
+        }
+        Err(other) => panic!("wrong error: {other}"),
+        Ok(_) => panic!("an oversized image must not start a turn"),
+    }
 
-    let content = &stdin_lines(&fake)[0]["message"]["content"];
-
-    assert_eq!(*content, format!("Say hello\n\n{note}"));
+    assert!(!fake.log.join("pid").exists(), "no agent was spawned");
 }
 
 #[tokio::test]

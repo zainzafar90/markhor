@@ -44,17 +44,11 @@ pub fn prompt_content(
     request: &TurnRequest,
     config_root: Option<&Path>,
 ) -> Result<Value, AdapterError> {
-    let mut text = request.text.clone();
+    let text = request.text.clone();
     let mut blocks = Vec::new();
 
     for image in &request.images {
-        match image_block(image)? {
-            Some(block) => blocks.push(block),
-            None => {
-                text.push_str("\n\n");
-                text.push_str(&image.path_note());
-            }
-        }
+        blocks.push(image_block(image)?);
     }
 
     let roots = skill_roots(
@@ -78,8 +72,7 @@ pub fn prompt_content(
     Ok(Value::Array(blocks))
 }
 
-/* None: over the inline cap */
-fn image_block(image: &TurnImage) -> Result<Option<Value>, AdapterError> {
+fn image_block(image: &TurnImage) -> Result<Value, AdapterError> {
     let invalid =
         |reason: String| AdapterError::InvalidRequest(format!("image \"{}\" {reason}", image.name));
 
@@ -91,15 +84,16 @@ fn image_block(image: &TurnImage) -> Result<Option<Value>, AdapterError> {
     let size = image.size().map_err(unreadable)?;
 
     if size > INLINE_IMAGE_CAP {
-        tracing::warn!(image = %image.name, size, "image over Claude's inline cap; sent as a path");
-
-        return Ok(None);
+        return Err(invalid(
+            "is over 5 MiB, which Claude cannot take inline; resize it or choose Send as saved paths"
+                .to_owned(),
+        ));
     }
 
     let data = image.base64().map_err(unreadable)?;
 
-    Ok(Some(json!({
+    Ok(json!({
         "type": "image",
         "source": { "type": "base64", "media_type": image.mime, "data": data },
-    })))
+    }))
 }
