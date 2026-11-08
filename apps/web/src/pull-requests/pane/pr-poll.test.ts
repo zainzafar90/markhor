@@ -15,10 +15,10 @@ function checks(state: "pending" | "passing"): PrChecks {
   };
 }
 
-test("checks poll every 30 s while one is pending and every 2 min otherwise", () => {
-  assert.equal(checksPollMs(checks("pending")), 30_000);
-  assert.equal(checksPollMs(checks("passing")), 120_000);
-  assert.equal(checksPollMs(undefined), 120_000);
+test("checks poll every 15 s while one is pending and stop otherwise", () => {
+  assert.equal(checksPollMs(checks("pending")), 15_000);
+  assert.equal(checksPollMs(checks("passing")), false);
+  assert.equal(checksPollMs(undefined), false);
 });
 
 test("a head that differs from the bound one has moved", () => {

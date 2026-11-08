@@ -74,13 +74,13 @@ export function prChecksQuery(
   number: number,
 ): ReadOptions<PrChecksLoad> & {
   refetchIntervalInBackground: boolean;
-  refetchInterval: (query: { state: { data: PrChecksLoad | undefined } }) => number;
+  refetchInterval: (query: { state: { data: PrChecksLoad | undefined } }) => number | false;
 } {
   return {
     queryKey: prChecksKey(session.environment.key, projectId, number),
     staleTime: DETAIL_STALE_MS,
     refetchIntervalInBackground: false,
-    refetchInterval: (query: { state: { data: PrChecksLoad | undefined } }): number => {
+    refetchInterval: (query: { state: { data: PrChecksLoad | undefined } }): number | false => {
       const data = query.state.data;
       const ready =
         data?.kind === "ok" && data.checks.state === "ready" ? data.checks.data : undefined;
