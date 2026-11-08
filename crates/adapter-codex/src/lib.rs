@@ -1,6 +1,8 @@
+#[path = "codex-adapter.rs"]
 mod adapter;
 #[path = "app-server-probe.rs"]
 mod app_server_probe;
+#[path = "codex-approval.rs"]
 mod approval;
 #[path = "approval-pending.rs"]
 mod approval_pending;
@@ -19,22 +21,31 @@ mod codex_version;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
+#[path = "codex-cut.rs"]
 mod cut;
 #[path = "cut-tail.rs"]
 mod cut_tail;
+#[path = "codex-drive.rs"]
 mod drive;
+#[path = "codex-ending.rs"]
 mod ending;
+#[path = "codex-group.rs"]
 mod group;
+#[path = "codex-interrupt.rs"]
 mod interrupt;
+#[path = "codex-items.rs"]
 mod items;
+#[path = "codex-launch.rs"]
 mod launch;
 #[path = "mcp-list.rs"]
 mod mcp_list;
+#[path = "codex-messages.rs"]
 mod messages;
 #[path = "model-list.rs"]
 mod model_list;
 #[path = "model-reset.rs"]
 mod model_reset;
+#[path = "codex-normalize.rs"]
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-mcp-tests.rs"]
@@ -48,16 +59,21 @@ mod normalize_summary_tests;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
+#[path = "codex-question.rs"]
 mod question;
 #[path = "question-pending.rs"]
 mod question_pending;
 #[path = "rate-limits.rs"]
 mod rate_limits;
+#[path = "codex-reconcile.rs"]
 mod reconcile;
 #[path = "reconcile-history.rs"]
 mod reconcile_history;
+#[path = "codex-reference.rs"]
 mod reference;
+#[path = "codex-rfc3339.rs"]
 mod rfc3339;
+#[path = "codex-session.rs"]
 mod session;
 #[cfg(test)]
 #[path = "session-files-tests.rs"]
@@ -83,9 +99,11 @@ mod session_tests;
 mod session_walk;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
+#[path = "codex-stdin.rs"]
 mod stdin;
 #[path = "codex-timeouts.rs"]
 mod timeouts;
+#[path = "codex-turn.rs"]
 mod turn;
 #[path = "turn-fence.rs"]
 mod turn_fence;
@@ -93,7 +111,9 @@ mod turn_fence;
 mod turn_input;
 #[path = "turn-policy.rs"]
 mod turn_policy;
+#[path = "codex-usage.rs"]
 mod usage;
+#[path = "codex-wire.rs"]
 mod wire;
 #[cfg(test)]
 #[path = "wire-tests.rs"]

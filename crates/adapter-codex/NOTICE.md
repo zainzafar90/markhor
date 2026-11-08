@@ -3,16 +3,16 @@
 Parts of this crate are adapted from deesign's `crates/harness/src/codex/`, which is carried
 from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not copied verbatim:
 
-- `src/wire.rs` and `src/session.rs`: the app-server request shapes for `initialize`,
+- `src/codex-wire.rs` and `src/codex-session.rs`: the app-server request shapes for `initialize`,
   `initialized`, `thread/start`, `thread/resume`, `turn/start` and `turn/interrupt`, and the
   `result.thread.id` / `result.turn.id` response fields (from `mod.rs`).
-- `src/ending.rs`: the `turn/completed` status and `turn.error.message` mapping (from
+- `src/codex-ending.rs`: the `turn/completed` status and `turn.error.message` mapping (from
   `turn_outcome.rs` and `normalize.rs`).
-- `src/approval.rs`: the `item/commandExecution/requestApproval` and
+- `src/codex-approval.rs`: the `item/commandExecution/requestApproval` and
   `item/fileChange/requestApproval` method names, the `{"decision":"accept"}` and
   `{"decision":"decline"}` replies, the `item/tool/requestUserInput` method name and the
   `-32601` reply for unsupported server requests (from `control_requests.rs`).
-- `src/normalize.rs` and `src/items.rs`: the delta, item and `thread/tokenUsage/updated` field
+- `src/codex-normalize.rs` and `src/codex-items.rs`: the delta, item and `thread/tokenUsage/updated` field
   names, and the fallback text for agent messages that never streamed (from `normalize.rs`,
   `mod.rs` and the recorded `tests/fixtures/codex/live-0.146.1-multi-agent.jsonl`).
 - `tests/fixtures/fake-codex.sh`: the idea of a scripted fake app-server and its `rid` id
