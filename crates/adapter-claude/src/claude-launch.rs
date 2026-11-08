@@ -6,7 +6,7 @@ use tokio::process::Command;
 
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;
-use crate::cli_version::refuse_old_cli;
+use crate::cli_version::{ThinkingDisplay, refuse_old_cli};
 use crate::configured_model::{native_configured_model, native_thinking_shown};
 use crate::control_args::{control_args, validate_controls};
 use crate::fork_args::fork_args;
@@ -72,6 +72,7 @@ pub fn turn_args(
     request: &TurnRequest,
     roots: &[PathBuf],
     config_root: Option<&Path>,
+    thinking: ThinkingDisplay,
 ) -> Vec<String> {
     let mut args: Vec<String> = [
         "-p",
@@ -86,7 +87,9 @@ pub fn turn_args(
     .map(str::to_owned)
     .collect();
 
-    if native_thinking_shown(Path::new(&request.cwd), config_root) {
+    if thinking == ThinkingDisplay::Supported
+        && native_thinking_shown(Path::new(&request.cwd), config_root)
+    {
         args.push("--thinking-display".to_owned());
         args.push("summarized".to_owned());
     }
@@ -127,7 +130,12 @@ pub fn turn_command(
     let mut command = Command::new(binary);
 
     command
-        .args(turn_args(request, guard.roots(), config_root))
+        .args(turn_args(
+            request,
+            guard.roots(),
+            config_root,
+            ThinkingDisplay::of(binary),
+        ))
         .current_dir(&request.cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
