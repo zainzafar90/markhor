@@ -14,6 +14,7 @@ import { HandoffDivider } from "../../handoff/handoff-divider.tsx";
 import { ForkSeam } from "../../rewind/fork-seam.tsx";
 import { ScheduleResumeButton } from "../../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../../ui/use-reduced-motion.ts";
+import { replyBlocks } from "../../voice/voice-reply-source.ts";
 import { runEndLabel } from "../run/run-end-label.ts";
 import { NoticeRow } from "../run/notice-row.ts";
 import { ReasoningBlock } from "../tool/reasoning-block.tsx";
@@ -92,6 +93,13 @@ function RunStatus(props: {
         {runEndLabel(props.block)}
         {error && <span className="run-error">: {withoutSecrets(error)}</span>}
       </p>
+      {run_id !== null && replyBlocks(props.store.blocks, run_id).length > 0 && (
+        <p className="run-status run-worked">
+          <Suspense fallback={null}>
+            <ReadAloudButton store={props.store} runId={run_id} />
+          </Suspense>
+        </p>
+      )}
       {props.block.reason === "usage_limit" && run_id !== null && (
         <ScheduleResumeButton conversationId={props.store.conversationId} runId={run_id} />
       )}

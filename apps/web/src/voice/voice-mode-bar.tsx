@@ -105,7 +105,7 @@ export function VoiceModeBar(props: {
       data-phase={view.phase}
     >
       <DictationStrip
-        state={{ view: indicatorOf(view), notice }}
+        state={{ view: indicatorOf(view), notice, inserted: null }}
         levels={props.levels}
         escapeHint="Esc ends voice mode"
         onOpenSettings={openSystemSettings}

@@ -34,6 +34,20 @@ test("a held key then release delivers the final text once", () => {
   assert.equal(controller.get().view.phase, "idle");
 });
 
+test("the words that landed stay in state for a screen reader to announce", () => {
+  const { controller, emit } = rig();
+
+  controller.press("key");
+  emit({ kind: "listening" });
+  emit({ kind: "final", text: "hello world" });
+
+  assert.equal(controller.get().inserted, "hello world");
+
+  controller.press("key");
+
+  assert.equal(controller.get().inserted, null);
+});
+
 test("a key tapped under 300 ms cancels and teaches hold-to-talk", () => {
   const { controller, emit, clock, delivered, calls } = rig();
 

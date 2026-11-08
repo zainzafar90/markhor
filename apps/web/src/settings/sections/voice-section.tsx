@@ -11,6 +11,8 @@ import {
   changeVoiceModeSettings,
   useVoiceModeSettings,
 } from "../../voice/use-voice-mode-settings.ts";
+import { speechNote } from "../../voice/voice-speech-note.ts";
+import { shellSpeech } from "../../voice/voice-synth-shell.ts";
 import { SILENCE_CHOICES, type VoiceModeSettings } from "../../voice/voice-mode-settings.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
@@ -50,6 +52,7 @@ function VoiceModeRows(): ReactElement {
   return (
     <SettingsGroup title="Voice mode">
       <PhoneSpeechRow />
+      <SettingsRow title="Read aloud" note={speechNote(shellSpeech() !== null)} />
       <SettingsRow
         title="Pause that ends your turn"
         note="How long you stay quiet before it sends."
