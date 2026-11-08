@@ -87,10 +87,10 @@ async fn a_text_file_named_png_and_an_oversize_image_are_refused() {
     std::fs::write(repo.join("notes.png"), "words").unwrap();
     std::fs::write(repo.join("big.png"), big).unwrap();
 
-    for name in ["notes.png", "big.png"] {
+    for (name, code) in [("notes.png", "unsupported"), ("big.png", "file_too_large")] {
         let reply = image(&client, chat, name).await;
 
-        assert_eq!(error_code(&reply), "unsupported", "{name}: {}", reply.body);
+        assert_eq!(error_code(&reply), code, "{name}: {}", reply.body);
     }
 }
 

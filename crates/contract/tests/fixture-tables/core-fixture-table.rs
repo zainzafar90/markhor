@@ -69,6 +69,15 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
         "tool-result-exit-envelope",
         assert_round_trip::<EventEnvelope>,
     ),
+    ("run-notice-envelope", assert_round_trip::<EventEnvelope>),
+    (
+        "run-notice-compaction-failed-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
+    (
+        "run-notice-approval-refused-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
     ("block-question", assert_round_trip::<Block>),
     ("block-compaction", assert_round_trip::<Block>),
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),

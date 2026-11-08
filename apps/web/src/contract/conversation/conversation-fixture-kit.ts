@@ -9,6 +9,5 @@ export const CONVERSATION_OPTIONAL: Record<string, readonly string[]> = {
   "event-conversation-created-in-project.json": ["project_id"],
   "conversation-archive.json": ["remove_worktree"],
   "conversation-list-outcome.json": ["last_run_outcome", "pending_ask", "reason"],
-  "event-run-ended.json": ["account"],
   "block-run-status-account.json": ["reason", "account", "started_at", "ended_at"],
 };

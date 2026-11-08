@@ -67,6 +67,11 @@ async fn block_page_and_run_events_match_golden_fixtures() {
         if block["kind"] == "user_text" {
             block["sent_at"] = json!("2026-10-24T03:00:00Z");
         }
+
+        if block["kind"] == "run_status" {
+            block["started_at"] = json!("2026-10-24T03:00:01Z");
+            block["ended_at"] = json!("2026-10-24T03:00:02Z");
+        }
     }
 
     assert_eq!(page_value, expected);
@@ -153,6 +158,12 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     let snooze = json!({ "mark": "snooze", "until": null });
 
     assert_eq!(mark(&client, conversation, snooze).await.status, 200);
+
+    let target = support::schedule::chat_target(conversation);
+    let mut task = support::schedule::every_body("01920000-0000-7000-8000-00000000d0e1", target, 60);
+
+    task["enabled"] = json!(false);
+    assert!(support::schedule::create_task(&client, &task).await.status < 300);
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
     support::steer::steer_flow(&client, &adapter).await;

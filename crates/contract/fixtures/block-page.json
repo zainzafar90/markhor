@@ -12,7 +12,8 @@
       "kind": "run_status",
       "status": "completed",
       "error": null,
-      "account": "01920000-0000-7000-8000-00000000a002"
+      "started_at": "2026-10-24T03:00:01Z",
+      "ended_at": "2026-10-24T03:00:02Z"
     },
     {
       "block_id": "tool:01920000-0000-7000-8000-00000000b001:t1",
