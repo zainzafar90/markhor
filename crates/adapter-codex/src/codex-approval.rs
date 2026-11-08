@@ -4,11 +4,13 @@ use markhor_contract::adapter::ApprovalAnswer;
 use markhor_contract::question::AgentQuestion;
 
 use crate::items::{ToolItem, tool_item};
+use crate::mcp_elicitation::{answerable, reply as elicitation_reply};
 use crate::question::questions;
 use crate::wire::{error_reply_line, native_id, reply_line, text_at};
 
 pub const DENIED_OUTPUT: &str = "Denied in Markhor.";
 pub const QUESTION_OUTPUT: &str = "Markhor can't answer questions yet";
+const ELICITATION: &str = "mcpServerElicitation";
 
 pub enum Request {
     Approval(ToolItem),
@@ -29,14 +31,7 @@ pub fn classify(id: &Value, method: &str, params: &Value) -> Request {
                 as_item(params, "requestUserInput", text_at(params, "/itemId")),
             ),
         },
-        "mcpServer/elicitation/request" => question(
-            reply_line(id, json!({ "action": "decline" })),
-            as_item(
-                params,
-                "mcpServerElicitation",
-                &format!("elicitation-{}", native_id(id)),
-            ),
-        ),
+        "mcpServer/elicitation/request" => elicitation(id, params),
         other => {
             tracing::debug!(method = other, "unsupported codex server request");
 
@@ -66,6 +61,10 @@ pub fn can_allow_session(tool: &ToolItem) -> bool {
 
 /* grant the request or nothing, this turn only */
 pub fn reply_for(id: &Value, tool: &ToolItem, answer: ApprovalAnswer) -> String {
+    if tool.name == ELICITATION {
+        return reply_line(id, elicitation_reply(&tool.item, answer));
+    }
+
     if tool.name != "permissions" {
         return decision_line(id, answer);
     }
@@ -95,6 +94,20 @@ fn approval(id: &Value, kind: &str, params: &Value) -> Request {
 
             Request::Refuse(reply)
         }
+    }
+}
+
+/* unfillable forms decline */
+fn elicitation(id: &Value, params: &Value) -> Request {
+    let tool = as_item(
+        params,
+        ELICITATION,
+        &format!("elicitation-{}", native_id(id)),
+    );
+
+    match tool {
+        Some(tool) if answerable(params) => Request::Approval(tool),
+        other => question(reply_line(id, json!({ "action": "decline" })), other),
     }
 }
 

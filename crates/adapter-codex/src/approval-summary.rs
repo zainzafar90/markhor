@@ -13,6 +13,7 @@ pub fn summary(tool: &ToolItem, started_changes: Option<&Value>) -> String {
             .map(change_lines)
             .unwrap_or_default(),
         "permissions" => permission_lines(&tool.item),
+        "mcpServerElicitation" => elicitation_lines(&tool.item),
         _ => command_lines(&tool.item),
     };
 
@@ -71,6 +72,13 @@ fn text(value: &Value) -> String {
     value
         .as_str()
         .map_or_else(|| value.to_string(), str::to_owned)
+}
+
+fn elicitation_lines(item: &Value) -> Vec<String> {
+    vec![
+        text_at(item, "/message").to_owned(),
+        format!("from {}", text_at(item, "/serverName")),
+    ]
 }
 
 fn command_lines(item: &Value) -> Vec<String> {

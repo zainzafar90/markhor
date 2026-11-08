@@ -43,6 +43,10 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 - `tests/fixtures/t3/oauth-login.jsonl`: the `mcpServer/oauth/login`, `account/login/start` and completed-notification
   shapes, trimmed from T3 Code `packages/effect-codex-app-server/src/_generated/schema.gen.ts`, used by
   `src/mcp-login-tests.rs`. Still unproven against a live agent.
+- `src/mcp-elicitation.rs` and its tests: `mcpServer/elicitation/request` answered as an approval: the once-option
+  pick, boolean persistence fields set false, defaults, a decline when a required field cannot be filled or the
+  mode is `url`. Session and always grants were not ported (from `apps/server/src/provider/CodexMcpElicitation.ts`).
+- `tests/fixtures/t3/mcp-elicitation.json`: the form request from `apps/server/src/provider/CodexMcpElicitation.test.ts`.
 - `src/items-collab.rs` and its tests: the `collabAgentToolCall` and `subAgentActivity` item shapes (from
   `packages/effect-codex-app-server/src/_generated/schema.gen.ts` and the `subagent` and `subagent_v2` transcripts).
 
