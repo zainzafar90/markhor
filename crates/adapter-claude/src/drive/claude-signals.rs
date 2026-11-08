@@ -106,6 +106,12 @@ impl Driver {
 
         self.reply_before_steer();
 
+        if let Err(overload) = self.stdin.room_for(steer.text.len()) {
+            tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; it stays undelivered");
+
+            return;
+        }
+
         let line = self.steering.write(steer, self.open_tools.is_empty());
 
         self.stdin.send(line);

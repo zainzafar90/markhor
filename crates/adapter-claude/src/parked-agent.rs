@@ -9,6 +9,7 @@ use tokio::task::JoinHandle;
 
 use crate::adapter::Timeouts;
 use crate::agent_process::{Carry, ClaudeProcess, end_parked};
+use crate::parked_held::refuse_overflow;
 use crate::parked_observe::{WakeReplies, observe_parked};
 
 /* a reader keeps draining while parked */
@@ -124,6 +125,12 @@ async fn watch_parked(
             }
             line = process.stdout.next_line(), if reading => match line {
                 Ok(Some(line)) => {
+                    if let Some(denial) = refuse_overflow(&process.carry, &line) {
+                        process.stdin.send(denial);
+
+                        continue;
+                    }
+
                     let reply = tracing::info_span!("parked_claude", pid = ?process.child.id())
                         .in_scope(|| observe_parked(&mut process.carry, &line));
 
