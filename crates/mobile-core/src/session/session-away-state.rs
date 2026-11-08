@@ -5,7 +5,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::ffi::ffi_records_inbox::AwaySummary;
 use crate::inbox::inbox_away::{
-    AwayEntry, BackTimes, changed_chats, merge_found, summary_of, was_away,
+    AwayEntry, BackTimes, changed_chats, merge_found, missed_returns, summary_of, was_away,
 };
 use crate::inbox::inbox_marks::is_snoozed;
 
@@ -37,6 +37,14 @@ impl AwayState {
         self.note_returns(chats, now);
 
         let window = self.window.as_mut()?;
+
+        missed_returns(
+            &window.before,
+            chats,
+            (window.since, window.until),
+            &mut self.back_at,
+        );
+
         let fresh = changed_chats(
             &window.before,
             chats,
