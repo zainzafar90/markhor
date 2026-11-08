@@ -78,10 +78,14 @@ pub fn sync_open_runs(conn: &Connection) -> Result<usize, OpError> {
 pub fn fail_pending(conn: &Connection, reason: &str) -> Result<usize, OpError> {
     let sql = format!(
         "UPDATE schedule_runs SET state = 'failed', reason = ?1, ended_at = {NOW_SECONDS}
-         WHERE state = 'pending' AND reason IS NOT ?2"
+         WHERE state = 'pending' AND reason IS NOT ?2 AND reason IS NOT ?3"
+    );
+    let (busy, unconfirmed) = (
+        crate::schedule::pending::FOLDER_BUSY,
+        crate::schedule::pending::SEND_UNCONFIRMED,
     );
 
-    Ok(conn.execute(&sql, [reason, crate::schedule::pending::FOLDER_BUSY])?)
+    Ok(conn.execute(&sql, [reason, busy, unconfirmed])?)
 }
 
 /* only a pending run can fail to send */

@@ -49,6 +49,7 @@ pub struct Driver {
     pub saw_frame: bool,
     pub escalation: Option<Escalation>,
     pub exited_at: Option<Instant>,
+    pub drain_paused_at: Option<Instant>,
 }
 
 impl Driver {
@@ -68,6 +69,7 @@ impl Driver {
             saw_frame: false,
             escalation: None,
             exited_at: None,
+            drain_paused_at: None,
         }
     }
 
@@ -77,6 +79,25 @@ impl Driver {
 
     pub fn drain_deadline(&self) -> Instant {
         self.exited_at.map_or(self.started, |at| at + EXIT_DRAIN)
+    }
+
+    /* a backed-up consumer pauses the drain clock */
+    pub fn drain_armed(&self) -> bool {
+        self.exited() && !self.outbox_full()
+    }
+
+    /* paused time never counts against the drain */
+    pub fn sync_drain_pause(&mut self) {
+        let full = self.outbox_full();
+
+        match (self.drain_paused_at, self.exited(), full) {
+            (None, true, true) => self.drain_paused_at = Some(Instant::now()),
+            (Some(since), _, false) => {
+                self.exited_at = self.exited_at.map(|at| at + since.elapsed());
+                self.drain_paused_at = None;
+            }
+            _ => {}
+        }
     }
 
     pub fn outbox_full(&self) -> bool {
@@ -122,5 +143,45 @@ impl Driver {
         }
 
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn exited_driver() -> Driver {
+        let (events, _rx) = mpsc::channel(1);
+        let (_i, interrupt) = watch::channel(false);
+        let (_s, shutdown) = watch::channel(());
+        let mut driver = Driver::new(
+            events,
+            Channels {
+                interrupt,
+                shutdown,
+            },
+            Timeouts::default(),
+        );
+
+        driver.exited_at = Some(Instant::now());
+        driver
+    }
+
+    #[tokio::test]
+    async fn the_drain_deadline_waits_while_the_consumer_is_backed_up() {
+        let mut driver = exited_driver();
+
+        driver
+            .outbox
+            .extend((0..OUTBOX_LIMIT).map(|_| AdapterEvent::TextDelta("x".into())));
+        driver.sync_drain_pause();
+        assert!(!driver.drain_armed());
+
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        driver.outbox.pop_front();
+        driver.sync_drain_pause();
+
+        assert!(driver.drain_armed());
+        assert!(driver.drain_deadline() >= Instant::now() + EXIT_DRAIN - Duration::from_millis(10));
     }
 }
