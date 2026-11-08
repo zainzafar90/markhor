@@ -1,0 +1,6 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"enteredReviewMode","id":"rv_1","review":"current changes"}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"enteredReviewMode","id":"rv_1","review":"current changes"}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"exitedReviewMode","id":"rv_2","review":"One finding: unchecked index."}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"exitedReviewMode","id":"rv_2","review":"One finding: unchecked index."}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}

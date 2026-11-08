@@ -7,6 +7,7 @@ use tokio::task::JoinHandle;
 use crate::access::device_seen::run_seen_flush;
 use crate::attachment::sweep::sweep_attachments;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
+use crate::files::cache::drop_idle_listings;
 use crate::push::watch::watch_events;
 use crate::run::reconcile::{Asked, Reconciler, reconcile_all};
 use crate::schedule::timer::run_schedule_loop;
@@ -23,6 +24,7 @@ pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> Join
     tokio::spawn(keep_resolving(app.clone()));
     tokio::spawn(run_seen_flush(app.clone()));
     tokio::spawn(run_daily(app.updates.clone(), shutdown.clone()));
+    tokio::spawn(drop_idle_listings(app.clone(), shutdown.clone()));
     tokio::spawn(sweep_attachments(app.uploads.clone(), shutdown));
 
     tokio::spawn(run_schedule_loop(app.clone()))

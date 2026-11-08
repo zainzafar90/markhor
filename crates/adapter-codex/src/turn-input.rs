@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterError, TurnImage, TurnRequest};
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use serde_json::{Value, json};
 
 use crate::session::LiveThread;
@@ -7,8 +8,42 @@ use crate::wire::{TURN_ID, request_line};
 
 pub const COMPACT_METHOD: &str = "thread/compact/start";
 
-pub fn compact_line(thread_id: &str) -> String {
+fn compact_line(thread_id: &str) -> String {
     request_line(TURN_ID, COMPACT_METHOD, json!({ "threadId": thread_id }))
+}
+
+pub const REVIEW_COMMAND: &str = "/review";
+pub const REVIEW_METHOD: &str = "review/start";
+
+/* only a bare /review; arguments stay a prompt */
+pub fn reviews(request: &TurnRequest) -> bool {
+    request.text.trim() == REVIEW_COMMAND
+}
+
+pub fn review_command() -> AgentCommand {
+    AgentCommand {
+        name: REVIEW_COMMAND.trim_start_matches('/').to_owned(),
+        description: Some("Review the uncommitted changes".to_owned()),
+        kind: AgentCommandKind::Command,
+    }
+}
+
+pub fn command_line(request: &TurnRequest, thread_id: &str) -> Option<String> {
+    if request.compacts() {
+        return Some(compact_line(thread_id));
+    }
+
+    reviews(request).then(|| review_line(thread_id))
+}
+
+fn review_line(thread_id: &str) -> String {
+    let params = json!({
+        "threadId": thread_id,
+        "target": { "type": "uncommittedChanges" },
+        "delivery": "inline",
+    });
+
+    request_line(TURN_ID, REVIEW_METHOD, params)
 }
 
 pub fn text_input(text: &str) -> Value {

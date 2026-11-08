@@ -27,6 +27,7 @@ use crate::reference::ReferenceGuard;
 use crate::session_store::CodexSessions;
 pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
+use crate::turn_input::review_command;
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -147,9 +148,9 @@ impl Adapter for CodexAdapter {
         spawn_mcp_login(&self.binary, ask)
     }
 
-    /* app-server lists none; Markhor routes /compact */
+    /* app-server lists none; Markhor routes /compact and /review */
     fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
-        probe_answer(Ok(vec![compact_command()]))
+        probe_answer(Ok(vec![compact_command(), review_command()]))
     }
 
     /* account/read and account/rateLimits/read */

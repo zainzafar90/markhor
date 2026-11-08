@@ -42,6 +42,8 @@ mod reconcile_thread;
 mod reference;
 #[path = "resume-lost.rs"]
 mod resume_lost;
+#[path = "codex-review.rs"]
+mod review;
 #[path = "shown-text.rs"]
 mod shown_text;
 #[path = "codex-stdout.rs"]

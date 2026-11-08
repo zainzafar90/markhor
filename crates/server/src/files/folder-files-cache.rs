@@ -3,8 +3,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use tokio::sync::watch;
+
 use crate::files::list::{Listing, list_folder};
 use crate::op_error::OpError;
+use crate::server_app::App;
 
 pub const FRESH_FOR: Duration = Duration::from_secs(20);
 const MAX_FOLDERS: usize = 32;
@@ -15,6 +18,7 @@ type Entry = (Instant, Arc<Listing>);
 #[derive(Default)]
 pub struct FileCache {
     entries: Mutex<HashMap<PathBuf, Entry>>,
+    filled: tokio::sync::Notify,
 }
 
 impl FileCache {
@@ -42,12 +46,25 @@ impl FileCache {
         (now.duration_since(*at) < FRESH_FOR).then(|| listing.clone())
     }
 
+    fn is_empty(&self) -> bool {
+        self.entries
+            .lock()
+            .map_or(true, |entries| entries.is_empty())
+    }
+
+    /* idle listings can be megabytes; free them */
+    pub fn drop_stale(&self, now: Instant) {
+        if let Ok(mut entries) = self.entries.lock() {
+            entries.retain(|_, (at, _)| now.duration_since(*at) < FRESH_FOR);
+        }
+    }
+
     fn keep(&self, root: &Path, listing: Arc<Listing>, now: Instant) {
+        self.drop_stale(now);
+
         let Ok(mut entries) = self.entries.lock() else {
             return;
         };
-
-        entries.retain(|_, (at, _)| now.duration_since(*at) < FRESH_FOR);
 
         if entries.len() >= MAX_FOLDERS {
             let oldest = entries
@@ -61,6 +78,24 @@ impl FileCache {
         }
 
         entries.insert(root.to_path_buf(), (now, listing));
+        self.filled.notify_one();
+    }
+}
+
+/* no timer runs while nothing is cached */
+pub async fn drop_idle_listings(app: Arc<App>, mut shutdown: watch::Receiver<bool>) {
+    loop {
+        if app.files.is_empty() {
+            tokio::select! {
+                () = app.files.filled.notified() => {}
+                _ = shutdown.changed() => return,
+            }
+        }
+
+        tokio::select! {
+            () = tokio::time::sleep(FRESH_FOR) => app.files.drop_stale(Instant::now()),
+            _ = shutdown.changed() => return,
+        }
     }
 }
 
@@ -109,6 +144,25 @@ mod tests {
         assert_eq!(cached.files, ["a.txt"]);
         assert_eq!(refreshed.files, ["a.txt", "b.txt"]);
         assert_eq!(after.files, ["a.txt", "b.txt"]);
+    }
+
+    #[test]
+    fn an_idle_sweep_drops_stale_listings_and_keeps_fresh_ones() {
+        let cache = FileCache::default();
+        let start = Instant::now();
+
+        cache.keep(Path::new("/old"), listing("x"), start);
+        cache.keep(Path::new("/new"), listing("y"), start + FRESH_FOR / 2);
+        cache.drop_stale(start + FRESH_FOR);
+
+        let kept = cache
+            .entries
+            .lock()
+            .map(|entries| entries.len())
+            .unwrap_or(0);
+
+        assert_eq!(kept, 1);
+        assert!(cache.fresh(Path::new("/new"), start + FRESH_FOR).is_some());
     }
 
     #[test]
