@@ -17,28 +17,40 @@ fn run_end(chars: &[char], from: usize, keep: impl Fn(char) -> bool) -> usize {
         .map_or(chars.len(), |offset| from + offset)
 }
 
-/* None when it looks like a flag */
-fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
-    let first = *chars.get(start)?;
+/* an unclosed quote hides to the line's end */
+fn piece_end(chars: &[char], start: usize) -> usize {
+    let first = chars[start];
 
     if first == '"' || first == '\'' {
-        /* an unclosed quote hides to the line's end */
         let body = run_end(chars, start + 1, |c| c != first && c != '\n' && c != '\r');
 
-        return Some(if chars.get(body) == Some(&first) {
+        return if chars.get(body) == Some(&first) {
             body + 1
         } else {
             body
-        });
+        };
     }
+
+    run_end(chars, start, |c| {
+        !c.is_whitespace() && c != '"' && c != '\''
+    })
+}
+
+/* None when it looks like a flag; the shell joins touching pieces */
+fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
+    let first = *chars.get(start)?;
 
     if first == '-' || first.is_whitespace() {
         return None;
     }
 
-    Some(run_end(chars, start, |c| {
-        !c.is_whitespace() && c != '"' && c != '\''
-    }))
+    let mut end = piece_end(chars, start);
+
+    while chars.get(end).is_some_and(|c| !c.is_whitespace()) {
+        end = piece_end(chars, end);
+    }
+
+    Some(end)
 }
 
 /* --flag value, space separated; --flag=value is mask_keyed's */

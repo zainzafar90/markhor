@@ -158,6 +158,17 @@ fn a_space_separated_credential_flag_is_hidden() {
 }
 
 #[test]
+fn adjacent_quoted_fragments_are_one_value() {
+    hides(
+        "login --password \"a\"\"bsecret\" now",
+        "bsecret",
+        Some("login --password [hidden] now"),
+    );
+    hides("login --password \"a\"bare now", "bare", None);
+    hides("login --password bare\"quoted\" now", "quoted", None);
+}
+
+#[test]
 fn other_flags_stay_readable() {
     for line in [
         "run --max-tokens 100 --verbose",
