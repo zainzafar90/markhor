@@ -26,6 +26,7 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
         label: default_label,
         is_default: true,
         efforts: Some(efforts()),
+        context_window: None,
     }];
 
     for [id, label, family] in ALIASES {
@@ -43,6 +44,7 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
             label,
             is_default: false,
             efforts: (family != "HAIKU").then(efforts),
+            context_window: None,
         });
     }
 

@@ -45,6 +45,7 @@ fn model_infos(harness: Harness) -> Vec<ModelInfo> {
             label: each.label,
             is_default: each.is_default,
             efforts: Some(each.efforts).filter(|efforts| !efforts.is_empty()),
+            context_window: None,
         })
         .collect()
 }

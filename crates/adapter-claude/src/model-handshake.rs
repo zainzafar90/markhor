@@ -52,6 +52,7 @@ fn row(item: &Value) -> Option<ModelInfo> {
         label,
         is_default,
         efforts: efforts(item),
+        context_window: None,
     })
 }
 

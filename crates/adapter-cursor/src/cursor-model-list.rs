@@ -24,6 +24,7 @@ fn parse_line(line: &str) -> Option<ModelInfo> {
         },
         is_default: flags.contains("default"),
         efforts: None,
+        context_window: None,
     })
 }
 

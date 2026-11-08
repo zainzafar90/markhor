@@ -8,7 +8,7 @@ import { ok, rejection } from "./mock-reply.ts";
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 
 function model(id: string, label: string, isDefault = false): ModelInfo {
-  return { id, label, is_default: isDefault, efforts: EFFORTS };
+  return { id, label, is_default: isDefault, efforts: EFFORTS, context_window: null };
 }
 
 /* mirrors the adapters' shapes, not live lists */

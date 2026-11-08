@@ -19,6 +19,9 @@ pub struct ModelInfo {
     pub is_default: bool,
     /* null: the agent does not say */
     pub efforts: Option<Vec<String>>,
+    /* tokens; null: the agent does not say */
+    #[serde(default)]
+    pub context_window: Option<u64>,
 }
 
 /* what an adapter's own probe found */

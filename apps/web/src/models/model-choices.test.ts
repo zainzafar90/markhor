@@ -15,7 +15,7 @@ import {
 } from "./model-choices.ts";
 
 function model(id: string, label: string, isDefault = false): ModelInfo {
-  return { id, label, is_default: isDefault, efforts: null };
+  return { id, label, is_default: isDefault, efforts: null, context_window: null };
 }
 
 function listed(models: ModelInfo[] | null, problem: string | null = null): ModelList {

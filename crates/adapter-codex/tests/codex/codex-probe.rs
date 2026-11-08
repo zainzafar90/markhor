@@ -13,6 +13,7 @@ fn model(id: &str, label: &str, is_default: bool, efforts: &[&str]) -> ModelInfo
         label: label.into(),
         is_default,
         efforts: Some(efforts.iter().map(|e| e.to_string()).collect()),
+        context_window: None,
     }
 }
 

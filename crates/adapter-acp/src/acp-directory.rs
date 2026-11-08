@@ -143,6 +143,7 @@ impl Adapter for AcpDirectory {
                 label: "Default".to_owned(),
                 is_default: true,
                 efforts: None,
+                context_window: None,
             }],
         }))
     }

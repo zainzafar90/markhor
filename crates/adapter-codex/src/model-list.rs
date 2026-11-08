@@ -62,5 +62,6 @@ fn model_info(item: &Value) -> Option<ModelInfo> {
             .to_owned(),
         is_default: item.get("isDefault").and_then(Value::as_bool) == Some(true),
         efforts,
+        context_window: None,
     })
 }

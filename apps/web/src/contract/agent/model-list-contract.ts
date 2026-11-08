@@ -12,6 +12,8 @@ export type ModelInfo = {
   label: string;
   is_default: boolean;
   efforts: string[] | null;
+  /* tokens; null: the agent does not say */
+  context_window: number | null;
 };
 
 /* models null: unknown, never an empty guess */
@@ -40,13 +42,19 @@ function readEfforts(value: unknown, path: string): string[] | null {
 }
 
 function readModel(value: unknown, path: string): ModelInfo {
-  const model = readExact(value, path, ["id", "label", "is_default", "efforts"]);
+  const model = readExact(
+    value,
+    path,
+    ["id", "label", "is_default", "efforts"],
+    ["context_window"],
+  );
 
   return {
     id: model.str("id"),
     label: model.str("label"),
     is_default: model.bool("is_default"),
     efforts: readEfforts(model.raw("efforts"), `${path}.efforts`),
+    context_window: model.nullableUint("context_window"),
   };
 }
 

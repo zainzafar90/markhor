@@ -97,12 +97,15 @@ export function readExact(
     path,
     raw: (key) => value[key],
     str: (key) => asString(value[key], at(key)),
-    nullableStr: (key) => (value[key] === null ? null : asString(value[key], at(key))),
+    nullableStr: (key) =>
+      value[key] === null || value[key] === undefined ? null : asString(value[key], at(key)),
     uint: (key) => asUint(value[key], at(key)),
-    nullableUint: (key) => (value[key] === null ? null : asUint(value[key], at(key))),
+    nullableUint: (key) =>
+      value[key] === null || value[key] === undefined ? null : asUint(value[key], at(key)),
     nullableNumber: (key) => (value[key] === null ? null : asNumber(value[key], at(key))),
     bool: (key) => asBool(value[key], at(key)),
-    nullableBool: (key) => (value[key] === null ? null : asBool(value[key], at(key))),
+    nullableBool: (key) =>
+      value[key] === null || value[key] === undefined ? null : asBool(value[key], at(key)),
     oneOf: (key, values) => {
       const found = values.find((candidate) => candidate === value[key]);
 

@@ -24,6 +24,7 @@ fn listed(source: ModelSource) -> ProbedModels {
             label: "Opus".to_owned(),
             is_default: false,
             efforts: Some(vec!["high".to_owned()]),
+            context_window: None,
         }],
     }
 }

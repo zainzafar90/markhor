@@ -10,6 +10,7 @@ fn models(id: &str) -> ProbedModels {
             label: id.to_owned(),
             is_default: true,
             efforts: None,
+            context_window: None,
         }],
     }
 }
