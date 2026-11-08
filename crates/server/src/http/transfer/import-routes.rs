@@ -21,7 +21,7 @@ use crate::import::list::{ListRequest, PAGE_LIMIT, list_sessions};
 use crate::import::session::import_session;
 use crate::import::status::import_status;
 use crate::server_app::App;
-use crate::todo::read::{read_explanation, read_todos};
+use crate::todo::read::read_todo_reply;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -99,21 +99,9 @@ pub async fn get_todos(
 ) -> Result<Json<TodoListReply>, ApiError> {
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
-    let (seq, items, explanation) = app
-        .store
-        .read(move |conn| {
-            let (seq, items) = read_todos(conn, conversation_id)?;
-
-            Ok((seq, items, read_explanation(conn, seq)?))
-        })
+    app.store
+        .read(move |conn| read_todo_reply(conn, env, conversation_id))
         .await
-        .map_err(|error| ApiError::from_op(env, error))?;
-
-    Ok(Json(TodoListReply {
-        environment_id: env,
-        conversation_id,
-        seq,
-        items,
-        explanation,
-    }))
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
 }

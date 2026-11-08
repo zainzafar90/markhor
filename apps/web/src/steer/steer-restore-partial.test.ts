@@ -14,6 +14,12 @@ test("a comment added while the steer was in flight stays in the tray", () => {
   assert.deepEqual(plan, { draft: `${sent}\n\nother`, carried: ["c1"] });
 });
 
+test("a comment added before the sent ones stays in the tray", () => {
+  const sent = foldComments("body", [FIRST]);
+
+  assert.deepEqual(planRestore("", [SECOND, FIRST], sent)?.carried, ["c1"]);
+});
+
 test("every comment the steer held leaves the tray, none beyond", () => {
   const sent = foldComments("body", [FIRST, SECOND]);
 

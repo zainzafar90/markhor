@@ -3,6 +3,7 @@ import {
   createAttachmentStaging,
   type AttachmentStaging,
 } from "../attachments/attachment-staging.ts";
+import type { BlockPage } from "../contract/run/block-contract.ts";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import { createOutbox, type Outbox } from "../send/send-outbox.ts";
@@ -46,6 +47,7 @@ type AppSessionOptions = {
   onConversationsChanged(event: MarkhorEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
+  onNewestPage?(conversationId: string, page: BlockPage): void;
 };
 
 /* wires sends, transcripts and the event stream */
@@ -83,6 +85,7 @@ export function createAppSession(options: AppSessionOptions): AppSession {
     onConversationsChanged: options.onConversationsChanged,
     onUnauthorized: options.onUnauthorized,
     snapshots: options.snapshots,
+    onNewestPage: options.onNewestPage,
   });
 
   const preloader = createChatPreloader({ load: sync.preload, clock: options.clock });

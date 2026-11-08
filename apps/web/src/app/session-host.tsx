@@ -23,6 +23,7 @@ import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { applyGitProgress } from "../git/git-progress.ts";
 import { soFarRefresher } from "../git/so-far-refresh.ts";
+import { seedChatOpen } from "./chat-open-seed.ts";
 import { applyTodoEvent } from "../todo/use-todo-list.ts";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
@@ -64,6 +65,8 @@ export function SessionHost(props: {
         snapshots: spec.snapshots,
         storage: spec.storage,
         clock: browserClock,
+        onNewestPage: (conversationId, page) =>
+          seedChatOpen(queryClient, key, conversationId, page),
         onConversationsChanged: (event) => {
           if (event?.type === "run.todos") {
             applyTodoEvent(queryClient, key, event);

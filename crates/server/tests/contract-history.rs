@@ -62,6 +62,12 @@ async fn block_page_and_run_events_match_golden_fixtures() {
     );
     page_value["seq"] = expected["seq"].clone();
 
+    /* the chat-open list is pinned by its own fixture */
+    let todos = page_value.as_object_mut().unwrap().remove("todos").unwrap();
+
+    assert_eq!(todos["items"], json!([]));
+    assert_eq!(todos["conversation_id"], json!(conversation));
+
     /* send time is the server's clock; fixture pins */
     for block in page_value["blocks"].as_array_mut().unwrap() {
         if block["kind"] == "user_text" {

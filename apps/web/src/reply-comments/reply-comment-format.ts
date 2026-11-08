@@ -47,7 +47,7 @@ type AddResult =
   | { kind: "added"; list: readonly ReplyComment[] }
   | { kind: "full"; list: readonly ReplyComment[]; message: string };
 
-function isSame(a: ReplyComment, b: ReplyComment): boolean {
+export function isSame(a: ReplyComment, b: ReplyComment): boolean {
   return (
     a.quote === b.quote &&
     a.comment === b.comment &&

@@ -16,8 +16,14 @@ function io(persisted: string, tray: readonly ReplyComment[] = [], visible = per
   const fake: RestoreIo = {
     visible: () => visible,
     readPersisted: () => state.persisted,
-    writePersisted: (text) => {
+    swapPersisted: (expected, text) => {
+      if (state.persisted !== expected) {
+        return false;
+      }
+
       state.persisted = text;
+
+      return true;
     },
     tray: () => state.tray,
     removeComments: (ids) => {
@@ -86,7 +92,7 @@ test("restore clears the tray only after the draft is saved", () => {
 test("a draft that did not stick is an error, and the tray stays", () => {
   const { state, fake } = io("other", [NOTE]);
 
-  fake.writePersisted = () => undefined;
+  fake.swapPersisted = () => true;
 
   assert.throws(() => restoreEarlierSteer(fake, foldComments("body", [NOTE])), /not saved/);
   assert.equal(state.cleared, false);
@@ -96,7 +102,7 @@ test("a draft that did not stick is an error, and the tray stays", () => {
 test("a storage error propagates so the saved steer is kept", () => {
   const { fake } = io("other");
 
-  fake.writePersisted = () => {
+  fake.swapPersisted = () => {
     throw new Error("quota exceeded");
   };
 
@@ -116,16 +122,16 @@ test("unsaved text on screen is never replaced by another tab's saved draft", ()
 
 test("a draft another tab saves mid-restore is kept, not overwritten", () => {
   const { state, fake } = io("first save", [], "");
-  const reads = ["first save", "tab two save"];
+  const swap = fake.swapPersisted;
+  let raced = false;
 
-  fake.readPersisted = () => {
-    const next = reads.shift();
-
-    if (next !== undefined) {
-      state.persisted = next;
+  fake.swapPersisted = (expected, text) => {
+    if (!raced) {
+      raced = true;
+      state.persisted = "tab two save";
     }
 
-    return state.persisted;
+    return swap(expected, text);
   };
 
   assert.equal(restoreEarlierSteer(fake, "earlier"), true);
@@ -137,6 +143,7 @@ test("a draft that never settles is an error, and the tray stays", () => {
   let tick = 0;
 
   fake.readPersisted = () => `tab two save ${(tick += 1)}`;
+  fake.swapPersisted = () => false;
 
   assert.throws(() => restoreEarlierSteer(fake, foldComments("body", [NOTE])), /kept changing/);
   assert.equal(state.cleared, false);

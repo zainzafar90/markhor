@@ -19,10 +19,12 @@ use crate::http::machine_name::machine_name;
 use crate::http::query_number::empty_as_none;
 use crate::http::summary_wire::reads_outcome;
 use crate::http::write_routes::parse_id;
+use crate::import::status::import_status;
 use crate::queue::skip::queue_skip;
 use crate::search::query::parse_search;
 use crate::search::read::search_blocks;
 use crate::server_app::App;
+use crate::todo::read::read_todo_reply;
 
 const MAX_BLOB_ID_LEN: usize = 128;
 
@@ -109,6 +111,16 @@ pub async fn get_blocks(
         )
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
+        page.import = import_status(&app, conversation_id)
+            .await
+            .map_err(|error| ApiError::from_op(env, error))?
+            .import;
+        page.todos = Some(
+            app.store
+                .read(move |conn| read_todo_reply(conn, env, conversation_id))
+                .await
+                .map_err(|error| ApiError::from_op(env, error))?,
+        );
     }
 
     Ok(Json(page))

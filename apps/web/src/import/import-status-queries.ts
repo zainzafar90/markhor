@@ -14,6 +14,7 @@ export function importStatusQuery(
   queryFn: () => Promise<ImportStatusReply>;
   staleTime: number;
   refetchOnWindowFocus: boolean;
+  refetchOnMount: boolean;
 } {
   return {
     queryKey: importStatusKey(session.environment.key, conversationId),
@@ -21,5 +22,7 @@ export function importStatusQuery(
       apiValue(session, session.api.getImportStatus(conversationId)),
     staleTime: RECHECK_MS,
     refetchOnWindowFocus: true,
+    /* chat open seeds it */
+    refetchOnMount: false,
   };
 }

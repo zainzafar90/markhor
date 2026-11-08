@@ -96,7 +96,7 @@ export function ConversationView(props: {
           onOpenChat={props.onOpenChat}
         />
       )}
-      <ImportBanner conversationId={props.conversationId} />
+      <ImportBanner conversationId={props.conversationId} store={store} />
       {summary?.worktree_id && <WorktreeSetupSection conversationId={props.conversationId} />}
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
@@ -123,7 +123,7 @@ export function ConversationView(props: {
           />
         </Suspense>
       )}
-      <TerminalWarning conversationId={props.conversationId} />
+      <TerminalWarning conversationId={props.conversationId} store={store} />
       {!desktop && <TodoPanel conversationId={props.conversationId} store={store} />}
       <div ref={setVoiceSlot} />
       <ConversationComposer

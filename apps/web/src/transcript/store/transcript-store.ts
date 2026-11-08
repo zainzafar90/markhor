@@ -112,6 +112,7 @@ export function createTranscriptStore(
     /* folding needs the newest window's ordinals */
     if (view === "latest") {
       pending.forEach(fold);
+      source.onNewestPage?.(conversationId, page);
       void source.snapshots?.save(conversationId, page);
     }
 
@@ -187,6 +188,7 @@ export function createTranscriptStore(
       setPhase(phase);
     },
     activeRunId: () => runs.activeRunId(blocks),
+    queueSkip: runs.queueSkip,
     runClock: runs.clock,
     appliedSeq: () => seq,
     applyEvent(event) {

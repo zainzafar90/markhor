@@ -1,3 +1,4 @@
+import { carriedComments } from "../reply-comments/carried/reply-comment-carried.ts";
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
 const SETTLE_ATTEMPTS = 3;
@@ -10,29 +11,16 @@ export type RestoreIo = {
   visible(): string;
   /* the latest saved draft; throws when storage fails */
   readPersisted(): string;
-  /* throws when storage fails */
-  writePersisted(text: string): void;
+  /* false: saved draft changed; throws on storage failure */
+  swapPersisted(expected: string, text: string): boolean;
   tray(): readonly ReplyComment[];
   removeComments(ids: readonly string[]): void;
   show(text: string): void;
 };
 
-/* the tray as the steer carried it */
-function trayBlock(tray: readonly ReplyComment[]): string {
-  return foldComments("x", tray).slice(1);
-}
-
 /* comments added after send stay out */
 function carriedBy(tray: readonly ReplyComment[], steer: string): string[] {
-  for (let count = tray.length; count > 0; count -= 1) {
-    const sent = tray.slice(0, count);
-
-    if (steer.endsWith(trayBlock(sent))) {
-      return sent.map((comment) => comment.id);
-    }
-  }
-
-  return [];
+  return carriedComments(tray, steer).map((comment) => comment.id);
 }
 
 /* both texts survive; box may show unstored text */
@@ -71,8 +59,8 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
     }
 
     /* another tab saved since the read: plan again */
-    if (io.readPersisted() === base) {
-      saveRestore(io, plan);
+    if (io.swapPersisted(base, plan.draft)) {
+      finishRestore(io, plan);
 
       return true;
     }
@@ -81,9 +69,7 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
   throw new Error("the draft kept changing in another tab");
 }
 
-function saveRestore(io: RestoreIo, plan: RestorePlan): void {
-  io.writePersisted(plan.draft);
-
+function finishRestore(io: RestoreIo, plan: RestorePlan): void {
   if (io.readPersisted() !== plan.draft) {
     throw new Error("the draft was not saved");
   }

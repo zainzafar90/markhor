@@ -1,4 +1,4 @@
-import type { Block, BlockPage } from "../../contract/run/block-contract.ts";
+import type { Block, BlockPage, QueueSkipReason } from "../../contract/run/block-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 import type { BlockIndex } from "../store/transcript-blocks.ts";
 import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
@@ -10,6 +10,8 @@ export type RunTracker = {
   trackPage(page: BlockPage): void;
   trackEvent(event: MarkhorEvent, changed: readonly Block[]): void;
   activeRunId(blocks: BlockIndex): string | null;
+  /* newest page only; why queued sends wait */
+  queueSkip(): QueueSkipReason | null;
   clear(): void;
 };
 
@@ -30,6 +32,7 @@ export function createRunTracker(): RunTracker {
   const runs = new Map<string, string>();
   const clock = createRunClock();
   let seeded: string | null = null;
+  let skip: QueueSkipReason | null = null;
 
   function trackBlocks(changed: readonly Block[]): void {
     for (const block of changed) {
@@ -44,6 +47,7 @@ export function createRunTracker(): RunTracker {
     trackBlocks,
     trackPage(page) {
       trackBlocks(page.blocks);
+      skip = page.queue_skip ?? null;
 
       if (page.active_run) {
         clock.seed(page.active_run);
@@ -66,9 +70,11 @@ export function createRunTracker(): RunTracker {
 
       return found ?? (unseen ? seeded : null);
     },
+    queueSkip: () => skip,
     clear() {
       runs.clear();
       seeded = null;
+      skip = null;
     },
   };
 }

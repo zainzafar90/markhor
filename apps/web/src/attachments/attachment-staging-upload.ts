@@ -1,3 +1,4 @@
+import { chatOfStagingKey } from "./staging/staging-key.ts";
 import type { Prepared } from "./attachment-prepare.ts";
 import type { Tile, TileState } from "./attachment-tile.ts";
 import { uploadAttachment, type UploadDeps } from "./attachment-upload.ts";
@@ -22,7 +23,11 @@ export async function uploadStagedTile(
 
   const end = await uploadAttachment(
     deps,
-    { conversationId: entry.conversationId, body: prepared.body, blob: prepared.blob },
+    {
+      conversationId: chatOfStagingKey(entry.conversationId),
+      body: prepared.body,
+      blob: prepared.blob,
+    },
     {
       cancelled: () => entry.cancelled,
       progress: (sent) => tile.update({ state: { kind: "uploading", sent } }),

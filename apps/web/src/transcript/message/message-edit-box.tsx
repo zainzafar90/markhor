@@ -1,4 +1,10 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
+import {
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { editKeyAction, editSendBlock } from "./message-edit-keys.ts";
 import "../../styles/message-edit.css";
@@ -11,6 +17,7 @@ export function MessageEditBox(props: {
   cancelLabel?: string;
   busy: boolean;
   error: string | null;
+  files?: { above: ReactNode; picker: ReactNode };
   onChange?(text: string): void;
   onSend(text: string): void;
   onCancel(): void;
@@ -64,12 +71,14 @@ export function MessageEditBox(props: {
         }}
         onKeyDown={onKeyDown}
       />
+      {props.files?.above}
       {props.error !== null && (
         <p className="message-error" role="alert">
           {props.error}
         </p>
       )}
       <div className="message-edit-bar">
+        {props.files?.picker}
         {blocked !== null && <span className="message-edit-hint">{blocked}</span>}
         <button type="button" className="button small quiet" onClick={props.onCancel}>
           {props.cancelLabel ?? "Cancel"}

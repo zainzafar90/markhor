@@ -137,3 +137,26 @@ async fn a_stopped_sweep_leaves_the_next_batch_for_later() {
 
     assert_eq!(sweep_once(&uploads, &shutdown).await.unwrap(), BATCH);
 }
+
+#[tokio::test]
+async fn a_stale_unclaimed_copy_from_an_unsure_rewind_is_swept() {
+    let (_dir, uploads, owner) = rig().await;
+    let copy = AttachmentId::new_v7();
+    let file = uploads
+        .store
+        .write(move |tx| {
+            let file = crate::attachment::test_kit::ready_file(tx, owner);
+
+            crate::attachment::copy::insert_copy(tx, file, copy, Some(owner))?;
+            set_updated_at(tx, copy, LONG_AGO);
+
+            Ok(file)
+        })
+        .await
+        .unwrap();
+    let (_stop, shutdown) = watch::channel(false);
+
+    assert_eq!(sweep_once(&uploads, &shutdown).await.unwrap(), 1);
+    assert!(!exists(&uploads, copy).await);
+    assert!(exists(&uploads, file).await);
+}

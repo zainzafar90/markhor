@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import type { Block } from "../../contract/run/block-contract.ts";
+import type { Block, QueueSkipReason } from "../../contract/run/block-contract.ts";
 import type { TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 
@@ -21,6 +21,16 @@ export function useTranscriptPhase(store: TranscriptStore): TranscriptPhase {
 
 export function useActiveRunId(store: TranscriptStore): string | null {
   return useSyncExternalStore(store.blocks.subscribeAny, store.activeRunId);
+}
+
+export function useChatPageSettled(store: TranscriptStore): boolean {
+  const phase = useTranscriptPhase(store);
+
+  return phase.kind === "ready" || phase.kind === "error";
+}
+
+export function useQueueSkip(store: TranscriptStore): QueueSkipReason | null {
+  return useSyncExternalStore(store.subscribePhase, store.queueSkip);
 }
 
 export function useHasBlock(store: TranscriptStore, blockId: string): boolean {

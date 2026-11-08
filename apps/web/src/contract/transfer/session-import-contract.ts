@@ -133,7 +133,7 @@ export function readSessionImportedReply(value: unknown): SessionImportedReply {
   };
 }
 
-function readInfo(value: unknown, path: string): ImportInfo {
+export function readImportInfo(value: unknown, path: string): ImportInfo {
   const keys = ["harness", "native_session_id", "shown", "skipped", "imported_at"];
   const info = readExact(value, path, [...keys, "terminal_active"]);
 
@@ -154,7 +154,7 @@ export function readImportStatusReply(value: unknown): ImportStatusReply {
   return {
     environment_id: readUuid(reply, "environment_id"),
     conversation_id: readUuid(reply, "conversation_id"),
-    import: info === null ? null : readInfo(info, "import.import"),
+    import: info === null ? null : readImportInfo(info, "import.import"),
   };
 }
 

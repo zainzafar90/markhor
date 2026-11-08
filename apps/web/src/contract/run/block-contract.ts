@@ -1,4 +1,6 @@
 import { readActiveRun, type ActiveRun } from "../conversation/active-run-contract.ts";
+import { readImportInfo, type ImportInfo } from "../transfer/session-import-contract.ts";
+import { readTodoListReply, type TodoListReply } from "./todo-contract.ts";
 import { readBody, type BlockBody } from "./block-body-contract.ts";
 import { COMPACTION_KEYS } from "../conversation/context-contract.ts";
 import { HANDOFF_FACT_KEYS, HANDOFF_FACT_OPTIONAL } from "../transfer/handoff-event-contract.ts";
@@ -34,6 +36,10 @@ export type BlockPage = {
   active_run?: ActiveRun;
   /* newest page only; why queued sends wait */
   queue_skip?: QueueSkipReason;
+  /* newest page only; absent: born in Markhor */
+  import?: ImportInfo;
+  /* newest page only; marks chat open */
+  todos?: TodoListReply;
 };
 
 const QUEUE_SKIP_REASONS = ["folder_busy", "restore_blocked"] as const;
@@ -107,10 +113,12 @@ export function readBlockPage(value: unknown): BlockPage {
     value,
     "page",
     ["environment_id", "journal_generation", "seq", "blocks", "next_before"],
-    ["active_run", "queue_skip"],
+    ["active_run", "queue_skip", "import", "todos"],
   );
   const activeRun = page.raw("active_run");
   const skip = page.nullableOneOf("queue_skip", QUEUE_SKIP_REASONS);
+  const info = page.raw("import");
+  const todos = page.raw("todos");
 
   return {
     environment_id: readUuid(page, "environment_id"),
@@ -120,5 +128,7 @@ export function readBlockPage(value: unknown): BlockPage {
     next_before: page.nullableUint("next_before"),
     ...(activeRun !== undefined && { active_run: readActiveRun(activeRun, "page.active_run") }),
     ...(skip !== null && { queue_skip: skip }),
+    ...(info !== undefined && { import: readImportInfo(info, "page.import") }),
+    ...(todos !== undefined && { todos: readTodoListReply(todos) }),
   };
 }

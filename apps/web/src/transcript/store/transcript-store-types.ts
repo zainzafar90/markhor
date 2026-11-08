@@ -1,4 +1,4 @@
-import type { BlockPage } from "../../contract/run/block-contract.ts";
+import type { BlockPage, QueueSkipReason } from "../../contract/run/block-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 import type { ApiResult } from "../../api/api-result.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
@@ -16,6 +16,8 @@ export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   onUnauthorized(): void;
   snapshots?: TranscriptSnapshots;
+  /* runs before the phase turns ready */
+  onNewestPage?(conversationId: string, page: BlockPage): void;
   /* default: animation frames; none outside a browser */
   frames?: FrameScheduler | null;
 };
@@ -28,6 +30,7 @@ export type TranscriptStore = {
   focus(): string | null;
   clearFocus(): void;
   activeRunId(): string | null;
+  queueSkip(): QueueSkipReason | null;
   runClock: RunClock;
   appliedSeq(): number;
   applyEvent(event: MarkhorEvent): void;
