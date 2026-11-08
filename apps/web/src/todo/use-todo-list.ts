@@ -5,11 +5,11 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { TodoItem, TodoListReply } from "../contract/run/todo-contract.ts";
 import { todosKey } from "../environments/env-query-keys.ts";
-import { newerTodos } from "./todo-model.ts";
+import { newerTodos, todoFailed } from "./todo-model.ts";
 
 const NONE: readonly TodoItem[] = [];
 
-type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
+export type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
 
 /* the server derives it; events keep it fresh */
 export function useTodoLoad(conversationId: string): TodoLoad {
@@ -28,7 +28,7 @@ export function useTodoLoad(conversationId: string): TodoLoad {
 
   return {
     items: query.data?.items ?? NONE,
-    failed: query.isError && query.data === undefined,
+    failed: todoFailed(query),
     retry: () => void query.refetch(),
   };
 }

@@ -7,7 +7,7 @@ import { sessionFor, useEnvironments } from "../../environments/environments-con
 import { chatStatus } from "../../status/chat-status.ts";
 import { StatusLabel } from "../../status/status-ring.tsx";
 import { todoSummary } from "../../todo/todo-model.ts";
-import { useTodoList } from "../../todo/use-todo-list.ts";
+import { useTodoLoad } from "../../todo/use-todo-list.ts";
 import { AwayTag } from "../away/deck-away-tag.tsx";
 import type { AwayReason } from "../away/away-reason.ts";
 import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
@@ -61,7 +61,8 @@ function CardBody(props: DeckCardProps): ReactElement {
   const { row, now } = props;
   const actions = useSidebarActions();
   const branch = useDeckBranch(row);
-  const items = useTodoList(row.id);
+  const plan = useTodoLoad(row.id);
+  const items = plan.items;
   const summary = todoSummary(items);
   const status = chatStatus(row);
   const progress = summary.total === 0 ? null : summary.done / summary.total;
@@ -123,7 +124,7 @@ function CardBody(props: DeckCardProps): ReactElement {
             )}
           </span>
           {props.away !== null && <AwayTag reason={props.away} />}
-          {!asking && <DeckStatusExtras row={row} status={status} items={items} />}
+          {!asking && <DeckStatusExtras row={row} status={status} plan={plan} />}
           <DeckCardTime row={row} now={now} />
           {props.slot !== null && (
             <kbd className="deck-card-key" aria-hidden="true">

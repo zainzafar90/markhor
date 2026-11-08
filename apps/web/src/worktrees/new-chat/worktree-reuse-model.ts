@@ -43,3 +43,8 @@ export function reuseRows(
 
   return [...free, ...busy];
 }
+
+/* failed load is not an empty list */
+export function reuseUnavailable(loads: readonly { isError: boolean }[]): boolean {
+  return loads.some((load) => load.isError);
+}

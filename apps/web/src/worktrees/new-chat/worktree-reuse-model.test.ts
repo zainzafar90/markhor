@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
-import { reuseRows } from "./worktree-reuse-model.ts";
+import { reuseRows, reuseUnavailable } from "./worktree-reuse-model.ts";
 
 const free = {
   worktree_id: "w-free",
@@ -55,4 +55,9 @@ test("busy rows without a known chat title still say why", () => {
   const rows = reuseRows([], [active("w1", "c9")], new Map());
 
   assert.equal(rows[0]?.busy, "In use by an open chat");
+});
+
+test("a failed reuse or worktree load is reported, not shown as empty", () => {
+  assert.equal(reuseUnavailable([{ isError: false }, { isError: true }]), true);
+  assert.equal(reuseUnavailable([{ isError: false }, { isError: false }]), false);
 });

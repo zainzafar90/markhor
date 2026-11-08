@@ -191,3 +191,6 @@ mod schedule_tests;
 #[cfg(test)]
 #[path = "peer-route-transfer-tests.rs"]
 mod transfer_tests;
+#[cfg(test)]
+#[path = "peer-route-account-tests.rs"]
+mod account_tests;

@@ -124,3 +124,17 @@ fn no_accounts_folder_means_nothing_found() {
 
     assert!(found_folders(data.path(), &[]).unwrap().is_empty());
 }
+
+#[test]
+fn a_folder_the_server_cannot_read_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = dir.path().display().to_string();
+
+    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o000)).unwrap();
+
+    let refused = check_existing(&text, Harness::Pi, None);
+
+    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+
+    assert!(refused.unwrap_err().to_string().contains("cannot read"));
+}
