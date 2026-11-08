@@ -14,6 +14,8 @@ export type FolderFiles = {
   root_id: RootId;
   source: FileSource;
   files: string[];
+  /* files that are symlinks */
+  links: string[];
   truncated: boolean;
 };
 
@@ -63,26 +65,27 @@ export function readFileHash(value: string, path: string): string {
   return SHA256_HEX.test(value) ? value : fail(path, "expected a lowercase SHA-256");
 }
 
+function readNames(items: unknown[], path: string): string[] {
+  return items.map((item, index) =>
+    typeof item === "string" ? item : fail(`${path}[${index}]`, "expected string"),
+  );
+}
+
 export function readFolderFiles(value: unknown): FolderFiles {
-  const reply = readExact(value, "files", [
-    "environment_id",
-    "root",
-    "root_id",
-    "source",
+  const reply = readExact(
+    value,
     "files",
-    "truncated",
-  ]);
+    ["environment_id", "root", "root_id", "source", "files", "truncated"],
+    ["links"],
+  );
 
   return {
     environment_id: readUuid(reply, "environment_id"),
     root: reply.str("root"),
     root_id: reply.nullableStr("root_id"),
     source: reply.oneOf("source", FILE_SOURCES),
-    files: reply
-      .list("files")
-      .map((item, index) =>
-        typeof item === "string" ? item : fail(`files.files[${index}]`, "expected string"),
-      ),
+    files: readNames(reply.list("files"), "files.files"),
+    links: reply.raw("links") === undefined ? [] : readNames(reply.list("links"), "files.links"),
     truncated: reply.bool("truncated"),
   };
 }

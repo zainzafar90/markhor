@@ -14,6 +14,8 @@ mod git;
 pub mod image;
 #[path = "folder-file-image-sniff.rs"]
 pub mod image_sniff;
+#[path = "folder-files-links.rs"]
+pub mod links;
 #[path = "folder-files-list.rs"]
 pub mod list;
 #[path = "folder-file-open.rs"]

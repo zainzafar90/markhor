@@ -4,8 +4,10 @@ use markhor_contract::folder_files::FileSource;
 
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, MAX_FILES, SCAN_LIMIT, WalkCancellation};
 use crate::files::git::git_files_at;
+use crate::files::links::with_links;
 use crate::files::walk::walk_pinned;
 use crate::files::write_fd::Dir;
+use crate::files::write_path::duplicate;
 use crate::files::write_remove::is_scratch_path;
 use crate::git::command::{Tool, ToolError};
 use crate::op_error::OpError;
@@ -15,6 +17,8 @@ use crate::project::paths::{WORKTREES_DIR, path_not_found};
 pub struct Listing {
     pub source: FileSource,
     pub files: Vec<String>,
+    /* the files that are symlinks */
+    pub links: Vec<String>,
     pub truncated: bool,
 }
 
@@ -42,6 +46,7 @@ pub fn git_listing(stdout: &str) -> Listing {
     Listing {
         source: FileSource::Git,
         files,
+        links: Vec::new(),
         truncated,
     }
 }
@@ -69,15 +74,21 @@ pub async fn list_reference(root: &Path) -> Result<Listing, OpError> {
 }
 
 async fn list_at(dir: Dir) -> Result<Listing, OpError> {
-    match git_files_at(&dir).await {
-        Ok(Some(listing)) => return Ok(listing),
-        Ok(None) | Err(ToolError::Missing(Tool::Git)) => {}
+    let listing = match git_files_at(&dir).await {
+        Ok(Some(listing)) => listing,
+        Ok(None) | Err(ToolError::Missing(Tool::Git)) => walk_listing(&dir).await?,
         Err(error) => return Err(error.into()),
-    }
+    };
 
+    with_links(&dir, listing).await
+}
+
+async fn walk_listing(dir: &Dir) -> Result<Listing, OpError> {
+    let walked = duplicate(dir)
+        .map_err(|error| OpError::Persistence(format!("cannot keep the folder open: {error}")))?;
     let cancellation = WalkCancellation::default();
     let cancelled = cancellation.0.clone();
-    let walking = tokio::task::spawn_blocking(move || walk_pinned(dir, cancelled));
+    let walking = tokio::task::spawn_blocking(move || walk_pinned(walked, cancelled));
     let (files, truncated) = tokio::time::timeout(SCAN_LIMIT, walking)
         .await
         .map_err(|_| OpError::Persistence("file walk timed out".to_owned()))?
@@ -86,6 +97,7 @@ async fn list_at(dir: Dir) -> Result<Listing, OpError> {
     Ok(Listing {
         source: FileSource::Walk,
         files,
+        links: Vec::new(),
         truncated,
     })
 }

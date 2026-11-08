@@ -140,6 +140,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
           root_id: options?.rootId ?? null,
           source: "git",
           files: [...found.files],
+          links: [],
           truncated: false,
         });
       }),

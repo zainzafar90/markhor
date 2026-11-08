@@ -134,6 +134,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
               open={state.open}
               selected={openPath}
               dots={rootId === null ? changed.dots : NO_DOTS}
+              links={listing.links}
               resetKey={`${rootId ?? ""}:${applied}`}
               query={applied}
               rowHeight={rowHeight()}

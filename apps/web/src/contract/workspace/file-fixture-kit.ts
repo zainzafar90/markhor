@@ -36,6 +36,7 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
   "file-text-crlf-bom-reference.json": readFileText,
   "folder-files.json": readFolderFiles,
   "folder-files-reference.json": readFolderFiles,
+  "folder-files-links.json": readFolderFiles,
   "reply-file-image.json": readFileImage,
   "file-write-request.json": readFileWriteRequest,
   "file-write-request-overwrite.json": readFileWriteRequest,
@@ -47,6 +48,7 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
 
 /* fields the contract lets a client omit */
 export const FILE_OPTIONAL: Record<string, readonly string[]> = {
+  "folder-files-links.json": ["links"],
   "file-write-request.json": ["overwrite_confirmed"],
   "file-write-request-overwrite.json": ["overwrite_confirmed"],
 };

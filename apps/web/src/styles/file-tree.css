@@ -149,6 +149,12 @@
   white-space: pre;
 }
 
+.file-tree-link {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .file-tree-dot {
   flex: none;
   width: 6px;

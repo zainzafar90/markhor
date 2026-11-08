@@ -86,6 +86,8 @@ pub enum ErrorCode {
     OwnerOnly,
     /* every device change keeps one owner */
     LastOwner,
+    /* over the cap, not the wrong type */
+    FileTooLarge,
 }
 
 impl ErrorCode {
@@ -138,6 +140,7 @@ impl ErrorCode {
             | Self::HookFailed
             | Self::GitIdentityMissing
             | Self::HandoffTooLong
+            | Self::FileTooLarge
             | Self::MoveRefused => 422,
             Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,

@@ -109,6 +109,7 @@ mod tests {
         Arc::new(Listing {
             source: FileSource::Walk,
             files: vec![file.to_owned()],
+            links: Vec::new(),
             truncated: false,
         })
     }

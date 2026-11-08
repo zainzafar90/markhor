@@ -9,6 +9,7 @@ fn the_view_serializes_exactly_like_the_contract_shape() {
     let listing = Arc::new(Listing {
         source: FileSource::Git,
         files: vec!["a.rs".to_owned(), "src/b.rs".to_owned()],
+        links: vec!["src/b.rs".to_owned()],
         truncated: true,
     });
     let env = EnvironmentId::new_v7();
@@ -24,6 +25,7 @@ fn the_view_serializes_exactly_like_the_contract_shape() {
         root_id: Some("ref".to_owned()),
         source: listing.source,
         files: listing.files.clone(),
+        links: listing.links.clone(),
         truncated: listing.truncated,
     };
 

@@ -87,3 +87,36 @@ async fn a_plain_folder_is_walked_and_reads_stay_inside_it() {
         (404, "path_not_found")
     );
 }
+
+#[tokio::test]
+async fn symlinks_are_named_in_a_repo_and_in_a_plain_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+
+    std::os::unix::fs::symlink("/etc/hosts", repo.join("escape")).unwrap();
+
+    let project = open_project(&client, &repo).await;
+    let (chat, _) = new_chat(&client, project, "in_folder").await;
+    let listed = files(&client, chat).await;
+
+    assert_eq!(listed.source, FileSource::Git);
+    assert!(listed.files.contains(&"escape".to_owned()));
+    assert_eq!(listed.links, ["escape"]);
+
+    let plain = ConversationId::new_v7();
+    let created = client
+        .post("/v1/conversations", &json!({ "conversation_id": plain }))
+        .await
+        .value();
+    let cwd = PathBuf::from(created["cwd"].as_str().unwrap());
+
+    std::fs::write(cwd.join("a.md"), "x").unwrap();
+    std::os::unix::fs::symlink("a.md", cwd.join("b.md")).unwrap();
+
+    let walked = files(&client, plain).await;
+
+    assert_eq!(walked.files, ["a.md", "b.md"]);
+    assert_eq!(walked.links, ["b.md"]);
+}

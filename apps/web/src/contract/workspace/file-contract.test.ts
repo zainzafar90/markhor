@@ -6,7 +6,8 @@ import { parseWith } from "../contract-reader.ts";
 import { readEvent } from "../run/event-contract.ts";
 import { readFileImage } from "./file-image-contract.ts";
 import { readFileWriteRequest } from "./file-fixture-kit.ts";
-import { readFileText } from "./folder-files-contract.ts";
+import { readErrorReply } from "../conversation/reply-contract.ts";
+import { readFileText, readFolderFiles } from "./folder-files-contract.ts";
 
 const DIR = new URL("../../../../../crates/contract/fixtures/", import.meta.url);
 
@@ -68,6 +69,21 @@ test("an image with data that is not base64 is refused", () => {
   const image = { ...fixture("reply-file-image"), data: "not base64!" };
 
   assert.equal(parseWith(readFileImage, image).ok, false);
+});
+
+test("a listing without links reads as having none", () => {
+  assert.deepEqual(readFolderFiles(fixture("folder-files")).links, []);
+  assert.deepEqual(readFolderFiles(fixture("folder-files-links")).links, ["docs"]);
+});
+
+test("a listing with a link that is not a string is refused", () => {
+  const listing = { ...fixture("folder-files-links"), links: [4] };
+
+  assert.equal(parseWith(readFolderFiles, listing).ok, false);
+});
+
+test("an over-cap image error is its own code", () => {
+  assert.equal(readErrorReply(fixture("reply-error-file-too-large")).error, "file_too_large");
 });
 
 test("a read of a reference folder names its root", () => {

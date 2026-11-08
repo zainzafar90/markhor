@@ -16,6 +16,7 @@ pub const FILE_TYPED: &[FixtureCheck] = &[
     ),
     ("folder-files", assert_round_trip::<FolderFiles>),
     ("folder-files-reference", assert_round_trip::<FolderFiles>),
+    ("folder-files-links", assert_round_trip::<FolderFiles>),
     ("reply-file-image", assert_round_trip::<FileImage>),
     ("file-write-request", assert_round_trip::<FileWriteRequest>),
     (

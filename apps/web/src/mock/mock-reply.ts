@@ -61,6 +61,7 @@ const STATUS: Record<ErrorCode, number> = {
   switch_running: 409,
   switch_stale: 409,
   handoff_too_long: 422,
+  file_too_large: 422,
   account_in_use: 409,
   account_exists: 409,
   chat_moving: 409,
