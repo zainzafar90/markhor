@@ -20,6 +20,8 @@ pub fn parse_models(text: &str) -> Vec<ModelInfo> {
         label: "Default".to_owned(),
         is_default: true,
         efforts: None,
+        context_window: None,
+        accepts_images: None,
     }];
 
     models.extend(text.lines().skip(1).filter_map(parse_line));
@@ -36,6 +38,8 @@ fn parse_line(line: &str) -> Option<ModelInfo> {
         label: format!("{model} ({provider})"),
         is_default: false,
         efforts: None,
+        context_window: None,
+        accepts_images: None,
     })
 }
 

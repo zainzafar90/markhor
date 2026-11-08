@@ -82,10 +82,22 @@ pub fn parse_models(all: &Value) -> Result<Vec<ModelInfo>, String> {
                     .to_owned(),
                 is_default: false,
                 efforts: efforts(item),
+                context_window: window(item),
+                accepts_images: None,
                 id,
             })
         })
         .collect())
+}
+
+/* input cap, else the whole window */
+fn window(item: &Value) -> Option<u64> {
+    let limit = item.get("limit")?;
+    let size = |key: &str| limit.get(key).and_then(Value::as_u64);
+
+    size("input")
+        .or_else(|| size("context"))
+        .filter(|tokens| *tokens > 0)
 }
 
 /* turns send the variant id back */
@@ -144,9 +156,10 @@ mod tests {
         let all = json!({ "data": [
             { "id": "claude-sonnet-5", "modelID": "claude-sonnet-5", "providerID": "anthropic",
               "name": "Claude Sonnet 5", "enabled": true,
+              "limit": { "context": 200000, "output": 64000 },
               "variants": [{ "id": "high", "settings": { "reasoningEffort": "high" } }, { "id": "x" }] },
             { "id": "gpt-5.5", "providerID": "openai", "name": "GPT-5.5", "enabled": false },
-            { "id": "kimi-k3", "providerID": "openrouter", "enabled": true },
+            { "id": "kimi-k3", "providerID": "openrouter", "enabled": true, "limit": { "input": 272000, "context": 400000 } },
         ] });
         let models = parse_models(&all).unwrap();
         let rows: Vec<(&str, &str, bool)> = models
@@ -166,6 +179,8 @@ mod tests {
             Some(vec!["high".to_owned(), "x".to_owned()])
         );
         assert_eq!(models[1].efforts, None);
+        assert_eq!(models[0].context_window, Some(200_000));
+        assert_eq!(models[1].context_window, Some(272_000));
         assert!(parse_models(&json!({ "data": {} })).is_err());
         assert!(parse_models(&json!([])).unwrap().is_empty());
     }

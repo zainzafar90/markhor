@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "agents": [
+    {
+      "harness": "claude",
+      "source": "static",
+      "fetched_at": null,
+      "models": [
+        {
+          "id": "default",
+          "label": "Default",
+          "is_default": true,
+          "efforts": null
+        }
+      ],
+      "problem": null
+    }
+  ]
+}

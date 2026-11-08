@@ -6,6 +6,7 @@ import { readApprovalDecision, readApprovalReply } from "./run/approval-contract
 import { readBlock, readBlockPage } from "./run/block-contract.ts";
 import { readSubmitCommand } from "./run/command-contract.ts";
 import { KIT_READERS, OPTIONAL_FIELDS } from "./contract-fixture-kit.ts";
+import { GROWN_OPTIONAL } from "./contract-fixture-optional.ts";
 import { mutations } from "./contract-fixture-mutations.ts";
 import { isRecord, parseWith } from "./contract-reader.ts";
 import {
@@ -108,7 +109,10 @@ for (const file of files) {
     const read = readerFor(file);
     assert.ok(read);
 
-    for (const mutation of mutations(loadFixture(file), OPTIONAL_FIELDS[file] ?? [])) {
+    for (const mutation of mutations(loadFixture(file), [
+      ...(OPTIONAL_FIELDS[file] ?? []),
+      ...(GROWN_OPTIONAL[file] ?? []),
+    ])) {
       assert.equal(parseWith(read, mutation.value).ok, false, `${file}: ${mutation.label}`);
     }
   });

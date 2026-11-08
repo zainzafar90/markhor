@@ -49,6 +49,10 @@ export type AgentCliView = {
   install_command: string | null;
   checked_at: string;
   update: AgentUpdateView | null;
+  /* newest release found; null: not looked up */
+  latest_version: string | null;
+  /* null: not looked up */
+  update_available: boolean | null;
 };
 
 export type AgentCliList = { environment_id: string; agents: AgentCliView[] };
@@ -111,7 +115,7 @@ function readProvider(value: unknown, path: string): ProviderSignIn {
 }
 
 function readView(value: unknown, path: string): AgentCliView {
-  const view = readExact(value, path, VIEW_KEYS);
+  const view = readExact(value, path, VIEW_KEYS, ["latest_version", "update_available"]);
   const update = view.raw("update");
 
   return {
@@ -133,6 +137,8 @@ function readView(value: unknown, path: string): AgentCliView {
     install_command: view.nullableStr("install_command"),
     checked_at: view.str("checked_at"),
     update: update === null ? null : readUpdate(update, `${path}.update`),
+    latest_version: view.nullableStr("latest_version"),
+    update_available: view.nullableBool("update_available"),
   };
 }
 

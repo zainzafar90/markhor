@@ -9,6 +9,8 @@ fn info(id: &str, label: &str, is_default: bool) -> ModelInfo {
         label: label.into(),
         is_default,
         efforts: Some(vec!["low".into(), "medium".into()]),
+        context_window: None,
+        accepts_images: None,
     }
 }
 

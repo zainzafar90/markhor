@@ -36,6 +36,8 @@ pub fn listed_models(response: &Value) -> Vec<ModelInfo> {
                 label: label.to_owned(),
                 is_default: current == Some(id),
                 efforts: None,
+                context_window: None,
+                accepts_images: None,
             })
         })
         .collect()

@@ -27,6 +27,8 @@ fn view(spec: &CliSpec) -> AgentCliView {
         install_command: None,
         checked_at: String::new(),
         update: None,
+        latest_version: None,
+        update_available: None,
     }
 }
 

@@ -10,7 +10,9 @@
           "id": "default",
           "label": "Default",
           "is_default": true,
-          "efforts": null
+          "efforts": null,
+          "context_window": null,
+          "accepts_images": null
         },
         {
           "id": "opus",
@@ -22,7 +24,9 @@
             "high",
             "xhigh",
             "max"
-          ]
+          ],
+          "context_window": 200000,
+          "accepts_images": true
         }
       ],
       "problem": null
@@ -40,7 +44,9 @@
             "low",
             "medium",
             "high"
-          ]
+          ],
+          "context_window": null,
+          "accepts_images": false
         }
       ],
       "problem": "codex model/list timed out after 5s"

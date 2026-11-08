@@ -9,8 +9,22 @@ const CODEX: AgentModels = {
   source: "static",
   fetched_at: null,
   models: [
-    { id: "default", label: "Default", is_default: false, efforts: null },
-    { id: "gpt-5.5", label: "GPT-5.5", is_default: true, efforts: null },
+    {
+      id: "default",
+      label: "Default",
+      is_default: false,
+      efforts: null,
+      context_window: null,
+      accepts_images: null,
+    },
+    {
+      id: "gpt-5.5",
+      label: "GPT-5.5",
+      is_default: true,
+      efforts: null,
+      context_window: null,
+      accepts_images: null,
+    },
   ],
   problem: null,
 };

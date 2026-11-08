@@ -79,6 +79,12 @@ pub struct AgentCliView {
     pub install_command: Option<String>,
     pub checked_at: String,
     pub update: Option<AgentUpdateView>,
+    /* newest release found; null: not looked up */
+    #[serde(default)]
+    pub latest_version: Option<String>,
+    /* null: not looked up */
+    #[serde(default)]
+    pub update_available: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

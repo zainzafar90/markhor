@@ -20,8 +20,22 @@ function listed(models: ModelInfo[]): ModelList {
 }
 
 const codex = listed([
-  { id: "gpt-5.5-codex", label: "GPT-5.5 Codex", is_default: true, efforts: ["low", "high"] },
-  { id: "gpt-mini", label: "Mini", is_default: false, efforts: null },
+  {
+    id: "gpt-5.5-codex",
+    label: "GPT-5.5 Codex",
+    is_default: true,
+    efforts: ["low", "high"],
+    context_window: null,
+    accepts_images: null,
+  },
+  {
+    id: "gpt-mini",
+    label: "Mini",
+    is_default: false,
+    efforts: null,
+    context_window: null,
+    accepts_images: null,
+  },
 ]);
 
 test("the default model's efforts apply when the chat uses Default", () => {
