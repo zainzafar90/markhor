@@ -5,7 +5,7 @@ use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
 
 use crate::find::query::FindQuery;
-use crate::find::text::text_counts;
+use crate::find::text::{shown_recount, text_counts};
 use crate::find::vocab::{index_counts, index_counts_words};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
@@ -85,7 +85,10 @@ fn list_matches(
 
     let in_chat = |rowid: i64| chat.contains_key(&rowid);
     let counts = if index_counts_words(words) {
-        index_counts(conn, words, &in_chat)?
+        let mut counts = index_counts(conn, words, &in_chat)?;
+
+        shown_recount(conn, words, &in_chat, &mut counts)?;
+        counts
     } else {
         text_counts(conn, words, &in_chat)?
     };

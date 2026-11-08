@@ -16,6 +16,46 @@
   visibility: hidden;
 }
 
+.timeline-step {
+  position: relative;
+  flex: none;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.timeline-step::before {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.timeline-step[data-step="next"]::before {
+  margin-top: -4px;
+  transform: rotate(225deg);
+}
+
+.timeline-step:hover:not(:disabled),
+.timeline-step:focus-visible {
+  color: var(--text-muted);
+}
+
+.timeline-step:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
 .timeline-mark {
   position: relative;
   flex: 0 1 18px;

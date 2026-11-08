@@ -13,7 +13,7 @@ import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import type { FindStore } from "../find/find-types.ts";
 import { jumpToOrdinal } from "../transcript/store/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
-import { markLabels } from "./timeline-groups.ts";
+import { markLabels, stepGroup } from "./timeline-groups.ts";
 import { TimelinePreview, type PreviewSpot } from "./timeline-preview.tsx";
 import { useTimelineShown } from "./timeline-setting.ts";
 import { forwardWheel, moveMarkFocus } from "./timeline-strip-input.ts";
@@ -83,6 +83,16 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
     }
   }
 
+  function step(delta: 1 | -1): void {
+    const index = stepGroup(active, groups.length, delta);
+    const group = index === null ? undefined : groups[index];
+
+    if (group) {
+      hide();
+      void jumpToOrdinal(store, group.ordinal);
+    }
+  }
+
   return (
     <nav
       ref={strip}
@@ -92,6 +102,14 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
       onKeyDown={moveMarkFocus}
       onWheel={(event) => forwardWheel(event, viewport.current)}
     >
+      <button
+        type="button"
+        className="timeline-step"
+        data-step="previous"
+        aria-label="Previous prompt"
+        disabled={stepGroup(active, groups.length, -1) === null}
+        onClick={() => step(-1)}
+      />
       {groups.map((group, index) => (
         <button
           key={group.ordinal}
@@ -112,6 +130,14 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
           onBlur={hide}
         />
       ))}
+      <button
+        type="button"
+        className="timeline-step"
+        data-step="next"
+        aria-label="Next prompt"
+        disabled={stepGroup(active, groups.length, 1) === null}
+        onClick={() => step(1)}
+      />
       {spot && <TimelinePreview conversationId={store.conversationId} spot={spot} />}
     </nav>
   );

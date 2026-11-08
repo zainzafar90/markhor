@@ -28,6 +28,8 @@ export type TranscriptStore = {
   runClock: RunClock;
   appliedSeq(): number;
   applyEvent(event: MarkhorEvent): void;
+  /* an event the older window dropped */
+  subscribeMissed(listener: () => void): () => void;
   load(): Promise<void>;
   loadOlder(): Promise<void>;
   jumpTo(target: JumpTarget): Promise<void>;

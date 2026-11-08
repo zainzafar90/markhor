@@ -9,40 +9,50 @@ export function createFindRequest(
   apply: (outcome: FindOutcome) => void,
 ): {
   start(text: string, delay: number, interim?: () => void): void;
+  /* repeats the live query now; none after cancel */
+  restart(): void;
   cancel(): void;
 } {
   let controller: AbortController | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let interimTimer: ReturnType<typeof setTimeout> | undefined;
+  let live: string | null = null;
 
   function cancel(): void {
+    live = null;
     clearTimeout(timer);
     clearTimeout(interimTimer);
     controller?.abort();
     controller = null;
   }
 
-  return {
-    cancel,
-    start(text, delay, interim) {
-      cancel();
+  function start(text: string, delay: number, interim?: () => void): void {
+    cancel();
+    live = text;
 
-      const active = new AbortController();
+    const active = new AbortController();
 
-      controller = active;
+    controller = active;
 
-      if (interim) {
-        interimTimer = setTimeout(interim, Math.min(INTERIM_MS, delay));
+    if (interim) {
+      interimTimer = setTimeout(interim, Math.min(INTERIM_MS, delay));
+    }
+
+    timer = setTimeout(async () => {
+      const outcome = await fetchMatches(source, conversationId, text, active.signal);
+
+      if (!active.signal.aborted && outcome !== null) {
+        clearTimeout(interimTimer);
+        apply(outcome);
       }
+    }, delay);
+  }
 
-      timer = setTimeout(async () => {
-        const outcome = await fetchMatches(source, conversationId, text, active.signal);
+  function restart(): void {
+    if (live !== null) {
+      start(live, 0);
+    }
+  }
 
-        if (!active.signal.aborted && outcome !== null) {
-          clearTimeout(interimTimer);
-          apply(outcome);
-        }
-      }, delay);
-    },
-  };
+  return { cancel, start, restart };
 }

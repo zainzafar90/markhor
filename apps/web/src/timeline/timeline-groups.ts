@@ -29,6 +29,13 @@ export function groupAt(groups: readonly TurnGroup[], ordinal: number): number {
   return Math.max(0, low);
 }
 
+/* null at the ends; no active starts latest */
+export function stepGroup(active: number | null, count: number, delta: 1 | -1): number | null {
+  const next = (active ?? count - 1) + delta;
+
+  return next >= 0 && next < count ? next : null;
+}
+
 export function markLabels(groups: readonly TurnGroup[]): string[] {
   let first = 1;
 

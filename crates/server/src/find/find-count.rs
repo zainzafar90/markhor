@@ -1,9 +1,36 @@
+/* matches the browser's case folding */
+pub fn fold_text(text: &str) -> String {
+    text.chars().map(fold_char).collect()
+}
+
+fn fold_char(c: char) -> char {
+    let mut lower = c.to_lowercase();
+    let (Some(one), None) = (lower.next(), lower.next()) else {
+        return c;
+    };
+
+    match one {
+        'ς' => 'σ',
+        'ſ' => 's',
+        'µ' => 'μ',
+        'ϐ' => 'β',
+        'ϑ' => 'θ',
+        'ϕ' => 'φ',
+        'ϖ' => 'π',
+        'ϰ' => 'κ',
+        'ϱ' => 'ρ',
+        'ϵ' => 'ε',
+        '\u{345}' => 'ι',
+        other => other,
+    }
+}
+
 /* whole words in order, last one a prefix */
 pub fn count_matches(text: &str, words: &[String]) -> u32 {
     let Some((first, rest)) = words.split_first() else {
         return 0;
     };
-    let lower = text.to_lowercase();
+    let lower = fold_text(text);
     let mut count = 0;
     let mut from = 0;
 
@@ -91,6 +118,16 @@ mod tests {
     fn unicode_text_is_counted_on_char_boundaries() {
         assert_eq!(count("Ünïcode ünïcode café", "ÜNÏ"), 2);
         assert_eq!(count("日本語 テキスト", "テキスト"), 1);
+    }
+
+    #[test]
+    fn case_folding_agrees_with_the_browser() {
+        assert_eq!(count("ΛΟΓΟΣ and λογος", "λογοσ"), 2);
+        assert_eq!(count("ΣΑΣ", "σας"), 1);
+        assert_eq!(count("İstanbul", "i"), 0);
+        assert_eq!(count("ſun Sun", "sun"), 2);
+        assert_eq!(count("µm μm", "μm"), 2);
+        assert_eq!(count("Straße", "STRASSE"), 0);
     }
 
     #[test]

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { matchList } from "../find/find-matches.ts";
-import { groupAt, hitGroups, markLabels, slotsFor } from "./timeline-groups.ts";
+import { groupAt, hitGroups, markLabels, slotsFor, stepGroup } from "./timeline-groups.ts";
 
 const GROUPS = [
   { ordinal: 1, turns: 2 },
@@ -41,4 +41,14 @@ test("a tall strip never asks for more than 400 slots, six pixels each", () => {
   assert.equal(slotsFor(600), 100);
   assert.equal(slotsFor(5), 0);
   assert.equal(slotsFor(10_000), 400);
+});
+
+test("previous and next step one mark and stop at the ends", () => {
+  assert.equal(stepGroup(1, 3, -1), 0);
+  assert.equal(stepGroup(1, 3, 1), 2);
+  assert.equal(stepGroup(0, 3, -1), null);
+  assert.equal(stepGroup(2, 3, 1), null);
+  assert.equal(stepGroup(null, 3, -1), 1, "no active mark starts at the latest");
+  assert.equal(stepGroup(null, 3, 1), null);
+  assert.equal(stepGroup(null, 0, -1), null);
 });
