@@ -18,6 +18,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-29 · P2 · **Native mobile phase 2**: Not exercised in either app: Queue/Steer from its menu, applying settings from the sheet, attach upload, the "new" pill, a real on-screen keyboard (also Android emulator).
 - 2026-10-29 · P2 · **Native mobile phase 1**: Nothing run on a real phone: S15 speed gates, haptics, keyboard, Keychain and Keystore, QR scan, live pairing against a real server (also Android).
 - 2026-10-29 · P2 · **iOS app shell**: Nothing verified on a device: simulator taps, packaged plist, real Keychain.
+- 2026-10-29 · P2 · **Debt batches A to C**: Retire mobile-only batch items after S15/T1; retain desktop Tauri debt.
 - 2026-10-26 · P3 · **Sharing export**: Web Share API with files was not tried in iOS Safari or the desktop WKWebView.
 - 2026-10-26 · P3 · **Onboarding**: 60 fps on a real phone and the 500 ms fade on repeated Back were not judged by hand.
 - 2026-10-26 · P3 · **Shortcut editor**: Browser key lists and the WKWebView pass-through of Cmd+W, Cmd+N, Cmd+1 to 9 are unverified.
@@ -56,6 +57,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **Read aloud**: The speaker, real `localService` voices, WKWebView `speechSynthesis` and turn-end to first word on the Mac are a manual run not done.
 - 2026-10-26 · P3 · **File editor**: A case-only difference between the opened name and the real name on macOS opens the file read-only as a link.
 - 2026-10-26 · P2 · **Open in editor**: Tauri custom-scheme open is unverified.
+- 2026-10-26 · P2 · **Read aloud**: Keep SIGSTOP provisionally; check buffered playback and resume on real speakers.
 - 2026-10-25 · P2 · **Tauri shell**: Notifications unverified, macOS refused them for the unsigned build.
 - 2026-10-25 · P2 · **Tauri shell**: Real sleep, Dock Quit and a shortcut taken by another app are untested.
 - 2026-10-25 · P2 · **Mac install**: launchd may not stop an agent that detaches from Markhor's process group (systemd's `KillMode=control-group` covers it on the VPS).
@@ -70,6 +72,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-31 · P2 · **Antigravity**: The first real install must confirm the archive layout, `oauth-personal` and the browser opening.
 - 2026-10-31 · P2 · **Cursor adapter**: A live proof (target outside the system temp folder, without `--force`) is needed before reference folders can be offered for Cursor.
 - 2026-10-31 · P2 · **Cursor adapter**: Unverified live: `--model auto`, plan mode on a never-trusted folder, `--resume` with an account folder, stdin prompt delivery on a newer CLI, which rests on the 2025.09.12 source.
+- 2026-10-31 · P2 · **Cursor adapter**: Cursor runs full-access only; live-check plan mode before calling it read-only.
 - 2026-10-29 · P2 · **Native mobile phase 2**: Real chat paths ran only against the fake adapter, never a live agent.
 - 2026-10-28 · P2 · **OpenCode models without a server**: Only a fake `opencode` script was tested.
 - 2026-10-27 · P2 · **Accounts**: Not verified live: that `claude auth status --json`, `codex login status` and `pi auth check` honour the folder variable, and Claude's per-folder Keychain name.
@@ -95,6 +98,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P2 · **Usage and limits**: The Markhor usage routes were not run against real agents.
 - 2026-10-25 · P2 · **Usage and limits**: Whether Codex `cacheWriteInputTokens` sits inside `inputTokens` is unverified live.
 - 2026-10-25 · P3 · **Usage**: Sub-agent usage: Codex child threads and OpenCode child sessions are not counted (marked `children_unknown`), and the child usage format is unverified without real agents.
+- 2026-10-25 · P2 · **Session import and to-do panel**: Validate a real task-file/list-identity fixture before adopting an import-time read; never request TaskList from the agent.
 - 2026-10-24 · P2 · **Recovery (roadmap)**: Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against their fakes; the first real crash on the VPS is the live test.
 
 ## VPS and Linux
@@ -110,6 +114,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 - 2026-11-08 · P2 · **Layout shift**: The desktop mock still shifts on first load (`BODY` 0.0137 at about 1 s, then deck cards or the composer dock 0.01 to 0.03), also on main before the debt pass; phone width measures 0.
 - 2026-11-07 · P3 · **Timeline fold**: OpenCode `approval_gate` test flaked once under load, passed 7 runs alone.
+- 2026-11-07 · P2 · **Fast panes**: Keep the static mock; bench reuse against the real gateway.
 - 2026-11-02 · P2 · **Phone secret masking**: A URL followed by a long dot run still takes about 0.5 s per 32 KB.
 - 2026-11-02 · P2 · **Phone secret masking**: Masking 1 MB of secret-dense output takes about 45 ms on the render thread.
 - 2026-10-30 · P2 · **Bench S16 import group**: WebKit could not launch because host libraries are missing.
@@ -129,6 +134,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-27 · P2 · **Bench regressions**: S43 four worktrees in parallel take 6.1 s.
 - 2026-10-27 · P2 · **Bench regressions**: S40 gateway is 17% over direct with 2 sockets and no pane open.
 - 2026-10-27 · P3 · **Move a chat**: A dry run with a real remote fetch is unmeasured, S51 runs on loopback with no repository.
+- 2026-10-27 · P2 · **Strip cache and tab sync**: Keep the covering index provisionally; bench disk, RSS and timeline latency together.
 - 2026-10-26 · P3 · **Onboarding**: S57 numbers come from a dev build (upper bound), and the mock flag `?mock=1&onboarding=1` restarts setup on every load with no step saved.
 - 2026-10-26 · P2 · **Shortcut editor**: S11 (composer keystroke) was not re-run.
 - 2026-10-26 · P3 · **Shortcut editor**: S54 page-open numbers come from the dev server (upper bound).
@@ -150,6 +156,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **Project search index**: A cold page cache was not measured.
 - 2026-10-26 · P2 · **Live activity line**: The S28 derivation bench runs once in Node and is copied into both browser reports, and its paint gate drops slow transitions.
 - 2026-10-26 · P2 · **Turn diffs**: First patch paint in a browser is not measured.
+- 2026-10-26 · P2 · **Rich replies**: Benchmark the current initial chunk and rendering costs before waiving the +0 budget.
 - 2026-10-25 · P3 · **Bench composer group**: WebKit S4 footprint growth swings 8 to 44 MiB across quick runs on the same code (budget 35 MiB), so it fails at random.
 - 2026-10-25 · P2 · **WebKit speed**: S7 frame-aligned warm switch is 19 ms in a real WKWebView (target 16).
 - 2026-10-25 · P2 · **WebKit speed**: WebKit sits at 1.5 to 2.5 times Chrome on S1 warm switch, S6 with snapshot, S7 preloaded switch and S14 click to page load.
