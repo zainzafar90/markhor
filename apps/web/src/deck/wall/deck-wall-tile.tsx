@@ -7,7 +7,8 @@ import { sessionFor, useEnvironments } from "../../environments/environments-con
 import { chatStatus } from "../../status/chat-status.ts";
 import { StatusLabel } from "../../status/status-ring.tsx";
 import { todoSummary } from "../../todo/todo-model.ts";
-import { useTodoList } from "../../todo/use-todo-list.ts";
+import { TodoUnavailable } from "../../todo/todo-unavailable.tsx";
+import { useTodoLoad } from "../../todo/use-todo-list.ts";
 import { CommitAndPush } from "../away/away-row-actions.tsx";
 import { changeLine } from "../away/away-summary-model.ts";
 import { Decision } from "../card/deck-card-ask.tsx";
@@ -81,7 +82,8 @@ function Decisions(props: {
 
 function TileBody(props: WallTileProps): ReactElement {
   const { row, now } = props;
-  const items = useTodoList(row.id);
+  const plan = useTodoLoad(row.id);
+  const items = plan.items;
   const summary = todoSummary(items);
   const { data, error } = usePeekData(row);
   const last = wallAgentLine(data, error);
@@ -106,7 +108,7 @@ function TileBody(props: WallTileProps): ReactElement {
           status={chatStatus(row)}
           progress={summary.total === 0 ? null : summary.done / summary.total}
         />
-        <DeckStepsBar items={items} />
+        {plan.failed ? <TodoUnavailable /> : <DeckStepsBar items={items} />}
       </div>
       <p className="wall-tile-last">{last}</p>
       <Decisions data={data} row={row} onOpen={props.onOpen} />

@@ -95,3 +95,8 @@ export function newerTodos(
 ): TodoListReply {
   return current !== undefined && current.seq > fetched.seq ? current : fetched;
 }
+
+/* a failed refetch keeps cached items */
+export function todoFailed(query: { isError: boolean; data: unknown }): boolean {
+  return query.isError && query.data === undefined;
+}

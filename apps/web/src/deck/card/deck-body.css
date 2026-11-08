@@ -35,3 +35,8 @@
   padding: var(--space-2) var(--space-3);
   border-top: var(--hairline) solid var(--border);
 }
+
+.todo-unavailable {
+  color: var(--tone-red);
+  font-size: var(--text-xs);
+}

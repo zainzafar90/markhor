@@ -9,7 +9,8 @@ import { HARNESS_LABEL } from "../../harness/harness-choice.ts";
 import { chatStatus } from "../../status/chat-status.ts";
 import { StatusLabel } from "../../status/status-ring.tsx";
 import { todoSummary } from "../../todo/todo-model.ts";
-import { useTodoList } from "../../todo/use-todo-list.ts";
+import { TodoUnavailable } from "../../todo/todo-unavailable.tsx";
+import { useTodoLoad } from "../../todo/use-todo-list.ts";
 import { DeckPeekBody } from "./deck-peek-body.tsx";
 import { peekTop } from "./deck-peek-model.ts";
 import { DeckProjectIcon } from "../card/deck-project-icon.tsx";
@@ -71,7 +72,8 @@ function PeekCard(props: {
     row,
     data?.ask?.kind === "approval" ? data.ask.approvalId : "",
   );
-  const summary = todoSummary(useTodoList(row.id));
+  const plan = useTodoLoad(row.id);
+  const summary = todoSummary(plan.items);
   const waiting = data?.ask?.kind === "approval" && data.decidable;
 
   useLayoutEffect(() => {
@@ -133,6 +135,7 @@ function PeekCard(props: {
         />
       </header>
       <Meta row={row} machine={props.machine} />
+      {plan.failed && <TodoUnavailable />}
       <DeckPeekBody
         conversationId={row.id}
         data={data ?? null}
