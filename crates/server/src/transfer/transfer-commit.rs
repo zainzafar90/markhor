@@ -12,6 +12,7 @@ use crate::transfer::commit_blocks::{insert_attachment_rows, move_blocks};
 use crate::transfer::commit_chat::{Ctx, create_chat, mark_moved_in};
 use crate::transfer::commit_extras::{move_bookmarks, move_marks, move_queue};
 use crate::transfer::files::{FileName, staged_path};
+use crate::transfer::hub_guard::durable_write;
 use crate::transfer::ids::moved_attachment_id;
 use crate::transfer::inbox::{read_inbox, set_state, status_of};
 use crate::transfer::inbox_blocks::{clear_rows, staged_count};
@@ -94,7 +95,7 @@ pub async fn commit_inbox(
         .folder_locks
         .admit_folders(
             async { Ok(admission) },
-            app.store.write(move |tx| {
+            durable_write(app, move |tx| {
                 if staged_count(tx, tid)? != commit.expected_blocks {
                     return Err(OpError::invalid(
                         "the staged blocks are not the expected count",

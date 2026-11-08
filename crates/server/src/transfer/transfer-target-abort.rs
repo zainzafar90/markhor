@@ -7,6 +7,7 @@ use rusqlite::{OptionalExtension, params};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::hub_guard::durable_write;
 use crate::transfer::inbox::{InboxFolder, read_inbox, set_state, status_of, tombstone};
 use crate::transfer::inbox_blocks::clear_rows;
 use crate::transfer::refusal::FOLDER_WAIT;
@@ -34,33 +35,31 @@ async fn project_path(app: &App, folder: &InboxFolder) -> Result<Option<PathBuf>
 /* chat never appears; made worktree and branch go */
 pub async fn abort_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
     let env = app.environment_id();
-    let inbox = app
-        .store
-        .write(move |tx| {
-            let Some(inbox) = read_inbox(tx, tid)? else {
-                tombstone(tx, tid)?;
+    let inbox = durable_write(app, move |tx| {
+        let Some(inbox) = read_inbox(tx, tid)? else {
+            tombstone(tx, tid)?;
 
-                return read_inbox(tx, tid);
-            };
+            return read_inbox(tx, tid);
+        };
 
-            if inbox.state == InboxState::Committed {
-                return Err(OpError::rejected(
-                    ErrorCode::TransferIdConflict,
-                    "this move already committed here",
-                ));
-            }
+        if inbox.state == InboxState::Committed {
+            return Err(OpError::rejected(
+                ErrorCode::TransferIdConflict,
+                "this move already committed here",
+            ));
+        }
 
-            set_state(
-                tx,
-                tid,
-                &[InboxState::Staged, InboxState::Applied],
-                InboxState::Aborted,
-            )?;
-            clear_rows(tx, tid)?;
+        set_state(
+            tx,
+            tid,
+            &[InboxState::Staged, InboxState::Applied],
+            InboxState::Aborted,
+        )?;
+        clear_rows(tx, tid)?;
 
-            read_inbox(tx, tid)
-        })
-        .await?;
+        read_inbox(tx, tid)
+    })
+    .await?;
 
     if let Some(folder) = inbox.and_then(|inbox| inbox.folder)
         && let Some(project) = project_path(app, &folder).await?

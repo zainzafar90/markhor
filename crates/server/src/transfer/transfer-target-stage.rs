@@ -8,6 +8,7 @@ use crate::op_error::OpError;
 const APPLY_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
+use crate::transfer::hub_guard::durable_write;
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
 use crate::transfer::inbox_blocks::stage_rows;
 use markhor_adapter_fake::Point;
@@ -43,13 +44,12 @@ pub async fn stage_blocks(
 
     let env = app.environment_id();
 
-    app.store
-        .write(move |tx| {
-            stage_rows(tx, tid, stage.first, &stage.blocks)?;
+    durable_write(app, move |tx| {
+        stage_rows(tx, tid, stage.first, &stage.blocks)?;
 
-            status_of(tx, env, tid)
-        })
-        .await
+        status_of(tx, env, tid)
+    })
+    .await
 }
 
 /* bytes the manifest promised for this file */
@@ -181,16 +181,15 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
         apply_sealed(Path::new(&folder.path), &scratch, sealed).await?;
     }
 
-    app.store
-        .write(move |tx| {
-            if !set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)? {
-                return Err(OpError::rejected(
-                    ErrorCode::TransferIdConflict,
-                    "this move was settled by another request",
-                ));
-            }
+    durable_write(app, move |tx| {
+        if !set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)? {
+            return Err(OpError::rejected(
+                ErrorCode::TransferIdConflict,
+                "this move was settled by another request",
+            ));
+        }
 
-            status_of(tx, env, tid)
-        })
-        .await
+        status_of(tx, env, tid)
+    })
+    .await
 }

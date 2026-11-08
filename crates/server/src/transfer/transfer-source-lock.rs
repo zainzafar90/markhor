@@ -13,6 +13,7 @@ use crate::conversation::create::chat_event;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::hub_guard::durable_write;
 use crate::transfer::moves::{lock_chat, read_leaving, record_moved, unlock_chat};
 use crate::transfer::refusal::refused;
 use crate::transfer::source_plan::{Paths, plan_source};
@@ -54,9 +55,7 @@ pub async fn lock_source(
 ) -> Result<Locked, OpError> {
     let machine = target_name.to_owned();
 
-    app.store
-        .write(move |tx| lock_chat(tx, chat, transfer, &machine))
-        .await?;
+    durable_write(app, move |tx| lock_chat(tx, chat, transfer, &machine)).await?;
 
     match plan_and_manifest(app, transfer, chat).await {
         Ok(locked) => Ok(locked),
@@ -106,9 +105,7 @@ pub async fn unlock_source(
     transfer: TransferId,
     chat: ConversationId,
 ) -> Result<(), OpError> {
-    app.store
-        .write(move |tx| unlock_chat(tx, chat, transfer).map(|_| ()))
-        .await?;
+    durable_write(app, move |tx| unlock_chat(tx, chat, transfer).map(|_| ())).await?;
 
     remove_transfer_dir(&app.data_dir, transfer).await
 }
@@ -130,59 +127,58 @@ pub async fn finish_source(
 ) -> Result<(), OpError> {
     let meta = app.store.meta();
 
-    app.store
-        .write(move |tx| {
-            let Some(link) = read_leaving(tx, chat)? else {
-                return Err(OpError::rejected(
-                    ErrorCode::ChatMoving,
-                    "this chat is not locked for a move",
-                ));
-            };
+    durable_write(app, move |tx| {
+        let Some(link) = read_leaving(tx, chat)? else {
+            return Err(OpError::rejected(
+                ErrorCode::ChatMoving,
+                "this chat is not locked for a move",
+            ));
+        };
 
-            if link.transfer_id != transfer || link.direction != MoveDirection::To {
-                return Err(OpError::rejected(
-                    ErrorCode::ChatMoving,
-                    "another move holds this chat",
-                ));
-            }
+        if link.transfer_id != transfer || link.direction != MoveDirection::To {
+            return Err(OpError::rejected(
+                ErrorCode::ChatMoving,
+                "another move holds this chat",
+            ));
+        }
 
-            if link.stage == MoveStage::Moved {
-                return Ok(());
-            }
+        if link.stage == MoveStage::Moved {
+            return Ok(());
+        }
 
-            let at = now(tx)?;
+        let at = now(tx)?;
 
-            record_moved(
-                tx,
+        record_moved(
+            tx,
+            chat,
+            &ChatMove {
+                transfer_id: transfer,
+                direction: MoveDirection::To,
+                stage: MoveStage::Moved,
+                machine: finish.target_name.clone(),
+                other_conversation_id: Some(finish.target_conversation_id),
+            },
+        )?;
+        append(
+            tx,
+            meta,
+            &at,
+            chat_event(
                 chat,
-                &ChatMove {
+                Event::ConversationMovedOut(MovedOut {
                     transfer_id: transfer,
-                    direction: MoveDirection::To,
-                    stage: MoveStage::Moved,
-                    machine: finish.target_name.clone(),
-                    other_conversation_id: Some(finish.target_conversation_id),
-                },
-            )?;
-            append(
-                tx,
-                meta,
-                &at,
-                chat_event(
-                    chat,
-                    Event::ConversationMovedOut(MovedOut {
-                        transfer_id: transfer,
-                        target_name: finish.target_name,
-                        target_conversation_id: finish.target_conversation_id,
-                    }),
-                ),
-            )?;
+                    target_name: finish.target_name,
+                    target_conversation_id: finish.target_conversation_id,
+                }),
+            ),
+        )?;
 
-            match archived_at(tx, chat)? {
-                Some(_) => Ok(()),
-                None => set_archived(tx, meta, chat, true),
-            }
-        })
-        .await?;
+        match archived_at(tx, chat)? {
+            Some(_) => Ok(()),
+            None => set_archived(tx, meta, chat, true),
+        }
+    })
+    .await?;
 
     remove_transfer_dir(&app.data_dir, transfer).await
 }

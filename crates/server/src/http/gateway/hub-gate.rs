@@ -13,6 +13,7 @@ use crate::access::device_store::list_devices;
 use crate::http::error::ApiError;
 use crate::http::transfer_step_limits::step_body_limit;
 use crate::server_app::App;
+use crate::transfer::hub_guard::as_hub_device;
 use markhor_contract::reply::ErrorCode;
 
 /* paired hub only; read live, never from sign-in */
@@ -47,7 +48,7 @@ pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
 
 const BODY_DEADLINE: Duration = Duration::from_secs(120);
 
-/* reads body, then re-asks before any work */
+/* reads body, re-asks; each write re-asks under lock */
 pub async fn recheck_hub_after_body(
     State(app): State<Arc<App>>,
     request: Request,
@@ -77,7 +78,11 @@ pub async fn recheck_hub_after_body(
         return error.into_response();
     }
 
-    next.run(Request::from_parts(parts, body)).await
+    let Some(device_id) = owner.id.clone() else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+
+    as_hub_device(device_id, next.run(Request::from_parts(parts, body))).await
 }
 
 async fn collect_body(body: Body, limit: usize) -> Result<Bytes, StatusCode> {
