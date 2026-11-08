@@ -43,7 +43,12 @@ export function ModelPickerRail(props: {
           title={group.current ? `${group.label}, in use` : group.label}
           onClick={() => props.onView(group.key)}
         >
-          <HarnessMark harness={group.harness} acpAgent={group.acpAgent} label="" size={17} />
+          <HarnessMark
+            harness={group.agent.harness}
+            acpAgent={group.agent.acp_agent}
+            label=""
+            size={17}
+          />
         </button>
       ))}
     </div>

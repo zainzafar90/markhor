@@ -1,5 +1,6 @@
-import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentRef } from "../contract/transfer/handoff-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
+import { agentKey } from "./handoff-agent-key.ts";
 import {
   isUndoTarget,
   switchItems,
@@ -7,10 +8,11 @@ import {
   type SwitchInput,
 } from "./handoff-picker-items.ts";
 
+type Family = Pick<AgentRef, "harness" | "acp_agent">;
+
 export type AgentTab = {
   key: string;
-  harness: Harness;
-  acpAgent: string | null;
+  agent: Family;
   label: string;
   current: boolean;
   /* another agent's models; the first is its default */
@@ -44,8 +46,10 @@ function agentTab(input: SwitchInput, agent: AgentChoice): AgentTab | null {
 
   return {
     key: first.id,
-    harness: agent.harness,
-    acpAgent: agent.acp_agent ?? null,
+    agent: {
+      harness: agent.harness,
+      ...(agent.acp_agent === undefined ? {} : { acp_agent: agent.acp_agent }),
+    },
     label: agent.label,
     current,
     rows: current ? [] : modelRows(agent, items, isUndoTarget(input, agent)),
@@ -62,8 +66,7 @@ const ACCOUNT_SEPARATOR = " · ";
 
 export type AgentGroup = {
   key: string;
-  harness: Harness;
-  acpAgent: string | null;
+  agent: Family;
   label: string;
   current: boolean;
   tabs: readonly AgentTab[];
@@ -73,7 +76,7 @@ export function agentGroups(tabs: readonly AgentTab[]): AgentGroup[] {
   const groups = new Map<string, AgentTab[]>();
 
   for (const tab of tabs) {
-    const key = `${tab.harness}:${tab.acpAgent ?? ""}`;
+    const key = agentKey(tab.agent);
 
     groups.set(key, [...(groups.get(key) ?? []), tab]);
   }
@@ -86,8 +89,7 @@ export function agentGroups(tabs: readonly AgentTab[]): AgentGroup[] {
       : [
           {
             key,
-            harness: first.harness,
-            acpAgent: first.acpAgent,
+            agent: first.agent,
             label: first.label.split(ACCOUNT_SEPARATOR)[0] ?? first.label,
             current: members.some((tab) => tab.current),
             tabs: members,

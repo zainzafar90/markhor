@@ -1,5 +1,5 @@
 import type { AgentRef, SwitchAgentRequest } from "../contract/transfer/handoff-contract.ts";
-import type { Harness } from "../contract/agent/harness-contract.ts";
+import { agentKey, sameAgent, type AgentIdentity } from "./handoff-agent-key.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 
 export type PickTarget = Pick<
@@ -7,29 +7,12 @@ export type PickTarget = Pick<
   "harness" | "acp_agent" | "account" | "model" | "fresh"
 >;
 
-export type AgentChoice = {
-  harness: Harness;
-  acp_agent?: string;
-  /* absent: the Default account */
-  account?: string;
+export type AgentChoice = AgentIdentity & {
   label: string;
   models: readonly { id: string; label: string }[];
 };
 
-type Agent = { harness: Harness; acp_agent?: string; account?: string };
-
-function agentKey(agent: Agent): string {
-  const base =
-    agent.acp_agent === undefined ? agent.harness : `${agent.harness}:${agent.acp_agent}`;
-
-  return agent.account === undefined ? base : `${base}#${agent.account}`;
-}
-
-function sameAgent(left: Agent, right: Agent): boolean {
-  return agentKey(left) === agentKey(right);
-}
-
-function targetOf(agent: Agent, model: string | null, fresh: boolean): PickTarget {
+function targetOf(agent: AgentIdentity, model: string | null, fresh: boolean): PickTarget {
   return {
     harness: agent.harness,
     ...(agent.acp_agent === undefined ? {} : { acp_agent: agent.acp_agent }),
