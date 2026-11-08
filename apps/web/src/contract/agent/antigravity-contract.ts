@@ -31,7 +31,7 @@ export type AntigravityView = {
   /* listed as ACP agent, else restart is due */
   loaded: boolean;
   problem: AntigravityProblem | null;
-  /* Google's page while a sign-in waits; absent from older servers */
+  /* Google's page while signing in */
   authorization_url: string | null;
 };
 

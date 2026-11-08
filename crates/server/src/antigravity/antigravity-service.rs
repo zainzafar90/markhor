@@ -166,7 +166,7 @@ impl Antigravity {
         Ok(self.view().await)
     }
 
-    /* the pasted redirect URL goes to the agent's own listener */
+    /* pasted URL goes to the agent's listener */
     pub async fn complete(&self, pasted: &str) -> Result<AntigravityView, OpError> {
         let link = self
             .state()

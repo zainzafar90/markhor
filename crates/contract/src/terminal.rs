@@ -18,7 +18,7 @@ pub struct OpenTerminal {
     pub rows: u16,
 }
 
-/* the agent's own terminal sign-in; no chat is involved */
+/* the agent's own login; no chat */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OpenSignInTerminal {

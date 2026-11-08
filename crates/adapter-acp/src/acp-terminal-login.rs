@@ -6,7 +6,7 @@ use crate::acp_sign_in::{Session, handshake};
 use crate::acp_spec::{AcpAgentSpec, BASE_ENV};
 use crate::acp_timeouts::Timeouts;
 
-/* what the agent asked to be run in a terminal */
+/* what the agent runs in a terminal */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TerminalLogin {
     pub method_id: String,
@@ -21,7 +21,7 @@ pub struct TerminalCommand {
     pub env: Vec<(String, String)>,
 }
 
-/* a named method must be a terminal one; else the first */
+/* named or first terminal method */
 pub fn pick_login(methods: &[AuthMethod], wanted: Option<&str>) -> Result<TerminalLogin, String> {
     let mut terminal = methods
         .iter()
@@ -40,7 +40,7 @@ pub fn pick_login(methods: &[AuthMethod], wanted: Option<&str>) -> Result<Termin
     })
 }
 
-/* spec args first, then the method's; never the whole environment */
+/* never the whole environment */
 pub fn terminal_command(
     spec: &AcpAgentSpec,
     login: &TerminalLogin,

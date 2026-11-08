@@ -4,7 +4,7 @@ import type { MockJournal } from "./mock-journal.ts";
 import { close, input, mockTerminals, open, state, stream } from "./mock-terminal-ops.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 
-/* the server's nil chat id for sign-in terminals */
+/* the server's nil sign-in chat id */
 const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
 
 export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): TerminalApi {

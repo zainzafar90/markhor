@@ -9,6 +9,8 @@ pub mod newchat_choices_kit;
 #[cfg(test)]
 #[path = "newchat-choices-tests.rs"]
 mod newchat_choices_tests;
+#[path = "newchat-acp.rs"]
+pub mod newchat_acp;
 #[path = "newchat-create.rs"]
 pub mod newchat_create;
 #[path = "newchat-created.rs"]

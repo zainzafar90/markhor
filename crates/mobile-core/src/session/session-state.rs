@@ -41,6 +41,8 @@ pub struct State {
     pub steer: Vec<markhor_contract::harness::Harness>,
     /* harnesses the server environment offers, in its order */
     pub harnesses: Vec<markhor_contract::harness::Harness>,
+    /* the ACP agents the server environment lists */
+    pub acp_agents: Vec<markhor_contract::acp_agent::AcpAgentInfo>,
     pub demo_firsts: HashMap<String, String>,
     pub environment_id: Option<markhor_contract::ids::EnvironmentId>,
     pub machine_name: Option<String>,
@@ -75,6 +77,7 @@ impl State {
             server_newer: false,
             steer: Vec::new(),
             harnesses: Vec::new(),
+            acp_agents: Vec::new(),
             demo_firsts: HashMap::new(),
             environment_id: None,
             machine_name: None,
@@ -117,6 +120,7 @@ impl State {
         self.changes_at.clear();
         self.agents.clear();
         self.harnesses.clear();
+        self.acp_agents.clear();
         self.environment_id = None;
         self.machine_name = None;
         self.confirmed.clear();

@@ -21,7 +21,7 @@ pub struct AuthMethod {
     pub id: String,
     pub name: String,
     pub terminal_args: Option<Vec<String>>,
-    /* refused text when the agent's variables are not safe */
+    /* why the method's variables are refused */
     pub terminal_env: Result<Vec<(String, String)>, String>,
 }
 
@@ -102,7 +102,7 @@ fn safe_env_name(name: &str) -> bool {
         && !name.starts_with(|c: char| c.is_ascii_digit())
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
 
-    /* loader variables run code before the agent starts */
+    /* loader variables run code first */
     shaped
         && !markhor_contract::env_names::is_reserved(name)
         && !name.starts_with("LD_")

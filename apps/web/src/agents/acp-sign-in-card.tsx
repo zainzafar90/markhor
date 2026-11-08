@@ -7,7 +7,7 @@ import { HarnessMark } from "../harness/harness-mark.tsx";
 import { TerminalSurface } from "../terminal/terminal-surface.tsx";
 import { useAcpSignIn } from "./use-acp-sign-in.ts";
 
-/* the server's nil chat id for sign-in terminals */
+/* the server's nil sign-in chat id */
 const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
 const OFF_TEXT = "Terminals are off for this device.";
 const DONE_TEXT = "The login command ended. Send a message to try the agent again.";

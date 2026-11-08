@@ -16,7 +16,7 @@ pub enum CallbackRefusal {
     NotGoogle,
 }
 
-/* what is sent to the agent's loopback listener */
+/* sent to the agent's listener */
 #[derive(Debug, PartialEq, Eq)]
 pub struct Callback {
     pub port: u16,

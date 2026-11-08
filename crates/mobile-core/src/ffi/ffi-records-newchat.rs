@@ -38,6 +38,13 @@ pub struct AgentOption {
     pub is_default: bool,
 }
 
+/* one ACP agent the server runs */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AcpAgentOption {
+    pub id: String,
+    pub label: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ResumedNewChat {
     pub chat_id: String,

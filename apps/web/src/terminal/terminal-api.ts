@@ -24,7 +24,7 @@ export type TerminalApi = {
   setDeviceTerminal(deviceId: string, body: SetDeviceTerminal): Promise<ApiResult<TerminalAccess>>;
   listTerminals(conversationId: string): Promise<ApiResult<TerminalList>>;
   openTerminal(conversationId: string, body: OpenTerminal): Promise<ApiResult<TerminalReply>>;
-  /* the agent's own login, in a terminal that belongs to no chat */
+  /* the agent's own login terminal */
   openSignInTerminal(agentId: string, body: OpenSignInTerminal): Promise<ApiResult<TerminalReply>>;
   resizeTerminal(terminalId: string, body: ResizeTerminal): Promise<ApiResult<OkReply>>;
   closeTerminal(terminalId: string): Promise<ApiResult<TerminalReply>>;

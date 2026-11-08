@@ -32,7 +32,7 @@ fn loopback_root(uri: &str) -> Option<&str> {
     valid.then_some(uri)
 }
 
-/* only Google's own consent page, with a loopback return */
+/* Google's consent page, loopback return only */
 pub fn parse_authorization_url(text: &str) -> Option<SignInLink> {
     if !clean_text(text) || text.contains('#') {
         return None;
@@ -54,7 +54,7 @@ pub fn parse_authorization_url(text: &str) -> Option<SignInLink> {
     })
 }
 
-/* one stderr line written by the browser helper */
+/* the browser helper's stderr line */
 pub fn link_in_line(line: &str) -> Option<SignInLink> {
     parse_authorization_url(line.trim_end().strip_prefix(LINK_MARKER)?)
 }
