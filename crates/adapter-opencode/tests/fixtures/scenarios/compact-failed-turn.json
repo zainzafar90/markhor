@@ -1,0 +1,8 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.compaction.started", "data": {"sessionID": "{{session}}", "reason": "manual", "recent": ""}},
+  {"emit": "session.compaction.failed", "data": {"sessionID": "{{session}}", "reason": "manual", "error": {"type": "provider.unknown", "message": "summary model refused"}}},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+ ]
+}

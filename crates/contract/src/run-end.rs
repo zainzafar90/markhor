@@ -32,6 +32,8 @@ pub enum NoticeKind {
     Retrying,
     /* silent a long while; the run continues */
     Stalled,
+    /* the agent's own compaction did not finish */
+    CompactionFailed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +61,13 @@ impl RunNotice {
         }
     }
 
+    pub fn compaction_failed(text: impl Into<String>) -> Self {
+        Self {
+            kind: NoticeKind::CompactionFailed,
+            text: text.into(),
+        }
+    }
+
     pub fn retrying(text: impl Into<String>) -> Self {
         Self {
             kind: NoticeKind::Retrying,
@@ -76,6 +85,13 @@ mod tests {
         let wire = serde_json::to_value(RunNotice::stalled("quiet").kind).unwrap_or_default();
 
         assert_eq!(wire, "stalled");
+    }
+
+    #[test]
+    fn a_failed_compaction_has_its_own_wire_name() {
+        let wire = serde_json::to_value(RunNotice::compaction_failed("no").kind);
+
+        assert_eq!(wire.unwrap_or_default(), "compaction_failed");
     }
 
     #[test]

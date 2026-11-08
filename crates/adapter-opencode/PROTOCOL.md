@@ -12,6 +12,5 @@ Quirks of the OpenCode server that Markhor does not yet handle or test. Checked 
 - A failed form reply is tried once and logged (`approval-drive.rs`); a permission reply retries only "database is locked", twice. Other transient errors are not retried and a not-found answer is not treated as settled. Unhandled.
 - A provider failure with no session id is dropped by `opencode-wire.rs`, so a global error is never shown to a running turn. Unhandled.
 - Markhor's permission rules go last and win over the user's `deny` rules from `opencode.json` in Auto-accept-edits and Full access (`opencode-reference.rs`, `turn-controls.rs`). Unhandled.
-- OpenCode sends `compaction.failed`; `opencode-wire.rs` reads only `compaction.ended`, so a failed compaction shows nothing. Unhandled.
 - A leading slash command such as `/review` is sent as plain prompt text, not to OpenCode's command route. Unhandled.
 - Tool output is not capped in events or the database. Only the 16 MiB SSE frame and 32 MiB reply limits apply (`opencode-sse.rs`, `opencode-http.rs`). Unhandled.

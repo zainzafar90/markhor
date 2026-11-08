@@ -34,6 +34,7 @@ pub enum BusEvent {
     /* the session's running total */
     SessionTotal(Tokens),
     Compacted,
+    CompactionFailed(Failure),
     Retry {
         attempt: u64,
         failure: Failure,
