@@ -25,6 +25,28 @@ pub struct FileWriteReply {
     pub size: u64,
 }
 
+/* an empty file; the reply is a FileWriteReply */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileCreateRequest {
+    pub path: String,
+}
+
+/* one file; never replaces the target */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileRenameRequest {
+    pub from: String,
+    pub to: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FileRenameReply {
+    pub environment_id: EnvironmentId,
+    pub from: String,
+    pub to: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileSaved {
     pub path: String,

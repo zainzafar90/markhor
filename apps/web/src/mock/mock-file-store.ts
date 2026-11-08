@@ -1,12 +1,13 @@
 import type { FileExact, LineEnding } from "../contract/workspace/folder-files-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
-type Held = { texts: Map<string, string>; editsEnabled: boolean };
+/* listings: names after create or rename */
+type Held = { texts: Map<string, string>; editsEnabled: boolean; listings: Map<string, string[]> };
 
 const STORES = new WeakMap<MockJournal, Held>();
 
 export function fileStore(journal: MockJournal): Held {
-  const held = STORES.get(journal) ?? { texts: new Map(), editsEnabled: true };
+  const held = STORES.get(journal) ?? { texts: new Map(), editsEnabled: true, listings: new Map() };
 
   STORES.set(journal, held);
 

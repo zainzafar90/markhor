@@ -18,6 +18,24 @@ export type FileWriteReply = {
 
 export type FileSaved = { path: string; hash: string; size: number };
 
+/* an empty file; the reply is a FileWriteReply */
+export type FileCreateRequest = { path: string };
+
+/* one file; never replaces the target */
+export type FileRenameRequest = { from: string; to: string };
+
+export type FileRenameReply = { environment_id: string; from: string; to: string };
+
+export function readFileRenameReply(value: unknown): FileRenameReply {
+  const reply = readExact(value, "file_rename_reply", ["environment_id", "from", "to"]);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    from: reply.str("from"),
+    to: reply.str("to"),
+  };
+}
+
 export function readFileWriteReply(value: unknown): FileWriteReply {
   const reply = readExact(value, "file_write_reply", ["environment_id", "path", "hash", "size"]);
 

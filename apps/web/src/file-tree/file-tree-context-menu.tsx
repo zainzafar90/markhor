@@ -8,7 +8,14 @@ import { seedScopedSearch } from "../project-search/project-search-scope.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TreeNode } from "./file-tree-build.ts";
-import { MENU_LABELS, menuActions, menuPaths, type MenuAction } from "./file-tree-menu.ts";
+import {
+  MENU_LABELS,
+  editActions,
+  menuActions,
+  menuPaths,
+  type MenuAction,
+} from "./file-tree-menu.ts";
+import type { FileNaming } from "./use-file-naming.tsx";
 
 export type MenuTarget = { node: TreeNode; anchor: RefObject<HTMLElement | null> };
 
@@ -20,6 +27,7 @@ export function FileTreeContextMenu(props: {
   /* null until the list loads */
   root: string | null;
   onSearchProject: (() => void) | null;
+  naming: Pick<FileNaming, "canEdit" | "request">;
   onNote(note: string | null): void;
   onClose(): void;
 }): ReactElement {
@@ -58,6 +66,8 @@ export function FileTreeContextMenu(props: {
       props.onNote("Inserted into the message.");
     },
     editor: () => void editor(),
+    "new-file": () => props.naming.request({ kind: "create", folder: node.path }),
+    rename: () => props.naming.request({ kind: "rename", path: node.path }),
     search: () => {
       if (
         props.onSearchProject &&
@@ -71,14 +81,16 @@ export function FileTreeContextMenu(props: {
   };
   /* project search covers the chat folder only */
   const searchable = node.kind === "dir" && props.rootId === null && props.onSearchProject !== null;
-  const actions: MenuAction[] = menuActions(node.kind, { touch: isTouchOnly() });
-  const items: MenuItem[] = (searchable ? [...actions, "search" as const] : actions).map(
-    (action) => ({
-      id: action,
-      label: MENU_LABELS[action],
-      run: run[action],
-    }),
-  );
+  const actions: MenuAction[] = [
+    ...menuActions(node.kind, { touch: isTouchOnly() }),
+    ...editActions(node.kind, props.naming.canEdit),
+    ...(searchable ? ["search" as const] : []),
+  ];
+  const items: MenuItem[] = actions.map((action) => ({
+    id: action,
+    label: MENU_LABELS[action],
+    run: run[action],
+  }));
 
   return (
     <Menu

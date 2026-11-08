@@ -1,6 +1,7 @@
 import type { ApiResult } from "../api/api-result.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import { sample } from "./mock-files.ts";
+import { mockFileNames } from "./mock-file-names.ts";
 import { fileStore, mockHash, storeKey } from "./mock-file-store.ts";
 import { emit, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
@@ -11,6 +12,7 @@ export function mockFileEditorApi(journal: MockJournal, read: Run, write: Run): 
     ok(200, { environment_id: env, enabled: fileStore(journal).editsEnabled });
 
   return {
+    ...mockFileNames(journal, write),
     getFileEdits: () => read(edits),
     setFileEdits: (settings) =>
       write(() => {

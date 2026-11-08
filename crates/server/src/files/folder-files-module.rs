@@ -18,6 +18,8 @@ pub mod image_sniff;
 pub mod links;
 #[path = "folder-files-list.rs"]
 pub mod list;
+#[path = "folder-file-name-ops.rs"]
+pub mod name_ops;
 #[path = "folder-file-open.rs"]
 pub mod open;
 #[path = "folder-file-read.rs"]

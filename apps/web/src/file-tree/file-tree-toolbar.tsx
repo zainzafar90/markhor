@@ -25,6 +25,8 @@ export function FileTreeToolbar(props: {
   onQuery(query: string): void;
   /* Enter opens the best match */
   onEnter(): void;
+  /* null: a reference folder is read-only */
+  newFile: { enabled: boolean; onClick(): void } | null;
 }): ReactElement {
   const options = props.roots.map((root) => ({
     value: root.id ?? CHAT_VALUE,
@@ -54,19 +56,32 @@ export function FileTreeToolbar(props: {
           onChange={(value) => props.onRoot(value === CHAT_VALUE ? null : value)}
         />
       )}
-      <input
-        type="search"
-        className="input file-tree-filter"
-        aria-label="Filter files"
-        placeholder="Filter files"
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        maxLength={MAX_QUERY}
-        value={props.query}
-        onChange={(event) => props.onQuery(event.target.value)}
-        onKeyDown={onKeyDown}
-      />
+      <div className="file-tree-filter-row">
+        <input
+          type="search"
+          className="input file-tree-filter"
+          aria-label="Filter files"
+          placeholder="Filter files"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          maxLength={MAX_QUERY}
+          value={props.query}
+          onChange={(event) => props.onQuery(event.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        {props.newFile && (
+          <button
+            type="button"
+            className="button small"
+            disabled={!props.newFile.enabled}
+            title={props.newFile.enabled ? undefined : "File edits are off"}
+            onClick={props.newFile.onClick}
+          >
+            New file
+          </button>
+        )}
+      </div>
       {props.filter && (
         <p className="panel-muted file-tree-note" role="status">
           {matchNote(props.filter)}

@@ -1,7 +1,8 @@
 use markhor_contract::event::EventEnvelope;
 use markhor_contract::file_image::FileImage;
 use markhor_contract::file_write::{
-    FileEditsReply, FileEditsSettings, FileWriteReply, FileWriteRequest,
+    FileCreateRequest, FileEditsReply, FileEditsSettings, FileRenameReply, FileRenameRequest,
+    FileWriteReply, FileWriteRequest,
 };
 use markhor_contract::folder_files::{FileText, FolderFiles};
 
@@ -24,6 +25,15 @@ pub const FILE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<FileWriteRequest>,
     ),
     ("reply-file-write", assert_round_trip::<FileWriteReply>),
+    (
+        "file-create-request",
+        assert_round_trip::<FileCreateRequest>,
+    ),
+    (
+        "file-rename-request",
+        assert_round_trip::<FileRenameRequest>,
+    ),
+    ("reply-file-rename", assert_round_trip::<FileRenameReply>),
     (
         "file-edits-settings",
         assert_round_trip::<FileEditsSettings>,

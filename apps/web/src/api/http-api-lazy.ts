@@ -67,7 +67,13 @@ export function createLazyClients(call: HttpCall): LazyClients {
       () => import("../devices/devices-api.ts").then((m) => m.createHttpDevicesApi(call)),
     ),
     ...createLazyApi<FileEditorApi>(
-      { writeFile: true, getFileEdits: true, setFileEdits: true },
+      {
+        writeFile: true,
+        createFile: true,
+        renameFile: true,
+        getFileEdits: true,
+        setFileEdits: true,
+      },
       () =>
         import("../file-editor/file-editor-api.ts").then((m) => m.createHttpFileEditorApi(call)),
     ),

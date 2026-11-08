@@ -102,7 +102,9 @@ function rootOf(journal: MockJournal, chatId: string, rootId: string | null): Mo
   }
 
   if (rootId === null) {
-    return { root: chat.cwd, files: mockFolderFiles(chat.projectId !== null) };
+    const named = fileStore(journal).listings.get(chatId);
+
+    return { root: chat.cwd, files: named ?? mockFolderFiles(chat.projectId !== null) };
   }
 
   const project = chat.projectId ? journal.workspace.projects.get(chat.projectId) : undefined;
