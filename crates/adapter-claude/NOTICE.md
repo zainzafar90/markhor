@@ -12,6 +12,9 @@ from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not c
 - `tests/fixtures/frames/*.jsonl`: small hand-written frames modelled on deesign's recorded
   Claude CLI 2.1.228 capture (`tests/fixtures/claude/live-2.1.228-background-subagent.jsonl`).
 - `tests/fixtures/fake-claude.sh`: the idea of a scripted fake CLI (from `tests/fixtures/fake-claude.sh`).
+- `tests/fixtures/t3/*.jsonl`: inbound frames trimmed from T3 Code (MIT) recorded Claude transcripts
+  under `apps/server/src/orchestration-v2/testkit/fixtures/` (`claude_background_task_after_root`,
+  `simple`, `thread_fork_native_fork_local_rollback`), used by `tests/claude/t3-wire.rs`.
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

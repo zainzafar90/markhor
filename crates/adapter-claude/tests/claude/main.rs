@@ -68,6 +68,8 @@ mod steer_decline;
 mod subagents;
 #[path = "claude-turn.rs"]
 mod turn;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "wake-approval.rs"]
 mod wake_approval;
 #[path = "wake-cancellation.rs"]
