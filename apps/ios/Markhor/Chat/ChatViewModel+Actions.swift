@@ -31,9 +31,14 @@ extension ChatViewModel {
         }
     }
 
-    /* the held send goes only once its text is saved */
+    /* the held send goes only once its text is on disk */
     func resolveEdited(_ commandId: String) {
-        guard flushDraft() else {
+        draftTask?.cancel()
+
+        do {
+            try core.saveDraftNow(text)
+        } catch {
+            CoreLog.failed("save-draft-now", error)
             onProblem("Your message could not be saved to edit.")
 
             return
@@ -59,9 +64,13 @@ extension ChatViewModel {
         run("send") { [core] in
             _ = try await core.send(text: body, ids: attachments.map(\.id), mode: mode, runId: runId)
         } restore: { [weak self] in
-            self?.text = body
-            self?.staged = attachments
-            self?.refreshComposer()
+            guard let self else {
+                return
+            }
+
+            text = restoredText(current: text, sent: body)
+            staged = attachments + staged
+            refreshComposer()
         }
     }
 
@@ -122,4 +131,9 @@ extension ChatViewModel {
             }
         }
     }
+}
+
+/* a failed send returns ahead of newer typing */
+func restoredText(current: String, sent: String) -> String {
+    current.isEmpty ? sent : sent + "\n" + current
 }

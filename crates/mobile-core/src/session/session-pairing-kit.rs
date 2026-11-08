@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -22,6 +23,7 @@ type Hook = Box<dyn FnOnce() + Send>;
 pub(crate) struct Gate {
     pub(crate) record: Mutex<Option<String>>,
     pub(crate) on_load: Mutex<Option<Hook>>,
+    pub(crate) save_fails: AtomicBool,
 }
 
 impl CredentialVault for Gate {
@@ -45,6 +47,12 @@ impl CredentialVault for Gate {
     }
 
     fn save(&self, record: String) -> Result<(), VaultError> {
+        if self.save_fails.load(Ordering::SeqCst) {
+            return Err(VaultError::Transient {
+                reason: "killed".into(),
+            });
+        }
+
         *self.record.lock().unwrap_or_else(PoisonError::into_inner) = Some(record);
 
         Ok(())

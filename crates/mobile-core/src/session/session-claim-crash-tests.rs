@@ -122,3 +122,18 @@ async fn a_crash_right_after_the_pairing_save_leaves_the_new_pairing_with_the_se
     assert_eq!(pairing.token.as_deref(), Some("new"), "the new pairing");
     assert_eq!(survivors(&relaunched, &pairing), 1, "with the held send");
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_pairing_the_vault_no_longer_holds_keeps_no_sends() {
+    let dir = tempfile::tempdir().unwrap();
+    let disk = Arc::new(Disk::default());
+    let (session, _) = holding_a_send(dir.path(), &disk);
+    let (next, http) = fresh_pairing();
+
+    *disk.record.lock().unwrap() = None;
+    session.adopt(&next, http).unwrap();
+
+    let current = session.lock().pairing.clone().unwrap();
+
+    assert_eq!(survivors(&session, &current), 0, "a wiped send stays gone");
+}

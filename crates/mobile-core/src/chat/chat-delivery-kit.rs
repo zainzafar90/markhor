@@ -30,6 +30,7 @@ pub struct Rig {
     pub ctx: Arc<ChatCtx>,
     pub seen: Arc<Mutex<Vec<Request>>>,
     pub dir: tempfile::TempDir,
+    pub vault: Arc<Gate>,
 }
 
 pub fn accepted() -> Result<Reply, String> {
@@ -78,7 +79,7 @@ fn build(
     let notifier = Notifier::new(listener, Handle::current()).unwrap();
     let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
     let vault = Gate::holding(&pairing);
-    let session = Session::new(Handle::current(), notifier, vault, options).unwrap();
+    let session = Session::new(Handle::current(), notifier, vault.clone(), options).unwrap();
     let posts = AtomicUsize::new(0);
 
     let stub = Stub::new(move |request, _| {
@@ -117,6 +118,7 @@ fn build(
         ctx,
         seen,
         dir,
+        vault,
     }
 }
 

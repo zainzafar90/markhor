@@ -4,15 +4,20 @@ use crate::pair::pair_record::Pairing;
 use crate::session::session_core::Session;
 
 impl Session {
-    /* unanswered sends survive same-server re-pairs */
-    pub(crate) fn keeps_sends_for(&self, next: &Pairing, same_server: bool) -> bool {
+    /* sends survive same-server re-pairs the vault still backs */
+    pub(crate) fn keeps_sends_for(
+        &self,
+        next: &Pairing,
+        same_server: bool,
+        found: Option<&str>,
+    ) -> bool {
         let state = self.lock();
 
         !self.wipe_owed()
-            && state
-                .pairing
-                .as_ref()
-                .is_some_and(|current| same_server || current.origin == next.origin)
+            && state.pairing.as_ref().is_some_and(|current| {
+                Some(current.credential_id.as_str()) == found
+                    && (same_server || current.origin == next.origin)
+            })
     }
 
     /* sends never save under the old pairing */
@@ -35,6 +40,11 @@ impl Session {
         if let Some(earlier) = earlier {
             self.outbox.open_for(earlier);
         }
+
+        drop(state);
+        self.live_chats()
+            .iter()
+            .for_each(|ctx| ctx.resume_after_failed_pair());
     }
 
     /* vault untouched, so a crash keeps one pairing */

@@ -46,6 +46,9 @@ class ChatActions(private val handle: ChatHandle) {
 
     fun saveDraft(text: String): Result<Unit> = runCatchingCore("save draft") { handle.setDraft(text) }
 
+    /* returns only once the draft is on disk */
+    fun saveDraftNow(text: String): Result<Unit> = runCatchingCore("save draft now") { handle.saveDraftNow(text) }
+
     private suspend fun <T> guard(step: String, work: suspend () -> T): Result<T> = try {
         Result.success(work())
     } catch (cancelled: CancellationException) {

@@ -1,4 +1,5 @@
 use std::future::Future;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use markhor_contract::block::{ConversationStatus, ConversationSummary};
@@ -25,7 +26,7 @@ pub struct ChatCtx {
     pub tasks: Mutex<Vec<JoinHandle<()>>>,
     /* the pairing this handle was opened under */
     pub epoch: u64,
-    pub draft_gen: u64,
+    pub draft_gen: AtomicU64,
 }
 
 /* unlisted lab chat: its own run state decides */
@@ -49,7 +50,15 @@ impl ChatCtx {
 
     pub fn set_draft(&self, text: &str) -> Result<(), CoreError> {
         self.fence()?;
-        self.session.drafts.set(&self.id, text, self.draft_gen)
+        self.session
+            .drafts
+            .set(&self.id, text, self.draft_gen.load(Ordering::SeqCst))
+    }
+
+    /* returns only once the text is on disk */
+    pub fn save_draft_now(&self, text: &str) -> Result<(), CoreError> {
+        self.set_draft(text)?;
+        self.session.drafts.flush()
     }
 
     pub fn draft(&self) -> String {
@@ -174,3 +183,7 @@ impl Drop for ChatCtx {
         tasks.iter().for_each(JoinHandle::abort);
     }
 }
+
+#[cfg(test)]
+#[path = "chat-draft-flush-tests.rs"]
+mod draft_flush_tests;

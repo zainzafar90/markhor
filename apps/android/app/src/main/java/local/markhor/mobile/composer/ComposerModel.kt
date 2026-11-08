@@ -58,7 +58,8 @@ class ComposerModel(
     }
 
     fun send(mode: SendMode, onSent: () -> Unit) {
-        val body = text.trim()
+        val submitted = text
+        val body = submitted.trim()
         val ids = readyIds
 
         if (busy || (body.isEmpty() && ids.isEmpty())) {
@@ -72,7 +73,7 @@ class ComposerModel(
         appScope.launch {
             ComposerDelivery.begin(context)
             actions.send(body, ids, mode, expectedRunId(runState, mode))
-                .onSuccess { clear(); onSent() }
+                .onSuccess { clear(submitted, ids); onSent() }
                 .onFailure { error = failureMessage(it) }
             ComposerDelivery.end(context)
             busy = false
@@ -90,7 +91,7 @@ class ComposerModel(
         val next = editedText(text, message.text)
 
         error = null
-        actions.saveDraft(next)
+        actions.saveDraftNow(next)
             .onSuccess { text = next; resolve(message.commandId, SendResolution.DISCARD) }
             .onFailure { error = failureMessage(it) }
     }
@@ -128,9 +129,9 @@ class ComposerModel(
         item.id?.let { scope.launch { actions.removeAttachment(it) } }
     }
 
-    private fun clear() {
-        text = ""
-        staged.clear()
-        actions.saveDraft("")
+    private fun clear(submitted: String, ids: List<String>) {
+        text = unsentAfter(text, submitted)
+        staged.removeAll { it.id in ids }
+        actions.saveDraft(text)
     }
 }

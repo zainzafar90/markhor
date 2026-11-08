@@ -64,7 +64,7 @@ impl Session {
         let _pairing = self.pairing_lock();
 
         /* every claim starts clean; the fence closes first */
-        let keep = self.keeps_sends_for(pairing, same_server);
+        let keep = self.keeps_sends_for(pairing, same_server, found);
         let earlier = self
             .lock()
             .pairing
@@ -142,6 +142,9 @@ impl Session {
 #[cfg(test)]
 #[path = "session-adopt-tests.rs"]
 mod adopt_tests;
+#[cfg(test)]
+#[path = "session-claim-failed-tests.rs"]
+mod failed_tests;
 #[cfg(test)]
 #[path = "session-claim-tests.rs"]
 mod tests;

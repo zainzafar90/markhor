@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 use markhor_contract::block::{ConversationStatus, ConversationSummary};
@@ -155,7 +156,7 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
         notifier: ChatNotifier::new(handle),
         tasks: Mutex::default(),
         epoch,
-        draft_gen,
+        draft_gen: AtomicU64::new(draft_gen),
     });
 
     if streams {

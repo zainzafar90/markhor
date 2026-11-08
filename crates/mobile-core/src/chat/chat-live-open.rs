@@ -64,7 +64,7 @@ pub(crate) fn adopt_summary(ctx: &ChatCtx) {
 }
 
 /* unacknowledged sends: delivering, or held for user */
-fn seed_pending(ctx: &ChatCtx) {
+pub(crate) fn seed_pending(ctx: &ChatCtx) {
     let Some(origin) = ctx.origin() else {
         return;
     };

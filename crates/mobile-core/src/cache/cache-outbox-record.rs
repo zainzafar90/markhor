@@ -1,4 +1,5 @@
 use markhor_contract::command::SubmitCommand;
+use markhor_contract::harness::Harness;
 use markhor_contract::write::CreateConversation;
 use serde::{Deserialize, Serialize};
 
@@ -53,6 +54,9 @@ pub struct StoredSend {
     /* held after unconfirmed retries: a reconnect tries again */
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stalled: bool,
+    /* names the card when the chat is unlisted */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harness: Option<Harness>,
     /* server refused it; discard only */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rejected: Option<String>,
@@ -84,6 +88,7 @@ impl StoredSend {
             files,
             create: None,
             stalled: false,
+            harness: None,
             rejected: None,
             in_flight: false,
             discarding: false,
@@ -92,6 +97,7 @@ impl StoredSend {
     }
 
     pub fn with_create(mut self, body: CreateConversation) -> Self {
+        self.harness = body.harness;
         self.create = Some(body);
 
         self
