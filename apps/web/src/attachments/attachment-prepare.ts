@@ -147,7 +147,7 @@ export async function prepareAttachment(
 
   const kind = intake.kind === "image" ? "image" : "file";
   const shrink = canShrink(intake, file.size);
-  /* a shrunk image is checked at its real size */
+  /* shrunk images are checked at real size */
   const limit = checkLimits({ kind, size: shrink ? 1 : file.size }, staged);
 
   if (!limit.ok) {

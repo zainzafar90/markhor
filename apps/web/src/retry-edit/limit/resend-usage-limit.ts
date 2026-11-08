@@ -2,7 +2,7 @@ import type { Block } from "../../contract/run/block-contract.ts";
 import { runStatusBlockId } from "../../contract/run/block-ids.ts";
 import type { ResumeOffer } from "../../contract/schedule/schedule-task-contract.ts";
 
-/* user blocks carry no run id; the run's status block names the turn */
+/* run-status block names the turn's run */
 export function failedRunOfTurn(
   block: Extract<Block, { kind: "user_text" }>,
   offer: ResumeOffer | null,
