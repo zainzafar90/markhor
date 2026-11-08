@@ -68,6 +68,19 @@ fn defaults_and_a_persistence_boolean_are_filled_without_persisting() {
 }
 
 #[test]
+fn a_lasting_default_is_never_sent() {
+    let params = with_schema(
+        json!({ "approval": { "type": "string", "enum": ["session", "always"], "default": "always" } }),
+        json!(["approval"]),
+    );
+
+    assert_eq!(
+        reply(&params, ApprovalAnswer::Allow),
+        json!({ "action": "decline" })
+    );
+}
+
+#[test]
 fn a_url_elicitation_is_never_approved() {
     let params = json!({ "mode": "url", "message": "Sign in", "serverName": "x", "url": "u" });
 

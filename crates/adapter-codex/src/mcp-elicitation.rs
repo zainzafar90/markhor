@@ -68,8 +68,17 @@ fn field_value(key: &str, field: &Value) -> Option<Value> {
 
     field
         .get("default")
-        .filter(|value| !value.is_null())
+        .filter(|value| !value.is_null() && one_time(field, value))
         .cloned()
+}
+
+/* a choice's default must itself be once-like */
+fn one_time(field: &Value, default: &Value) -> bool {
+    let Some(text) = default.as_str() else {
+        return true;
+    };
+
+    !lasting(text) && (options(field).is_empty() || once_like(text))
 }
 
 fn form(params: &Value) -> Option<&Value> {
