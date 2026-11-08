@@ -5,7 +5,7 @@ import { CloseIcon } from "../art/icon.tsx";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import type { TodoItem } from "../contract/run/todo-contract.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
+import { useActiveRunId, useChatPageSettled } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useTodoDismissal } from "./todo-dismiss.ts";
 import {
@@ -36,7 +36,10 @@ export function TodoPanel(props: {
   conversationId: string;
   store: TranscriptStore;
 }): ReactElement | null {
-  const { items, explanation, failed, retry } = useTodoLoad(props.conversationId);
+  const { items, explanation, failed, retry } = useTodoLoad(
+    props.conversationId,
+    useChatPageSettled(props.store),
+  );
   const runId = useActiveRunId(props.store);
   const signature = useMemo(() => todoSignature(items), [items]);
   const [dismissed, dismiss] = useTodoDismissal(props.conversationId, signature);

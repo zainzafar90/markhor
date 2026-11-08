@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { carriedComments } from "./reply-comment-carried.ts";
-import { foldComments, type ReplyComment } from "./reply-comment-format.ts";
+import { foldComments, type ReplyComment } from "../reply-comment-format.ts";
 
 const FIRST: ReplyComment = { id: "c1", quote: "a line", comment: " fix this ", source: null };
 const SECOND: ReplyComment = {

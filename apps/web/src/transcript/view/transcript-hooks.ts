@@ -23,6 +23,12 @@ export function useActiveRunId(store: TranscriptStore): string | null {
   return useSyncExternalStore(store.blocks.subscribeAny, store.activeRunId);
 }
 
+export function useChatPageSettled(store: TranscriptStore): boolean {
+  const phase = useTranscriptPhase(store);
+
+  return phase.kind === "ready" || phase.kind === "error";
+}
+
 export function useQueueSkip(store: TranscriptStore): QueueSkipReason | null {
   return useSyncExternalStore(store.subscribePhase, store.queueSkip);
 }

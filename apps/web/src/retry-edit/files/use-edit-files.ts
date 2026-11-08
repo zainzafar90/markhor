@@ -4,7 +4,6 @@ import { editStagingKey } from "../../attachments/staging/staging-key.ts";
 import { useStagedTiles } from "../../attachments/use-staged-tiles.ts";
 import { editFilesGate } from "./resend-edit-files.ts";
 
-/* new files beside an edit, in their own tray */
 export function useEditFiles(chat: string, blockId: string) {
   const { staging } = useAppSession();
   const key = editStagingKey(chat, blockId);

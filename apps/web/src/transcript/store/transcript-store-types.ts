@@ -16,6 +16,8 @@ export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   onUnauthorized(): void;
   snapshots?: TranscriptSnapshots;
+  /* runs before the phase turns ready */
+  onNewestPage?(conversationId: string, page: BlockPage): void;
   /* default: animation frames; none outside a browser */
   frames?: FrameScheduler | null;
 };

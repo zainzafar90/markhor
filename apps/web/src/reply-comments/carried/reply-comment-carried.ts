@@ -1,7 +1,6 @@
-import { isSame, type ReplyComment } from "./reply-comment-format.ts";
-import { parseComments } from "./reply-comment-parse.ts";
+import { isSame, type ReplyComment } from "../reply-comment-format.ts";
+import { parseComments } from "../reply-comment-parse.ts";
 
-/* tray comments the sent text already holds, matched one by one */
 export function carriedComments(tray: readonly ReplyComment[], sent: string): ReplyComment[] {
   const open = [...(parseComments(sent)?.items ?? [])];
 

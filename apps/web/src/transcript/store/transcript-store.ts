@@ -112,6 +112,7 @@ export function createTranscriptStore(
     /* folding needs the newest window's ordinals */
     if (view === "latest") {
       pending.forEach(fold);
+      source.onNewestPage?.(conversationId, page);
       void source.snapshots?.save(conversationId, page);
     }
 

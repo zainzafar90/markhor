@@ -1,4 +1,4 @@
-import { carriedComments } from "../reply-comments/reply-comment-carried.ts";
+import { carriedComments } from "../reply-comments/carried/reply-comment-carried.ts";
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
 const SETTLE_ATTEMPTS = 3;
@@ -11,7 +11,7 @@ export type RestoreIo = {
   visible(): string;
   /* the latest saved draft; throws when storage fails */
   readPersisted(): string;
-  /* false when the saved draft is no longer expected; throws when storage fails */
+  /* false: saved draft changed; throws on storage failure */
   swapPersisted(expected: string, text: string): boolean;
   tray(): readonly ReplyComment[];
   removeComments(ids: readonly string[]): void;

@@ -6,4 +6,5 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "terminal-sign-in-open.json": ["method_id"],
   "reply-todos.json": ["explanation"],
   "run-todos-explained-envelope.json": ["explanation"],
+  "block-page-chat-open.json": ["import", "todos", "explanation"],
 };

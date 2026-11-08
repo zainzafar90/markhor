@@ -13,7 +13,7 @@ import {
 } from "../reply-comments/use-reply-comments.ts";
 import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
-import { cleanupAfterStored } from "../steer/steer-stored.ts";
+import { cleanupAfterStored } from "../steer/stored/steer-stored.ts";
 import { restoreIntoComposer } from "../steer/steer-restore-composer.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";

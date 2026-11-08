@@ -17,7 +17,6 @@ export function MessageEditBox(props: {
   cancelLabel?: string;
   busy: boolean;
   error: string | null;
-  /* new files: tiles above the text, picker in the bar */
   files?: { above: ReactNode; picker: ReactNode };
   onChange?(text: string): void;
   onSend(text: string): void;

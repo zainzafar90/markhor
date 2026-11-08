@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
+import { foldComments, type ReplyComment } from "../../reply-comments/reply-comment-format.ts";
 import { cleanupAfterStored } from "./steer-stored.ts";
 
 const FIRST: ReplyComment = { id: "c1", quote: "a line", comment: "fix this", source: null };

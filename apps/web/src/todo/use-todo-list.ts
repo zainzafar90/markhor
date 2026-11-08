@@ -17,7 +17,8 @@ export type TodoLoad = {
 };
 
 /* the server derives it; events keep it fresh */
-export function useTodoLoad(conversationId: string): TodoLoad {
+/* false: chat page still loading */
+export function useTodoLoad(conversationId: string, settled = true): TodoLoad {
   const session = useAppSession();
   const client = useQueryClient();
   const key = todosKey(session.environment.key, conversationId);
@@ -29,6 +30,7 @@ export function useTodoLoad(conversationId: string): TodoLoad {
       return newerTodos(client.getQueryData<TodoListReply>(key), reply);
     },
     staleTime: Number.POSITIVE_INFINITY,
+    enabled: settled,
   });
 
   return {

@@ -32,6 +32,12 @@ pub struct BlockPage {
     /* newest page only; why queued sends wait */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub queue_skip: Option<crate::queue_skip::QueueSkipReason>,
+    /* newest page only; absent: born in Markhor */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub import: Option<crate::session_import::ImportInfo>,
+    /* newest page only; marks chat open */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub todos: Option<crate::todo_list::TodoListReply>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

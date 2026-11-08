@@ -1,3 +1,4 @@
+import type { BlockPage } from "../contract/run/block-contract.ts";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { EnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
@@ -25,6 +26,7 @@ type SyncOptions = EventHooks & {
   api: MarkhorApi;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
+  onNewestPage?(conversationId: string, page: BlockPage): void;
 };
 
 export type SyncSession = ReturnType<typeof createSyncSession>;
@@ -149,6 +151,7 @@ export function createSyncSession(options: SyncOptions) {
         getBlocks: api.getBlocks,
         onUnauthorized: options.onUnauthorized,
         snapshots: options.snapshots,
+        onNewestPage: options.onNewestPage,
       });
       stores.set(conversationId, store);
       loading = store.load();

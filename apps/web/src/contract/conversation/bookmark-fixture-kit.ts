@@ -8,6 +8,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "bookmark-reply.json": readBookmarkReply,
   "block-user-bookmarked.json": (value) => readBlock(value, "block"),
   "block-page-queue-skip.json": readBlockPage,
+  "block-page-chat-open.json": readBlockPage,
   "block-tool-exit.json": (value) => readBlock(value, "block"),
   "tool-result-exit-envelope.json": readEvent,
   "run-notice-envelope.json": readEvent,

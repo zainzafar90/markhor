@@ -14,6 +14,7 @@ use super::{FixtureCheck, assert_round_trip};
 pub const FIND_TYPED: &[FixtureCheck] = &[
     ("block-page-active-run", assert_round_trip::<BlockPage>),
     ("block-page-queue-skip", assert_round_trip::<BlockPage>),
+    ("block-page-chat-open", assert_round_trip::<BlockPage>),
     ("search-results", assert_round_trip::<SearchResults>),
     ("chat-find-results", assert_round_trip::<ChatFindResults>),
     ("timeline-turns", assert_round_trip::<TimelineTurns>),

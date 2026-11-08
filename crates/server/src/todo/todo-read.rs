@@ -1,5 +1,5 @@
-use markhor_contract::ids::ConversationId;
-use markhor_contract::todo_list::TodoItem;
+use markhor_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::todo_list::{TodoItem, TodoListReply};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::journal::append::to_u64;
@@ -47,4 +47,21 @@ pub fn read_explanation(conn: &Connection, seq: u64) -> Result<Option<String>, O
         .optional()?;
 
     Ok(found.flatten())
+}
+
+/* the list and its note in one read */
+pub fn read_todo_reply(
+    conn: &Connection,
+    environment_id: EnvironmentId,
+    conversation_id: ConversationId,
+) -> Result<TodoListReply, OpError> {
+    let (seq, items) = read_todos(conn, conversation_id)?;
+
+    Ok(TodoListReply {
+        environment_id,
+        conversation_id,
+        seq,
+        items,
+        explanation: read_explanation(conn, seq)?,
+    })
 }

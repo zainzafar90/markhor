@@ -2,7 +2,6 @@ import { isUploading, type Tile } from "../../attachments/attachment-tile.ts";
 
 type EditFiles = { kind: "ready"; ids: string[] } | { kind: "blocked"; message: string };
 
-/* edit keeps the old files and appends; retry adds none */
 export function filesToSend(
   copies: readonly string[],
   fresh: readonly string[],
