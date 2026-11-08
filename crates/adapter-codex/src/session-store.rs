@@ -1,6 +1,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use markhor_contract::agent_home::resolve_home;
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::session_store::{
     SessionError, SessionPage, SessionQuery, SessionStore, SessionTail, is_uuid,
@@ -17,17 +18,11 @@ pub struct CodexSessions {
 }
 
 pub fn default_home(codex_home: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
-    match (codex_home, home) {
-        (Some(dir), home) if !dir.is_empty() => Some(expand_tilde(PathBuf::from(dir), home)),
-        (_, Some(home)) if !home.is_empty() => Some(PathBuf::from(home).join(".codex")),
-        _ => None,
-    }
-}
-
-fn expand_tilde(dir: PathBuf, home: Option<OsString>) -> PathBuf {
-    match (dir.strip_prefix("~"), home) {
-        (Ok(rest), Some(home)) => PathBuf::from(home).join(rest),
-        _ => dir,
+    match resolve_home(codex_home.as_deref(), home.as_deref()) {
+        Some(dir) => Some(dir),
+        None => home
+            .filter(|home| !home.is_empty())
+            .map(|home| PathBuf::from(home).join(".codex")),
     }
 }
 

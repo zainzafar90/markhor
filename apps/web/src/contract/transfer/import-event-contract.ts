@@ -17,7 +17,7 @@ export type ImportEventBody =
       type: "conversation.message_imported";
       data: { block_id: string; role: ImportedRole; text: string };
     }
-  | { type: "run.todos"; data: { items: TodoItem[] } };
+  | { type: "run.todos"; data: { items: TodoItem[]; explanation: string | null } };
 
 const TYPES: readonly ImportEventBody["type"][] = [
   "conversation.imported",
@@ -35,10 +35,13 @@ export function readImportEvent(
   path: string,
 ): ImportEventBody {
   if (type === "run.todos") {
+    const data = readExact(value, path, ["items"], ["explanation"]);
+
     return {
       type,
       data: {
-        items: readTodoItems(readExact(value, path, ["items"]).list("items"), `${path}.items`),
+        items: readTodoItems(data.list("items"), `${path}.items`),
+        explanation: data.nullableStr("explanation"),
       },
     };
   }

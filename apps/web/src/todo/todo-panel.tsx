@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts */
 import { useMemo, useState, type ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
@@ -35,7 +36,7 @@ export function TodoPanel(props: {
   conversationId: string;
   store: TranscriptStore;
 }): ReactElement | null {
-  const { items, failed, retry } = useTodoLoad(props.conversationId);
+  const { items, explanation, failed, retry } = useTodoLoad(props.conversationId);
   const runId = useActiveRunId(props.store);
   const signature = useMemo(() => todoSignature(items), [items]);
   const [dismissed, dismiss] = useTodoDismissal(props.conversationId, signature);
@@ -55,6 +56,7 @@ export function TodoPanel(props: {
   return (
     <ShownPanel
       items={items}
+      explanation={explanation}
       live={runId !== null}
       startedAt={startedAt}
       desktop={desktop}
@@ -66,6 +68,7 @@ export function TodoPanel(props: {
 
 function ShownPanel(props: {
   items: readonly TodoItem[];
+  explanation: string | null;
   live: boolean;
   startedAt: number | null;
   desktop: boolean;
@@ -133,6 +136,7 @@ function ShownPanel(props: {
       </div>
       {expanded && (
         <div className="todo-body">
+          {props.explanation !== null && <p className="todo-note">{props.explanation}</p>}
           <TodoRows
             rows={rows}
             rings={props.desktop}

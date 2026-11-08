@@ -15,6 +15,7 @@ use crate::terminal::pty::{Launch, Pty, open_pty};
 use crate::terminal::session_input::InputState;
 use crate::terminal::shared::Shared;
 use crate::terminal::track::Tracked;
+use crate::terminal::viewer_sizes::ViewerSizes;
 
 pub use crate::terminal::supervise::supervise;
 
@@ -44,7 +45,8 @@ pub struct Session {
     pub(super) idle_limit: Duration,
     pub(super) tracked: Tracked,
     started_at: String,
-    size: Mutex<(u16, u16)>,
+    pub(super) size: Mutex<(u16, u16)>,
+    pub(super) viewers: Mutex<ViewerSizes>,
     pub(super) input: tokio::sync::Mutex<InputState>,
     stop: watch::Sender<Option<EndReason>>,
 }
@@ -64,6 +66,7 @@ impl Session {
             tracked: Tracked::default(),
             started_at: args.started_at,
             size: Mutex::new(size),
+            viewers: Mutex::default(),
             input: tokio::sync::Mutex::new(InputState {
                 log: InputLog::default(),
                 limit: InputLimit::new(Instant::now()),

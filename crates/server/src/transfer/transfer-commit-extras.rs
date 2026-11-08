@@ -64,6 +64,7 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
                 ctx.chat,
                 Event::RunTodos(TodoSnapshot {
                     items: items.clone(),
+                    explanation: None,
                 }),
             ),
         )?;

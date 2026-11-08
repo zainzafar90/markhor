@@ -82,6 +82,46 @@ async fn a_newer_snapshot_replaces_the_list_and_an_empty_one_clears_it() {
     assert_eq!(of_type(&journal(&client).await, "run.todos").len(), 3);
 }
 
+fn plan(explanation: Option<&str>, status: &str) -> Script {
+    let steps = json!([{ "step": "Parse", "status": status }]);
+    let input = json!({ "explanation": explanation, "plan": steps });
+
+    Script::new()
+        .session()
+        .tool_call("p1", "update_plan", &input.to_string())
+}
+
+#[tokio::test]
+async fn a_plan_explanation_follows_the_list_it_came_with() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+
+    run(
+        &client,
+        &adapter,
+        chat,
+        plan(Some("Parser first"), "pending"),
+    )
+    .await;
+    assert_eq!(todos(&client, chat).await["explanation"], "Parser first");
+
+    run(
+        &client,
+        &adapter,
+        chat,
+        plan(Some("Parser done"), "pending"),
+    )
+    .await;
+    assert_eq!(todos(&client, chat).await["explanation"], "Parser done");
+
+    run(&client, &adapter, chat, plan(None, "completed")).await;
+    assert_eq!(todos(&client, chat).await["explanation"], Value::Null);
+    assert_eq!(of_type(&journal(&client).await, "run.todos").len(), 3);
+}
+
 #[tokio::test]
 async fn an_input_past_the_preview_still_gives_the_full_list() {
     let dir = tempfile::tempdir().unwrap();

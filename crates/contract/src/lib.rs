@@ -8,6 +8,8 @@ mod adapter_event;
 mod adapter_notes;
 #[path = "adapter-probe.rs"]
 mod adapter_probe;
+#[path = "agent-home.rs"]
+pub mod agent_home;
 #[path = "agent-cli.rs"]
 pub mod agent_cli;
 #[path = "agent-commands.rs"]
@@ -130,6 +132,8 @@ pub mod session_grant;
 pub mod session_import;
 #[path = "session-lines.rs"]
 pub mod session_lines;
+#[path = "session-folder-key.rs"]
+mod session_folder_key;
 #[path = "session-store.rs"]
 pub mod session_store;
 #[path = "session-window.rs"]

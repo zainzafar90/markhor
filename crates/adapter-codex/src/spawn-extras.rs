@@ -2,7 +2,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Stdio;
 
-use markhor_contract::account::config_env_var;
+use markhor_contract::agent_home::process_home_env;
 use markhor_contract::agent_mcp::{MCP_SERVER_NAME, MCP_TOKEN_ENV, ORIGIN_VAR, TurnSpawn};
 use markhor_contract::harness::Harness;
 use tokio::process::Command;
@@ -59,8 +59,8 @@ pub fn app_server_command<S: AsRef<OsStr>>(
         command.env(ORIGIN_VAR, origin);
     }
 
-    if let (Some(dir), Some(var)) = (&spawn.config_dir, config_env_var(Harness::Codex)) {
-        command.env(var, dir);
+    if let Some((var, value)) = process_home_env(Harness::Codex, spawn.config_dir.as_deref()) {
+        command.env(var, value);
     }
 
     if let Some(attach) = &spawn.mcp {

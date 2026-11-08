@@ -71,6 +71,15 @@ fn codex_home_honours_the_env_and_expands_a_tilde() {
 }
 
 #[test]
+fn an_unresolved_tilde_codex_home_is_skipped() {
+    assert_eq!(default_home(Some("~/alt".into()), None), None);
+    assert_eq!(
+        default_home(Some("~".into()), Some("/h".into())),
+        Some(PathBuf::from("/h"))
+    );
+}
+
+#[test]
 fn a_project_lists_its_rollouts_titled_by_the_first_typed_prompt() {
     let home = home();
 

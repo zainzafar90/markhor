@@ -115,6 +115,7 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
                 conversation_id,
                 seq: 0,
                 items,
+                explanation: None,
             }))
         }
         ["v1", "conversations", id, "turns"] => {

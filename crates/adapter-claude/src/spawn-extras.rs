@@ -1,4 +1,4 @@
-use markhor_contract::account::config_env_var;
+use markhor_contract::agent_home::process_home_env;
 use markhor_contract::agent_mcp::{ORIGIN_VAR, TurnSpawn};
 use markhor_contract::harness::Harness;
 use tokio::process::Command;
@@ -11,8 +11,8 @@ pub fn apply_spawn(command: &mut Command, spawn: &TurnSpawn, config: Option<&Mcp
         command.env(ORIGIN_VAR, origin);
     }
 
-    if let (Some(dir), Some(var)) = (&spawn.config_dir, config_env_var(Harness::Claude)) {
-        command.env(var, dir);
+    if let Some((var, value)) = process_home_env(Harness::Claude, spawn.config_dir.as_deref()) {
+        command.env(var, value);
     }
 
     if let (Some(config), Some(attach)) = (config, &spawn.mcp) {

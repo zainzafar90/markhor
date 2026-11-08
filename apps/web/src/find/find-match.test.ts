@@ -17,6 +17,20 @@ test("words split on symbols and lowercase like the server", () => {
   assert.deepEqual(findWords("**"), []);
 });
 
+test("case folding agrees with the server's counts", () => {
+  assert.equal(count("ΛΟΓΟΣ and λογος", "λογοσ"), 2);
+  assert.equal(count("ΣΑΣ", "σας"), 1);
+  assert.equal(count("İstanbul", "i"), 0);
+  assert.equal(count("ſun Sun", "sun"), 2);
+  assert.equal(count("µm μm", "μm"), 2);
+  assert.equal(count("Straße", "STRASSE"), 0);
+});
+
+test("curly and straight quotes split words alike", () => {
+  assert.equal(count("don’t stop, don't go", "don't"), 2);
+  assert.equal(count("don't", "don’t"), 1);
+});
+
 test("a single word matches word starts, ignoring case", () => {
   assert.equal(count("Queue the queued QUEUE; requeue", "queue"), 3);
 });

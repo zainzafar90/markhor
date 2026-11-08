@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::ids::NativeSessionId;
+use crate::session_folder_key::folder_key;
 use crate::session_import::{ImportedMessage, SessionRow};
 
 /* maybe open when written this recently */
@@ -97,7 +98,9 @@ pub fn same_folder(recorded: &str, folders: &[PathBuf]) -> bool {
         return true;
     }
 
-    std::fs::canonicalize(recorded).is_ok_and(|real| folders.contains(&real))
+    let recorded = folder_key(recorded);
+
+    folders.iter().any(|folder| folder_key(folder) == recorded)
 }
 
 /* one real-path check per distinct recorded folder */
