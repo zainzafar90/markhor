@@ -27,6 +27,13 @@ impl StdinLink {
         self.load.check(len)
     }
 
+    /* returns once a control reply of len fits */
+    pub async fn room(&self, len: usize) {
+        if self.lines.is_some() {
+            self.load.room(len).await;
+        }
+    }
+
     pub fn close(&mut self) {
         self.lines = None;
     }
@@ -52,6 +59,7 @@ pub fn spawn_writer(mut stdin: ChildStdin) -> StdinLink {
     let (lines_tx, mut lines_rx) = mpsc::unbounded_channel::<Line>();
     let load = Arc::<QueueLoad>::default();
     let flushed = load.clone();
+    let closing = load.clone();
 
     tokio::spawn(async move {
         while let Some((line, written)) = lines_rx.recv().await {
@@ -68,9 +76,11 @@ pub fn spawn_writer(mut stdin: ChildStdin) -> StdinLink {
             if let Err(error) = result {
                 tracing::warn!(%error, "codex stdin write failed");
 
-                return;
+                break;
             }
         }
+
+        closing.close();
     });
 
     StdinLink {
