@@ -104,6 +104,9 @@ mod session_test_home;
 #[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[cfg(test)]
+#[path = "session-title-tests.rs"]
+mod session_title_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
 #[path = "claude-stdin.rs"]
