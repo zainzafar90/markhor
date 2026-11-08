@@ -2,8 +2,8 @@ use std::path::Path;
 
 use markhor_contract::reply::ErrorCode;
 
-use crate::git::action_run::{git_step, refuse};
-use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, failure, run};
+use crate::git::action_run::{git_step, refuse_with_hook, run_publish};
+use crate::git::command::{READ_STEP, Tool, failure, run};
 use crate::git::repo::{branch_exists, current_branch, git};
 use crate::op_error::OpError;
 
@@ -71,13 +71,13 @@ pub async fn ahead_of(dir: &Path, base: &str, branch: &str) -> Result<u32, OpErr
 /* true when something was sent */
 pub async fn push(dir: &Path, remote: &str, branch: &str) -> Result<bool, OpError> {
     let args = ["push", "--porcelain", "-u", remote, branch];
-    let output = run(Tool::Git, dir, &args, PUBLISH_STEP).await?;
+    let (output, hook) = run_publish(Tool::Git, dir, &args).await?;
 
     if output.success {
         return Ok(!output.stdout.contains("[up to date]"));
     }
 
-    Err(refuse(Tool::Git, dir, &args, &output).await)
+    Err(refuse_with_hook(Tool::Git, dir, &args, &output, hook).await)
 }
 
 #[cfg(test)]

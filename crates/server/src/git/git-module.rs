@@ -34,6 +34,11 @@ pub mod diff_stream;
 pub mod failure;
 #[path = "git-gh.rs"]
 pub mod gh;
+#[path = "git-hook-trace.rs"]
+pub mod hook_trace;
+#[cfg(test)]
+#[path = "git-hook-refusal-tests.rs"]
+mod hook_refusal_tests;
 #[path = "git-ls-files.rs"]
 pub mod ls_files;
 #[path = "git-merge.rs"]
