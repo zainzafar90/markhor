@@ -1,4 +1,5 @@
 use std::future::pending;
+use std::time::Duration;
 
 use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision};
 use tokio::sync::mpsc;
@@ -9,6 +10,10 @@ use crate::approval::Ask;
 use crate::approval_api::NO_QUESTIONS;
 use crate::drive::Driver;
 use crate::session_api::SessionApi;
+
+/* a locked database clears in a moment */
+const LOCK_RETRIES: u32 = 2;
+const LOCK_WAIT: Duration = Duration::from_millis(200);
 
 /* session and kind, to detect it is gone */
 pub(crate) type Unsettled = (String, &'static str);
@@ -141,13 +146,22 @@ pub async fn reply(
     permission: &str,
     answer: ApprovalAnswer,
 ) -> bool {
-    let Err(error) = api.reply_permission(session, permission, answer).await else {
-        return true;
-    };
+    let mut attempts = LOCK_RETRIES;
 
-    tracing::warn!(%error, allow = answer.allows(), "could not answer an opencode permission");
+    loop {
+        let Err(error) = api.reply_permission(session, permission, answer).await else {
+            return true;
+        };
 
-    false
+        if attempts == 0 || !error.contains("database is locked") {
+            tracing::warn!(%error, allow = answer.allows(), "could not answer an opencode permission");
+
+            return false;
+        }
+
+        attempts -= 1;
+        tokio::time::sleep(LOCK_WAIT).await;
+    }
 }
 
 pub async fn cancel(api: &SessionApi, session: &str, form: &str, message: &str) -> bool {
