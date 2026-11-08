@@ -1,6 +1,6 @@
 use std::ffi::OsString;
 use std::os::unix::fs::DirBuilderExt;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use markhor_adapter_claude::default_config_root;
 use markhor_adapter_codex::default_home;
@@ -66,6 +66,8 @@ pub fn check_existing(
         ));
     }
 
+    refuse_symlinks(path)?;
+
     let real = std::fs::canonicalize(path)
         .map_err(|_| OpError::invalid("that folder does not exist on this machine"))?;
 
@@ -73,8 +75,7 @@ pub fn check_existing(
         return Err(OpError::invalid("that path is not a folder"));
     }
 
-    std::fs::read_dir(&real)
-        .map_err(|_| OpError::invalid("the server cannot read that folder"))?;
+    std::fs::read_dir(&real).map_err(|_| OpError::invalid("the server cannot read that folder"))?;
 
     let default_real = default.and_then(|dir| std::fs::canonicalize(dir).ok());
 
@@ -86,6 +87,31 @@ pub fn check_existing(
     }
 
     Ok(real)
+}
+
+/* lstat each part; never follow a link */
+fn refuse_symlinks(path: &Path) -> Result<(), OpError> {
+    let mut walked = PathBuf::new();
+
+    for part in path.components() {
+        if part == Component::ParentDir {
+            return Err(OpError::invalid("the folder path may not contain .."));
+        }
+
+        walked.push(part);
+
+        let meta = std::fs::symlink_metadata(&walked)
+            .map_err(|_| OpError::invalid("that folder does not exist on this machine"))?;
+
+        if meta.file_type().is_symlink() {
+            return Err(OpError::invalid(format!(
+                "{} is a symlink; give the real folder path",
+                walked.display()
+            )));
+        }
+    }
+
+    Ok(())
 }
 
 pub fn check_existing_live(text: &str, harness: Harness) -> Result<PathBuf, OpError> {

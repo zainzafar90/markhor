@@ -48,9 +48,9 @@ fn an_owned_folder_is_made_empty_with_owner_only_access() {
 
 #[test]
 fn the_live_default_folder_is_refused_for_an_existing_folder_account() {
-    let live = tempfile::tempdir().unwrap();
-    let text = live.path().display().to_string();
-    let refused = check_existing(&text, Harness::Claude, Some(live.path()));
+    let (_keep, live) = real_base();
+    let text = live.display().to_string();
+    let refused = check_existing(&text, Harness::Claude, Some(&live));
 
     assert!(
         refused
@@ -62,25 +62,21 @@ fn the_live_default_folder_is_refused_for_an_existing_folder_account() {
 
 #[test]
 fn a_symlink_to_the_default_folder_is_refused_too() {
-    let live = tempfile::tempdir().unwrap();
-    let links = tempfile::tempdir().unwrap();
-    let link = links.path().join("alias");
+    let (_keep, live) = real_base();
+    let (_links_keep, links) = real_base();
+    let link = links.join("alias");
 
-    std::os::unix::fs::symlink(live.path(), &link).unwrap();
+    std::os::unix::fs::symlink(&live, &link).unwrap();
 
-    let refused = check_existing(
-        &link.display().to_string(),
-        Harness::Codex,
-        Some(live.path()),
-    );
+    let refused = check_existing(&link.display().to_string(), Harness::Codex, Some(&live));
 
     assert!(refused.is_err());
 }
 
 #[test]
 fn a_relative_missing_or_file_path_is_refused_and_a_real_folder_is_kept() {
-    let dir = tempfile::tempdir().unwrap();
-    let file = dir.path().join("f");
+    let (_keep, dir) = real_base();
+    let file = dir.join("f");
 
     std::fs::write(&file, "").unwrap();
 
@@ -89,8 +85,8 @@ fn a_relative_missing_or_file_path_is_refused_and_a_real_folder_is_kept() {
     assert!(check_existing(&file.display().to_string(), Harness::Pi, None).is_err());
     assert!(check_existing("/tmp\n/x", Harness::Pi, None).is_err());
     assert_eq!(
-        check_existing(&dir.path().display().to_string(), Harness::Pi, None).unwrap(),
-        std::fs::canonicalize(dir.path()).unwrap()
+        check_existing(&dir.display().to_string(), Harness::Pi, None).unwrap(),
+        dir
     );
 }
 
@@ -127,14 +123,51 @@ fn no_accounts_folder_means_nothing_found() {
 
 #[test]
 fn a_folder_the_server_cannot_read_is_refused() {
-    let dir = tempfile::tempdir().unwrap();
-    let text = dir.path().display().to_string();
+    let (_keep, dir) = real_base();
+    let text = dir.display().to_string();
 
-    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o000)).unwrap();
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
 
     let refused = check_existing(&text, Harness::Pi, None);
 
-    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
 
     assert!(refused.unwrap_err().to_string().contains("cannot read"));
+}
+
+fn real_base() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let base = std::fs::canonicalize(dir.path()).unwrap();
+
+    (dir, base)
+}
+
+#[test]
+fn a_symlinked_folder_or_parent_is_refused_without_following_it() {
+    let (_keep, base) = real_base();
+    let real = base.join("real");
+    let link = base.join("link");
+
+    std::fs::create_dir_all(real.join("inner")).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+
+    for text in [link.clone(), link.join("inner")] {
+        let refused = check_existing(&text.display().to_string(), Harness::Pi, None);
+
+        assert!(refused.unwrap_err().to_string().contains("symlink"));
+    }
+
+    assert!(check_existing(&real.join("inner").display().to_string(), Harness::Pi, None).is_ok());
+}
+
+#[test]
+fn a_path_with_dot_dot_is_refused() {
+    let (_keep, base) = real_base();
+    let real = base.join("real");
+
+    std::fs::create_dir(&real).unwrap();
+
+    let sneaky = format!("{}/../real", real.display());
+
+    assert!(check_existing(&sneaky, Harness::Pi, None).is_err());
 }
