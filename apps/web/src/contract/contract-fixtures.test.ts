@@ -156,3 +156,27 @@ test("approval readers reject values outside the contract", () => {
   assert.equal(parseWith(readEvent, pending).ok, false);
   assert.equal(parseWith(readApprovalDecision, { decision: "always" }).ok, false);
 });
+
+test("a newer server's enum values read as unknown instead of breaking the list", () => {
+  const fixture = loadFixture("conversation-list-outcome.json");
+  assert.ok(isRecord(fixture) && Array.isArray(fixture["conversations"]));
+
+  const chat = fixture["conversations"][0];
+  assert.ok(isRecord(chat));
+
+  const future = {
+    ...chat,
+    status: "snoozing",
+    attention: "billing",
+    pending_ask: { kind: "form", summary: "Fill in a form" },
+  };
+  const [read] = readConversationList({ ...fixture, conversations: [future] }).conversations;
+
+  assert.equal(read?.status, "unknown");
+  assert.equal(read?.attention, "unknown");
+  assert.deepEqual(read?.pending_ask, { kind: "unknown", summary: "Fill in a form" });
+
+  const wrongType = { ...fixture, conversations: [{ ...chat, status: 3 }] };
+
+  assert.equal(parseWith(readConversationList, wrongType).ok, false);
+});

@@ -109,7 +109,7 @@ fn standard(chat: &ConversationSummary) -> Seed {
     let (approval_id, question_id) = match &chat.pending_ask {
         Some(PendingAsk::Approval { approval_id, .. }) => (Some(approval_id.to_string()), None),
         Some(PendingAsk::Question { question_id, .. }) => (None, Some(question_id.to_string())),
-        None => (None, None),
+        Some(PendingAsk::Unknown) | None => (None, None),
     };
     let waiting = approval_id.is_some() || question_id.is_some();
     let mut rows = vec![

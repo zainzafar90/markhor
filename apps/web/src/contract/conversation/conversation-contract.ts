@@ -17,6 +17,7 @@ import {
   readOptionalUuid,
   readUuid,
 } from "../contract-reader.ts";
+import { readNullableOneOfOr, readOneOfOr } from "../contract-reader-fallback.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { type PendingSwitch } from "../transfer/handoff-contract.ts";
 import { type ChatMove } from "../transfer/transfer-link-contract.ts";
@@ -25,7 +26,8 @@ import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
 const CONVERSATION_STATUSES = ["idle", "queued", "running", "paused", "needs_attention"] as const;
 
-export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
+/* unknown: a status from a newer server */
+export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number] | "unknown";
 
 export const TITLE_SOURCES = ["auto", "user"] as const;
 
@@ -38,7 +40,8 @@ export type ConversationMode = (typeof CONVERSATION_MODES)[number];
 
 const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
-export type AttentionKind = (typeof ATTENTION_KINDS)[number];
+/* unknown: a kind from a newer server */
+export type AttentionKind = (typeof ATTENTION_KINDS)[number] | "unknown";
 
 export type ConversationSummary = AgentControls &
   SummaryOutcome & {
@@ -128,7 +131,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
   return {
     conversation_id: readUuid(summary, "conversation_id"),
     title: summary.str("title"),
-    status: summary.oneOf("status", CONVERSATION_STATUSES),
+    status: readOneOfOr(summary, "status", CONVERSATION_STATUSES, "unknown"),
     last_activity_at: summary.str("last_activity_at"),
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
     harness: summary.oneOf("harness", HARNESSES),
@@ -136,7 +139,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     default_model: summary.str("default_model"),
     settings_revision: summary.uint("settings_revision"),
     ...readControls(summary),
-    attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
+    attention: readNullableOneOfOr(summary, "attention", ATTENTION_KINDS, "unknown"),
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),
     archived: summary.bool("archived"),

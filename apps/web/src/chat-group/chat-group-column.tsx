@@ -18,6 +18,7 @@ const STATUS_TEXT: Record<ConversationStatus, string> = {
   running: "Running",
   paused: "Paused",
   needs_attention: "Needs you",
+  unknown: "Unknown",
 };
 
 function StartFailed(props: { member: GroupMemberView; retry: GroupRetry }): ReactElement {

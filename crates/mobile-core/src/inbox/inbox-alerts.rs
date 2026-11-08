@@ -12,7 +12,7 @@ fn identity_of(chat: &ConversationSummary) -> String {
     match &chat.pending_ask {
         Some(PendingAsk::Approval { approval_id, .. }) => approval_id.to_string(),
         Some(PendingAsk::Question { question_id, .. }) => question_id.to_string(),
-        None => format!("seq{}", chat.output_seq),
+        Some(PendingAsk::Unknown) | None => format!("seq{}", chat.output_seq),
     }
 }
 

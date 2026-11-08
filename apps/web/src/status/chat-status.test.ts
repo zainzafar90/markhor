@@ -49,3 +49,8 @@ test("a paused queue is stopped and a failed creation is failed", () => {
   assert.equal(chatStatus({ ...BASE, status: "failed" }), "failed");
   assert.equal(chatStatus({ ...BASE, status: "creating" }), "queued");
 });
+
+test("a status from a newer server reads as idle, but a waiting ask still shows", () => {
+  assert.equal(chatStatus({ ...BASE, status: "unknown" }), "idle");
+  assert.equal(chatStatus({ ...BASE, status: "unknown", attention: "unknown" }), "needs_you");
+});

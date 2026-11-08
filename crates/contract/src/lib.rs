@@ -41,6 +41,8 @@ pub mod command;
 pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
+#[path = "conversation-status.rs"]
+pub mod conversation_status;
 #[path = "conversation-outcome.rs"]
 pub mod conversation_outcome;
 #[path = "credential-prefix.rs"]
