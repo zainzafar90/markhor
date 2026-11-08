@@ -61,7 +61,7 @@ codesign --force --sign - "$stage/markhor-universal"
 cp -R "$target_dir/desktop/universal-apple-darwin/release/bundle/macos/Markhor.app" "$stage/Markhor.app"
 codesign --force --deep --sign - --entitlements apps/desktop/src-tauri/Entitlements.plist "$stage/Markhor.app"
 pack macos-universal "$stage/markhor-universal" deploy/macos/install.sh deploy/macos/markhor-plist.sh \
-  deploy/macos/markhor-settings.sh "$stage/Markhor.app"
+  deploy/macos/markhor-settings.sh deploy/macos/markhor-backup-plist.sh "$stage/Markhor.app"
 
 linux_files=(deploy/linux/install.sh deploy/linux/install-env.sh deploy/linux/markhor-offsite.sh
   deploy/linux/markhor.service deploy/linux/markhor-backup.service deploy/linux/markhor-backup.timer)
