@@ -132,6 +132,8 @@ pub mod session_grant;
 pub mod session_import;
 #[path = "session-lines.rs"]
 pub mod session_lines;
+#[path = "session-folder-key.rs"]
+mod session_folder_key;
 #[path = "session-store.rs"]
 pub mod session_store;
 #[path = "session-window.rs"]

@@ -6,6 +6,8 @@ rewritten, not copied verbatim.
 - `src/agent-home.rs`: expanding `~` in `CODEX_HOME` and `CLAUDE_CONFIG_DIR`, skipping an unresolved value and
   setting the variable at spawn (from `packages/provider-core/src/server/instanceEnvironment.ts`
   `mergeProviderInstanceEnvironment` and `pathExpansion.ts`).
+- `src/session-folder-key.rs`: keying a project folder by `dev:ino` from one stat, falling back to its real path
+  (from `apps/server/src/project/AgentSessionScanner.ts` `directoryIdentity` and the project merge).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
