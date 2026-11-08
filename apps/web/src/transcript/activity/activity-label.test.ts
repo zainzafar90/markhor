@@ -128,6 +128,14 @@ test("the label never passes 120 characters", () => {
   assert.ok(activityLabel([tool("Bash", long)], null).length <= 120);
 });
 
+test("parallel tools keep the whole label within 120 characters", () => {
+  const long = `{"command":"${"a".repeat(500)}"}`;
+  const label = activityLabel([tool("Bash", "{}", null, 1), tool("Bash", long, null, 2)], null);
+
+  assert.ok(label.length <= 120, String(label.length));
+  assert.ok(label.endsWith(" and 1 more"), label);
+});
+
 test("secrets in a command are masked like the rest of the transcript", () => {
   const label = toolLabel(
     tool(
