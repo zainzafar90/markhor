@@ -10,6 +10,8 @@ use crate::launch::SUBAGENT_TOOLS;
 use crate::rate_limit::{observed_limits, rejected_reset};
 use crate::result_class::{Signals, result_end};
 use crate::subagent_tasks::SubagentTasks;
+use crate::task_list_fill::TaskListFill;
+use crate::task_store::TaskStore;
 use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame};
 
@@ -44,6 +46,7 @@ pub struct Normalizer {
     spawned: bool,
     context: ContextTrack,
     subagent_tasks: SubagentTasks,
+    task_lists: TaskListFill,
 }
 
 impl Normalizer {
@@ -58,7 +61,14 @@ impl Normalizer {
             spawned: false,
             context: ContextTrack::default(),
             subagent_tasks: SubagentTasks::default(),
+            task_lists: TaskListFill::default(),
         }
+    }
+
+    pub fn with_task_store(mut self, store: TaskStore) -> Self {
+        self.task_lists = TaskListFill::new(store);
+
+        self
     }
 
     pub fn saw_init(&self) -> bool {
@@ -69,11 +79,19 @@ impl Normalizer {
         match frame {
             Frame::System(system) => self.system(system),
             Frame::StreamEvent(stream) => Normalized::events(self.stream_event(stream)),
-            Frame::Assistant(message) => Normalized::events(self.assistant(message)),
-            Frame::User(message) if message.parent_tool_use_id.is_some() => {
-                Normalized::events(self.subagent_tasks.results(&message))
+            Frame::Assistant(message) => {
+                let events = self.assistant(message);
+
+                Normalized::events(self.task_lists.apply(events))
             }
-            Frame::User(message) => Normalized::events(tool_results(message)),
+            Frame::User(message) => {
+                let events = match message.parent_tool_use_id.is_some() {
+                    true => self.subagent_tasks.results(&message),
+                    false => tool_results(message),
+                };
+
+                Normalized::events(self.task_lists.apply(events))
+            }
             Frame::Result(result) => self.result(result, interrupted),
             Frame::ControlRequest(_) | Frame::ControlResponse(_) | Frame::Lifecycle(_) => {
                 Normalized::default()

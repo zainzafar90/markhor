@@ -13,6 +13,11 @@ from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not c
   Claude CLI 2.1.228 capture (`tests/fixtures/claude/live-2.1.228-background-subagent.jsonl`).
 - `tests/fixtures/fake-claude.sh`: the idea of a scripted fake CLI (from `tests/fixtures/fake-claude.sh`).
 
+Parts are ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.), rewritten in Rust:
+
+- `src/task-store.rs`, `src/task-list-fill.rs`: reading Claude's own task files for a to-do list
+  (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`, `readClaudeTaskList`).
+
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
 without restriction, including without limitation the rights to use, copy, modify, merge,

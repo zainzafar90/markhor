@@ -109,6 +109,13 @@ mod session_tests;
 mod session_title_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
+#[path = "task-list-fill.rs"]
+mod task_list_fill;
+#[cfg(test)]
+#[path = "task-list-fill-tests.rs"]
+mod task_list_fill_tests;
+#[path = "task-store.rs"]
+mod task_store;
 #[path = "claude-stdin.rs"]
 mod stdin;
 #[path = "steer-held.rs"]
