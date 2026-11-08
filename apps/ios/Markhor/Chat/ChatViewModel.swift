@@ -85,10 +85,6 @@ final class ChatViewModel {
 
                 models = found
                 onSettings()
-
-            if let note = core.takeModelNote() {
-                onProblem(note)
-            }
             } catch {
                 CoreLog.failed("chat-models", error)
             }
@@ -105,6 +101,10 @@ final class ChatViewModel {
 
             settings = core.settings()
             onSettings()
+
+            if let note = core.takeModelNote() {
+                onProblem(note)
+            }
 
             if settings.agent != agent {
                 models = nil
