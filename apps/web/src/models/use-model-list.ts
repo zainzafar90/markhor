@@ -5,7 +5,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import type { ModelList } from "./model-choices.ts";
 import { fetchAgentModels } from "./model-list-fetch.ts";
-import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";
+import { LIST_FRESH_MS, listFolder, modelListKey, refreshModelList } from "./model-list-queries.ts";
 
 type ModelListQuery = { list: ModelList; refresh(): void };
 
@@ -26,13 +26,15 @@ export function useModelList(
   harness: Harness,
   wanted: boolean,
   acpAgent: string | null = null,
+  project: string | null = null,
 ): ModelListQuery {
   const session = useAppSession();
   const client = useQueryClient();
-  const queryKey = modelListKey(session.environment.key, harness, acpAgent);
+  const folder = listFolder(harness, project);
+  const queryKey = modelListKey(session.environment.key, harness, acpAgent, folder);
   const query = useQuery({
     queryKey,
-    queryFn: () => fetchAgentModels(session, harness, acpAgent),
+    queryFn: () => fetchAgentModels(session, harness, acpAgent, folder),
     enabled: wanted,
     staleTime: LIST_FRESH_MS,
   });

@@ -11,10 +11,17 @@ export function modelListKey(
   envKey: string,
   harness: Harness,
   acpAgent: string | null = null,
+  project: string | null = null,
 ): readonly unknown[] {
   const key = [...envRootKey(envKey), "models", harness];
+  const withAgent = acpAgent === null ? key : [...key, acpAgent];
 
-  return acpAgent === null ? key : [...key, acpAgent];
+  return project === null ? withAgent : [...withAgent, "project", project];
+}
+
+/* only OpenCode lists per folder */
+export function listFolder(harness: Harness, project: string | null): string | null {
+  return harness === "opencode" ? project : null;
 }
 
 /* a 200 can still carry a failed probe */

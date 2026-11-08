@@ -65,6 +65,7 @@ pub struct LoginSeen {
 pub struct FakeProbes {
     logins: Mutex<Vec<LoginSeen>>,
     models: Queue<ProbedModels>,
+    model_folders: Mutex<Vec<PathBuf>>,
     limits: Queue<ObservedLimits>,
     commands: Queue<Vec<AgentCommand>>,
     login: Queue<String>,
@@ -121,6 +122,17 @@ impl FakeProbes {
 
     pub fn models(&self) -> ProbeReply<ProbedModels> {
         self.models.ask()
+    }
+
+    /* models, noting the folder it was asked in */
+    pub fn models_in(&self, cwd: &std::path::Path) -> ProbeReply<ProbedModels> {
+        lock(&self.model_folders).push(cwd.to_path_buf());
+
+        self.models.ask()
+    }
+
+    pub fn models_folders(&self) -> Vec<PathBuf> {
+        lock(&self.model_folders).clone()
     }
 
     pub fn limits(&self) -> ProbeReply<ObservedLimits> {

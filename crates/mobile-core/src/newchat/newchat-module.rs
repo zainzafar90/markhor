@@ -22,6 +22,9 @@ mod newchat_early_models;
 #[path = "newchat-folders.rs"]
 pub mod newchat_folders;
 #[cfg(test)]
+#[path = "newchat-models-project-tests.rs"]
+mod newchat_models_project_tests;
+#[cfg(test)]
 #[path = "newchat-folders-tests.rs"]
 mod newchat_folders_tests;
 #[path = "newchat-intent.rs"]

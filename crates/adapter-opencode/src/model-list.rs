@@ -1,22 +1,16 @@
-use std::path::Path;
 use std::time::Duration;
 
-use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
+use markhor_contract::model_list::ModelInfo;
 use serde_json::{Value, json};
-use tokio::runtime::Handle;
-use tokio::sync::oneshot;
 
 use crate::http::Endpoint;
-use crate::model_list_cli::probe_cli_models;
 use crate::model_list_images::accepts_images;
-use crate::server::ServerSlot;
 use crate::session_api::success_json;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
 /* no directory: OpenCode uses its server's folder */
-async fn read(
+pub(crate) async fn read(
     endpoint: &Endpoint,
     path: &str,
     directory: Option<&str>,
@@ -28,18 +22,6 @@ async fn read(
         .map_err(|error| format!("could not list OpenCode models: {error}"))?;
 
     success_json(&reply, "model list")
-}
-
-/* defaults differ per folder: the list marks none */
-pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<ProbedModels, ProbeError> {
-    let all = read(endpoint, "/api/model", None, limit)
-        .await
-        .map_err(ProbeError::Failed)?;
-
-    Ok(ProbedModels {
-        source: ModelSource::Agent,
-        models: parse_models(&all).map_err(ProbeError::Failed)?,
-    })
 }
 
 /* the chat folder's model, shaped for set_model */
@@ -119,33 +101,6 @@ pub(crate) fn model_id(item: &Value) -> Option<String> {
     let id = item.get("id").and_then(Value::as_str)?;
 
     Some(format!("{provider}/{id}"))
-}
-
-/* never starts a server; idle uses the CLI */
-pub fn probe_models(
-    server: &ServerSlot,
-    binary: &Path,
-    cwd: &Path,
-    request_limit: Duration,
-) -> ProbeReply<ProbedModels> {
-    let Some(live) = server.running() else {
-        return probe_cli_models(binary, cwd, request_limit);
-    };
-    let Ok(runtime) = Handle::try_current() else {
-        return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
-    };
-    let (reply, receiver) = oneshot::channel();
-    let limit = request_limit.min(PROBE_LIMIT);
-
-    runtime.spawn(async move {
-        let answer = list_models(&live.endpoint, limit).await;
-
-        if reply.send(answer).is_err() {
-            tracing::debug!("opencode model list answered after its caller left");
-        }
-    });
-
-    receiver
 }
 
 #[cfg(test)]

@@ -159,8 +159,8 @@ impl Adapter for FakeAdapter {
         parked_activity(&self.parking, conversation_id)
     }
 
-    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
-        self.probes.models()
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        self.probes.models_in(cwd)
     }
 
     fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {

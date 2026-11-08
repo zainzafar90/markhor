@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500; gone: existing sessions 404).
-# mcp_delay (seconds before /api/mcp replies), mcp_data, shell (fake_shell.py), command_list (GET /api/command verbatim).
+# mcp_delay (seconds before /api/mcp replies), mcp_data, shell (fake_shell.py), command_list (GET /api/command verbatim), models_by_dir (GET /api/model per location[directory]).
 # busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py. Event stream: fake_stream.py.
@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 from http.server import ThreadingHTTPServer
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote, urlsplit
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import answer_ask, held, hold, signal  # noqa: E402
@@ -121,6 +121,10 @@ class Handler(JsonHandler):
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
             return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
+        if parts == ["api", "model"]:
+            # like OpenCode: the folder is the location query, else the server's own
+            asked = parse_qs(urlsplit(self.path).query).get("location[directory]", [os.getcwd()])[0]
+            return self.reply(200, {"location": {"directory": asked}, "data": conf.get("models_by_dir", {}).get(asked, [])})
         if parts == ["api", "command"]:
             return self.reply(200, conf.get("command_list", {"data": []}))
         if parts == ["api", "mcp"]:

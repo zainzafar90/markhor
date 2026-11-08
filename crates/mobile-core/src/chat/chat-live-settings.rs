@@ -123,7 +123,12 @@ pub fn shown(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
 impl ChatCtx {
     pub async fn models_real(self: &Arc<Self>, agent: AgentKind) -> Result<ModelsView, CoreError> {
         let transport = self.pinned()?;
-        let reply = self.settle(&transport, api::models(&transport, harness(agent)).await)?;
+        let project = self.summary().and_then(|chat| chat.project_id);
+        let project = project.filter(|_| agent == AgentKind::Opencode);
+        let reply = self.settle(
+            &transport,
+            api::models(&transport, harness(agent), project).await,
+        )?;
         let shown = view(agent, &reply);
         let mut state = self.lock();
 

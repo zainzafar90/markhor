@@ -101,7 +101,7 @@ impl Session {
     ) -> Result<ModelsView, CoreError> {
         let transport = self.transport()?;
         let harness = harness_of(agent)?;
-        let reply = self.guard(&transport, chat_api::models(&transport, harness).await)?;
+        let reply = self.guard(&transport, chat_api::models(&transport, harness, None).await)?;
         let shown = view(agent, &reply);
 
         if shown.models.is_empty() {

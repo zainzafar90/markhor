@@ -123,7 +123,11 @@ export type MarkhorApi = WorkspaceApi &
       body: ChatSettings,
     ): Promise<ApiResult<ChatSettingsReply>>;
     markConversation(conversationId: string, change: MarkChange): Promise<ApiResult<MarksReply>>;
-    listModels(harness: Harness, acpAgent?: string | null): Promise<ApiResult<ModelsReply>>;
+    listModels(
+      harness: Harness,
+      acpAgent?: string | null,
+      project?: string | null,
+    ): Promise<ApiResult<ModelsReply>>;
     submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
     resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
     resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;

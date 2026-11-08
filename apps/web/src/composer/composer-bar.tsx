@@ -72,6 +72,7 @@ export function ComposerBar(props: {
         controls={props.controls}
         lastRun={lastRun}
         desk
+        project={props.workspace.summary?.project_id ?? null}
         agentRail={agentRail}
         agent={<HandoffAgentMenu {...agentRail} />}
       />

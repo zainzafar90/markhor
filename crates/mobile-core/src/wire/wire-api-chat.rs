@@ -4,7 +4,7 @@ use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use markhor_contract::event::ResolveAction;
 use markhor_contract::handoff::{HandoffPreview, SwitchAgentReply, SwitchAgentRequest};
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::{AttachmentId, BlobId, CommandId, ConversationId};
+use markhor_contract::ids::{AttachmentId, BlobId, CommandId, ConversationId, ProjectId};
 use markhor_contract::model_list::ModelsReply;
 use markhor_contract::queue_edit::SteerQueued;
 use markhor_contract::reply::ErrorReply;
@@ -52,8 +52,16 @@ pub async fn all_models(transport: &Transport) -> ApiResult<ModelsReply> {
     call(transport, Request::get("/v1/models".to_owned())).await
 }
 
-pub async fn models(transport: &Transport, harness: Harness) -> ApiResult<ModelsReply> {
-    let query = query_string(&[("harness", Some(harness.as_str().to_owned()))]);
+/* project: OpenCode lists per folder */
+pub async fn models(
+    transport: &Transport,
+    harness: Harness,
+    project: Option<ProjectId>,
+) -> ApiResult<ModelsReply> {
+    let query = query_string(&[
+        ("harness", Some(harness.as_str().to_owned())),
+        ("project", project.map(|id| id.to_string())),
+    ]);
 
     call(transport, Request::get(format!("/v1/models{query}"))).await
 }

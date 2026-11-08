@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
 import { readModelsReply, type AgentModels } from "../contract/agent/model-list-contract.ts";
-import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";
+import { createHttpApi } from "../api/http-api.ts";
+import { LIST_FRESH_MS, listFolder, modelListKey, refreshModelList } from "./model-list-queries.ts";
 
 const KEY = modelListKey("vps", "codex");
 
@@ -138,4 +139,40 @@ test("a list never asked for stays unasked", () => {
 
   refreshModelList(client, KEY);
   assert.equal(client.getQueryState(KEY), undefined);
+});
+
+const PROJECT = "0195d1c6-3b3a-7c12-9f00-0000000000aa";
+
+test("only an OpenCode list is asked per project folder", () => {
+  assert.equal(listFolder("opencode", PROJECT), PROJECT);
+  assert.equal(listFolder("opencode", null), null);
+  assert.equal(listFolder("claude", PROJECT), null);
+});
+
+test("lists of two projects never share a cache key", () => {
+  const home = modelListKey("vps", "opencode");
+  const first = modelListKey("vps", "opencode", null, PROJECT);
+  const second = modelListKey("vps", "opencode", null, "other");
+
+  assert.deepEqual(modelListKey("vps", "opencode", null, null), home);
+  assert.notDeepEqual(first, home);
+  assert.notDeepEqual(first, second);
+});
+
+test("the models request carries the project only when one is given", async () => {
+  const paths: string[] = [];
+  const api = createHttpApi({
+    baseUrl: "http://127.0.0.1:7420",
+    token: () => "t",
+    fetch: async (url) => {
+      paths.push(new URL(String(url)).search);
+
+      return new Response("{}", { status: 200 });
+    },
+  });
+
+  await api.listModels("opencode", null, PROJECT);
+  await api.listModels("opencode");
+
+  assert.deepEqual(paths, [`?harness=opencode&project=${PROJECT}`, "?harness=opencode"]);
 });

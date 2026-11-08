@@ -67,6 +67,8 @@ export function ModelPicker(props: {
   effort: ChatSetting;
   lastRun: string | null;
   agentRail: AgentRailSource;
+  /* the chat's project: OpenCode lists per folder */
+  project?: string | null;
   /* desktop: agent trigger is folded into this chip */
   onSwitchAgent?(): void;
 }): ReactElement {
@@ -78,7 +80,7 @@ export function ModelPicker(props: {
   const [railWanted, setRailWanted] = useState(false);
   const tabs = useAgentTabs(props.agentRail, railWanted);
   const acpAgent = props.agentRail.current.acp_agent ?? null;
-  const { list, refresh } = useModelList(harness, wanted, acpAgent);
+  const { list, refresh } = useModelList(harness, wanted, acpAgent, props.project ?? null);
   const choices = modelChoices(list, chat.shown);
   const onDefault = chat.shown === DEFAULT_MODEL;
   const ran = onDefault ? (props.lastRun ?? rememberedDefault(harness)) : null;
