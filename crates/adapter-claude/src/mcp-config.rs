@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
 use std::fs::{DirBuilder, OpenOptions};
 use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
@@ -8,6 +9,8 @@ use markhor_contract::agent_mcp::{MCP_SERVER_NAME, McpAttach};
 use serde_json::json;
 
 const CONFIG_FILE: &str = "mcp.json";
+/* the wait tool blocks up to 30 minutes */
+const TOOL_TIMEOUT_MS: u64 = 35 * 60 * 1000;
 
 /* private per-turn token folder; removed with process */
 pub struct McpConfigFile {
@@ -58,7 +61,8 @@ fn config_text(attach: &McpAttach) -> String {
             MCP_SERVER_NAME: {
                 "type": "http",
                 "url": attach.url,
-                "headers": { "Authorization": format!("Bearer {}", attach.token.reveal()) }
+                "headers": { "Authorization": format!("Bearer {}", attach.token.reveal()) },
+                "timeout": TOOL_TIMEOUT_MS
             }
         }
     })
