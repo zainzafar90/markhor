@@ -2,6 +2,7 @@
 use std::path::Path;
 use std::time::Duration;
 
+use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{Worktree, WorktreeState};
 
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run};
@@ -101,13 +102,12 @@ pub async fn advance_reused(
         .await?;
 
     match advance(folder, commit, before).await? {
-        Advance::Left(_) => {
-            tracing::warn!(pr = %worktree.worktree_id, "reused worktree left on its head")
-        }
-        Advance::Already | Advance::Moved => {}
+        Advance::Left(reason) => Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            format!("cannot move the worktree to the pull request head: {reason}"),
+        )),
+        Advance::Already | Advance::Moved => Ok(()),
     }
-
-    Ok(())
 }
 
 #[cfg(test)]

@@ -187,7 +187,16 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
 
     let rewritten = push_head(&world, "main", "rewritten", true);
 
-    open(&world, ConversationId::new_v7(), &rewritten).await;
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": ConversationId::new_v7(), "head": rewritten });
+    let refused = world.world.binary.client.post(&path, &body).await;
 
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(refused.value()["error"], json!("git_busy"));
+    assert!(
+        refused.body.contains("commits of its own"),
+        "{}",
+        refused.body
+    );
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), mine);
 }
