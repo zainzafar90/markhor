@@ -7,6 +7,8 @@ pub struct ToolStep {
     pub input_preview: String,
     pub is_error: Option<bool>,
     pub output_preview: Option<String>,
+    /* reported by the agent; beats the output text */
+    pub exit_code: Option<i32>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -81,6 +83,10 @@ fn what_happened(step: &ToolStep, cwd: &str) -> String {
 }
 
 fn outcome(step: &ToolStep) -> Option<String> {
+    if let Some(code) = step.exit_code.filter(|code| *code != 0) {
+        return Some(format!("exit {code}"));
+    }
+
     if step.is_error != Some(true) {
         return None;
     }

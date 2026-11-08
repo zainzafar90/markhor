@@ -1,5 +1,6 @@
 use markhor_contract::block::{Block, BlockPage, ConversationList};
 use markhor_contract::command::SubmitCommand;
+use markhor_contract::event::EventEnvelope;
 use markhor_contract::question::{QuestionAnswerBody, QuestionReply};
 use markhor_contract::reply::{AcceptedReply, EnvironmentInfo};
 use markhor_contract::write::{
@@ -63,6 +64,11 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ),
     ("block-page", assert_round_trip::<BlockPage>),
     ("block-approval", assert_round_trip::<Block>),
+    ("block-tool-exit", assert_round_trip::<Block>),
+    (
+        "tool-result-exit-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
     ("block-question", assert_round_trip::<Block>),
     ("block-compaction", assert_round_trip::<Block>),
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),

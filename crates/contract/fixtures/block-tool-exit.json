@@ -1,0 +1,21 @@
+{
+  "block_id": "tool:01920000-0000-7000-8000-00000000b002:t2",
+  "ordinal": 4,
+  "command_id": "01920000-0000-7000-8000-00000000a002",
+  "run_id": "01920000-0000-7000-8000-00000000b002",
+  "kind": "tool",
+  "tool_id": "t2",
+  "name": "Bash",
+  "input_preview": "{\"command\":\"pnpm test\"}",
+  "input_blob_id": null,
+  "is_error": true,
+  "output_preview": "FAIL src/a.test.ts",
+  "blob_id": null,
+  "facts": {
+    "kind": "command",
+    "target": "pnpm test",
+    "added": null,
+    "removed": null,
+    "exit_code": 2
+  }
+}

@@ -81,6 +81,10 @@ async fn allow_accepts_and_the_command_runs() {
         events,
         [
             call(r#"{"command":"touch markhor-approval-test","cwd":"/w"}"#),
+            AdapterEvent::ToolExit {
+                tool_id: "call-1".into(),
+                code: 0,
+            },
             result(false, ""),
             COMPLETED,
         ]

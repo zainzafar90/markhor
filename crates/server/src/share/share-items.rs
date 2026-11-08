@@ -51,6 +51,7 @@ fn tool_item(block: &Block, facts: &Facts, request: &ShareRequest) -> Option<Sha
         input_preview,
         is_error,
         output_preview,
+        facts: tool_facts,
         ..
     } = &block.kind
     else {
@@ -62,6 +63,7 @@ fn tool_item(block: &Block, facts: &Facts, request: &ShareRequest) -> Option<Sha
         input_preview: input_preview.clone(),
         is_error: *is_error,
         output_preview: output_preview.clone(),
+        exit_code: tool_facts.exit_code,
     };
     let output = output_preview
         .as_deref()

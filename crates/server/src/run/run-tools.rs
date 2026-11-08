@@ -5,7 +5,7 @@ use markhor_contract::ids::{BlobId, BlockId};
 use markhor_contract::tool_facts::tool_facts;
 use rusqlite::{Connection, params};
 
-use crate::history::block_facts::facts_column;
+use crate::history::block_facts::{facts_column, set_tool_exit};
 use crate::history::block_write::{
     BlockRow, ToolOutput, block_exists, insert_block, set_tool_output,
 };
@@ -84,6 +84,7 @@ pub fn record_tool_result(
     tool_id: String,
     is_error: bool,
     output: String,
+    exit_code: Option<i32>,
 ) -> Result<(), OpError> {
     let at = now(conn)?;
     let (output_preview, overflow) = preview(&output);
@@ -109,6 +110,10 @@ pub fn record_tool_result(
 
     set_tool_output(conn, scope.conversation_id, row, tool_output)?;
 
+    if let Some(code) = exit_code {
+        set_tool_exit(conn, &tool_block_id(scope.run_id, &tool_id).0, code)?;
+    }
+
     todo_on_result(conn, scope, &tool_id, is_error, &output)?;
 
     let event = Event::RunToolResult(ToolResultFacts {
@@ -116,6 +121,7 @@ pub fn record_tool_result(
         is_error,
         output_preview,
         blob_id,
+        exit_code,
     });
 
     scope.journal(conn, &at, event)

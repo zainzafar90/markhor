@@ -54,6 +54,16 @@ impl ToolItem {
         }
     }
 
+    /* the item's own exitCode, if any */
+    pub fn exit(&self) -> Option<AdapterEvent> {
+        let code = self.item.get("exitCode")?.as_i64()?;
+
+        Some(AdapterEvent::ToolExit {
+            tool_id: self.id.clone(),
+            code: i32::try_from(code).ok()?,
+        })
+    }
+
     pub fn result(&self) -> AdapterEvent {
         AdapterEvent::ToolResult {
             tool_id: self.id.clone(),
@@ -156,6 +166,23 @@ mod tests {
                 output: "nope".into(),
             }
         );
+    }
+
+    #[test]
+    fn a_command_item_reports_its_exit_code_only_when_it_has_one() {
+        let done = json!({ "type": "commandExecution", "id": "c1", "exitCode": -9 });
+        let running = json!({ "type": "commandExecution", "id": "c2", "exitCode": null });
+        let huge = json!({ "type": "commandExecution", "id": "c3", "exitCode": 1_i64 << 40 });
+
+        assert_eq!(
+            tool_item(&done).unwrap().exit(),
+            Some(AdapterEvent::ToolExit {
+                tool_id: "c1".into(),
+                code: -9,
+            })
+        );
+        assert_eq!(tool_item(&running).unwrap().exit(), None);
+        assert_eq!(tool_item(&huge).unwrap().exit(), None);
     }
 
     #[test]

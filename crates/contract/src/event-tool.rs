@@ -19,4 +19,7 @@ pub struct ToolResultFacts {
     pub is_error: bool,
     pub output_preview: String,
     pub blob_id: Option<BlobId>,
+    /* only when the agent reported it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exit_code: Option<i32>,
 }

@@ -22,6 +22,8 @@ export type ToolFacts = {
   removed: number | null;
   /* every changed file when several; absent otherwise */
   paths?: readonly string[];
+  /* absent unless the agent reported one */
+  exit_code?: number;
 };
 
 export const DEFAULT_TOOL_FACTS: ToolFacts = {
@@ -41,6 +43,21 @@ function readPaths(facts: Reader): string[] {
   });
 }
 
+/* a signal exit can be negative */
+export function readExitCode(owner: Reader): number | undefined {
+  if (owner.raw("exit_code") === undefined) {
+    return undefined;
+  }
+
+  const code = owner.nullableNumber("exit_code");
+
+  if (code === null) {
+    return undefined;
+  }
+
+  return Number.isInteger(code) ? code : fail(`${owner.path}.exit_code`, "expected integer");
+}
+
 /* absent reads as the default */
 export function readToolFacts(owner: Reader): ToolFacts | undefined {
   const raw = owner.raw("facts");
@@ -53,9 +70,10 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     raw,
     `${owner.path}.facts`,
     ["kind", "target", "added", "removed"],
-    ["paths"],
+    ["paths", "exit_code"],
   );
   const paths = facts.raw("paths") === undefined ? undefined : readPaths(facts);
+  const exit = readExitCode(facts);
 
   return {
     kind: facts.oneOf("kind", TOOL_KINDS),
@@ -63,6 +81,7 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     added: facts.nullableUint("added"),
     removed: facts.nullableUint("removed"),
     ...(paths === undefined ? {} : { paths }),
+    ...(exit === undefined ? {} : { exit_code: exit }),
   };
 }
 

@@ -25,6 +25,11 @@ pub enum AdapterEvent {
         is_error: bool,
         output: String,
     },
+    /* sent before its result */
+    ToolExit {
+        tool_id: String,
+        code: i32,
+    },
     /* live only; the result stays the record */
     ToolOutput {
         tool_id: String,

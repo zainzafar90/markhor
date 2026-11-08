@@ -1,4 +1,5 @@
 import { readBlock, readBlockPage } from "../run/block-contract.ts";
+import { readEvent } from "../run/event-contract.ts";
 import { readBookmarkChange, readBookmarkList, readBookmarkReply } from "./bookmark-contract.ts";
 
 export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
@@ -7,6 +8,8 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "bookmark-reply.json": readBookmarkReply,
   "block-user-bookmarked.json": (value) => readBlock(value, "block"),
   "block-page-queue-skip.json": readBlockPage,
+  "block-tool-exit.json": (value) => readBlock(value, "block"),
+  "tool-result-exit-envelope.json": readEvent,
 };
 
 /* absent unless message has send time or bookmark */
@@ -14,5 +17,7 @@ export const BOOKMARK_OPTIONAL: Record<string, readonly string[]> = {
   "block-user-bookmarked.json": ["sent_at", "bookmarked", "attachments"],
   "block-page.json": ["sent_at", "bookmarked", "facts"],
   "block-page-queue-skip.json": ["queue_skip"],
+  "block-tool-exit.json": ["facts", "exit_code"],
+  "tool-result-exit-envelope.json": ["exit_code"],
   "timeline-turns.json": ["bookmarked"],
 };

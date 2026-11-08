@@ -87,6 +87,13 @@ impl Script {
         }))
     }
 
+    pub fn tool_exit(self, tool_id: &str, code: i32) -> Self {
+        self.step(Step::Emit(AdapterEvent::ToolExit {
+            tool_id: tool_id.to_owned(),
+            code,
+        }))
+    }
+
     pub fn tool_result(self, tool_id: &str, is_error: bool, output: &str) -> Self {
         self.step(Step::Emit(AdapterEvent::ToolResult {
             tool_id: tool_id.to_owned(),

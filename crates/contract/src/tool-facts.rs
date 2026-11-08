@@ -37,6 +37,9 @@ pub struct ToolFacts {
     pub removed: Option<u32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub paths: Vec<String>,
+    /* only when the agent reported it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exit_code: Option<i32>,
 }
 
 impl ToolFacts {
@@ -98,6 +101,7 @@ pub fn tool_facts(name: &str, input: &str) -> ToolFacts {
         added,
         removed,
         paths: if paths.len() > 1 { paths } else { Vec::new() },
+        exit_code: None,
     }
 }
 
