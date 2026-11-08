@@ -20,6 +20,8 @@ pub mod cache_outbox;
 mod cache_outbox_clear;
 #[path = "cache-outbox-create.rs"]
 pub mod cache_outbox_create;
+#[path = "cache-outbox-reject.rs"]
+mod cache_outbox_reject;
 #[cfg(test)]
 #[path = "cache-outbox-discard-tests.rs"]
 mod cache_outbox_discard_tests;

@@ -27,6 +27,7 @@ fun ComposerQueued(
     queued: List<QueuedMessage>,
     onResolve: (String, SendResolution) -> Unit,
     onSendNow: (String) -> Unit,
+    onEdit: (QueuedMessage) -> Unit,
 ) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
@@ -41,6 +42,10 @@ fun ComposerQueued(
 
                 if (message.canSendNow) {
                     Action("Send now") { onSendNow(message.commandId) }
+                }
+
+                if (message.state == SendState.REJECTED) {
+                    Action("Edit") { onEdit(message) }
                 }
 
                 message.resolutions.forEach { action ->
@@ -65,6 +70,7 @@ private fun queuedLine(message: QueuedMessage): String {
     val note = when (message.state) {
         SendState.FAILED -> "Run failed. "
         SendState.UNCONFIRMED -> "Not confirmed. "
+        SendState.REJECTED -> "${message.problem ?: "Not sent"}. "
         SendState.CHECKING -> "Checking. "
         SendState.DISPATCH_UNKNOWN -> "May have run. "
         else -> ""

@@ -52,7 +52,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }) }
+        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 

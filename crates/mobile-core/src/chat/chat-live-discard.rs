@@ -29,29 +29,36 @@ impl ChatCtx {
 
         /* the server never heard of it */
         if self.session.outbox.is_uncreated(id) {
-            return self.drop_uncreated(id, attempt);
+            return self.drop_uncreated(id, attempt, self.held_state(id));
         }
 
-        self.move_pending(id, Some(SendState::Unconfirmed), SendState::Checking);
+        let held = self.held_state(id);
+
+        self.move_pending(id, Some(held), SendState::Checking);
 
         let asked = self.ask_abandon(command).await;
         let reply = match asked {
             Ok(reply) => reply,
             Err(error) => {
-                self.move_pending(id, Some(SendState::Checking), SendState::Unconfirmed);
+                self.move_pending(id, Some(SendState::Checking), held);
 
                 return Err(error);
             }
         };
 
         match reply {
-            AbandonReply::Abandoned => self.drop_held(id, attempt),
+            AbandonReply::Abandoned => self.drop_held(id, attempt, held),
             AbandonReply::Exists { status } => self.adopt_server_row(id, status),
         }
     }
 
-    fn drop_uncreated(self: &Arc<Self>, id: &str, attempt: u64) -> Result<(), CoreError> {
-        self.drop_held(id, attempt)?;
+    fn drop_uncreated(
+        self: &Arc<Self>,
+        id: &str,
+        attempt: u64,
+        held: SendState,
+    ) -> Result<(), CoreError> {
+        self.drop_held(id, attempt, held)?;
         self.session
             .new_chat
             .lock()
@@ -80,7 +87,12 @@ impl ChatCtx {
     }
 
     /* only a matched delete drops the row */
-    fn drop_held(self: &Arc<Self>, id: &str, attempt: u64) -> Result<(), CoreError> {
+    fn drop_held(
+        self: &Arc<Self>,
+        id: &str,
+        attempt: u64,
+        held: SendState,
+    ) -> Result<(), CoreError> {
         match self.session.outbox.remove_if(id, Phase::Held, attempt) {
             Ok(true) => {
                 self.drop_pending(id);
@@ -95,10 +107,18 @@ impl ChatCtx {
                 ))
             }
             Err(error) => {
-                self.move_pending(id, Some(SendState::Checking), SendState::Unconfirmed);
+                self.move_pending(id, Some(SendState::Checking), held);
 
                 Err(error)
             }
+        }
+    }
+
+    /* held shows refused or unknown */
+    fn held_state(&self, id: &str) -> SendState {
+        match self.session.outbox.is_rejected(id) {
+            true => SendState::Rejected,
+            false => SendState::Unconfirmed,
         }
     }
 
@@ -114,7 +134,7 @@ impl ChatCtx {
         self.move_pending(id, Some(SendState::Checking), shown);
 
         if let Err(error) = self.session.outbox.remove_seen(&[id.to_owned()]) {
-            self.move_pending(id, Some(shown), SendState::Unconfirmed);
+            self.move_pending(id, Some(shown), self.held_state(id));
 
             return Err(error);
         }
@@ -132,7 +152,7 @@ impl ChatCtx {
             .and_then(|all| all.into_iter().find(|each| each.id() == id));
         let shown = match record.map(|each| each.phase) {
             Some(Phase::Deliver) => SendState::Sending,
-            Some(Phase::Held) => SendState::Unconfirmed,
+            Some(Phase::Held) => self.held_state(id),
             None => return self.reload(),
         };
 

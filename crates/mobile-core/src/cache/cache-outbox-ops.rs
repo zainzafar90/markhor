@@ -92,6 +92,12 @@ impl OutboxStore {
 
     /* Held to Deliver under a new token */
     pub fn retry(&self, id: &str) -> Result<bool, CoreError> {
+        if self.is_rejected(id) {
+            return Err(CoreError::invalid(
+                "The server refused it. Edit or discard it.",
+            ));
+        }
+
         if self.is_discarding(id) {
             return Err(CoreError::invalid("It is being discarded. Try again soon."));
         }

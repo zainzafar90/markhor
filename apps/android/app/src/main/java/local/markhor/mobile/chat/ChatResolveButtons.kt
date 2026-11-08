@@ -13,6 +13,7 @@ import local.markhor.mobile.core.SendState
 fun rowResolutions(state: SendState): List<SendResolution> = when (state) {
     SendState.SENDING -> listOf(SendResolution.STOP)
     SendState.UNCONFIRMED -> listOf(SendResolution.RETRY, SendResolution.DISCARD)
+    SendState.REJECTED -> listOf(SendResolution.DISCARD)
     SendState.FAILED, SendState.INTERRUPTED -> listOf(SendResolution.RETRY)
     SendState.DISPATCH_UNKNOWN -> listOf(SendResolution.MARK_DONE, SendResolution.SEND_AS_NEW, SendResolution.CANCEL)
     else -> emptyList()

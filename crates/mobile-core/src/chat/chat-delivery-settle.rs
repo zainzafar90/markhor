@@ -6,6 +6,16 @@ use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::chat::chat_project_bits::send_state;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::session::session_core::Session;
+use crate::wire::wire_result::Failure;
+
+const REASON_CHARS: usize = 200;
+
+fn rejection_reason(failure: &Failure) -> String {
+    match failure {
+        Failure::Rejected { error, .. } => error.message.chars().take(REASON_CHARS).collect(),
+        _ => "The server refused it.".to_owned(),
+    }
+}
 
 impl Session {
     /* only the record's owning delivery may delete it */
@@ -41,6 +51,32 @@ impl Session {
         let held = self.outbox.hold(&record.id(), Some(record.attempt));
 
         self.show_held(record, held)
+    }
+
+    /* refused: same id would be refused again */
+    pub(crate) fn give_up_rejected(&self, record: &StoredSend, failure: &Failure) -> bool {
+        let reason = rejection_reason(failure);
+
+        match self
+            .outbox
+            .hold_rejected(&record.id(), record.attempt, &reason)
+        {
+            Ok(true) => {
+                self.live_chats()
+                    .iter()
+                    .filter(|ctx| ctx.id == record.conversation_id)
+                    .for_each(|ctx| ctx.pending_rejected(&record.id(), &reason));
+                self.notify_unsent();
+
+                true
+            }
+            Ok(false) => true,
+            Err(error) => {
+                tracing::warn!(class = error.class(), "could not update the outbox");
+
+                false
+            }
+        }
     }
 
     /* check and hold share one lock */

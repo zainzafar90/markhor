@@ -122,6 +122,7 @@ enum ChatSendStateText {
         case .steering: "Steering"
         case .failed: "Run failed."
         case .unconfirmed: "Not confirmed."
+        case .rejected: "Not sent."
         case .checking: "Checking…"
         case .dispatchUnknown: "May have run."
         case .interrupted: "Run interrupted."

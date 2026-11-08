@@ -128,7 +128,7 @@ impl Session {
             Some(RetryOutcome::Failed(failure)) => {
                 tracing::debug!(class = failure.class(), "send refused");
 
-                self.give_up(&record)
+                self.give_up_rejected(&record, &failure)
             }
             None => true,
         }

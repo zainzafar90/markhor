@@ -63,7 +63,10 @@ impl ChatCtx {
         self.pending_state_of(command_id).filter(|state| {
             matches!(
                 state,
-                SendState::Sending | SendState::Unconfirmed | SendState::Checking
+                SendState::Sending
+                    | SendState::Unconfirmed
+                    | SendState::Rejected
+                    | SendState::Checking
             )
         })
     }

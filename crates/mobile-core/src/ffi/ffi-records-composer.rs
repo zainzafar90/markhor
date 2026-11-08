@@ -35,6 +35,8 @@ pub struct QueuedMessage {
     pub state: SendState,
     pub can_send_now: bool,
     pub resolutions: Vec<SendResolution>,
+    /* why the server refused it */
+    pub problem: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
