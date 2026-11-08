@@ -161,3 +161,38 @@ async fn a_switch_from_another_device_reaches_the_settings() {
 
     assert_eq!(rig.ctx.lock().settings.agent, AgentKind::Codex);
 }
+
+#[tokio::test(start_paused = true)]
+async fn an_older_server_gets_the_switch_without_the_expected_agent() {
+    let older = r#"{"environment_id":null,"error":"invalid","message":"Failed to deserialize the JSON body into the target type: unknown field `expected_agent`"}"#;
+    let rig = rig(move |request, _| {
+        let asked = request.body.as_deref().unwrap_or("");
+
+        if request.path.ends_with("/agent") && asked.contains("expected_agent") {
+            return Ok(Reply {
+                status: 422,
+                body: older.to_owned(),
+                retry_after_ms: None,
+            });
+        }
+
+        ok(SWITCHED)
+    });
+    let mut summary = crate::inbox::inbox_kit::chat(0);
+
+    summary.conversation_id = crate::session::session_ids::conversation_id(CHAT).unwrap();
+    rig.session.lock().chats = vec![summary];
+    rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+
+    let seen = rig.seen.lock().unwrap();
+    let switches: Vec<_> = seen.iter().filter(|r| r.path.ends_with("/agent")).collect();
+
+    assert_eq!(switches.len(), 2);
+    assert!(
+        !switches[1]
+            .body
+            .as_deref()
+            .unwrap()
+            .contains("expected_agent")
+    );
+}
