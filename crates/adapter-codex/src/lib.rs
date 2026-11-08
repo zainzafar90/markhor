@@ -35,6 +35,8 @@ mod group;
 mod interrupt;
 #[path = "codex-items.rs"]
 mod items;
+#[path = "items-collab.rs"]
+mod items_collab;
 #[path = "codex-launch.rs"]
 mod launch;
 #[path = "mcp-list.rs"]
@@ -47,6 +49,9 @@ mod model_list;
 mod model_reset;
 #[path = "codex-normalize.rs"]
 mod normalize;
+#[cfg(test)]
+#[path = "normalize-collab-tests.rs"]
+mod normalize_collab_tests;
 #[cfg(test)]
 #[path = "normalize-mcp-tests.rs"]
 mod normalize_mcp_tests;

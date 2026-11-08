@@ -25,6 +25,10 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 - `src/turn-list.rs`: the `thread/turns/list` request (`sortDirection: desc`, `itemsView: summary`) and the
   recorded page shape in its tests (from `apps/server/src/provider/CodexThreadRevert.ts` and the `thread_rollback`
   fixture). `thread/revert` was not ported: it drops turns in place, and Markhor rewinds by forking.
+- `src/normalize-summary.rs`: reasoning parts keyed by item, stream and index, so distinct parts get a break
+  (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, `appendReasoning`).
+- `src/items-collab.rs` and its tests: the `collabAgentToolCall` and `subAgentActivity` item shapes (from
+  `packages/effect-codex-app-server/src/_generated/schema.gen.ts` and the `subagent` and `subagent_v2` transcripts).
 
 deesign's auto-resume fallback (a fresh `thread/start` after a failed `thread/resume`) was
 deliberately not carried over.
