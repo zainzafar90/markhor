@@ -24,7 +24,6 @@ use crate::launch::{BINARY_ENV, configured_binary, validate_request};
 use crate::model_list::list_models;
 use crate::reconcile::start_reconcile;
 use crate::reference::ReferenceGuard;
-use crate::reference_sandbox::refuse_unprotected;
 use crate::session_store::CodexSessions;
 pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
@@ -88,8 +87,6 @@ impl Adapter for CodexAdapter {
         validate_request(&request)?;
 
         let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
-
-        refuse_unprotected(&request.controls, &request.cwd, guard.roots())?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;

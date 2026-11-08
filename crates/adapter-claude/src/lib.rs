@@ -77,8 +77,6 @@ mod rate_limit;
 mod reconcile_start;
 #[path = "claude-reference.rs"]
 mod reference;
-#[path = "reference-shell.rs"]
-mod reference_shell;
 #[path = "refresh-lock.rs"]
 mod refresh_lock;
 #[path = "result-class.rs"]

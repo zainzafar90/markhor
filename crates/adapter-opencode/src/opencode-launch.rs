@@ -6,7 +6,6 @@ use markhor_contract::adapter::{AdapterError, TurnRequest};
 use serde_json::{Value, json};
 use tokio::process::Command;
 
-use crate::reference_shell::validate_references;
 use crate::turn_controls::validate_controls;
 
 pub const BINARY_ENV: &str = "MARKHOR_OPENCODE_BIN";
@@ -90,9 +89,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model must look like provider/model");
     }
 
-    validate_controls(&request.controls)?;
-
-    validate_references(request)
+    validate_controls(&request.controls)
 }
 
 /* port 0: opencode binds, then reports it */

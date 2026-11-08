@@ -23,10 +23,6 @@ impl ReferenceGuard {
         })
     }
 
-    pub fn roots(&self) -> &[PathBuf] {
-        &self.roots
-    }
-
     /* a write root above a reference covers it */
     pub fn touched_root(&self, raw: &str) -> Option<&Path> {
         if self.roots.is_empty() || raw.is_empty() {
