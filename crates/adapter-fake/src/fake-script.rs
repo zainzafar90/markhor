@@ -87,6 +87,14 @@ impl Script {
         }))
     }
 
+    pub fn tool_update(self, tool_id: &str, name: &str, input: &str) -> Self {
+        self.step(Step::Emit(AdapterEvent::ToolUpdate {
+            tool_id: tool_id.to_owned(),
+            name: name.to_owned(),
+            input: input.to_owned(),
+        }))
+    }
+
     pub fn tool_result(self, tool_id: &str, is_error: bool, output: &str) -> Self {
         self.step(Step::Emit(AdapterEvent::ToolResult {
             tool_id: tool_id.to_owned(),

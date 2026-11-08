@@ -3,6 +3,7 @@ use serde_json::Value;
 
 use crate::acp_tool::{tool_name_and_input, tool_output};
 use crate::acp_update::{Mapped, UpdateState};
+use crate::acp_update_identity::Identity;
 
 const TOOL_LIMIT: usize = 4096;
 const OUTPUT_BUDGET: usize = 32 * 1024 * 1024;
@@ -19,6 +20,38 @@ pub(crate) enum Phase {
 pub(crate) struct Tool {
     pub(crate) phase: Phase,
     pub(crate) output: String,
+    identity: Identity,
+}
+
+/* a running tool's later title or input change */
+fn identity_update(
+    update: &Value,
+    id: &str,
+    state: &mut UpdateState,
+) -> Result<Option<AdapterEvent>, Mapped> {
+    let Some(tool) = state.tools.get_mut(id) else {
+        return Ok(None);
+    };
+
+    if tool.phase != Phase::Open {
+        return Ok(None);
+    }
+
+    let before = tool.identity.bytes();
+    let changed = tool.identity.merge(update);
+    let retained = state.retained_bytes - before + tool.identity.bytes();
+
+    if retained > OUTPUT_BUDGET {
+        return Err(Mapped::Exhausted);
+    }
+
+    state.retained_bytes = retained;
+
+    Ok(changed.map(|(name, input)| AdapterEvent::ToolUpdate {
+        tool_id: id.to_owned(),
+        name,
+        input,
+    }))
 }
 
 pub(crate) fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
@@ -45,13 +78,27 @@ pub(crate) fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
         state.retained_bytes += id.len();
 
         let (name, input) = tool_name_and_input(update);
+        let mut tool = Tool::default();
 
-        state.tools.insert(id.to_owned(), Tool::default());
+        tool.identity.absorb(update);
+
+        if state.retained_bytes.saturating_add(tool.identity.bytes()) > OUTPUT_BUDGET {
+            return Mapped::Exhausted;
+        }
+
+        state.retained_bytes += tool.identity.bytes();
+        state.tools.insert(id.to_owned(), tool);
         events.push(AdapterEvent::ToolCall {
             tool_id: id.to_owned(),
             name,
             input,
         });
+    } else {
+        match identity_update(update, id, state) {
+            Ok(Some(event)) => events.push(event),
+            Ok(None) => {}
+            Err(exhausted) => return exhausted,
+        }
     }
 
     let failed = match update.get("status").and_then(Value::as_str) {
@@ -86,7 +133,7 @@ pub(crate) fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
     if let Some(is_error) = failed
         && std::mem::replace(&mut tool.phase, Phase::Done) == Phase::Open
     {
-        state.retained_bytes -= tool.output.len();
+        state.retained_bytes -= tool.output.len() + tool.identity.release();
         events.push(AdapterEvent::ToolResult {
             tool_id: id.to_owned(),
             is_error,

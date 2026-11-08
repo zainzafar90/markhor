@@ -6,6 +6,7 @@ use markhor_contract::tool_facts::tool_facts;
 use rusqlite::{Connection, params};
 
 use crate::history::block_facts::facts_column;
+use crate::history::block_tool_call::{ToolCallFields, set_tool_call};
 use crate::history::block_write::{
     BlockRow, ToolOutput, block_exists, insert_block, set_tool_output,
 };
@@ -44,11 +45,17 @@ pub fn record_tool_call(
     let input_preview = input_preview.to_owned();
     let block_id = tool_block_id(scope.run_id, &tool_id);
 
-    let mut input_blob_id = None;
+    let input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
+    let tool_facts = facts_column(&facts)?;
+    let call = ToolCallFields {
+        name: &name,
+        input_preview: &input_preview,
+        input_blob_id: input_blob_id.as_ref(),
+        tool_facts: tool_facts.as_deref(),
+    };
 
-    if !block_exists(conn, &block_id)? {
-        input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
-
+    /* a later call replaces the first */
+    if !set_tool_call(conn, &block_id, &call)? {
         let row = BlockRow {
             block_id: block_id.0,
             command_id: Some(scope.command_id),
@@ -58,7 +65,7 @@ pub fn record_tool_call(
             name: Some(name.clone()),
             input_preview: Some(input_preview.clone()),
             input_blob_id: input_blob_id.clone(),
-            tool_facts: facts_column(&facts)?,
+            tool_facts,
             ..BlockRow::default()
         };
 
@@ -76,6 +83,23 @@ pub fn record_tool_call(
     });
 
     scope.journal(conn, &at, event)
+}
+
+/* update for an uncalled tool is dropped */
+pub fn record_tool_update(
+    conn: &Connection,
+    scope: &RunScope,
+    tool_id: String,
+    name: String,
+    input: String,
+) -> Result<(), OpError> {
+    if !block_exists(conn, &tool_block_id(scope.run_id, &tool_id))? {
+        tracing::warn!(run_id = %scope.run_id, "update for an unknown tool ignored");
+
+        return Ok(());
+    }
+
+    record_tool_call(conn, scope, tool_id, name, input)
 }
 
 pub fn record_tool_result(
