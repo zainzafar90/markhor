@@ -1,0 +1,93 @@
+use std::path::Path;
+use std::time::{Duration, SystemTime};
+
+use crate::project_search::index_entry::{Budget, Entry, Index};
+use crate::project_search::index_list::list_paths;
+use crate::project_search::index_load::load_all;
+
+/* slower listings keep the old index */
+const LIST_WAIT: Duration = Duration::from_millis(300);
+const MAX_NEW: usize = 5_000;
+const NEW_BYTES: usize = 8 * 1024 * 1024;
+
+/* file clocks are coarser than ours */
+const CLOCK_SLACK: Duration = Duration::from_secs(2);
+
+/* listed files missing from the index */
+pub async fn added(root: &Path, index: &Index) -> Vec<Entry> {
+    let Ok(Ok(listed)) = tokio::time::timeout(LIST_WAIT, list_paths(root)).await else {
+        return Vec::new();
+    };
+    let since = index.listed_at.checked_sub(CLOCK_SLACK);
+    let fresh: Vec<String> = listed
+        .into_iter()
+        .filter(|path| index_lacks(index, path) && made_since(root, path, since))
+        .take(MAX_NEW)
+        .collect();
+
+    if fresh.is_empty() {
+        return Vec::new();
+    }
+
+    let root = root.to_path_buf();
+    let loaded =
+        tokio::task::spawn_blocking(move || load_all(&root, &fresh, None, &Budget::new(NEW_BYTES)))
+            .await;
+
+    match loaded {
+        Ok(Ok(entries)) => entries,
+        Ok(Err(error)) => {
+            tracing::warn!(%error, "project search new files not loaded");
+
+            Vec::new()
+        }
+        Err(error) => {
+            tracing::warn!(%error, "project search new files task failed");
+
+            Vec::new()
+        }
+    }
+}
+
+/* entries stay in listing order */
+fn index_lacks(index: &Index, path: &str) -> bool {
+    index
+        .entries
+        .binary_search_by(|entry| (*entry.path).cmp(path))
+        .is_err()
+}
+
+fn made_since(root: &Path, path: &str, since: Option<SystemTime>) -> bool {
+    let Some(since) = since else {
+        return true;
+    };
+
+    std::fs::symlink_metadata(root.join(path))
+        .and_then(|meta| meta.modified())
+        .is_ok_and(|modified| modified >= since)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn only_files_new_since_the_index_are_returned() {
+        let dir = tempfile::tempdir().unwrap();
+
+        std::fs::write(dir.path().join("old.txt"), "a\n").unwrap();
+
+        let index = crate::project_search::index_build::build(dir.path(), None)
+            .await
+            .unwrap();
+
+        assert!(added(dir.path(), &index).await.is_empty());
+
+        std::fs::write(dir.path().join("new.txt"), "b\n").unwrap();
+
+        let found = added(dir.path(), &index).await;
+
+        assert_eq!(found.len(), 1);
+        assert_eq!(&*found[0].path, "new.txt");
+    }
+}

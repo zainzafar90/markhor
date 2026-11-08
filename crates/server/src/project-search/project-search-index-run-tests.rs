@@ -67,6 +67,25 @@ async fn a_small_folder_sees_a_new_file_on_the_very_next_search() {
 }
 
 #[tokio::test]
+async fn a_big_folder_sees_a_new_file_on_the_very_next_search() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = IndexStore::default();
+    let wait = Duration::from_secs(60);
+
+    for file in 0..5_001 {
+        std::fs::write(dir.path().join(format!("f{file}.txt")), "x\n").unwrap();
+    }
+
+    done(indexed(&store, dir.path(), &request("needle"), wait).await).await;
+    std::fs::write(dir.path().join("fresh.txt"), "needle\n").unwrap();
+
+    let next = done(indexed(&store, dir.path(), &request("needle"), wait).await).await;
+
+    assert_eq!(next.files.len(), 1);
+    assert_eq!(next.files[0].path, "fresh.txt");
+}
+
+#[tokio::test]
 async fn matches_past_the_two_mib_git_output_cap_come_back_partial_like_git() {
     let dir = tempfile::tempdir().unwrap();
     let store = IndexStore::default();

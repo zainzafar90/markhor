@@ -8,6 +8,7 @@ use markhor_contract::project_search::SearchIndexState;
 use crate::git::capped::Flow;
 use crate::op_error::OpError;
 use crate::project::paths::path_not_found;
+use crate::project_search::index_delta::added;
 use crate::project_search::index_entry::Index;
 use crate::project_search::index_load::Safe;
 use crate::project_search::index_match::Matcher;
@@ -97,13 +98,16 @@ pub async fn indexed(
         Ok(index) => index,
         Err(answer) => return Ok(answer),
     };
-    let index = if index.entries.len() <= SYNC_FILES {
-        store.refresh(root, index).await
+    let (index, added) = if index.entries.len() <= SYNC_FILES {
+        (store.refresh(root, index).await, Vec::new())
     } else {
         refresh_if_stale(store, root, &index);
 
-        index
+        let added = added(root, &index).await;
+
+        (index, added)
     };
+    let added = Index::new(added, Duration::ZERO);
     let cancel = Arc::new(AtomicBool::new(false));
     let _guard = CancelOnDrop(cancel.clone());
     let root = root.to_path_buf();
@@ -123,7 +127,7 @@ pub async fn indexed(
             cancel: &cancel,
             deadline: Instant::now() + TIMEOUT,
         };
-        let done = scan(&index, &ctx, &mut safe, &mut |record| {
+        let mut sink = |record: Record| {
             raw += git_line_bytes(&record);
 
             if raw > MAX_BYTES {
@@ -133,7 +137,13 @@ pub async fn indexed(
             }
 
             collector.accept(record)
-        });
+        };
+        let mut done = scan(&index, &ctx, &mut safe, &mut sink);
+
+        if done == Done::Finished {
+            done = scan(&added, &ctx, &mut safe, &mut sink);
+        }
+
         let (files, capped) = collector.finish();
 
         Ok::<_, OpError>(Searched {

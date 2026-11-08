@@ -38,6 +38,8 @@ pub struct Index {
     /* how long the build or refresh took */
     pub cost: Duration,
     pub built: Instant,
+    /* when the listing began, for new-file checks */
+    pub listed_at: SystemTime,
 }
 
 impl Index {
@@ -51,6 +53,9 @@ impl Index {
             uncached,
             cost,
             built: Instant::now(),
+            listed_at: SystemTime::now()
+                .checked_sub(cost)
+                .unwrap_or(SystemTime::UNIX_EPOCH),
         }
     }
 }
