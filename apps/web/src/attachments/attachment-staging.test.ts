@@ -213,3 +213,35 @@ test("adopted files show as ready tiles and are kept in the draft", () => {
   assert.equal(staging.tiles(CONVERSATION)[0]?.state.kind, "ready");
   assert.equal(storage.items.size, 1);
 });
+
+const keptRef = {
+  attachment_id: "01920000-0000-7000-8000-0000000000f2",
+  name: "twice.png",
+  mime: "image/png",
+  kind: "image" as const,
+  size: 4,
+  width: null,
+  height: null,
+  thumbnail: false,
+};
+
+test("adopting the same file twice shows one tile", () => {
+  const { staging } = setup();
+
+  staging.adopt(CONVERSATION, [keptRef]);
+  staging.adopt(CONVERSATION, [keptRef]);
+
+  assert.equal(staging.tiles(CONVERSATION).length, 1);
+});
+
+test("adopt reports a draft that storage refused", () => {
+  const storage = memoryStorage();
+  const { staging } = setup({
+    ...storage,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  });
+
+  assert.equal(staging.adopt(CONVERSATION, [keptRef]).kind, "failed");
+});

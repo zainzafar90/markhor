@@ -2,7 +2,7 @@ import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createSubscribers } from "../state/store-subscribers.ts";
 import { removeUnsent } from "./attachment-api.ts";
-import { writeStagedDraft } from "./attachment-draft.ts";
+import { saveStagedDraft, writeStagedDraft, type StagedSave } from "./attachment-draft.ts";
 import { prepareAttachment, type Prepared } from "./attachment-prepare.ts";
 import { stagingLife, type StagingOptions } from "./attachment-staging-life.ts";
 import { checkUploads, restoreTiles, type UploadWait } from "./attachment-staging-restore.ts";
@@ -152,15 +152,22 @@ export function createAttachmentStaging(options: StagingOptions) {
       publish(conversationId);
     },
     /* finished uploads the server already holds */
-    adopt(conversationId: string, refs: readonly AttachmentRef[]): void {
+    adopt(conversationId: string, refs: readonly AttachmentRef[]): StagedSave {
       ensure(conversationId);
 
-      for (const ref of refs) {
+      const held = order.get(conversationId) ?? [];
+      const fresh = refs.filter((ref) => !held.includes(ref.attachment_id));
+
+      for (const ref of fresh) {
         track(conversationId, restoredTile(ref));
       }
 
       publish(conversationId);
-      refs.forEach((ref) => finish(ref.attachment_id, true));
+      fresh.forEach((ref) => finish(ref.attachment_id, true));
+
+      const ready = (shown.get(conversationId) ?? []).filter((tile) => tile.state.kind === "ready");
+
+      return saveStagedDraft(options.storage, options.scope, conversationId, ready.map(tileRef));
     },
     remove(conversationId: string, id: string): void {
       const entry = entries.get(id);

@@ -3,7 +3,7 @@ import type { AttachmentApi } from "../../attachments/attachment-api.ts";
 import type { AttachmentStaging } from "../../attachments/attachment-staging.ts";
 import type { AttachmentRef } from "../../contract/workspace/attachment-contract.ts";
 
-type Restored = { kind: "restored" } | { kind: "failed"; message: string };
+export type Restored = { kind: "restored" } | { kind: "failed"; message: string };
 
 /* all or none */
 export async function restoreFiles(
@@ -25,7 +25,9 @@ export async function restoreFiles(
     refs.push(found.value.attachment);
   }
 
-  staging.adopt(chat, refs);
+  if (staging.adopt(chat, refs).kind === "failed") {
+    return { kind: "failed", message: "This browser could not keep the files." };
+  }
 
   return { kind: "restored" };
 }

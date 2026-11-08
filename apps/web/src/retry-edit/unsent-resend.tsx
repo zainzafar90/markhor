@@ -1,15 +1,17 @@
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { insertIntoComposer } from "../composer/composer-insert.ts";
+import { saveImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
+import { insertSaved } from "../composer/composer-insert.ts";
 import { MessageEditBox } from "../transcript/message/message-edit-box.tsx";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { finishResend } from "./resend-finish.ts";
 import { surelyNotDone } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { resendUnsent, useUnsent } from "./resend-unsent.ts";
-import { restoreFiles } from "./files/resend-unsent-restore.ts";
+import { putInComposer, singleFlight } from "./files/resend-unsent-composer.ts";
+import { restoreFiles, type Restored } from "./files/resend-unsent-restore.ts";
 import type { Unsent } from "./resend-unsent-store.ts";
 
 /* one article per operation that did not finish */
@@ -34,6 +36,7 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
   const session = useAppSession();
   const chat = store.conversationId;
   const { rewind } = unsent;
+  const restoring = useRef(singleFlight<Restored>());
   const shown = { sendId: unsent.sendId, text: unsent.text };
 
   function sendAgain(text: string): void {
@@ -67,22 +70,23 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
 
   /* never discard: text would be lost */
   async function toComposer(): Promise<void> {
-    const restored = await restoreFiles(
-      session.api,
-      session.staging,
-      chat,
-      unsent.attachments,
-      session.reportUnauthorized,
+    const restored = await restoring.current(() =>
+      putInComposer(
+        {
+          restoreFiles: (ids) =>
+            restoreFiles(session.api, session.staging, chat, ids, session.reportUnauthorized),
+          keepChoice: () => saveImagesAsFiles(chat, true),
+          insertText: (text) => insertSaved(chat, text),
+        },
+        unsent,
+      ),
     );
 
-    if (restored.kind === "failed") {
-      resendUnsent.fail(chat, unsent.id, `Files not restored. ${restored.message}`);
-
-      return;
+    if (restored?.kind === "failed") {
+      resendUnsent.fail(chat, unsent.id, restored.message);
+    } else if (restored !== null) {
+      resendUnsent.remove(chat, unsent.id);
     }
-
-    insertIntoComposer(chat, unsent.text ?? "");
-    resendUnsent.remove(chat, unsent.id);
   }
 
   return (
