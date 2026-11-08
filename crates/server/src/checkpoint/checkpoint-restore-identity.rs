@@ -42,7 +42,7 @@ fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, T
         Kind::Symlink => {
             hash.update(b"symlink");
             hash.update(
-                std::fs::read_link(at.dir.path().join(&at.name))
+                at.dir.read_link(&at.name)
                     .map_err(failed)?
                     .as_os_str()
                     .as_bytes(),

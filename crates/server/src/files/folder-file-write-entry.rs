@@ -1,6 +1,7 @@
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::io;
 use std::os::fd::AsRawFd;
+use std::os::unix::ffi::OsStringExt;
 
 use super::{Dir, checked, name_bytes};
 use crate::files::write_facts::Facts;
@@ -25,6 +26,28 @@ impl Dir {
             /* SAFETY: fstatat succeeded and filled stat */
             Ok(_) => Ok(Some(Facts::from_stat(&unsafe { stat.assume_init() }))),
         }
+    }
+
+    pub fn read_link(&self, name: &OsStr) -> io::Result<OsString> {
+        let name = name_bytes(name)?;
+        let mut buffer = vec![0_u8; libc::PATH_MAX as usize];
+        /* SAFETY: name is NUL-terminated; buffer holds its length */
+        let length = unsafe {
+            libc::readlinkat(
+                self.fd.as_raw_fd(),
+                name.as_ptr(),
+                buffer.as_mut_ptr().cast(),
+                buffer.len(),
+            )
+        };
+
+        if length < 0 {
+            return Err(io::Error::last_os_error());
+        }
+
+        buffer.truncate(length as usize);
+
+        Ok(OsString::from_vec(buffer))
     }
 
     pub fn symlink(&self, target: &OsStr, name: &OsStr) -> io::Result<()> {

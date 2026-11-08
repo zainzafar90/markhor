@@ -115,7 +115,7 @@ fn read_entry(
     let (mode, bytes) = if facts.kind == Kind::Symlink {
         (
             "120000",
-            std::fs::read_link(at.dir.path().join(&at.name))
+            at.dir.read_link(&at.name)
                 .map_err(failed)?
                 .as_os_str()
                 .as_bytes()
