@@ -14,6 +14,7 @@ fn model(id: &str, label: &str, is_default: bool, efforts: &[&str]) -> ModelInfo
         is_default,
         efforts: Some(efforts.iter().map(|e| e.to_string()).collect()),
         context_window: None,
+        accepts_images: None,
     }
 }
 
@@ -33,13 +34,19 @@ async fn models_page_through_cursors_skip_hidden_and_reap_the_server() {
     assert_eq!(
         probed.models,
         [
-            model(
-                "gpt-5.5-codex",
-                "GPT-5.5 Codex",
-                true,
-                &["low", "medium", "high"]
-            ),
-            model("gpt-5.5", "GPT-5.5", false, &["xhigh"]),
+            ModelInfo {
+                accepts_images: Some(true),
+                ..model(
+                    "gpt-5.5-codex",
+                    "GPT-5.5 Codex",
+                    true,
+                    &["low", "medium", "high"]
+                )
+            },
+            ModelInfo {
+                accepts_images: Some(false),
+                ..model("gpt-5.5", "GPT-5.5", false, &["xhigh"])
+            },
         ]
     );
     assert_eq!(cursors, [json!(null), json!("page-2")]);

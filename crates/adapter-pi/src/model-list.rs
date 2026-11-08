@@ -21,6 +21,7 @@ pub fn parse_models(text: &str) -> Vec<ModelInfo> {
         is_default: true,
         efforts: None,
         context_window: None,
+        accepts_images: None,
     }];
 
     models.extend(text.lines().skip(1).filter_map(parse_line));
@@ -38,6 +39,7 @@ fn parse_line(line: &str) -> Option<ModelInfo> {
         is_default: false,
         efforts: None,
         context_window: None,
+        accepts_images: None,
     })
 }
 

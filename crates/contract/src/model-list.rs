@@ -22,6 +22,9 @@ pub struct ModelInfo {
     /* tokens; null: the agent does not say */
     #[serde(default)]
     pub context_window: Option<u64>,
+    /* null: the agent does not say */
+    #[serde(default)]
+    pub accepts_images: Option<bool>,
 }
 
 /* what an adapter's own probe found */

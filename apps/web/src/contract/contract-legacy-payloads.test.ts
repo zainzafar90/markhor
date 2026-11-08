@@ -14,4 +14,5 @@ test("a model list without a window reads as unknown", () => {
   const reply = readModelsReply(legacy("reply-models-before-window.json"));
 
   assert.equal(reply.agents[0]?.models?.[0]?.context_window, null);
+  assert.equal(reply.agents[0]?.models?.[0]?.accepts_images, null);
 });

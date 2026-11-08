@@ -21,4 +21,5 @@ fn a_model_list_without_a_window_still_parses() {
     let models = reply.agents[0].models.as_ref().unwrap();
 
     assert_eq!(models[0].context_window, None);
+    assert_eq!(models[0].accepts_images, None);
 }

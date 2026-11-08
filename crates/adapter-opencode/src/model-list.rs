@@ -83,6 +83,7 @@ pub fn parse_models(all: &Value) -> Result<Vec<ModelInfo>, String> {
                 is_default: false,
                 efforts: efforts(item),
                 context_window: None,
+                accepts_images: None,
                 id,
             })
         })

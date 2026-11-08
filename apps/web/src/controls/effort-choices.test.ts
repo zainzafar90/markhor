@@ -26,8 +26,16 @@ const codex = listed([
     is_default: true,
     efforts: ["low", "high"],
     context_window: null,
+    accepts_images: null,
   },
-  { id: "gpt-mini", label: "Mini", is_default: false, efforts: null, context_window: null },
+  {
+    id: "gpt-mini",
+    label: "Mini",
+    is_default: false,
+    efforts: null,
+    context_window: null,
+    accepts_images: null,
+  },
 ]);
 
 test("the default model's efforts apply when the chat uses Default", () => {

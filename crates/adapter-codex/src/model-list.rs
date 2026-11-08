@@ -63,5 +63,13 @@ fn model_info(item: &Value) -> Option<ModelInfo> {
         is_default: item.get("isDefault").and_then(Value::as_bool) == Some(true),
         efforts,
         context_window: None,
+        accepts_images: takes_images(item),
     })
+}
+
+/* absent list: codex does not say */
+fn takes_images(item: &Value) -> Option<bool> {
+    let modalities = item.get("inputModalities")?.as_array()?;
+
+    Some(modalities.iter().any(|each| each.as_str() == Some("image")))
 }

@@ -37,6 +37,7 @@ pub fn listed_models(response: &Value) -> Vec<ModelInfo> {
                 is_default: current == Some(id),
                 efforts: None,
                 context_window: None,
+                accepts_images: None,
             })
         })
         .collect()

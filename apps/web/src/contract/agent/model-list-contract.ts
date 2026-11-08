@@ -14,6 +14,8 @@ export type ModelInfo = {
   efforts: string[] | null;
   /* tokens; null: the agent does not say */
   context_window: number | null;
+  /* null: the agent does not say */
+  accepts_images: boolean | null;
 };
 
 /* models null: unknown, never an empty guess */
@@ -46,7 +48,7 @@ function readModel(value: unknown, path: string): ModelInfo {
     value,
     path,
     ["id", "label", "is_default", "efforts"],
-    ["context_window"],
+    ["context_window", "accepts_images"],
   );
 
   return {
@@ -55,6 +57,7 @@ function readModel(value: unknown, path: string): ModelInfo {
     is_default: model.bool("is_default"),
     efforts: readEfforts(model.raw("efforts"), `${path}.efforts`),
     context_window: model.nullableUint("context_window"),
+    accepts_images: model.nullableBool("accepts_images"),
   };
 }
 

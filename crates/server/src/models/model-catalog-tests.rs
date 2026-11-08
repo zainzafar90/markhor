@@ -11,6 +11,7 @@ fn models(id: &str) -> ProbedModels {
             is_default: true,
             efforts: None,
             context_window: None,
+            accepts_images: None,
         }],
     }
 }

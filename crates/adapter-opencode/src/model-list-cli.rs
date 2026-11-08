@@ -102,6 +102,7 @@ pub fn parse_cli_models(text: &str) -> Vec<ModelInfo> {
                 is_default: false,
                 efforts: None,
                 context_window: None,
+                accepts_images: None,
             }
         })
         .collect()

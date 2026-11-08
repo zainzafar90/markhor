@@ -25,6 +25,7 @@ fn listed(source: ModelSource) -> ProbedModels {
             is_default: false,
             efforts: Some(vec!["high".to_owned()]),
             context_window: None,
+            accepts_images: None,
         }],
     }
 }
