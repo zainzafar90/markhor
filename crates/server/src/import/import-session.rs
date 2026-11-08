@@ -3,6 +3,7 @@ use markhor_contract::ids::ProjectId;
 use markhor_contract::session_import::{ImportSession, SessionImportedReply};
 use markhor_contract::session_store::is_uuid;
 
+use crate::import::accounts::{account_folders, account_stores, read_any};
 use crate::import::source::{project_folders, session_adapter, with_sessions};
 use crate::import::write::{earlier_import, write_import};
 use crate::op_error::OpError;
@@ -40,7 +41,12 @@ pub async fn import_session(
     let adapter = session_adapter(&app.submit.adapters, body.harness)?;
     let folders = project_folders(&project.path);
     let id = body.native_session_id.clone();
-    let tail = with_sessions(adapter, move |store| store.read(&id, &folders)).await?;
+    let harness = body.harness;
+    let accounts = account_folders(app, harness).await?;
+    let tail = with_sessions(adapter, move |store| {
+        read_any(store, &account_stores(harness, &accounts), &id, &folders)
+    })
+    .await?;
 
     app.barriers.reach(Point::AfterSessionRead).await;
 
