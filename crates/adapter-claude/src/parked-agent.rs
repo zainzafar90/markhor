@@ -119,8 +119,12 @@ async fn watch_parked(
     timeouts: Timeouts,
 ) -> Option<ClaudeProcess> {
     let (mut reading, mut running) = (true, true);
+    /* a denial waits for room; stdout is not read meanwhile */
+    let mut denial: Option<String> = None;
 
     loop {
+        let waiting = denial.as_ref().map_or(0, |line| line.len() + 1);
+
         tokio::select! {
             resumed = &mut asked => {
                 if resumed.is_ok() {
@@ -131,11 +135,16 @@ async fn watch_parked(
 
                 return None;
             }
-            line = process.stdout.next_line(), if reading => match line {
+            () = process.stdin.room(waiting), if denial.is_some() => {
+                if let Some(line) = denial.take() {
+                    process.stdin.send(line);
+                }
+            }
+            line = process.stdout.next_line(), if reading && denial.is_none() => match line {
                 Ok(Some(line)) => {
-                    if let Some(denial) = refuse_overflow(&process.carry, &line) {
-                        process.stdin.send(denial);
+                    denial = refuse_overflow(&process.carry, &line);
 
+                    if denial.is_some() {
                         continue;
                     }
 

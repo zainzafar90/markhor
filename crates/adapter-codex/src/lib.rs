@@ -14,6 +14,8 @@ mod approval_summary;
 mod codex_live;
 #[path = "codex-parked.rs"]
 mod codex_parked;
+#[path = "parked-background.rs"]
+mod parked_background;
 #[path = "parked-held.rs"]
 mod parked_held;
 #[path = "codex-steer.rs"]

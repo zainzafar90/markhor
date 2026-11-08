@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -9,10 +8,10 @@ use tokio::task::JoinHandle;
 
 use crate::adapter::Timeouts;
 use crate::codex_live::LiveCodex;
+use crate::parked_background::Background;
 use crate::parked_held::refuse_overflow;
 use crate::session::LiveThread;
 use crate::turn::stop_process;
-use crate::wire::{Message, parse_message, text_at};
 
 /* a reader keeps draining while parked */
 pub struct ParkedCodex {
@@ -34,12 +33,6 @@ struct Watch {
     exited: AtomicBool,
     busy: AtomicBool,
     last_output: Mutex<Option<Instant>>,
-}
-
-#[derive(Default)]
-struct Background {
-    open_items: HashSet<String>,
-    held: Vec<String>,
 }
 
 impl ParkedCodex {
@@ -106,8 +99,12 @@ async fn watch_parked(
 ) -> Option<Resumed> {
     let mut background = Background::default();
     let (mut reading, mut running) = (true, true);
+    /* a refusal waits for room; stdout is not read meanwhile */
+    let mut refusal: Option<String> = None;
 
     loop {
+        let waiting = refusal.as_ref().map_or(0, |line| line.len() + 1);
+
         tokio::select! {
             resumed = &mut asked => {
                 if resumed.is_ok() {
@@ -118,11 +115,16 @@ async fn watch_parked(
 
                 return None;
             }
-            line = live.lines.next_line(), if reading => match line {
+            () = live.stdin.room(waiting), if refusal.is_some() => {
+                if let Some(line) = refusal.take() {
+                    live.stdin.send(line);
+                }
+            }
+            line = live.lines.next_line(), if reading && refusal.is_none() => match line {
                 Ok(Some(line)) => {
-                    if let Some(refusal) = refuse_overflow(&background.held, &line) {
-                        live.stdin.send(refusal);
+                    refusal = refuse_overflow(&background.held, &line);
 
+                    if refusal.is_some() {
                         continue;
                     }
 
@@ -149,36 +151,6 @@ impl Watch {
 
         if let Ok(mut at) = self.last_output.lock() {
             *at = Some(Instant::now());
-        }
-    }
-}
-
-impl Background {
-    fn busy(&self) -> bool {
-        !self.open_items.is_empty() || !self.held.is_empty()
-    }
-
-    /* late output of settled turns: tracked, dropped */
-    fn observe(&mut self, line: &str) {
-        let Ok(Some(message)) = parse_message(line) else {
-            return;
-        };
-
-        match message {
-            Message::ServerRequest { .. } => self.held.push(line.to_owned()),
-            Message::Notification { method, params } => {
-                let item = match text_at(&params, "/itemId") {
-                    "" => text_at(&params, "/item/id"),
-                    id => id,
-                };
-
-                match method.as_str() {
-                    "item/completed" => self.open_items.remove(item),
-                    _ if !item.is_empty() => self.open_items.insert(item.to_owned()),
-                    _ => false,
-                };
-            }
-            Message::Response { .. } => {}
         }
     }
 }
