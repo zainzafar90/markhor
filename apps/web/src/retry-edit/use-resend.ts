@@ -45,13 +45,24 @@ export function useResend(
   const attempt = useRef(0);
   /* file copies until a record holds them */
   const copies = useRef<string[]>([]);
-  const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
+  const keeping = resendRewind(
+    {
+      api: session.api,
+      unsent: resendUnsent,
+      held: () => {
+        copies.current = [];
+      },
+    },
+    chat,
+  );
 
   const keepingFiles: ResendRewind = async (request, text, sendId, original) => {
-    const result = await keeping(request, text, sendId, original, copies.current);
+    const mine = copies.current;
+    const result = await keeping(request, text, sendId, original, mine);
 
-    if (!surelyNotDone(result)) {
-      copies.current = [];
+    /* refused: the record is gone, the copies are ours again */
+    if (surelyNotDone(result) && copies.current.length === 0) {
+      copies.current = mine;
     }
 
     return result;

@@ -26,7 +26,12 @@ export function surelyNotDone(result: ApiResult<RewindReply>): boolean {
 
 /* request stored in its own record before sending */
 export function resendRewind(
-  deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "begin" | "remove"> },
+  deps: {
+    api: Pick<RewindApi, "rewind">;
+    unsent: Pick<UnsentStore, "begin" | "remove">;
+    /* the record now owns the files */
+    held?: () => void;
+  },
   chat: string,
 ): ResendRewind {
   return async (request, text, sendId, retryOf, attachments) => {
@@ -38,6 +43,8 @@ export function resendRewind(
 
       return { kind: "unknown", reason: NOT_KEPT };
     }
+
+    deps.held?.();
 
     const result = await deps.api.rewind(chat, request);
 

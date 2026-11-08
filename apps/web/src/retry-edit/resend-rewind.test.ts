@@ -146,3 +146,20 @@ test("the files to send are stored with the rewind intent", async () => {
 
   assert.deepEqual(unsent.list("c1")[0]?.attachments, [file]);
 });
+
+test("the intent owns the files before the rewind is awaited", async () => {
+  const unsent = createUnsentStore(memoryStorage());
+  const order: string[] = [];
+  const api = {
+    rewind: (): Promise<ApiResult<RewindReply>> => {
+      order.push("rewind");
+
+      return new Promise(() => {});
+    },
+  };
+  const held = () => order.push(`held:${unsent.list("c1").length}`);
+
+  void resendRewind({ api, unsent, held }, "c1")(request(A, "cmd:one"), "edit");
+
+  assert.deepEqual(order, ["held:1", "rewind"]);
+});
