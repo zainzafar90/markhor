@@ -37,8 +37,8 @@ test("cmd enter on mac and ctrl enter elsewhere send the queued row now", () => 
   assert.equal(isSendNowKey(press({ ctrl: true }), OTHER), true);
 });
 
-test("ctrl enter on a mac is not the send now key, so it sends as usual", () => {
-  assert.equal(isSendNowKey(press({ ctrl: true }), MAC), false);
+test("ctrl enter on a mac is the second send now key", () => {
+  assert.equal(isSendNowKey(press({ ctrl: true }), MAC), true);
 });
 
 test("a rebound flip key sends the queued row now and the old key does not", () => {

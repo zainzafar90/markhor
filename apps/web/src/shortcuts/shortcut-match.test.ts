@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { defaultBindings } from "./shortcut-actions.ts";
 import { parseCombo, type Combo } from "./shortcut-combo.ts";
+import { rebound } from "./shortcut-fixture.ts";
 import { findAction, matchesAction, matchesCombo, type MatchEvent } from "./shortcut-match.ts";
 
 const NONE = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
@@ -147,4 +148,23 @@ test("AltGr typing a character never matches a Ctrl+Alt binding", () => {
   });
 
   assert.equal(matchesCombo(altGr, combo("Ctrl+Alt+Q")), false);
+});
+
+test("ctrl enter and cmd enter both flip on a mac, only ctrl elsewhere", () => {
+  const ctrl = event({ key: "Enter", ctrlKey: true });
+  const cmd = event({ key: "Enter", metaKey: true });
+
+  assert.ok(matchesAction(ctrl, "composer.flip", defaultBindings("mac")));
+  assert.ok(matchesAction(cmd, "composer.flip", defaultBindings("mac")));
+  assert.ok(matchesAction(ctrl, "composer.flip", defaultBindings("other")));
+  assert.equal(matchesAction(cmd, "composer.flip", defaultBindings("other")), false);
+});
+
+test("a rebound flip drops the second combo", () => {
+  const moved = rebound("mac", "composer.flip", "Mod+Shift+Enter");
+
+  assert.equal(
+    matchesAction(event({ key: "Enter", ctrlKey: true }), "composer.flip", moved),
+    false,
+  );
 });

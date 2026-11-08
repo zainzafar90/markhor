@@ -42,6 +42,8 @@ export type Action = {
   fallback: string;
   /* where the mac key clashes off a mac */
   fallbackOther?: string;
+  /* second combo while the first is default */
+  also?: string;
 };
 
 /* a missing action is unassigned */
@@ -69,7 +71,10 @@ export const ACTIONS: readonly Action[] = [
   press("palette.open", "Command palette", "Search", "global", "Mod+K"),
   press("find.chat", "Find in chat", "Search", "global", "Mod+F"),
   press("search.project", "Search project", "Search", "global", "Mod+Shift+F"),
-  press("composer.flip", "Flip queue and steer", "Composer", "composer", "Mod+Enter"),
+  {
+    ...press("composer.flip", "Flip queue and steer", "Composer", "composer", "Mod+Enter"),
+    also: "Ctrl+Enter",
+  },
   press("composer.stash", "Stash draft", "Composer", "composer", "Mod+S"),
   {
     ...press("composer.mode", "Permission mode", "Composer", "global", "Mod+Shift+A"),

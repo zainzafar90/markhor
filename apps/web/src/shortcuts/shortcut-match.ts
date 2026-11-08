@@ -1,5 +1,11 @@
-import type { ActionId, Bindings } from "./shortcut-actions.ts";
-import { comboFromEvent, sameCombo, type Combo, type KeyEventLike } from "./shortcut-combo.ts";
+import { actionById, defaultCombo, type ActionId, type Bindings } from "./shortcut-actions.ts";
+import {
+  comboFromEvent,
+  parseCombo,
+  sameCombo,
+  type Combo,
+  type KeyEventLike,
+} from "./shortcut-combo.ts";
 
 /* code is missing on synthetic events */
 export type MatchEvent = Omit<KeyEventLike, "code"> & {
@@ -44,8 +50,42 @@ export function matchesCombo(event: MatchEvent, combo: Combo | null): boolean {
   return pressed !== null && sameCombo(pressed, combo);
 }
 
+function alsoCombo(id: ActionId, bindings: Bindings): Combo | null {
+  const action = actionById(id);
+  const own = bindings.get(id) ?? null;
+
+  if (action?.also === undefined || own === null) {
+    return null;
+  }
+
+  const kept = (["mac", "other"] as const).some((platform) => {
+    const fallback = defaultCombo(action, platform);
+
+    return fallback !== null && sameCombo(own, fallback);
+  });
+  const parsed = parseCombo(action.also, "other");
+
+  if (!kept || !parsed.ok) {
+    return null;
+  }
+
+  const taken = [...bindings].some(
+    ([other, combo]) => other !== id && combo !== null && sameCombo(combo, parsed.combo),
+  );
+
+  return taken ? null : parsed.combo;
+}
+
+/* the second combo only while the first is default */
+export function combosOf(id: ActionId, bindings: Bindings): Combo[] {
+  const own = bindings.get(id) ?? null;
+  const also = alsoCombo(id, bindings);
+
+  return [own, also].filter((combo): combo is Combo => combo !== null);
+}
+
 export function matchesAction(event: MatchEvent, id: ActionId, bindings: Bindings): boolean {
-  return matchesCombo(event, bindings.get(id) ?? null);
+  return combosOf(id, bindings).some((combo) => matchesCombo(event, combo));
 }
 
 /* event combo is read once per scan */
