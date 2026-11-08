@@ -47,6 +47,8 @@ mod mcp_config;
 mod model_arg;
 #[path = "model-handshake.rs"]
 mod model_handshake;
+#[path = "probe-models.rs"]
+mod probe_models;
 #[path = "model-list.rs"]
 mod model_list;
 #[path = "claude-normalize.rs"]

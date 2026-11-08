@@ -3,7 +3,7 @@ use std::sync::{Arc, OnceLock};
 
 use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
-    TailQuery, TurnHandle, TurnRequest, probe_answer,
+    TailQuery, TurnHandle, TurnRequest,
 };
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::ids::ConversationId;
@@ -15,14 +15,12 @@ use markhor_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::agent_process::Agent;
-use crate::available_models::native_available_models;
 use crate::command_list::probe_commands;
 use crate::cut::resolve_cut;
 use crate::launch::spawn_agent;
-use crate::model_handshake::probe_handshake_models;
-use crate::model_list::{claude_models, is_pinned, restrict};
 use crate::parked_agent::ParkedClaude;
 use crate::parked_held::refuse_busy_credentialed;
+use crate::probe_models::probe_claude_models;
 use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
 use crate::session_lost::Respawn;
@@ -157,15 +155,7 @@ impl Adapter for ClaudeAdapter {
 
     /* static: Claude Code has no list call */
     fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
-        let env = |key: &str| std::env::var(key).ok().filter(|value| !value.is_empty());
-
-        if is_pinned(env) {
-            let allowed = native_available_models(cwd, self.config_root.as_deref());
-
-            return probe_answer(Ok(restrict(claude_models(env), &allowed)));
-        }
-
-        probe_handshake_models(&self.binary, cwd, self.config_root.as_deref())
+        probe_claude_models(&self.binary, cwd, self.config_root.as_deref())
     }
 
     /* the initialize handshake's own catalog */
