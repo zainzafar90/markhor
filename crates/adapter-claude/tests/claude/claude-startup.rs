@@ -15,7 +15,7 @@ async fn an_old_claude_is_refused_with_an_update_message_before_spawning() {
     std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o755)).unwrap();
 
     let adapter = ClaudeAdapter::new(Some(binary), fast_timeouts());
-    let Err(AdapterError::Spawn(error)) = adapter.start_turn(fake.request(false, None)) else {
+    let Err(AdapterError::Unsupported(error)) = adapter.start_turn(fake.request(false, None)) else {
         panic!("an old CLI must be refused");
     };
 

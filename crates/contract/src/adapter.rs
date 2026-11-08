@@ -78,6 +78,9 @@ pub enum AdapterError {
     Spawn(String),
     #[error("invalid turn request: {0}")]
     InvalidRequest(String),
+    /* a plain sentence: the CLI is too old */
+    #[error("{0}")]
+    Unsupported(String),
 }
 
 pub struct TurnHandle {

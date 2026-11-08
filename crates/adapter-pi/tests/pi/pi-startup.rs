@@ -33,7 +33,7 @@ async fn a_pi_too_old_for_disposition_is_refused_with_an_upgrade_message() {
     let old = versioned(&fake, "0.98.4");
     let refused = adapter(&fake, &old).start_turn(fake.request(false, None));
 
-    let Err(AdapterError::Spawn(message)) = refused else {
+    let Err(AdapterError::Unsupported(message)) = refused else {
         panic!("an old pi must be refused before spawn");
     };
 

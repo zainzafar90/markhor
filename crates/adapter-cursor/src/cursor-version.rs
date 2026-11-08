@@ -22,7 +22,7 @@ pub fn refuse_old_cursor(binary: &Path) -> Result<(), AdapterError> {
     };
 
     match upgrade_message("Cursor", &reported, MIN_CURSOR, UPGRADE) {
-        Some(message) => Err(AdapterError::Spawn(message)),
+        Some(message) => Err(AdapterError::Unsupported(message)),
         None => Ok(()),
     }
 }
