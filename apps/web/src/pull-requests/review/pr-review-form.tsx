@@ -28,7 +28,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
   const sending = review.posting || writer.state.kind === "sending";
   const gate = gateReason(verdict, draft.text, review.comments.length);
   const moved = movedComments(draft, scope.head);
-  const anchoring = useReanchor(review.comments, asking && moved !== null);
+  const anchoring = useReanchor(review.comments, moved !== null);
   const blocked = gate ?? (scope.online ? null : `${scope.envLabel} is offline.`);
 
   async function submit(): Promise<void> {
@@ -71,7 +71,12 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
         disabled={sending}
         onChange={(event) => review.setSummary(event.target.value)}
       />
-      <PrReviewList comments={review.comments} disabled={sending} onRemove={review.remove} />
+      <PrReviewList
+        comments={review.comments}
+        disabled={sending}
+        anchoring={anchoring}
+        onRemove={review.remove}
+      />
       {asking && moved !== null ? (
         <PrReviewMoved
           places={moved}

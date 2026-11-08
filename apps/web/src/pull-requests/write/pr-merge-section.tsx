@@ -12,6 +12,7 @@ import { useGitAction } from "../../git/use-git-action.ts";
 import { gitStatusQuery } from "../../git/use-git-status.ts";
 import { useGitProgress } from "../../git/use-git-progress.ts";
 import { useLatest } from "../../ui/use-latest.ts";
+import { PrAutoMergeButtons } from "./pr-auto-merge-buttons.tsx";
 import { MERGE_ELSEWHERE, mergeBlock, staleMergeCode } from "./pr-manage-model.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
 
@@ -84,6 +85,7 @@ function MergeBody(props: { conversationId: string }): ReactElement | null {
           onMerge={merge}
         />
       )}
+      {open && block === null && <PrAutoMergeButtons />}
       <ShipResult state={state} progress={progress} onAnswer={answer} onDismiss={reset} />
     </div>
   );

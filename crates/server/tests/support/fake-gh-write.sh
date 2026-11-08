@@ -16,6 +16,7 @@ case "$1 $2" in
   "pr ready") kind=ready ;;
   "pr close") kind=close ;;
   "pr reopen") kind=reopen ;;
+  "pr merge") kind=merge ;;
   "run rerun") kind=rerun ;;
   "api graphql") kind=graphql ;;
   *)

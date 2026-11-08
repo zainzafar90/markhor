@@ -1,11 +1,12 @@
 import type { ApiResult } from "../api/api-result.ts";
 import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import type { PrDetail, PrPatchReply } from "../contract/git/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
+import type { PrPart, PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { PR_LIST_PAGE } from "../contract/git/pull-request-facts-contract.ts";
 import type { PrList } from "../contract/git/pull-request-list-contract.ts";
 import type { PrApi } from "../pull-requests/pane/pr-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import { announcePr } from "./mock-pr-announce.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
 import { applyOverlay } from "./mock-pr-write-state.ts";
 import {
@@ -18,6 +19,8 @@ import {
   type Scene,
 } from "./mock-pr-scenes.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
+
+const ALL_PARTS: readonly PrPart[] = ["header", "checks", "conversation", "files"];
 
 const polls = new WeakMap<MockJournal, number>();
 
@@ -97,10 +100,20 @@ function rateLimited(journal: MockJournal): ApiResult<PrDetail> {
 export function mockPrApi(journal: MockJournal, read: Run): PrApi {
   return {
     getPrList: (projectId, cursor) => read(() => ok(200, listOf(journal, projectId, cursor))),
-    getPrDetail: (_projectId, number) =>
-      read(() =>
-        number === RATE_LIMITED ? rateLimited(journal) : ok(200, detailOf(journal, number)),
-      ),
+    getPrDetail: (_projectId, number, refresh) =>
+      read(() => {
+        if (number === RATE_LIMITED) {
+          return rateLimited(journal);
+        }
+
+        const detail = detailOf(journal, number);
+
+        if (refresh) {
+          announcePr(journal, number, detail.header.head_sha, ALL_PARTS);
+        }
+
+        return ok(200, detail);
+      }),
     getPrChecks: (_projectId, number) =>
       read(() => {
         const checks: PrChecks = sceneFor(journal, number).checks;

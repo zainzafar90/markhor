@@ -11,6 +11,13 @@ pub struct PrComment {
     pub body_cut: bool,
     pub created_at: String,
     pub url: Option<String>,
+    /* the host decides, not the client */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub can_edit: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

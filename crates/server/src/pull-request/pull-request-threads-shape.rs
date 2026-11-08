@@ -44,6 +44,8 @@ pub struct RawComment {
     #[serde(rename = "createdAt")]
     pub created: String,
     pub url: Option<String>,
+    #[serde(rename = "viewerCanUpdate", default)]
+    pub can_edit: bool,
 }
 
 #[derive(Deserialize)]

@@ -31,6 +31,9 @@ maybe_fail() {
 }
 
 # writes go to the sibling script, which records their stdin
+case "$*" in
+  "pr merge"*"--auto"*|"pr merge"*"--disable-auto"*) exec "$(dirname "$0")/gh-write" "$@" ;;
+esac
 case "$1 $2" in
   "pr comment"|"pr edit"|"pr ready"|"pr close"|"pr reopen"|"run rerun")
     exec "$(dirname "$0")/gh-write" "$@"

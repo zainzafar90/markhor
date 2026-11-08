@@ -6,6 +6,7 @@ use std::sync::{Mutex, PoisonError};
 use tokio::process::Command;
 
 use crate::git::command::Tool;
+use crate::git::gh_host_config::remote_host;
 
 const DOTCOM: &str = "github.com";
 const MAX_PINNED: usize = 256;
@@ -48,12 +49,6 @@ pub fn pin(dir: &Path, host: &str) {
     let mut guard = PINNED.lock().unwrap_or_else(PoisonError::into_inner);
     let table = guard.get_or_insert_with(HashMap::new);
 
-    if asks_required(host) {
-        table.remove(dir);
-
-        return;
-    }
-
     if table.len() >= MAX_PINNED && !table.contains_key(dir) {
         table.clear();
     }
@@ -67,8 +62,25 @@ pub fn pinned(dir: &Path) -> Option<String> {
     guard.as_ref().and_then(|table| table.get(dir).cloned())
 }
 
+/* pinned, else read from the remote */
+fn host_for(dir: &Path) -> Option<String> {
+    if let Some(host) = pinned(dir) {
+        return Some(host);
+    }
+
+    let host = remote_host(dir)?;
+
+    pin(dir, &host);
+
+    Some(host)
+}
+
 pub fn with_host(tool: Tool, dir: &Path, mut command: Command) -> Command {
-    if let (Tool::Gh, Some(host)) = (tool, pinned(dir)) {
+    if tool != Tool::Gh {
+        return command;
+    }
+
+    if let Some(host) = host_for(dir).filter(|host| !asks_required(host)) {
         command.env("GH_HOST", host);
     }
 
@@ -77,9 +89,11 @@ pub fn with_host(tool: Tool, dir: &Path, mut command: Command) -> Command {
 
 /* the required flag is asked only on github.com */
 pub fn checks_query(dir: &Path, query: &str) -> String {
-    match pinned(dir) {
-        None => query.to_owned(),
-        Some(_) => query.replace(" isRequired(pullRequestNumber:$number)", ""),
+    match host_for(dir) {
+        Some(host) if !asks_required(&host) => {
+            query.replace(" isRequired(pullRequestNumber:$number)", "")
+        }
+        _ => query.to_owned(),
     }
 }
 
@@ -140,6 +154,31 @@ mod tests {
 
         pin(dir, "github.com");
         assert_eq!(host_of(&with_host(Tool::Gh, dir, Command::new("gh"))), None);
+    }
+
+    #[test]
+    fn a_restart_reads_the_host_from_the_remote() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+
+        for args in [
+            vec!["init", "-q"],
+            vec!["remote", "add", "origin", "git@acme.ghe.com:z/r.git"],
+        ] {
+            let status = std::process::Command::new("git")
+                .args(&args)
+                .current_dir(path)
+                .status()
+                .unwrap();
+
+            assert!(status.success());
+        }
+
+        assert_eq!(pinned(path), None);
+        assert_eq!(
+            host_of(&with_host(Tool::Gh, path, Command::new("gh"))).as_deref(),
+            Some("acme.ghe.com")
+        );
     }
 
     #[test]

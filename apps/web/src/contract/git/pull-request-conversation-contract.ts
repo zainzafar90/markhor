@@ -1,4 +1,4 @@
-import { readExact } from "../contract-reader.ts";
+import { readExact, readOptionalFlag } from "../contract-reader.ts";
 import { readCut, type PrCut } from "./pull-request-facts-contract.ts";
 
 export type PrComment = {
@@ -9,6 +9,8 @@ export type PrComment = {
   body_cut: boolean;
   created_at: string;
   url: string | null;
+  /* the host decides; absent means no */
+  can_edit?: boolean;
 };
 
 const PR_REVIEW_VERDICTS = ["approved", "changes_requested", "commented", "dismissed"] as const;
@@ -54,15 +56,12 @@ export type PrConversation = {
 };
 
 function readComment(value: unknown, path: string): PrComment {
-  const comment = readExact(value, path, [
-    "id",
-    "author",
-    "bot",
-    "body",
-    "body_cut",
-    "created_at",
-    "url",
-  ]);
+  const comment = readExact(
+    value,
+    path,
+    ["id", "author", "bot", "body", "body_cut", "created_at", "url"],
+    ["can_edit"],
+  );
 
   return {
     id: comment.str("id"),
@@ -72,6 +71,7 @@ function readComment(value: unknown, path: string): PrComment {
     body_cut: comment.bool("body_cut"),
     created_at: comment.str("created_at"),
     url: comment.nullableStr("url"),
+    ...(readOptionalFlag(comment, "can_edit") && { can_edit: true }),
   };
 }
 

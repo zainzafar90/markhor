@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { PrLineComment } from "../../contract/git/pull-request-write-contract.ts";
 import { patchLines } from "../../git/diff-patch.ts";
-import { isMarked } from "./pr-review-mark.ts";
+import { isMarked, isOutdated } from "./pr-review-mark.ts";
 
 const lines = patchLines(
   ["@@ -10,3 +10,4 @@", " keep", "-old", "+new", "+extra", " tail"].join("\n"),
@@ -40,4 +40,15 @@ test("a comment on another file marks nothing here", () => {
 
 test("a missing line is never marked", () => {
   assert.equal(isMarked([pending({})], "a.ts", undefined), false);
+});
+
+test("a comment is outdated only once the check is done and says so", () => {
+  const done = { kind: "done", anchoring: ["in_diff", "outdated", "unchecked"] } as const;
+
+  assert.equal(isOutdated(done, 1), true);
+  assert.equal(isOutdated(done, 0), false);
+  assert.equal(isOutdated(done, 2), false);
+  assert.equal(isOutdated(done, 9), false);
+  assert.equal(isOutdated({ kind: "checking" }, 1), false);
+  assert.equal(isOutdated({ kind: "idle" }, 1), false);
 });

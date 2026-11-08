@@ -7,6 +7,7 @@ pub const TITLE_CAP: usize = 256;
 pub const LINE_COMMENTS_CAP: usize = 50;
 pub const PATH_CAP: usize = 4096;
 const THREAD_ID_CAP: usize = 128;
+const COMMENT_ID_CAP: usize = 20;
 
 pub fn over(text: &str, cap: usize) -> bool {
     text.chars().nth(cap).is_some()
@@ -107,6 +108,16 @@ fn check_edit(title: Option<&str>, body: Option<&str>) -> Result<(), OpError> {
     body.map_or(Ok(()), |text| check_text("the body", text, TEXT_CAP))
 }
 
+/* digits join a rest path */
+fn check_comment_id(id: &str) -> Result<(), OpError> {
+    if !id.is_empty() && id.len() <= COMMENT_ID_CAP && id.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return Ok(());
+    }
+
+    Err(OpError::invalid("the comment id is not a valid id"))
+}
+
 fn check_thread(id: &str) -> Result<(), OpError> {
     if thread_id_ok(id) {
         return Ok(());
@@ -130,7 +141,15 @@ pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
             comments,
         } => check_review(*verdict, summary.as_deref(), comments),
         PrWrite::Edit { title, body } => check_edit(title.as_deref(), body.as_deref()),
-        PrWrite::Ready { .. } | PrWrite::Rerun {} | PrWrite::Open { .. } => Ok(()),
+        PrWrite::React { comment_id, .. } => check_comment_id(comment_id),
+        PrWrite::EditComment { comment_id, body } => {
+            check_comment_id(comment_id)?;
+            required("the comment", body)
+        }
+        PrWrite::Ready { .. }
+        | PrWrite::Rerun {}
+        | PrWrite::Open { .. }
+        | PrWrite::AutoMerge { .. } => Ok(()),
     }
 }
 

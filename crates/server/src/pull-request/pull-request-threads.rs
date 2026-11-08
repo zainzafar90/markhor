@@ -9,7 +9,7 @@ use crate::pull_request::threads_shape::{
     Connection, Envelope, Pull, RawComment, RawReview, RawThread,
 };
 
-pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$commentsAfter:String,$reviewsAfter:String,$threadsAfter:String){repository(owner:$owner,name:$name){pullRequest(number:$number){comments(first:100,after:$commentsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body createdAt url}} reviews(first:100,after:$reviewsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} state body submittedAt}} reviewThreads(first:100,after:$threadsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url}}}}}}}";
+pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$commentsAfter:String,$reviewsAfter:String,$threadsAfter:String){repository(owner:$owner,name:$name){pullRequest(number:$number){comments(first:100,after:$commentsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate}} reviews(first:100,after:$reviewsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} state body submittedAt}} reviewThreads(first:100,after:$threadsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate}}}}}}}";
 
 pub const BODY_CAP: usize = 16 * 1024;
 
@@ -72,6 +72,7 @@ fn comment_of(raw: RawComment) -> PrComment {
         body_cut,
         created_at: raw.created,
         url: web_link(raw.url),
+        can_edit: raw.can_edit,
     }
 }
 

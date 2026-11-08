@@ -2,7 +2,9 @@ import { useState, type ReactElement } from "react";
 
 import { CloseIcon } from "../../art/icon.tsx";
 import type { PrLineComment } from "../../contract/git/pull-request-write-contract.ts";
+import type { ReanchorState } from "../moved/pr-review-reanchor-state.ts";
 import { placeOf } from "./pr-review-gate.ts";
+import { isOutdated } from "./pr-review-mark.ts";
 
 const NOT_HERE = "Open the Files tab to see it.";
 
@@ -18,6 +20,7 @@ function jump(path: string): boolean {
 export function PrReviewList(props: {
   comments: readonly PrLineComment[];
   disabled: boolean;
+  anchoring: ReanchorState;
   onRemove(index: number): void;
 }): ReactElement | null {
   const [note, setNote] = useState<string | null>(null);
@@ -38,6 +41,7 @@ export function PrReviewList(props: {
             >
               {placeOf(comment)}
             </button>
+            {isOutdated(props.anchoring, index) && <span className="pr-tag">outdated</span>}
             <span className="pr-review-text">{comment.body}</span>
             <button
               type="button"

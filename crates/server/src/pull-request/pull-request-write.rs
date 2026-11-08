@@ -10,7 +10,9 @@ use crate::pull_request::event::announce_parts;
 use crate::pull_request::read::Reader;
 use crate::pull_request::repo::Scope;
 use crate::pull_request::state::PrCaches;
+use crate::pull_request::write_auto_merge::auto_merge;
 use crate::pull_request::write_check::check_write;
+use crate::pull_request::write_remark::remark;
 use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
 use crate::pull_request::write_sent::discard_sent_draft;
@@ -27,13 +29,16 @@ pub struct Writer<'a> {
 
 pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
     match write {
-        PrWrite::Comment { .. } | PrWrite::Reply { .. } | PrWrite::Resolve { .. } => {
-            vec![PrPart::Conversation]
-        }
+        PrWrite::Comment { .. }
+        | PrWrite::Reply { .. }
+        | PrWrite::Resolve { .. }
+        | PrWrite::React { .. }
+        | PrWrite::EditComment { .. } => vec![PrPart::Conversation],
         PrWrite::Review { .. } => vec![PrPart::Header, PrPart::Conversation],
-        PrWrite::Edit { .. } | PrWrite::Ready { .. } | PrWrite::Open { .. } => {
-            vec![PrPart::Header]
-        }
+        PrWrite::Edit { .. }
+        | PrWrite::Ready { .. }
+        | PrWrite::Open { .. }
+        | PrWrite::AutoMerge { .. } => vec![PrPart::Header],
         PrWrite::Rerun {} => vec![PrPart::Checks],
     }
 }
@@ -65,7 +70,25 @@ pub async fn write_pr(
         head: &request.head,
     };
 
-    send(&target, &request.write).await?;
+    match &request.write {
+        PrWrite::React { .. } | PrWrite::EditComment { .. } => {
+            remark(&target, &reader, &request.write).await?;
+        }
+        PrWrite::AutoMerge { enabled, method } => {
+            let (scope, store) = (writer.scope, writer.store);
+
+            auto_merge(
+                scope,
+                store,
+                request.number,
+                &request.head,
+                *enabled,
+                *method,
+            )
+            .await?;
+        }
+        _ => send(&target, &request.write).await?,
+    }
 
     Ok(settle(writer, &header, request).await)
 }
