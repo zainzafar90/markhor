@@ -11,8 +11,6 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-31 · P2 · **Phone reconnect**: Whether a Tailscale drop changes the path iOS reports is unproven.
 - 2026-10-31 · P3 · **First real iPhone run**: The New chat sheet has no offline project list.
 - 2026-10-31 · P3 · **Phone core**: The Set aside button and Deck note were built on both apps but never seen on screen.
-- 2026-10-31 · P2 · **Ship pass**: The real Mac app window is still unseen.
-- 2026-10-31 · P2 · **Apple design pass**: Real Mac title bar unseen.
 - 2026-10-31 · P3 · **Clean UI pass**: Touch reveal on attachment-only messages needs a real phone.
 - 2026-10-30 · P2 · **Native mobile phase 3**: Nothing ran on a device: no real BGTaskScheduler, WorkManager, process kill or notification channel (also Android).
 - 2026-10-29 · P2 · **Native mobile phase 2**: Nothing ran on a real phone: S15 not run (simulator 600-turn scroll p50 16.7 ms, p95 27 ms, about 4% of frames over 32 ms).
@@ -21,34 +19,23 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-29 · P2 · **Native mobile phase 1**: Nothing run on a real phone: S15 speed gates, haptics, keyboard, Keychain and Keystore, QR scan, live pairing against a real server (also Android).
 - 2026-10-29 · P2 · **iOS app shell**: Nothing verified on a device: simulator taps, packaged plist, real Keychain.
 - 2026-10-26 · P3 · **Sharing export**: Web Share API with files was not tried in iOS Safari or the desktop WKWebView.
-- 2026-10-26 · P3 · **Onboarding**: The desktop connect flow with setup inside was not run.
 - 2026-10-26 · P3 · **Onboarding**: 60 fps on a real phone and the 500 ms fade on repeated Back were not judged by hand.
 - 2026-10-26 · P3 · **Shortcut editor**: Browser key lists and the WKWebView pass-through of Cmd+W, Cmd+N, Cmd+1 to 9 are unverified.
-- 2026-10-26 · P2 · **Preview browser**: A hostile page can undo the script; a native UI-delegate override is left.
 - 2026-10-26 · P3 · **Preview bench S40**: iOS Safari SameSite=Strict cookies in an iframe on another port, Next.js, Rails and Django behind the Host rewrite, and the desktop pop-out window are manual runs not done.
 - 2026-10-26 · P2 · **Voice mode**: Nothing ran with a real mic or speaker (macOS recognizer, real voice, silent switch, Media Session, a phone call, iOS screen lock).
 - 2026-10-26 · P2 · **Voice mode**: The headset button is not wired, since Media Session handlers fire only while media plays.
 - 2026-10-26 · P2 · **Voice mode**: A browser recognizer that ends silently is reopened up to 30 times in one listen; iOS Safari and Chrome continuous mode were not tried.
-- 2026-10-26 · P2 · **Read aloud**: The macOS voice ignores the dictation language, `say` uses the system voice.
-- 2026-10-26 · P2 · **Read aloud**: The speaker, real `localService` voices, WKWebView `speechSynthesis` and turn-end to first word on the Mac are a manual run not done.
 - 2026-10-26 · P3 · **Terminal bench S41**: iOS Safari and WKWebView renderer behaviour, and iOS keyboard (Ctrl combos, autocorrect), were not run.
 - 2026-10-26 · P2 · **File editor**: iPhone WebKit typing and selection handles, and files over 200 KiB read-only on phones, were not built or measured.
-- 2026-10-26 · P3 · **File editor**: A case-only difference between the opened name and the real name on macOS opens the file read-only as a link.
 - 2026-10-26 · P3 · **File browser**: S31 was measured under load, over loopback, not on an iPhone.
 - 2026-10-26 · P3 · **Rich replies**: Pinch zoom and the sandboxed frame were driven in Playwright only, not on a real iPhone.
 - 2026-10-26 · P2 · **Dictation**: WKWebView exposure of the browser speech API is untried.
 - 2026-10-26 · P2 · **Dictation**: Mixed typing and dictation on iOS must not duplicate the last word: untested.
 - 2026-10-26 · P2 · **Checkpoints**: Not live-checked: huge real repos, sparse checkout, split index.
-- 2026-10-26 · P2 · **Open in editor**: Tauri custom-scheme open is unverified.
 - 2026-10-26 · P3 · **Reply comments**: A real iPhone long-press is untried.
 - 2026-10-25 · P2 · **Layout parity**: Needs a device check (not run): iPhone keyboard (`visualViewport` sizing, scroll reset), safe-area insets on a notched device, the composer budget, overlay heights, drawer bottom padding.
-- 2026-10-25 · P2 · **Tauri shell**: Notifications unverified, macOS refused them for the unsigned build.
-- 2026-10-25 · P2 · **Tauri shell**: Real sleep, Dock Quit and a shortcut taken by another app are untested.
 - 2026-10-25 · P2 · **Phone push**: Unverified: Apple accepting the VAPID `sub` (`mailto:push@example.com`), the iOS Home Screen install and permission flow, a tap opening the chat on iOS.
 - 2026-10-25 · P3 · **Run notifications**: Run notifications use `new Notification` (`apps/web/src/notifications/run-notifier.ts`) and were not checked with a real permission prompt.
-- 2026-10-25 · P2 · **Mac install**: launchd may not stop an agent that detaches from Markhor's process group (systemd's `KillMode=control-group` covers it on the VPS).
-- 2026-10-25 · P2 · **Mac install**: Start at login and wake after sleep are untested.
-- 2026-10-25 · P3 · **Claude default model**: Still missed: MDM and server-managed policy, so Markhor's `--model` can override the user's real choice, only after explicit model to Default.
 
 ## Real Android
 
@@ -58,9 +45,24 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-29 · P2 · **Android shell (Tauri 2)**: The pair page in dark mode and on iOS 16 is not verified.
 - 2026-10-29 · P3 · **Android shell (Tauri 2)**: Status and navigation bars show a faint window tint and keyboard avoidance is unchecked.
 
+## Real Mac
+
+- 2026-10-31 · P3 · **Mac over Tailscale HTTPS**: A real chat move between machines was not run (needs two machines).
+- 2026-10-31 · P2 · **Ship pass**: The real Mac app window is still unseen.
+- 2026-10-31 · P2 · **Apple design pass**: Real Mac title bar unseen.
+- 2026-10-27 · P3 · **Move a chat**: Not verified: patch apply across git versions on macOS and Linux, tailnet throughput, the UI in a browser, any live agent (needs two machines).
+- 2026-10-26 · P3 · **Onboarding**: The desktop connect flow with setup inside was not run.
+- 2026-10-26 · P2 · **Read aloud**: The macOS voice ignores the dictation language, `say` uses the system voice.
+- 2026-10-26 · P2 · **Read aloud**: The speaker, real `localService` voices, WKWebView `speechSynthesis` and turn-end to first word on the Mac are a manual run not done.
+- 2026-10-26 · P3 · **File editor**: A case-only difference between the opened name and the real name on macOS opens the file read-only as a link.
+- 2026-10-26 · P2 · **Open in editor**: Tauri custom-scheme open is unverified.
+- 2026-10-25 · P2 · **Tauri shell**: Notifications unverified, macOS refused them for the unsigned build.
+- 2026-10-25 · P2 · **Tauri shell**: Real sleep, Dock Quit and a shortcut taken by another app are untested.
+- 2026-10-25 · P2 · **Mac install**: launchd may not stop an agent that detaches from Markhor's process group (systemd's `KillMode=control-group` covers it on the VPS).
+- 2026-10-25 · P2 · **Mac install**: Start at login and wake after sleep are untested.
+
 ## Live agent
 
-- 2026-11-08 · P2 · **ACP agents**: Keep the modes from `initialize`, as T3 does.
 - 2026-11-08 · P2 · **OpenCode resume**: A resumed OpenCode run can pass on an orphan `ToolResult` from the earlier run; how the server handles it was not checked.
 - 2026-11-08 · P3 · **Agent MCP server**: The Codex MCP config and `MARKHOR_ORIGIN` passed through thread config are unverified on a real Codex.
 - 2026-11-07 · P2 · **Details panel**: Codex sign-in was never run against a real OAuth flow, only schema and the fake adapter.
@@ -88,19 +90,19 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P2 · **Agent hardening**: Not verified against live agents: Claude root and `IS_SANDBOX=1` exits, `.oauth_refresh.lock` on 2.1.x, plan tools in wake turns, init with slow MCP; Codex `thread/read` with `includeTurns` true, `summary: "auto"` streaming, `reasoningEffort` in the resume reply, `clientId` from `thread/read`, `thread/unarchive`, `error.willRetry`; OpenCode `GET /api/session/active` shape while busy, heartbeat cadence, child `interrupt`, 5xx after a stored prompt, 10 min idle stop, `session.retry.scheduled` shapes; pi extension-started run order while parked, id-less prompt refusal, `get_session_stats.sessionId` after a session switch, `compaction` entry type, `auto_retry_start` fields.
 - 2026-10-25 · P3 · **Attachments**: Not verified live: Claude image blocks, Codex `image` data URLs and `clientId` echo, OpenCode `DELETE /inbox/{id}` and `files` reaching the model, pi id-less steer replies, 12 MP HEIC on iPhone Safari.
 - 2026-10-25 · P3 · **Session import and to-do panel**: Not verified live: Claude `ai-title` and `custom-title` records, Codex rollout fields, OpenCode `todowrite` statuses, Claude sub-agent `Task*` frames, Codex `turn/plan/updated` shape.
-- 2026-10-25 · P2 · **Composer power**: OpenCode lists only `/compact` (OpenCode needs the adapter to call `/api/session/:id/command`).
 - 2026-10-25 · P3 · **Composer power**: Not verified live: Claude's `initialize` reply shape, pi `get_commands` on a real install.
 - 2026-10-25 · P2 · **Warm chats**: Not verified live: Claude `command_lifecycle`, `set_model`, `apply_flag_settings`; Codex per-turn `turnId` on every notification.
-- 2026-10-25 · P2 · **pi adapter**: Gaps are in `crates/adapter-pi/PROTOCOL.md`.
 - 2026-10-25 · P2 · **Usage and limits**: The Markhor usage routes were not run against real agents.
 - 2026-10-25 · P2 · **Usage and limits**: Whether Codex `cacheWriteInputTokens` sits inside `inputTokens` is unverified live.
 - 2026-10-25 · P3 · **Usage**: Sub-agent usage: Codex child threads and OpenCode child sessions are not counted (marked `children_unknown`), and the child usage format is unverified without real agents.
 - 2026-10-24 · P2 · **Recovery (roadmap)**: Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against their fakes; the first real crash on the VPS is the live test.
 
-## VPS
+## VPS and Linux
 
 - 2026-11-02 · P2 · **iPhone agent switch**: The VPS may offer only Claude until Codex and OpenCode are set up there, and `opencode` is not installed.
+- 2026-10-26 · P3 · **ACP agents**: Nothing ran on Linux.
 - 2026-10-26 · P2 · **Onboarding**: Real VPS and hub scan time is unmeasured, S57's 2 s is checked against the mock.
+- 2026-10-26 · P2 · **Preview browser**: The Linux scan (`/proc`) was never run on Linux.
 - 2026-10-26 · P2 · **Project search index**: The VPS git version and RAM were not checked.
 - 2026-10-25 · P2 · **VPS security**: The `gh` login on the VPS is stored in plain text (`~/.config/gh/hosts.yml`, no keyring), readable by agents running as the same user.
 
@@ -112,8 +114,6 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-11-02 · P2 · **Phone secret masking**: Masking 1 MB of secret-dense output takes about 45 ms on the render thread.
 - 2026-10-30 · P2 · **Bench S16 import group**: WebKit could not launch because host libraries are missing.
 - 2026-10-29 · P2 · **Phone send recovery**: Other `server-*` tests share the FIFO scripts.
-- 2026-10-29 · P3 · **Phone send recovery**: Tail updates copy the whole message.
-- 2026-10-29 · P2 · **Native mobile phase 2**: A long single reply clones its settled blocks into the row body on every token.
 - 2026-10-29 · P2 · **Worktree server**: The strict perf test (under 400 ms cold, under 100 ms warm, create under 2 s) is ignored by default; the enforced debug gate is 5 s.
 - 2026-10-29 · P2 · **Debt batches A to C**: WebKit find performance not re-measured.
 - 2026-10-29 · P2 · **Bench v0.1.0**: Re-measure on an idle machine.
@@ -129,7 +129,6 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-27 · P2 · **Bench regressions**: S43 four worktrees in parallel take 6.1 s.
 - 2026-10-27 · P2 · **Bench regressions**: S40 gateway is 17% over direct with 2 sockets and no pane open.
 - 2026-10-27 · P3 · **Move a chat**: A dry run with a real remote fetch is unmeasured, S51 runs on loopback with no repository.
-- 2026-10-26 · P3 · **Sharing export**: The absolute 5 MiB export gate (S55) needs a leaner seed (`seed-history` in `crates/server/examples`).
 - 2026-10-26 · P3 · **Onboarding**: S57 numbers come from a dev build (upper bound), and the mock flag `?mock=1&onboarding=1` restarts setup on every load with no step saved.
 - 2026-10-26 · P2 · **Shortcut editor**: S11 (composer keystroke) was not re-run.
 - 2026-10-26 · P3 · **Shortcut editor**: S54 page-open numbers come from the dev server (upper bound).
@@ -144,7 +143,6 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **PR read**: S29 browser gates (detail painted after click, 300-file list render) are not measured.
 - 2026-10-26 · P2 · **PR read**: Inline thread cards call `useNow` each and are not measured at 500 files.
 - 2026-10-26 · P2 · **File editor**: Past 60,000 characters the editor drops colours and line numbers (a plain textarea); a virtual layer would restore them.
-- 2026-10-26 · P2 · **File editor**: A virtual text layer would be the next step.
 - 2026-10-26 · P2 · **Rich replies**: The S2 gate with 50 diagrams runs on a 50-reply echo chat, not the 50k seed.
 - 2026-10-26 · P3 · **Retry and edit**: The S20 retry gate measures the server only; click to resend painted needs a browser run.
 - 2026-10-26 · P2 · **Checkpoints**: The 1 GiB cap is only unit-tested.
@@ -162,4 +160,12 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-25 · P3 · **Git actions**: S23 browser paint and the idle bar are not measured, the bench times the server only.
 - 2026-10-25 · P3 · **Motion**: S3 event to paint p95 varies by about 4 ms between runs of one build.
 - 2026-10-25 · P3 · **Bench S8**: No per-frame screenshot or CDP frame-stepping check backs it.
-- 2026-10-24 · P3 · **Web rendering (roadmap)**: One very long reply is rendered whole (not virtualized inside itself): a 160 KB reply costs about 9 MiB.
+
+## Real browsers and services
+
+- 2026-10-30 · P2 · **iOS simulator first use**: The desktop Connect screen refused its own server's `#pair=` link with "That link is for another server" although the origin looked the same, cause not found.
+- 2026-10-26 · P2 · **PR review writes**: Not run live: the REST review and edit calls (`gh api repos/{repo}/pulls/N/reviews`, PATCH), the GraphQL reply and resolve mutations, `gh pr ready --undo`, `gh run rerun --failed` on fork PRs.
+- 2026-10-26 · P2 · **PR read**: Every gh field and GraphQL name (`viewerLatestReviewRequest`, `isRequired(pullRequestNumber:)`, `reviewThreads`, `mergeable`) was tested against a fake gh only; check once against a real repo.
+- 2026-10-26 · P2 · **Shortcut registry**: The reserved OS and browser key lists are a starter set; per-browser behaviour is untested.
+- 2026-10-25 · P2 · **WebKit speed**: The iOS Simulator Safari path is not built.
+- 2026-10-25 · P2 · **Git actions**: `gh pr merge` with branch protection or merge queues was only run against a fake gh.
