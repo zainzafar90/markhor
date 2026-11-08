@@ -40,6 +40,8 @@ pub struct Live {
     /* events dropped while loading; that page is stale */
     pub overflowed: bool,
     pub pending: Vec<Pending>,
+    /* failed sends the server already sent again */
+    pub retried: std::collections::HashSet<String>,
     /* server-sent commands held until the outbox lets go */
     pub held_by_server: Vec<String>,
     pub streaming: Option<String>,

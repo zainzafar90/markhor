@@ -2,7 +2,7 @@ use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_delivery_kit::{ORIGIN, Rig, accepted, command, exhaust, ok, rig};
-use crate::chat::chat_delivery_pages_kit::server_has;
+use crate::chat::chat_delivery_pages_kit::{row_state, server_has};
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;
 use crate::wire::wire_request::{Reply, Request};
@@ -119,4 +119,25 @@ async fn an_acknowledgement_with_dispatch_unknown_shows_its_actions() {
         .unwrap();
 
     assert_eq!(used, NEW_ID, "the actions work before any reload");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_retried_failed_message_drops_its_retry_link() {
+    let rig = rig(again);
+    let failed = CommandId::new_v7();
+
+    server_has(&rig, failed, "build it", CommandStatus::Failed);
+    assert_eq!(row_state(&rig, &failed), Some(SendState::Failed));
+
+    rig.ctx
+        .resolve_real(&failed.to_string(), SendResolution::Retry)
+        .await
+        .unwrap();
+
+    assert_eq!(row_state(&rig, &failed), Some(SendState::Sent));
+
+    /* a refetch of the same page keeps it */
+    server_has(&rig, failed, "build it", CommandStatus::Failed);
+
+    assert_eq!(row_state(&rig, &failed), Some(SendState::Sent));
 }
