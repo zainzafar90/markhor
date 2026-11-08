@@ -172,3 +172,18 @@ Totals: 86 closed, 59 to build, 7 moved to the test checklist.
 | D90 | Read aloud: Pause on the desktop is SIGSTOP, so queued audio may play for a moment | change this? | Keep SIGSTOP provisionally; check buffered playback and resume on real speakers. |  | agreed |
 | D105 | Rich replies: The first chunk grows 1.7 KiB gzip for callout, table, code and lazy-loading glue, spec said +0 | accept? | Benchmark the current initial chunk and rendering costs before waiving the +0 budget. |  | Sol |
 | D128 | Session import and to-do panel: Claude `TaskList` output is parsed by guess and `~/.claude/tasks` is read only when that output is unreadable, so a task list made in a terminal before import a… | show Claude TaskList from `~/.claude/tasks` on import, with no real fixture? | Validate a real task-file/list-identity fixture before adopting an import-time read; never request TaskList from the agent. |  | Sol |
+
+## Owner calls, 2026-11-09
+
+Zain took these picks:
+
+- Submodules and start-from-remote for new chat worktrees stay out.
+- The never-reviewed areas get a Sol review in wave 6.
+- Phone send recovery: the case where all three 401 writes fail is accepted; the Terra review is replaced by a Sol review in wave 4.
+- Worktrees parity: B16 (agent worktree tools) is dropped for agent tokens; B17 stays Later.
+- Limit, model, command and usage probes stay on the Default folder; no per-account probe processes.
+- Read-only share links, live guest view and gist posting stay out.
+- Agent preview tools are dropped; element picking, logs and Mac previews through the hub stay Later.
+- The four-worktree target is 3.5 s warm, since four plain `git worktree add` runs take 2.95 s.
+- No HEIC decoder dependency; HEIC converts only where the browser decodes it.
+- Running agents as a separate OS user, and one place across the VPS and the Mac, stay open as design work.
