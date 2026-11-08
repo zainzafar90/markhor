@@ -4,6 +4,7 @@ import "../styles/terminal.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { firstShellStep } from "./terminal-first-shell.ts";
 import { endedLabel, OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
+import { shellLabel } from "./terminal-shell-model.ts";
 import { TerminalDevices } from "./terminal-devices.tsx";
 import { TerminalSurface } from "./terminal-surface.tsx";
 import { TerminalTabStrip } from "./terminal-tab-strip.tsx";
@@ -48,6 +49,7 @@ function Body(props: {
     <TerminalSurface
       key={active.terminal_id}
       conversationId={props.conversationId}
+      label={shellLabel(tabs.tabs.indexOf(active), false)}
       terminalId={active.terminal_id}
       onGone={() => tabs.markGone(active)}
       onOff={tabs.refreshAccess}
