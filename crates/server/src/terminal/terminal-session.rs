@@ -83,6 +83,11 @@ impl Session {
         &self.pty.tty
     }
 
+    /* full-screen apps repaint on SIGWINCH */
+    pub fn nudge_redraw(&self) -> Result<bool, String> {
+        self.pty.nudge_foreground()
+    }
+
     /* first reason wins; a later one changes nothing */
     pub fn request_end(&self, reason: EndReason) {
         self.stop.send_if_modified(|current| {
@@ -151,6 +156,9 @@ impl Session {
     }
 }
 
+#[cfg(test)]
+#[path = "terminal-session-nudge-tests.rs"]
+mod nudge_tests;
 #[cfg(test)]
 #[path = "terminal-session-stall-tests.rs"]
 mod stall_tests;

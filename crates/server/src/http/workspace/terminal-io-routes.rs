@@ -64,6 +64,12 @@ pub async fn get_output(
 
     tracing::info!(device = owner.label(), terminal_id = %id, ?after, "terminal attach");
 
+    if after.is_none()
+        && let Err(error) = session.nudge_redraw()
+    {
+        tracing::warn!(terminal_id = %id, %error, "terminal redraw nudge failed");
+    }
+
     Ok(output_stream(session.shared.clone(), after, app.shutdown.clone()).into_response())
 }
 
