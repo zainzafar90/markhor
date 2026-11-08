@@ -139,3 +139,50 @@ async fn clicks_just_before_a_timer_second_never_cost_the_timer_its_run() {
 
     assert!(timer.is_some(), "the scheduled run was lost to a click");
 }
+
+#[tokio::test]
+async fn a_stranded_unconfirmed_run_is_resent_by_run_now_and_the_timer() {
+    let (_dir, store, id) = task_in_a_rig().await;
+    let first = store
+        .write(move |tx| {
+            let claim = claim_manual(tx, id, NOW, Uuid::now_v7())?;
+
+            crate::schedule::pending::mark_unconfirmed(tx, claim.run.run_id)?;
+
+            Ok(claim)
+        })
+        .await
+        .unwrap();
+    let next: i64 = store
+        .read(move |conn| {
+            Ok(conn.query_row(
+                "SELECT next_due_at FROM schedule_tasks WHERE task_id = ?1",
+                [id.to_string()],
+                |row| row.get(0),
+            )?)
+        })
+        .await
+        .unwrap();
+    let (click, timer) = store
+        .write(move |tx| {
+            let click = claim_manual(tx, id, NOW + 5, Uuid::now_v7())?;
+            let timer = claim_timer(tx, id, next, next)?;
+
+            Ok((click, timer))
+        })
+        .await
+        .unwrap();
+    let timer = timer.expect("the timer claimed nothing");
+    let runs: i64 = store
+        .read(move |conn| {
+            Ok(conn.query_row("SELECT COUNT(*) FROM schedule_runs", [], |row| row.get(0))?)
+        })
+        .await
+        .unwrap();
+
+    assert!(click.send && timer.send, "the stranded run was not resent");
+    assert_eq!(click.run.run_id, first.run.run_id);
+    assert_eq!(timer.run.run_id, first.run.run_id);
+    assert_eq!(click.run.operation, first.run.operation);
+    assert_eq!(runs, 1);
+}

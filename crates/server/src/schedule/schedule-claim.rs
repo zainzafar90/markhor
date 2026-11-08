@@ -1,12 +1,14 @@
 use markhor_contract::ids::ScheduleTaskId;
 use markhor_contract::schedule_run::ScheduleRunState;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
+use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 use crate::schedule::fire_plan::{Plan, plan_fire};
 use crate::schedule::notice::once_a_day;
 use crate::schedule::ops::WAITING_FOR_OK;
+use crate::schedule::pending::SEND_UNCONFIRMED;
 use crate::schedule::run_row::{RunRow, prune_runs, run_by_id, run_of_operation};
 use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
@@ -114,6 +116,10 @@ pub fn claim_timer(
         return Ok(None);
     }
 
+    if let Some(claim) = stranded_claim(conn, &task)? {
+        return Ok(Some(claim));
+    }
+
     let verdict = match miss {
         Some(reason) => Verdict::End(ScheduleRunState::Missed, reason),
         None => verdict_for(conn, &task, now)?,
@@ -139,10 +145,39 @@ pub fn claim_manual(
         return Ok(replayed(task, run));
     }
 
+    if let Some(claim) = stranded_claim(conn, &task)? {
+        return Ok(claim);
+    }
+
     let verdict = verdict_for(conn, &task, now)?;
 
     finish_claim(conn, &task, now, now, verdict, Some(operation))?
         .ok_or_else(|| OpError::Persistence("a manual run was not stored".to_owned()))
+}
+
+/* its stored run resends on derived ids */
+fn stranded_claim(conn: &Connection, task: &TaskRow) -> Result<Option<Claim>, OpError> {
+    let found = conn
+        .query_row(
+            "SELECT run_id FROM schedule_runs WHERE task_id = ?1
+             AND state = 'pending' AND reason = ?2 ORDER BY created_at LIMIT 1",
+            params![task.task_id.to_string(), SEND_UNCONFIRMED],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    let Some(id) = found else {
+        return Ok(None);
+    };
+    let run = run_by_id(conn, parse_uuid(&id)?)?
+        .ok_or_else(|| OpError::not_found("pending run disappeared"))?;
+
+    Ok(Some(Claim {
+        task: task.clone(),
+        run,
+        send: true,
+        replayed: false,
+        notice: None,
+    }))
 }
 
 fn replayed(task: TaskRow, run: RunRow) -> Claim {
