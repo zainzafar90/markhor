@@ -163,3 +163,25 @@ async fn archiving_a_chat_ends_its_warm_agent() {
     assert!(warm(&client).await.warm.is_empty());
     assert!(adapter.warm_chats().is_empty());
 }
+
+#[tokio::test]
+async fn a_chat_settings_change_is_refused_while_the_parked_agent_has_background_work() {
+    let (server, adapter) = start();
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let change = json!({ "subagents": "off" });
+
+    turn(&client, chat, "start").await;
+    adapter.mark_warm_busy(chat, true);
+
+    let refused = client
+        .post(&format!("/v1/conversations/{chat}/settings"), &change)
+        .await;
+
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(adapter.warm_chats(), vec![chat]);
+
+    adapter.mark_warm_busy(chat, false);
+
+    assert_eq!(set_controls(&client, chat, change).await, 200);
+}

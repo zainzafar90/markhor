@@ -29,7 +29,7 @@ use crate::session_store::ClaudeSessions;
 use crate::tail::resolve_tail;
 pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
-use crate::turn_input::turn_input;
+use crate::turn_input::{turn_input, validate_turn};
 
 #[path = "adapter-build.rs"]
 mod build;
@@ -68,6 +68,10 @@ impl Adapter for ClaudeAdapter {
             model_in_place: true,
             fork: true,
         }
+    }
+
+    fn validate_turn(&self, request: &TurnRequest) -> Result<(), AdapterError> {
+        validate_turn(request)
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {

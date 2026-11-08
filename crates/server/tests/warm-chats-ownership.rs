@@ -62,6 +62,22 @@ async fn a_rejected_warm_start_ends_the_parked_agent_so_none_escapes_the_cap() {
 }
 
 #[tokio::test]
+async fn a_refused_turn_leaves_the_parked_agent_alive_for_the_next_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+
+    turn(&client, chat, "warm it", CommandStatus::Completed).await;
+    adapter.refuse_next_turn("image \"big.gif\" is over 5 MiB");
+    turn(&client, chat, "refused", CommandStatus::Failed).await;
+
+    assert_eq!(warm_ids(&client).await, vec![chat]);
+    assert_eq!(adapter.warm_chats(), vec![chat], "the agent was stopped");
+}
+
+#[tokio::test]
 async fn an_agent_whose_warm_record_cannot_be_written_is_ended_not_parked() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());

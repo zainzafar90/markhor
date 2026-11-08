@@ -20,7 +20,8 @@ pub async fn post_settings(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let result = change_settings_gated(&app.store, &app.mcp, conversation_id, body).await;
+    let result =
+        change_settings_gated(&app.store, &app.mcp, &app.warm, conversation_id, body).await;
 
     match &result {
         Ok(reply) => tracing::info!(

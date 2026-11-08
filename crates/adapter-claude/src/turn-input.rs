@@ -72,25 +72,45 @@ pub fn prompt_content(
     Ok(Value::Array(blocks))
 }
 
-fn image_block(image: &TurnImage) -> Result<Value, AdapterError> {
-    let invalid =
-        |reason: String| AdapterError::InvalidRequest(format!("image \"{}\" {reason}", image.name));
+fn invalid(image: &TurnImage, reason: String) -> AdapterError {
+    AdapterError::InvalidRequest(format!("image \"{}\" {reason}", image.name))
+}
 
+/* the checked request, before any warm agent is taken */
+pub fn validate_turn(request: &TurnRequest) -> Result<(), AdapterError> {
+    validate_request(request)?;
+
+    request.images.iter().try_for_each(check_image)
+}
+
+fn check_image(image: &TurnImage) -> Result<(), AdapterError> {
     if !IMAGE_MIMES.contains(&image.mime.as_str()) {
-        return Err(invalid(format!("has unsupported type {}", image.mime)));
-    }
-
-    let unreadable = |error: std::io::Error| invalid(format!("could not be read: {error}"));
-    let size = image.size().map_err(unreadable)?;
-
-    if size > INLINE_IMAGE_CAP {
         return Err(invalid(
-            "is over 5 MiB, which Claude cannot take inline; resize it or choose Send as saved paths"
-                .to_owned(),
+            image,
+            format!("has unsupported type {}", image.mime),
         ));
     }
 
-    let data = image.base64().map_err(unreadable)?;
+    let size = image
+        .size()
+        .map_err(|error| invalid(image, format!("could not be read: {error}")))?;
+
+    match size > INLINE_IMAGE_CAP {
+        true => Err(invalid(
+            image,
+            "is over 5 MiB, which Claude cannot take inline; resize it or choose Send as saved paths"
+                .to_owned(),
+        )),
+        false => Ok(()),
+    }
+}
+
+fn image_block(image: &TurnImage) -> Result<Value, AdapterError> {
+    check_image(image)?;
+
+    let data = image
+        .base64()
+        .map_err(|error| invalid(image, format!("could not be read: {error}")))?;
 
     Ok(json!({
         "type": "image",

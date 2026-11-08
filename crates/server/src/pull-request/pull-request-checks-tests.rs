@@ -2,6 +2,7 @@ use markhor_contract::git_status::ChecksSummary;
 use markhor_contract::pull_request_detail::PrCheckState::*;
 
 use super::{parse_checks, summarize};
+use crate::pull_request::state::{PENDING_CHECKS_TTL, checks_ttl};
 
 const HEAD: &str = "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92";
 
@@ -148,4 +149,17 @@ fn an_unrecognised_conclusion_reads_failing_rather_than_passing() {
     let text = reply(&run("x", "COMPLETED", r#""BRAND_NEW""#, "false"), 1, "");
 
     assert_eq!(parse_checks(&text).unwrap().checks.checks[0].state, Failing);
+}
+
+#[test]
+fn a_failing_summary_with_a_pending_check_keeps_the_pending_ttl() {
+    let nodes = format!(
+        "{},{}",
+        run("one", "COMPLETED", r#""FAILURE""#, "false"),
+        run("two", "IN_PROGRESS", "null", "false")
+    );
+    let read = parse_checks(&reply(&nodes, 2, "")).unwrap();
+
+    assert_eq!(read.checks.summary, ChecksSummary::Failing);
+    assert_eq!(checks_ttl(&read), PENDING_CHECKS_TTL);
 }
