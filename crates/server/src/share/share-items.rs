@@ -7,6 +7,7 @@ use markhor_contract::share::{ShareItem, ShareRequest};
 
 use crate::op_error::OpError;
 use crate::share::options::check_request;
+use crate::share::question::question_notice;
 use crate::share::read::agent_label;
 use crate::share::select::selected;
 use crate::share::time::local_time;
@@ -116,7 +117,7 @@ fn notice_item(block: &Block) -> Option<ShareItem> {
         BlockKind::RunStatus {
             error: Some(error), ..
         } => format!("Run failed: {}", cut(error, MAX_ERROR_CHARS)),
-        _ => return None,
+        _ => question_notice(block)?,
     };
 
     Some(ShareItem::Notice { text })
