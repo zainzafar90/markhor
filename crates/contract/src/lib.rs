@@ -8,6 +8,8 @@ mod adapter_event;
 mod adapter_notes;
 #[path = "adapter-probe.rs"]
 mod adapter_probe;
+#[path = "agent-home.rs"]
+pub mod agent_home;
 #[path = "agent-cli.rs"]
 pub mod agent_cli;
 #[path = "agent-commands.rs"]

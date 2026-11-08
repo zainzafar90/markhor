@@ -3,6 +3,7 @@ use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use markhor_contract::agent_home::resolve_home;
 use markhor_contract::context_window::is_compact_command;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 
@@ -19,10 +20,11 @@ pub fn default_config_root(
     config_dir: Option<OsString>,
     home: Option<OsString>,
 ) -> Option<PathBuf> {
-    match (config_dir, home) {
-        (Some(dir), _) if !dir.is_empty() => Some(PathBuf::from(dir)),
-        (_, Some(home)) if !home.is_empty() => Some(PathBuf::from(home).join(".claude")),
-        _ => None,
+    match resolve_home(config_dir.as_deref(), home.as_deref()) {
+        Some(dir) => Some(dir),
+        None => home
+            .filter(|home| !home.is_empty())
+            .map(|home| PathBuf::from(home).join(".claude")),
     }
 }
 
@@ -161,5 +163,16 @@ mod tests {
         assert_eq!(explicit, Some(PathBuf::from("/c")));
         assert_eq!(home, Some(PathBuf::from("/h/.claude")));
         assert_eq!(neither, None);
+    }
+
+    #[test]
+    fn a_tilde_config_dir_expands_and_an_unresolved_one_is_skipped() {
+        let tilde = default_config_root(Some("~/c".into()), Some("/h".into()));
+        let bare = default_config_root(Some("~".into()), Some("/h".into()));
+        let unresolved = default_config_root(Some("~/c".into()), None);
+
+        assert_eq!(tilde, Some(PathBuf::from("/h/c")));
+        assert_eq!(bare, Some(PathBuf::from("/h")));
+        assert_eq!(unresolved, None);
     }
 }
