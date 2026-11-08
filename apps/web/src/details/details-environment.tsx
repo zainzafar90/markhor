@@ -11,7 +11,7 @@ import { CopyButton } from "./details-copy-button.tsx";
 import { DetailsBranchRow } from "./details-branch-row.tsx";
 import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
-import { folderName, machineState, parentPath } from "./environment-rows-model.ts";
+import { folderName, machineState, parentPath, showsBranchRow } from "./environment-rows-model.ts";
 
 function branchLabel(branch: string | null, bar: GitBar): string {
   if (branch !== null) {
@@ -69,7 +69,12 @@ export function DetailsEnvironment(props: {
   const home = session?.sync.snapshot().environment?.home_dir;
   const state = machineState(props.status);
   const folder = worktree?.kind === "folder" ? worktree.path : (workspace.project?.path ?? null);
-  const showBranch = branch !== null || props.inProject || bar.status?.detached === true;
+  const showBranch = showsBranchRow({
+    branch,
+    inProject: props.inProject,
+    detached: bar.status?.detached === true,
+    loading: bar.loading,
+  });
 
   return (
     <DetailsSection title="Environment">

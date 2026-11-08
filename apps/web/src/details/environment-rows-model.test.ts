@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { folderName, machineState, parentPath } from "./environment-rows-model.ts";
+import { folderName, machineState, parentPath, showsBranchRow } from "./environment-rows-model.ts";
 
 test("without a home the parent is the full folder above", () => {
   assert.equal(parentPath("/Users/z/projects/fun/markhor"), "/Users/z/projects/fun");
@@ -43,4 +43,14 @@ test("only a connection that is not up shows a state", () => {
   assert.equal(machineState("connecting"), "Reconnecting");
   assert.equal(machineState("offline"), "Offline");
   assert.equal(machineState("unauthorized"), "Offline");
+});
+
+test("the branch row holds its place while git is still being read", () => {
+  const idle = { branch: null, inProject: false, detached: false, loading: false };
+
+  assert.equal(showsBranchRow(idle), false);
+  assert.equal(showsBranchRow({ ...idle, loading: true }), true);
+  assert.equal(showsBranchRow({ ...idle, inProject: true }), true);
+  assert.equal(showsBranchRow({ ...idle, detached: true }), true);
+  assert.equal(showsBranchRow({ ...idle, branch: "main" }), true);
 });
