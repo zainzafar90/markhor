@@ -3,8 +3,10 @@ import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { FOLDER_FILE_CAPS } from "./web-folder-file-caps.ts";
+
 const SRC = fileURLToPath(new URL("../", import.meta.url));
-const MAX_FILES_PER_FOLDER = 157;
+const GUIDE_FILES_PER_FOLDER = 15;
 
 type FolderCount = { folder: string; files: number };
 
@@ -18,9 +20,10 @@ function countFolders(folder: string, root: string): FolderCount[] {
   return [{ folder: folder.slice(root.length) || ".", files }, ...nested];
 }
 
-test("no web source folder grows past the largest one left after the splits", () => {
-  const over = countFolders(SRC.replace(/\/$/, ""), SRC.replace(/\/$/, "")).filter(
-    ({ files }) => files > MAX_FILES_PER_FOLDER,
+test("no web source folder grows past its own cap", () => {
+  const root = SRC.replace(/\/$/, "");
+  const over = countFolders(root, root).filter(
+    ({ folder, files }) => files > (FOLDER_FILE_CAPS[folder] ?? GUIDE_FILES_PER_FOLDER),
   );
 
   assert.deepEqual(over, []);
