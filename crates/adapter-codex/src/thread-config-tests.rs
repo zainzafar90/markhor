@@ -112,3 +112,39 @@ fn a_thread_without_tools_or_origin_sends_no_config_key() {
 
     assert!(params.get("config").is_none());
 }
+
+/* T3's recorded thread/start config, extra tool keys dropped */
+const T3_RECORDED: &str = include_str!("../tests/fixtures/t3/thread-start-config.json");
+
+fn keys(value: &Value) -> Vec<&String> {
+    value.as_object().unwrap().keys().collect()
+}
+
+fn scheme(value: &Value) -> &str {
+    let header = value["http_headers"]["Authorization"].as_str().unwrap();
+
+    header.split(' ').next().unwrap()
+}
+
+#[test]
+fn our_config_uses_the_dotted_keys_and_header_shape_t3_recorded() {
+    let recorded: Value = serde_json::from_str(T3_RECORDED).unwrap();
+    let theirs = &recorded["config"];
+    let ours = thread_config(&spawn(Some("chat-1"), true)).unwrap();
+    let their_server = &theirs["mcp_servers.t3-code"];
+    let our_server = &ours["mcp_servers.markhor"];
+
+    for key in keys(our_server) {
+        assert!(their_server.get(key).is_some(), "T3 never sent {key}");
+    }
+
+    assert_eq!(scheme(our_server), scheme(their_server));
+
+    for config in [theirs, &ours] {
+        let marked = keys(config)
+            .iter()
+            .any(|key| key.starts_with("shell_environment_policy.set."));
+
+        assert!(marked);
+    }
+}

@@ -43,6 +43,8 @@ mod items;
 mod items_collab;
 #[path = "codex-launch.rs"]
 mod launch;
+#[path = "mcp-elicitation.rs"]
+mod mcp_elicitation;
 #[path = "mcp-list.rs"]
 mod mcp_list;
 #[path = "codex-messages.rs"]
@@ -82,6 +84,8 @@ mod reconcile_history;
 mod reference;
 #[path = "codex-rfc3339.rs"]
 mod rfc3339;
+#[path = "codex-rpc-error.rs"]
+mod rpc_error;
 #[path = "codex-session.rs"]
 mod session;
 #[cfg(test)]

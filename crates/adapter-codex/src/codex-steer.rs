@@ -5,6 +5,7 @@ use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
 use serde_json::{Value, json};
 
 use crate::drive::{Driver, Outcome};
+use crate::rpc_error::RpcError;
 use crate::steer_ledger::{NEXT_STEER_ID, SentSteer};
 use crate::turn_input::text_input;
 use crate::wire::{request_line, text_at};
@@ -97,7 +98,7 @@ impl Driver {
     }
 
     /* true when the reply was a steer's */
-    pub fn on_steer_reply(&mut self, id: Option<u64>, outcome: &Result<Value, String>) -> bool {
+    pub fn on_steer_reply(&mut self, id: Option<u64>, outcome: &Result<Value, RpcError>) -> bool {
         let sent = &mut self.steers.sent;
         let Some(at) = id.and_then(|id| sent.iter().position(|steer| steer.request_id == id))
         else {

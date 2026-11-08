@@ -2,6 +2,7 @@ use serde_json::Value;
 use tokio::time::Instant;
 
 use crate::drive::Driver;
+use crate::rpc_error::RpcError;
 use crate::group::ProcessGroup;
 use crate::wire::INTERRUPT_ID;
 
@@ -51,7 +52,7 @@ impl Driver {
     }
 
     /* true when the reply was the interrupt's */
-    pub fn on_interrupt_reply(&mut self, id: Option<u64>, outcome: &Result<Value, String>) -> bool {
+    pub fn on_interrupt_reply(&mut self, id: Option<u64>, outcome: &Result<Value, RpcError>) -> bool {
         if id != Some(INTERRUPT_ID) {
             return false;
         }

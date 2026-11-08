@@ -25,6 +25,8 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 
 - `src/codex-wire.rs`: `initialize` always sends `experimentalApi: true`
   (from `apps/server/src/provider/CodexProvider.ts`).
+- `src/codex-rpc-error.rs`: the JSON-RPC error `code` is kept and a missing thread counts only as `-32600` with
+  Codex's own wording (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`).
 - `src/turn-list.rs`: the `thread/turns/list` request (`sortDirection: desc`, `itemsView: summary`) and the
   recorded page shape in its tests (from `apps/server/src/provider/CodexThreadRevert.ts` and the `thread_rollback`
   fixture). `thread/revert` was not ported: it drops turns in place, and Markhor rewinds by forking.
@@ -36,6 +38,15 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 - `src/thread-config.rs`: the thread config passed on `thread/start`, `thread/resume` and `thread/fork`: `mcp_servers.<name>`
   with `tool_timeout_sec` and `http_headers.Authorization`, and `shell_environment_policy.set.<VAR>` for the origin
   marker (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, `codexThreadRuntimeParams`).
+- `tests/fixtures/t3/thread-start-config.json`: the recorded `thread/start` config shape, trimmed of T3's extra
+  tool keys, used by `src/thread-config-tests.rs` (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts`).
+- `tests/fixtures/t3/oauth-login.jsonl`: the `mcpServer/oauth/login`, `account/login/start` and completed-notification
+  shapes, trimmed from T3 Code `packages/effect-codex-app-server/src/_generated/schema.gen.ts`, used by
+  `src/mcp-login-tests.rs`. Still unproven against a live agent.
+- `src/mcp-elicitation.rs` and its tests: `mcpServer/elicitation/request` answered as an approval: the once-option
+  pick, boolean persistence fields set false, defaults, a decline when a required field cannot be filled or the
+  mode is `url`. Session and always grants were not ported (from `apps/server/src/provider/CodexMcpElicitation.ts`).
+- `tests/fixtures/t3/mcp-elicitation.json`: the form request from `apps/server/src/provider/CodexMcpElicitation.test.ts`.
 - `src/items-collab.rs` and its tests: the `collabAgentToolCall` and `subAgentActivity` item shapes (from
   `packages/effect-codex-app-server/src/_generated/schema.gen.ts` and the `subagent` and `subagent_v2` transcripts).
 

@@ -3,7 +3,7 @@ use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use serde_json::Value;
 
 use crate::rfc3339::unix_seconds;
-use crate::session::thread_missing;
+use crate::rpc_error::RpcError;
 use crate::wire::text_at;
 
 const CLOCK_SLACK_SECS: i64 = 5;
@@ -12,7 +12,7 @@ const TEXT_LIMIT: usize = 64 * 1024;
 #[path = "reconcile-compaction.rs"]
 mod compaction;
 
-pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reconciled {
+pub fn judge(outcome: Result<Value, RpcError>, request: &ReconcileRequest) -> Reconciled {
     let result = match outcome {
         Ok(result) => result,
         Err(error) => return read_failed(&error, request),
@@ -65,8 +65,8 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
 }
 
 /* bare "not found" cannot prove thread absence */
-fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
-    if thread_missing(error) && !request.history_expected() {
+fn read_failed(error: &RpcError, request: &ReconcileRequest) -> Reconciled {
+    if error.thread_missing() && !request.history_expected() {
         return Reconciled::NotStarted {
             evidence: format!("codex has no such thread: {error}"),
         };

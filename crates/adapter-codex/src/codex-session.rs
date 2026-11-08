@@ -19,6 +19,7 @@ use crate::model_reset::{
     CONFIG_READ_ID, MAX_LIST_PAGES, MODEL_LIST_ID, ResetStep, config_read_line, configured_model,
     listed_default, model_list_line,
 };
+use crate::rpc_error::RpcError;
 use crate::turn_input::{COMPACT_METHOD, REVIEW_METHOD, command_line, reviews, turn_line};
 use crate::wire::{
     INITIALIZE_ID, THREAD_ID, TURN_ID, initialized_line, interrupt_line, text_at, thread_line,
@@ -108,7 +109,7 @@ impl Session {
         Some(interrupt_line(thread, turn))
     }
 
-    pub fn response(&mut self, id: Option<u64>, outcome: Result<Value, String>) -> Advance {
+    pub fn response(&mut self, id: Option<u64>, outcome: Result<Value, RpcError>) -> Advance {
         let method = match id {
             Some(INITIALIZE_ID) => "initialize",
             Some(THREAD_ID) if self.fresh => "thread/start",
@@ -129,7 +130,7 @@ impl Session {
         let result = match outcome {
             Ok(result) => result,
             Err(error) if id == Some(THREAD_ID) && self.request.resume && !self.fresh => {
-                return self.resume_failed(error);
+                return self.resume_failed(error.message);
             }
             Err(error) => return reject(format!("codex {method} failed: {error}")),
         };
