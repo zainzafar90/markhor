@@ -33,6 +33,14 @@ pub fn is_device_admin(path: &str) -> bool {
     inside.starts_with("/devices/") || inside.starts_with("/terminals/devices/")
 }
 
+/* chunks have their own upload budget */
+pub fn is_chunk_upload(path: &str) -> bool {
+    let inside = path.strip_prefix("/v1").unwrap_or(path);
+
+    (inside.starts_with("/attachments/") && inside.ends_with("/content"))
+        || inside.starts_with("/transfers/") && inside.contains("/target-file/")
+}
+
 fn keyed_admission(buckets: &mut HashMap<String, Bucket>, key: &str, now: Instant) -> Admission {
     if buckets.len() >= MAX_KEYS && !buckets.contains_key(key) {
         buckets.retain(|_, bucket| {
@@ -62,6 +70,13 @@ mod tests {
         assert!(is_device_admin("/v1/terminals/devices/abc"));
         assert!(!is_device_admin("/v1/devices"));
         assert!(!is_device_admin("/v1/conversations"));
+    }
+
+    #[test]
+    fn chunk_upload_paths_are_told_apart() {
+        assert!(is_chunk_upload("/v1/attachments/a/content"));
+        assert!(is_chunk_upload("/v1/transfers/t/target-file/f"));
+        assert!(!is_chunk_upload("/v1/attachments/a/remove"));
     }
 
     #[test]
