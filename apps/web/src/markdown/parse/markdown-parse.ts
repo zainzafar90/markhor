@@ -6,6 +6,7 @@ import {
   type ParseContext,
 } from "./markdown-parse-context.ts";
 import { MAX_DEPTH } from "./markdown-parse-inline.ts";
+import { MAX_SOURCE_CHARS } from "./markdown-limits.ts";
 import { leafPath } from "./markdown-fence-container.ts";
 import { leafFence, mendSource } from "../streaming/markdown-mend.ts";
 import type { CodeFence, MdBlock, MdDocument } from "./markdown-tree.ts";
@@ -13,7 +14,7 @@ import { scanMath } from "../math/rich-math-scan.ts";
 
 export { MAX_DEPTH };
 
-export const MAX_SOURCE_CHARS = 200_000;
+export { MAX_SOURCE_CHARS };
 
 type ParseOptions = { singleDollar?: boolean };
 

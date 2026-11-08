@@ -184,6 +184,12 @@ test("small raster data images show and svg or oversized data images do not", ()
   });
 });
 
+test("a data image longer than the reply limit is inert", () => {
+  const long = `data:image/png;base64,${"A".repeat(250_000)}`;
+
+  assert.deepEqual(imageNode(long, "h"), { kind: "image", href: null, alt: "h" });
+});
+
 test("a fence title comes from the info string", () => {
   const [plain, quoted] = blocksOf(
     '```ts title=src/a.ts\nlet a;\n```\n\n```rs file="b c.rs"\nfn x() {}\n```',
