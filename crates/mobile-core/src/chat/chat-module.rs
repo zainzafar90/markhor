@@ -96,6 +96,9 @@ pub mod chat_live_open;
 #[cfg(test)]
 #[path = "chat-live-overflow-tests.rs"]
 mod chat_live_overflow_tests;
+#[cfg(test)]
+#[path = "chat-live-commit-tests.rs"]
+mod chat_live_commit_tests;
 #[path = "chat-live-part.rs"]
 pub mod chat_live_part;
 #[cfg(test)]

@@ -51,8 +51,32 @@ impl ChatCtx {
             .await;
 
         result?;
-        self.require_current(&transport)?;
-        part.finish(dest)
+        part.sync()?;
+        self.commit_download(&transport, part, dest)
+    }
+
+    /* the pairing check and rename share one lock */
+    pub(crate) fn commit_download(
+        &self,
+        transport: &Pinned,
+        part: PartFile,
+        dest: &str,
+    ) -> Result<(), CoreError> {
+        let state = self.session.lock();
+
+        if state.pairing_gen != self.epoch {
+            return Err(CoreError::Unpaired);
+        }
+
+        if state.epoch != transport.epoch {
+            return Err(stale_pairing());
+        }
+
+        let renamed = part.finish(dest);
+
+        drop(state);
+
+        renamed
     }
 
     fn require_current(&self, transport: &Pinned) -> Result<(), CoreError> {
