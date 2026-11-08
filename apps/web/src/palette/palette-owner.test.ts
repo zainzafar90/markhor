@@ -26,7 +26,7 @@ function pick(target: PaletteTarget): string[][] {
     throw new Error("fixture requires an executable target");
   }
 
-  runTarget(target, commands);
+  runTarget(target, commands, "");
   return calls;
 }
 

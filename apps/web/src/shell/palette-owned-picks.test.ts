@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import type { JumpTarget } from "../transcript/run/transcript-phase.ts";
+import { watchFindQuery } from "../find/find-handoff.ts";
 import {
   openOwnedHit,
   runOwnedScript,
@@ -63,11 +64,26 @@ test("a search hit from another server opens and jumps on that server, not the c
   const paired = server("paired");
   const opened: string[] = [];
 
-  openOwnedHit(owners([home, paired], []), shell(opened), "paired", HIT);
+  openOwnedHit(owners([home, paired], []), shell(opened), "paired", HIT, "match");
 
   assert.deepEqual(opened, ["paired-chat"]);
   assert.deepEqual(paired.jumps, ["paired-chat#7"]);
   assert.deepEqual(home.jumps, []);
+});
+
+test("a search hit hands the palette query to the chat's find", () => {
+  const got: string[] = [];
+
+  openOwnedHit(
+    owners([server("home")], []),
+    shell([]),
+    "home",
+    { ...HIT, conversation_id: "q" },
+    "needle",
+  );
+  watchFindQuery("q", (query) => got.push(query))();
+
+  assert.deepEqual(got, ["needle"]);
 });
 
 test("a script pick from another server starts on that server, not the current one", () => {
@@ -86,7 +102,7 @@ test("a pick from a server that is gone opens nothing and starts nothing", () =>
   const started: string[] = [];
   const opened: string[] = [];
 
-  openOwnedHit(owners([], started), shell(opened), "gone", HIT);
+  openOwnedHit(owners([], started), shell(opened), "gone", HIT, "match");
   runOwnedScript(owners([], started), shell(opened), {
     envKey: "gone",
     conversationId: "chat",

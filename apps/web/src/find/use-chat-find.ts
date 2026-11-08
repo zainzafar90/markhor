@@ -4,6 +4,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createFindStore } from "./find-store.ts";
 import type { FindStore } from "./find-types.ts";
+import { watchFindQuery } from "./find-handoff.ts";
 import { useFindHotkey } from "./use-find-hotkey.ts";
 
 /* typing settles this long before a request */
@@ -26,6 +27,14 @@ export function useChatFind(store: TranscriptStore): FindStore {
   );
 
   useEffect(() => () => find.dispose(), [find]);
+  useEffect(
+    () =>
+      watchFindQuery(store.conversationId, (query) => {
+        find.open();
+        find.setQuery(query);
+      }),
+    [find, store.conversationId],
+  );
   useFindHotkey(find);
 
   return find;

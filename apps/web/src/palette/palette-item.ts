@@ -44,7 +44,7 @@ export type PaletteTarget =
 export type PaletteCommands = {
   run(action: ActionId): void;
   openChat(envKey: string, conversationId: string): void;
-  openHit(envKey: string, hit: SearchHit): void;
+  openHit(envKey: string, hit: SearchHit, query: string): void;
   newChatIn(envKey: string, projectId: string, worktree?: boolean): void;
   openSetting(setting: SettingId): void;
   openFile(envKey: string, conversationId: string, path: string): void;

@@ -143,8 +143,8 @@ export function paletteCommands(
       toChat();
       inputs.open(conversationId);
     },
-    openHit(envKey, hit) {
-      openOwnedHit(owners, shell, envKey, hit);
+    openHit(envKey, hit, query) {
+      openOwnedHit(owners, shell, envKey, hit, query);
     },
     newChatIn(envKey, projectId, worktree = false) {
       toChat();
