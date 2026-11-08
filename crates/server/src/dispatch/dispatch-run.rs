@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use markhor_adapter_fake::Point;
@@ -31,6 +32,8 @@ pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::R
         run_id: claim.run_id,
     };
 
+    let cwd = PathBuf::from(&claim.cwd);
+
     if let Err(error) = drive(&ctx, claim, &scope, interrupt).await {
         tracing::error!(run_id = %scope.run_id, %error, "run recording failed mid-run");
 
@@ -43,6 +46,7 @@ pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::R
         }
     }
 
+    ctx.search_index.refresh_known(&cwd);
     ctx.mcp.revoke_run(scope.run_id);
     ctx.active_runs.remove(scope.run_id);
     ctx.barriers.reach(Point::AfterEnded).await;

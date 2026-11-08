@@ -24,5 +24,6 @@ pub fn dispatcher_for(
         attachments,
         checkpoints: app.checkpoints.clone(),
         mcp: app.mcp.clone(),
+        search_index: app.search_index.clone(),
     })
 }
