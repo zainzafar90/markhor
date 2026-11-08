@@ -74,9 +74,10 @@ impl Driver {
 
         while let Some(steer) = self.steers.waiting.pop_front() {
             if let Err(overload) = self.stdin.room_for(steer.text.len()) {
-                tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; it stays undelivered");
+                tracing::warn!(command_id = %steer.command_id, %overload, "steer waits; it stays undelivered");
+                self.steers.waiting.push_front(steer);
 
-                continue;
+                return;
             }
 
             let request_id = NEXT_STEER_ID.fetch_add(1, Ordering::Relaxed);

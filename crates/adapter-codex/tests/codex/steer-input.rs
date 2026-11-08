@@ -28,6 +28,21 @@ async fn steer_is_never_sent_until_turn_started_names_the_turn() {
 }
 
 #[tokio::test]
+async fn a_steer_refused_for_size_holds_back_the_ones_behind_it() {
+    let fake = fake("turn", "steer-taken.jsonl");
+    let huge = "x".repeat(markhor_contract::agent_input_limits::MAX_QUEUED_BYTES + 1);
+    let events = steered(
+        &fake,
+        fake.request(false, None),
+        &[steer(&huge), steer("small")],
+    )
+    .await;
+
+    assert!(steer_lines(&fake).is_empty(), "no steer may jump the queue");
+    assert!(delivered(&events).is_empty(), "the server requeues both");
+}
+
+#[tokio::test]
 async fn steer_into_a_compact_turn_is_only_logged() {
     let fake = fake("turn", "compact-turn.jsonl");
     let request = TurnRequest {
