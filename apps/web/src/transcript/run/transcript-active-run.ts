@@ -29,6 +29,7 @@ function findActiveRunId(blocks: BlockIndex, runs: ReadonlyMap<string, string>):
 export function createRunTracker(): RunTracker {
   const runs = new Map<string, string>();
   const clock = createRunClock();
+  let seeded: string | null = null;
 
   function trackBlocks(changed: readonly Block[]): void {
     for (const block of changed) {
@@ -46,6 +47,7 @@ export function createRunTracker(): RunTracker {
 
       if (page.active_run) {
         clock.seed(page.active_run);
+        seeded = page.active_run.run_id;
       }
     },
     trackEvent(event, changed) {
@@ -56,7 +58,17 @@ export function createRunTracker(): RunTracker {
       clock.track(event);
       trackBlocks(changed);
     },
-    activeRunId: (blocks) => findActiveRunId(blocks, runs),
-    clear: () => runs.clear(),
+    activeRunId(blocks) {
+      const found = findActiveRunId(blocks, runs);
+
+      /* prompt may sit outside the loaded page */
+      const unseen = blocks.newestPrompt() === null && clock.timing(seeded ?? "")?.endedAt === null;
+
+      return found ?? (unseen ? seeded : null);
+    },
+    clear() {
+      runs.clear();
+      seeded = null;
+    },
   };
 }

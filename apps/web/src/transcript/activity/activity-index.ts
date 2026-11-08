@@ -40,38 +40,42 @@ function isActivity(block: Block): block is ActivityBlock | Reply {
   return block.kind === "tool" || block.kind === "reasoning" || block.kind === "assistant_text";
 }
 
+type ThoughtMemo = { read(newest: Block | null): readonly string[]; reset(): void };
+
 /* thought only grows; id and length key it */
-function createThoughtMemo(): (newest: Block | null) => readonly string[] {
+function createThoughtMemo(): ThoughtMemo {
   let last: { id: string; length: number; lines: readonly string[] } | null = null;
 
-  return (newest) => {
-    if (newest?.kind !== "reasoning") {
-      return [];
-    }
+  return {
+    read(newest) {
+      if (newest?.kind !== "reasoning") {
+        return [];
+      }
 
-    if (last?.id !== newest.block_id || last.length !== newest.text.length) {
-      last = {
-        id: newest.block_id,
-        length: newest.text.length,
-        lines: thoughtTail(newest.text, THOUGHT_LINES),
-      };
-    }
+      if (last?.id !== newest.block_id || last.length !== newest.text.length) {
+        last = {
+          id: newest.block_id,
+          length: newest.text.length,
+          lines: thoughtTail(newest.text, THOUGHT_LINES),
+        };
+      }
 
-    return last.lines;
+      return last.lines;
+    },
+    reset() {
+      last = null;
+    },
   };
 }
 
-function build(
-  tracked: Tracked,
-  thoughtOf: (newest: Block | null) => readonly string[],
-): ActivityView {
+function build(tracked: Tracked, thoughtOf: ThoughtMemo): ActivityView {
   const running = [...tracked.running.values()].toSorted((a, b) => a.ordinal - b.ordinal);
   const { newest } = tracked;
 
   return {
     label: activityLabel(running, newest),
     items: activityItems(tracked.recent, newest),
-    thought: thoughtOf(newest),
+    thought: thoughtOf.read(newest),
   };
 }
 
@@ -131,6 +135,7 @@ export function createActivityIndex(): ActivityIndex {
     },
     clear() {
       tracked = fresh(null);
+      thoughtOf.reset();
       version += 1;
     },
   };

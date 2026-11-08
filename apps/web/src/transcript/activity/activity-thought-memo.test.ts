@@ -45,6 +45,19 @@ test("an unchanged thought is not read again when another block changes", () => 
   assert.equal(index.read("a").thought, before);
 });
 
+test("clearing drops the remembered thought", () => {
+  const index = createActivityIndex();
+
+  index.remember(thought(2, "old\nthought"));
+
+  const before = index.read("a").thought;
+
+  index.clear();
+  index.remember(thought(2, "old\nthought"));
+
+  assert.notEqual(index.read("a").thought, before);
+});
+
 test("a longer thought is read again and still hides secrets", () => {
   const index = createActivityIndex();
 
