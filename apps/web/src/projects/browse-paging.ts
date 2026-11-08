@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/workspace/WorkspaceEntries.ts */
 import type { BrowseEntry, BrowsePage } from "../contract/workspace/browse-contract.ts";
 
 type Crumb = { label: string; path: string };
@@ -39,4 +40,75 @@ export function mergedEntries(pages: readonly BrowsePage[]): BrowseEntry[] {
 
 export function homeOf(pages: readonly BrowsePage[]): string | null {
   return pages[0]?.home ?? null;
+}
+
+/* path is home-relative */
+export type TypedPath =
+  | { kind: "at"; path: string; q: string }
+  | { kind: "outside" }
+  | { kind: "waiting" };
+
+function startsAtHome(text: string): boolean {
+  return text === "~" || text.startsWith("~/") || text.startsWith("/");
+}
+
+function homeRelative(text: string, home: string): string | null {
+  if (text.startsWith("/")) {
+    if (text === home) {
+      return "";
+    }
+
+    return text.startsWith(`${home}/`) ? text.slice(home.length + 1) : null;
+  }
+
+  return text.slice(2);
+}
+
+function walk(from: string[], typed: string): string[] | null {
+  const parts = [...from];
+
+  for (const part of typed.split("/")) {
+    if (part === "" || part === ".") {
+      continue;
+    }
+
+    if (part === "..") {
+      if (parts.pop() === undefined) {
+        return null;
+      }
+
+      continue;
+    }
+
+    parts.push(part);
+  }
+
+  return parts;
+}
+
+/* trailing slash or bare ~ lists, no filter */
+export function readTypedPath(text: string, home: string | null, shown: string): TypedPath {
+  const rooted = startsAtHome(text);
+
+  if (rooted && home === null) {
+    return { kind: "waiting" };
+  }
+
+  const relative = rooted && home !== null ? homeRelative(text, home) : text;
+
+  if (relative === null) {
+    return { kind: "outside" };
+  }
+
+  const lists = text === "~" || text.endsWith("/") || (text + "/").endsWith("/../");
+  const base = rooted ? [] : shown.split("/").filter((part) => part !== "");
+  const tail = lists ? "" : (relative.split("/").at(-1) ?? "");
+  const folders = lists ? relative : relative.slice(0, relative.length - tail.length);
+  const parts = walk(base, folders);
+
+  if (parts === null) {
+    return { kind: "outside" };
+  }
+
+  return { kind: "at", path: parts.join("/"), q: tail };
 }
