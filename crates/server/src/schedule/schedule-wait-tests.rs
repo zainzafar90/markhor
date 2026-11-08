@@ -16,7 +16,7 @@ async fn a_run_stopped_at_an_approval_reads_waiting_for_you_until_it_is_answered
             let reason = |tx: &rusqlite::Connection| -> Result<_, crate::op_error::OpError> {
                 let run = last_run(tx, task)?.unwrap();
 
-                Ok(live_run_view(tx, &run)?)
+                live_run_view(tx, &run)
             };
             let before = reason(tx)?;
 
