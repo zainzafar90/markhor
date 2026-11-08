@@ -81,3 +81,28 @@ test("a credential list or object is hidden whole", () => {
 test("an escaped space stays inside a flag's value", () => {
   hides("--password alpha\\ bravo tail", "bravo", "--password [hidden] tail");
 });
+
+test("nested brackets do not end a credential container early", () => {
+  hides(
+    '{"credentials":{"a":["x"],"b":"hunter2"},"id":7}',
+    "hunter2",
+    '{"credentials":[hidden],"id":7}',
+  );
+  hides('{"secrets":["]","hunter2"],"id":7}', "hunter2", '{"secrets":[hidden],"id":7}');
+});
+
+test("a credential container over several lines is hidden whole", () => {
+  hides(
+    '"credentials": {\n  "user": "zain",\n  "pass": "hunter2"\n}\nafter',
+    "hunter2",
+    '"credentials": [hidden]\nafter',
+  );
+});
+
+test("an unclosed credential container hides to the end", () => {
+  hides('{"secrets":["hunter2","other', "other");
+});
+
+test("adjacent quoted flag fragments are one value", () => {
+  hides('login --password "a""b" now', "b", "login --password [hidden] now");
+});

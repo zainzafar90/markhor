@@ -18,7 +18,7 @@ fn closes_escaped(chars: &[char], at: usize, open: &OpenQuote) -> bool {
     slashed && lone && chars.get(at + open.slashes) == Some(&open.quote)
 }
 
-/* index of the closing quote, or the text's end when unclosed */
+/* closing quote index, or text end */
 pub(crate) fn quoted_end(chars: &[char], start: usize, open: &OpenQuote) -> usize {
     let mut at = start;
 
@@ -45,7 +45,7 @@ pub(crate) fn is_container_start(c: char) -> bool {
     c == '[' || c == '{'
 }
 
-/* brackets nest across lines; an unclosed one runs to the end */
+/* nests across lines; unclosed runs to end */
 pub(crate) fn container_end(chars: &[char], start: usize) -> usize {
     let mut depth = 0usize;
     let mut in_string = false;

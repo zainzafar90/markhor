@@ -56,7 +56,7 @@ fn piece_end(chars: &[char], start: usize) -> usize {
     }
 }
 
-/* None when it looks like a flag; adjacent pieces are one word */
+/* None for a flag; adjacent pieces join */
 fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
     let first = *chars.get(start)?;
 
