@@ -1,3 +1,4 @@
+import { queueFindQuery } from "../find/find-handoff.ts";
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import type { JumpTarget } from "../transcript/run/transcript-phase.ts";
 
@@ -25,6 +26,7 @@ export function openOwnedHit<S extends Jumpable>(
   shell: PickShell,
   envKey: string,
   hit: SearchHit,
+  query: string,
 ): void {
   const owner = owners.sessionFor(envKey);
 
@@ -35,6 +37,7 @@ export function openOwnedHit<S extends Jumpable>(
 
   shell.toChat();
   shell.open(hit.conversation_id);
+  queueFindQuery(hit.conversation_id, query);
   void owner.sync.view(hit.conversation_id).jumpTo({
     blockId: hit.block_id,
     ordinal: hit.ordinal,

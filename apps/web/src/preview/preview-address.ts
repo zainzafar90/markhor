@@ -103,6 +103,18 @@ export function isLoopbackHost(hostname: string): boolean {
   return LOOPBACK_HOSTS.has(hostname);
 }
 
+export function previewTarget(href: string): string | null {
+  if (!/^https?:\/\//i.test(href)) {
+    return null;
+  }
+
+  const address = parseAddress(href);
+
+  return address.kind === "local" && address.port !== null
+    ? `${address.port}${address.path}`
+    : null;
+}
+
 export function findLoopbackUrl(output: string): { port: number; path: string } | null {
   const match = LOOPBACK_URL.exec(output.replace(ANSI, ""));
 

@@ -10,6 +10,7 @@ export function frecencyKey(itemKey: string, target: PaletteTarget): string {
 export function runTarget(
   target: Exclude<PaletteTarget, { kind: "submenu" } | { kind: "theme" }>,
   commands: PaletteCommands,
+  query: string,
 ): void {
   switch (target.kind) {
     case "action": {
@@ -29,7 +30,7 @@ export function runTarget(
       return;
     }
     case "hit": {
-      commands.openHit(target.envKey, target.hit);
+      commands.openHit(target.envKey, target.hit, query);
       return;
     }
     case "file": {

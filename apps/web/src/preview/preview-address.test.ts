@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { findLoopbackUrl, parseAddress } from "./preview-address.ts";
+import { findLoopbackUrl, parseAddress, previewTarget } from "./preview-address.ts";
+
+test("only a loopback link in a reply offers the preview, as a port and path", () => {
+  assert.equal(previewTarget("http://localhost:5173/app?x=1"), "5173/app?x=1");
+  assert.equal(previewTarget("http://127.0.0.1:3000"), "3000/");
+  assert.equal(previewTarget("https://example.com/docs"), null);
+  assert.equal(previewTarget("http://localhost:80/"), null);
+  assert.equal(previewTarget("mailto:a@b.co"), null);
+});
 
 test("a bare port, a colon port and a port with a path open on this machine", () => {
   assert.deepEqual(parseAddress("5173"), { kind: "local", port: 5173, path: "/" });

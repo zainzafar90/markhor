@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { FilePathLink, InlineCode, WithoutFileLinks } from "../../file-links/linked-text.tsx";
+import { previewTarget } from "../../preview/preview-address.ts";
+import { usePreviewOpener } from "../../preview/preview-opener.ts";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
 import {
@@ -12,10 +14,20 @@ import {
 } from "../rich/rich-lazy-views.tsx";
 
 function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
+  const open = usePreviewOpener();
+  const target = open === null ? null : previewTarget(props.href);
+
   return (
-    <a className="md-link" href={props.href} target="_blank" rel="noopener noreferrer">
-      {props.children}
-    </a>
+    <>
+      <a className="md-link" href={props.href} target="_blank" rel="noopener noreferrer">
+        {props.children}
+      </a>
+      {open !== null && target !== null && (
+        <button type="button" className="button small md-preview-open" onClick={() => open(target)}>
+          Open preview
+        </button>
+      )}
+    </>
   );
 }
 

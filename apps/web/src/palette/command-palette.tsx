@@ -89,7 +89,7 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
     }
 
     props.onClose();
-    runTarget(target, props.commands);
+    runTarget(target, props.commands, highlightQuery(nav.query));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {

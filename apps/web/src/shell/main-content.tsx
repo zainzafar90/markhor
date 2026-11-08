@@ -1,10 +1,11 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
 import { ConnectionNotice } from "../connection/connection-status.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
 import { TurnDiffLinkProvider } from "../git/turn-diff-link.tsx";
+import { PreviewOpenerContext } from "../preview/preview-opener.ts";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
@@ -19,10 +20,16 @@ export function MainContent(props: MainContentProps): ReactElement {
   const environments = useEnvironments();
   const current = useAppSession();
   const { view, selected, workspace } = props;
+  const [address, setAddress] = useState<string | null>(null);
 
   if (view.kind !== "chat") {
     return <OtherView {...props} view={view} />;
   }
+
+  const openAddress = (next: string): void => {
+    setAddress(next);
+    props.panel.openTab("preview");
+  };
 
   const session = (workspace && sessionFor(environments, workspace.envKey)) ?? current;
   const body = (
@@ -59,6 +66,9 @@ export function MainContent(props: MainContentProps): ReactElement {
           workspace={workspace}
           onSearchProject={props.onSearchProject}
           onOpenTab={props.panel.openTab}
+          address={address}
+          onOpenAddress={openAddress}
+          onAddressUsed={() => setAddress(null)}
           onCloseTab={props.panel.closeTab}
           onClose={props.panel.close}
           inert={props.inert}
@@ -81,7 +91,9 @@ export function MainContent(props: MainContentProps): ReactElement {
                 props.panel.openTab("terminal");
               }}
             >
-              {body}
+              <PreviewOpenerContext.Provider value={openAddress}>
+                {body}
+              </PreviewOpenerContext.Provider>
             </OpenInTerminalContext>
           </TurnDiffLinkProvider>
         </FileLinksProvider>
