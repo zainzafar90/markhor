@@ -1,6 +1,6 @@
 import { actionById, type Bindings } from "../shortcuts/shortcut-actions.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
-import { matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
+import { combosOf, matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
 export type KeyInput = {
   key: string;
@@ -28,7 +28,7 @@ type KeyIntent =
   | "stop"
   | "none";
 
-export type Chords = { flip: Combo | null; stash: Combo | null; claimed: readonly Combo[] };
+export type Chords = { flip: readonly Combo[]; stash: Combo | null; claimed: readonly Combo[] };
 
 export type KeyContext = Chords & {
   /* rows to pick from */
@@ -60,7 +60,7 @@ export function composerChords(bindings: Bindings): Chords {
 
 function readChords(bindings: Bindings): Chords {
   return {
-    flip: bindings.get("composer.flip") ?? null,
+    flip: combosOf("composer.flip", bindings),
     stash: bindings.get("composer.stash") ?? null,
     claimed: [...bindings].flatMap(([id, combo]) => {
       const scope = actionById(id)?.scope;
@@ -153,7 +153,7 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     return "stash";
   }
 
-  if (matches(input, context.flip)) {
+  if (context.flip.some((combo) => matches(input, combo))) {
     return "send-other";
   }
 

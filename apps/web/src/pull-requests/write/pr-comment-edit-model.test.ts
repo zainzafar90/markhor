@@ -6,6 +6,7 @@ import {
   autoMergeWrite,
   canEditComment,
   commentEditWrite,
+  editText,
   likeWrite,
 } from "./pr-comment-edit-model.ts";
 
@@ -52,4 +53,9 @@ test("a like is a thumbs up and auto merge leaves the method to the server", () 
   });
   assert.deepEqual(autoMergeWrite(true), { kind: "auto_merge", enabled: true, method: null });
   assert.deepEqual(autoMergeWrite(false), { kind: "auto_merge", enabled: false, method: null });
+});
+
+test("untouched edit text follows the current body, typed text stays", () => {
+  assert.equal(editText(null, comment({ body: "newer" })), "newer");
+  assert.equal(editText("mine", comment({ body: "newer" })), "mine");
 });

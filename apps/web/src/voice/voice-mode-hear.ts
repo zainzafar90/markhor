@@ -143,6 +143,8 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
   }
 
   ctx.set({ phase: "starting" }, notice);
+  /* before the mic opens, or it hears it */
+  deps.tone("listening");
   s.take = openTake(
     {
       ...deps,
@@ -152,7 +154,6 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
     },
     {
       listening: () => {
-        deps.tone("listening");
         s.stopWindow = deps.later(() => ctx.end("idle"), IDLE_MS - (deps.now() - s.idleSince));
       },
       frame: (shown) => {

@@ -63,6 +63,10 @@ test("mod enter does the other of queue and steer, on mac and elsewhere", () => 
   assert.equal(keyIntent(press("Enter", { meta: true, shift: true }), closed()), "none");
 });
 
+test("ctrl enter also does the other send on a mac", () => {
+  assert.equal(keyIntent(press("Enter", { ctrl: true }), closed()), "send-other");
+});
+
 test("modified enter with the menu open picks and never sends", () => {
   for (const modifier of ["meta", "ctrl", "alt"] as const) {
     assert.equal(keyIntent(press("Enter", { [modifier]: true }), open), "menu-pick");
