@@ -8,7 +8,7 @@ export type NoticeContext = {
   title: string | null;
 };
 
-type RunNotice = { conversationId: string; tag: string; title: string; body: string };
+export type RunNotice = { conversationId: string; tag: string; title: string; body: string };
 
 /* no error text: banners show on lock screens */
 function noticeBody(event: MarkhorEvent): string | null {
