@@ -14,6 +14,7 @@ pub struct Window {
     chat: String,
     from: i64,
     first_user: Option<i64>,
+    pub counted: u64,
     pub total: u64,
 }
 
@@ -51,6 +52,7 @@ pub fn window(conn: &Connection, chat: ConversationId) -> Result<Window, OpError
         chat,
         from,
         first_user,
+        counted: to_u64(counted)?,
         total: kept_blocks(to_u64(counted)?, from, first_user),
     })
 }

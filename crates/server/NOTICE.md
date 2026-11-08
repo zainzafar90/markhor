@@ -19,6 +19,8 @@ rewritten, not copied verbatim.
   global (`/lib/node_modules/@openai/codex/`), bun or yarn install gets its package manager's command, and any other
   install is left to the user (from `apps/server/src/provider/Drivers/CodexDriver.ts` and
   `packages/provider-core/src/server/maintenanceResolver.ts`). pnpm, Volta, mise and Homebrew installs are not ported.
+- `src/transfer/transfer-source-read.rs`: a move refuses a chat over 10,000 blocks instead of cutting it (from
+  `apps/server/src/orchestration-v2/http.ts`, `thread_transcript_too_large`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
