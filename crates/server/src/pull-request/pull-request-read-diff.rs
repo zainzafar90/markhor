@@ -69,6 +69,19 @@ impl Reader<'_> {
     }
 
     pub async fn patch(&self, number: u64, path: &str, head: &str) -> Result<PatchRead, PrFailure> {
+        crate::pull_request::deadline::within(
+            self.read_patch(number, path, head),
+            crate::pull_request::gh::GH_DEADLINE,
+        )
+        .await
+    }
+
+    async fn read_patch(
+        &self,
+        number: u64,
+        path: &str,
+        head: &str,
+    ) -> Result<PatchRead, PrFailure> {
         let Some(live) = self.header_at(number, head).await? else {
             return Ok(PatchRead::HeadMoved);
         };
