@@ -54,8 +54,23 @@ test("remote VS Code and Cursor urls keep the line, unlike T3 which always ends 
   );
 });
 
-test("remote Zed opens the file over ssh", () => {
-  assert.equal(url("zed", VPS, ref("src/a.ts", 12)), "zed://ssh/vps/home/me/app/src/a.ts");
+test("remote Zed keeps the line and column", () => {
+  assert.equal(url("zed", VPS, ref("src/a.ts", 12)), "zed://ssh/vps/home/me/app/src/a.ts:12");
+  assert.equal(url("zed", VPS, ref("src/a.ts", 12, 5)), "zed://ssh/vps/home/me/app/src/a.ts:12:5");
+  assert.equal(url("zed", VPS, ref("src/a.ts", null)), "zed://ssh/vps/home/me/app/src/a.ts");
+});
+
+test("a bare remote VS Code link ends at 1:1 so it opens a file, not a folder", () => {
+  const bare = ref("src/a.ts", null);
+
+  assert.equal(
+    url("vscode", VPS, bare),
+    "vscode://vscode-remote/ssh-remote+vps/home/me/app/src/a.ts:1:1",
+  );
+  assert.equal(
+    url("cursor", VPS, bare),
+    "cursor://vscode-remote/ssh-remote+vps/home/me/app/src/a.ts:1:1",
+  );
 });
 
 test("each path segment is percent-encoded", () => {

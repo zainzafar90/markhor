@@ -17,7 +17,11 @@ type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; re
 
 const HASH_POSITION = /^(.+?)#L(\d{1,7})(?:C(\d{1,7}))?(?:-L(\d{1,7})(?:C\d{1,7})?)?$/;
 const COLON_POSITION = /^(.+?):(\d{1,7})(?::(\d{1,7}))?$/;
-const TOKEN = /"([^"\n]{1,300})"|'([^'\n]{1,300})'|[^\s"'`]+/g;
+const AFTER_QUOTE = String.raw`(:\d{1,7}(?::\d{1,7})?)?`;
+const TOKEN = new RegExp(
+  String.raw`"([^"\n]{1,300})"${AFTER_QUOTE}|'([^'\n]{1,300})'${AFTER_QUOTE}|[^\s"'\x60]+`,
+  "g",
+);
 const MAX_TOKEN = 1_024;
 const OPENERS = "([{<";
 const CLOSERS = ")]}>";
@@ -141,12 +145,14 @@ export function refLabel(ref: FileRef): string {
 type Candidate = { start: number; end: number; ref: FileRef };
 
 function candidateOf(match: RegExpExecArray, index: FileIndex): Candidate | null {
-  const quoted = match[1] ?? match[2];
+  const quoted = match[1] ?? match[3];
 
   if (quoted !== undefined) {
-    const ref = withPosition(quoted, index);
+    const suffix = match[2] ?? match[4] ?? "";
+    const ref = withPosition(`${quoted}${suffix}`, index);
+    const end = match.index + (suffix === "" ? 1 + quoted.length : match[0].length);
 
-    return ref && { start: match.index + 1, end: match.index + 1 + quoted.length, ref };
+    return ref && { start: match.index + 1, end, ref };
   }
 
   if (match[0].length > MAX_TOKEN) {
@@ -171,8 +177,9 @@ export function scanFileRefs(text: string, index: FileIndex): ScanPart[] {
 
     if (found === null) {
       /* stray quote must not hide later paths */
-      TOKEN.lastIndex =
-        match[1] !== undefined || match[2] !== undefined ? match.index + 1 : TOKEN.lastIndex;
+      const quoted = match[1] !== undefined || match[3] !== undefined;
+
+      TOKEN.lastIndex = quoted ? match.index + 1 : TOKEN.lastIndex;
       continue;
     }
 

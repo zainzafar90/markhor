@@ -13,10 +13,20 @@ pub fn may_open_outside(url: &Url) -> bool {
     }
 
     let host = url.host_str();
-
-    EDITOR_HOSTS
+    let known = EDITOR_HOSTS
         .iter()
-        .any(|(scheme, hosts)| *scheme == url.scheme() && host.is_some_and(|h| hosts.contains(&h)))
+        .any(|(scheme, hosts)| *scheme == url.scheme() && host.is_some_and(|h| hosts.contains(&h)));
+
+    known && is_plain_editor_path(url, host)
+}
+
+/* markhor builds no query, fragment or other remote kind */
+fn is_plain_editor_path(url: &Url, host: Option<&str>) -> bool {
+    if url.query().is_some() || url.fragment().is_some() {
+        return false;
+    }
+
+    host != Some("vscode-remote") || url.path().starts_with("/ssh-remote+")
 }
 
 #[cfg(test)]
@@ -61,6 +71,10 @@ mod tests {
             "zed://extension/evil",
             "zed://vscode-remote/x",
             "vscode://ssh/x",
+            "vscode://file/Users/me/a.ts?windowId=_blank",
+            "zed://file/Users/me/a.ts#frag",
+            "vscode://vscode-remote/wsl+Ubuntu/home/me/a.ts",
+            "vscode://vscode-remote/dev-container+abc/work/a.ts",
             "jetbrains://gateway/x",
             "file:///etc/passwd",
             "javascript:alert(1)",
