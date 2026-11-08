@@ -25,8 +25,8 @@ clap = { workspace = true }
 futures = { workspace = true }
 hyper = { workspace = true }
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "webpki-tokio"] }
-jiff = { workspace = true }
 hyper-util = { workspace = true }
+jiff = { workspace = true }
 libc = { workspace = true }
 p256 = { workspace = true }
 rand_core = { workspace = true }
