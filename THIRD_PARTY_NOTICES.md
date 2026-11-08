@@ -1,5 +1,8 @@
 # Third-party notices
 
+Code ported from T3 Code (MIT) is credited where it lives: `apps/web/NOTICE.md` and the `NOTICE.md` in
+`crates/adapter-acp`, `crates/adapter-cursor` and `crates/adapter-opencode`.
+
 ## Zeron (MIT)
 
 Source: https://github.com/zeronsh/comet. Markhor's mobile apps borrow structure and code from these files, rewritten for Markhor.
@@ -34,6 +37,16 @@ Source: https://github.com/zeronsh/comet. Markhor's mobile apps borrow structure
 | `apps/android/app/src/main/java/local/markhor/mobile/deck/DeckList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
 | `apps/android/app/src/main/java/local/markhor/mobile/deck/DeckCard.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
 | `apps/android/app/src/main/java/local/markhor/mobile/ask/AskQuestionSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/QuestionPanel.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/chat/ChatScreen.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionScreen.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/chat/ChatModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/` and `transcript/` (structure)` |
+| `apps/android/app/src/main/java/local/markhor/mobile/chat/ChatRowList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/` and `transcript/` (structure)` |
+| `apps/android/app/src/main/java/local/markhor/mobile/chat/ChatSettingsSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/` (structure)` |
+| `apps/android/app/src/main/java/local/markhor/mobile/composer/ComposerBar.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/Composer.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/composer/ComposerModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/ComposerModel.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/composer/ComposerSurface.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/ComposerSurface.kt` |
+| `apps/ios/Markhor/Chat/ChatFrameRelay.swift` | `apps/ios/Zeron/Transcript/FrameRelay.swift` |
+| `apps/ios/Markhor/Composer/ComposerAttachmentPicker.swift` | `apps/ios/Zeron/Composer/AttachmentPicker.swift` |
+| `apps/ios/Markhor/Composer/ComposerBar.swift` | `apps/ios/Zeron/Composer/ComposerBar.swift` |
 
 ```
 MIT License
