@@ -142,6 +142,7 @@ pub fn run() -> tauri::Result<()> {
         .invoke_handler(tauri::generate_handler![
             commands::shell_page_token,
             commands::shell_first_rows,
+            commands::shell_global_shortcut,
             commands::local_state,
             commands::local_retry,
             commands::local_start,

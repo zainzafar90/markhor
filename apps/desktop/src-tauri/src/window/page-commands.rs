@@ -4,6 +4,7 @@ use crate::platform::keychain;
 use crate::server::origin::origin_of;
 use crate::shell::connect::connect;
 use crate::shell::own::start_own;
+use crate::shell::settings;
 use crate::shell::state::{Phase, Shell};
 use crate::shell::switch::connect_address;
 use crate::window::main::PROBE_ENV;
@@ -86,4 +87,10 @@ pub async fn local_connect(
     name: Option<String>,
 ) -> Result<(), String> {
     connect_address(&app, &address, name.as_deref()).await
+}
+
+/* read-only row in the page's shortcut list */
+#[tauri::command]
+pub fn shell_global_shortcut(shell: State<'_, Shell>) -> Result<Option<String>, String> {
+    settings::load(&shell.settings_path).map(|loaded| loaded.global_shortcut)
 }

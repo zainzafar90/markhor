@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { SettingsGroup, SettingsRow } from "../settings/page/settings-row.tsx";
 import type { CollisionEnv } from "./shortcut-collision.ts";
 import { fixedRows } from "./shortcut-fixed-rows.ts";
+import { useGlobalRow } from "./shortcut-global-key.ts";
 
 /* these cannot be rebound and count as taken */
 export function ShortcutFixedList(props: {
@@ -13,7 +14,9 @@ export function ShortcutFixedList(props: {
     .toLowerCase()
     .split(/\s+/)
     .filter((word) => word !== "");
-  const rows = fixedRows(props.env).filter((row) =>
+  const global = useGlobalRow();
+  const all = global === null ? fixedRows(props.env) : [...fixedRows(props.env), global];
+  const rows = all.filter((row) =>
     words.every((word) => `${row.label} ${row.shown} fixed`.toLowerCase().includes(word)),
   );
 
