@@ -8,7 +8,13 @@ const STATES = new WeakMap<MockJournal, AntigravityView>();
 
 function current(journal: MockJournal): AntigravityView {
   return (
-    STATES.get(journal) ?? { status: "not_installed", version: null, loaded: false, problem: null }
+    STATES.get(journal) ?? {
+      status: "not_installed",
+      version: null,
+      loaded: false,
+      problem: null,
+      authorization_url: null,
+    }
   );
 }
 
@@ -39,6 +45,7 @@ export function mockAntigravityApi(journal: MockJournal, read: Run, write: Run):
           version: "1.4.5",
           loaded: false,
           problem: null,
+          authorization_url: null,
         });
 
         return ok(202, next);
@@ -55,13 +62,22 @@ export function mockAntigravityApi(journal: MockJournal, read: Run, write: Run):
 
         return ok(202, put(journal, { ...view, status: "signing_in", problem: null }));
       }),
+    completeAntigravity: () =>
+      write(() => {
+        const view = current(journal);
+
+        return ok(200, put(journal, { ...view, status: "ready", authorization_url: null }));
+      }),
     cancelAntigravity: () =>
       write(() => {
         const view = current(journal);
         const back = view.version === null ? "not_installed" : "signed_out";
         const running = view.status === "installing" || view.status === "signing_in";
 
-        return ok(200, running ? put(journal, { ...view, status: back }) : view);
+        return ok(
+          200,
+          running ? put(journal, { ...view, status: back, authorization_url: null }) : view,
+        );
       }),
   };
 }

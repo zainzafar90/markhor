@@ -7,6 +7,7 @@ use super::*;
 fn launch(dir: &std::path::Path) -> Launch {
     Launch {
         shell: PathBuf::from("/bin/sh"),
+        args: vec!["-l".into()],
         folder: dir.to_path_buf(),
         env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
         cols: 80,

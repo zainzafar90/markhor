@@ -6,6 +6,8 @@ mod fake_acp;
 mod launch;
 #[path = "acp-model-list.rs"]
 mod model_list;
+#[path = "model-config.rs"]
+mod model_config;
 #[path = "permission-modes.rs"]
 mod permission_modes;
 #[path = "permission-world.rs"]

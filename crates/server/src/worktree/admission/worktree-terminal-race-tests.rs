@@ -23,6 +23,7 @@ async fn open_elsewhere(world: &crate::worktree::move_test_world::World) -> Term
             started_at: "now".into(),
             launch: Launch {
                 shell: "/bin/sh".into(),
+                args: vec!["-l".into()],
                 folder: world.project.clone(),
                 env: Vec::new(),
                 cols: 80,

@@ -117,6 +117,7 @@ impl Session {
 
         state.steer.clone_from(&environment.steer_harnesses);
         state.harnesses.clone_from(&environment.harnesses);
+        state.acp_agents.clone_from(&environment.acp_agents);
         state.environment_id = Some(environment.environment_id);
         state.machine_name.clone_from(&environment.machine_name);
 

@@ -18,6 +18,7 @@ pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
     Some(NewChat {
         project: body.project_id,
         harness: body.harness?,
+        acp_agent: body.acp_agent.clone(),
         text: record.command.text.clone(),
         attachments: record.command.attachments.clone(),
         model: record.command.settings.model.clone(),

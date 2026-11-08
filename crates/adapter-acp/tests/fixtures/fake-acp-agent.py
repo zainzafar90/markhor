@@ -90,6 +90,14 @@ def with_modes(result):
     return result
 
 
+def model_option(conf, current):
+    choices = [{"value": m, "name": m} for m in conf["available"]]
+    if conf.get("grouped"):
+        choices = [{"group": "all", "name": "All", "options": choices}]
+    return {"id": conf["id"], "name": "Model", "category": "model", "type": "select",
+            "currentValue": current, "options": choices}
+
+
 def new_session(msg_id):
     if cfg.get("auth_required_at") == "session/new":
         return fail(msg_id, -32000, "Authentication required")
@@ -99,6 +107,9 @@ def new_session(msg_id):
         result["models"] = {"currentModelId": cfg["models"]["current"],
                             "availableModels": [{"modelId": m, "name": m}
                                                 for m in cfg["models"]["available"]]}
+    if "model_config" in cfg:
+        conf = cfg["model_config"]
+        result["configOptions"] = [model_option(conf, conf["current"])]
     if cfg.get("close_stdin"):
         os.close(0)
     reply(msg_id, with_modes(result))
@@ -197,6 +208,9 @@ while True:
             update(cfg.get("mode_session", msg["params"]["sessionId"]), {"sessionUpdate": "current_mode_update",
                                                 "currentModeId": cfg["mode_on_set_model"]})
         reply(msg_id, {})
+    elif method == "session/set_config_option":
+        conf = cfg["model_config"]
+        reply(msg_id, {"configOptions": [model_option(conf, msg["params"]["value"])]})
     elif method == "session/set_mode":
         if cfg.get("set_mode_error"):
             fail(msg_id, -32000, "no such mode")

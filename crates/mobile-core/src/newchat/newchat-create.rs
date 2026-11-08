@@ -1,6 +1,7 @@
 use std::str::FromStr;
 use std::sync::{Arc, PoisonError};
 
+use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::attachment::MAX_FILES_PER_MESSAGE;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{AttachmentId, ConversationId, ProjectId};
@@ -19,6 +20,8 @@ use crate::wire::wire_result::into_core;
 pub struct NewChat {
     pub project: Option<ProjectId>,
     pub harness: Harness,
+    /* set only with the acp harness */
+    pub acp_agent: Option<AcpAgentId>,
     pub text: String,
     pub attachments: Vec<AttachmentId>,
     pub model: Option<String>,
@@ -58,6 +61,7 @@ impl NewChat {
         Ok(Self {
             project: project.as_deref().map(project_id).transpose()?,
             harness: harness_of(agent)?,
+            acp_agent: None,
             text,
             attachments: attachments
                 .iter()
@@ -85,6 +89,7 @@ impl NewChat {
             pairing_id,
             self.project,
             self.harness.as_str(),
+            self.acp_agent,
             self.model,
             self.base,
             self.attachments,
@@ -99,7 +104,7 @@ impl NewChat {
             title: None,
             cwd: None,
             harness: Some(self.harness),
-            acp_agent: None,
+            acp_agent: self.acp_agent.clone(),
             project_id: self.project,
             mode: self.base.as_ref().map(|_| ConversationMode::Worktree),
             subagents: None,

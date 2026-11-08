@@ -45,6 +45,8 @@ pub mod shared;
 pub mod shell;
 #[path = "terminal-stream.rs"]
 pub mod stream;
+#[path = "terminal-sign-in.rs"]
+pub mod sign_in;
 #[path = "terminal-supervise.rs"]
 pub mod supervise;
 #[path = "terminal-track.rs"]

@@ -38,6 +38,7 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
             started_at: "now".into(),
             launch: Launch {
                 shell: "/bin/sh".into(),
+                args: vec!["-l".into()],
                 folder: elsewhere.path().to_path_buf(),
                 env: Vec::new(),
                 cols: 80,

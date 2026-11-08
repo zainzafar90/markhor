@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use markhor_adapter_acp::AuthState;
+use markhor_adapter_acp::{AuthState, SignInLink};
 use markhor_contract::antigravity::AntigravityProblem;
 use tokio::sync::watch;
 
@@ -22,6 +22,8 @@ pub struct State {
     pub job: Job,
     pub problem: Option<AntigravityProblem>,
     auth: Option<(Instant, AuthState)>,
+    /* Google page of the sign-in now waiting */
+    link: Option<SignInLink>,
 }
 
 impl State {
@@ -30,6 +32,7 @@ impl State {
             job: Job::Idle,
             problem: None,
             auth: None,
+            link: None,
         }
     }
 
@@ -47,6 +50,7 @@ impl State {
         self.job = Job::Running(kind, stop);
         self.problem = None;
         self.auth = None;
+        self.link = None;
 
         cancel
     }
@@ -55,6 +59,17 @@ impl State {
         self.job = Job::Idle;
         self.problem = problem;
         self.auth = None;
+        self.link = None;
+    }
+
+    pub fn set_link(&mut self, link: SignInLink) {
+        if self.running() == Some(Kind::SignIn) {
+            self.link = Some(link);
+        }
+    }
+
+    pub fn link(&self) -> Option<SignInLink> {
+        self.link.clone()
     }
 
     pub fn cancel(&self) -> bool {

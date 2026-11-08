@@ -7,6 +7,7 @@ use crate::acp_call::{CallError, await_response};
 use crate::acp_init::AgentCaps;
 use crate::acp_io::Conn;
 use crate::acp_load::await_load;
+use crate::acp_model_menu::model_menu;
 use crate::acp_timeouts::Timeouts;
 use crate::acp_wire::METHOD_NOT_FOUND;
 
@@ -25,6 +26,7 @@ pub struct Opened {
     pub session_id: String,
     pub current_model: Option<String>,
     pub models: Vec<String>,
+    pub model_config_id: Option<String>,
     pub modes: Option<Modes>,
     pub lost: Option<RunNotice>,
 }
@@ -71,21 +73,12 @@ pub fn session_unrestorable(error: &CallError) -> bool {
 }
 
 pub fn parse_models(response: &Value) -> (Option<String>, Vec<String>) {
-    let models = response.get("models");
-    let current = models
-        .and_then(|models| models.get("currentModelId"))
-        .and_then(Value::as_str)
-        .map(str::to_owned);
-    let offered = models
-        .and_then(|models| models.get("availableModels"))
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|model| model.get("modelId").and_then(Value::as_str))
-        .map(str::to_owned)
-        .collect();
+    let menu = model_menu(response);
 
-    (current, offered)
+    (
+        menu.current,
+        menu.choices.into_iter().map(|(id, _)| id).collect(),
+    )
 }
 
 /* unreadable modes must not pass as no modes */
@@ -112,6 +105,7 @@ fn opened(session_id: String, response: &Value, lost: Option<RunNotice>) -> Open
         session_id,
         current_model,
         models,
+        model_config_id: model_menu(response).config_id,
         modes: parse_modes(response),
         lost,
     }

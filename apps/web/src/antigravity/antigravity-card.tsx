@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { AntigravityAction } from "./antigravity-actions.tsx";
+import { AntigravityLink } from "./antigravity-link.tsx";
 import { antigravityRow } from "./antigravity-model.ts";
 import { useAntigravity } from "./use-antigravity.ts";
 
@@ -37,6 +38,7 @@ export function AntigravityCard(props: { session: AppSession }): ReactElement | 
           </div>
         </dl>
       )}
+      <AntigravityLink control={control} />
       <div className="agents-actions">
         <AntigravityAction row={row} control={control} />
       </div>

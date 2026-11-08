@@ -50,6 +50,7 @@ export function createLazyClients(call: HttpCall): LazyClients {
         getAntigravity: true,
         installAntigravity: true,
         signInAntigravity: true,
+        completeAntigravity: true,
         cancelAntigravity: true,
       },
       () =>

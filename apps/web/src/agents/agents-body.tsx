@@ -6,6 +6,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
 import { AntigravityCard } from "../antigravity/antigravity-card.tsx";
+import { AcpSignInCards } from "./acp-sign-in-card.tsx";
 import { AgentCard } from "./agent-card.tsx";
 import type { TerminalAnswer } from "./agent-card-model.ts";
 import { agentsQuery, refreshAgents } from "./agents-queries.ts";
@@ -85,6 +86,7 @@ export function AgentsBody(props: {
               />
             ))}
             <AntigravityCard session={session} />
+            <AcpSignInCards session={session} />
           </ul>
         )}
         {agents !== undefined && <UsageRefreshLine query={query} shown="these agents" />}

@@ -23,6 +23,7 @@ pub fn start_with(idle_limit: Duration) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let launch = Launch {
         shell: PathBuf::from("/bin/sh"),
+        args: vec!["-l".into()],
         folder: dir.path().to_path_buf(),
         env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
         cols: 80,

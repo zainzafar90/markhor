@@ -18,6 +18,18 @@ pub struct OpenTerminal {
     pub rows: u16,
 }
 
+/* the agent's own login; no chat */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpenSignInTerminal {
+    pub terminal_id: TerminalId,
+    /* absent: the agent's first terminal method */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub method_id: Option<String>,
+    pub cols: u16,
+    pub rows: u16,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EndReason {

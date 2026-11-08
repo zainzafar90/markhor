@@ -6,6 +6,7 @@ use super::*;
 
 fn method(name: &str, terminal_args: Option<&[&str]>) -> AuthMethod {
     AuthMethod {
+        terminal_env: Ok(Vec::new()),
         id: "m".to_owned(),
         name: name.to_owned(),
         terminal_args: terminal_args.map(|args| args.iter().map(|arg| (*arg).to_owned()).collect()),

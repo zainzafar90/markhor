@@ -50,3 +50,32 @@ fn a_remembered_check_is_dropped_when_a_job_starts_or_ends() {
 
     assert_eq!(state.fresh_auth(), None);
 }
+
+#[test]
+fn a_link_is_kept_only_while_a_sign_in_runs() {
+    let link = SignInLink {
+        authorization_url: "https://accounts.google.com/x".to_owned(),
+        redirect_uri: "http://127.0.0.1:2000/".to_owned(),
+        state: "s".to_owned(),
+    };
+    let mut state = State::new();
+
+    state.set_link(link.clone());
+
+    assert_eq!(state.link(), None);
+
+    state.begin(Kind::Install);
+    state.set_link(link.clone());
+
+    assert_eq!(state.link(), None);
+
+    state.end(None);
+    state.begin(Kind::SignIn);
+    state.set_link(link.clone());
+
+    assert_eq!(state.link(), Some(link));
+
+    state.end(None);
+
+    assert_eq!(state.link(), None);
+}

@@ -2,7 +2,8 @@ use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_newchat::{
-    AgentOption, BranchList, FolderPage, NewChatChoices, ProjectOption, ResumedNewChat,
+    AcpAgentOption, AgentOption, BranchList, FolderPage, NewChatChoices, ProjectOption,
+    ResumedNewChat,
 };
 use crate::ffi::ffi_records_settings::ModelsView;
 use crate::newchat::newchat_create::NewChat;
@@ -39,6 +40,36 @@ impl MarkhorClient {
     /* empty until the first sync */
     pub fn agents(&self) -> Vec<AgentOption> {
         self.session.agent_options()
+    }
+
+    /* empty until the first sync */
+    pub fn acp_agents(&self) -> Vec<AcpAgentOption> {
+        self.session.acp_agent_options()
+    }
+
+    /* model rides the first message */
+    pub async fn create_acp_chat_with(
+        &self,
+        project_id: Option<String>,
+        acp_agent: String,
+        text: String,
+        attachment_ids: Vec<String>,
+        choices: NewChatChoices,
+    ) -> Result<String, CoreError> {
+        let session = self.session.clone();
+        let input = NewChat::parse_acp(project_id, &acp_agent, text, attachment_ids)?
+            .with_choices(choices)?;
+
+        self.run(async move { session.create_chat(input).await })
+            .await
+    }
+
+    /* that agent's own models; empty when unknown */
+    pub async fn new_chat_acp_models(&self, acp_agent: String) -> Result<ModelsView, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.new_chat_acp_models(acp_agent).await })
+            .await
     }
 
     /* model on the message, branch on create */

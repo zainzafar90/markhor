@@ -28,7 +28,7 @@ const ACP = [
 ];
 
 function antigravity(status: AntigravityView["status"]): AntigravityView {
-  return { status, version: null, loaded: false, problem: null };
+  return { status, version: null, loaded: false, problem: null, authorization_url: null };
 }
 
 test("ACP agents the server lists become configured entries, with a dark lamp", () => {

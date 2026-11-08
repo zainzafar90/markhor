@@ -1,3 +1,4 @@
+use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::attachment::{AttachmentStatus, NewAttachment};
 use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use markhor_contract::event::ResolveAction;
@@ -53,6 +54,13 @@ pub async fn all_models(transport: &Transport) -> ApiResult<ModelsReply> {
 
 pub async fn models(transport: &Transport, harness: Harness) -> ApiResult<ModelsReply> {
     let query = query_string(&[("harness", Some(harness.as_str().to_owned()))]);
+
+    call(transport, Request::get(format!("/v1/models{query}"))).await
+}
+
+/* one ACP agent's own list */
+pub async fn acp_models(transport: &Transport, agent: &AcpAgentId) -> ApiResult<ModelsReply> {
+    let query = query_string(&[("acp_agent", Some(agent.to_string()))]);
 
     call(transport, Request::get(format!("/v1/models{query}"))).await
 }

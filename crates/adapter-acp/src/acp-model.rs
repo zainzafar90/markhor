@@ -28,6 +28,20 @@ pub fn model_plan(wanted: Option<&str>, opened: &Opened) -> ModelPlan {
     }
 }
 
+/* option id first, set_model otherwise */
+fn switch_call(opened: &Opened, model: &str) -> (&'static str, serde_json::Value) {
+    match &opened.model_config_id {
+        Some(config) => (
+            "session/set_config_option",
+            json!({ "sessionId": opened.session_id, "configId": config, "value": model }),
+        ),
+        None => (
+            "session/set_model",
+            json!({ "sessionId": opened.session_id, "modelId": model }),
+        ),
+    }
+}
+
 pub async fn apply_model(
     conn: &mut Conn,
     wanted: Option<&str>,
@@ -41,13 +55,13 @@ pub async fn apply_model(
             wanted.unwrap_or_default()
         )),
         ModelPlan::Switch => {
-            let params = json!({ "sessionId": opened.session_id, "modelId": wanted });
-            let id = conn.request("session/set_model", &params);
+            let (method, params) = switch_call(opened, wanted.unwrap_or_default());
+            let id = conn.request(method, &params);
 
             await_response(conn, id, timeouts.set_model, |_, _| {})
                 .await
                 .map(|_| ())
-                .map_err(|error| describe("session/set_model", &error))
+                .map_err(|error| describe(method, &error))
         }
     }
 }

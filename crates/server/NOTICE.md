@@ -6,8 +6,17 @@ rewritten, not copied verbatim.
 - `src/antigravity/antigravity-pin.rs`, `src/antigravity/antigravity-install.rs`: the Antigravity release
   layout, an entry (`agy_acp_server.par`) beside its `localharness_external` harness, and an install that
   refuses an archive missing either (from `apps/server/src/provider/antigravityRelease.ts` and
-  `AntigravityInstallation.ts`). The sign-in browser shim and the other Antigravity sign-in methods
-  (`oauth-business`, `gemini-api-key`, `agent-platform`) are not ported.
+  `AntigravityInstallation.ts`). The other Antigravity sign-in methods (`oauth-business`, `gemini-api-key`,
+  `agent-platform`) are not ported.
+- `src/antigravity/antigravity-callback.rs`, `src/antigravity/antigravity-service.rs`: a remote sign-in. The
+  person pastes the redirect URL from their browser, it is checked against the pending sign-in, and one GET
+  goes to the agent's loopback listener with a 10 second limit (from `apps/server/src/provider/antigravityCallback.ts`
+  and `AntigravityAuth.ts`). The check itself lives in `crates/adapter-acp` (see its `NOTICE.md`).
+- `src/terminal/terminal-sign-in.rs`: an ACP agent's terminal sign-in runs the agent binary with its own
+  arguments plus the method's `args`, and the method's `env`, in a terminal tied to no chat (from
+  `packages/provider-acp-registry/src/server/auth.ts`, `runTerminal`). The environment is the agent's
+  allowlist plus the method's variables, not the whole server environment; the sign-in check after the
+  command ends is the agent's next session, not a separate check.
 - `src/terminal/terminal-viewer-sizes.rs`, `src/terminal/terminal-session-size.rs`: sizing the shared PTY to the
   smallest attached viewer, one viewer per client, with an unattached caller unable to resize (from
   `apps/server/src/terminal/Manager.ts` `sharedViewerGrid` and `resizeLocked`). The viewer key is the device, not

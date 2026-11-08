@@ -8,7 +8,14 @@ import {
 import { antigravityRow, isAntigravityBusy } from "./antigravity-model.ts";
 
 function view(patch: Partial<AntigravityView> = {}): AntigravityView {
-  return { status: "ready", version: "1.4.5", loaded: true, problem: null, ...patch };
+  return {
+    status: "ready",
+    version: "1.4.5",
+    loaded: true,
+    problem: null,
+    authorization_url: null,
+    ...patch,
+  };
 }
 
 test("each state offers the one action that moves it forward", () => {

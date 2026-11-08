@@ -12,6 +12,7 @@ use crate::terminal::pty::Pty;
 
 pub struct Launch {
     pub shell: PathBuf,
+    pub args: Vec<OsString>,
     pub folder: PathBuf,
     pub env: Vec<(OsString, OsString)>,
     pub cols: u16,
@@ -66,7 +67,7 @@ fn spawn_shell(launch: &Launch, slave: &OwnedFd) -> Result<Child, String> {
     let mut command = Command::new(&launch.shell);
 
     command
-        .arg("-l")
+        .args(&launch.args)
         .current_dir(&launch.folder)
         .env_clear()
         .envs(launch.env.iter().map(|(name, value)| (name, value)))

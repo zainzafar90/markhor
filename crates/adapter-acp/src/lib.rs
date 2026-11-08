@@ -28,6 +28,8 @@ mod acp_load;
 mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
+#[path = "acp-model-menu.rs"]
+mod acp_model_menu;
 #[path = "acp-model-list.rs"]
 mod acp_model_list;
 #[path = "acp-permission.rs"]
@@ -46,11 +48,21 @@ mod acp_session;
 mod acp_setup;
 #[path = "acp-sign-in.rs"]
 mod acp_sign_in;
+#[path = "acp-sign-in-callback.rs"]
+mod acp_sign_in_callback;
+#[path = "acp-sign-in-link.rs"]
+mod acp_sign_in_link;
+#[path = "acp-sign-in-query.rs"]
+mod acp_sign_in_query;
+#[path = "acp-sign-in-stderr.rs"]
+mod acp_sign_in_stderr;
 #[path = "acp-spec.rs"]
 mod acp_spec;
 #[cfg(test)]
 #[path = "acp-test-request.rs"]
 mod acp_test_request;
+#[path = "acp-terminal-login.rs"]
+mod acp_terminal_login;
 #[path = "acp-timeouts.rs"]
 mod acp_timeouts;
 #[path = "acp-tool.rs"]
@@ -73,5 +85,8 @@ mod acp_wire;
 pub use acp_adapter::AcpAdapter;
 pub use acp_directory::AcpDirectory;
 pub use acp_sign_in::{AuthState, GOOGLE_METHOD, SignInError, check_auth, sign_in};
+pub use acp_sign_in_callback::{Callback, CallbackRefusal, check_callback};
+pub use acp_sign_in_link::SignInLink;
 pub use acp_spec::{AcpAgentSpec, BASE_ENV, SpecError};
+pub use acp_terminal_login::{TerminalCommand, TerminalLogin, terminal_command, terminal_login};
 pub use acp_timeouts::Timeouts;

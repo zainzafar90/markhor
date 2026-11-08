@@ -53,13 +53,26 @@ pub fn spawn_agent(
     cwd: &str,
     origin: Option<&str>,
 ) -> Result<(ProcessGroup, Pipes), AdapterError> {
+    spawn_agent_with(spec, cwd, origin, &[])
+}
+
+pub fn spawn_agent_with(
+    spec: &AcpAgentSpec,
+    cwd: &str,
+    origin: Option<&str>,
+    extra_env: &[(&str, &str)],
+) -> Result<(ProcessGroup, Pipes), AdapterError> {
     if !is_executable(&spec.command) {
         return Err(AdapterError::BinaryNotFound(
             spec.command.display().to_string(),
         ));
     }
 
-    let mut child = agent_command(spec, cwd, origin, |name| std::env::var_os(name))
+    let mut command = agent_command(spec, cwd, origin, |name| std::env::var_os(name));
+
+    command.envs(extra_env.iter().copied());
+
+    let mut child = command
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", spec.command.display())))?;
     let pipes = match (child.stdin.take(), child.stdout.take(), child.stderr.take()) {

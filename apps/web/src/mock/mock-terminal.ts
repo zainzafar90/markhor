@@ -4,6 +4,9 @@ import type { MockJournal } from "./mock-journal.ts";
 import { close, input, mockTerminals, open, state, stream } from "./mock-terminal-ops.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 
+/* the server's nil sign-in chat id */
+const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
+
 export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): TerminalApi {
   const env = journal.environmentId;
   const access = (): TerminalAccess => ({
@@ -34,6 +37,8 @@ export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): Te
       ),
     openTerminal: (chatId, body) =>
       write(() => open(journal, chatId, body.terminal_id, body.cols, body.rows)),
+    openSignInTerminal: (_agent, body) =>
+      write(() => open(journal, SIGN_IN_CHAT, body.terminal_id, body.cols, body.rows)),
     resizeTerminal: (terminalId, body) =>
       write(() => {
         const terminal = state(journal).terminals.get(terminalId);
