@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use markhor_contract::agent_input_select::{Input, next_input};
 use markhor_contract::agent_stdout_lines::AgentLines;
 use markhor_contract::session_grant::GrantNotices;
 use tokio::process::{Child, ChildStdout};
@@ -149,9 +150,17 @@ impl Driver {
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
-                decision = self.decisions.recv(), if self.decisions_open => self.on_decision(decision),
-                answer = self.answers.recv(), if self.answers_open => self.on_answer(answer),
-                steer = self.steering.inbox.next(), if !self.waiting_wake && self.steering.inbox.listening() => self.on_steer(steer),
+                input = next_input(
+                    self.timeouts.select,
+                    self.decisions_open.then(|| self.decisions.recv()),
+                    self.answers_open.then(|| self.answers.recv()),
+                    (!self.waiting_wake && self.steering.inbox.listening())
+                        .then(|| self.steering.inbox.next()),
+                ) => match input {
+                    Input::Decision(decision) => self.on_decision(decision),
+                    Input::Answer(answer) => self.on_answer(answer),
+                    Input::Steer(steer) => self.on_steer(steer),
+                },
                 _ = Escalation::ready(escalation, group), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return self.held_or(Outcome::NoResult(Some(self.watchdog_reason()))).await;

@@ -1,3 +1,4 @@
+use markhor_contract::agent_input_select::{Input, next_input};
 use tokio::time::{Instant, sleep_until};
 
 use crate::drive_state::{Driver, Outcome, Phase};
@@ -53,17 +54,18 @@ impl Driver {
                 changed = self.channels.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
-                decision = self.channels.decisions.recv(), if self.decisions_open => match decision {
-                    Some(decision) => self.on_decision(decision),
-                    None => self.decisions_open = false,
-                },
-                answer = self.channels.answers.recv(), if self.answers_open => match answer {
-                    Some(answer) => self.on_answer(answer),
-                    None => self.answers_open = false,
-                },
-                steer = self.channels.steers.recv(), if self.steers_open => match steer {
-                    Some(steer) => self.on_steer(steer),
-                    None => self.steers_open = false,
+                input = next_input(
+                    self.timeouts.select,
+                    self.decisions_open.then(|| self.channels.decisions.recv()),
+                    self.answers_open.then(|| self.channels.answers.recv()),
+                    self.steers_open.then(|| self.channels.steers.recv()),
+                ) => match input {
+                    Input::Decision(Some(decision)) => self.on_decision(decision),
+                    Input::Decision(None) => self.decisions_open = false,
+                    Input::Answer(Some(answer)) => self.on_answer(answer),
+                    Input::Answer(None) => self.answers_open = false,
+                    Input::Steer(Some(steer)) => self.on_steer(steer),
+                    Input::Steer(None) => self.steers_open = false,
                 },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(dialog_expiry.unwrap_or(self.started)), if dialog_expiry.is_some() => {
