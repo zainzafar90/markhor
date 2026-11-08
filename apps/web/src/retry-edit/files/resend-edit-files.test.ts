@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Tile, TileState } from "../../attachments/attachment-tile.ts";
-import { editFilesGate, filesToSend } from "./resend-edit-files.ts";
+import { failureMessage } from "../../api/markhor-api.ts";
+import { blockedFiles, editFilesGate, filesToSend } from "./resend-edit-files.ts";
 
 function tile(id: string, state: TileState): Tile {
   return {
@@ -51,4 +52,11 @@ test("an edit sends the kept copies first, then the new files", () => {
 
 test("a retry sends only the kept copies", () => {
   assert.deepEqual(filesToSend(["c1"], ["n1"], null), ["c1"]);
+});
+
+test("a blocked gate becomes a refusal that carries its message", () => {
+  const result = blockedFiles("Wait for the new files to finish uploading.");
+
+  assert.equal(result.kind, "rejected");
+  assert.ok(failureMessage(result, () => undefined).includes("Wait for the new files"));
 });
