@@ -12,6 +12,26 @@ use crate::tray::state::Link;
 use crate::window::menu::refresh_app_menu;
 use crate::window::nav::show_server;
 
+fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
+    CapabilityBuilder::new(format!("server-{id}"))
+        .remote(format!("{origin}/*"))
+        .window("main-*")
+        .permission("allow-shell-page-token")
+        .permission("allow-shell-first-rows")
+        .permission("allow-dictation-start")
+        .permission("allow-dictation-stop")
+        .permission("allow-dictation-cancel")
+        .permission("allow-dictation-languages")
+        .permission("allow-dictation-open-settings")
+        .permission("allow-speech-speak")
+        .permission("allow-speech-pause")
+        .permission("allow-speech-resume")
+        .permission("allow-speech-stop")
+        .permission("allow-preview-pop-out")
+        .permission("core:window:allow-start-dragging")
+        .permission("core:window:allow-internal-toggle-maximize")
+}
+
 /* only this server's pages may report */
 fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
     let shell = app.state::<Shell>();
@@ -29,25 +49,7 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
         .collect();
-    let capability = CapabilityBuilder::new(format!("server-{id}"))
-        .remote(format!("{origin}/*"))
-        .window("*")
-        .permission("allow-shell-page-token")
-        .permission("allow-shell-first-rows")
-        .permission("allow-dictation-start")
-        .permission("allow-dictation-stop")
-        .permission("allow-dictation-cancel")
-        .permission("allow-dictation-languages")
-        .permission("allow-dictation-open-settings")
-        .permission("allow-speech-speak")
-        .permission("allow-speech-pause")
-        .permission("allow-speech-resume")
-        .permission("allow-speech-stop")
-        .permission("allow-preview-pop-out")
-        .permission("core:window:allow-start-dragging")
-        .permission("core:window:allow-internal-toggle-maximize");
-
-    app.add_capability(capability)
+    app.add_capability(server_capability(&id, origin))
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;
     shell.lock().allowed_origins.push(origin.to_owned());
     Ok(())
@@ -162,6 +164,22 @@ pub fn attach_or_fail(app: &AppHandle, candidate: Candidate, pair_url: Option<St
 
 #[cfg(test)]
 mod tests {
+    use super::server_capability;
+    use tauri::ipc::RuntimeCapability;
+
+    #[test]
+    fn page_capabilities_reach_only_main_windows() {
+        let tauri::utils::acl::capability::CapabilityFile::Capability(capability) =
+            server_capability("x", "https://server.test").build()
+        else {
+            panic!("expected one remote capability");
+        };
+        let local = include_str!("../../capabilities/local-page.json");
+
+        assert_eq!(capability.windows, ["main-*"]);
+        assert!(local.contains(r#""windows": ["main-*"]"#));
+    }
+
     #[test]
     fn server_pages_get_no_switch_power() {
         let attach = include_str!("server-attach.rs");
