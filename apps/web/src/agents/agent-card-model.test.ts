@@ -8,6 +8,7 @@ import {
   installPlan,
   signInPlan,
   updateLine,
+  updatesHere,
   versionLine,
 } from "./agent-card-model.ts";
 
@@ -152,4 +153,13 @@ test("the account line shows the label, else each signed-in provider, never a si
     "Signed in: Anthropic",
   );
   assert.equal(accountLine(view()), null);
+});
+
+test("an agent update starts only on a machine reached directly, never through the hub", () => {
+  assert.equal(updatesHere({ key: "a", label: "a", current: true, machine: { kind: "local" } }), true);
+  assert.equal(updatesHere({ key: "b", label: "b", current: false }), true);
+  assert.equal(
+    updatesHere({ key: "c", label: "c", current: false, machine: { kind: "peer", peer_id: "vps" } }),
+    false,
+  );
 });

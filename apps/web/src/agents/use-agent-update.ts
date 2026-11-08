@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView, AgentUpdateView } from "../contract/agent/agent-cli-contract.ts";
+import { updatesHere } from "./agent-card-model.ts";
 import { agentUpdateKey, agentUpdateQuery, invalidateAgents } from "./agents-queries.ts";
 
 export type AgentUpdateControl = {
@@ -34,7 +35,8 @@ export function useAgentUpdate(session: AppSession, view: AgentCliView): AgentUp
   const [started, setStarted] = useState(false);
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const following = started || view.update?.outcome === "running";
+  const following =
+    updatesHere(session.environment) && (started || view.update?.outcome === "running");
   const polled = useQuery(
     agentUpdateQuery(session, view.harness, following, () => {
       setStarted(false);

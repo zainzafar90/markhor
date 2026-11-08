@@ -3,6 +3,7 @@ import type {
   AgentCliView,
   AgentUpdateView,
 } from "../contract/agent/agent-cli-contract.ts";
+import type { EnvironmentRef } from "../app/app-session.ts";
 import type { TerminalPermission } from "../contract/workspace/terminal-contract.ts";
 
 export type Tone = "ok" | "warn" | "bad" | "muted";
@@ -57,6 +58,11 @@ export function accountLine(view: AgentCliView): string | null {
 
 export function isUpdating(update: AgentUpdateView | null): boolean {
   return update?.outcome === "running";
+}
+
+/* the server refuses updates forwarded by the hub */
+export function updatesHere(environment: EnvironmentRef): boolean {
+  return environment.machine?.kind !== "peer";
 }
 
 export function canUpdate(view: AgentCliView, update: AgentUpdateView | null): boolean {

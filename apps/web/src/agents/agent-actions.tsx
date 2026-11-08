@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
-import { canUpdate, isUpdating, type LinePlan } from "./agent-card-model.ts";
+import { canUpdate, isUpdating, updatesHere, type LinePlan } from "./agent-card-model.ts";
 import { useAgentTerminal } from "./use-agent-terminal.ts";
 import type { AgentUpdateControl } from "./use-agent-update.ts";
 
@@ -45,7 +45,7 @@ export function AgentActions(props: {
 
   return (
     <div className="agents-actions">
-      {view.binary_path !== null && (
+      {view.binary_path !== null && updatesHere(props.session.environment) && (
         <button
           type="button"
           className="button small"
