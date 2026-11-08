@@ -6,6 +6,10 @@ export function canEditComment(comment: PrComment): boolean {
   return comment.can_edit === true && !comment.body_cut;
 }
 
+export function editText(typed: string | null, comment: PrComment): string {
+  return typed ?? comment.body;
+}
+
 export function commentEditWrite(comment: PrComment, text: string): PrWrite | null {
   const body = text.trim();
 

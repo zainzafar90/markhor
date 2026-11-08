@@ -2,7 +2,12 @@ import { useState, type ReactElement } from "react";
 
 import type { PrComment } from "../../contract/git/pull-request-conversation-contract.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
-import { canEditComment, commentEditWrite, likeWrite } from "../write/pr-comment-edit-model.ts";
+import {
+  canEditComment,
+  commentEditWrite,
+  editText,
+  likeWrite,
+} from "../write/pr-comment-edit-model.ts";
 import { usePrWriter } from "../write/pr-write-state.ts";
 import "../../styles/pr-comment.css";
 
@@ -13,7 +18,8 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
   const writer = usePrWriter();
   const [liked, setLiked] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(comment.body);
+  const [typed, setTyped] = useState<string | null>(null);
+  const text = editText(typed, comment);
   const sending = writer.state.kind === "sending";
   const locked = sending || !scope.online;
   const change = commentEditWrite(comment, text);
@@ -27,6 +33,7 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
       return;
     }
 
+    setTyped(null);
     setEditing(false);
   }
 
@@ -60,7 +67,7 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
             aria-label="Edit the comment"
             value={text}
             disabled={locked}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => setTyped(event.target.value)}
           />
           <div className="pr-thread-buttons">
             <button
@@ -76,7 +83,7 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
               className="button small"
               disabled={sending}
               onClick={() => {
-                setText(comment.body);
+                setTyped(null);
                 setEditing(false);
               }}
             >
