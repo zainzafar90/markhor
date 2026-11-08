@@ -97,7 +97,7 @@ async fn inspect_confirmed(
 
     let settings = ctx.store.read(|conn| load_rules(conn)).await?;
 
-    let Some(reason) = reason_for(&record, &settings).await? else {
+    let Some(reason) = reason_for(ctx, &record, &settings).await? else {
         return Ok(Decision::Skipped(
             "Worktree no longer qualifies for cleanup",
         ));

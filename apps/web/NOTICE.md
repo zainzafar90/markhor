@@ -26,6 +26,8 @@
 - Shades of Purple is left out: comet lists its licence as MIT with an additional upstream condition, which is not
   clearly permissive.
 - Outfit (headlines in setup) is by The Outfit Project Authors, SIL Open Font License 1.1, via `@fontsource-variable/outfit`.
+- `src/worktrees/cleanup/worktree-held.ts`: a chat held for usage-limit recovery never shows a Stale badge (from T3 Code
+  `apps/server/src/storageCleanup.ts`, `heldForLimitRecovery`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - The Codex plan note shown above the to-do list (`src/todo/todo-panel.tsx`) follows T3 Code's plan `explanation`
   (`apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `src/transcript/command-label/` ports the shell, PowerShell, cd, env and sudo unwrapping and its tests from T3 Code

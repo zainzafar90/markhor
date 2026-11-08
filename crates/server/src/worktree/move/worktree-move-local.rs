@@ -16,6 +16,7 @@ use crate::worktree::move_admission::require_project_idle;
 use crate::worktree::move_flush::flush_transferred;
 use crate::worktree::move_ignored::require_no_ignored_files;
 use crate::worktree::move_state::{finish, prepare, require_settled, transferred};
+use crate::worktree::move_submodules::require_no_submodules;
 use crate::worktree::patch::{
     apply_patch, changes_since, check_untracked, conflicts, copy_untracked, dirty_paths,
 };
@@ -75,6 +76,7 @@ pub async fn move_to_local(
 
     let wt = Path::new(&worktree.path);
 
+    require_no_submodules(wt).await?;
     require_no_ignored_files(wt).await?;
 
     let changes = changes_since(wt, &worktree.base_commit).await?;

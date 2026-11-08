@@ -8,6 +8,8 @@ mod error;
 mod facts;
 #[path = "checkpoint-git.rs"]
 mod git;
+#[path = "checkpoint-git-capped.rs"]
+mod git_capped;
 #[path = "checkpoint-git-command.rs"]
 mod git_command;
 #[cfg(test)]
