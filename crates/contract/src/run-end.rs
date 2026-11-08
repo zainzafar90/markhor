@@ -34,6 +34,8 @@ pub enum NoticeKind {
     Stalled,
     /* the agent's own compaction did not finish */
     CompactionFailed,
+    /* Allow could not be sent: no allow option */
+    ApprovalRefused,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,6 +59,13 @@ impl RunNotice {
     pub fn stalled(text: impl Into<String>) -> Self {
         Self {
             kind: NoticeKind::Stalled,
+            text: text.into(),
+        }
+    }
+
+    pub fn approval_refused(text: impl Into<String>) -> Self {
+        Self {
+            kind: NoticeKind::ApprovalRefused,
             text: text.into(),
         }
     }
@@ -92,6 +101,13 @@ mod tests {
         let wire = serde_json::to_value(RunNotice::compaction_failed("no").kind);
 
         assert_eq!(wire.unwrap_or_default(), "compaction_failed");
+    }
+
+    #[test]
+    fn a_refused_approval_has_its_own_wire_name() {
+        let wire = serde_json::to_value(RunNotice::approval_refused("no").kind);
+
+        assert_eq!(wire.unwrap_or_default(), "approval_refused");
     }
 
     #[test]

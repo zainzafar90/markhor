@@ -3,6 +3,7 @@ use markhor_contract::adapter::{
     AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus, TurnHandle,
 };
 use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::run_end::NoticeKind;
 use serde_json::json;
 
 use crate::fake_acp::{FakeAcp, collect, ended, run_to_end};
@@ -74,6 +75,58 @@ async fn allow_with_no_allow_option_answers_cancelled_and_never_picks_a_reject()
     run_to_end(&mut handle).await;
 
     assert_eq!(agent_answer(&fake), json!({ "outcome": "cancelled" }));
+}
+
+#[tokio::test]
+async fn a_refused_allow_is_told_to_the_person() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("edit", &[("no", "reject_once")])] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+    let (native_id, _) = until_approval(&mut handle).await;
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            answer: ApprovalAnswer::Allow,
+        })
+        .await
+        .unwrap();
+
+    let events = run_to_end(&mut handle).await;
+    let kinds: Vec<NoticeKind> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::Notice(notice) => Some(notice.kind),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(kinds, [NoticeKind::ApprovalRefused], "{events:?}");
+}
+
+#[tokio::test]
+async fn an_allowed_request_adds_no_refusal_notice() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &ALL)] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+    let (native_id, _) = until_approval(&mut handle).await;
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            answer: ApprovalAnswer::Allow,
+        })
+        .await
+        .unwrap();
+
+    let events = run_to_end(&mut handle).await;
+
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AdapterEvent::Notice(_))),
+        "{events:?}"
+    );
 }
 
 async fn session_card(fake: &FakeAcp) -> (bool, String, (AcpAdapter, TurnHandle)) {
