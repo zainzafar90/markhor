@@ -77,3 +77,35 @@ fn edits_inside_references_are_denied_over_a_permissive_agent() {
     );
     assert_eq!(effect(&rules, "external_directory", "/elsewhere/*"), "ask");
 }
+
+#[test]
+fn edits_through_a_project_symlink_into_a_reference_are_denied() {
+    let root = tempfile::TempDir::new().unwrap();
+    let real = root.path().canonicalize().unwrap();
+    let work = real.join("work");
+
+    std::fs::create_dir_all(work.join("sub")).unwrap();
+    std::fs::create_dir_all(real.join("refs")).unwrap();
+    std::os::unix::fs::symlink(real.join("refs"), work.join("sub/shortcut")).unwrap();
+
+    let reference = ReferenceDir {
+        path: real.join("refs").display().to_string(),
+        hint: None,
+    };
+
+    let mut rules = vec![json!({"action": "edit", "resource": "*", "effect": "allow"})];
+
+    rules.extend(reference_rules(&work.display().to_string(), &[reference]).unwrap());
+
+    let absolute = work.join("sub/shortcut/a.ts");
+
+    for denied in [
+        "sub/shortcut/a.ts".to_owned(),
+        "sub/shortcut".to_owned(),
+        absolute.display().to_string(),
+    ] {
+        assert_eq!(effect(&rules, "edit", &denied), "deny", "{denied}");
+    }
+
+    assert_eq!(effect(&rules, "edit", "sub/other.ts"), "allow");
+}

@@ -4,6 +4,8 @@ use markhor_contract::adapter::AdapterError;
 use markhor_contract::project::ReferenceDir;
 use serde_json::{Value, json};
 
+use crate::reference_links::link_denials;
+
 /* OpenCode matches resources lexically; send both spellings */
 pub fn reference_rules(cwd: &str, references: &[ReferenceDir]) -> Result<Vec<Value>, AdapterError> {
     let cwds = spellings(Path::new(cwd));
@@ -25,6 +27,7 @@ pub fn reference_rules(cwd: &str, references: &[ReferenceDir]) -> Result<Vec<Val
         }
     }
 
+    rules.extend(link_denials(&cwds, references));
     rules.dedup();
 
     Ok(rules)
@@ -53,7 +56,7 @@ pub fn rule(action: &str, resource: &str, effect: &str) -> Value {
     json!({ "action": action, "resource": resource, "effect": effect })
 }
 
-fn edit_denials(root: &str) -> [Value; 2] {
+pub fn edit_denials(root: &str) -> [Value; 2] {
     [
         rule("edit", root, "deny"),
         rule("edit", &format!("{root}/*"), "deny"),

@@ -81,6 +81,8 @@ mod reconcile;
 mod recover;
 #[path = "opencode-reference.rs"]
 mod reference;
+#[path = "opencode-reference-links.rs"]
+mod reference_links;
 #[cfg(test)]
 #[path = "reference-tests.rs"]
 mod reference_tests;
