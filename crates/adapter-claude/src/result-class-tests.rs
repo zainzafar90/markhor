@@ -74,3 +74,27 @@ fn a_plain_success_stays_completed_without_a_reason() {
 
     assert_eq!(end, TurnEnd::new(TurnEndStatus::Completed, None));
 }
+
+#[test]
+fn a_failed_compact_inside_a_success_result_fails_the_turn() {
+    let end = end(
+        r#"{"type":"result","subtype":"success","is_error":false,"compact_result":"failed"}"#,
+        None,
+    );
+
+    assert_eq!(end.status, TurnEndStatus::Failed);
+    assert_eq!(
+        end.error.as_deref(),
+        Some("Claude could not compact the conversation.")
+    );
+}
+
+#[test]
+fn a_finished_compact_stays_completed() {
+    let end = end(
+        r#"{"type":"result","subtype":"success","compact_result":"success"}"#,
+        None,
+    );
+
+    assert_eq!(end, TurnEnd::new(TurnEndStatus::Completed, None));
+}

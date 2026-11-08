@@ -2,6 +2,8 @@ use serde_json::Value;
 
 use crate::wire::ResultFrame;
 
+const COMPACT_FAILED: &str = "Claude could not compact the conversation.";
+
 pub fn assistant_error_text(code: &str) -> String {
     let text = match code {
         "authentication_failed" => "Authentication failed. Sign in to Claude again.",
@@ -33,8 +35,12 @@ fn is_internal_diagnostic(message: &str) -> bool {
     message.contains("[ede_diagnostic]")
 }
 
+pub fn compact_failed(result: &ResultFrame) -> bool {
+    result.compact_result.as_deref() == Some("failed")
+}
+
 pub fn result_failed(result: &ResultFrame) -> bool {
-    result.subtype != "success" || result.is_error
+    result.subtype != "success" || result.is_error || compact_failed(result)
 }
 
 pub fn result_error_text(result: &ResultFrame) -> String {
@@ -64,6 +70,10 @@ pub fn result_error_text(result: &ResultFrame) -> String {
 
     if result.is_error && !reported.is_empty() {
         return reported.to_owned();
+    }
+
+    if compact_failed(result) {
+        return COMPACT_FAILED.to_owned();
     }
 
     subtype_text(&result.subtype).to_owned()

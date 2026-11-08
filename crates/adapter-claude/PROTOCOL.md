@@ -9,7 +9,6 @@ Quirks of the Claude Code CLI that Markhor does not yet handle or test. Checked 
 - Read-only reference folders only deny `Edit` rules. Bash redirects can still write there. Unhandled, see `src/permission-args.rs`.
 - Reference folder names with glob characters go into the `Edit` deny rule unescaped. Unhandled, see `src/permission-args.rs`.
 - Subagent frames and `task_notification` are dropped. Only task list updates get through. Subagent progress and failure stay hidden. Unhandled, see `src/claude-normalize.rs`.
-- `/compact` can report `compact_result: "failed"` inside a success `result`. Markhor does not read it. Unhandled, see `src/context-window.rs`.
 - New models stream no readable thinking unless `--thinking-display summarized` is passed. Markhor does not pass it. Unhandled, see `src/claude-launch.rs`.
 - `xhigh` effort is offered on every non-Haiku model, though some models reject it. Unhandled, see `src/model-list.rs`.
 - Only 4 inherited Claude markers are stripped from the child env. Others (session id, messaging socket, effort) can make it think it is nested. Unhandled, see `src/claude-launch.rs`.

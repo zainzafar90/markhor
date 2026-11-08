@@ -149,6 +149,8 @@ pub struct ResultFrame {
     pub terminal_reason: Option<String>,
     #[serde(default)]
     pub api_error_status: Option<u64>,
+    #[serde(default)]
+    pub compact_result: Option<String>,
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
