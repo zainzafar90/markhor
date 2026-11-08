@@ -40,6 +40,9 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
   marker (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, `codexThreadRuntimeParams`).
 - `tests/fixtures/t3/thread-start-config.json`: the recorded `thread/start` config shape, trimmed of T3's extra
   tool keys, used by `src/thread-config-tests.rs` (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts`).
+- `tests/fixtures/t3/oauth-login.jsonl`: the `mcpServer/oauth/login`, `account/login/start` and completed-notification
+  shapes, trimmed from T3 Code `packages/effect-codex-app-server/src/_generated/schema.gen.ts`, used by
+  `src/mcp-login-tests.rs`. Still unproven against a live agent.
 - `src/items-collab.rs` and its tests: the `collabAgentToolCall` and `subAgentActivity` item shapes (from
   `packages/effect-codex-app-server/src/_generated/schema.gen.ts` and the `subagent` and `subagent_v2` transcripts).
 

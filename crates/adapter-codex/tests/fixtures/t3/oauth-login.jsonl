@@ -1,0 +1,7 @@
+{"dir":"out","method":"mcpServer/oauth/login","params":{"name":"linear","threadId":"thread-1","timeoutSecs":300}}
+{"dir":"in","result":{"authorizationUrl":"https://auth.example/authorize?state=abc"}}
+{"dir":"in","method":"mcpServer/oauthLogin/completed","params":{"name":"linear","success":true,"threadId":"thread-1"}}
+{"dir":"in","method":"mcpServer/oauthLogin/completed","params":{"name":"linear","success":false,"error":"access_denied"}}
+{"dir":"out","method":"account/login/start","params":{"type":"chatgpt"}}
+{"dir":"in","result":{"type":"chatgpt","authUrl":"https://auth.example/authorize","loginId":"login-1"}}
+{"dir":"in","method":"account/login/completed","params":{"loginId":"login-1","success":true}}
