@@ -17,6 +17,8 @@ pub enum LoadFailed {
     RootGone,
     #[error("a loading thread panicked")]
     Panicked,
+    #[error("loading took too long")]
+    TimedOut,
 }
 
 /* symlinked folders may not lead outside root */
@@ -165,6 +167,7 @@ pub fn load_all(
                 scope.spawn(move || {
                     chunk
                         .iter()
+                        .take_while(|_| !budget.expired())
                         .filter_map(|rel| {
                             let old = previous.get(rel.as_str()).copied();
 
@@ -178,6 +181,10 @@ pub fn load_all(
 
         for worker in workers {
             entries.extend(worker.join().map_err(|_| LoadFailed::Panicked)?);
+        }
+
+        if budget.expired() {
+            return Err(LoadFailed::TimedOut);
         }
 
         Ok(entries)

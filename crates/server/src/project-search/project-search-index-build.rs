@@ -1,6 +1,6 @@
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::project_search::index_entry::{Budget, INDEX_BYTES, Index, metadata_bytes};
 use crate::project_search::index_list::{ListFailed, list_paths};
@@ -16,6 +16,8 @@ pub enum BuildFailed {
     Task(#[from] tokio::task::JoinError),
 }
 
+const LOAD_LIMIT: Duration = Duration::from_secs(30);
+
 /* fresh listing; unchanged files keep cached text */
 pub async fn build(root: &Path, old: Option<Arc<Index>>) -> Result<Index, BuildFailed> {
     let started = Instant::now();
@@ -23,7 +25,8 @@ pub async fn build(root: &Path, old: Option<Arc<Index>>) -> Result<Index, BuildF
     let root = root.to_path_buf();
     let entries = tokio::task::spawn_blocking(move || {
         let meta: usize = paths.iter().map(|path| metadata_bytes(path)).sum();
-        let budget = Budget::new(INDEX_BYTES.saturating_sub(meta));
+        let cap = INDEX_BYTES.saturating_sub(meta);
+        let budget = Budget::with_deadline(cap, Instant::now() + LOAD_LIMIT);
 
         load_all(&root, &paths, old.as_deref(), &budget)
     })

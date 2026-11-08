@@ -93,3 +93,17 @@ fn a_missing_folder_is_an_error_not_an_empty_index() {
         Err(LoadFailed::RootGone)
     ));
 }
+
+#[test]
+fn a_load_past_its_deadline_is_an_error_not_a_partial_index() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
+
+    let late = Budget::with_deadline(1 << 20, std::time::Instant::now());
+
+    assert!(matches!(
+        load_all(dir.path(), &["a.txt".to_owned()], None, &late),
+        Err(LoadFailed::TimedOut)
+    ));
+}
