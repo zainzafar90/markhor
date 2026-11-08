@@ -1,6 +1,7 @@
 use std::borrow::Cow;
+use std::collections::HashSet;
 
-use crate::find::reference::{reference_ids, strip_references};
+use crate::find::reference::{reference_ids, strip_paragraph};
 
 /* the SQL prefilter uses these too */
 pub const HIDING_MARKS: [&str; 4] = ["](", "```", "~~~", "]:"];
@@ -19,6 +20,7 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
     let ids = reference_ids(source);
     let mut out = String::with_capacity(source.len());
     let mut open: Option<Fence> = None;
+    let mut paragraph: Vec<&str> = Vec::new();
 
     for line in source.split_inclusive('\n') {
         match open {
@@ -31,17 +33,32 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
             }
             None => match opens(line) {
                 Some((fence, end)) => {
+                    flush(&mut paragraph, &ids, &mut out);
                     open = Some(fence);
                     out.push_str(&line[..end]);
                     out.push_str(&line[line.trim_end_matches(['\r', '\n']).len()..]);
                 }
-                None if definition_id(line).is_some() => {}
-                None => strip_links(&strip_references(line, &ids), &mut out),
+                None if definition_id(line).is_some() => flush(&mut paragraph, &ids, &mut out),
+                None if line.trim().is_empty() => {
+                    flush(&mut paragraph, &ids, &mut out);
+                    out.push_str(line);
+                }
+                None => paragraph.push(line),
             },
         }
     }
 
+    flush(&mut paragraph, &ids, &mut out);
+
     Cow::Owned(out)
+}
+
+fn flush(paragraph: &mut Vec<&str>, ids: &HashSet<String>, out: &mut String) {
+    for line in strip_paragraph(paragraph, ids) {
+        strip_links(&line, out);
+    }
+
+    paragraph.clear();
 }
 
 fn indented(line: &str) -> &str {

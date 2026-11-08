@@ -56,13 +56,26 @@ function closingRun(line: string, from: number, len: number): number | null {
   return null;
 }
 
-/* [label][id] shows the label; undefined ids stay */
-export function stripReferences(line: string, ids: ReadonlySet<string>): string {
+/* a paragraph's lines: a code span may cross them */
+export function stripParagraph(lines: readonly string[], ids: ReadonlySet<string>): string[] {
   if (ids.size === 0) {
-    return line;
+    return [...lines];
   }
 
-  const live = liveMarks(line);
+  const live = liveMarks(lines.join(""));
+  let from = 0;
+
+  return lines.map((line) => {
+    const part = live.slice(from, from + line.length);
+
+    from += line.length;
+
+    return stripLine(line, part, ids);
+  });
+}
+
+/* [label][id] shows the label; undefined ids stay */
+function stripLine(line: string, live: readonly boolean[], ids: ReadonlySet<string>): string {
   let out = "";
   let kept = 0;
   let at = 0;

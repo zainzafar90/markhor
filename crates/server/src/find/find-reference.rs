@@ -80,13 +80,29 @@ fn closing_run(bytes: &[u8], mut from: usize, len: usize) -> Option<usize> {
     None
 }
 
-/* [label][id] shows the label; undefined ids stay */
-pub fn strip_references<'a>(line: &'a str, ids: &HashSet<String>) -> Cow<'a, str> {
+/* a paragraph's lines: a code span may cross them */
+pub fn strip_paragraph<'a>(lines: &[&'a str], ids: &HashSet<String>) -> Vec<Cow<'a, str>> {
     if ids.is_empty() {
-        return Cow::Borrowed(line);
+        return lines.iter().map(|line| Cow::Borrowed(*line)).collect();
     }
 
-    let live = live_marks(line);
+    let live = live_marks(&lines.concat());
+    let mut from = 0;
+
+    lines
+        .iter()
+        .map(|line| {
+            let part = &live[from..from + line.len()];
+
+            from += line.len();
+
+            strip_line(line, part, ids)
+        })
+        .collect()
+}
+
+/* [label][id] shows the label; undefined ids stay */
+fn strip_line<'a>(line: &'a str, live: &[bool], ids: &HashSet<String>) -> Cow<'a, str> {
     let bytes = line.as_bytes();
     let mut out = String::with_capacity(line.len());
     let mut kept = 0;

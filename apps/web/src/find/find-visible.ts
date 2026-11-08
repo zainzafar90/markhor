@@ -1,4 +1,4 @@
-import { normalizeId, stripReferences } from "./visible/find-visible-reference.ts";
+import { normalizeId, stripParagraph } from "./visible/find-visible-reference.ts";
 import { targetEnd } from "./find-visible-target.ts";
 
 const HIDING_MARKS = ["](", "```", "~~~", "]:"];
@@ -14,6 +14,12 @@ export function visibleText(source: string): string {
   const ids = referenceIds(source);
   let out = "";
   let open: Fence | null = null;
+  let paragraph: string[] = [];
+
+  function flush(): void {
+    out += stripParagraph(paragraph, ids).map(stripLinks).join("");
+    paragraph = [];
+  }
 
   for (const line of source.split(/(?<=\n)/)) {
     if (open !== null) {
@@ -25,12 +31,20 @@ export function visibleText(source: string): string {
     const fence = opens(line);
 
     if (fence !== null) {
+      flush();
       open = fence.fence;
       out += line.slice(0, fence.end) + line.slice(line.replace(/[\r\n]+$/, "").length);
-    } else if (definitionId(line) === null) {
-      out += stripLinks(stripReferences(line, ids));
+    } else if (definitionId(line) !== null) {
+      flush();
+    } else if (line.trim() === "") {
+      flush();
+      out += line;
+    } else {
+      paragraph.push(line);
     }
   }
+
+  flush();
 
   return out;
 }

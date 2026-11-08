@@ -23,6 +23,14 @@ test("reference syntax in code spans and escapes stays text", () => {
   assert.equal(visibleText("\\[x\\][ref] [x]\\[ref]\n[ref]: u"), "\\[x\\][ref] [x]\\[ref]\n");
 });
 
+test("a code span can open on one line and close on the next", () => {
+  assert.equal(
+    visibleText("a `[x][ref]\nstill` [y][ref]\n[ref]: u\n"),
+    "a `[x][ref]\nstill` [y]\n",
+  );
+  assert.equal(visibleText("a ` [x][ref]\n\n[y][ref]\n[ref]: u"), "a ` [x]\n\n[y]\n");
+});
+
 test("plain text comes back untouched", () => {
   assert.equal(visibleText("a **b** `c`"), "a **b** `c`");
 });

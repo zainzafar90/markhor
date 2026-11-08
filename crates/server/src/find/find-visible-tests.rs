@@ -62,6 +62,18 @@ fn reference_ids_inside_fences_stay() {
 }
 
 #[test]
+fn a_code_span_can_open_on_one_line_and_close_on_the_next() {
+    assert_eq!(
+        shown("a `[x][ref]\nstill` [y][ref]\n[ref]: u\n"),
+        "a `[x][ref]\nstill` [y]\n"
+    );
+    assert_eq!(
+        shown("a ` [x][ref]\n\n[y][ref]\n[ref]: u"),
+        "a ` [x]\n\n[y]\n"
+    );
+}
+
+#[test]
 fn reference_syntax_in_code_spans_and_escapes_stays_text() {
     assert_eq!(
         shown("`[x][ref]` and [y][ref]\n[ref]: u\n"),
