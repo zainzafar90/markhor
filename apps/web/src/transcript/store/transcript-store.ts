@@ -3,6 +3,7 @@ import { failureMessage } from "../../api/markhor-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { applyTranscriptEvent, canFold } from "./transcript-event-apply.ts";
 import { createRunTracker } from "../run/transcript-active-run.ts";
+import { createSignal } from "./transcript-signal.ts";
 import { readTranscriptPage } from "./transcript-page-read.ts";
 import { blockAtOrdinal } from "./transcript-ordinal.ts";
 import { JUMP_AFTER, type JumpTarget, type LoadAroundResult } from "../run/transcript-phase.ts";
@@ -16,8 +17,7 @@ export function createTranscriptStore(
   source: TranscriptSource,
 ): TranscriptStore {
   const blocks = createBlockIndex();
-  const phaseListeners = new Set<() => void>();
-  const missedListeners = new Set<() => void>();
+  const [phaseSignal, missedSignal] = [createSignal(), createSignal()];
   const runs = createRunTracker();
   let phase: TranscriptPhase = { kind: "loading" };
   let focus: string | null = null;
@@ -31,7 +31,7 @@ export function createTranscriptStore(
 
   function setPhase(next: TranscriptPhase): void {
     phase = next;
-    phaseListeners.forEach((listener) => listener());
+    phaseSignal.emit();
   }
 
   function readyPhase(older: OlderState): TranscriptPhase {
@@ -39,12 +39,10 @@ export function createTranscriptStore(
   }
 
   function fold(event: MarkhorEvent): void {
-    if (event.seq <= seq) {
-      return;
+    if (event.seq > seq) {
+      seq = event.seq;
+      applyTranscriptEvent(event, blocks, runs);
     }
-
-    seq = event.seq;
-    applyTranscriptEvent(event, blocks, runs);
   }
 
   async function loadPage(
@@ -162,10 +160,7 @@ export function createTranscriptStore(
     conversationId,
     blocks,
     phase: () => phase,
-    subscribePhase(listener) {
-      phaseListeners.add(listener);
-      return () => phaseListeners.delete(listener);
-    },
+    subscribePhase: phaseSignal.subscribe,
     focus: () => focus,
     clearFocus() {
       focus = null;
@@ -184,24 +179,21 @@ export function createTranscriptStore(
       if (canFold(phase, view, event)) {
         fold(event);
       } else if (phase.kind === "ready") {
-        missedListeners.forEach((listener) => listener());
+        missedSignal.emit();
       }
     },
-    subscribeMissed(listener) {
-      missedListeners.add(listener);
-      return () => missedListeners.delete(listener);
-    },
+    subscribeMissed: missedSignal.subscribe,
     load: () => loadPage(null, null).then(() => undefined),
     loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null, ordinal),
     loadOlder,
     jumpTo,
-    listenerCount: () => phaseListeners.size + blocks.listenerCount(),
+    listenerCount: () => phaseSignal.size() + blocks.listenerCount(),
     dispose() {
       epoch += 1;
       buffer = [];
       runs.clear();
-      phaseListeners.clear();
-      missedListeners.clear();
+      phaseSignal.clear();
+      missedSignal.clear();
       blocks.dispose();
     },
   };
