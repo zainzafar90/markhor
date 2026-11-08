@@ -140,9 +140,9 @@ async fn settings_set_to_oauth_business_refuse_sign_in_with_a_note() {
 
     let home = rig.dir.path().join("gemini-home");
 
-    std::fs::create_dir(&home).unwrap();
+    std::fs::create_dir_all(home.join("antigravity-acp")).unwrap();
     std::fs::write(
-        home.join("settings.json"),
+        home.join("antigravity-acp").join("settings.json"),
         r#"{"auth":{"type":"oauth-business"}}"#,
     )
     .unwrap();

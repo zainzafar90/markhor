@@ -48,3 +48,36 @@ fn only_an_absolute_or_unset_home_variable_passes() {
     assert!(check_home(Some("relative".into())).is_err());
     assert!(check_home(Some("".into())).is_err());
 }
+
+#[tokio::test]
+async fn the_method_is_read_from_the_acp_settings_beneath_the_home() {
+    let home = tempfile::tempdir().unwrap();
+    let acp = home.path().join("antigravity-acp");
+
+    std::fs::create_dir(&acp).unwrap();
+    std::fs::write(
+        acp.join("settings.json"),
+        r#"{"auth":{"type":"oauth-business"}}"#,
+    )
+    .unwrap();
+    std::fs::write(
+        home.path().join("settings.json"),
+        r#"{"auth":{"type":"oauth-personal"}}"#,
+    )
+    .unwrap();
+
+    let method = read_auth_method(Some(&home.path().as_os_str().to_owned())).await;
+
+    assert_eq!(method.as_deref(), Some("oauth-business"));
+}
+
+#[test]
+fn an_unset_home_falls_back_to_the_dot_gemini_folder() {
+    let path = settings_path(None, Some("/Users/a".into()));
+
+    assert_eq!(
+        path.unwrap(),
+        Path::new("/Users/a/.gemini/antigravity-acp/settings.json")
+    );
+    assert!(settings_path(None, None).is_none());
+}

@@ -58,9 +58,19 @@ pub fn check_auth_method(method: Option<&str>) -> Result<(), String> {
     }
 }
 
-/* settings.json in the agent's home; absent means default */
+/* the ACP settings file under the agent's home */
+pub fn settings_path(home: Option<&OsString>, user_home: Option<OsString>) -> Option<PathBuf> {
+    let base = match home {
+        Some(home) => PathBuf::from(home),
+        None => Path::new(&user_home?).join(".gemini"),
+    };
+
+    Some(base.join("antigravity-acp").join("settings.json"))
+}
+
+/* absent settings means the default method */
 pub async fn read_auth_method(home: Option<&OsString>) -> Option<String> {
-    let path = Path::new(home?).join("settings.json");
+    let path = settings_path(home, std::env::var_os("HOME"))?;
 
     match tokio::fs::metadata(&path).await {
         Ok(meta) if meta.len() <= SETTINGS_CAP => {}
