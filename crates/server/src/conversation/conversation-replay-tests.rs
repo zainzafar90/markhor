@@ -1,5 +1,5 @@
 use super::*;
-use crate::conversation::create::insert;
+use crate::conversation::new_chat::{NewChat, insert};
 use crate::store::handle::Store;
 
 #[tokio::test]
@@ -26,7 +26,7 @@ async fn create_replays_its_original_agent_after_a_switch() {
                 account_id: None,
             };
 
-            insert(tx, meta, &body, &stored, "now")?;
+            insert(tx, meta, &NewChat::from(&body), &stored, "now")?;
             tx.execute(
                 "UPDATE conversations SET harness = 'codex', subagents = 'off'",
                 [],

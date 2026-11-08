@@ -10,7 +10,8 @@ use serde_json::json;
 use super::*;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::command::submit::accept;
-use crate::conversation::create::{Stored, insert};
+use crate::conversation::create::Stored;
+use crate::conversation::new_chat::{NewChat, insert};
 
 pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
     let root = tempfile::tempdir().unwrap();
@@ -95,7 +96,13 @@ pub async fn queued(ctx: &Dispatcher, root: &std::path::Path) -> ConversationId 
 
     ctx.store
         .write(move |tx| {
-            insert(tx, meta, &body, &stored, "2026-10-29T00:00:00Z")?;
+            insert(
+                tx,
+                meta,
+                &NewChat::from(&body),
+                &stored,
+                "2026-10-29T00:00:00Z",
+            )?;
             accept(tx, meta, &adapters, chat, &command)?;
 
             Ok(())

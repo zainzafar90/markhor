@@ -7,12 +7,12 @@ use markhor_contract::ids::{ConversationId, TransferId};
 use markhor_contract::transfer_inbox::BeginInbox;
 use markhor_contract::transfer_link::MovedIn;
 use markhor_contract::worktree::{WorktreeFacts, WorktreeKind};
-use markhor_contract::write::CreateConversation;
 use rusqlite::Connection;
 
 use crate::conversation::controls::agent_controls;
-use crate::conversation::create::{Stored, chat_event, insert, scratch_stored};
+use crate::conversation::create::{Stored, chat_event};
 use crate::conversation::input::validate_title;
+use crate::conversation::new_chat::{NewChat, insert, scratch_stored};
 use crate::journal::append::append;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
@@ -47,18 +47,9 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
         return Err(refused("The agent cannot run in this chat's mode there"));
     }
 
-    let create = CreateConversation {
-        conversation_id: ctx.chat,
-        title: None,
-        cwd: None,
-        harness: Some(facts.harness),
-        project_id: ctx.folder.map(|folder| folder.project_id),
-        mode: None,
+    let create = NewChat {
         subagents: Some(settings.subagents),
-        acp_agent: facts.acp_agent.clone(),
-        base: None,
-        reuse_worktree: None,
-        branch: None,
+        ..NewChat::with_id(ctx.chat)
     };
     let base = scratch_stored(ctx.data_dir, &create, title, facts.harness)?;
     let stored = match ctx.folder {

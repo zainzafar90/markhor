@@ -7,7 +7,8 @@ use markhor_contract::worktree::{WorktreeFacts, WorktreeKind};
 use markhor_contract::write::{ConversationCreatedReply, CreateConversation};
 use rusqlite::Connection;
 
-use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event, insert, reply};
+use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event, reply};
+use crate::conversation::new_chat::{NewChat, insert};
 use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
@@ -62,12 +63,12 @@ pub fn insert_project_chat(
         harness,
         project_id: Some(project.project_id),
         worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
-        subagents: requested_subagents(body, harness),
+        subagents: requested_subagents(body.subagents, harness),
         acp_agent: acp_agent.clone(),
         account_id: None,
     };
 
-    insert(tx, meta, body, &stored, &at)?;
+    insert(tx, meta, &NewChat::from(body), &stored, &at)?;
 
     let mut setup = None;
 

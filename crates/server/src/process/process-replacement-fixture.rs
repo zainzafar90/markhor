@@ -16,7 +16,8 @@ use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::{SubmitContext, submit_command};
-use crate::conversation::create::{Stored, insert};
+use crate::conversation::create::Stored;
+use crate::conversation::new_chat::{NewChat, insert};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
@@ -103,7 +104,13 @@ pub async fn fixture(mode: &str) -> Fixture {
 
     store
         .write(move |tx| {
-            insert(tx, meta, &body, &stored, "2026-10-25T10:00:00Z")?;
+            insert(
+                tx,
+                meta,
+                &NewChat::from(&body),
+                &stored,
+                "2026-10-25T10:00:00Z",
+            )?;
 
             tx.execute(
                 "UPDATE conversations SET resume_session_id = native_session_id",

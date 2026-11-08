@@ -123,7 +123,7 @@ pub fn replay(
         && existing.stored.project_id == body.project_id
         && body.mode.is_none_or(|mode| existing.mode == mode)
         && crate::conversation::worktree_branch::matches_original(conn, body)?
-        && existing.created_subagents == requested_subagents(body, created_harness);
+        && existing.created_subagents == requested_subagents(body.subagents, created_harness);
 
     if !same {
         return Err(OpError::rejected(
