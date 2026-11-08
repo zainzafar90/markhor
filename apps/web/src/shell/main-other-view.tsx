@@ -62,6 +62,9 @@ export function OtherView(
             envKey={view.envKey}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
+            onOpenWorktrees={(projectId) =>
+              props.onOpenView({ kind: "worktrees", envKey: view.envKey, projectId })
+            }
           />
         )}
         {view.kind === "compare" && (

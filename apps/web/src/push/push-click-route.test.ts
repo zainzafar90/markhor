@@ -4,8 +4,11 @@ import { test } from "node:test";
 import {
   chatPath,
   clickedChat,
+  clickedView,
   openInWindow,
+  openScheduleInWindow,
   pickWindow,
+  schedulePath,
   type OpenTarget,
 } from "./push-click-route.ts";
 import { FALLBACK_NOTICE, readPushNotice } from "./push-notice-read.ts";
@@ -43,6 +46,7 @@ test("the worker shows the server's notice and nothing it can't read", () => {
 
   assert.deepEqual(readPushNotice(notice), {
     conversationId: CHAT,
+    opens: "chat",
     title: "Fix queue",
     body: "Finished",
     tag: "t",
@@ -51,6 +55,32 @@ test("the worker shows the server's notice and nothing it can't read", () => {
   assert.equal(readPushNotice({ ...notice, title: "" }), null);
   assert.equal(readPushNotice({ ...notice, body: "x".repeat(500) }), null);
   assert.equal(readPushNotice("Finished"), null);
+});
+
+test("a notice with no chat opens the schedule view of the server that sent it", () => {
+  const notice = { conversation_id: null, title: "Nightly", body: "Missed", tag: "t" };
+  const read = readPushNotice(notice);
+
+  assert.equal(read?.conversationId, null);
+  assert.equal(read?.opens, "schedule");
+  assert.equal(readPushNotice({ ...notice, conversation_id: CHAT })?.opens, "chat");
+  assert.equal(readPushNotice({ title: "x", body: "y", tag: "t" }), null);
+  assert.equal(FALLBACK_NOTICE.opens, "chat");
+  assert.equal(
+    schedulePath("https://mac.test:8443"),
+    "/?view=schedule&env=https%3A%2F%2Fmac.test%3A8443",
+  );
+  assert.equal(clickedView({ opens: "schedule" }), "schedule");
+  assert.equal(clickedView({ opens: "other" }), "chat");
+  assert.equal(clickedView(null), "chat");
+});
+
+test("a schedule tap focuses the open window and sends it to the schedule", async () => {
+  const target = page(true);
+
+  await openScheduleInWindow(target, "/?view=schedule&env=x");
+
+  assert.deepEqual(target.visited, ["/?view=schedule&env=x"]);
 });
 
 function page(answers: boolean, focuses = true): OpenTarget & { visited: string[] } {

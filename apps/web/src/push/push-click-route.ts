@@ -1,6 +1,6 @@
 /* worker-only: importing app modules would split the bundle */
 
-import { readChatId } from "./push-notice-read.ts";
+import { readChatId, type NoticeOpens } from "./push-notice-read.ts";
 
 export const OPEN_CHAT_MESSAGE = "markhor.open-chat";
 
@@ -11,6 +11,17 @@ export function chatPath(conversationId: unknown): string {
   const id = readChatId(conversationId);
 
   return id === null ? "/" : `/?c=${id}`;
+}
+
+/* the app reads view and env on load */
+export function schedulePath(origin: string): string {
+  return `/?${new URLSearchParams({ view: "schedule", env: origin })}`;
+}
+
+export function clickedView(data: unknown): NoticeOpens {
+  const opens = typeof data === "object" && data !== null && "opens" in data ? data.opens : null;
+
+  return opens === "schedule" ? "schedule" : "chat";
 }
 
 /* reuse an open window before opening one */
@@ -78,4 +89,12 @@ export async function openInWindow(
   }
 
   await target.navigate(chatPath(conversationId));
+}
+
+/* no chat to message: focus, then navigate */
+export async function openScheduleInWindow(target: OpenTarget, path: string): Promise<void> {
+  await target.focus().catch((error: unknown) => {
+    console.error("markhor: could not focus the window for the schedule", error);
+  });
+  await target.navigate(path);
 }

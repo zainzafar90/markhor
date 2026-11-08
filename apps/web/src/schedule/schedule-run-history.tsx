@@ -4,6 +4,7 @@ import { useState, type ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { formatInstant } from "./schedule-describe.ts";
+import { ScheduleCleanupButton } from "./schedule-cleanup-button.tsx";
 import { ScheduleRunChip } from "./schedule-run-chip.tsx";
 import { scheduleRunsQuery } from "./schedule-queries.ts";
 
@@ -11,6 +12,7 @@ function RunList(props: {
   session: AppSession;
   task: ScheduleTaskView;
   onOpenChat(conversationId: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const query = useQuery(scheduleRunsQuery(props.session, props.task.task_id));
 
@@ -53,6 +55,11 @@ function RunList(props: {
                 Open chat
               </button>
             )}
+            <ScheduleCleanupButton
+              run={run}
+              target={props.task.target}
+              onOpenWorktrees={props.onOpenWorktrees}
+            />
           </li>
         );
       })}
@@ -65,6 +72,7 @@ export function ScheduleRunHistory(props: {
   session: AppSession;
   task: ScheduleTaskView;
   onOpenChat(conversationId: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const [open, setOpen] = useState(false);
 

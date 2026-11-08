@@ -16,6 +16,7 @@ type EditorState = { kind: "closed" } | EditorTarget;
 export function ScheduleBody(props: {
   session: AppSession;
   onOpenChat(conversationId: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const { session } = props;
   const query = useQuery(scheduleListQuery(session, "open"));
@@ -69,6 +70,7 @@ export function ScheduleBody(props: {
               names={names.names}
               onEdit={(chosen) => setEditor({ kind: "edit", task: chosen })}
               onOpenChat={props.onOpenChat}
+              onOpenWorktrees={props.onOpenWorktrees}
             />
           ))}
         </ul>

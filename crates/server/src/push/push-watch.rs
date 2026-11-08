@@ -103,7 +103,7 @@ async fn notify(hub: &Arc<PushHub>, envelope: &str) {
         notice.title = title;
     }
 
-    for subscription in away_devices(hub, subscriptions, conversation_id) {
+    for subscription in away_devices(hub, subscriptions, Some(conversation_id)) {
         hub.send(subscription, notice.clone());
     }
 }
@@ -123,18 +123,21 @@ pub async fn notify_away(hub: &Arc<PushHub>, notice: PushNotice) {
     }
 }
 
+/* no chat means nothing to be viewing */
 fn away_devices(
     hub: &PushHub,
     subscriptions: Vec<StoredSubscription>,
-    conversation_id: ConversationId,
+    conversation_id: Option<ConversationId>,
 ) -> Vec<StoredSubscription> {
     let now = Instant::now();
 
     subscriptions
         .into_iter()
         .filter(|subscription| {
-            !hub.presence
-                .is_viewing(subscription.subscription_id, conversation_id, now)
+            conversation_id.is_none_or(|chat| {
+                !hub.presence
+                    .is_viewing(subscription.subscription_id, chat, now)
+            })
         })
         .collect()
 }

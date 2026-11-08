@@ -67,13 +67,8 @@ pub async fn send_notice(app: &App, claim: &Claim, body: &str) {
             return;
         }
     };
-    let Some(conversation_id) = chat else {
-        tracing::debug!(task_id = %claim.task.task_id, "scheduled notice has no chat to open");
-
-        return;
-    };
     let notice = PushNotice {
-        conversation_id,
+        conversation_id: chat,
         title: claim.task.name.clone(),
         body: body.to_owned(),
         tag: format!("markhor:schedule:{}", claim.task.task_id),

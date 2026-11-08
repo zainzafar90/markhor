@@ -24,7 +24,7 @@ fn notice() -> PushNotice {
     let conversation_id = ConversationId::new_v7();
 
     PushNotice {
-        conversation_id,
+        conversation_id: Some(conversation_id),
         title: "Fix flaky queue".to_owned(),
         body: "Needs approval: Bash".to_owned(),
         tag: format!("markhor:{conversation_id}"),
@@ -57,7 +57,10 @@ fn a_push_to_the_rfc_example_device_decrypts_to_the_notice_json() {
     assert_eq!(shown["title"], "Fix flaky queue");
     assert_eq!(shown["body"], "Needs approval: Bash");
     assert_eq!(shown["tag"], notice.tag);
-    assert_eq!(shown["conversation_id"], notice.conversation_id.to_string());
+    assert_eq!(
+        shown["conversation_id"],
+        notice.conversation_id.unwrap().to_string()
+    );
     assert_eq!(headers["content-encoding"], "aes128gcm");
     assert_eq!(headers["ttl"], PUSH_TTL.as_secs().to_string().as_str());
     assert_eq!(headers["topic"], notice.topic().as_str());
@@ -68,6 +71,27 @@ fn a_push_to_the_rfc_example_device_decrypts_to_the_notice_json() {
             .unwrap()
             .starts_with("vapid t=")
     );
+}
+
+#[test]
+fn a_notice_without_a_chat_sends_a_null_conversation() {
+    let key = VapidKey::new(SigningKey::random(&mut OsRng));
+    let target = PushTarget {
+        endpoint: "https://web.push.apple.com/QGx".to_owned(),
+        p256dh: RFC_UA_PUBLIC.to_owned(),
+        auth: RFC_AUTH.to_owned(),
+    };
+    let notice = PushNotice {
+        conversation_id: None,
+        ..notice()
+    };
+    let request = push_request(&key, &target, &notice, 1_000).unwrap();
+    let headers = request.headers().clone();
+    let body = web_push_native::decrypt(request.into_body(), &ua_secret(), &rfc_auth()).unwrap();
+    let shown: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+    assert!(shown["conversation_id"].is_null());
+    assert_eq!(headers["topic"], notice.topic().as_str());
 }
 
 #[test]
