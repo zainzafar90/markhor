@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): packages/provider-pi/src/server/adapter.test.ts (retry shapes) */
 use markhor_contract::adapter::AdapterEvent;
 use serde_json::{Value, json};
 
@@ -130,6 +131,19 @@ fn a_final_retry_failure_fails_the_run() {
     feed(&mut normalizer, &gave_up);
 
     assert_eq!(normalizer.stop.error.as_deref(), Some("529"));
+}
+
+#[test]
+fn a_recorded_retry_start_is_quiet_and_a_recovered_retry_leaves_no_error() {
+    let mut normalizer = Normalizer::default();
+    let start = json!({ "type": "auto_retry_start", "attempt": 1, "maxAttempts": 3,
+        "delayMs": 3000, "errorMessage": "529 overloaded" });
+    let recovered = json!({ "type": "auto_retry_end", "success": true, "attempt": 1 });
+
+    assert!(feed(&mut normalizer, &start).is_empty());
+    feed(&mut normalizer, &recovered);
+
+    assert_eq!(normalizer.stop.error, None);
 }
 
 fn usage(input: u64) -> Value {

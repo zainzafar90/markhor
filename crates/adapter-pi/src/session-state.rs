@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/testkit/fixtures/pi_compaction/pi_transcript.ndjson (test shapes) */
 use std::path::Path;
 
 use markhor_contract::adapter::TurnRequest;
@@ -126,6 +127,19 @@ mod tests {
         );
         assert!(check_session(&request(true), &odd).is_err());
         assert!(check_session(&request(false), &foreign).is_err());
+    }
+
+    #[test]
+    fn a_recorded_stats_session_id_is_ours_or_a_switch() {
+        let stats = json!({ "sessionFile": "/pi-sessions/session-1.jsonl",
+            "sessionId": "00000000-0000-4000-8000-000000000002", "userMessages": 1 });
+
+        assert!(!switched_session(
+            &stats,
+            "00000000-0000-4000-8000-000000000002"
+        ));
+        assert!(switched_session(&stats, "s1"));
+        assert!(!switched_session(&json!({ "userMessages": 1 }), "s1"));
     }
 
     #[test]
