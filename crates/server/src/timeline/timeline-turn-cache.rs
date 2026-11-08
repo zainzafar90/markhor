@@ -48,9 +48,9 @@ fn held_bytes(chats: &Chats) -> usize {
     chats.iter().map(|(_, turns)| entry_bytes(turns)).sum()
 }
 
-/* oldest opened goes first; the newest always stays */
+/* oldest opened first; lone oversized list too */
 fn evict_past(chats: &mut Chats, cap_bytes: usize) {
-    while chats.len() > 1 && held_bytes(chats) > cap_bytes {
+    while held_bytes(chats) > cap_bytes {
         chats.remove(0);
     }
 }
