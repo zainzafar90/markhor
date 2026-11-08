@@ -86,7 +86,7 @@ For HTTPS: turn on **MagicDNS** and **HTTPS Certificates** in the Tailscale admi
 deploy/macos/install.sh --tailscale-https --peer-origin https://markhor.<tailnet>.ts.net
 ```
 
-Markhor moves to `127.0.0.1:7420`, Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
+A new install binds `127.0.0.1:7420`; on an existing install add `--bind 127.0.0.1:7420`, which `--tailscale-https` does not set. Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
 installer prints that link with the token.
 
 Browser notifications also need an HTTPS address, so on plain HTTP the app says "Notifications need a secure
