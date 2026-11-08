@@ -20,7 +20,7 @@ type Props = {
 };
 
 function NewWorktreeForm(props: Props & { session: AppSession }): ReactElement {
-  const { bases, rows, prefix } = useNewWorktreeData(props.session, props.projectId);
+  const { bases, rows, prefix, reuseFailed } = useNewWorktreeData(props.session, props.projectId);
   const [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [reuse, setReuse] = useState<string | null>(null);
@@ -58,6 +58,11 @@ function NewWorktreeForm(props: Props & { session: AppSession }): ReactElement {
         </p>
       )}
       {reuse === null && <BranchNameField prefix={prefix} value={branch} onChange={setTyped} />}
+      {reuseFailed && (
+        <p className="form-hint" role="status">
+          Previous worktrees didn't load.
+        </p>
+      )}
       <PreviousWorktrees rows={rows} value={reuse} onChange={setReuse} />
       <div className="modal-actions">
         <button type="button" className="button quiet" onClick={props.onClose}>

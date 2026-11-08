@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { apiValue } from "./api-value.ts";
 import { createLazyApi } from "./lazy-api.ts";
 
 type Pair = { double(value: number): Promise<number> };
@@ -43,4 +44,19 @@ test("a client that fails to load answers unknown, then retries", async () => {
   }
 
   assert.equal(await api.double(5), 10);
+});
+
+test("a client that fails to load rejects a read instead of reading empty", async () => {
+  const quiet = console.error;
+  const api = createLazyApi<Pair>({ double: true }, async () => {
+    throw new Error("offline");
+  });
+
+  console.error = () => undefined;
+
+  try {
+    await assert.rejects(apiValue({ reportUnauthorized() {} }, api.double(1) as never));
+  } finally {
+    console.error = quiet;
+  }
 });
