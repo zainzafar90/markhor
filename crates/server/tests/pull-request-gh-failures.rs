@@ -99,6 +99,21 @@ async fn a_gh_that_hangs_is_gh_timeout_after_the_deadline() {
 }
 
 #[tokio::test]
+async fn a_patch_read_of_slow_calls_is_gh_timeout_after_one_deadline() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+    world.write("latency", "8");
+
+    let path = format!("/12/patch?path=src%2Ff0.ts&head={HEAD}");
+    let started = std::time::Instant::now();
+    let reply = world.get_patient(&path).await;
+
+    assert_eq!(reply.status, 504, "{}", reply.body);
+    assert!(started.elapsed().as_secs() < 20);
+}
+
+#[tokio::test]
 async fn raw_stderr_never_reaches_the_client() {
     let world = PrWorld::start().await;
 
