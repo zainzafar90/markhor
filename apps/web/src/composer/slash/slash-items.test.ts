@@ -38,6 +38,11 @@ test("a name clash keeps the agent's name and prefixes ours", () => {
   assert.deepEqual(names([command("model")], "model"), ["model", "markhor:model"]);
 });
 
+test("a subsequence of a name matches, below a plain substring", () => {
+  assert.deepEqual(names([command("review"), command("compact")], "rvw"), ["review"]);
+  assert.deepEqual(names([command("rexv"), command("xrev")], "rev"), ["xrev", "rexv"]);
+});
+
 test("no match closes the list", () => {
   assert.deepEqual(names([command("review")], "zzz"), []);
 });

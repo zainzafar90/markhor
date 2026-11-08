@@ -15,6 +15,7 @@ const MARKHOR_COMMANDS: readonly { id: MarkhorCommandId; description: string }[]
 
 const SLASH_LIMIT = 20;
 const NAME_WEIGHT = 10;
+const FUZZY_SCORE = 0.5;
 
 /* agent keeps clashing names; ours gets prefix */
 function markhorItems(agent: readonly AgentCommand[], planSupported: boolean): SlashItem[] {
@@ -43,7 +44,25 @@ function slashScore(name: string, detail: string | null, query: string): number 
     return byName * NAME_WEIGHT;
   }
 
-  return detail === null ? 0 : fieldMatch(detail.toLowerCase(), token);
+  const byDetail = detail === null ? 0 : fieldMatch(detail.toLowerCase(), token);
+
+  if (byDetail > 0) {
+    return byDetail;
+  }
+
+  return isSubsequence(name.toLowerCase(), token) ? FUZZY_SCORE : 0;
+}
+
+function isSubsequence(field: string, token: string): boolean {
+  let next = 0;
+
+  for (const char of field) {
+    if (char === token[next]) {
+      next += 1;
+    }
+  }
+
+  return next === token.length;
 }
 
 function detailOf(item: SlashItem): string | null {
