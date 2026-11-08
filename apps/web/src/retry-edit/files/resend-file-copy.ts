@@ -9,13 +9,15 @@ type CopyResult = { kind: "copied"; ids: string[] } | { kind: "failed"; message:
 /* copies are claimable; originals stay put */
 export async function copyForResend(
   api: CopyApi,
+  /* the chat that will send the copies */
+  chat: string,
   files: readonly { attachment_id: string; name: string }[],
   onUnauthorized: () => void,
 ): Promise<CopyResult> {
   const ids: string[] = [];
 
   for (const file of files) {
-    const copied = await api.copyAttachment(file.attachment_id);
+    const copied = await api.copyAttachment(file.attachment_id, chat);
 
     if (copied.kind !== "ok") {
       await discardCopies(api, ids);

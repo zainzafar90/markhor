@@ -75,7 +75,7 @@ export function useResend(
       return null;
     }
 
-    const copied = await copyForResend(session.api, files, session.reportUnauthorized);
+    const copied = await copyForResend(session.api, chat, files, session.reportUnauthorized);
 
     if (copied.kind === "failed") {
       return copied.message;

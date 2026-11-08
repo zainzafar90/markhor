@@ -113,7 +113,7 @@ async function putChunk(journal: MockJournal, id: string, offset: number, chunk:
   return statusOf(journal, upload);
 }
 
-function copyUpload(journal: MockJournal, id: string) {
+function copyUpload(journal: MockJournal, id: string, conversationId: string) {
   const source = journal.uploads.get(id);
 
   if (source === undefined || source.state === "uploading") {
@@ -122,6 +122,7 @@ function copyUpload(journal: MockJournal, id: string) {
 
   const copy: MockUpload = {
     ...source,
+    conversationId,
     ref: { ...source.ref, attachment_id: uuidV7() },
     state: "ready",
   };
@@ -169,7 +170,7 @@ export function mockAttachmentApi(
           : rejection(journal, "not_found", "unknown attachment");
       }),
     putAttachmentChunk: (id, offset, chunk) => write(() => putChunk(journal, id, offset, chunk)),
-    copyAttachment: (id) => write(() => copyUpload(journal, id)),
+    copyAttachment: (id, chat) => write(() => copyUpload(journal, id, chat)),
     removeAttachment: (id) =>
       write(() => {
         if (find(id)?.state === "claimed") {

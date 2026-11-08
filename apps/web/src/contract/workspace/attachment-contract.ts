@@ -40,6 +40,9 @@ export type NewAttachment = {
   thumbnail?: string;
 };
 
+/* the chat that will send the copy; none keeps the owner */
+export type CopyAttachment = { conversation_id?: string };
+
 export type AttachmentStatus = {
   environment_id: string;
   attachment: AttachmentRef;
@@ -116,6 +119,14 @@ export function readNewAttachment(value: unknown): NewAttachment {
     height: optionalUint(body, "height"),
     thumbnail,
   };
+}
+
+export function readCopyAttachment(value: unknown): CopyAttachment {
+  const body = readExact(value, "copy_attachment", [], ["conversation_id"]);
+
+  return body.raw("conversation_id") === undefined
+    ? {}
+    : { conversation_id: readUuid(body, "conversation_id") };
 }
 
 export function readAttachmentStatus(value: unknown): AttachmentStatus {

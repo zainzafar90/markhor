@@ -1,5 +1,5 @@
 use markhor_contract::agent_commands::AgentCommandsReply;
-use markhor_contract::attachment::{AttachmentStatus, NewAttachment};
+use markhor_contract::attachment::{AttachmentStatus, CopyAttachment, NewAttachment};
 use markhor_contract::block::Block;
 use markhor_contract::command::SubmitCommand;
 use markhor_contract::draft_stash::{SaveStash, StashList, StashSaved, StashTaken};
@@ -23,6 +23,7 @@ pub const COMPOSER_TYPED: &[FixtureCheck] = &[
         "command-submit-attachments",
         assert_round_trip::<SubmitCommand>,
     ),
+    ("attachment-copy", assert_round_trip::<CopyAttachment>),
     ("attachment-create", assert_round_trip::<NewAttachment>),
     (
         "reply-attachment-status",
