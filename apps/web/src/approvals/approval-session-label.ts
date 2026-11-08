@@ -11,5 +11,9 @@ export function sessionLabel(harness: Harness | null, kind: ApprovalKind): strin
     return "Allow these edits for session";
   }
 
+  if (harness === "acp") {
+    return "Always allow";
+  }
+
   return "Allow for session";
 }
