@@ -4,6 +4,8 @@ What is still open, one line per item, newest first. Closed items are removed; g
 Format: date opened, priority, area, then what is open. P1 means fix before deploy.
 A tag in parentheses at the end of a part says why it is still open: a decision for Zain with the recommended answer, a missing real device, emulator, live agent or VPS, a bench run, a contract change or a schema change. A part with no tag is plain work nobody has done yet. `(borrow from T3 Code: <file>)` marks open work that T3 Code (MIT) already solves; port it with a credit line in the matching NOTICE.md.
 
+- 2026-11-09 · P3 · **Agent stdin and held requests**: A steer refused for overload reaches only the log; the steer channel has no reply path to tell the sender (needs a contract change: a refusal reply on the steer channel, Claude and Codex).
+- 2026-11-09 · P3 · **OpenCode commands**: If the stream drops before `session.inbox.delivered`, a command turn stores no message id, so fork and rewind of it fail as before.
 - 2026-11-08 · P3 · **ACP agents**: Live `config_option_update` is not tracked, so a model or mode changed by the agent mid-session is not shown.
 - 2026-11-08 · P2 · **ACP agents**: The iOS and Android New chat screens do not list ACP agents, though the phone core can create ACP chats (borrow from T3 Code: packages/provider-acp-registry).
 - 2026-11-08 · P3 · **Antigravity**: The sign-in link line that `agy` prints on stdout is not read, so the link must be pasted by hand.
