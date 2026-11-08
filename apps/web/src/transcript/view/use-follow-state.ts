@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 
 import { createDeferredStop } from "../run/transcript-deferred-stop.ts";
-import { keepsFollowing, type FollowState, type ScrollReading } from "./transcript-follow.ts";
+import {
+  keepsFollowing,
+  shrankUnderReader,
+  type FollowState,
+  type ScrollReading,
+} from "./transcript-follow.ts";
 
 type FollowControl = {
   state: RefObject<FollowState>;
@@ -42,11 +47,13 @@ export function useFollowState(): FollowControl {
       const wasStuck = state.current.stuck;
       const stuck = keepsFollowing(state.current, reading, pressed.current);
       /* browser clamps scrollTop on shrink without input */
-      const maybeLayout = wasStuck && !stuck && !pressed.current;
+      const maybeLayout =
+        wasStuck && !stuck && !pressed.current && shrankUnderReader(state.current, reading);
 
       state.current = {
         stuck: stuck || maybeLayout,
         lastTop: reading.scrollTop,
+        lastMax: reading.scrollHeight - reading.clientHeight,
         followWrite: null,
       };
 
