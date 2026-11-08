@@ -30,6 +30,10 @@ enqueued, and `files: [{uri: "file:///…", name}]` on the first prompt.
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 
+`tests/fixtures/t3/*.json`: scenarios converted from T3 Code (MIT) recorded OpenCode transcripts
+(`apps/server/src/orchestration-v2/testkit/fixtures/opencode2_interrupt` and
+`opencode2_resume_after_restart`), used by `tests/opencode/t3-wire.rs`.
+
 Request and message schemas (`delivery`, `SessionInterruptResponse`, `Session.Message.*`,
 `Permission.Source`, `TokenUsage.Info`) follow OpenCode's own `packages/protocol/openapi.json` at
 `843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License).

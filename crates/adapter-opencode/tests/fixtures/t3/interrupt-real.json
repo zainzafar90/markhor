@@ -1,0 +1,262 @@
+{
+ "events": [
+  {
+   "emit": "server.connected",
+   "data": {}
+  },
+  {
+   "emit": "session.created",
+   "data": {
+    "sessionID": "{{session}}",
+    "slug": "gentle-cabin",
+    "version": "2.0.18",
+    "projectID": "global",
+    "location": {
+     "directory": "<work>"
+    },
+    "subpath": "",
+    "title": "spike interrupt",
+    "model": {
+     "id": "big-pickle",
+     "providerID": "opencode"
+    }
+   }
+  },
+  {
+   "emit": "session.inbox.enqueued",
+   "data": {
+    "inboxID": "msg_a_{{session}}",
+    "sessionID": "{{session}}",
+    "item": {
+     "type": "user",
+     "payload": {
+      "text": "Run the shell command `sleep 60 && echo LATE` with the bash tool, then reply DONE."
+     },
+     "delivery": "steer"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.instructions.updated",
+   "data": {
+    "sessionID": "{{session}}",
+    "delta": {
+     "core/environment": "88f327784ee8236f77386494957829084cfea17bd5045c9657e7a0157e297b52",
+     "core/date": "bf08b8486572ab3eef677a3c9ee12468e411ae41a8f4d2fb6cf02a6ca73f1986",
+     "core/codemode": "616a7ad8b8e40e8a71eab238dfbbe9eaf0f4a9e6fdad853226d075bfe602e1e6",
+     "core/skill-guidance": "0d001919496102654717308c72635523bf7c3cd99c81e058cc79f2947104f9a5"
+    }
+   }
+  },
+  {
+   "emit": "session.inbox.delivered",
+   "data": {
+    "sessionID": "{{session}}",
+    "inboxID": "msg_a_{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "agent": "build",
+    "model": {
+     "id": "big-pickle",
+     "providerID": "opencode",
+     "variant": "default"
+    },
+    "assistantMessageID": "msg_a_{{session}}",
+    "snapshot": "99482b54df6361365fa0ed7363ccf07edaa7fc93",
+    "started": 1790656609845
+   }
+  },
+  {
+   "emit": "session.text.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "I'll run that now"
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "."
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_function_1swk4r27uraj_1",
+    "name": "shell"
+   }
+  },
+  {
+   "emit": "session.tool.input.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_function_1swk4r27uraj_1",
+    "text": "{\"command\": \"sleep 60 && echo LATE\", \"timeout\": 90000}"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_function_1swk4r27uraj_1",
+    "input": {
+     "command": "sleep 60 && echo LATE",
+     "timeout": 90000
+    },
+    "executed": false
+   }
+  },
+  {
+   "emit": "session.text.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "text": "I'll run that now."
+   }
+  },
+  {
+   "emit": "session.step.streamed",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}"
+   }
+  },
+  {
+   "emit": "shell.created",
+   "data": {
+    "info": {
+     "id": "sh_0eb73947c001P1Uf57ZhQytZgd",
+     "status": "running",
+     "command": "sleep 60 && echo LATE",
+     "cwd": "<work>",
+     "shell": "/bin/bash",
+     "file": "<spike>/xdg-data/opencode/shell/global/sh_0eb73947c001P1Uf57ZhQytZgd.out",
+     "metadata": {
+      "sessionID": "{{session}}"
+     },
+     "time": {
+      "started": 1790656615548
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.tool.progress",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_function_1swk4r27uraj_1",
+    "metadata": {
+     "shellID": "sh_0eb73947c001P1Uf57ZhQytZgd"
+    }
+   }
+  },
+  {
+   "wait": "interrupt"
+  },
+  {
+   "emit": "shell.deleted",
+   "data": {
+    "id": "sh_0eb73947c001P1Uf57ZhQytZgd"
+   }
+  },
+  {
+   "emit": "session.tool.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_function_1swk4r27uraj_1",
+    "error": {
+     "type": "aborted",
+     "message": "Tool execution interrupted"
+    },
+    "metadata": {
+     "shellID": "sh_0eb73947c001P1Uf57ZhQytZgd"
+    },
+    "executed": false
+   }
+  },
+  {
+   "emit": "shell.exited",
+   "data": {
+    "id": "sh_0eb73947c001P1Uf57ZhQytZgd",
+    "status": "exited"
+   }
+  },
+  {
+   "emit": "session.step.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "error": {
+     "type": "aborted",
+     "message": "Step interrupted"
+    },
+    "rawFinish": "tool_calls",
+    "cost": 0,
+    "tokens": {
+     "input": 8762,
+     "output": 47,
+     "reasoning": 0,
+     "cache": {
+      "read": 486,
+      "write": 0
+     }
+    },
+    "snapshot": "99482b54df6361365fa0ed7363ccf07edaa7fc93",
+    "files": []
+   }
+  },
+  {
+   "emit": "session.usage.updated",
+   "data": {
+    "sessionID": "{{session}}",
+    "cost": 0,
+    "tokens": {
+     "input": 8762,
+     "output": 47,
+     "reasoning": 0,
+     "cache": {
+      "read": 486,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.interrupted",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "user"
+   }
+  }
+ ]
+}

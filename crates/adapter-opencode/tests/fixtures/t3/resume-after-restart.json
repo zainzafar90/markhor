@@ -1,0 +1,197 @@
+{
+ "events": [
+  {
+   "emit": "plugin.updated",
+   "data": {}
+  },
+  {
+   "emit": "session.inbox.enqueued",
+   "data": {
+    "inboxID": "msg_0f0f3d724001pB8VE4h7fMXnjc",
+    "sessionID": "{{session}}",
+    "item": {
+     "type": "user",
+     "payload": {
+      "text": "What did I last ask you to run? Answer in one short sentence."
+     },
+     "delivery": "steer"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.tool.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_0f0f3b79e001CWehptwPIZ7ib0",
+    "id": "call_ed28f83500c64ab791d0484f",
+    "error": {
+     "type": "aborted",
+     "message": "Tool execution interrupted: shell"
+    },
+    "executed": false
+   }
+  },
+  {
+   "emit": "session.inbox.delivered",
+   "data": {
+    "sessionID": "{{session}}",
+    "inboxID": "msg_0f0f3d724001pB8VE4h7fMXnjc"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "agent": "build",
+    "model": {
+     "id": "deepseek/deepseek-v4-flash",
+     "providerID": "openrouter",
+     "variant": "default"
+    },
+    "assistantMessageID": "msg_a_{{session}}",
+    "snapshot": "5ecf8511987b833d27b391b832f802775c5ca199",
+    "started": 1790748908060
+   }
+  },
+  {
+   "emit": "session.reasoning.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "state": {
+     "reasoningField": "reasoning_content"
+    }
+   }
+  },
+  {
+   "emit": "session.reasoning.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "The user is asking"
+   }
+  },
+  {
+   "emit": "session.reasoning.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": " what they last asked me to run. I was asked to run `sleep 25 && echo LATE2` but the tool execution was interrupted/aborted."
+   }
+  },
+  {
+   "emit": "session.text.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "You asked me to run `sleep 25 && echo LATE2` in the foreground, but the"
+   }
+  },
+  {
+   "emit": "session.reasoning.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "text": "The user is asking what they last asked me to run. I was asked to run `sleep 25 && echo LATE2` but the tool execution was interrupted/aborted.",
+    "state": {
+     "reasoningField": "reasoning_content",
+     "reasoningDetails": [
+      {
+       "type": "reasoning.text",
+       "text": "The user is asking what they last asked me to run. I was asked to run `sleep 25 && echo LATE2` but the tool execution was interrupted/aborted.",
+       "format": "unknown",
+       "index": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": " shell execution was interrupted before it completed."
+   }
+  },
+  {
+   "emit": "session.text.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "text": "You asked me to run `sleep 25 && echo LATE2` in the foreground, but the shell execution was interrupted before it completed."
+   }
+  },
+  {
+   "emit": "session.step.streamed",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000333788,
+    "tokens": {
+     "input": 405,
+     "output": 31,
+     "reasoning": 37,
+     "cache": {
+      "read": 9216,
+      "write": 0
+     }
+    },
+    "snapshot": "5ecf8511987b833d27b391b832f802775c5ca199",
+    "files": []
+   }
+  },
+  {
+   "emit": "session.usage.updated",
+   "data": {
+    "sessionID": "{{session}}",
+    "cost": 0.0016565080000000003,
+    "tokens": {
+     "input": 9821,
+     "output": 36,
+     "reasoning": 48,
+     "cache": {
+      "read": 9216,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

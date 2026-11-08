@@ -82,6 +82,8 @@ mod steer_retract;
 mod stop_confirm;
 #[path = "opencode-subagents.rs"]
 mod subagents;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "opencode-tolerance.rs"]
 mod tolerance;
 #[path = "opencode-turn.rs"]
