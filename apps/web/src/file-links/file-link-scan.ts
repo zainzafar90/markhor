@@ -1,5 +1,6 @@
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { fromFolder } from "./file-link-folder.ts";
+import { trimmedSpan } from "./file-link-trim.ts";
 
 export type FileRef = {
   /* absent or null: the chat folder */
@@ -23,9 +24,13 @@ const TOKEN = new RegExp(
   "g",
 );
 const MAX_TOKEN = 1_024;
-const OPENERS = "([{<";
-const CLOSERS = ")]}>";
-const TRAILING = ".,;:!?";
+
+/* needs a dot, slash or position */
+const NAME_HINT = /[./]|\w:\d|#L\d/;
+
+export function mayNameFile(text: string): boolean {
+  return NAME_HINT.test(text);
+}
 
 export function fileIndex(root: string, files: readonly string[]): FileIndex {
   return { rootPrefix: root.endsWith("/") ? root : `${root}/`, paths: new Set(files) };
@@ -36,43 +41,6 @@ function position(digits: string | undefined): number | null {
   const value = Number(digits);
 
   return digits === undefined || value === 0 ? null : value;
-}
-
-function unbalanced(text: string, closer: string): boolean {
-  const opener = OPENERS[CLOSERS.indexOf(closer)];
-  let balance = 0;
-
-  for (const char of text) {
-    if (char === opener) {
-      balance += 1;
-    } else if (char === closer) {
-      balance -= 1;
-    }
-  }
-
-  return balance < 0;
-}
-
-function trimmedSpan(token: string): { start: number; end: number } {
-  let start = 0;
-  let end = token.length;
-
-  while (start < end && OPENERS.includes(token[start] ?? "")) {
-    start += 1;
-  }
-
-  while (end > start) {
-    const last = token[end - 1] ?? "";
-    const closes = CLOSERS.includes(last) && unbalanced(token.slice(start, end), last);
-
-    if (!closes && !TRAILING.includes(last)) {
-      break;
-    }
-
-    end -= 1;
-  }
-
-  return { start, end };
 }
 
 /* a listed file, never through dot segments */

@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { FilePathLink, InlineCode } from "../../file-links/linked-text.tsx";
+import { FilePathLink, InlineCode, WithoutFileLinks } from "../../file-links/linked-text.tsx";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
 import {
@@ -68,7 +68,11 @@ function InlineNode(props: { node: MdInline }): ReactNode {
     }
     case "link": {
       const href = safeLinkHref(node.href);
-      const children = <Inlines nodes={node.children} />;
+      const children = (
+        <WithoutFileLinks>
+          <Inlines nodes={node.children} />
+        </WithoutFileLinks>
+      );
 
       if (href === null) {
         return <FilePathLink href={node.href}>{children}</FilePathLink>;

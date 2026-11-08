@@ -67,3 +67,20 @@ async fn many_files_keep_their_order_modes_and_content_through_the_batched_hashi
 
     assert_eq!(saved.modes.len(), 20);
 }
+
+#[test]
+fn a_symlink_is_read_from_the_pinned_folder_not_a_swapped_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = &dir.path().canonicalize().unwrap();
+
+    std::fs::create_dir(root.join("d")).unwrap();
+    std::os::unix::fs::symlink("original", root.join("d/l")).unwrap();
+
+    let (at, _) = existing(root, "d/l").unwrap().unwrap();
+
+    std::fs::rename(root.join("d"), root.join("moved")).unwrap();
+    std::fs::create_dir(root.join("d")).unwrap();
+    std::os::unix::fs::symlink("planted", root.join("d/l")).unwrap();
+
+    assert_eq!(at.dir.read_link(&at.name).unwrap().as_bytes(), b"original");
+}

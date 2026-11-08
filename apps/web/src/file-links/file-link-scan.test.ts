@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { test } from "node:test";
 
-import { fileIndex, resolveFileRef, scanFileRefs } from "./file-link-scan.ts";
+import { fileIndex, mayNameFile, resolveFileRef, scanFileRefs } from "./file-link-scan.ts";
 
 const ROOT = "/Users/me/app";
 const FILES = [
@@ -148,4 +148,27 @@ test("a 4 KiB tool preview scans well inside the budget", () => {
   });
 
   assert.ok(Math.min(...times) < SCAN_BUDGET_MS, `scan took ${Math.min(...times).toFixed(2)} ms`);
+});
+
+test("an extensionless name with a position can start the file list load", () => {
+  assert.equal(mayNameFile("Makefile:4"), true);
+  assert.equal(mayNameFile("Makefile#L4"), true);
+  assert.equal(mayNameFile("src/a.ts"), true);
+  assert.equal(mayNameFile("nothing here"), false);
+  assert.equal(mayNameFile("time 10:30"), true);
+});
+
+test("a token of many closing brackets trims in linear time", () => {
+  const token = `src/a.ts${")".repeat(200_000)}`;
+  const start = performance.now();
+
+  assert.equal(at(token)?.path, "src/a.ts");
+  assert.ok(performance.now() - start < 250, "trimming grew with the token squared");
+});
+
+test("a balanced pair inside a name survives while stray closers trim", () => {
+  const spaced = fileIndex(ROOT, ["src/a(1).ts"]);
+
+  assert.equal(resolveFileRef("(src/a(1).ts)", spaced)?.path, "src/a(1).ts");
+  assert.equal(resolveFileRef("src/a(1).ts))", spaced)?.path, "src/a(1).ts");
 });
