@@ -7,6 +7,8 @@ import { FilePathLink } from "../../file-links/linked-text.tsx";
 import { browserCopyEnvironment } from "../../ui/browser-copy.ts";
 import { CheckIcon, CopyIcon } from "./code-icons.tsx";
 import { CodeRunButton } from "./code-run-button.tsx";
+import { CodeTerminalButton } from "./code-terminal-button.tsx";
+import { OpenInTerminalContext } from "../../terminal/terminal-handoff.ts";
 import { CodeRunContext, isShellLanguage, lineCountLabel } from "./code-run.ts";
 import { copyCode, copyLabel, type CopyResult } from "../blocks/markdown-copy.ts";
 import { codeText, type CodeLine, type MdBlock } from "../parse/markdown-tree.ts";
@@ -54,6 +56,7 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
   const [numbered, setNumbered] = useState(false);
   const [copied, flashCopied] = useFlash<CopyResult>();
   const run = use(CodeRunContext);
+  const openInTerminal = use(OpenInTerminalContext);
   const collapsed = !expanded && lines.length > COLLAPSE_LINES;
 
   function selectAll(): boolean {
@@ -87,6 +90,9 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
         )}
         <span className="md-code-lines">{lineCountLabel(lines.length)}</span>
         {run && isShellLanguage(language) && <CodeRunButton code={codeText(lines)} run={run} />}
+        {openInTerminal && isShellLanguage(language) && (
+          <CodeTerminalButton code={codeText(lines)} open={openInTerminal} />
+        )}
         <button
           type="button"
           className="md-code-action"

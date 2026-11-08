@@ -19,6 +19,7 @@ function Notice(props: { children: string; alert?: boolean }): ReactElement {
 
 /* ended shells keep their last output on screen */
 function Body(props: {
+  conversationId: string;
   tabs: TerminalTabs;
   kept: ReadonlySet<string>;
   onEnded(terminalId: string): void;
@@ -46,6 +47,7 @@ function Body(props: {
   return (
     <TerminalSurface
       key={active.terminal_id}
+      conversationId={props.conversationId}
       terminalId={active.terminal_id}
       onGone={() => tabs.markGone(active)}
       onOff={tabs.refreshAccess}
@@ -140,7 +142,13 @@ export function TerminalPane(props: {
               {tabs.notice}
             </p>
           )}
-          <Body tabs={tabs} kept={kept} onEnded={onEnded} onOpenPreview={props.onOpenPreview} />
+          <Body
+            conversationId={props.conversationId}
+            tabs={tabs}
+            kept={kept}
+            onEnded={onEnded}
+            onOpenPreview={props.onOpenPreview}
+          />
         </>
       </Gate>
       {allowed && showDevices && tabs.access.data && (

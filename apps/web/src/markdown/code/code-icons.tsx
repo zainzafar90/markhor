@@ -34,6 +34,15 @@ export function CopyIcon(): ReactElement {
   );
 }
 
+export function TerminalIcon(): ReactElement {
+  return (
+    <Icon>
+      <path d="M3 4.5l3.5 3.5L3 11.5" />
+      <path d="M8.5 12h4.5" />
+    </Icon>
+  );
+}
+
 export function CheckIcon(): ReactElement {
   return (
     <Icon>

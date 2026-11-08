@@ -6,6 +6,7 @@ import { endedLabel } from "./terminal-copy.ts";
 import { TerminalFindBar } from "./terminal-find-bar.tsx";
 import { TerminalKeyBar } from "./terminal-keybar.tsx";
 import { barKeyText, NO_MODS, toggleMod, type BarKey, type Mods } from "./terminal-keys.ts";
+import { terminalHandoff } from "./terminal-handoff.ts";
 import { pasteText } from "./terminal-paste.ts";
 import type { TerminalScreen } from "./terminal-xterm.ts";
 import { useTerminalFind } from "./use-terminal-find.ts";
@@ -14,6 +15,7 @@ import { useTerminalScreen } from "./use-terminal-screen.ts";
 
 /* output goes straight to xterm, never React */
 export function TerminalSurface(props: {
+  conversationId: string;
   terminalId: string;
   onGone(): void;
   onOff(): void;
@@ -56,6 +58,24 @@ export function TerminalSurface(props: {
       screenRef.current?.setKeyboard(typing);
     }
   }, [typing, ready]);
+
+  const pasteWaiting = useLatest((): void => {
+    const text = terminalHandoff.take(props.conversationId, Date.now());
+
+    if (text !== null) {
+      pasteInto(text);
+    }
+  });
+
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+
+    pasteWaiting.current();
+
+    return terminalHandoff.subscribe(() => pasteWaiting.current());
+  }, [ready, pasteWaiting]);
 
   function onKey(key: BarKey): void {
     const text = barKeyText(key, modsRef.current, screenRef.current?.appCursor() ?? false);
