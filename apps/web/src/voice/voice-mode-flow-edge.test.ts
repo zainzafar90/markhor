@@ -110,3 +110,18 @@ test("a silent engine end while listening reopens the mic without another tone",
   assert.deepEqual(env.tones, ["listening"]);
   assert.equal(env.view(), "listening");
 });
+
+test("the listening tone plays before the microphone starts", () => {
+  const env = voiceEnv();
+  const start = env.mic.recognizer.start;
+  const heardBeforeStart: string[][] = [];
+
+  env.mic.recognizer.start = (options, onEvent) => {
+    heardBeforeStart.push([...env.tones]);
+
+    return start(options, onEvent);
+  };
+  env.voice.start();
+
+  assert.deepEqual(heardBeforeStart, [["listening"]]);
+});
