@@ -68,7 +68,7 @@ export function useComposerSteer(input: {
   /* the server stored this text */
   onStored(text: string): void;
   /* true when unsent text went back in box */
-  onRestore(text: string): boolean;
+  onRestore(text: string): Promise<boolean>;
 }): ComposerSteer {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
