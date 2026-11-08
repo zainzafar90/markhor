@@ -101,10 +101,19 @@ export function useComposerSubmit(input: {
     const sent = submittedOf(draft.text, tiles, comments, draft.revision());
 
     if (chatGroup.armed) {
-      chatGroup.send(
-        { text, attachments: extras.attachments, imagesAsFiles: extras.images_as_files },
-        () => finishSend(sent),
-      );
+      const payload = {
+        text,
+        attachments: extras.attachments,
+        imagesAsFiles: extras.images_as_files,
+      };
+      const refusal = chatGroup.refuse(payload);
+
+      if (refusal !== null) {
+        setError(refusal);
+        return;
+      }
+
+      chatGroup.send(payload, () => finishSend(sent));
       return;
     }
 

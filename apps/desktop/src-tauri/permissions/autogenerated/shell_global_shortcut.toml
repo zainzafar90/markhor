@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-global-shortcut"
+description = "Enables the shell_global_shortcut command without any pre-configured scope."
+commands.allow = ["shell_global_shortcut"]
+
+[[permission]]
+identifier = "deny-shell-global-shortcut"
+description = "Denies the shell_global_shortcut command without any pre-configured scope."
+commands.deny = ["shell_global_shortcut"]

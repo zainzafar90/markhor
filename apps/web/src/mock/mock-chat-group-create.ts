@@ -68,7 +68,8 @@ async function startMember(
     throw new Error(`mock: no target ${position}`);
   }
 
-  const made = position === 0 ? ok(200, null) : createTargetChat(journal, request, target);
+  const existing = journal.conversations.has(target.conversation_id);
+  const made = existing ? ok(200, null) : createTargetChat(journal, request, target);
   const chat = journal.conversations.get(target.conversation_id);
 
   if (made.kind !== "ok" || !chat) {
@@ -78,7 +79,7 @@ async function startMember(
   tune(chat, target);
 
   const files = request.attachments ?? [];
-  const attachments = position === 0 ? files : shareMockUploads(journal, files, chat.id);
+  const attachments = existing ? files : shareMockUploads(journal, files, chat.id);
   const sent = await submitMockCommand(
     journal,
     chat.id,

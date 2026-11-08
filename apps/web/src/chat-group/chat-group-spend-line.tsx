@@ -6,11 +6,13 @@ import type { GroupPlacement } from "../contract/conversation/chat-group-request
 import { useNow } from "../conversations/use-now.ts";
 import { projectScriptsQuery } from "../scripts/script-queries.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";
-import { setupRunsText, spendLines } from "./chat-group-spend.ts";
+import { countedForSetup, setupRunsText, spendLines } from "./chat-group-spend.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
+import type { OpenSeat } from "./chat-group-targets.ts";
 
 export function ChatGroupSpendLine(props: {
   targets: readonly ChatGroupTarget[];
+  open: OpenSeat;
   projectId: string | null;
   placement: GroupPlacement | null;
 }): ReactElement {
@@ -23,7 +25,11 @@ export function ChatGroupSpendLine(props: {
   });
   const now = useNow();
   const lines = query.data === undefined ? [] : spendLines(props.targets, query.data.agents, now);
-  const setup = setupRunsText(props.targets.length, props.placement, scripts.data ?? []);
+  const setup = setupRunsText(
+    countedForSetup(props.targets.length, props.open),
+    props.placement,
+    scripts.data ?? [],
+  );
 
   return (
     <div className="chat-group-spend" aria-live="polite">

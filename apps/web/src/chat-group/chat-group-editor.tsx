@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 
-import { MAX_GROUP_TARGETS } from "../contract/conversation/chat-group-request-contract.ts";
+import {
+  MAX_GROUP_TARGETS,
+  MIN_GROUP_TARGETS,
+} from "../contract/conversation/chat-group-request-contract.ts";
 import { ChatGroupBaseField } from "./chat-group-base.tsx";
 import { targetLabels } from "./chat-group-labels.ts";
 import { runAtOnceText } from "./chat-group-spend.ts";
@@ -13,6 +16,8 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
   const { chatGroup } = props;
   const { first } = chatGroup;
   const labels = targetLabels(chatGroup.targets);
+  const seated = chatGroup.open === "in";
+  const offset = seated ? 1 : 0;
 
   if (first === null) {
     return null;
@@ -28,18 +33,20 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
         </button>
       </header>
       <ul className="chat-group-rows">
-        <ChatGroupTargetRow
-          label={`${labels[0]} (this chat)`}
-          target={first.target}
-          onHarness={null}
-          onModel={first.chooseModel}
-          onEffort={first.chooseEffort}
-          onRemove={null}
-        />
+        {seated && (
+          <ChatGroupTargetRow
+            label={`${labels[0]} (this chat)`}
+            target={first.target}
+            onHarness={null}
+            onModel={first.chooseModel}
+            onEffort={first.chooseEffort}
+            onRemove={chatGroup.others.length >= MIN_GROUP_TARGETS ? chatGroup.leaveOpen : null}
+          />
+        )}
         {chatGroup.others.map((target, index) => (
           <ChatGroupTargetRow
             key={index}
-            label={labels[index + 1] ?? target.harness}
+            label={labels[index + offset] ?? target.harness}
             target={target}
             onHarness={(harness) => chatGroup.change(index, { harness, model: null, effort: null })}
             onModel={(model) =>
@@ -52,6 +59,11 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
           />
         ))}
       </ul>
+      {!seated && (
+        <button type="button" className="chat-group-link" onClick={chatGroup.joinOpen}>
+          Include this chat
+        </button>
+      )}
       <button
         type="button"
         className="chat-group-link"
@@ -68,6 +80,7 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
       )}
       <ChatGroupSpendLine
         targets={chatGroup.targets}
+        open={chatGroup.open}
         projectId={chatGroup.projectId}
         placement={chatGroup.check.kind === "ok" ? chatGroup.check.placement : null}
       />

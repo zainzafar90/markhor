@@ -45,3 +45,23 @@ export function clearPending(
 ): void {
   throwIfFailed(pending.remove(storage, pending.key(conversationId)));
 }
+
+/* compare view finds it by group id */
+export function savePendingFor(
+  storage: Pick<StorageLike, "setItem">,
+  openChatId: string,
+  request: CreateChatGroup,
+): SaveResult {
+  const saved = savePending(storage, openChatId, request);
+
+  return saved.kind === "saved" ? savePending(storage, request.group_id, request) : saved;
+}
+
+export function clearPendingFor(
+  storage: Pick<StorageLike, "removeItem">,
+  openChatId: string,
+  request: CreateChatGroup,
+): void {
+  clearPending(storage, openChatId);
+  clearPending(storage, request.group_id);
+}

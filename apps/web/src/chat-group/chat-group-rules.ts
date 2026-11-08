@@ -8,6 +8,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
+import type { OpenSeat } from "./chat-group-targets.ts";
 
 export const IN_FOLDER_BLOCKED =
   "Several agents can't write one folder at once; pick a git project";
@@ -60,4 +61,11 @@ export function checkChatGroup(
   }
 
   return { kind: "ok", placement: "in_folder" };
+}
+
+const FILES_NEED_OPEN = "Files stay with this chat. Include it in the compare to send them.";
+
+/* server shares files from open chat */
+export function openSeatRefusal(open: OpenSeat, attachments: number): string | null {
+  return open === "out" && attachments > 0 ? FILES_NEED_OPEN : null;
 }

@@ -1,23 +1,37 @@
-import { MAX_GROUP_TARGETS } from "../contract/conversation/chat-group-request-contract.ts";
+import {
+  MAX_GROUP_TARGETS,
+  MIN_GROUP_TARGETS,
+} from "../contract/conversation/chat-group-request-contract.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 
-export type ChatGroupPlan = { on: false } | { on: true; others: ChatGroupTarget[] };
+export type OpenSeat = "in" | "out";
+
+export type ChatGroupPlan = { on: false } | { on: true; others: ChatGroupTarget[]; open: OpenSeat };
 
 type ChatGroupAction =
   | { kind: "start"; target: ChatGroupTarget }
   | { kind: "add"; target: ChatGroupTarget }
   | { kind: "change"; index: number; patch: Partial<ChatGroupTarget> }
   | { kind: "remove"; index: number }
+  | { kind: "leave-open" }
+  | { kind: "join-open" }
   | { kind: "stop" };
 
 export const OFF: ChatGroupPlan = { on: false };
 
-const MAX_OTHERS = MAX_GROUP_TARGETS - 1;
+function seatOf(plan: ChatGroupPlan): OpenSeat {
+  return plan.on ? plan.open : "in";
+}
+
+function room(open: OpenSeat): number {
+  return open === "in" ? MAX_GROUP_TARGETS - 1 : MAX_GROUP_TARGETS;
+}
 
 function added(plan: ChatGroupPlan, target: ChatGroupTarget): ChatGroupPlan {
   const others = plan.on ? plan.others : [];
+  const open = seatOf(plan);
 
-  return others.length >= MAX_OTHERS ? plan : { on: true, others: [...others, target] };
+  return others.length >= room(open) ? plan : { on: true, others: [...others, target], open };
 }
 
 function removed(plan: ChatGroupPlan, index: number): ChatGroupPlan {
@@ -27,7 +41,22 @@ function removed(plan: ChatGroupPlan, index: number): ChatGroupPlan {
 
   const others = plan.others.filter((_, at) => at !== index);
 
-  return others.length === 0 ? OFF : { on: true, others };
+  if (others.length === 0) {
+    return OFF;
+  }
+
+  /* a group of one is never sent */
+  const open = others.length < MIN_GROUP_TARGETS ? "in" : plan.open;
+
+  return { on: true, others, open };
+}
+
+function seated(plan: ChatGroupPlan, open: OpenSeat): ChatGroupPlan {
+  if (!plan.on) {
+    return plan;
+  }
+
+  return open === "out" && plan.others.length < MIN_GROUP_TARGETS ? plan : { ...plan, open };
 }
 
 export function planReducer(plan: ChatGroupPlan, action: ChatGroupAction): ChatGroupPlan {
@@ -45,8 +74,15 @@ export function planReducer(plan: ChatGroupPlan, action: ChatGroupAction): ChatG
             others: plan.others.map((each, at) =>
               at === action.index ? { ...each, ...action.patch } : each,
             ),
+            open: plan.open,
           }
         : plan;
+    }
+    case "leave-open": {
+      return seated(plan, "out");
+    }
+    case "join-open": {
+      return seated(plan, "in");
     }
     case "remove": {
       return removed(plan, action.index);

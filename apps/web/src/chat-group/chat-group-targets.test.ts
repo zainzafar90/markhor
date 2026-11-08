@@ -72,3 +72,52 @@ test("the partner is another enabled agent, so a compare starts across agents", 
 test("with one agent enabled the partner is the same agent, so the same model can run twice", () => {
   assert.equal(partnerTarget("claude", ["claude"]).harness, "claude");
 });
+
+function twoOthers(): ChatGroupPlan {
+  const plan = planReducer(OFF, { kind: "add", target: CODEX });
+
+  return planReducer(plan, { kind: "add", target: OPUS });
+}
+
+function seatOf(plan: ChatGroupPlan): string {
+  return plan.on ? plan.open : "off";
+}
+
+test("with two partners the open chat can sit out and the group is still two or more", () => {
+  const plan = planReducer(twoOthers(), { kind: "leave-open" });
+
+  assert.equal(seatOf(plan), "out");
+  assert.deepEqual(othersOf(plan), [CODEX, OPUS]);
+});
+
+test("the open chat cannot sit out with one partner, since that leaves a group of one", () => {
+  const plan = planReducer(planReducer(OFF, { kind: "add", target: CODEX }), {
+    kind: "leave-open",
+  });
+
+  assert.equal(seatOf(plan), "in");
+});
+
+test("with the open chat out a fourth partner is allowed", () => {
+  let plan = planReducer(twoOthers(), { kind: "leave-open" });
+
+  for (let count = 0; count < 3; count += 1) {
+    plan = planReducer(plan, { kind: "add", target: CODEX });
+  }
+
+  assert.equal(othersOf(plan).length, 4);
+});
+
+test("removing a partner that leaves one brings the open chat back in", () => {
+  const out = planReducer(twoOthers(), { kind: "leave-open" });
+  const plan = planReducer(out, { kind: "remove", index: 0 });
+
+  assert.equal(seatOf(plan), "in");
+  assert.deepEqual(othersOf(plan), [OPUS]);
+});
+
+test("join-open puts the open chat back in", () => {
+  const out = planReducer(twoOthers(), { kind: "leave-open" });
+
+  assert.equal(seatOf(planReducer(out, { kind: "join-open" })), "in");
+});

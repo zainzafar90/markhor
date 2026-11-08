@@ -4,7 +4,13 @@ import { useRef, useState } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
-import { clearPending, readPending, savePending, type PendingGroup } from "./chat-group-pending.ts";
+import {
+  clearPending,
+  clearPendingFor,
+  readPending,
+  savePendingFor,
+  type PendingGroup,
+} from "./chat-group-pending.ts";
 import { postChatGroup } from "./chat-group-send.ts";
 import { nextSendState, type ChatGroupSendState } from "./chat-group-send-state.ts";
 
@@ -52,7 +58,7 @@ export function useChatGroupSend(
     const settled = nextSendState(outcome, session.environment.label);
 
     if (!settled.keepRequest) {
-      clearPending(session.storage, conversationId);
+      clearPendingFor(session.storage, conversationId, body);
       request.current = null;
     }
 
@@ -71,7 +77,7 @@ export function useChatGroupSend(
   return {
     state,
     begin(body, onSent) {
-      const kept = savePending(session.storage, conversationId, body);
+      const kept = savePendingFor(session.storage, conversationId, body);
 
       if (kept.kind === "failed") {
         console.error("markhor: could not save the compare send before posting", kept.error);
@@ -89,6 +95,11 @@ export function useChatGroupSend(
     },
     dismiss() {
       clearPending(session.storage, conversationId);
+
+      if (request.current !== null) {
+        clearPendingFor(session.storage, conversationId, request.current);
+      }
+
       request.current = null;
       setState({ kind: "idle" });
     },

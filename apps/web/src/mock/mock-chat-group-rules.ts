@@ -19,8 +19,8 @@ export function requestProblem(journal: MockJournal, body: CreateChatGroup): str
     return `a group takes ${MIN_GROUP_TARGETS} to ${MAX_GROUP_TARGETS} targets`;
   }
 
-  if (!open || open.blocks.length > 0) {
-    return "the first target must be an open, empty chat";
+  if (open && open.blocks.length > 0) {
+    return "a chat that already has messages cannot join a group";
   }
 
   if (
@@ -30,12 +30,12 @@ export function requestProblem(journal: MockJournal, body: CreateChatGroup): str
     return IN_FOLDER_BLOCKED;
   }
 
-  if (body.placement === "worktree" && open.worktreeId === null) {
+  if (body.placement === "worktree" && open && open.worktreeId === null) {
     return "worktree placement needs a worktree chat";
   }
 
   const owned = (body.attachments ?? []).every(
-    (id) => journal.uploads.get(id)?.conversationId === open.id,
+    (id) => journal.uploads.get(id)?.conversationId === open?.id,
   );
 
   return owned ? null : "an attachment is not an uploaded file of the open chat";

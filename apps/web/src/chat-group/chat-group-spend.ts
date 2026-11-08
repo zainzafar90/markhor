@@ -2,6 +2,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { GroupPlacement } from "../contract/conversation/chat-group-request-contract.ts";
 import { SETUP_SCRIPT, type ProjectScript } from "../contract/workspace/project-script-contract.ts";
 import type { AgentLimits } from "../contract/agent/usage-limits-contract.ts";
+import type { OpenSeat } from "./chat-group-targets.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { agentLimitsView, type WindowView } from "../usage/usage-limit-model.ts";
 
@@ -29,6 +30,11 @@ export function setupRunsText(
   const setups = count - 1;
 
   return `${setups} setup ${setups === 1 ? "run" : "runs"}`;
+}
+
+/* setupRunsText counts the open chat as one target */
+export function countedForSetup(targets: number, open: OpenSeat): number {
+  return open === "in" ? targets : targets + 1;
 }
 
 function isOpen(window: WindowView): window is OpenWindow {

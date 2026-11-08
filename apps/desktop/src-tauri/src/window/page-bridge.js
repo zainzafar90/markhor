@@ -113,6 +113,8 @@
   /* a reload must not leave the voice talking */
   addEventListener("pagehide", () => void invoke("speech_stop"));
 
+  shell.focusShortcut = { read: () => call("shell_global_shortcut") };
+
   /* preview window accepts only sign-in addresses */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 

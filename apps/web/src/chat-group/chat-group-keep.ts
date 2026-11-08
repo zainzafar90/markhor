@@ -10,7 +10,7 @@ type KeepOutcome =
 export function keepConfirmText(label: string, others: number): string {
   const chats = others === 1 ? "1 other chat is" : `${others} other chats are`;
 
-  return `Keep ${label}? ${chats} archived. Their worktrees stay until you clean them up.`;
+  return `Keep ${label}? ${chats} archived and any running turn stopped. Their worktrees stay until you clean them up.`;
 }
 
 export async function keepChat(

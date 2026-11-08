@@ -1,17 +1,46 @@
 use markhor_contract::chat_group::{
     DiscardedGroupChat, GroupMemberState, KeepGroupChat, KeepGroupReply,
 };
-use markhor_contract::ids::GroupId;
+use markhor_contract::command::{CommandKind, SubmitCommand};
+use markhor_contract::ids::{CommandId, ConversationId, GroupId};
 use markhor_contract::write::ArchiveConversation;
 use rusqlite::params;
 
 use crate::chat_group::rows::find_group;
 use crate::chat_group::view::group_view;
+use crate::command::active::active_run;
+use crate::command::submit::submit_command;
+use crate::command::text::text_command;
 use crate::conversation::archive::archive_conversation;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* the others are archived; no worktree is removed */
+/* an ended turn is fine; failures logged */
+async fn stop_turn(app: &App, chat: ConversationId) {
+    let found = app.store.read(move |conn| active_run(conn, chat)).await;
+    let run = match found {
+        Ok(Some(run)) => run,
+        Ok(None) => return,
+        Err(error) => {
+            tracing::warn!(%chat, %error, "could not look up the turn to stop");
+            return;
+        }
+    };
+    let body = SubmitCommand {
+        expected_run_id: Some(run),
+        ..text_command(
+            CommandId(uuid::Uuid::now_v7()),
+            CommandKind::Interrupt,
+            String::new(),
+        )
+    };
+
+    if let Err(error) = submit_command(&app.submit, chat, body).await {
+        tracing::warn!(%chat, %error, "could not stop a discarded chat's turn");
+    }
+}
+
+/* others stopped, archived; no worktree removed */
 pub async fn keep_group_chat(
     app: &App,
     group: GroupId,
@@ -70,6 +99,8 @@ pub async fn keep_group_chat(
         .await?;
 
     for chat in &discarded {
+        stop_turn(app, chat.conversation_id).await;
+
         let archive = ArchiveConversation {
             remove_worktree: false,
         };
