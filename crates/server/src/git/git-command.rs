@@ -70,7 +70,7 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GH_PROMPT_DISABLED", "1")
-        /* ssh must fail fast, never prompt on a tty */
+        /* ssh fails fast, never prompts on tty */
         .env("SSH_ASKPASS", "false")
         .env("SSH_ASKPASS_REQUIRE", "force")
         /* flags name the repo, never the environment */
