@@ -1,4 +1,6 @@
+#[path = "pi-adapter.rs"]
 mod adapter;
+#[path = "pi-boot.rs"]
 mod boot;
 #[path = "command-list.rs"]
 mod command_list;
@@ -6,12 +8,14 @@ mod command_list;
 mod context_window;
 #[path = "control-args.rs"]
 mod control_args;
+#[path = "pi-dialog.rs"]
 mod dialog;
 #[cfg(test)]
 #[path = "dialog-tests.rs"]
 mod dialog_tests;
 #[path = "dialog-timeout.rs"]
 mod dialog_timeout;
+#[path = "pi-drive.rs"]
 mod drive;
 #[path = "drive-dialog.rs"]
 mod drive_dialog;
@@ -21,23 +25,32 @@ mod drive_settle;
 mod drive_state;
 #[path = "drive-steer.rs"]
 mod drive_steer;
+#[path = "pi-ending.rs"]
 mod ending;
+#[path = "pi-extension.rs"]
 mod extension;
 #[path = "failure-class.rs"]
 mod failure_class;
+#[path = "pi-frames.rs"]
 mod frames;
+#[path = "pi-group.rs"]
 mod group;
+#[path = "pi-history.rs"]
 mod history;
+#[path = "pi-interrupt.rs"]
 mod interrupt;
+#[path = "pi-launch.rs"]
 mod launch;
 #[path = "leader-exit.rs"]
 mod leader_exit;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "pi-normalize.rs"]
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
+#[path = "pi-outbox.rs"]
 mod outbox;
 #[path = "parked-pi.rs"]
 mod parked_pi;
@@ -49,7 +62,9 @@ mod pi_version;
 mod prompt_images;
 #[path = "prompt-match.rs"]
 mod prompt_match;
+#[path = "pi-reconcile.rs"]
 mod reconcile;
+#[path = "pi-reference.rs"]
 mod reference;
 #[path = "reference-path.rs"]
 mod reference_path;
@@ -60,6 +75,7 @@ mod reference_resolve;
 mod reference_tests;
 #[path = "reference-url.rs"]
 mod reference_url;
+#[path = "pi-retry.rs"]
 mod retry;
 #[path = "session-file.rs"]
 mod session_file;
@@ -67,20 +83,26 @@ mod session_file;
 mod session_state;
 #[path = "stderr-drain.rs"]
 mod stderr_drain;
+#[path = "pi-stdin.rs"]
 mod stdin;
 #[path = "steer-queue.rs"]
 mod steer_queue;
 #[path = "pi-timeouts.rs"]
 mod timeouts;
+#[path = "pi-turn.rs"]
 mod turn;
+#[path = "pi-usage.rs"]
 mod usage;
+#[path = "pi-verdict.rs"]
 mod verdict;
 #[cfg(test)]
 #[path = "verdict-tests.rs"]
 mod verdict_tests;
 #[path = "warm-pi.rs"]
 mod warm_pi;
+#[path = "pi-watchdog.rs"]
 mod watchdog;
+#[path = "pi-wire.rs"]
 mod wire;
 
 pub use adapter::{PiAdapter, Timeouts};
