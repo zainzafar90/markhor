@@ -4,6 +4,8 @@
 mod fake_acp;
 #[path = "acp-launch.rs"]
 mod launch;
+#[path = "acp-model-list.rs"]
+mod model_list;
 #[path = "permission-modes.rs"]
 mod permission_modes;
 #[path = "permission-world.rs"]

@@ -26,6 +26,7 @@ pub struct AuthMethod {
 pub struct AgentCaps {
     pub load_session: bool,
     pub resume: bool,
+    pub close: bool,
     pub image: bool,
     pub auth_methods: Vec<AuthMethod>,
     /* agentInfo.name, as the agent reports itself */
@@ -50,6 +51,9 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
         resume: caps
             .pointer("/sessionCapabilities/resume")
             .is_some_and(|resume| !resume.is_null()),
+        close: caps
+            .pointer("/sessionCapabilities/close")
+            .is_some_and(|close| !close.is_null()),
         image: flag(caps.pointer("/promptCapabilities/image")),
         auth_methods: auth_methods(result),
         agent_name: result
