@@ -110,6 +110,17 @@ test("a message with files cannot be resent yet and the reason says what to do",
   assert.match(gate.kind === "off" ? gate.reason : "", /files/);
 });
 
+test("a failed or interrupted turn with files can retry but not edit", () => {
+  const attachments = [{ attachment_id: "a" }] as unknown as UserBlock["attachments"];
+
+  for (const status of ["failed", "interrupted"] as const) {
+    const block = prompt({ status, attachments });
+
+    assert.deepEqual(resendGate(block, "retry"), { kind: "on" });
+    assert.equal(resendGate(block, "edit").kind, "off");
+  }
+});
+
 test("edit waits for the text to load but retry does not need it", () => {
   assert.equal(resendGate(prompt({ text: "" }), "edit").kind, "off");
   assert.deepEqual(resendGate(prompt({ text: "" }), "retry"), { kind: "on" });
