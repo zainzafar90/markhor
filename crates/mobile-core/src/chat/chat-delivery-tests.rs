@@ -56,3 +56,14 @@ async fn a_new_pairing_never_receives_an_old_retry() {
 
     assert!(seen.lock().unwrap().is_empty());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_declined_401_backs_off_instead_of_spinning() {
+    let rig = rig(|_, _| crate::wire::wire_stub::gone(401));
+
+    rig.session.vault.as_ref().unwrap().clear().unwrap();
+    rig.ctx.queue_pending(command("hi")).unwrap();
+    pause(4).await;
+
+    assert!(rig.posts() <= 2);
+}

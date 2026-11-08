@@ -120,9 +120,7 @@ impl Session {
         match outcome {
             Some(RetryOutcome::Ok(reply)) => self.acknowledged(&record, reply.status),
             Some(RetryOutcome::Unauthorized) => {
-                self.unpaired_if(epoch.load(Ordering::Relaxed));
-
-                true
+                self.unpaired_if(epoch.load(Ordering::Relaxed))
             }
             Some(RetryOutcome::Exhausted(failure)) => {
                 tracing::debug!(class = failure.class(), "send not confirmed");
