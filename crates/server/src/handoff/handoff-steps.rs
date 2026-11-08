@@ -5,7 +5,9 @@ fn is_clean_edit(line: &str) -> bool {
 }
 
 fn flush(run: &mut Vec<String>, out: &mut Vec<String>) {
-    run.dedup();
+    let mut seen = std::collections::HashSet::new();
+
+    run.retain(|line| seen.insert(line.clone()));
 
     match run.len() {
         0 => {}
@@ -61,6 +63,13 @@ mod tests {
             merge_edits(&input),
             lines(&["Edited a.rs", "Ran `ls`", "Edited b.rs"])
         );
+    }
+
+    #[test]
+    fn a_file_edited_twice_counts_once() {
+        let input = lines(&["Edited a.rs", "Edited b.rs", "Edited a.rs"]);
+
+        assert_eq!(merge_edits(&input), lines(&["Edited 2 files"]));
     }
 
     #[test]
