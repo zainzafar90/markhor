@@ -13,7 +13,7 @@ use crate::git::repo::commit_of;
 use crate::op_error::OpError;
 use crate::pull_request::chat_advance::advance_reused;
 use crate::pull_request::chat_find::find_pr_worktree;
-use crate::pull_request::chat_place::{place, track};
+use crate::pull_request::chat_place::{made_branch, place, track};
 use crate::pull_request::read::Reader;
 use crate::pull_request::repo::{Scope, remote_name};
 use crate::pull_request::write_stop::{WriteStop, require_head};
@@ -139,14 +139,18 @@ pub async fn open_pr_chat(
             (target, worktree.branch.clone())
         }
         None => {
-            let placed = place(scope.dir, &remote, &header, &commit).await?;
+            let made = made_branch(app, scope.dir, project_id, body.conversation_id).await?;
+            let branch = match made {
+                Some(branch) => branch,
+                None => place(scope.dir, &remote, &header, &commit).await?.branch,
+            };
             let target = Target {
                 base: Some(commit),
-                branch: Some(placed.branch.clone()),
+                branch: Some(branch.clone()),
                 reuse: None,
             };
 
-            (target, placed.branch)
+            (target, branch)
         }
     };
 

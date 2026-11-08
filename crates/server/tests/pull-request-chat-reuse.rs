@@ -202,6 +202,34 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
 }
 
 #[tokio::test]
+async fn a_retry_after_a_crash_adopts_the_checkout_it_already_made() {
+    let world = PrWorld::start().await;
+    let head = push_head(&world, "main", "first", false);
+    let chat = ConversationId::new_v7();
+    let repo = &world.world.repo;
+    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
+    let branch = "markhor/pr-12/feature";
+
+    git(
+        repo,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            branch,
+            folder.to_str().unwrap(),
+            &head,
+        ],
+    );
+
+    let created = open(&world, chat, &head).await;
+
+    assert_eq!(folder_of(&created), folder);
+    assert_eq!(git(&folder, &["branch", "--show-current"]), branch);
+}
+
+#[tokio::test]
 async fn an_archived_worktree_in_use_by_another_chat_is_not_moved() {
     let world = PrWorld::start().await;
     let first = push_head(&world, "main", "first", true);

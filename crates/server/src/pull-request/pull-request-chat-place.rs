@@ -1,12 +1,16 @@
 /* ported from T3 Code (MIT): apps/server/src/git/GitManager.ts resolvePullRequestWorktreeLocalBranchName */
 use std::path::Path;
 
+use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::pull_request_detail::PrHeader;
 
 use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
-use crate::git::repo::{branch_exists, commit_of, git};
+use crate::git::repo::{branch_exists, commit_of, current_branch, git};
 use crate::op_error::OpError;
+use crate::server_app::App;
 use crate::worktree::branch_name::{ref_ok, slug, with_suffix};
+use crate::worktree::config::load_config;
+use crate::worktree::root::folder_for;
 
 const FALLBACK_TRIES: u32 = 20;
 
@@ -16,6 +20,23 @@ pub struct Placement {
     pub branch: String,
     /* set for the pull request's own branch */
     pub tracks: Option<String>,
+}
+
+/* a crash after worktree add left this chat's folder */
+pub async fn made_branch(
+    app: &App,
+    dir: &Path,
+    project: ProjectId,
+    chat: ConversationId,
+) -> Result<Option<String>, OpError> {
+    let config = app.store.read(|conn| load_config(conn)).await?;
+    let folder = folder_for(dir, project, chat, &config)?.path()?;
+
+    if !folder.join(".git").is_file() {
+        return Ok(None);
+    }
+
+    Ok(current_branch(&folder).await?)
 }
 
 /* a fork's head never lends its name */
