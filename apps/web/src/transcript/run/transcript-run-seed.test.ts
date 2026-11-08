@@ -37,6 +37,15 @@ test("the activity line is derived from the reloaded blocks", async () => {
   assert.equal(store.blocks.activity(store.activeRunId()).label, "Running `pnpm test`");
 });
 
+test("the activity line shows when the prompt is outside the loaded page", async () => {
+  const withoutPrompt = { ...page, blocks: page.blocks.filter((b) => b.kind !== "user_text") };
+  const store = storeFor(withoutPrompt);
+
+  await store.load();
+
+  assert.equal(store.activeRunId(), page.active_run?.run_id);
+});
+
 test("a page without an active run seeds no time", async () => {
   const { active_run: _dropped, ...idle } = page;
   const store = storeFor(idle);
