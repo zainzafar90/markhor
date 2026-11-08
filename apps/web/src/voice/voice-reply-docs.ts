@@ -21,15 +21,22 @@ export function settledDocument(slot: string, text: string): Promise<MdDocument>
   }
 
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      client.release(slot);
-      reject(new Error(PREPARE_FAILED));
-    }, PARSE_TIMEOUT_MS);
-
-    client.render(slot, input, (parsed) => {
+    const giveUp = (): void => {
       clearTimeout(timer);
       client.release(slot);
-      resolve(parsed.doc);
-    });
+      reject(new Error(PREPARE_FAILED));
+    };
+    const timer = setTimeout(giveUp, PARSE_TIMEOUT_MS);
+
+    client.render(
+      slot,
+      input,
+      (parsed) => {
+        clearTimeout(timer);
+        client.release(slot);
+        resolve(parsed.doc);
+      },
+      giveUp,
+    );
   });
 }

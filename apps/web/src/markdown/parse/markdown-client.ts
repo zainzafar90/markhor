@@ -9,9 +9,11 @@ export type ParsedMarkdown = ParseInput & { doc: MdDocument };
 
 type DeliverParsed = (parsed: ParsedMarkdown) => void;
 
+type ReportFailure = (message: string) => void;
+
 export type MarkdownClient = {
   peek(input: ParseInput): MdDocument | undefined;
-  render(slot: string, input: ParseInput, deliver: DeliverParsed): void;
+  render(slot: string, input: ParseInput, deliver: DeliverParsed, fail?: ReportFailure): void;
   release(slot: string): void;
 };
 
@@ -23,6 +25,7 @@ type MarkdownClientOptions = {
 
 type Slot = {
   deliver: DeliverParsed;
+  fail: ReportFailure | undefined;
   latest: ParseInput;
   queued: ParseInput | null;
   busy: boolean;
@@ -96,6 +99,10 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
         show(slot, input, outcome.doc);
       }
 
+      if (outcome.kind === "failed") {
+        slot.fail?.(outcome.message);
+      }
+
       schedule(key, slot);
     });
   }
@@ -117,10 +124,11 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
 
   return {
     peek: (input) => cache.get(input),
-    render(key, input, deliver) {
+    render(key, input, deliver, fail) {
       const hit = cache.get(input);
       const slot = slots.get(key) ?? {
         deliver,
+        fail,
         latest: input,
         queued: null,
         busy: false,
@@ -131,6 +139,7 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
 
       slots.set(key, slot);
       slot.deliver = deliver;
+      slot.fail = fail;
       slot.latest = input;
 
       /* another math setting parses afresh */
