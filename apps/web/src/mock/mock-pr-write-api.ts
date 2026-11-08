@@ -1,3 +1,6 @@
+import type { ApiResult } from "../api/api-result.ts";
+import type { CreateConversation } from "../contract/conversation/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation/conversation-created-contract.ts";
 import type { PrComment, PrThread } from "../contract/git/pull-request-conversation-contract.ts";
 import type { PrDraftList } from "../contract/git/pull-request-draft-contract.ts";
 import type { PrPart } from "../contract/git/pull-request-facts-contract.ts";
@@ -132,8 +135,36 @@ function listOf(journal: MockJournal, number: number): PrDraftList {
   };
 }
 
-export function mockPrWriteApi(journal: MockJournal, read: RunAsync, write: RunAsync): PrWriteApi {
+type CreateChat = (body: CreateConversation) => ApiResult<ConversationCreatedReply>;
+
+export function mockPrWriteApi(
+  journal: MockJournal,
+  read: RunAsync,
+  write: RunAsync,
+  createChat: CreateChat,
+): PrWriteApi {
   return {
+    openPrChat: (projectId, number, body) =>
+      write(() => {
+        const scene = sceneFor(journal, number);
+
+        if (scene.header.head_sha !== body.head) {
+          return rejection(
+            journal,
+            "pr_head_moved",
+            "The pull request has new commits since you looked.",
+          );
+        }
+
+        return createChat({
+          conversation_id: body.conversation_id,
+          title: `PR #${number} ${scene.header.title}`,
+          cwd: null,
+          harness: null,
+          project_id: projectId,
+          mode: "worktree",
+        });
+      }),
     writePr: (_projectId, request) =>
       write(() => {
         const live = sceneFor(journal, request.number).header.head_sha;

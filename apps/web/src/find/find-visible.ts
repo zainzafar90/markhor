@@ -1,3 +1,4 @@
+import { normalizeId, stripParagraph } from "./visible/find-visible-reference.ts";
 import { targetEnd } from "./find-visible-target.ts";
 
 const HIDING_MARKS = ["](", "```", "~~~", "]:"];
@@ -10,8 +11,15 @@ export function visibleText(source: string): string {
     return source;
   }
 
+  const ids = referenceIds(source);
   let out = "";
   let open: Fence | null = null;
+  let paragraph: string[] = [];
+
+  function flush(): void {
+    out += stripParagraph(paragraph, ids).map(stripLinks).join("");
+    paragraph = [];
+  }
 
   for (const line of source.split(/(?<=\n)/)) {
     if (open !== null) {
@@ -23,12 +31,20 @@ export function visibleText(source: string): string {
     const fence = opens(line);
 
     if (fence !== null) {
+      flush();
       open = fence.fence;
       out += line.slice(0, fence.end) + line.slice(line.replace(/[\r\n]+$/, "").length);
-    } else if (!isDefinition(line)) {
-      out += stripLinks(line);
+    } else if (definitionId(line) !== null) {
+      flush();
+    } else if (line.trim() === "") {
+      flush();
+      out += line;
+    } else {
+      paragraph.push(line);
     }
   }
+
+  flush();
 
   return out;
 }
@@ -75,19 +91,43 @@ function closes(line: string, fence: Fence): boolean {
 }
 
 /* [^id]: is a footnote body, shown */
-function isDefinition(line: string): boolean {
+function definitionId(line: string): string | null {
   const rest = indented(line);
 
   if (!rest.startsWith("[")) {
-    return false;
+    return null;
   }
 
   const split = rest.indexOf("]:");
   const id = rest.slice(1, split);
+  const hidden =
+    split > 0 && !id.startsWith("^") && !id.includes("]") && rest.slice(split + 2).trim() !== "";
 
-  return (
-    split > 0 && !id.startsWith("^") && !id.includes("]") && rest.slice(split + 2).trim() !== ""
-  );
+  return hidden ? id : null;
+}
+
+/* ids defined outside code fences */
+function referenceIds(source: string): Set<string> {
+  const ids = new Set<string>();
+  let open: Fence | null = null;
+
+  for (const line of source.split(/(?<=\n)/)) {
+    if (open !== null) {
+      open = closes(line, open) ? null : open;
+      continue;
+    }
+
+    const fence = opens(line);
+    const id = fence === null ? definitionId(line) : null;
+
+    open = fence?.fence ?? null;
+
+    if (id !== null) {
+      ids.add(normalizeId(id));
+    }
+  }
+
+  return ids;
 }
 
 function stripLinks(line: string): string {

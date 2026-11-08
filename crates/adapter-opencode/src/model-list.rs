@@ -9,6 +9,7 @@ use tokio::sync::oneshot;
 
 use crate::http::Endpoint;
 use crate::model_list_cli::probe_cli_models;
+use crate::model_list_images::accepts_images;
 use crate::server::ServerSlot;
 use crate::session_api::success_json;
 
@@ -83,7 +84,7 @@ pub fn parse_models(all: &Value) -> Result<Vec<ModelInfo>, String> {
                 is_default: false,
                 efforts: efforts(item),
                 context_window: window(item),
-                accepts_images: None,
+                accepts_images: accepts_images(item),
                 id,
             })
         })

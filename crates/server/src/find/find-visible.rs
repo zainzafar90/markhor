@@ -1,12 +1,15 @@
 use std::borrow::Cow;
+use std::collections::HashSet;
+
+use crate::find::reference::{reference_ids, strip_paragraph};
 
 /* the SQL prefilter uses these too */
 pub const HIDING_MARKS: [&str; 4] = ["](", "```", "~~~", "]:"];
 
 #[derive(Clone, Copy)]
-struct Fence {
-    mark: char,
-    len: usize,
+pub struct Fence {
+    pub mark: char,
+    pub len: usize,
 }
 
 pub fn visible_text(source: &str) -> Cow<'_, str> {
@@ -14,8 +17,10 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
         return Cow::Borrowed(source);
     }
 
+    let ids = reference_ids(source);
     let mut out = String::with_capacity(source.len());
     let mut open: Option<Fence> = None;
+    let mut paragraph: Vec<&str> = Vec::new();
 
     for line in source.split_inclusive('\n') {
         match open {
@@ -28,17 +33,32 @@ pub fn visible_text(source: &str) -> Cow<'_, str> {
             }
             None => match opens(line) {
                 Some((fence, end)) => {
+                    flush(&mut paragraph, &ids, &mut out);
                     open = Some(fence);
                     out.push_str(&line[..end]);
                     out.push_str(&line[line.trim_end_matches(['\r', '\n']).len()..]);
                 }
-                None if is_definition(line) => {}
-                None => strip_links(line, &mut out),
+                None if definition_id(line).is_some() => flush(&mut paragraph, &ids, &mut out),
+                None if line.trim().is_empty() => {
+                    flush(&mut paragraph, &ids, &mut out);
+                    out.push_str(line);
+                }
+                None => paragraph.push(line),
             },
         }
     }
 
+    flush(&mut paragraph, &ids, &mut out);
+
     Cow::Owned(out)
+}
+
+fn flush(paragraph: &mut Vec<&str>, ids: &HashSet<String>, out: &mut String) {
+    for line in strip_paragraph(paragraph, ids) {
+        strip_links(&line, out);
+    }
+
+    paragraph.clear();
 }
 
 fn indented(line: &str) -> &str {
@@ -56,7 +76,7 @@ fn run_of(text: &str, mark: char) -> usize {
 }
 
 /* backtick info holds no backtick */
-fn opens(line: &str) -> Option<(Fence, usize)> {
+pub fn opens(line: &str) -> Option<(Fence, usize)> {
     let rest = indented(line);
     let mark = rest.chars().next().filter(|c| matches!(c, '`' | '~'))?;
     let len = run_of(rest, mark);
@@ -68,7 +88,7 @@ fn opens(line: &str) -> Option<(Fence, usize)> {
     Some((Fence { mark, len }, line.len() - rest.len() + len))
 }
 
-fn closes(line: &str, fence: Fence) -> bool {
+pub fn closes(line: &str, fence: Fence) -> bool {
     let rest = indented(line);
     let len = run_of(rest, fence.mark);
 
@@ -76,15 +96,11 @@ fn closes(line: &str, fence: Fence) -> bool {
 }
 
 /* [^id]: is a footnote body, shown */
-fn is_definition(line: &str) -> bool {
-    let Some(rest) = indented(line).strip_prefix('[') else {
-        return false;
-    };
-    let Some((id, after)) = rest.split_once("]:") else {
-        return false;
-    };
+pub fn definition_id(line: &str) -> Option<&str> {
+    let rest = indented(line).strip_prefix('[')?;
+    let (id, after) = rest.split_once("]:")?;
 
-    !id.starts_with('^') && !id.contains(']') && !after.trim().is_empty()
+    (!id.starts_with('^') && !id.contains(']') && !after.trim().is_empty()).then_some(id)
 }
 
 fn strip_links(line: &str, out: &mut String) {

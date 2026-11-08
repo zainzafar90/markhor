@@ -34,6 +34,25 @@ function scheduledText(task: ScheduleTaskView, timeZone?: string): string {
     : `Resumes at ${formatClock(task.next_due_at, timeZone)}`;
 }
 
+/* ported from T3 Code (MIT): packages/shared/src/orchestrationV2ThreadError.ts */
+export function usageLimitResetAt(
+  offer: ResumeOffer | null,
+  runId: string | null,
+  now: number,
+): string | null {
+  if (offer === null || runId === null || offer.run_id !== runId) {
+    return null;
+  }
+
+  const at = Date.parse(offer.resets_at);
+
+  return Number.isFinite(at) && at > now ? offer.resets_at : null;
+}
+
+export function usageLimitNote(resetsAt: string, timeZone?: string): string {
+  return `Usage limit resets at ${formatClock(resetsAt, timeZone)}`;
+}
+
 export function resumeView(input: ResumeInput, timeZone?: string): ResumeView {
   const pending = input.command.kind === "pending";
   const error = input.command.kind === "failed" ? input.command.message : null;

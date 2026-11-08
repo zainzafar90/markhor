@@ -42,6 +42,8 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 deesign's auto-resume fallback (a fresh `thread/start` after a failed `thread/resume`) was
 deliberately not carried over.
 
+- `src/session-scan.rs`: the 32 KB prefix read that finds each rollout's recorded folder, subagents skipped (from T3 Code `apps/server/src/project/AgentSessionScanner.ts`).
+
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
 without restriction, including without limitation the rights to use, copy, modify, merge,

@@ -92,6 +92,8 @@ mod session_read;
 mod session_read_tests;
 #[path = "session-rollout.rs"]
 mod session_rollout;
+#[path = "session-scan.rs"]
+mod session_scan;
 #[path = "session-store.rs"]
 mod session_store;
 #[cfg(test)]

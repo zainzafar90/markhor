@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use crate::git::command::ToolError;
 use crate::git::gh_host::{configured_host_ok, pin};
 use crate::git::remote_url::host_and_path;
 use crate::git::repo::git;
 use crate::op_error::OpError;
+use crate::pull_request::repo_marked::marked_remote;
 
 /* gh never infers the repo */
 #[derive(Debug, Clone, Copy)]
@@ -53,10 +53,14 @@ fn not_github() -> OpError {
     )
 }
 
-/* origin, else the only remote */
+/* gh's mark, then origin, else the only remote */
 pub async fn remote_name(dir: &Path) -> Result<String, OpError> {
     let listed = git(dir, &["remote"]).await?;
     let names: Vec<&str> = listed.lines().filter(|line| !line.is_empty()).collect();
+
+    if let Some(marked) = marked_remote(dir, &names).await? {
+        return Ok(marked.remote);
+    }
 
     if names.contains(&"origin") {
         return Ok("origin".to_owned());
@@ -72,22 +76,15 @@ pub async fn remote_name(dir: &Path) -> Result<String, OpError> {
 }
 
 pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
-    let url = match git(dir, &["remote", "get-url", "origin"]).await {
-        Ok(url) => url,
-        /* no origin: the remote listing names the failure */
-        Err(ToolError::Failed(_)) => {
-            let name = remote_name(dir).await?;
-
-            git(dir, &["remote", "get-url", &name]).await?
-        }
-        Err(other) => return Err(other.into()),
-    };
-
+    let name = remote_name(dir).await?;
+    let url = git(dir, &["remote", "get-url", &name]).await?;
     let (host, repo) = host_and_repo_of_remote(&url).ok_or_else(not_github)?;
 
     pin(dir, &host);
 
-    Ok(repo)
+    let marked = marked_remote(dir, &[name.as_str()]).await?;
+
+    Ok(marked.and_then(|found| found.repo).unwrap_or(repo))
 }
 
 #[cfg(test)]

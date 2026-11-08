@@ -1,4 +1,5 @@
-export type ImageJob = { id: number; blob: Blob; heic: boolean };
+/* maxBytes set: shrink to a JPEG under it */
+export type ImageJob = { id: number; blob: Blob; heic: boolean; maxBytes: number | null };
 
 export type ImageResult =
   | {
@@ -6,7 +7,7 @@ export type ImageResult =
       ok: true;
       width: number;
       height: number;
-      /* HEIC only: the JPEG to upload */
+      /* HEIC or shrink only: the JPEG to upload */
       converted: Blob | null;
       thumbnail: Blob | null;
     }

@@ -36,6 +36,9 @@ does (`packages/provider-opencode/src/server/v2/adapter.ts`); ours keeps ids onl
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 
+`src/model-list-images.rs` reads a model's image support from `capabilities.input` as T3 Code does
+(`packages/provider-opencode/src/server/openCode2Catalog.ts` and its test).
+
 `tests/fixtures/t3/*.json`: scenarios converted from T3 Code (MIT) recorded OpenCode transcripts
 (`apps/server/src/orchestration-v2/testkit/fixtures/opencode2_interrupt` and
 `opencode2_resume_after_restart`), used by `tests/opencode/t3-wire.rs`.

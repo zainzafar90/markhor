@@ -4,6 +4,7 @@ import {
   MAX_COMMENTS,
   type CommentSource,
   type ReplyComment,
+  type TerminalSource,
 } from "./reply-comment-format.ts";
 
 export type TrayStorage = {
@@ -32,6 +33,18 @@ function readSource(value: unknown): CommentSource | null {
     : null;
 }
 
+function readTerminal(value: unknown): TerminalSource | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const { label, from, to } = value;
+
+  return typeof label === "string" && typeof from === "number" && typeof to === "number"
+    ? { label, from, to }
+    : null;
+}
+
 function readComment(value: unknown): ReplyComment | null {
   if (!isRecord(value)) {
     return null;
@@ -43,7 +56,20 @@ function readComment(value: unknown): ReplyComment | null {
     return null;
   }
 
-  return { id, quote, comment, source: readSource(value["source"]) };
+  const terminal = readTerminal(value["terminal"]);
+
+  /* bad terminal field drops the row */
+  if (value["terminal"] !== undefined && terminal === null) {
+    return null;
+  }
+
+  return {
+    id,
+    quote,
+    comment,
+    source: readSource(value["source"]),
+    ...(terminal && { terminal }),
+  };
 }
 
 /* storage is untrusted: bad rows are dropped */

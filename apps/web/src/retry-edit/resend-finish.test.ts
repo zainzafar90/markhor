@@ -87,3 +87,50 @@ test("two tabs finishing the same recovery send one command, even after one sett
 
   assert.equal(sent[0]?.id, sent[1]?.id);
 });
+
+test("the files kept with a record go out with the send", () => {
+  const unsent = createUnsentStore(memoryStorage());
+  const files = ["01920000-0000-7000-8000-0000000000f1"];
+  const id = unsent.begin("c1", "again", null, undefined, undefined, files).record.id;
+  let sentWith: readonly string[] | undefined;
+
+  finishResend(
+    {
+      unsent,
+      send: (_text, _id, _retryOf, attachments): ChatSendResult => {
+        sentWith = attachments;
+
+        return { kind: "sent" };
+      },
+    },
+    "c1",
+    id,
+    "again",
+  );
+
+  assert.deepEqual(sentWith, files);
+});
+
+test("the saved images-as-files choice goes out with the send", () => {
+  const unsent = createUnsentStore(memoryStorage());
+  const seen: Array<boolean | undefined> = [];
+  const deps = {
+    unsent,
+    send: (
+      _text: string,
+      _id: string,
+      _retryOf?: string,
+      _files?: readonly string[],
+      extras?: { imagesAsFiles: boolean },
+    ): ChatSendResult => {
+      seen.push(extras?.imagesAsFiles);
+
+      return { kind: "sent" };
+    },
+  };
+  const held = unsent.begin("c1", "again", null, undefined, undefined, [], { imagesAsFiles: true });
+
+  finishResend(deps, "c1", held.record.id, "again");
+
+  assert.deepEqual(seen, [true]);
+});

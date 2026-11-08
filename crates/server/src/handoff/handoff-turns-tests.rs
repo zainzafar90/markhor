@@ -150,6 +150,7 @@ fn an_image_is_named_as_not_carried() {
         width: None,
         height: None,
         thumbnail: false,
+        as_file: false,
     };
     let blocks = vec![block(
         1,

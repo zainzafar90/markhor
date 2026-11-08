@@ -157,3 +157,55 @@ export function readImportStatusReply(value: unknown): ImportStatusReply {
     import: info === null ? null : readInfo(info, "import.import"),
   };
 }
+
+export type ImportCandidate = {
+  path: string;
+  title: string;
+  harnesses: Harness[];
+  sessions: number;
+  last_active_ms: number;
+  /* already a project here */
+  project_id: string | null;
+};
+
+export type ImportCandidates = {
+  environment_id: string;
+  host: string;
+  candidates: ImportCandidate[];
+  /* older folders were left out */
+  truncated: boolean;
+};
+
+function isHarness(value: unknown): value is Harness {
+  return HARNESSES.some((harness) => harness === value);
+}
+
+function readCandidate(value: unknown, path: string): ImportCandidate {
+  const keys = ["path", "title", "harnesses", "sessions", "last_active_ms", "project_id"];
+  const row = readExact(value, path, keys);
+
+  return {
+    path: row.str("path"),
+    title: row.str("title"),
+    harnesses: row.list("harnesses").map((item, index) => {
+      return isHarness(item) ? item : fail(`${path}.harnesses[${index}]`, "unknown harness");
+    }),
+    sessions: row.uint("sessions"),
+    last_active_ms: row.uint("last_active_ms"),
+    project_id: readNullableUuid(row, "project_id"),
+  };
+}
+
+export function readImportCandidates(value: unknown): ImportCandidates {
+  const keys = ["environment_id", "host", "candidates", "truncated"];
+  const reply = readExact(value, "candidates", keys);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    host: reply.str("host"),
+    candidates: reply
+      .list("candidates")
+      .map((row, index) => readCandidate(row, `candidates[${index}]`)),
+    truncated: reply.bool("truncated"),
+  };
+}

@@ -7,7 +7,13 @@ export type ResendOutcome = { kind: "sent" } | { kind: "not_sent"; message: stri
 export function finishResend(
   deps: {
     unsent: Pick<UnsentStore, "settle" | "fail" | "remove">;
-    send(text: string, commandId: string, retryOf?: string): ChatSendResult;
+    send(
+      text: string,
+      commandId: string,
+      retryOf?: string,
+      attachments?: readonly string[],
+      extras?: { imagesAsFiles: boolean },
+    ): ChatSendResult;
   },
   chat: string,
   id: string,
@@ -15,7 +21,8 @@ export function finishResend(
   shown: Shown | null = null,
 ): ResendOutcome {
   const held = deps.unsent.settle(chat, id, text, shown);
-  const sent = deps.send(text, held.record.sendId, held.record.retryOf ?? undefined);
+  const { sendId, retryOf, attachments, imagesAsFiles } = held.record;
+  const sent = deps.send(text, sendId, retryOf ?? undefined, attachments, { imagesAsFiles });
 
   if (sent.kind === "sent") {
     deps.unsent.remove(chat, id);

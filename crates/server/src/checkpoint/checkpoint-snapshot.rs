@@ -8,6 +8,7 @@ use crate::checkpoint::scratch::Scratch;
 use crate::checkpoint::snapshot_guard::{MAX_TRACKED_BYTES, guard_tracked};
 use crate::checkpoint::snapshot_index::prepare;
 use crate::checkpoint::snapshot_refresh::{broke, refresh};
+use crate::checkpoint::snapshot_reseed::reseed;
 use crate::checkpoint::snapshot_scope::folder_prefix;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::untracked::{Skipped, Unit, UntrackedPlan, plan_untracked, size_on_disk};
@@ -137,27 +138,6 @@ async fn guarded(
     reseed(env, index, at, deadline).await?;
 
     guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, prefix, deadline).await
-}
-
-/* checkout's index not borrowable; start from HEAD */
-async fn reseed(
-    env: &GitEnv,
-    index: &Path,
-    at: &Located,
-    deadline: Deadline,
-) -> Result<(), CaptureFail> {
-    std::fs::remove_file(index)
-        .map_err(|error| CaptureFail::Failed(format!("index reset: {error}")))?;
-
-    let args: &[&str] = if at.head.is_some() {
-        &["read-tree", "HEAD"]
-    } else {
-        &["read-tree", "--empty"]
-    };
-
-    env.ok(args, None, deadline).await?;
-
-    Ok(())
 }
 
 async fn untracked_plan(root: &Path, units: Vec<Unit>) -> Result<UntrackedPlan, CaptureFail> {

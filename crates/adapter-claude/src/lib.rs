@@ -91,6 +91,8 @@ mod session_list;
 mod session_lost;
 #[path = "session-read.rs"]
 mod session_read;
+#[path = "session-scan.rs"]
+mod session_scan;
 #[cfg(test)]
 #[path = "session-read-tests.rs"]
 mod session_read_tests;

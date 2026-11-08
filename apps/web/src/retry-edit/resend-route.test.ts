@@ -98,33 +98,14 @@ test("an unknown outcome keeps its own actions and retry says why it is off", ()
   assert.equal(resendGate(prompt({ status: "dispatch_unknown" }), "retry").kind, "off");
 });
 
-test("a message with files cannot be resent yet and the reason says what to do", () => {
-  const attachments = [
-    {
-      attachment_id: "00000000-0000-7000-8000-000000000001",
-      name: "a.png",
-      mime: "image/png",
-      kind: "image",
-      size: 1,
-      width: 1,
-      height: 1,
-      thumbnail: false,
-    } as const,
-  ];
-  const gate = resendGate(prompt({ attachments: [...attachments] }), "retry");
-
-  assert.equal(gate.kind, "off");
-  assert.match(gate.kind === "off" ? gate.reason : "", /files/);
-});
-
-test("a failed or interrupted turn with files can retry but not edit", () => {
+test("a message with files can be retried and edited", () => {
   const attachments = [{ attachment_id: "a" }] as unknown as UserBlock["attachments"];
 
-  for (const status of ["failed", "interrupted"] as const) {
+  for (const status of ["completed", "failed", "interrupted"] as const) {
     const block = prompt({ status, attachments });
 
     assert.deepEqual(resendGate(block, "retry"), { kind: "on" });
-    assert.equal(resendGate(block, "edit").kind, "off");
+    assert.deepEqual(resendGate(block, "edit"), { kind: "on" });
   }
 });
 

@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useId, useRef, type FormEvent, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
+import { useImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
 import { ImagesNote } from "../attachments/images-note.tsx";
 import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
@@ -21,7 +22,6 @@ import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
-import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { usePendingApprovals } from "../approvals/use-decline-before-send.ts";
@@ -35,6 +35,7 @@ import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
+import { ComposerNotices } from "./notices/composer-notices.tsx";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
 import { markhorRunner } from "./slash/markhor-command.ts";
@@ -66,7 +67,7 @@ export function Composer(props: {
   const stash = useComposerStash(draft, props.conversationId);
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
-  const [imagesAsFiles, setImagesAsFiles] = useState(false);
+  const [imagesAsFiles, setImagesAsFiles] = useImagesAsFiles(props.conversationId);
   const chatGroup = useChatGroup({
     store: props.store,
     conversationId: props.conversationId,
@@ -161,20 +162,19 @@ export function Composer(props: {
         />
         {!desktop && <DictationMic draft={draft} conversationId={props.conversationId} />}
         {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
-        <ImagesNote tiles={tiles} asFiles={imagesAsFiles} onAsFiles={setImagesAsFiles} />
-        <SteerNotice
-          state={submit.steer.state}
-          onSendAsNew={submit.sendAsNew}
-          onDismiss={submit.steer.clear}
+        <ImagesNote
+          tiles={tiles}
+          harness={props.harness}
+          summary={props.workspace.summary}
+          model={chat.shown}
+          asFiles={imagesAsFiles}
+          onAsFiles={setImagesAsFiles}
         />
-        {shownError !== null && (
-          <p role="alert" className="message-error composer-error">
-            {shownError}
-          </p>
-        )}
-        <p role="status" className="composer-notice">
-          {stash.stash.notice ?? intake.notice ?? submit.waiting}
-        </p>
+        <ComposerNotices
+          submit={submit}
+          error={shownError}
+          status={stash.stash.notice ?? intake.notice}
+        />
         <ComposerBar
           store={props.store}
           conversationId={props.conversationId}

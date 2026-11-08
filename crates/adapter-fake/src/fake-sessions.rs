@@ -3,6 +3,7 @@ use std::sync::Mutex;
 
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::session_import::SessionRow;
+use markhor_contract::session_scan::{FolderScan, fold_sessions};
 use markhor_contract::session_store::{
     SessionCursor, SessionError, SessionPage, SessionQuery, SessionStore, SessionTail,
 };
@@ -65,6 +66,20 @@ impl SessionStore for FakeSessions {
             next,
             truncated: false,
         })
+    }
+
+    fn scan_folders(&self) -> Result<FolderScan, SessionError> {
+        let seen = lock(&self.sessions)
+            .iter()
+            .map(|session| {
+                (
+                    session.folder.to_string_lossy().into_owned(),
+                    session.row.modified_ms,
+                )
+            })
+            .collect::<Vec<_>>();
+
+        Ok(fold_sessions(seen, false))
     }
 
     fn read(&self, id: &NativeSessionId, folders: &[PathBuf]) -> Result<SessionTail, SessionError> {

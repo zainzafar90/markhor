@@ -10,6 +10,9 @@ use crate::agent_cli::spec::MANAGED;
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 pub const UPDATE_LIMIT: Duration = Duration::from_secs(10 * 60);
 
+/* where the newest release is looked up */
+pub const NPM_REGISTRY: &str = "https://registry.npmjs.org";
+
 const HOME_DIRS: [&str; 5] = [
     ".local/bin",
     ".claude/local",
@@ -27,6 +30,8 @@ pub struct AgentCliConfig {
     pub usual_dirs: Vec<PathBuf>,
     pub probe_limit: Duration,
     pub update_limit: Duration,
+    /* None: never look up the newest release */
+    pub registry: Option<String>,
 }
 
 impl AgentCliConfig {
@@ -47,6 +52,7 @@ impl AgentCliConfig {
             usual_dirs: usual_dirs(home.as_deref()),
             probe_limit: PROBE_LIMIT,
             update_limit: UPDATE_LIMIT,
+            registry: Some(NPM_REGISTRY.to_owned()),
         }
     }
 }

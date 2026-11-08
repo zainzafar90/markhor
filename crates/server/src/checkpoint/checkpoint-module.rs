@@ -82,11 +82,16 @@ mod snapshot_guard;
 mod snapshot_index;
 #[path = "checkpoint-snapshot-refresh.rs"]
 mod snapshot_refresh;
+#[path = "checkpoint-snapshot-reseed.rs"]
+mod snapshot_reseed;
 #[path = "checkpoint-snapshot-scope.rs"]
 mod snapshot_scope;
 #[cfg(test)]
 #[path = "checkpoint-snapshot-scope-tests.rs"]
 mod snapshot_scope_tests;
+#[cfg(test)]
+#[path = "checkpoint-snapshot-sparse-tests.rs"]
+mod snapshot_sparse_tests;
 #[path = "checkpoint-store.rs"]
 mod store;
 #[cfg(test)]

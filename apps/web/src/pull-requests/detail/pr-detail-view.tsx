@@ -13,6 +13,7 @@ import { PrHeaderView } from "./pr-header.tsx";
 import { MovedBanner } from "./pr-notices.tsx";
 import { PrHandoffBar } from "../handoff/pr-handoff-bar.tsx";
 import { PrManageBar } from "../write/pr-manage-bar.tsx";
+import { PrOpenChatButton } from "../chat/pr-open-chat-button.tsx";
 import { PrOverview } from "./pr-overview.tsx";
 import { PrReviewProvider } from "../review/pr-review-state.tsx";
 import { PrReviewTray } from "../review/pr-review-tray.tsx";
@@ -110,6 +111,7 @@ function Loaded(props: {
       <div className="pr-detail" data-testid="pr-detail">
         <PrHeaderView header={detail.header} now={now} />
         <PrHandoffBar />
+        {conversationId === null && <PrOpenChatButton />}
         <PrManageBar />
         {state.moved && <MovedBanner onReload={state.reload} />}
         <div className="pr-toolbar">

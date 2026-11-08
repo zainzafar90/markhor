@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { machineSelectChoices } from "../environments/machine-select-choices.tsx";
 import { FolderBrowser } from "../projects/folder-browser.tsx";
+import { OnboardingImport } from "./import/onboarding-import.tsx";
 import { useProjectSubmit } from "../projects/use-project-submit.ts";
 import { SelectField } from "../ui/select-field.tsx";
 
@@ -74,6 +75,7 @@ export function OnboardingAddFolder(props: { onDone(): void }): ReactElement | n
   return (
     <>
       {sessions.length > 1 && <MachinePick value={session.environment.key} onChange={setEnvKey} />}
+      <OnboardingImport key={`import-${session.environment.key}`} session={session} />
       <AddFolder key={session.environment.key} session={session} onDone={props.onDone} />
     </>
   );

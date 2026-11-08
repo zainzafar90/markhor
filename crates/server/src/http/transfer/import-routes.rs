@@ -9,12 +9,14 @@ use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::session_import::{
     ImportSession, ImportStatusReply, SessionImportedReply, SessionList,
 };
+use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
 use serde::Deserialize;
 
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
 use crate::http::write_routes::{created_or_replayed, parse_id};
+use crate::import::candidates::scan_candidates;
 use crate::import::list::{ListRequest, PAGE_LIMIT, list_sessions};
 use crate::import::session::import_session;
 use crate::import::status::import_status;
@@ -50,6 +52,16 @@ pub async fn get_sessions(
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
+}
+
+/* a user action: opening the import step */
+pub async fn get_import_candidates(
+    State(app): State<Arc<App>>,
+) -> Result<Json<ImportCandidates>, ApiError> {
+    scan_candidates(&app)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(app.environment_id(), error))
 }
 
 pub async fn post_session_import(

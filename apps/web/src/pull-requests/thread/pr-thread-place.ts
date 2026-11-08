@@ -1,4 +1,4 @@
-import type { PrThread } from "../../contract/git/pull-request-conversation-contract.ts";
+import type { PrSide, PrThread } from "../../contract/git/pull-request-conversation-contract.ts";
 import type { PatchLine } from "../../git/diff-patch.ts";
 
 type TopThread = { thread: PrThread; why: "outdated" | "not_shown" };
@@ -8,18 +8,22 @@ type PlacedThreads = {
   top: TopThread[];
 };
 
+export function diffLineIndex(lines: readonly PatchLine[], at: number, side: PrSide): number {
+  return lines.findIndex((line) => {
+    if (side === "right") {
+      return line.kind !== "del" && line.newNo === at;
+    }
+
+    return line.kind !== "add" && line.oldNo === at;
+  });
+}
+
 function lineIndex(lines: readonly PatchLine[], thread: PrThread): number {
   if (thread.line === null) {
     return -1;
   }
 
-  return lines.findIndex((line) => {
-    if (thread.side === "right") {
-      return line.kind !== "del" && line.newNo === thread.line;
-    }
-
-    return line.kind !== "add" && line.oldNo === thread.line;
-  });
+  return diffLineIndex(lines, thread.line, thread.side);
 }
 
 export function placeThreads(

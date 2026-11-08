@@ -5,7 +5,7 @@ mod attempt;
 #[path = "update-check.rs"]
 mod check;
 #[path = "update-download.rs"]
-mod download;
+pub(crate) mod download;
 #[path = "update-install.rs"]
 mod install;
 #[path = "update-launch.rs"]

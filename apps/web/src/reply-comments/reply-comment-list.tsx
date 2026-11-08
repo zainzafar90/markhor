@@ -32,7 +32,9 @@ function CommentItem(props: {
   onJump(target: { blockId: string; ordinal: number }): void;
 }): ReactElement {
   const { item, target } = props;
-  const label = item.source ? `${item.source.path}:${item.source.from} ` : "";
+  const where = item.terminal ?? item.source;
+  const name = item.terminal?.label ?? item.source?.path;
+  const label = where && name ? `${name}:${where.from} ` : "";
   const quote = `${label}${opening(item.quote)}`;
 
   return (
@@ -71,7 +73,9 @@ export function UserBubbleText(props: {
 
     const replies = repliesBefore(store, blockId);
 
-    return parsed.items.map((item) => (item.source ? null : findQuotedReply(replies, item.quote)));
+    return parsed.items.map((item) =>
+      item.source || item.terminal ? null : findQuotedReply(replies, item.quote),
+    );
   }, [parsed, store, blockId]);
 
   if (!parsed) {
@@ -81,7 +85,7 @@ export function UserBubbleText(props: {
   return (
     <>
       {parsed.body}
-      <ul className="reply-sent-list" aria-label="Comments on earlier replies">
+      <ul className="reply-sent-list" aria-label="Comments and terminal output">
         {parsed.items.map((item, index) => (
           <CommentItem
             key={item.id}

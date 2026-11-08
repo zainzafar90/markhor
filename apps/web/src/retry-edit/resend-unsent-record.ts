@@ -1,6 +1,12 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
+import {
+  readExact,
+  readOptionalFlag,
+  readOptionalUuid,
+  readUuid,
+} from "../contract/contract-reader.ts";
 import { createKeyedRecords } from "../send/keyed-record-store.ts";
+import { readOptionalIds } from "../contract/workspace/attachment-contract.ts";
 import { readRewindRequest, type RewindRequest } from "../contract/transfer/rewind-contract.ts";
 
 /* survives a crash between rewind and send */
@@ -14,16 +20,26 @@ export type UnsentRecord = {
   rewind: RewindRequest | null;
   /* failed command this send retries */
   retryOf: string | null;
+  /* file copies the send claims */
+  attachments: string[];
+  /* the original send's choice */
+  imagesAsFiles: boolean;
 };
 
 export function newRecord(
-  next: Pick<UnsentRecord, "text" | "rewind"> & { retryOf?: string | null },
+  next: Pick<UnsentRecord, "text" | "rewind"> & {
+    retryOf?: string | null;
+    attachments?: readonly string[];
+    imagesAsFiles?: boolean;
+  },
   sendId: string = uuidV7(),
 ): UnsentRecord {
   return {
     text: next.text,
     rewind: next.rewind,
     retryOf: next.retryOf ?? null,
+    attachments: [...(next.attachments ?? [])],
+    imagesAsFiles: next.imagesAsFiles ?? false,
     sendId,
     id: next.rewind?.command_id ?? sendId,
   };
@@ -36,6 +52,8 @@ export function encodeRecord(record: UnsentRecord): string {
     send_id: record.sendId,
     rewind: record.rewind,
     retry_of: record.retryOf,
+    ...(record.attachments.length > 0 && { attachments: record.attachments }),
+    ...(record.imagesAsFiles && { images_as_files: true }),
   });
 }
 
@@ -44,7 +62,7 @@ function readRecord(value: unknown): UnsentRecord {
     value,
     "unsent_resend",
     ["id", "text", "send_id", "rewind"],
-    ["retry_of"],
+    ["retry_of", "attachments", "images_as_files"],
   );
   const rewind = record.raw("rewind");
 
@@ -54,6 +72,8 @@ function readRecord(value: unknown): UnsentRecord {
     sendId: readUuid(record, "send_id"),
     rewind: rewind === null ? null : readRewindRequest(rewind),
     retryOf: readOptionalUuid(record, "retry_of"),
+    attachments: readOptionalIds(record, "attachments"),
+    imagesAsFiles: readOptionalFlag(record, "images_as_files"),
   };
 }
 

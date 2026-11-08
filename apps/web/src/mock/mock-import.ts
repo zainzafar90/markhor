@@ -124,6 +124,15 @@ function importInfo(journal: MockJournal, conversationId: string): ImportInfo | 
 
 export function mockImportApi(journal: MockJournal, read: Run, write: Run): ImportApi {
   return {
+    importCandidates: () =>
+      read(() =>
+        ok(200, {
+          environment_id: journal.environmentId,
+          host: "mock-mac",
+          candidates: [],
+          truncated: false,
+        }),
+      ),
     listSessions: (_projectId, harness) =>
       read(() =>
         ok(200, {

@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import { readAgentCliList } from "./agent/agent-cli-contract.ts";
 import { readModelsReply } from "./agent/model-list-contract.ts";
+import { readCopyAttachment } from "./workspace/attachment-contract.ts";
 import { readEvent } from "./run/event-contract.ts";
 import { readTodoListReply } from "./run/todo-contract.ts";
 
@@ -40,4 +41,8 @@ test("an agent list without update facts reads as not looked up", () => {
 
   assert.ok(list.agents.every((agent) => agent.latest_version === null));
   assert.ok(list.agents.every((agent) => agent.update_available === null));
+});
+
+test("a copy request without a destination keeps the owner", () => {
+  assert.deepEqual(readCopyAttachment(legacy("attachment-copy-before-destination.json")), {});
 });

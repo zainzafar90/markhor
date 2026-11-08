@@ -10,8 +10,11 @@ import {
 } from "../contract/agent/agent-cli-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 
+/* with-latest asks npm; only the Agents card */
+export type AgentsScope = "installed" | "with-latest";
+
 export type AgentsApi = {
-  listAgents(refresh: boolean): Promise<ApiResult<AgentCliList>>;
+  listAgents(refresh: boolean, scope?: AgentsScope): Promise<ApiResult<AgentCliList>>;
   getAgentUpdate(harness: Harness): Promise<ApiResult<AgentUpdateView>>;
   startAgentUpdate(harness: Harness): Promise<ApiResult<AgentUpdateReply>>;
 };
@@ -22,8 +25,11 @@ function updatePath(harness: Harness): string {
 
 export function createHttpAgentsApi(call: HttpCall): AgentsApi {
   return {
-    listAgents: (refresh) => {
-      const query = queryString({ refresh: refresh ? "true" : null });
+    listAgents: (refresh, scope = "installed") => {
+      const query = queryString({
+        refresh: refresh ? "true" : null,
+        latest: scope === "with-latest" ? "true" : null,
+      });
 
       return call("GET", `/v1/agents${query}`, json(readAgentCliList));
     },

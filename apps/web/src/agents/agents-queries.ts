@@ -58,6 +58,21 @@ export function agentUpdateQuery(
   };
 }
 
+export function agentCardQuery(session: AppSession): UseQueryOptions<AgentCliList> {
+  return {
+    queryKey: [...agentsKey(session.environment.key), "list", "latest"],
+    queryFn: () => apiValue(session, session.api.listAgents(false, "with-latest")),
+    refetchOnWindowFocus: false,
+    staleTime: 0,
+  };
+}
+
+export async function refreshAgentCard(session: AppSession, client: QueryClient): Promise<void> {
+  const fresh = await apiValue(session, session.api.listAgents(true, "with-latest"));
+
+  client.setQueryData([...agentsKey(session.environment.key), "list", "latest"], fresh);
+}
+
 export async function refreshAgents(session: AppSession, client: QueryClient): Promise<void> {
   const fresh = await apiValue(session, session.api.listAgents(true));
 

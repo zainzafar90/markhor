@@ -30,6 +30,10 @@ export type TerminalScreen = {
   bracketedPaste(): boolean;
   appCursor(): boolean;
   selection(): string;
+  /* buffer lines, 1-based; null: nothing selected */
+  selectionRows(): { from: number; to: number } | null;
+  onSelection(handler: () => void): void;
+  clearSelection(): void;
   bufferLines(): string[];
   select(match: Match): void;
   dispose(): void;
@@ -138,6 +142,15 @@ export function createScreen(host: HTMLElement, options: ScreenOptions): Termina
     bracketedPaste: () => term.modes.bracketedPasteMode,
     appCursor: () => term.modes.applicationCursorKeysMode,
     selection: () => term.getSelection(),
+    selectionRows() {
+      const range = term.getSelectionPosition();
+
+      return range === undefined ? null : { from: range.start.y + 1, to: range.end.y + 1 };
+    },
+    onSelection(handler) {
+      term.onSelectionChange(handler);
+    },
+    clearSelection: () => term.clearSelection(),
     bufferLines() {
       const buffer = term.buffer.active;
 

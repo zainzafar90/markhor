@@ -7,9 +7,17 @@ import "../styles/reply-comments.css";
 
 const OPENING_CHARS = 80;
 
+function itemLabel(item: ReplyComment): string {
+  if (item.terminal) {
+    return `${item.terminal.label}:${item.terminal.from} `;
+  }
+
+  return item.source ? `${item.source.path}:${item.source.from} ` : "";
+}
+
 function quoteOpening(item: ReplyComment): string {
   const line = item.quote.split("\n").find((part) => part.trim() !== "") ?? "";
-  const label = item.source ? `${item.source.path}:${item.source.from} ` : "";
+  const label = itemLabel(item);
   const clipped = line.length > OPENING_CHARS ? `${line.slice(0, OPENING_CHARS)}…` : line;
 
   return `${label}${clipped}`;
@@ -32,13 +40,19 @@ function TrayItem(props: { item: ReplyComment; onRemove(): void }): ReactElement
       <button
         type="button"
         className="reply-tray-remove"
-        aria-label={`Remove comment on ${opening}`}
+        aria-label={`Remove ${opening}`}
         onClick={props.onRemove}
       >
         <CloseIcon size={12} />
       </button>
     </li>
   );
+}
+
+function countText(items: readonly ReplyComment[]): string {
+  const noun = items.every((item) => item.terminal) ? "terminal selection" : "comment";
+
+  return items.length === 1 ? `1 ${noun}` : `${items.length} ${noun}s`;
 }
 
 /* above the attachment tiles; per device */
@@ -51,9 +65,13 @@ export function ReplyCommentTray(props: { conversationId: string }): ReactElemen
   }
 
   return (
-    <section className="reply-tray" aria-label="Comments to send" data-testid="reply-tray">
+    <section
+      className="reply-tray"
+      aria-label="Comments and terminal output to send"
+      data-testid="reply-tray"
+    >
       <p className="reply-tray-count" role="status">
-        {items.length === 1 ? "1 comment" : `${items.length} comments`}
+        {countText(items)}
       </p>
       <ul>
         {items.map((item) => (

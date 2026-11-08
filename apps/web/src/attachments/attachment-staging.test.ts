@@ -29,6 +29,9 @@ function setup(
       removed.push(id);
       return { kind: "ok", status: 200, value: { environment_id: ENVIRONMENT } };
     },
+    async copyAttachment() {
+      return { kind: "unknown", reason: "not in this test" };
+    },
     async attachmentBytes() {
       return { kind: "unknown", reason: "not in this test" };
     },
@@ -189,4 +192,56 @@ test("dispose revokes previews and stops uploads and their retry timers", async 
 
   assert.equal(server.log.length, calls);
   assert.equal(urls.live.size, 0);
+});
+
+test("adopted files show as ready tiles and are kept in the draft", () => {
+  const { staging, storage } = setup();
+  const ref = {
+    attachment_id: "01920000-0000-7000-8000-0000000000f1",
+    name: "kept.png",
+    mime: "image/png",
+    kind: "image" as const,
+    size: 4,
+    width: null,
+    height: null,
+    thumbnail: false,
+  };
+
+  staging.adopt(CONVERSATION, [ref]);
+
+  assert.equal(staging.tiles(CONVERSATION)[0]?.name, "kept.png");
+  assert.equal(staging.tiles(CONVERSATION)[0]?.state.kind, "ready");
+  assert.equal(storage.items.size, 1);
+});
+
+const keptRef = {
+  attachment_id: "01920000-0000-7000-8000-0000000000f2",
+  name: "twice.png",
+  mime: "image/png",
+  kind: "image" as const,
+  size: 4,
+  width: null,
+  height: null,
+  thumbnail: false,
+};
+
+test("adopting the same file twice shows one tile", () => {
+  const { staging } = setup();
+
+  staging.adopt(CONVERSATION, [keptRef]);
+  staging.adopt(CONVERSATION, [keptRef]);
+
+  assert.equal(staging.tiles(CONVERSATION).length, 1);
+});
+
+test("adopt reports a draft that storage refused", () => {
+  const storage = memoryStorage();
+  const { staging } = setup({
+    ...storage,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  });
+
+  assert.equal(staging.adopt(CONVERSATION, [keptRef]).kind, "failed");
 });

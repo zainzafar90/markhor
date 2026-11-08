@@ -7,7 +7,12 @@ import {
   type PrDraftList,
 } from "../../contract/git/pull-request-draft-contract.ts";
 import {
+  readConversationCreatedReply,
+  type ConversationCreatedReply,
+} from "../../contract/conversation/conversation-created-contract.ts";
+import {
   readPrWriteReply,
+  type OpenPrChat,
   type PrWriteReply,
   type PrWriteRequest,
 } from "../../contract/git/pull-request-write-contract.ts";
@@ -15,11 +20,18 @@ import {
 /* review: one host call, 30 s step */
 const WRITE_MS = 40_000;
 const DRAFT_MS = 15_000;
+/* fetch, then a worktree: slower than a comment */
+const CHAT_MS = 90_000;
 
 export type PrDraftKey = { kind: PrDraftKind; thread_id: string | null };
 
 export type PrWriteApi = {
   writePr(projectId: string, request: PrWriteRequest): Promise<ApiResult<PrWriteReply>>;
+  openPrChat(
+    projectId: string,
+    number: number,
+    body: OpenPrChat,
+  ): Promise<ApiResult<ConversationCreatedReply>>;
   getPrDrafts(projectId: string, number: number): Promise<ApiResult<PrDraftList>>;
   putPrDraft(
     projectId: string,
@@ -41,6 +53,14 @@ export function createHttpPrWriteApi(call: HttpCall): PrWriteApi {
   return {
     writePr: (projectId, request) =>
       call("POST", prPath(projectId, "/write"), json(readPrWriteReply), request, WRITE_MS),
+    openPrChat: (projectId, number, body) =>
+      call(
+        "POST",
+        prPath(projectId, `/${number}/chat`),
+        json(readConversationCreatedReply),
+        body,
+        CHAT_MS,
+      ),
     getPrDrafts: (projectId, number) =>
       call(
         "GET",

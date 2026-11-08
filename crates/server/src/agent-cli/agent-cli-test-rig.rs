@@ -27,6 +27,7 @@ impl Fakes {
             usual_dirs: Vec::new(),
             probe_limit: Duration::from_secs(5),
             update_limit: Duration::from_secs(20),
+            registry: None,
         }
     }
 }

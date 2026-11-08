@@ -12,6 +12,12 @@ pub mod escapes;
 pub mod find;
 #[path = "agent-cli-hold.rs"]
 pub mod hold;
+#[path = "agent-cli-latest.rs"]
+pub mod latest;
+#[path = "agent-cli-latest-list.rs"]
+mod latest_list;
+#[path = "agent-cli-latest-fetch.rs"]
+mod latest_fetch;
 #[path = "agent-cli-parse.rs"]
 pub mod parse;
 #[path = "agent-cli-pi-providers.rs"]
@@ -26,6 +32,8 @@ mod sign_in;
 pub mod spec;
 #[path = "agent-cli-state.rs"]
 pub mod state;
+#[path = "agent-cli-update-brew.rs"]
+mod update_brew;
 #[path = "agent-cli-update-outcome.rs"]
 mod update_outcome;
 #[path = "agent-cli-update-plan.rs"]

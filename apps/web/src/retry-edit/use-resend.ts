@@ -8,11 +8,11 @@ import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import { clearEditDraft, editDraftKey } from "../transcript/message/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { planFailedRetry, type FailedRetryPlan } from "./resend-failed-plan.ts";
+import { useResendCopies } from "./files/use-resend-copies.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
-import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
+import type { ResendRewind } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { startResend } from "./resend-run.ts";
-import { resendUnsent } from "./resend-unsent.ts";
 
 type ResendState =
   | { kind: "idle" }
@@ -42,7 +42,7 @@ export function useResend(
   const retryId = useRef<string | undefined>(undefined);
   const retryOf = useRef<string | undefined>(undefined);
   const attempt = useRef(0);
-  const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
+  const { dropCopies, keepingFiles, keepFiles } = useResendCopies(block, chat, attempt);
 
   function finish(text: string, id: string): ResendOutcome {
     return finishResend(resendSendDeps(session, store), chat, id, text);
@@ -84,13 +84,25 @@ export function useResend(
       return;
     }
 
+    const notKept = await keepFiles(mine);
+
+    if (attempt.current !== mine) {
+      return;
+    }
+
+    if (notKept !== null) {
+      setState({ kind: "failed", message: notKept });
+
+      return;
+    }
+
     retryId.current = plan.kind === "rewind" ? plan.sendId : undefined;
     retryOf.current = plan.kind === "rewind" ? plan.original : undefined;
 
     const started = await startResend(
       {
         api: session.api,
-        rewind: (request, own) => keeping(request, own, retryId.current, retryOf.current),
+        rewind: (request, own) => keepingFiles(request, own, retryId.current, retryOf.current),
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -124,6 +136,7 @@ export function useResend(
     },
     close: () => {
       attempt.current += 1;
+      dropCopies();
       setState({ kind: "idle" });
     },
     afterRewind: (text) => (reply) => {
@@ -137,7 +150,7 @@ export function useResend(
 
       const retrying = text === null;
 
-      return keeping(
+      return keepingFiles(
         request,
         text,
         retrying ? retryId.current : undefined,

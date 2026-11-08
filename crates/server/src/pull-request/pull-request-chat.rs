@@ -5,12 +5,16 @@ use markhor_contract::ids::{ProjectId, WorktreeId};
 use markhor_contract::pull_request_chat::OpenPrChat;
 use markhor_contract::pull_request_detail::PrHeader;
 use markhor_contract::reply::ErrorCode;
-use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
+use markhor_contract::write::ConversationCreatedReply;
 
-use crate::conversation::create::{CreateContext, create_conversation};
-use crate::git::command::{FETCH_STEP, Tool, run};
+use crate::conversation::create::{CreateContext, create_conversation_held};
+use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
 use crate::git::repo::commit_of;
 use crate::op_error::OpError;
+use crate::pull_request::chat_advance::advance_reused;
+use crate::pull_request::chat_find::find_pr_worktree;
+use crate::pull_request::chat_place::{Wanted, made_branch, place, track};
+use crate::pull_request::chat_replay::{Target, replay_or, request_of};
 use crate::pull_request::read::Reader;
 use crate::pull_request::repo::{Scope, remote_name};
 use crate::pull_request::write_stop::{WriteStop, require_head};
@@ -18,21 +22,32 @@ use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::worktree::row::store_pr;
 
-const TITLE_CAP: usize = 100;
-
 fn tracking_ref(number: u64) -> String {
     format!("refs/markhor/pr/{number}")
 }
 
+/* none before the first open */
+async fn tracked_head(dir: &Path, number: u64) -> Result<Option<String>, OpError> {
+    match commit_of(dir, &tracking_ref(number)).await {
+        Ok(commit) => Ok(Some(commit)),
+        Err(ToolError::Failed(_)) => Ok(None),
+        Err(other) => Err(other.into()),
+    }
+}
+
 /* -- keeps remote names from being flags */
-async fn fetch_head(dir: &Path, number: u64) -> Result<String, OpError> {
-    let remote = remote_name(dir).await?;
+async fn fetch_head(dir: &Path, remote: &str, number: u64, seen: &str) -> Result<String, OpError> {
     let tracking = tracking_ref(number);
     let refspec = format!("+refs/pull/{number}/head:{tracking}");
-    let args = ["fetch", "--no-tags", "--quiet", "--", &remote, &refspec];
+    let args = ["fetch", "--no-tags", "--quiet", "--", remote, &refspec];
     let fetched = run(Tool::Git, dir, &args, FETCH_STEP).await?;
 
     if !fetched.success {
+        /* a parallel open may fetch the same head */
+        if commit_of(dir, &tracking).await.ok().as_deref() == Some(seen) {
+            return Ok(seen.to_owned());
+        }
+
         return Err(OpError::rejected(
             ErrorCode::GitFailed,
             "could not fetch the pull request head from the remote",
@@ -40,33 +55,6 @@ async fn fetch_head(dir: &Path, number: u64) -> Result<String, OpError> {
     }
 
     Ok(commit_of(dir, &tracking).await?)
-}
-
-fn title_of(header: &PrHeader) -> String {
-    let title = format!("PR #{} {}", header.number, header.title);
-
-    title.chars().take(TITLE_CAP).collect()
-}
-
-fn request_of(
-    body: OpenPrChat,
-    project_id: ProjectId,
-    header: &PrHeader,
-    commit: String,
-) -> CreateConversation {
-    CreateConversation {
-        conversation_id: body.conversation_id,
-        title: Some(title_of(header)),
-        cwd: None,
-        harness: None,
-        acp_agent: None,
-        project_id: Some(project_id),
-        mode: Some(ConversationMode::Worktree),
-        subagents: None,
-        base: Some(commit),
-        branch: Some(format!("pr-{}", header.number)),
-        reuse_worktree: None,
-    }
 }
 
 async fn link_pr(
@@ -101,9 +89,61 @@ pub async fn open_pr_chat(
 
     require_head(&header.head_sha, &body.head)?;
 
-    let commit = fetch_head(scope.dir, number).await?;
+    let remote = remote_name(scope.dir).await?;
+    let before = tracked_head(scope.dir, number).await?;
+    let commit = match fetch_head(scope.dir, &remote, number, &header.head_sha).await {
+        Ok(commit) => commit,
+        Err(failure) => {
+            let request = request_of(body, project_id, &header, Target::default());
+
+            return Ok(replay_or(app, project_id, request, failure).await?);
+        }
+    };
 
     require_head(&commit, &header.head_sha)?;
+
+    let existing = find_pr_worktree(&app.store, project_id, number).await?;
+    let mut held = None;
+    let (target, branch) = match &existing {
+        Some(worktree) => {
+            let target = Target {
+                base: None,
+                branch: None,
+                reuse: Some(worktree.worktree_id),
+            };
+
+            held = match advance_reused(app, worktree, &commit, before.as_deref()).await {
+                Ok(guard) => guard,
+                Err(failure) => {
+                    let request = request_of(body, project_id, &header, target);
+
+                    return Ok(replay_or(app, project_id, request, failure).await?);
+                }
+            };
+
+            (target, worktree.branch.clone())
+        }
+        None => {
+            let wanted = Wanted {
+                header: &header,
+                commit: &commit,
+                before: before.as_deref(),
+            };
+            let made =
+                made_branch(app, scope.dir, project_id, body.conversation_id, &wanted).await?;
+            let branch = match made {
+                Some(branch) => branch,
+                None => place(scope.dir, &remote, &header, &commit).await?.branch,
+            };
+            let target = Target {
+                base: Some(commit),
+                branch: Some(branch.clone()),
+                reuse: None,
+            };
+
+            (target, branch)
+        }
+    };
 
     let context = CreateContext {
         store: &app.store,
@@ -113,10 +153,14 @@ pub async fn open_pr_chat(
         scripts: &app.scripts,
         worktrees: &app.worktrees,
     };
-    let reply =
-        create_conversation(&context, request_of(body, project_id, &header, commit)).await?;
+    let request = request_of(body, project_id, &header, target);
+    let reply = create_conversation_held(&context, request, held).await?;
 
     link_pr(&app.store, reply.worktree_id, &header).await?;
+
+    if branch == header.head_branch {
+        track(Path::new(&reply.cwd), &branch, &remote, &header.head_branch).await?;
+    }
 
     Ok(reply)
 }

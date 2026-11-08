@@ -111,6 +111,11 @@ async fn update_command(
                 env: Vec::new(),
             })
         }
+        UpdatePlan::Brew { brew, args } => Ok(UpdateCommand {
+            program: brew,
+            args,
+            env: Vec::new(),
+        }),
         UpdatePlan::Manual => Err(OpError::rejected(
             ErrorCode::Unsupported,
             format!(

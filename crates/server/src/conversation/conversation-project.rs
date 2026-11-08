@@ -7,6 +7,7 @@ use crate::conversation::acp::acp_choice;
 use crate::conversation::create::CreateContext;
 use crate::conversation::existing::{replay, require_enabled};
 pub use crate::conversation::project_insert::insert_project_chat;
+use crate::dispatch::folder_locks::FolderGuard;
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
 use crate::worktree::add::{AddRequest, add_named_worktree};
@@ -14,10 +15,12 @@ use crate::worktree::config::{env_copy_of, load_config};
 use crate::worktree::new_chats::{new_chats_of, with_defaults};
 
 /* worktree: git first, then one transaction */
+/* held: reuse admission taken by the caller */
 pub async fn create_project_chat(
     ctx: &CreateContext<'_>,
     body: CreateConversation,
     title: String,
+    held: Option<FolderGuard>,
 ) -> Result<ConversationCreatedReply, OpError> {
     crate::conversation::worktree_branch::require_new_worktree(&body)?;
 
@@ -75,25 +78,29 @@ pub async fn create_project_chat(
         ));
     }
 
-    let _reuse_lock =
-        match crate::worktree::reuse::admit_reuse(ctx.worktrees, body.reuse_worktree, project_id)
-            .await
-        {
-            Ok(guard) => guard,
-            Err(error) => {
-                let retry = body.clone();
+    let admitted = match held {
+        Some(guard) => Ok(Some(guard)),
+        None => {
+            crate::worktree::reuse::admit_reuse(ctx.worktrees, body.reuse_worktree, project_id)
+                .await
+        }
+    };
+    let _reuse_lock = match admitted {
+        Ok(guard) => guard,
+        Err(error) => {
+            let retry = body.clone();
 
-                if let Some(reply) = ctx
-                    .store
-                    .read(move |conn| replay(conn, meta, &retry, harness))
-                    .await?
-                {
-                    return Ok(reply);
-                }
-
-                return Err(error);
+            if let Some(reply) = ctx
+                .store
+                .read(move |conn| replay(conn, meta, &retry, harness))
+                .await?
+            {
+                return Ok(reply);
             }
-        };
+
+            return Err(error);
+        }
+    };
 
     let added = match mode {
         ConversationMode::InFolder => None,

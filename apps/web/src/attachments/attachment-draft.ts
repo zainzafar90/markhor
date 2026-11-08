@@ -42,6 +42,27 @@ export function readStagedDraft(
   return parsed.value;
 }
 
+export type StagedSave = { kind: "saved" } | { kind: "failed"; error: unknown };
+
+export function saveStagedDraft(
+  storage: StorageLike,
+  scope: string,
+  conversationId: string,
+  refs: readonly AttachmentRef[],
+): StagedSave {
+  try {
+    if (refs.length === 0) {
+      storage.removeItem(key(scope, conversationId));
+    } else {
+      storage.setItem(key(scope, conversationId), JSON.stringify(refs));
+    }
+
+    return { kind: "saved" };
+  } catch (error) {
+    return { kind: "failed", error };
+  }
+}
+
 /* drafts are a convenience; storage failures only warn */
 export function writeStagedDraft(
   storage: StorageLike,
@@ -49,13 +70,9 @@ export function writeStagedDraft(
   conversationId: string,
   refs: readonly AttachmentRef[],
 ): void {
-  try {
-    if (refs.length === 0) {
-      storage.removeItem(key(scope, conversationId));
-    } else {
-      storage.setItem(key(scope, conversationId), JSON.stringify(refs));
-    }
-  } catch (error) {
-    console.warn("markhor: staged attachments not saved", error);
+  const saved = saveStagedDraft(storage, scope, conversationId, refs);
+
+  if (saved.kind === "failed") {
+    console.warn("markhor: staged attachments not saved", saved.error);
   }
 }

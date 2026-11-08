@@ -1,16 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { Block } from "../contract/run/block-contract.ts";
 import { useFlash } from "../markdown/blocks/use-flash.ts";
+import { resumeOfferQuery } from "../schedule/schedule-queries.ts";
+import { offerFor, usageLimitNote, usageLimitResetAt } from "../schedule/schedule-resume-model.ts";
 import { resendCopy } from "../rewind/rewind-copy.ts";
 import { LazyRewindDialog } from "../rewind/rewind-dialog-lazy.tsx";
 import { useChatGate } from "../rewind/use-chat-gate.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { failedRunOfTurn } from "./limit/resend-usage-limit.ts";
 import { resendPreviewQuery } from "./resend-queries.ts";
 import { resendGate, type ResendKind } from "./resend-route.ts";
 import type { Resend } from "./use-resend.ts";
@@ -50,6 +53,17 @@ export function ResendButtons(props: {
   const [note, say] = useFlash<string>();
   const activeRun = useActiveRunId(store) !== null;
   const chatGate = useChatGate(store, activeRun);
+  const [openedAt] = useState(Date.now);
+  const offers = useQuery({
+    ...resumeOfferQuery(session, store.conversationId),
+    enabled: block.status === "failed",
+  });
+  const failedRun = failedRunOfTurn(block, offers.data?.offer ?? null, store.blocks.get);
+  const resetAt = usageLimitResetAt(
+    failedRun !== null && offers.data ? offerFor(offers.data, failedRun) : null,
+    failedRun,
+    openedAt,
+  );
   const retry = resendGate(block, "retry", preview.data);
   const edit = resendGate(block, "edit", preview.data);
   const confirming = resend.state.kind === "confirm" ? resend.state : null;
@@ -100,6 +114,7 @@ export function ResendButtons(props: {
     <>
       {button("retry", () => resend.start(null))}
       {button("edit", props.onEdit)}
+      {resetAt !== null && <span className="message-row-note">{usageLimitNote(resetAt)}</span>}
       {note !== null && <span className="message-row-note">{note}</span>}
       {resend.state.kind === "failed" && !props.editing && (
         <span className="message-error" role="alert">

@@ -21,6 +21,11 @@ export type AttachmentApi = {
     offset: number,
     chunk: Blob,
   ): Promise<ApiResult<AttachmentStatus>>;
+  /* copy claimable in the given chat */
+  copyAttachment(
+    attachmentId: string,
+    conversationId: string,
+  ): Promise<ApiResult<AttachmentStatus>>;
   removeAttachment(attachmentId: string): Promise<ApiResult<OkReply>>;
   /* needs the bearer header; never a bare URL */
   attachmentBytes(attachmentId: string, which: AttachmentBytes): Promise<ApiResult<Blob>>;
@@ -47,6 +52,8 @@ export function createHttpAttachmentApi(call: HttpCall, blob: BlobCall): Attachm
         chunk,
         CHUNK_TIMEOUT_MS,
       ),
+    copyAttachment: (attachmentId, conversationId) =>
+      call("POST", path(attachmentId, "/copy"), status, { conversation_id: conversationId }),
     removeAttachment: (attachmentId) =>
       call("POST", path(attachmentId, "/remove"), json(readOkReply), {}),
     attachmentBytes: (attachmentId, which) => blob(path(attachmentId, `/${which}`)),

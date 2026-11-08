@@ -1,3 +1,5 @@
+#[path = "import-candidates.rs"]
+pub mod candidates;
 #[path = "import-list.rs"]
 pub mod list;
 #[path = "import-replay.rs"]

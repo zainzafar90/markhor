@@ -32,17 +32,17 @@ fn dir_matches(name: &str, encoded: &[String]) -> bool {
 }
 
 /* entries read per listing; the newest are kept */
-const ENTRY_BUDGET: usize = 100_000;
+pub(crate) const ENTRY_BUDGET: usize = 100_000;
 
-struct Gather {
-    found: Vec<Candidate>,
-    entries_left: usize,
-    keep: usize,
-    cut: bool,
+pub(crate) struct Gather {
+    pub(crate) found: Vec<Candidate>,
+    pub(crate) entries_left: usize,
+    pub(crate) keep: usize,
+    pub(crate) cut: bool,
 }
 
 impl Gather {
-    fn newest_first(&mut self) {
+    pub(crate) fn newest_first(&mut self) {
         self.found
             .sort_by(|a, b| (b.modified_ms, &b.id).cmp(&(a.modified_ms, &a.id)));
     }
@@ -98,7 +98,7 @@ fn candidates_within(
     Ok((gather.found, truncated))
 }
 
-fn collect_dir(dir: &Path, gather: &mut Gather) -> io::Result<()> {
+pub(crate) fn collect_dir(dir: &Path, gather: &mut Gather) -> io::Result<()> {
     for entry in std::fs::read_dir(dir)?.flatten() {
         if gather.entries_left == 0 {
             gather.cut = true;

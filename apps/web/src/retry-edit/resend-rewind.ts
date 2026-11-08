@@ -12,6 +12,10 @@ export type ResendRewind = (
   sendId?: string,
   /* kept so a restart still resumes */
   retryOf?: string,
+  /* copies of the old files */
+  attachments?: readonly string[],
+  /* the original send's choice */
+  extras?: { imagesAsFiles: boolean },
 ) => Promise<ApiResult<RewindReply>>;
 
 const NOT_KEPT =
@@ -24,11 +28,16 @@ export function surelyNotDone(result: ApiResult<RewindReply>): boolean {
 
 /* request stored in its own record before sending */
 export function resendRewind(
-  deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "begin" | "remove"> },
+  deps: {
+    api: Pick<RewindApi, "rewind">;
+    unsent: Pick<UnsentStore, "begin" | "remove">;
+    /* the record now owns the files */
+    held?: () => void;
+  },
   chat: string,
 ): ResendRewind {
-  return async (request, text, sendId, retryOf) => {
-    const held = deps.unsent.begin(chat, text, request, sendId, retryOf);
+  return async (request, text, sendId, retryOf, attachments, extras) => {
+    const held = deps.unsent.begin(chat, text, request, sendId, retryOf, attachments, extras);
 
     /* no durable intent, no mutation */
     if (held.kind === "unsaved") {
@@ -36,6 +45,8 @@ export function resendRewind(
 
       return { kind: "unknown", reason: NOT_KEPT };
     }
+
+    deps.held?.();
 
     const result = await deps.api.rewind(chat, request);
 

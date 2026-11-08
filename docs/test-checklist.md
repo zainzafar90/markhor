@@ -32,7 +32,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P3 · **Rich replies**: Pinch zoom and the sandboxed frame were driven in Playwright only, not on a real iPhone.
 - 2026-10-26 · P2 · **Dictation**: WKWebView exposure of the browser speech API is untried.
 - 2026-10-26 · P2 · **Dictation**: Mixed typing and dictation on iOS must not duplicate the last word: untested.
-- 2026-10-26 · P2 · **Checkpoints**: Not live-checked: huge real repos, sparse checkout, split index.
+- 2026-10-26 · P2 · **Checkpoints**: Not live-checked: huge real repos, split index. Sparse checkout is tested on synthetic sparse repos only.
 - 2026-10-26 · P3 · **Reply comments**: A real iPhone long-press is untried.
 - 2026-10-25 · P2 · **Layout parity**: Needs a device check (not run): iPhone keyboard (`visualViewport` sizing, scroll reset), safe-area insets on a notched device, the composer budget, overlay heights, drawer bottom padding.
 - 2026-10-25 · P2 · **Phone push**: Unverified: Apple accepting the VAPID `sub` (`mailto:push@example.com`), the iOS Home Screen install and permission flow, a tap opening the chat on iOS.
@@ -82,7 +82,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-26 · P2 · **Agent MCP server**: The Codex `tool_timeout_sec=1900` key follows Codex's config reference and is unverified on a real Codex.
 - 2026-10-26 · P2 · **Agent MCP server**: Nothing ran live: Claude's `--mcp-config` http entry and `--allowedTools` come from help text.
 - 2026-10-26 · P2 · **Agent MCP server**: Codex gets no per-tool approval keys, so its read tools follow Codex's own prompts.
-- 2026-10-26 · P2 · **Agent CLI management**: `codex update` for an npm install was never verified.
+- 2026-10-26 · P2 · **Agent CLI management**: `codex update` for npm, Homebrew and pnpm installs was never verified.
 - 2026-10-26 · P2 · **Agent CLI management**: No real `claude`, `codex`, `opencode` or `pi` status command was run; the parsers follow help text.
 - 2026-10-26 · P2 · **Chat group (multi-model send)**: RAM of 4 parallel agents, Codex and OpenCode quirks with a fresh worktree, and live agents were not run.
 - 2026-10-26 · P3 · **Retry and edit**: Nothing ran against a live agent.

@@ -4,9 +4,11 @@ pub mod count;
 pub mod query;
 #[path = "find-read.rs"]
 pub mod read;
+#[path = "find-reference.rs"]
+pub mod reference;
 #[path = "find-text.rs"]
 pub mod text;
-#[path = "find-vocab.rs"]
-pub mod vocab;
 #[path = "find-visible.rs"]
 pub mod visible;
+#[path = "find-vocab.rs"]
+pub mod vocab;

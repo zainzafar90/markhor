@@ -2,9 +2,11 @@ import { chatPath, json, projectPath, queryString, type HttpCall } from "../api/
 import type { ApiResult } from "../api/api-result.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import {
+  readImportCandidates,
   readImportStatusReply,
   readSessionImportedReply,
   readSessionList,
+  type ImportCandidates,
   type ImportSession,
   type ImportStatusReply,
   type SessionImportedReply,
@@ -13,6 +15,8 @@ import {
 import { readTodoListReply, type TodoListReply } from "../contract/run/todo-contract.ts";
 
 export type ImportApi = {
+  /* scans session files; only when asked */
+  importCandidates(): Promise<ApiResult<ImportCandidates>>;
   listSessions(
     projectId: string,
     harness: Harness,
@@ -25,6 +29,7 @@ export type ImportApi = {
 
 export function createHttpImportApi(call: HttpCall): ImportApi {
   return {
+    importCandidates: () => call("GET", "/v1/import/candidates", json(readImportCandidates)),
     listSessions: (projectId, harness, cursor) => {
       return call(
         "GET",

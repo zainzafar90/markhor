@@ -91,7 +91,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockAgentToolsApi(server.journal, read, write),
     ...mockChatGroupApi(server.journal, read, write, server.drain),
     ...mockPrApi(server.journal, read),
-    ...mockPrWriteApi(server.journal, read, write),
+    ...mockPrWriteApi(server.journal, read, write, server.createConversation),
     ...mockWarmApi(server.journal, read, write),
     ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockUpdateApi(server.journal, read, write, options.devices ?? defaultDevices()),

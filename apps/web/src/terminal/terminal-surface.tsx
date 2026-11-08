@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type ReactElement } from "react";
 
+import { uuidV7 } from "../api/uuid-v7.ts";
+import { replyTray } from "../reply-comments/use-reply-comments.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
+import { addTerminalSelection } from "./chat/terminal-add-to-chat.ts";
 import { endedLabel } from "./terminal-copy.ts";
 import { TerminalFindBar } from "./terminal-find-bar.tsx";
 import { TerminalKeyBar } from "./terminal-keybar.tsx";
@@ -16,6 +19,8 @@ import { useTerminalScreen } from "./use-terminal-screen.ts";
 /* output goes straight to xterm, never React */
 export function TerminalSurface(props: {
   conversationId: string;
+  /* absent: no chat to add to */
+  label?: string;
   terminalId: string;
   onGone(): void;
   onOff(): void;
@@ -27,6 +32,7 @@ export function TerminalSurface(props: {
   const [mods, setMods] = useState<Mods>(NO_MODS);
   const [typing, setTyping] = useState(() => !isTouchOnly());
   const [pasteNote, setPasteNote] = useState<string | null>(null);
+  const [selected, setSelected] = useState(false);
   const find = useTerminalFind(screenRef);
   const links = useTerminalLinks(props.onOpenPreview);
   const { hostRef, state, sendRaw } = useTerminalScreen({
@@ -58,6 +64,14 @@ export function TerminalSurface(props: {
       screenRef.current?.setKeyboard(typing);
     }
   }, [typing, ready]);
+
+  useEffect(() => {
+    const screen = screenRef.current;
+
+    if (ready && screen) {
+      screen.onSelection(() => setSelected(screen.selection() !== ""));
+    }
+  }, [ready]);
 
   const pasteWaiting = useLatest((): void => {
     const taken = terminalHandoff.take(props.conversationId, Date.now());
@@ -96,6 +110,30 @@ export function TerminalSurface(props: {
     pasteInto(event.clipboardData.getData("text"));
   }
 
+  function addToChat(): void {
+    const screen = screenRef.current;
+
+    if (screen === null || props.label === undefined) {
+      return;
+    }
+
+    const outcome = addTerminalSelection(
+      { tray: replyTray, newId: uuidV7 },
+      {
+        conversationId: props.conversationId,
+        label: props.label,
+        rows: screen.selectionRows(),
+        raw: screen.selection(),
+      },
+    );
+
+    setPasteNote(outcome.kind === "refused" ? outcome.message : null);
+
+    if (outcome.kind === "added") {
+      screen.clearSelection();
+    }
+  }
+
   async function onPasteButton(): Promise<void> {
     try {
       pasteInto(await navigator.clipboard.readText());
@@ -121,6 +159,11 @@ export function TerminalSurface(props: {
       )}
       {find.open && <TerminalFindBar find={find} />}
       <div ref={hostRef} className="terminal-host" onPasteCapture={onPasteCapture} />
+      {selected && props.label !== undefined && (
+        <button type="button" className="button small terminal-add" onClick={addToChat}>
+          Add to chat
+        </button>
+      )}
       {ended && (
         <p className="terminal-note" role="status">
           {endedLabel(ended)}

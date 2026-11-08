@@ -16,7 +16,8 @@
       "size": 183204,
       "width": 1440,
       "height": 900,
-      "thumbnail": true
+      "thumbnail": true,
+      "as_file": true
     },
     {
       "attachment_id": "01920000-0000-7000-8000-0000000a7002",
