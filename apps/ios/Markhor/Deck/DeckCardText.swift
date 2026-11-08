@@ -18,7 +18,7 @@ struct DeckCardDetail {
         return DeckCardDetail(text: dot, showsReview: detail.showsReview)
     }
 
-    private static func body(for card: InboxCard) -> DeckCardDetail? {
+    static func body(for card: InboxCard) -> DeckCardDetail? {
         if let ask = card.ask {
             return DeckCardDetail(text: plain(ask.label, .r4(\.muted)), showsReview: true)
         }

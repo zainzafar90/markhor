@@ -13,6 +13,7 @@
 /* Begin PBXFileReference section */
 		B100000000000000000000A1 /* Markhor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Markhor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B100000000000000000000F1 /* Markhor/Generated/markhor_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markhor/Generated/markhor_core.swift; sourceTree = "<group>"; };
+		B100000000000000000000E1 /* MarkhorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkhorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -28,10 +29,18 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B100000000000000000000A2 /* Markhor */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (B100000000000000000000F3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Markhor; sourceTree = "<group>"; };
+		B100000000000000000000E2 /* MarkhorTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MarkhorTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		B100000000000000000000A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B100000000000000000000E5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -45,6 +54,7 @@
 			isa = PBXGroup;
 			children = (
 				B100000000000000000000A2 /* Markhor */,
+				B100000000000000000000E2 /* MarkhorTests */,
 				B100000000000000000000F1 /* Markhor/Generated/markhor_core.swift */,
 				B100000000000000000000A5 /* Products */,
 			);
@@ -54,11 +64,22 @@
 			isa = PBXGroup;
 			children = (
 				B100000000000000000000A1 /* Markhor.app */,
+				B100000000000000000000E1 /* MarkhorTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
+
+/* Begin PBXContainerItemProxy section */
+		B100000000000000000000E7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B100000000000000000000B0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B100000000000000000000A6;
+			remoteInfo = Markhor;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXNativeTarget section */
 		B100000000000000000000A6 /* Markhor */ = {
@@ -69,6 +90,7 @@
 				B100000000000000000000A8 /* Sources */,
 				B100000000000000000000A3 /* Frameworks */,
 				B100000000000000000000A9 /* Resources */,
+				B100000000000000000000A0 /* Notices */,
 			);
 			buildRules = (
 			);
@@ -81,6 +103,26 @@
 			productName = Markhor;
 			productReference = B100000000000000000000A1 /* Markhor.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B100000000000000000000E3 /* MarkhorTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B100000000000000000000E8 /* Build configuration list for PBXNativeTarget "MarkhorTests" */;
+			buildPhases = (
+				B100000000000000000000E4 /* Sources */,
+				B100000000000000000000E5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B100000000000000000000E6 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B100000000000000000000E2 /* MarkhorTests */,
+			);
+			name = MarkhorTests;
+			productName = MarkhorTests;
+			productReference = B100000000000000000000E1 /* MarkhorTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -106,6 +148,7 @@
 			projectRoot = "";
 			targets = (
 				B100000000000000000000A6 /* Markhor */,
+				B100000000000000000000E3 /* MarkhorTests */,
 			);
 		};
 /* End PBXProject section */
@@ -119,6 +162,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B100000000000000000000E6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B100000000000000000000A6 /* Markhor */;
+			targetProxy = B100000000000000000000E7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		B100000000000000000000A7 /* Rust core */ = {
@@ -138,6 +189,22 @@
 			shellScript = "exec \"$SRCROOT/../../scripts/ios/build-core.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
+		B100000000000000000000A0 /* Notices */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../THIRD_PARTY_NOTICES.md",
+			);
+			name = Notices;
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/THIRD_PARTY_NOTICES.md",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "cp \"$SRCROOT/../../THIRD_PARTY_NOTICES.md\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -146,6 +213,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				B100000000000000000000F2 /* Markhor/Generated/markhor_core.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B100000000000000000000E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -249,6 +323,52 @@
 			};
 			name = Release;
 		};
+		B100000000000000000000E9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator";
+				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator/include";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markhor.app/Markhor";
+			};
+			name = Debug;
+		};
+		B100000000000000000000EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator";
+				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator/include";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markhor.app/Markhor";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -266,6 +386,15 @@
 			buildConfigurations = (
 				B100000000000000000000D3 /* Debug */,
 				B100000000000000000000D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B100000000000000000000E8 /* Build configuration list for PBXNativeTarget "MarkhorTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B100000000000000000000E9 /* Debug */,
+				B100000000000000000000EA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

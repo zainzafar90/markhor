@@ -12,6 +12,7 @@ final class DeckCardCell: UICollectionViewCell {
     private let steps = DeckStepsBar()
     private let mark = AgentMarkView(size: 16)
     private let detail = UILabel()
+    private let failure = UILabel()
     private let review = DeckReviewChip()
     private let markTop = AgentMarkView(size: 16)
     private var isOpen = false
@@ -52,9 +53,13 @@ final class DeckCardCell: UICollectionViewCell {
         let line = DeckCardDetail.make(for: card)
         let reviewing = line?.showsReview == true
 
+        /* failed reasons wrap below the status */
+        let failed = card.status == .failed && line != nil
+
+        failure.attributedText = failed ? DeckCardDetail.body(for: card)?.text : nil
+        failure.isHidden = !failed
         detail.attributedText = line?.text
-        detail.numberOfLines = card.status == .failed ? 2 : 1
-        detail.isHidden = line == nil
+        detail.isHidden = line == nil || failed
         review.isHidden = !reviewing
         markTop.isHidden = !reviewing
         mark.isHidden = reviewing
@@ -78,7 +83,10 @@ final class DeckCardCell: UICollectionViewCell {
         status.setContentCompressionResistancePriority(.required, for: .horizontal)
         state.setCustomSpacing(4, after: status)
 
-        let stack = UIStackView(arrangedSubviews: [top, title, state])
+        failure.numberOfLines = 3
+        failure.isHidden = true
+
+        let stack = UIStackView(arrangedSubviews: [top, title, state, failure])
         stack.axis = .vertical
         stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false
