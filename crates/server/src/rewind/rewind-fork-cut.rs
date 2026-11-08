@@ -8,6 +8,7 @@ use rusqlite::{Connection, params};
 use crate::account::spawn::config_dir;
 use crate::handoff::rewind::{TurnAgent, agent_of_run};
 use crate::handoff::rewind_fork::later_runs_of;
+use crate::handoff::run_session::session_of_run;
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::read_agent;
 use crate::journal::append::to_u64;
@@ -48,19 +49,28 @@ pub fn read_source(
     let current = read_agent(conn, chat)?;
     let turn_agent = agent_of_run(conn, facts.turn.run_id, &current)?;
     let foreign = turn_agent.key != current.key || current.pending.is_some();
+    let ran_in = session_of_run(conn, facts.turn.run_id)?;
 
     if foreign {
         let entry = find_entry(conn, chat, &turn_agent.key)?
             .ok_or_else(|| unsupported("that agent's session is gone"))?;
 
         facts.harness = turn_agent.key.harness;
-        facts.session = Some(entry.native_session_id);
+        facts.session = Some(ran_in.clone().unwrap_or(entry.native_session_id));
         facts.pending = None;
+    } else if facts.pending.is_none() && ran_in.is_some() {
+        facts.session = ran_in.clone();
     }
 
     facts.config_dir = config_dir(conn, turn_agent.key.account)?;
 
-    let later = later_runs_of(conn, chat, facts.turn.ordinal, &turn_agent.key)?;
+    let in_session = ran_in.filter(|_| facts.pending.is_none());
+    let later = later_runs_of(
+        conn,
+        chat,
+        facts.turn.ordinal,
+        (&turn_agent.key, in_session.as_ref()),
+    )?;
 
     let next = next_turn(conn, chat, facts.turn.ordinal)?;
     let (title, last): (String, i64) = conn.query_row(

@@ -32,6 +32,8 @@ pub mod rewind;
 pub mod rewind_apply;
 #[path = "handoff-rewind-fork.rs"]
 pub mod rewind_fork;
+#[path = "handoff-run-session.rs"]
+pub mod run_session;
 #[path = "handoff-sessions.rs"]
 pub mod sessions;
 #[path = "handoff-start.rs"]

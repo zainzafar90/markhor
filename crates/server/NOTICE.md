@@ -69,3 +69,4 @@ IN THE SOFTWARE.
   racy-timestamp restore and the flagged-entry rescan are not ported.
 - `src/timeline/timeline-turn-cache.rs`: the cache sums retained bytes and drops past a cap, as `apps/server/src/orchestration-v2/LiveStreamBudget.ts` does (ours drops the least recently opened list, not the stream; the size memo is not ported).
 - `src/handoff/handoff-rewind.rs`: a turn's agent comes from the last kept run that started, and its model from that run's `run.started`, not the queued receipt (from `packages/client-runtime/src/handoff.ts`, `resolvePendingHandoff`). The provider-group check is not ported.
+- `src/handoff/handoff-run-session.rs`: a turn's session comes from its own run's `run.started` event, not the newest session of that agent, for the rewind cut and the fork source (from `packages/provider-opencode/src/v2/adapter.ts`, the session lookup per run). The back-to switch still reads the agent's newest session.

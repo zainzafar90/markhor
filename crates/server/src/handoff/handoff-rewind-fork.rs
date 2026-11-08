@@ -1,5 +1,5 @@
 use markhor_contract::handoff::ControlSet;
-use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 use rusqlite::{Connection, params};
 
 use crate::conversation::create::Stored;
@@ -13,7 +13,7 @@ pub fn later_runs_of(
     conn: &Connection,
     chat: ConversationId,
     after_ordinal: u64,
-    key: &AgentKey,
+    (key, session): (&AgentKey, Option<&NativeSessionId>),
 ) -> Result<Vec<RunId>, OpError> {
     let mut statement = conn.prepare_cached(
         "SELECT q.run_id FROM blocks b
@@ -26,6 +26,10 @@ pub fn later_runs_of(
            AND COALESCE(d.harness, r.harness) = ?3
            AND (?4 = '' OR COALESCE(d.acp_agent, '') = ?4)
            AND COALESCE(d.account_id, '') = ?5
+           AND (?6 = '' OR ?6 = COALESCE(
+               (SELECT json_extract(j.envelope, '$.data.native_session_id') FROM journal j
+                WHERE j.run_id = q.run_id AND j.type = 'run.started'
+                ORDER BY j.seq DESC LIMIT 1), d.native_session_id))
          ORDER BY b.ordinal LIMIT 2",
     )?;
 
@@ -35,7 +39,8 @@ pub fn later_runs_of(
             i64::try_from(after_ordinal).map_err(|_| OpError::invalid("ordinal is too large"))?,
             key.harness.as_str(),
             key.acp_column(),
-            key.account_column()
+            key.account_column(),
+            session.map_or("", |id| id.0.as_str())
         ],
         |row| row.get::<_, String>(0),
     )?;
