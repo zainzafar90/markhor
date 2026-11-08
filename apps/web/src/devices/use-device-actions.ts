@@ -14,6 +14,7 @@ export type DeviceActions = {
   problem: string | null;
   rename(device: DeviceInfo, name: string): Promise<boolean>;
   switchTerminal(device: DeviceInfo, enabled: boolean): Promise<boolean>;
+  switchPreview(device: DeviceInfo, enabled: boolean): Promise<boolean>;
   switchHub(device: DeviceInfo, enabled: boolean): Promise<boolean>;
   revoke(device: DeviceInfo): Promise<boolean>;
 };
@@ -66,6 +67,8 @@ export function useDeviceActions(session: AppSession): DeviceActions {
     rename: (device, name) => change(device, () => api.renameDevice(device.device_id, { name })),
     switchTerminal: (device, enabled) =>
       change(device, () => api.switchDeviceTerminal(device.device_id, { enabled })),
+    switchPreview: (device, enabled) =>
+      change(device, () => api.switchDevicePreview(device.device_id, { enabled })),
     switchHub: (device, enabled) =>
       change(device, () => api.switchDeviceHub(device.device_id, { enabled })),
     async revoke(device) {

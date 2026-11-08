@@ -25,6 +25,7 @@ pub fn device_router() -> Router<Arc<App>> {
         .route("/devices/pairing-links", post(post_pairing_link))
         .route("/devices/{device_id}/rename", post(post_rename))
         .route("/devices/{device_id}/terminal", post(post_terminal))
+        .route("/devices/{device_id}/preview", post(post_preview))
         .route("/devices/{device_id}/hub", post(post_hub))
         .route("/devices/{device_id}/revoke", post(post_revoke))
 }
@@ -104,6 +105,26 @@ async fn post_terminal(
     body: Result<Json<SetDeviceSwitch>, JsonRejection>,
 ) -> Result<Json<DeviceList>, ApiError> {
     switch_reply(&app, &asker, &device_id, Capability::Terminal, body)
+}
+
+async fn post_preview(
+    State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
+    Path(device_id): Path<String>,
+    body: Result<Json<SetDeviceSwitch>, JsonRejection>,
+) -> Result<Json<DeviceList>, ApiError> {
+    let reply = switch_reply(&app, &asker, &device_id, Capability::Preview, body)?;
+
+    if !reply
+        .0
+        .devices
+        .iter()
+        .any(|d| d.device_id == device_id && d.preview)
+    {
+        app.previews.cut_device(&device_id).await;
+    }
+
+    Ok(reply)
 }
 
 async fn post_hub(

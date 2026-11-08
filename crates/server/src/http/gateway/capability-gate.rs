@@ -50,6 +50,18 @@ pub async fn require_capability(
                     .into_response();
             }
         }
+        Capability::Preview => {
+            if !owner.capabilities.has(Capability::Preview) {
+                tracing::warn!(device = owner.label(), path = %request.uri().path(), "preview refused");
+
+                return ApiError::new(
+                    Some(env),
+                    ErrorCode::PreviewOff,
+                    "preview is off for this device",
+                )
+                .into_response();
+            }
+        }
         Capability::Hub => {
             if let Err(error) = check_hub(&gate.app, owner) {
                 tracing::warn!(device = owner.label(), path = %request.uri().path(), "hub-only route refused");

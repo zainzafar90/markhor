@@ -61,6 +61,7 @@ export function createLazyClients(call: HttpCall): LazyClients {
         getDevices: true,
         renameDevice: true,
         switchDeviceTerminal: true,
+        switchDevicePreview: true,
         switchDeviceHub: true,
         revokeDevice: true,
         createPairingLink: true,

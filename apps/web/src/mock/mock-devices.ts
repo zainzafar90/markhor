@@ -24,7 +24,14 @@ const nowSecs = (): number => Math.floor(Date.now() / 1_000);
 
 function seedRows(): DeviceInfo[] {
   const now = nowSecs();
-  const base = { terminal: false, hub: false, kind: null, last_seen_unix: null, current: false };
+  const base = {
+    terminal: false,
+    preview: false,
+    hub: false,
+    kind: null,
+    last_seen_unix: null,
+    current: false,
+  };
 
   return [
     {
@@ -131,6 +138,8 @@ export function mockDevicesApi(
       ),
     switchDeviceTerminal: (id, body) =>
       write(() => change(id, (row) => ({ ...row, terminal: body.enabled }))),
+    switchDevicePreview: (id, body) =>
+      write(() => change(id, (row) => ({ ...row, preview: body.enabled }))),
     switchDeviceHub: (id, body) =>
       write(() =>
         change(id, (row) => ({ ...row, hub: body.enabled, kind: body.enabled ? "hub" : null })),

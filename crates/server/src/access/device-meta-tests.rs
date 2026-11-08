@@ -2,9 +2,10 @@
 
 use super::*;
 use crate::access::device_admin::{revoke_as, set_owner};
+use crate::access::device_capability::Capability;
 use crate::access::device_hub::mint_hub_device;
 use crate::access::device_pairing::{claim_pairing, start_pairing};
-use crate::access::device_store::{change, list_devices, mint_device};
+use crate::access::device_store::{change, list_devices, mint_device, set_device_capability};
 
 /* previous release's devices.json rules, word for word */
 #[derive(serde::Deserialize)]
@@ -126,4 +127,37 @@ fn stale_entries_are_kept_while_the_new_file_is_not_yet_written() {
 
     assert!(grew);
     assert_eq!(merged.guest_pairings.len(), 2);
+}
+
+fn preview_on(dir: &Path) -> bool {
+    list_devices(dir).unwrap()[0]
+        .capabilities
+        .has(Capability::Preview)
+}
+
+#[test]
+fn a_new_device_has_preview_off_and_the_switch_survives_a_reload() {
+    let dir = tempfile::tempdir().unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+
+    assert!(!preview_on(dir.path()));
+
+    set_device_capability(dir.path(), &phone.device_id, Capability::Preview, true).unwrap();
+
+    assert!(preview_on(dir.path()));
+}
+
+#[test]
+fn a_device_from_before_the_switch_keeps_preview_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+    let entry = serde_json::json!({ "devices": { phone.device_id: { "owner": true } } });
+
+    std::fs::remove_file(meta_path(dir.path())).unwrap();
+
+    assert!(preview_on(dir.path()));
+
+    crate::access::private_file::write_private_json(&meta_path(dir.path()), &entry).unwrap();
+
+    assert!(preview_on(dir.path()));
 }

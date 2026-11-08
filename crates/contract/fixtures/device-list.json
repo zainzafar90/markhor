@@ -9,6 +9,7 @@
       "paired_at_unix": 1790000000,
       "last_seen_unix": 1790003600,
       "terminal": true,
+      "preview": true,
       "hub": false,
       "owner": true,
       "current": true
@@ -19,6 +20,7 @@
       "kind": "phone",
       "paired_at_unix": 1790001000,
       "terminal": false,
+      "preview": false,
       "hub": false,
       "owner": false,
       "current": false

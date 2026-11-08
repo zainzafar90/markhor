@@ -38,6 +38,8 @@ impl From<DeviceWire> for Device {
 
         capabilities.set(Capability::Terminal, wire.terminal);
         capabilities.set(Capability::Hub, wire.hub);
+        /* devices.json cannot carry it; meta overrides */
+        capabilities.set(Capability::Preview, true);
 
         Self {
             device_id: wire.device_id,

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
+use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use markhor_contract::ids::{ConversationId, EnvironmentId};
@@ -11,8 +12,10 @@ use markhor_contract::preview::{
 use markhor_contract::reply::ErrorCode;
 
 use crate::access::auth::DeviceOwner;
+use crate::access::device_capability::Capability;
 use crate::access::local_only::local_only_gate;
 use crate::conversation::folder::chat_folder;
+use crate::http::capability_gate::{Gate, require_capability};
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::preview_ticket_routes::{post_close, post_ticket};
@@ -22,8 +25,12 @@ use crate::preview::scan::Located;
 use crate::preview::target::FIRST_PORT;
 use crate::server_app::App;
 
-pub fn preview_router() -> Router<Arc<App>> {
-    Router::new()
+pub fn preview_router(app: Arc<App>) -> Router<Arc<App>> {
+    let gate = Gate {
+        app,
+        capability: Capability::Preview,
+    };
+    let gated = Router::new()
         .route("/conversations/{id}/preview/servers", get(get_servers))
         .route(
             "/conversations/{id}/preview/slots",
@@ -33,10 +40,15 @@ pub fn preview_router() -> Router<Arc<App>> {
             "/conversations/{id}/preview/slots/{slot}/ticket",
             post(post_ticket),
         )
+        .route_layer(from_fn_with_state(gate, require_capability));
+
+    /* close stays ungated so switched-off devices leave */
+    Router::new()
         .route(
             "/conversations/{id}/preview/slots/{slot}/close",
             post(post_close),
         )
+        .merge(gated)
 }
 
 pub(super) fn off(env: EnvironmentId) -> ApiError {

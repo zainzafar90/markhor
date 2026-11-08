@@ -21,6 +21,8 @@ pub enum DeviceCommand {
     Rename(DeviceRenameArgs),
     #[command(about = "Turn a shell in the browser on or off for one device (off by default)")]
     Terminal(DeviceSwitchArgs),
+    #[command(about = "Let a device preview the host's local dev servers (new devices start off)")]
+    Preview(DeviceSwitchArgs),
     #[command(about = "Mark a device as the hub that drives chat moves (off by default)")]
     Hub(DeviceSwitchArgs),
     #[command(
@@ -92,11 +94,12 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 .iter()
                 .map(|device| {
                     format!(
-                        "{}\t{}\tsince {}\tterminal {}\thub {}\towner {}",
+                        "{}\t{}\tsince {}\tterminal {}\tpreview {}\thub {}\towner {}",
                         device.device_id,
                         device.name,
                         device.created_at_unix,
                         switch_word(device.capabilities.has(Capability::Terminal)),
+                        switch_word(device.capabilities.has(Capability::Preview)),
                         switch_word(device.capabilities.has(Capability::Hub)),
                         switch_word(device.owner)
                     )
@@ -110,6 +113,7 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
             })
         }
         DeviceCommand::Terminal(args) => switch_capability(args, Capability::Terminal, "terminal"),
+        DeviceCommand::Preview(args) => switch_capability(args, Capability::Preview, "preview"),
         DeviceCommand::Hub(args) => switch_capability(args, Capability::Hub, "hub"),
         DeviceCommand::Owner(args) => owner_command(args),
         DeviceCommand::Rename(args) => rename_command(args),

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
+use crate::access::device_capability::Capability;
 use crate::access::device_store::list_devices;
 use crate::preview::registry::Previews;
 use crate::preview::registry_types::Entry;
@@ -76,13 +77,17 @@ impl Previews {
             .collect()
     }
 
-    /* unreadable list: no device known, all cookies cut */
+    /* known: preview-enabled; unreadable list cuts all cookies */
     async fn known_devices(&self) -> HashSet<String> {
         let data_dir = self.inner.data_dir.clone();
         let read = tokio::task::spawn_blocking(move || list_devices(&data_dir)).await;
 
         match read {
-            Ok(Ok(devices)) => devices.into_iter().map(|each| each.device_id).collect(),
+            Ok(Ok(devices)) => devices
+                .into_iter()
+                .filter(|each| each.capabilities.has(Capability::Preview))
+                .map(|each| each.device_id)
+                .collect(),
             Ok(Err(error)) => {
                 tracing::warn!(%error, "cannot read devices; device preview cookies cut");
                 HashSet::new()
