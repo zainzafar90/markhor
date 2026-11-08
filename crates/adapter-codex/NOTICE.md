@@ -17,6 +17,9 @@ from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not c
   `mod.rs` and the recorded `tests/fixtures/codex/live-0.146.1-multi-agent.jsonl`).
 - `tests/fixtures/fake-codex.sh`: the idea of a scripted fake app-server and its `rid` id
   extraction (from `tests/fixtures/fake-codex.sh`).
+- `tests/fixtures/t3/*.jsonl`: inbound frames trimmed from T3 Code (MIT) recorded Codex transcripts
+  under `apps/server/src/orchestration-v2/testkit/fixtures/` (`turn_interrupt`,
+  `thread_fork_native_prior_turn`, `provider_thread_resume`), used by `tests/codex/t3-wire.rs`.
 
 deesign's auto-resume fallback (a fresh `thread/start` after a failed `thread/resume`) was
 deliberately not carried over.

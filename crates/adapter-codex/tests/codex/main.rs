@@ -60,6 +60,8 @@ mod subagents;
 mod turn;
 #[path = "turn-resume.rs"]
 mod turn_resume;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "codex-warm.rs"]
 mod warm;
 #[path = "warm-end.rs"]
