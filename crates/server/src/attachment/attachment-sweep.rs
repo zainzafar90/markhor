@@ -74,7 +74,7 @@ async fn discard_expired(uploads: &Uploads, id: AttachmentId) -> Result<bool, Op
         .await
 }
 
-/* B19: removing a tile deletes its upload */
+/* removing a tile deletes its upload */
 pub async fn remove_unsent(uploads: &Uploads, id: AttachmentId) -> Result<(), OpError> {
     if uploads.discard(id).await? {
         return Ok(());

@@ -1,5 +1,11 @@
+#[cfg(test)]
+#[path = "newchat-branches-tests.rs"]
+mod newchat_branches_tests;
 #[path = "newchat-choices.rs"]
 pub mod newchat_choices;
+#[cfg(test)]
+#[path = "newchat-choices-kit.rs"]
+pub mod newchat_choices_kit;
 #[cfg(test)]
 #[path = "newchat-choices-tests.rs"]
 mod newchat_choices_tests;
@@ -24,8 +30,14 @@ mod newchat_kill_tests;
 #[cfg(test)]
 #[path = "newchat-kit.rs"]
 mod newchat_kit;
+#[cfg(test)]
+#[path = "newchat-lists-tests.rs"]
+mod newchat_lists_tests;
 #[path = "newchat-memo.rs"]
 pub mod newchat_memo;
+#[cfg(test)]
+#[path = "newchat-model-tests.rs"]
+mod newchat_model_tests;
 #[path = "newchat-options.rs"]
 pub mod newchat_options;
 #[cfg(test)]

@@ -1,4 +1,6 @@
+#[path = "opencode-adapter.rs"]
 mod adapter;
+#[path = "opencode-approval.rs"]
 mod approval;
 #[path = "approval-api.rs"]
 mod approval_api;
@@ -6,34 +8,47 @@ mod approval_api;
 mod approval_drive;
 #[path = "approval-recover.rs"]
 mod approval_recover;
+#[path = "opencode-auth.rs"]
 mod auth;
+#[path = "opencode-bus.rs"]
 mod bus;
 #[path = "context-window.rs"]
 mod context_window;
+#[path = "opencode-dedupe.rs"]
 mod dedupe;
+#[path = "opencode-drive.rs"]
 mod drive;
 #[path = "drive-quiet.rs"]
 mod drive_quiet;
 #[path = "drive-step.rs"]
 mod drive_step;
+#[path = "opencode-ending.rs"]
 mod ending;
+#[path = "opencode-failure.rs"]
 mod failure;
 #[path = "fork-boundary.rs"]
 mod fork_boundary;
+#[path = "opencode-form.rs"]
 mod form;
 #[path = "form-answer.rs"]
 mod form_answer;
 #[path = "form-drive.rs"]
 mod form_drive;
+#[path = "opencode-group.rs"]
 mod group;
+#[path = "opencode-history.rs"]
 mod history;
 #[path = "history-judge.rs"]
 mod history_judge;
 #[path = "history-read.rs"]
 mod history_read;
+#[path = "opencode-http.rs"]
 mod http;
+#[path = "opencode-interrupt.rs"]
 mod interrupt;
+#[path = "opencode-launch.rs"]
 mod launch;
+#[path = "opencode-listen.rs"]
 mod listen;
 #[path = "mcp-status.rs"]
 mod mcp_status;
@@ -43,10 +58,12 @@ mod model_list;
 mod model_list_cli;
 #[path = "model-list-cli-run.rs"]
 mod model_list_cli_run;
+#[path = "opencode-normalize.rs"]
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
+#[path = "opencode-payload.rs"]
 mod payload;
 #[path = "prompt-api.rs"]
 mod prompt_api;
@@ -54,17 +71,24 @@ mod prompt_api;
 mod prompt_files;
 #[path = "prompt-id.rs"]
 mod prompt_id;
+#[path = "opencode-ready.rs"]
 mod ready;
+#[path = "opencode-reconcile.rs"]
 mod reconcile;
+#[path = "opencode-recover.rs"]
 mod recover;
+#[path = "opencode-reference.rs"]
 mod reference;
 #[cfg(test)]
 #[path = "reference-tests.rs"]
 mod reference_tests;
+#[path = "opencode-reply.rs"]
 mod reply;
 #[path = "retry-stop.rs"]
 mod retry_stop;
+#[path = "opencode-rfc3339.rs"]
 mod rfc3339;
+#[path = "opencode-server.rs"]
 mod server;
 #[path = "server-diagnostics.rs"]
 mod server_diagnostics;
@@ -82,9 +106,11 @@ mod session_api;
 mod session_busy;
 #[path = "session-fork.rs"]
 mod session_fork;
+#[path = "opencode-setup.rs"]
 mod setup;
 #[path = "shell-live.rs"]
 mod shell_live;
+#[path = "opencode-sse.rs"]
 mod sse;
 #[path = "steer-drive.rs"]
 mod steer_drive;
@@ -92,12 +118,15 @@ mod steer_drive;
 mod steer_inbox;
 #[path = "steer-retract.rs"]
 mod steer_retract;
+#[path = "opencode-subagents.rs"]
 mod subagents;
+#[path = "opencode-turn.rs"]
 mod turn;
 #[path = "turn-controls.rs"]
 mod turn_controls;
 #[path = "turn-lost.rs"]
 mod turn_lost;
+#[path = "opencode-wire.rs"]
 mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};

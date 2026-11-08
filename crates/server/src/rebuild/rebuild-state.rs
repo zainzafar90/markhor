@@ -11,7 +11,7 @@ use crate::conversation::title::title_source_text;
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::EventRow;
-use crate::store::schema_controls::NATIVE_MODE;
+use crate::rebuild::conversation_column::ConversationColumn;
 
 /* as append does for every event */
 pub fn touch_conversation(conn: &Connection, id: ConversationId, at: &str) -> Result<(), OpError> {
@@ -30,14 +30,16 @@ pub fn touch_conversation(conn: &Connection, id: ConversationId, at: &str) -> Re
     Ok(())
 }
 
-/* assignment is a constant from this module's callers */
 pub fn set_conversation(
     conn: &Connection,
     id: ConversationId,
-    assignment: &str,
+    column: ConversationColumn,
     value: Option<&str>,
 ) -> Result<(), OpError> {
-    let sql = format!("UPDATE conversations SET {assignment} WHERE conversation_id = ?1");
+    let sql = format!(
+        "UPDATE conversations SET {} WHERE conversation_id = ?1",
+        column.assignment()
+    );
 
     match value {
         Some(value) => conn.execute(&sql, params![id.to_string(), value])?,
@@ -67,15 +69,23 @@ pub fn set_settings(
     subagents: Subagents,
     default_model: &str,
 ) -> Result<(), OpError> {
-    set_conversation(conn, id, "subagents = ?2", Some(subagents.as_str()))?;
-    set_conversation(conn, id, "default_model = ?2", Some(default_model))
+    set_conversation(
+        conn,
+        id,
+        ConversationColumn::Subagents,
+        Some(subagents.as_str()),
+    )?;
+    set_conversation(
+        conn,
+        id,
+        ConversationColumn::DefaultModel,
+        Some(default_model),
+    )
 }
 
 /* created chats start in their agent's native mode */
 pub fn set_native_controls(conn: &Connection, id: ConversationId) -> Result<(), OpError> {
-    let defaults = format!("permission_mode = {NATIVE_MODE}, plan = 'off', effort = 'default'");
-
-    set_conversation(conn, id, &defaults, None)
+    set_conversation(conn, id, ConversationColumn::NativeControls, None)
 }
 
 pub fn set_controls(
@@ -85,9 +95,14 @@ pub fn set_controls(
     plan: PlanMode,
     effort: &str,
 ) -> Result<(), OpError> {
-    set_conversation(conn, id, "permission_mode = ?2", Some(mode.as_str()))?;
-    set_conversation(conn, id, "plan = ?2", Some(plan.as_str()))?;
-    set_conversation(conn, id, "effort = ?2", Some(effort))
+    set_conversation(
+        conn,
+        id,
+        ConversationColumn::PermissionMode,
+        Some(mode.as_str()),
+    )?;
+    set_conversation(conn, id, ConversationColumn::Plan, Some(plan.as_str()))?;
+    set_conversation(conn, id, ConversationColumn::Effort, Some(effort))
 }
 
 pub fn insert_command(

@@ -101,6 +101,7 @@ mod tests {
         let Ok(engines) = engines else {
             return;
         };
+        /* SAFETY: engines is a live class object */
         let engine: Retained<AnyObject> = unsafe { msg_send![engines, new] };
         let input: Retained<AnyObject> = unsafe { msg_send![&*engine, inputNode] };
         let request = new_request();
@@ -116,6 +117,7 @@ mod tests {
                 || tapped.as_ref().err().map(|failure| failure.reason) == Some(Reason::Busy),
             "{tapped:?}"
         );
+        /* SAFETY: input node is live */
         unsafe {
             let _: () = msg_send![&*input, removeTapOnBus: 0usize];
         }

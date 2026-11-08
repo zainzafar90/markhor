@@ -123,8 +123,10 @@ pub fn start_task(
         let mut held = lock(&last);
 
         if let Some(result) = result {
+            /* SAFETY: result is a live recognition result */
             let transcription: Retained<AnyObject> =
                 unsafe { msg_send![result, bestTranscription] };
+            /* SAFETY: transcription is a live object */
             let formatted: Retained<AnyObject> =
                 unsafe { msg_send![&*transcription, formattedString] };
             let is_final: Bool = unsafe { msg_send![result, isFinal] };

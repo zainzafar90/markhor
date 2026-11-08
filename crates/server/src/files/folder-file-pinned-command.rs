@@ -14,6 +14,7 @@ impl Dir {
     pub fn bind_command(&self, command: &mut tokio::process::Command) -> io::Result<()> {
         let fd = self.fd.try_clone()?;
 
+        /* SAFETY: closure only calls async-signal-safe fchdir */
         unsafe {
             command.pre_exec(move || {
                 if libc::fchdir(fd.as_raw_fd()) != 0 {
@@ -37,6 +38,7 @@ impl Dir {
         use std::os::unix::ffi::OsStringExt;
 
         let mut bytes = [0u8; libc::MAXPATHLEN as usize];
+        /* SAFETY: buffer holds MAXPATHLEN bytes */
         let result =
             unsafe { libc::fcntl(self.fd.as_raw_fd(), libc::F_GETPATH, bytes.as_mut_ptr()) };
 

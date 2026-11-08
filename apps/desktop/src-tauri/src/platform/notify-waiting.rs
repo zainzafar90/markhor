@@ -21,14 +21,17 @@ pub struct NoticeIvars {
     app: AppHandle,
 }
 
+/* SAFETY: direct NSObject subclass, selectors match */
 define_class!(
     #[unsafe(super(NSObject))]
     #[name = "MarkhorNoticeDelegate"]
     #[ivars = NoticeIvars]
     struct NoticeDelegate;
 
+    /* SAFETY: subclass of NSObject, so it conforms */
     unsafe impl NSObjectProtocol for NoticeDelegate {}
 
+    /* SAFETY: method signature matches the delegate selector */
     unsafe impl UNUserNotificationCenterDelegate for NoticeDelegate {
         #[unsafe(method(userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:))]
         fn did_receive(

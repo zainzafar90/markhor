@@ -103,6 +103,7 @@ fn turned_off(gated: Gated, path: &Path) -> String {
 }
 
 fn running_as_root() -> bool {
+    /* SAFETY: geteuid has no preconditions */
     unsafe { libc::geteuid() == 0 }
 }
 

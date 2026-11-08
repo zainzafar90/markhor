@@ -7,6 +7,7 @@ use crate::files::write_path::locate;
 
 /* plain fsync; macOS full flush costs ~5 ms */
 pub fn fsync(file: &File) -> io::Result<()> {
+    /* SAFETY: fd is open while file is borrowed */
     match unsafe { libc::fsync(file.as_raw_fd()) } {
         0.. => Ok(()),
         _ => Err(io::Error::last_os_error()),

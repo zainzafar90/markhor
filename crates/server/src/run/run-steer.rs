@@ -41,7 +41,7 @@ pub fn mark_requeued(
     Ok(())
 }
 
-/* B6: row moves to where agent took it */
+/* row moves to where agent took it */
 pub fn record_steer_delivered(
     conn: &Connection,
     scope: &RunScope,
@@ -66,7 +66,7 @@ pub fn record_steer_delivered(
     )
 }
 
-/* B8: never lost; next turn, in order sent */
+/* never lost; next turn, in order sent */
 pub fn settle_missed_steers(
     conn: &Connection,
     scope: &RunScope,

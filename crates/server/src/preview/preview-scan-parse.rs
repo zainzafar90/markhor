@@ -74,7 +74,6 @@ fn proc_v6(host: &str) -> Option<Ipv6Addr> {
     Some(Ipv6Addr::from(bytes))
 }
 
-/* after zeron discovery.rs procargs reader */
 #[cfg(any(target_os = "macos", test))]
 fn procargs_entries(buffer: &[u8]) -> Option<(usize, impl Iterator<Item = &[u8]>)> {
     let argc = i32::from_ne_bytes(buffer.get(..4)?.try_into().ok()?);

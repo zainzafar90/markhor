@@ -100,7 +100,7 @@ pub fn refresh_tray(app: &AppHandle) {
     }
 }
 
-/* B7: icon, count and labels follow the state */
+/* icon, count and labels follow the state */
 fn refresh_now(app: &AppHandle) {
     let state = app.state::<Shell>().lock().tray.clone();
     let next = view(&state);

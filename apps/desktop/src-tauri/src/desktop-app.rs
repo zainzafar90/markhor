@@ -47,7 +47,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         .build()
 }
 
-/* B13: unknown links do nothing but say so */
+/* unknown links do nothing but say so */
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
         Ok(DeepLink::Chat(id)) => open_chat(app, id),

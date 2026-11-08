@@ -46,7 +46,7 @@ fn set_port(app: &AppHandle, port: u16) -> Result<(), String> {
     })
 }
 
-/* B4: opt-in; it keeps running after quit */
+/* opt-in; it keeps running after quit */
 pub async fn start_own(app: AppHandle, port: Option<u16>) {
     if let Some(port) = port
         && let Err(message) = set_port(&app, port)
@@ -91,7 +91,7 @@ fn watch(app: &AppHandle, mut child: Child, origin: String) {
     });
 }
 
-/* B6: restart only what this app started */
+/* restart only what this app started */
 fn on_exit(app: AppHandle, origin: String, uptime: Duration, status: std::io::Result<ExitStatus>) {
     log::warn!("own Markhor server at {origin} exited: {status:?}");
 

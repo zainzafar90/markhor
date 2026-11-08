@@ -4,7 +4,6 @@ use serde_json::Value;
 
 use crate::wire::text_at;
 
-/* like Zeron: notice at 3, distrust past 8 */
 const NOTICE_AT: u64 = 3;
 const LIVENESS_LIMIT: u64 = 8;
 

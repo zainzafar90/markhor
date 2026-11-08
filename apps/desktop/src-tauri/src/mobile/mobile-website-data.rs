@@ -31,6 +31,7 @@ pub fn clear_legacy_data(
                 }
             });
 
+            /* SAFETY: WebKit class calls on live objects */
             unsafe {
                 let store: Retained<AnyObject> =
                     msg_send![class!(WKWebsiteDataStore), defaultDataStore];

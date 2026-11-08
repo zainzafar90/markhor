@@ -16,7 +16,7 @@ fn any_window_focused(app: &AppHandle) -> bool {
         .any(|window| window.is_focused().unwrap_or(false))
 }
 
-/* B14: one notice per newly waiting chat */
+/* one notice per newly waiting chat */
 fn apply(app: &AppHandle, update: TrackerUpdate) -> Vec<Waiting> {
     let shell = app.state::<Shell>();
     let mut inner = shell.lock();

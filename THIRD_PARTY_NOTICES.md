@@ -12,6 +12,7 @@ Source: https://github.com/zeronsh/comet. Markhor's mobile apps borrow structure
 | `crates/mobile-core/src/ffi/ffi-client-actions.rs` | `crates/mobile/src/client_ffi/mod.rs` |
 | `crates/mobile-core/src/ffi/ffi-listener.rs` | `crates/mobile/src/client_ffi/mod.rs` |
 | `crates/mobile-core/src/ffi/ffi-traits.rs` | `crates/mobile/src/client_ffi/mod.rs` |
+| `crates/mobile-core/src/rich/rich-model.rs` | `crates/markdown/src/parser.rs` |
 | `scripts/ios/build-core.sh` | `scripts/ios/build-core.sh` |
 | `scripts/android/build-core.sh` | `scripts/android/build-core.sh` |
 | `apps/android/app/build.gradle.kts` | `apps/android/app/build.gradle.kts` |

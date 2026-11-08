@@ -1,14 +1,12 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, dead_code)]
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
 use markhor_contract::adapter::Adapter;
 use markhor_contract::harness::Harness;
-use markhor_mobile::{
-    CardStatus, ChangeScope, ClientListener, CredentialVault, MarkhorClient, VaultError,
-};
+use markhor_mobile::{CardStatus, MarkhorClient};
 use markhor_server::{
     Adapters, AgentCliConfig, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots,
     start_server,
@@ -16,34 +14,6 @@ use markhor_server::{
 use serde_json::{Value, json};
 
 pub const WAIT: Duration = Duration::from_secs(15);
-
-#[derive(Default)]
-pub struct MemoryVault(pub Mutex<Option<String>>);
-
-impl CredentialVault for MemoryVault {
-    fn load(&self) -> Result<Option<String>, VaultError> {
-        Ok(self.0.lock().unwrap().clone())
-    }
-
-    fn save(&self, record: String) -> Result<(), VaultError> {
-        *self.0.lock().unwrap() = Some(record);
-        Ok(())
-    }
-
-    fn clear(&self) -> Result<(), VaultError> {
-        *self.0.lock().unwrap() = None;
-        Ok(())
-    }
-}
-
-#[derive(Default)]
-pub struct Calls(pub Mutex<u32>);
-
-impl ClientListener for Calls {
-    fn on_change(&self, _scope: ChangeScope) {
-        *self.0.lock().unwrap() += 1;
-    }
-}
 
 pub struct Owner {
     pub http: reqwest::Client,
@@ -203,5 +173,9 @@ pub async fn start_agents(
 
 #[path = "chat.rs"]
 pub mod chat;
+#[path = "server-flow-kit-memory.rs"]
+pub mod memory;
 #[allow(unused_imports)]
 pub use chat::{assistant_texts, open, pair, rows_of, wait_for_approval};
+#[allow(unused_imports)]
+pub use memory::{Calls, MemoryVault};

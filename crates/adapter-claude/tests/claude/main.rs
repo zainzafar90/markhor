@@ -2,33 +2,45 @@
 
 #[path = "account-history.rs"]
 mod account_history;
+#[path = "claude-approval.rs"]
 mod approval;
 #[path = "approval-null.rs"]
 mod approval_null;
 #[path = "approval-session.rs"]
 mod approval_session;
+#[path = "claude-args.rs"]
 mod args;
 #[path = "background-work.rs"]
 mod background_work;
+#[path = "claude-commands.rs"]
 mod commands;
+#[path = "claude-compact.rs"]
 mod compact;
 #[path = "compact-recovery.rs"]
 mod compact_recovery;
 #[path = "default-model.rs"]
 mod default_model;
+#[path = "claude-exit.rs"]
 mod exit;
 #[path = "fake-claude.rs"]
 mod fake_claude;
+#[path = "claude-fork.rs"]
 mod fork;
+#[path = "claude-images.rs"]
 mod images;
+#[path = "claude-interrupt.rs"]
 mod interrupt;
+#[path = "claude-limits.rs"]
 mod limits;
+#[path = "claude-outcomes.rs"]
 mod outcomes;
 #[path = "parked-reply.rs"]
 mod parked_reply;
+#[path = "claude-question.rs"]
 mod question;
 #[path = "question-edge.rs"]
 mod question_edge;
+#[path = "claude-reconcile.rs"]
 mod reconcile;
 #[path = "reconcile-started.rs"]
 mod reconcile_started;
@@ -36,24 +48,31 @@ mod reconcile_started;
 mod reconcile_steer;
 #[path = "recovered-text.rs"]
 mod recovered_text;
+#[path = "claude-reference.rs"]
 mod reference;
 #[path = "retirement-cancellation.rs"]
 mod retirement_cancellation;
+#[path = "claude-session.rs"]
 mod session;
 #[path = "session-ownership.rs"]
 mod session_ownership;
+#[path = "claude-startup.rs"]
 mod startup;
+#[path = "claude-steer.rs"]
 mod steer;
 #[path = "steer-boundary.rs"]
 mod steer_boundary;
 #[path = "steer-decline.rs"]
 mod steer_decline;
+#[path = "claude-subagents.rs"]
 mod subagents;
+#[path = "claude-turn.rs"]
 mod turn;
 #[path = "wake-approval.rs"]
 mod wake_approval;
 #[path = "wake-cancellation.rs"]
 mod wake_cancellation;
+#[path = "claude-warm.rs"]
 mod warm;
 #[path = "warm-exited.rs"]
 mod warm_exited;

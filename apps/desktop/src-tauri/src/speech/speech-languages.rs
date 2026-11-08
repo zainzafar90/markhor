@@ -16,10 +16,12 @@ pub fn on_device_languages() -> Result<Vec<String>, Failure> {
 
         msg_send![&*set, allObjects]
     };
+    /* SAFETY: all is a live NSArray */
     let count: usize = unsafe { msg_send![&*all, count] };
     let mut tags = Vec::new();
 
     for index in 0..count {
+        /* SAFETY: index is below the count */
         let locale: Retained<AnyObject> = unsafe { msg_send![&*all, objectAtIndex: index] };
         let identifier: Retained<AnyObject> = unsafe { msg_send![&*locale, localeIdentifier] };
         let tag = page_tag(&text_of(&identifier));

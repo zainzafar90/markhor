@@ -13,6 +13,7 @@ pub fn process_cwd(pid: u32) -> io::Result<PathBuf> {
     let pid = i32::try_from(pid).map_err(io::Error::other)?;
     let mut info = std::mem::MaybeUninit::<libc::proc_vnodepathinfo>::zeroed();
     let size = std::mem::size_of::<libc::proc_vnodepathinfo>();
+    /* SAFETY: info buffer is size bytes */
     let read = unsafe {
         libc::proc_pidinfo(
             pid,
@@ -27,6 +28,7 @@ pub fn process_cwd(pid: u32) -> io::Result<PathBuf> {
         return Err(io::Error::last_os_error());
     }
 
+    /* SAFETY: proc_pidinfo filled the whole struct */
     let info = unsafe { info.assume_init() };
     let bytes: Vec<u8> = info
         .pvi_cdir

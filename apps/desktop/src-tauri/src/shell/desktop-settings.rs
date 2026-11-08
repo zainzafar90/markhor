@@ -18,7 +18,7 @@ pub struct SavedServer {
     pub url: String,
 }
 
-/* B4: opt-in, off unless allowed */
+/* opt-in, off unless allowed */
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct LocalServer {

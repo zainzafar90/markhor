@@ -134,6 +134,7 @@ pub fn terminate(pid: u32) {
     };
 
     /* SIGTERM keeps boot recovery clean */
+    /* SAFETY: kill takes plain integers */
     if unsafe { libc::kill(pid, libc::SIGTERM) } != 0 {
         log::warn!(
             "SIGTERM to own server {pid} failed: {}",

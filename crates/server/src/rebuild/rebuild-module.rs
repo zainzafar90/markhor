@@ -2,6 +2,8 @@
 pub mod blocks;
 #[path = "rebuild-commands.rs"]
 pub mod commands;
+#[path = "rebuild-conversation-column.rs"]
+pub mod conversation_column;
 #[path = "rebuild-event.rs"]
 pub mod event;
 #[path = "rebuild-event-run.rs"]

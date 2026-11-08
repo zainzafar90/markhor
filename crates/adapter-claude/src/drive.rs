@@ -18,6 +18,7 @@ use crate::stdin::StdinLink;
 mod fence;
 #[path = "drive/drive-line.rs"]
 mod line;
+#[path = "drive/claude-signals.rs"]
 mod signals;
 #[path = "drive/drive-watchdog.rs"]
 mod watchdog;

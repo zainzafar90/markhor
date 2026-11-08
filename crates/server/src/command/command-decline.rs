@@ -16,7 +16,7 @@ pub struct Declined {
     pub answers: Vec<QuestionAnswer>,
 }
 
-/* B10: a steer declines what the run asks */
+/* a steer declines what the run asks */
 pub fn decline_pending(
     conn: &Connection,
     meta: EnvironmentMeta,

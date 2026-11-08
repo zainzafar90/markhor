@@ -14,8 +14,8 @@ pub struct RowStore {
     floor: u64,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl RowStore {
+    #[cfg(test)]
     pub fn revision(&self) -> u64 {
         self.revision
     }

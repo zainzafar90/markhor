@@ -24,8 +24,8 @@ use seed_http::post_json;
 use sessions_fixture::{Fixture, write_fixture};
 use sessions_probe::{RssSampler, get};
 
-/// S15: list and import agent sessions through a real server (dev only).
 #[derive(Debug, Parser)]
+#[command(about = "Lists and imports sessions (dev only)")]
 struct Args {
     #[arg(long)]
     dir: PathBuf,

@@ -234,7 +234,7 @@ chats on a VPS keep running.
   (`rewind/rewind-fork.rs`).
 - Native fork behaviour, checked live: Claude `--resume S --fork-session --resume-session-at <uuid>`
   leaves the old file untouched, `--session-id NEW` is honoured, an unknown cut uuid exits before any
-  prompt, and the cut is the nearest ancestor of the dropped prompt (`crates/adapter-claude/src/cut.rs`).
+  prompt, and the cut is the nearest ancestor of the dropped prompt (`crates/adapter-claude/src/claude-cut.rs`).
   Codex `thread/fork {threadId, lastTurnId}` needs no experimental flag, `lastTurnId` is inclusive and the
   source is untouched. OpenCode forks with `POST /api/session/:id/fork {before}`. Pi has no fork.
 

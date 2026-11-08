@@ -82,6 +82,9 @@ mod snapshot_index;
 mod snapshot_scope;
 #[path = "checkpoint-store.rs"]
 mod store;
+#[cfg(test)]
+#[path = "checkpoint-store-exclude-tests.rs"]
+mod store_exclude_tests;
 #[path = "checkpoint-store-lock.rs"]
 mod store_lock;
 #[cfg(test)]

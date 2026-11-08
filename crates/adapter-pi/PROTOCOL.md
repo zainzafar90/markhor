@@ -137,7 +137,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 ## Unhandled quirks (checked 2026-11-08)
 
 - When pi writes the session file is unverified. This file says once it holds a user message; another source says it waits for an assistant message. Check against the installed pi, since it decides how often the missing-file path runs.
-- A run that ends without `agent_settled` (after `compaction_end` or `auto_retry_end`) waits out the silence watchdog. Only `agent_settled` settles a turn (`frames.rs`). Unverified whether pi can do this.
-- The prompt always sends `streamingBehavior: "followUp"` (`wire.rs`), but no test checks it. Handled, no test.
+- A run that ends without `agent_settled` (after `compaction_end` or `auto_retry_end`) waits out the silence watchdog. Only `agent_settled` settles a turn (`pi-frames.rs`). Unverified whether pi can do this.
+- The prompt always sends `streamingBehavior: "followUp"` (`pi-wire.rs`), but no test checks it. Handled, no test.
 - Ask and plan modes are refused (`control-args.rs`) because pi has no approval hook. A guard extension could send `confirm` for `bash`, `write` and `edit`. Unhandled.
 - The `--thinking` level is passed as given (`control-args.rs`). A level the model lacks is not clamped before spawn. Unhandled.
