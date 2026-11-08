@@ -4,9 +4,8 @@ use markhor_contract::ids::{ConversationId, TransferId};
 use markhor_contract::transfer_steps::ChatSettings;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::command::receipt::parse_harness;
-use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::settings_stored::stored_settings;
+use crate::handoff::key::AgentKey;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::rewind::fork_copy::shown_blocks;
@@ -62,6 +61,7 @@ pub fn read_chat(
         .optional()?
         .ok_or_else(|| OpError::not_found("conversation not found"))?;
 
+    let agent = AgentKey::from_columns(&harness, acp, None)?;
     let stored = stored_settings(conn, chat)?;
 
     let turns: i64 = conn.query_row(
@@ -76,8 +76,8 @@ pub fn read_chat(
     Ok(ChatRead {
         title,
         cwd,
-        harness: parse_harness(&harness)?,
-        acp_agent: stored_acp_agent(acp)?,
+        harness: agent.harness,
+        acp_agent: agent.acp_agent,
         settings: ChatSettings {
             model: stored.current.default_model,
             effort: stored.current.effort,

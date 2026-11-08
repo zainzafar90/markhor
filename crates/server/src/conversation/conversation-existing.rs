@@ -5,11 +5,11 @@ use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::create::{Stored, reply};
 use crate::conversation::settings::{parse_subagents, requested_subagents};
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
@@ -72,6 +72,8 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
         ConversationMode::InFolder
     };
 
+    let agent = AgentKey::from_columns(&harness, acp_agent, account)?;
+
     Ok(Some(Existing {
         request_title,
         request_cwd,
@@ -81,7 +83,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
             title,
             cwd,
             default_model,
-            harness: parse_harness(&harness)?,
+            harness: agent.harness,
             project_id: project_id
                 .map(|id| parse_uuid(&id).map(ProjectId))
                 .transpose()?,
@@ -89,8 +91,8 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                 .map(|id| parse_uuid(&id).map(WorktreeId))
                 .transpose()?,
             subagents: parse_subagents(&subagents.0)?,
-            acp_agent: stored_acp_agent(acp_agent)?,
-            account_id: stored_account(account)?,
+            acp_agent: agent.acp_agent,
+            account_id: agent.account,
         },
     }))
 }
