@@ -11,6 +11,7 @@ import {
 } from "./pr-review-gate.ts";
 import { PrReviewList } from "./pr-review-list.tsx";
 import { PrReviewMoved } from "./pr-review-moved.tsx";
+import { useReanchor } from "../moved/pr-review-reanchor-state.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
 import { usePrWriter } from "../write/pr-write-state.ts";
 
@@ -27,6 +28,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
   const sending = review.posting || writer.state.kind === "sending";
   const gate = gateReason(verdict, draft.text, review.comments.length);
   const moved = movedComments(draft, scope.head);
+  const anchoring = useReanchor(review.comments, asking && moved !== null);
   const blocked = gate ?? (scope.online ? null : `${scope.envLabel} is offline.`);
 
   async function submit(): Promise<void> {
@@ -73,6 +75,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
       {asking && moved !== null ? (
         <PrReviewMoved
           places={moved}
+          anchoring={anchoring}
           sending={sending || blocked !== null}
           onSubmit={() => void submit()}
           onKeep={() => setAsking(false)}

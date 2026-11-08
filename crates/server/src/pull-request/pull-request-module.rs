@@ -40,6 +40,11 @@ pub mod read;
 pub mod read_diff;
 #[path = "pull-request-repo.rs"]
 pub mod repo;
+#[path = "pull-request-repo-marked.rs"]
+pub mod repo_marked;
+#[cfg(test)]
+#[path = "pull-request-repo-marked-tests.rs"]
+mod repo_marked_tests;
 #[path = "pull-request-state.rs"]
 pub mod state;
 #[path = "pull-request-text.rs"]
@@ -54,6 +59,12 @@ pub mod time;
 pub mod view;
 #[path = "pull-request-chat.rs"]
 pub mod chat;
+#[path = "pull-request-chat-advance.rs"]
+pub mod chat_advance;
+#[path = "pull-request-chat-find.rs"]
+pub mod chat_find;
+#[path = "pull-request-chat-place.rs"]
+pub mod chat_place;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-check.rs"]
