@@ -59,7 +59,7 @@ mod restore_steps;
 #[path = "checkpoint-restore-tree.rs"]
 mod restore_tree;
 #[path = "checkpoint-rows.rs"]
-mod rows;
+pub(crate) mod rows;
 #[path = "checkpoint-scratch.rs"]
 mod scratch;
 #[path = "checkpoint-scratch-dirs.rs"]

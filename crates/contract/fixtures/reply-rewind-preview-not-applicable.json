@@ -1,0 +1,14 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "ordinal": 7,
+  "turns": 1,
+  "chat": {
+    "state": "available"
+  },
+  "files": {
+    "state": "unavailable",
+    "reason": "This chat isn't in a project",
+    "not_applicable": true
+  }
+}

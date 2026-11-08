@@ -53,8 +53,12 @@ export function resendRoute(preview: RewindPreview): ResendRoute {
     return { kind: "blocked", reason: preview.chat.reason };
   }
 
-  if (preview.turns > 1 || preview.files.state === "unavailable") {
+  if (preview.turns > 1) {
     return { kind: "confirm" };
+  }
+
+  if (preview.files.state === "unavailable") {
+    return preview.files.not_applicable ? { kind: "direct" } : { kind: "confirm" };
   }
 
   const { files, skipped } = preview.files;

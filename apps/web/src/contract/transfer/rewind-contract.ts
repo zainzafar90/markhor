@@ -11,7 +11,7 @@ type ChatChoice = { state: "available" } | { state: "unavailable"; reason: strin
 
 export type FilesChoice =
   | { state: "available"; files: RestoreFile[]; skipped: string[] }
-  | { state: "unavailable"; reason: string };
+  | { state: "unavailable"; reason: string; not_applicable?: true };
 
 export type RewindPreview = {
   environment_id: string;
@@ -59,10 +59,12 @@ function readFiles(value: unknown, path: string): FilesChoice {
   const tag = readTag(value, path, "state");
 
   if (tag === "unavailable") {
-    return {
-      state: "unavailable",
-      reason: readExact(value, path, ["state", "reason"]).str("reason"),
-    };
+    const read = readExact(value, path, ["state", "reason"], ["not_applicable"]);
+    const unavailable = { state: "unavailable", reason: read.str("reason") } as const;
+
+    return read.raw("not_applicable") === true
+      ? { ...unavailable, not_applicable: true }
+      : unavailable;
   }
 
   if (tag !== "available") {

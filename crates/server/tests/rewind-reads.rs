@@ -10,7 +10,7 @@ use markhor_contract::search::SearchResults;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{journal, of_type};
-use support::rewind::{rewind, shown};
+use support::rewind::{preview, rewind, shown};
 use support::server::TestServer;
 
 #[tokio::test]
@@ -45,6 +45,19 @@ async fn find_and_palette_search_skip_folded_turns() {
             .all(|hit| hit.ordinal < found.newest_ordinal)
     );
     assert_eq!(searched.hits.len(), 2);
+    server.stop();
+}
+
+#[tokio::test]
+async fn a_chat_with_no_project_says_files_do_not_apply() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let (chat, commands) = chat_with_turns(&client, 2).await;
+    let seen = preview(&client, chat, &block_id(commands[1])).await;
+
+    assert_eq!(seen.value()["files"]["state"], "unavailable");
+    assert_eq!(seen.value()["files"]["not_applicable"], true);
     server.stop();
 }
 

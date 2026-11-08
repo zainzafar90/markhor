@@ -17,6 +17,7 @@ export const REWIND_READERS: Record<string, (value: unknown) => unknown> = {
   "rewind-preview-request.json": readRewindPreviewRequest,
   "reply-rewind-preview.json": readRewindPreview,
   "reply-rewind-preview-unavailable.json": readRewindPreview,
+  "reply-rewind-preview-not-applicable.json": readRewindPreview,
   "rewind-request.json": readRewindRequest,
   "rewind-request-chat-only.json": readRewindRequest,
   "reply-rewind.json": readRewindReply,
@@ -32,6 +33,7 @@ export const REWIND_READERS: Record<string, (value: unknown) => unknown> = {
 
 /* fields a client or server may omit */
 export const REWIND_OPTIONAL: Record<string, readonly string[]> = {
+  "reply-rewind-preview-not-applicable.json": ["not_applicable"],
   "rewind-request.json": ["files"],
   "rewind-request-chat-only.json": ["files"],
   "block-user-rewound.json": ["rewound", "sent_at", "bookmarked", "attachments"],

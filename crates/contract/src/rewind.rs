@@ -31,7 +31,14 @@ pub enum FilesChoice {
     },
     Unavailable {
         reason: String,
+        /* no project or no repo */
+        #[serde(default, skip_serializing_if = "is_false")]
+        not_applicable: bool,
     },
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
