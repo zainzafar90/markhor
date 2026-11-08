@@ -11,6 +11,7 @@ use crate::chat::chat_open::open;
 use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_chat::SendState;
+use crate::ffi::ffi_traits::ClientListener;
 use crate::pair::pair_record::Pairing;
 use crate::session::session_core::{Options, Session};
 use crate::session::session_dispatch_kit::Quiet;
@@ -43,19 +44,28 @@ pub fn down() -> Result<Reply, String> {
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
-    build(script, false)
+    build(script, false, Arc::new(Quiet))
+}
+
+/* rig whose listener sees every change scope */
+pub fn rig_listening(
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+    listener: Arc<dyn ClientListener>,
+) -> Rig {
+    build(script, false, listener)
 }
 
 /* also serves block pages from the script */
 pub fn rig_with_pages(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
-    build(script, true)
+    build(script, true, Arc::new(Quiet))
 }
 
 fn build(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
     pages: bool,
+    listener: Arc<dyn ClientListener>,
 ) -> Rig {
     let dir = tempfile::tempdir().unwrap();
 
@@ -65,7 +75,7 @@ fn build(
         allow_loopback_http: false,
     };
 
-    let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
+    let notifier = Notifier::new(listener, Handle::current()).unwrap();
     let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
     let vault = Gate::holding(&pairing);
     let session = Session::new(Handle::current(), notifier, vault, options).unwrap();
