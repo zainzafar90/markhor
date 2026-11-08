@@ -57,7 +57,7 @@ impl MarkhorFleet {
         u32::try_from(self.inner.unreadable_slots().len()).unwrap_or(u32::MAX)
     }
 
-    /* the only path that drops an unreadable server's unsent data */
+    /* drops unsent data; user confirms first */
     pub fn clear_unreadable_servers(&self) -> Result<u32, CoreError> {
         let cleared = self.inner.clear_unreadable()?;
 

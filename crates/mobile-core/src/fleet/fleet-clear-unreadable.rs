@@ -13,7 +13,7 @@ impl Fleet {
             .collect()
     }
 
-    /* vault first; a left-over folder is pruned next launch */
+    /* vault first; leftovers pruned next launch */
     pub(crate) fn clear_unreadable(&self) -> Result<usize, CoreError> {
         let mut cleared = 0;
 

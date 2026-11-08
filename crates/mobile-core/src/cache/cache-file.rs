@@ -81,7 +81,7 @@ pub fn remove(dir: &str, file: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
-/* a cleanup failing after the claim spends the code */
+/* failed cleanup after a claim wastes the code */
 pub fn prove_removable(dir: &str) -> Result<(), CoreError> {
     let probe = Path::new(dir).join("claim-probe.tmp");
 
