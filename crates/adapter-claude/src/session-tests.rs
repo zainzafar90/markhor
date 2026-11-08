@@ -3,10 +3,14 @@
 use std::fs;
 
 use markhor_contract::ids::NativeSessionId;
-use markhor_contract::session_import::SessionReadiness;
+use markhor_contract::session_import::{SessionReadiness, SessionRow};
 use markhor_contract::session_store::{SessionError, SessionStore};
 
 use crate::session_test_home::{FIXTURE, IDS, home, query, store, write_session};
+
+fn greyed_out(row: &SessionRow) -> bool {
+    matches!(row.readiness, SessionReadiness::Unreadable { .. })
+}
 
 #[test]
 fn a_project_lists_only_sessions_recorded_in_its_folder() {
@@ -56,7 +60,7 @@ fn the_row_takes_the_agents_title_and_the_first_typed_prompt() {
 }
 
 #[test]
-fn files_without_a_recorded_folder_cannot_be_listed() {
+fn files_without_a_recorded_folder_are_listed_greyed_out() {
     let home = home();
 
     write_session(&home, &home.project, IDS[0], "garbage\nmore garbage\n", 1);
@@ -65,7 +69,8 @@ fn files_without_a_recorded_folder_cannot_be_listed() {
 
     let rows = store(&home).list(&query(&home, 50)).unwrap().sessions;
 
-    assert!(rows.is_empty());
+    assert_eq!(rows.len(), 2, "agent files stay out");
+    assert!(rows.iter().all(greyed_out));
 }
 
 #[test]
@@ -101,7 +106,12 @@ fn a_colliding_folder_with_ownership_outside_the_head_cannot_leak_history() {
 
     query.folders = vec![first.clone()];
 
-    assert!(store.list(&query).unwrap().sessions.is_empty());
+    let rows = store.list(&query).unwrap().sessions;
+
+    assert_eq!(rows.len(), 1);
+    assert!(rows.iter().all(greyed_out));
+    assert_eq!(rows[0].title, "Imported session");
+    assert_eq!(rows[0].preview, None);
     assert!(matches!(
         store.read(&NativeSessionId(IDS[0].into()), &[first]),
         Err(SessionError::Unreadable(_))
@@ -119,7 +129,10 @@ fn a_recorded_folder_that_cannot_be_verified_cannot_authorize_import() {
 
     query.folders = vec![missing.clone()];
 
-    assert!(store(&home).list(&query).unwrap().sessions.is_empty());
+    let rows = store(&home).list(&query).unwrap().sessions;
+
+    assert_eq!(rows.len(), 1);
+    assert!(rows.iter().all(greyed_out));
     assert!(matches!(
         store(&home).read(&NativeSessionId(IDS[0].into()), &[missing]),
         Err(SessionError::Unreadable(_))
