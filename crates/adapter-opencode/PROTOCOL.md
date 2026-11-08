@@ -9,7 +9,7 @@ Quirks of the OpenCode server that Markhor does not yet handle or test. Checked 
 - An inherited `OPENCODE_SERVER_USERNAME` makes OpenCode answer 401. `opencode-launch.rs` sets the password variables but not the username. Unhandled.
 - A fresh server can list no models for a moment. `model-list.rs` asks once and does not repeat on an empty list. Unhandled.
 - A child session created while the event stream was down is not found on reconnect; `approval-recover.rs` lists asks only for sessions already watched. Unhandled.
-- A failed permission or form reply is tried once and logged (`approval-drive.rs`). A transient error is not retried and a not-found answer is not treated as settled. Unhandled.
+- A failed form reply is tried once and logged (`approval-drive.rs`); a permission reply retries only "database is locked", twice. Other transient errors are not retried and a not-found answer is not treated as settled. Unhandled.
 - A provider failure with no session id is dropped by `opencode-wire.rs`, so a global error is never shown to a running turn. Unhandled.
 - Markhor's permission rules go last and win over the user's `deny` rules from `opencode.json` in Auto-accept-edits and Full access (`opencode-reference.rs`, `turn-controls.rs`). Unhandled.
 - OpenCode sends `compaction.failed`; `opencode-wire.rs` reads only `compaction.ended`, so a failed compaction shows nothing. Unhandled.

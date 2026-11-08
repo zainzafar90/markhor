@@ -8,6 +8,8 @@ mod approval_edges;
 mod approval_gate;
 #[path = "approval-gate-signal.rs"]
 mod approval_gate_signal;
+#[path = "approval-retry.rs"]
+mod approval_retry;
 #[path = "opencode-busy.rs"]
 mod busy;
 #[path = "opencode-compact.rs"]
