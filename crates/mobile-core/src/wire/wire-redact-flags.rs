@@ -17,28 +17,60 @@ fn run_end(chars: &[char], from: usize, keep: impl Fn(char) -> bool) -> usize {
         .map_or(chars.len(), |offset| from + offset)
 }
 
-/* None when it looks like a flag */
+/* an unclosed quote hides to the line's end */
+fn quoted_piece_end(chars: &[char], start: usize) -> usize {
+    let quote = chars[start];
+    let mut at = start + 1;
+
+    while at < chars.len() && chars[at] != '\n' && chars[at] != '\r' {
+        if chars[at] == quote {
+            return at + 1;
+        }
+
+        at += if chars[at] == '\\' { 2 } else { 1 };
+    }
+
+    at.min(chars.len())
+}
+
+fn bare_piece_end(chars: &[char], start: usize) -> usize {
+    let mut at = start;
+
+    while at < chars.len() && chars[at] != '"' && chars[at] != '\'' {
+        let escaped_blank = chars[at].is_whitespace() && at > start && chars[at - 1] == '\\';
+
+        if chars[at].is_whitespace() && !escaped_blank {
+            break;
+        }
+
+        at += 1;
+    }
+
+    at
+}
+
+fn piece_end(chars: &[char], start: usize) -> usize {
+    match chars[start] {
+        '"' | '\'' => quoted_piece_end(chars, start),
+        _ => bare_piece_end(chars, start),
+    }
+}
+
+/* None when it looks like a flag; adjacent pieces are one word */
 fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
     let first = *chars.get(start)?;
-
-    if first == '"' || first == '\'' {
-        /* an unclosed quote hides to the line's end */
-        let body = run_end(chars, start + 1, |c| c != first && c != '\n' && c != '\r');
-
-        return Some(if chars.get(body) == Some(&first) {
-            body + 1
-        } else {
-            body
-        });
-    }
 
     if first == '-' || first.is_whitespace() {
         return None;
     }
 
-    Some(run_end(chars, start, |c| {
-        !c.is_whitespace() && c != '"' && c != '\''
-    }))
+    let mut end = piece_end(chars, start);
+
+    while end < chars.len() && !chars[end].is_whitespace() {
+        end = piece_end(chars, end);
+    }
+
+    Some(end)
 }
 
 /* --flag value, space separated; --flag=value is mask_keyed's */

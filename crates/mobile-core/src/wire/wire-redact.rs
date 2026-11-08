@@ -132,3 +132,7 @@ pub fn without_secrets(raw: &str) -> String {
 #[cfg(test)]
 #[path = "wire-redact-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "wire-redact-nested-tests.rs"]
+mod nested_tests;
