@@ -17,6 +17,7 @@ use crate::run_end::EndReason;
 use crate::tool_facts::ToolFacts;
 
 pub use crate::block_ids::*;
+pub use crate::conversation_status::{AttentionKind, ConversationStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlockPage {
@@ -89,6 +90,15 @@ pub enum BlockKind {
         error: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<EndReason>,
+        /* none: the Default account */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        account: Option<crate::ids::AccountId>,
+        /* when the run started, from the journal */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        started_at: Option<String>,
+        /* when the run ended, from the journal */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ended_at: Option<String>,
     },
     Notice {
         text: String,
@@ -168,24 +178,6 @@ pub struct ConversationSummary {
     /* set while attention is an approval or question */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_ask: Option<crate::conversation_outcome::PendingAsk>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AttentionKind {
-    Approval,
-    Question,
-    Recovery,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ConversationStatus {
-    Idle,
-    Queued,
-    Running,
-    Paused,
-    NeedsAttention,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

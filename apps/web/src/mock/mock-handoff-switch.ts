@@ -137,7 +137,9 @@ export function switchMockAgent(
     return rejection(journal, "switch_running", WAIT_FOR_TURN);
   }
 
-  if (body.last_ordinal !== newestUserOrdinal(chat)) {
+  const moved = body.expected_agent !== undefined && !sameMockAgent(body.expected_agent, chat);
+
+  if (moved || body.last_ordinal !== newestUserOrdinal(chat)) {
     return rejection(journal, "switch_stale", STALE);
   }
 

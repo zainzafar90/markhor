@@ -17,6 +17,10 @@ pub const HANDOFF_TYPED: &[FixtureCheck] = &[
         "switch-agent-request-fresh",
         assert_round_trip::<SwitchAgentRequest>,
     ),
+    (
+        "switch-agent-request-expected",
+        assert_round_trip::<SwitchAgentRequest>,
+    ),
     ("reply-switch-agent", assert_round_trip::<SwitchAgentReply>),
     ("reply-handoff-preview", assert_round_trip::<HandoffPreview>),
     (

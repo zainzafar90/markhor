@@ -1,7 +1,7 @@
 import type { ActiveRun } from "../../contract/conversation/active-run-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 
-type RunTiming = { startedAt: number; endedAt: number | null };
+export type RunTiming = { startedAt: number; endedAt: number | null };
 
 /* only live and active-snapshot runs have times */
 export type RunClock = {
@@ -45,6 +45,26 @@ export function createRunClock(): RunClock {
       }
     },
   };
+}
+
+type StoredTimes = { started_at?: string | undefined; ended_at?: string | undefined };
+
+/* live clock first; reloads have stored times */
+export function runTiming(
+  clock: RunClock,
+  runId: string,
+  stored: StoredTimes | undefined,
+): RunTiming | null {
+  const live = clock.timing(runId);
+
+  if (live !== null || stored?.started_at === undefined || stored.ended_at === undefined) {
+    return live;
+  }
+
+  const startedAt = Date.parse(stored.started_at);
+  const endedAt = Date.parse(stored.ended_at);
+
+  return Number.isNaN(startedAt) || Number.isNaN(endedAt) ? null : { startedAt, endedAt };
 }
 
 export function formatElapsed(ms: number): string {

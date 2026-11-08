@@ -7,13 +7,15 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Query, State};
 use axum::http::HeaderMap;
 use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
-use futures::Stream;
+use futures::{Stream, StreamExt};
 use markhor_contract::event::ResyncRequired;
 use markhor_contract::ids::Seq;
+use markhor_contract::resync::STREAM_RETRY_MS;
 use serde::Deserialize;
 use tokio::sync::watch;
 
 use crate::http::error::ApiError;
+use crate::http::event_stream_cursor::{cursor_from, resync_reason};
 use crate::http::event_stream_live::{LiveFeed, wants_live};
 use crate::http::query_number::empty_as_none;
 use crate::http::worktree_wire::{modern, visible_event};
@@ -47,24 +49,6 @@ struct Cursor {
     live: LiveFeed,
 }
 
-/* a stale or foreign cursor must reload */
-pub fn resync_reason(
-    meta: EnvironmentMeta,
-    generation: Option<u64>,
-    after: Seq,
-    head: Seq,
-) -> Option<&'static str> {
-    if generation.is_some_and(|generation| generation != meta.journal_generation) {
-        return Some("journal generation changed");
-    }
-
-    if after > head {
-        return Some("cursor is ahead of the journal");
-    }
-
-    None
-}
-
 pub async fn get_events(
     State(app): State<Arc<App>>,
     headers: HeaderMap,
@@ -92,20 +76,11 @@ pub async fn get_events(
         modern: modern(&headers),
         live: LiveFeed::open(&app.store, wants_live(&headers)),
     };
-    let stream = futures::stream::unfold(cursor, next_event);
+    let retry = SseEvent::default().retry(Duration::from_millis(STREAM_RETRY_MS));
+    let stream = futures::stream::once(std::future::ready(Ok(retry)))
+        .chain(futures::stream::unfold(cursor, next_event));
 
     Ok(Sse::new(stream).keep_alive(KeepAlive::new().interval(HEARTBEAT).text("heartbeat")))
-}
-
-fn cursor_from(headers: &HeaderMap, after: Option<u64>) -> Result<Seq, &'static str> {
-    match headers.get("last-event-id") {
-        Some(value) => value
-            .to_str()
-            .ok()
-            .and_then(|text| text.trim().parse().ok())
-            .ok_or("Last-Event-ID must be a seq"),
-        None => after.ok_or("after or Last-Event-ID is required"),
-    }
 }
 
 async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>, Cursor)> {

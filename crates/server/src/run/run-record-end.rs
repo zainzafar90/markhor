@@ -1,9 +1,11 @@
 use markhor_contract::block::run_status_block_id;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, RunEndStatus};
+use markhor_contract::ids::{AccountId, RunId};
 use markhor_contract::run_end::EndReason;
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 
+use crate::account::store::stored_account;
 use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
 use crate::handoff::start::project_run_settled;
@@ -63,6 +65,7 @@ pub fn record_end_keeping_process(
                     status,
                     error,
                     reason,
+                    account: run_account(conn, scope.run_id)?,
                 },
             )?;
 
@@ -84,4 +87,15 @@ pub fn record_end_keeping_process(
     }
 
     project_run_settled(conn, scope.conversation_id, scope.run_id, scope.command_id)
+}
+
+/* dispatch row never changes */
+fn run_account(conn: &Connection, run: RunId) -> Result<Option<AccountId>, OpError> {
+    let stored: Option<String> = conn.query_row(
+        "SELECT account_id FROM run_dispatches WHERE run_id = ?1",
+        params![run.to_string()],
+        |row| row.get(0),
+    )?;
+
+    stored_account(stored)
 }

@@ -40,6 +40,7 @@ export type SwitchAgentRequest = {
   effort?: string;
   fresh: boolean;
   last_ordinal: number;
+  expected_agent?: AgentRef;
 };
 
 export type SwitchAgentReply = {
@@ -113,7 +114,7 @@ export function readSwitchAgentRequest(value: unknown): SwitchAgentRequest {
     value,
     "switch_agent_request",
     ["harness", "fresh", "last_ordinal"],
-    ["acp_agent", "account", "model", "effort"],
+    ["acp_agent", "account", "model", "effort", "expected_agent"],
   );
 
   return {
@@ -124,6 +125,14 @@ export function readSwitchAgentRequest(value: unknown): SwitchAgentRequest {
     ...(request.raw("effort") === undefined ? {} : { effort: request.str("effort") }),
     fresh: request.bool("fresh"),
     last_ordinal: request.uint("last_ordinal"),
+    ...(request.raw("expected_agent") === undefined
+      ? {}
+      : {
+          expected_agent: readAgentRef(
+            request.raw("expected_agent"),
+            "switch_agent_request.expected_agent",
+          ),
+        }),
   };
 }
 

@@ -40,6 +40,52 @@ test("sse parser splits records across chunks and line endings", () => {
   assert.deepEqual(second, [{ kind: "message", id: "7", event: "run.text", data: "a\nb" }]);
 });
 
+test("sse parser reads the servers retry field and ignores a malformed one", () => {
+  const parser = createSseParser();
+
+  assert.deepEqual(parser.feed("retry: 2000\n\n"), [{ kind: "retry", ms: 2000 }]);
+  assert.deepEqual(parser.feed("retry: soon\n\n"), []);
+});
+
+test("the delay before reconnecting follows the servers retry time and is reported", async () => {
+  const sleeps: number[] = [];
+  const states: Array<[ConnectionState, number | undefined]> = [];
+  const { promise: done, resolve } = Promise.withResolvers<void>();
+  let calls = 0;
+
+  const stop = openEventStream({
+    baseUrl: "http://markhor.test",
+    token: () => null,
+    fetch: async () => {
+      calls += 1;
+
+      return calls === 1
+        ? new Response(streamOf(["retry: 3000\n\n"], false))
+        : new Response(streamOf([], true));
+    },
+    after: 0,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      resolve();
+    },
+    handlers: {
+      onEvent: () => {},
+      batch: (apply) => apply(),
+      onResync: () => {},
+      onConnection: (state, retryInMs) => states.push([state, retryInMs]),
+      onUnauthorized: () => {},
+    },
+  });
+
+  await done;
+  stop();
+  assert.deepEqual(sleeps.slice(0, 1), [3000]);
+  assert.deepEqual(states.slice(0, 2), [
+    ["connected", undefined],
+    ["reconnecting", 3000],
+  ]);
+});
+
 test("reconnect sends Last-Event-ID and heartbeats are ignored", async () => {
   const requests: Array<{ url: string; lastEventId: string | null; auth: string | null }> = [];
   const events: MarkhorEvent[] = [];

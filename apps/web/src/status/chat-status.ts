@@ -47,7 +47,8 @@ export function chatStatus(input: StatusInput): ChatStatus {
       /* a failed turn pauses the queue */
       return input.outcome === "failed" ? "failed" : "stopped";
     }
-    case "idle": {
+    case "idle":
+    case "unknown": {
       if (input.attention !== null) {
         return "needs_you";
       }

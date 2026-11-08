@@ -20,7 +20,7 @@ import { NoticeRow } from "../run/notice-row.ts";
 import { ReasoningBlock } from "../tool/reasoning-block.tsx";
 import { LiveToolBlock } from "../tool/tool-block-live.tsx";
 import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
-import { formatElapsed } from "../run/transcript-run-clock.ts";
+import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
 import { ApprovalCard, PlanCard, QuestionCard, ReadAloudButton } from "./block-row-lazy.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "../message/user-message.tsx";
@@ -70,7 +70,7 @@ function RunStatus(props: {
   block: Extract<Block, { kind: "run_status" }>;
 }): ReactElement {
   const { status, error, run_id } = props.block;
-  const timing = run_id === null ? null : props.store.runClock.timing(run_id);
+  const timing = run_id === null ? null : runTiming(props.store.runClock, run_id, props.block);
 
   if (status === "completed") {
     return (

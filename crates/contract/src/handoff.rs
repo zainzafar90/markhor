@@ -76,6 +76,9 @@ pub struct SwitchAgentRequest {
     #[serde(default)]
     pub fresh: bool,
     pub last_ordinal: u64,
+    /* the chat's agent when the sheet opened */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_agent: Option<AgentRef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

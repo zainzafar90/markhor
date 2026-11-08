@@ -15,7 +15,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
 /* absent unless message has send time or bookmark */
 export const BOOKMARK_OPTIONAL: Record<string, readonly string[]> = {
   "block-user-bookmarked.json": ["sent_at", "bookmarked", "attachments"],
-  "block-page.json": ["sent_at", "bookmarked", "facts"],
+  "block-page.json": ["sent_at", "bookmarked", "facts", "account"],
   "block-page-queue-skip.json": ["queue_skip"],
   "block-tool-exit.json": ["facts", "exit_code"],
   "tool-result-exit-envelope.json": ["exit_code"],

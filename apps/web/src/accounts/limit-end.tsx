@@ -23,8 +23,8 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
   );
   const accounts = useAccounts(isLast);
   const limits = useQuery({ ...usageLimitsQuery(session), enabled: isLast });
-  const agentSwitch = useAgentSwitch(store);
   const chat = chats.data?.find((each) => each.conversation_id === store.conversationId);
+  const agentSwitch = useAgentSwitch(store, chat ?? null);
 
   if (!isLast || chat === undefined) {
     return null;
@@ -34,7 +34,7 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
     reason: block.reason,
     chat: {
       harness: chat.harness,
-      ...(chat.account_id === undefined ? {} : { account: chat.account_id }),
+      ...(block.account === undefined ? {} : { account: block.account }),
     },
     accounts,
     limits: limits.data,

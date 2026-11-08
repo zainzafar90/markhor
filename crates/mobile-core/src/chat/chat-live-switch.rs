@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::block::BlockKind;
-use markhor_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
+use markhor_contract::handoff::{AgentRef, SwitchAgentReply, SwitchAgentRequest};
 use markhor_contract::reply::ErrorCode;
 
 use crate::chat::chat_ctx::ChatCtx;
@@ -15,6 +15,7 @@ use crate::ffi::ffi_records_settings::{PendingSwitchView, SwitchedAgent};
 use crate::inbox::inbox_agent::agent_kind;
 use crate::newchat::newchat_options::harness_of;
 use crate::wire::wire_api_chat as api;
+use crate::wire::wire_result::{ApiResult, Failure};
 
 impl ChatCtx {
     /* the server refuses a stale ordinal */
@@ -46,8 +47,24 @@ impl ChatCtx {
             effort: None,
             fresh: false,
             last_ordinal: self.newest_user_ordinal(),
+            expected_agent: self.summary().map(|summary| AgentRef {
+                harness: summary.harness,
+                acp_agent: summary.acp_agent,
+                model: summary.default_model,
+                account: summary.account_id,
+            }),
         };
-        let result = api::switch_agent(&transport, chat, &body).await;
+        let mut result = api::switch_agent(&transport, chat, &body).await;
+
+        if unknown_to_server(&result) {
+            let older = SwitchAgentRequest {
+                expected_agent: None,
+                ..body
+            };
+
+            result = api::switch_agent(&transport, chat, &older).await;
+        }
+
         let moved = result.as_ref().err().is_some_and(|failure| {
             matches!(
                 failure.code(),
@@ -122,3 +139,12 @@ impl ChatCtx {
 #[cfg(test)]
 #[path = "chat-live-switch-tests.rs"]
 mod tests;
+
+/* an older server refuses the new field */
+fn unknown_to_server<T>(result: &ApiResult<T>) -> bool {
+    matches!(
+        result,
+        Err(Failure::Rejected { error, .. })
+            if error.error == ErrorCode::Invalid && error.message.contains("expected_agent")
+    )
+}

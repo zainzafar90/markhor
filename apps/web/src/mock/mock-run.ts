@@ -72,7 +72,12 @@ export function startMockRun(
 
       emit(journal, conversation, ids, {
         type: "run.ended",
-        data: { status: end, error, ...endReasonFor(command.text) },
+        data: {
+          status: end,
+          error,
+          ...endReasonFor(command.text),
+          ...(conversation.account === undefined ? {} : { account: conversation.account }),
+        },
       });
     }
 

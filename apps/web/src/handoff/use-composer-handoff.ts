@@ -16,7 +16,7 @@ export function useComposerHandoff(
   store: TranscriptStore,
   summary: ConversationSummary | null,
 ): ComposerHandoff {
-  const agent = useAgentSwitch(store);
+  const agent = useAgentSwitch(store, summary);
   const chip = useHandoffChip(store.conversationId, summary);
   const dividerShown = useSwitchDivider(store, summary);
 

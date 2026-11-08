@@ -7,6 +7,8 @@ import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { conversationsKey, handoffKey } from "../environments/env-query-keys.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import { agentOfSummary } from "./handoff-agent-key.ts";
 import { switchFailure } from "./handoff-failure.ts";
 import { switchBlockedReason } from "./handoff-pick-reason.ts";
 import type { PickTarget } from "./handoff-picker-items.ts";
@@ -20,7 +22,10 @@ export type AgentSwitch = {
   choose(target: PickTarget): void;
 };
 
-export function useAgentSwitch(store: TranscriptStore): AgentSwitch {
+export function useAgentSwitch(
+  store: TranscriptStore,
+  summary: ConversationSummary | null,
+): AgentSwitch {
   const session = useAppSession();
   const client = useQueryClient();
   const offline = useOfflineReason();
@@ -44,6 +49,7 @@ export function useAgentSwitch(store: TranscriptStore): AgentSwitch {
     const result = await session.api.switchAgent(chat, {
       ...target,
       last_ordinal: store.blocks.newestUserOrdinal(),
+      ...(summary === null ? {} : { expected_agent: agentOfSummary(summary) }),
     });
 
     if (result.kind === "ok") {

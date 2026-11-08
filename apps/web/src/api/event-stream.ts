@@ -3,7 +3,7 @@ import { readEvent } from "../contract/run/event-contract.ts";
 import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
-import type { SseRecord } from "./sse-parser.ts";
+import type { SseContent } from "./sse-parser.ts";
 import type { StreamHandlers } from "./markhor-api.ts";
 import type { StopStream } from "./stream-state.ts";
 
@@ -38,7 +38,7 @@ function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
 
 /* live frames never force a resync */
 function handleLiveOutput(
-  record: Extract<SseRecord, { kind: "message" }>,
+  record: Extract<SseContent, { kind: "message" }>,
   handlers: StreamHandlers,
 ): void {
   const frame = parseJsonText(readToolOutputFrame, record.data);
@@ -53,7 +53,7 @@ function handleLiveOutput(
 
 /* returns "stop" when the stream must not reconnect */
 function handleRecord(
-  record: SseRecord,
+  record: SseContent,
   handlers: StreamHandlers,
   cursor: Cursor,
 ): SseOutcome | null {
@@ -110,6 +110,6 @@ export function openEventStream(options: EventStreamOptions): StopStream {
       handlers.onUnauthorized();
       return "stop";
     },
-    onState: (state) => handlers.onConnection(state),
+    onState: (state, retryInMs) => handlers.onConnection(state, retryInMs),
   });
 }

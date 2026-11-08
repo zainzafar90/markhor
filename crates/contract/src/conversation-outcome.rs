@@ -27,4 +27,7 @@ pub enum PendingAsk {
         question_id: QuestionId,
         summary: String,
     },
+    /* a newer server's ask; open the chat */
+    #[serde(other)]
+    Unknown,
 }

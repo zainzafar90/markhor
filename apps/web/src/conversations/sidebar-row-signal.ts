@@ -13,12 +13,14 @@ const ATTENTION_LABEL: Record<AttentionKind, string> = {
   question: "Needs answer",
   approval: "Needs approval",
   recovery: "Needs recovery",
+  unknown: "Needs you",
 };
 
 const ATTENTION_SHORT: Record<AttentionKind, string> = {
   question: "Answer",
   approval: "Approve",
   recovery: "Recover",
+  unknown: "Open",
 };
 
 function attentionLabel(attention: AttentionKind | null): string {
@@ -58,7 +60,8 @@ export function rowSignal(
     case "failed": {
       return { kind: "note", label: "Not created", tone: "danger" };
     }
-    case "idle": {
+    case "idle":
+    case "unknown": {
       return { kind: "none" };
     }
   }

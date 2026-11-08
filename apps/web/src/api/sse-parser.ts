@@ -1,6 +1,9 @@
-export type SseRecord =
+export type SseContent =
   | { kind: "message"; id: string | null; event: string; data: string }
   | { kind: "comment"; text: string };
+
+/* the server's reconnect time, in milliseconds */
+export type SseRecord = SseContent | { kind: "retry"; ms: number };
 
 type SseParser = {
   feed(chunk: string): SseRecord[];
@@ -53,6 +56,11 @@ export function createSseParser(): SseParser {
 
     if (line.startsWith(":")) {
       records.push({ kind: "comment", text: line.slice(1).trim() });
+      return;
+    }
+
+    if (/^retry: ?\d+$/.test(line)) {
+      records.push({ kind: "retry", ms: Number(line.slice(line.indexOf(":") + 1)) });
       return;
     }
 

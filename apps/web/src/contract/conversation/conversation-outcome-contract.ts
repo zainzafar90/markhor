@@ -1,4 +1,5 @@
 import { readExact, readUuid, type Reader } from "../contract-reader.ts";
+import { readOneOfOr } from "../contract-reader-fallback.ts";
 import { RUN_END_STATUSES, type RunEndStatus } from "../run/run-end-contract.ts";
 
 /* how the last run ended; reason is short */
@@ -7,7 +8,9 @@ type LastRunOutcome = { status: RunEndStatus; reason?: string };
 /* what a needs-attention chat waits on */
 export type PendingAsk =
   | { kind: "approval"; approval_id: string; summary: string }
-  | { kind: "question"; question_id: string; summary: string };
+  | { kind: "question"; question_id: string; summary: string }
+  /* a newer server's ask */
+  | { kind: "unknown"; summary: string };
 
 const ASK_KINDS = ["approval", "question"] as const;
 
@@ -55,8 +58,13 @@ function readPendingAskField(summary: Reader, path: string): { pending_ask?: Pen
     ["approval_id", "question_id"],
   );
   const text = ask.str("summary");
+  const kind = readOneOfOr(ask, "kind", ASK_KINDS, "unknown");
 
-  if (ask.oneOf("kind", ASK_KINDS) === "approval") {
+  if (kind === "unknown") {
+    return { pending_ask: { kind, summary: text } };
+  }
+
+  if (kind === "approval") {
     return {
       pending_ask: { kind: "approval", approval_id: readUuid(ask, "approval_id"), summary: text },
     };

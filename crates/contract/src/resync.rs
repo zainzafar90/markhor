@@ -9,3 +9,6 @@ pub struct ResyncRequired {
     pub journal_generation: JournalGeneration,
     pub reason: String,
 }
+
+/* sent as the stream's first retry field */
+pub const STREAM_RETRY_MS: u64 = 2_000;

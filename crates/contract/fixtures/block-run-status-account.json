@@ -1,0 +1,13 @@
+{
+  "block_id": "run:01920000-0000-7000-8000-00000000b001",
+  "ordinal": 8,
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "kind": "run_status",
+  "status": "failed",
+  "error": "Usage limit reached",
+  "reason": "usage_limit",
+  "account": "01920000-0000-7000-8000-00000000a002",
+  "started_at": "2026-10-24T03:00:00Z",
+  "ended_at": "2026-10-24T03:01:05Z"
+}

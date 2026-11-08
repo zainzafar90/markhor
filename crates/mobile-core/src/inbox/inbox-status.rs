@@ -24,9 +24,12 @@ pub fn chat_status(
         /* a failed turn pauses the queue */
         ConversationStatus::Paused if outcome == Some(RunEndStatus::Failed) => CardStatus::Failed,
         ConversationStatus::Paused => CardStatus::Stopped,
-        ConversationStatus::Idle if attention.is_some() => CardStatus::NeedsYou,
-        ConversationStatus::Idle if unread => finished(outcome),
-        ConversationStatus::Idle => CardStatus::Idle,
+        /* a newer server's status reads as idle */
+        ConversationStatus::Idle | ConversationStatus::Unknown if attention.is_some() => {
+            CardStatus::NeedsYou
+        }
+        ConversationStatus::Idle | ConversationStatus::Unknown if unread => finished(outcome),
+        ConversationStatus::Idle | ConversationStatus::Unknown => CardStatus::Idle,
     }
 }
 
@@ -112,5 +115,16 @@ mod tests {
             CardStatus::Working
         );
         assert_eq!(waiting, CardStatus::NeedsYou);
+    }
+
+    #[test]
+    fn a_newer_servers_status_reads_as_idle_but_a_waiting_ask_still_shows() {
+        let unknown = ConversationStatus::Unknown;
+
+        assert_eq!(status(unknown, None, false, None), CardStatus::Idle);
+        assert_eq!(
+            status(unknown, Some(AttentionKind::Unknown), false, None),
+            CardStatus::NeedsYou
+        );
     }
 }

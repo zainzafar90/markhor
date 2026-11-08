@@ -30,6 +30,8 @@ pub mod device_routes;
 pub mod error;
 #[path = "gateway/event-stream.rs"]
 pub mod event_stream;
+#[path = "gateway/event-stream-cursor.rs"]
+mod event_stream_cursor;
 #[path = "gateway/event-stream-live.rs"]
 mod event_stream_live;
 #[path = "agent/favourite-routes.rs"]

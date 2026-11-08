@@ -10,6 +10,7 @@ fn lock_screen_titles_never_reveal_stored_user_messages_or_chat_titles() {
         status: RunEndStatus::Completed,
         error: None,
         reason: None,
+        account: None,
     };
 
     conn.execute_batch(

@@ -6,6 +6,7 @@ import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { handoffKey } from "../environments/env-query-keys.ts";
 import type { HandoffPreview } from "../contract/transfer/handoff-preview-contract.ts";
+import { agentOfSummary } from "./handoff-agent-key.ts";
 import { chipView, type ChipPreview, type ChipView } from "./handoff-chip-view.ts";
 
 export type HandoffChipState = {
@@ -56,12 +57,7 @@ export function useHandoffChip(
 
   return {
     view: chipView({
-      target: {
-        harness: summary.harness,
-        ...(summary.acp_agent === undefined ? {} : { acp_agent: summary.acp_agent }),
-        ...(summary.account_id === undefined ? {} : { account: summary.account_id }),
-        model: summary.default_model,
-      },
+      target: agentOfSummary(summary),
       pending,
       preview: previewOf(query),
       acpAgents: environment?.acp_agents ?? [],

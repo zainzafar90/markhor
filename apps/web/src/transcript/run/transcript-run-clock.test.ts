@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { EventBody, MarkhorEvent } from "../../contract/run/event-contract.ts";
-import { createRunClock, formatElapsed } from "./transcript-run-clock.ts";
+import { createRunClock, formatElapsed, runTiming } from "./transcript-run-clock.ts";
 
 function event(runId: string | null, at: string, body: EventBody): MarkhorEvent {
   return {
@@ -88,4 +88,34 @@ test("a seed with an unreadable time is ignored", () => {
 
   clock.seed({ run_id: "r6", started_at: "soon" });
   assert.equal(clock.timing("r6"), null);
+});
+
+const STORED = {
+  kind: "run_status",
+  status: "completed",
+  error: null,
+  started_at: "2026-10-24T03:00:00Z",
+  ended_at: "2026-10-24T03:01:05Z",
+} as const;
+
+test("a reloaded run takes its time from the stored block", () => {
+  assert.deepEqual(runTiming(createRunClock(), "run-1", STORED), {
+    startedAt: Date.parse("2026-10-24T03:00:00Z"),
+    endedAt: Date.parse("2026-10-24T03:01:05Z"),
+  });
+});
+
+test("the live clock wins over the stored block", () => {
+  const clock = createRunClock();
+
+  clock.seed({ run_id: "run-1", started_at: "2026-10-24T02:00:00Z" });
+
+  assert.equal(runTiming(clock, "run-1", STORED)?.startedAt, Date.parse("2026-10-24T02:00:00Z"));
+});
+
+test("a block with no stored times gives no timing", () => {
+  const bare = { kind: "run_status", status: "completed", error: null, started_at: undefined };
+
+  assert.equal(runTiming(createRunClock(), "run-1", bare), null);
+  assert.equal(runTiming(createRunClock(), "run-1", undefined), null);
 });

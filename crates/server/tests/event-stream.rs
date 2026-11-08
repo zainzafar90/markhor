@@ -7,6 +7,7 @@ use std::time::Duration;
 use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, ResyncRequired};
+use markhor_contract::resync::STREAM_RETRY_MS;
 
 use support::fixture::fixture;
 use support::flow::{WAIT, create_conversation, head, journal, send_new, wait_status};
@@ -151,4 +152,16 @@ async fn stale_generation_gets_resync_required_like_the_fixture() {
         stream.next(WAIT).await.is_none(),
         "stream ends after resync"
     );
+}
+
+#[tokio::test]
+async fn the_stream_tells_the_client_when_it_will_retry() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let seen_head = head(&client).await;
+    let mut stream = SseStream::open(&client, &format!("/v1/events?after={seen_head}"), None).await;
+
+    assert!(stream.next(Duration::from_millis(300)).await.is_none());
+    assert_eq!(stream.retry_ms(), Some(STREAM_RETRY_MS));
 }

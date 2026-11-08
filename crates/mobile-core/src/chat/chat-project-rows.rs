@@ -69,6 +69,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             status,
             error,
             reason,
+            ..
         } => {
             let (kind, label) = ended(*status, error, *reason);
 
