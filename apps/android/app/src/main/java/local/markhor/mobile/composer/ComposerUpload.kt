@@ -16,17 +16,36 @@ private var counter = 0L
 /* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatActions, scope: CoroutineScope) {
     val resolver = context.contentResolver
-    val name = displayName(context, uri)
-    val mime = resolver.getType(uri) ?: "application/octet-stream"
-    val item = Staged(++counter, name, null)
+    val picked = displayName(context, uri)
+    val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
+    val item = Staged(++counter, picked, null)
 
     model.stage(item)
     scope.launch {
-        val result = withContext(Dispatchers.IO) { copyToCache(context, uri) }
-            .fold({ file -> actions.upload(file.path, name, mime).also { file.delete() } }, { Result.failure(it) })
+        val result = withContext(Dispatchers.IO) {
+            copyToCache(context, uri).mapCatching { file -> shrunk(context, file, picked, pickedMime) }
+        }
+            .fold({ ready -> actions.upload(ready.file.path, ready.name, ready.mime).also { ready.file.delete() } }, { Result.failure(it) })
 
         model.finish(item.localId, result)
     }
+}
+
+private class Ready(val file: File, val name: String, val mime: String)
+
+/* over 5 MiB becomes a smaller jpeg */
+private fun shrunk(context: Context, file: File, name: String, mime: String): Ready {
+    if (!needsShrink(mime, file.length())) {
+        return Ready(file, name, mime)
+    }
+
+    val small = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)
+    val outcome = shrinkImage(file, small)
+
+    file.delete()
+    outcome.onFailure { small.delete() }
+
+    return Ready(outcome.getOrThrow(), name.substringBeforeLast('.', name) + ".jpg", "image/jpeg")
 }
 
 private const val TEMP_PREFIX = "upload"
