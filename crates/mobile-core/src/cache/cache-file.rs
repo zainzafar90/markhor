@@ -81,6 +81,15 @@ pub fn remove(dir: &str, file: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
+/* a cleanup failing after the claim spends the code */
+pub fn prove_removable(dir: &str) -> Result<(), CoreError> {
+    let probe = Path::new(dir).join("claim-probe.tmp");
+
+    std::fs::create_dir_all(dir).map_err(|error| storage("claim-probe.tmp", &error))?;
+    synced_write(&probe, b"").map_err(|error| storage("claim-probe.tmp", &error))?;
+    std::fs::remove_file(&probe).map_err(|error| storage("claim-probe.tmp", &error))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

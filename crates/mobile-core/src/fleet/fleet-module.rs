@@ -48,6 +48,9 @@ mod fleet_pair_choice_tests;
 #[path = "fleet-pair-claim-tests.rs"]
 #[cfg(test)]
 mod fleet_pair_claim_tests;
+#[path = "fleet-pair-clean-tests.rs"]
+#[cfg(test)]
+mod fleet_pair_clean_tests;
 #[path = "fleet-pair-first-tests.rs"]
 #[cfg(test)]
 mod fleet_pair_first_tests;
