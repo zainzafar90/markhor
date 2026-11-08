@@ -1,11 +1,13 @@
 use markhor_contract::agent_mcp::{McpOutcome, McpToolCall};
 use markhor_contract::event::Event;
 use markhor_contract::ids::ConversationId;
+use rusqlite::Connection;
 
 use crate::journal::append::{append_run_quiet, now};
 use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 
 /* journal keeps tool, outcome, reason; never arguments */
 pub fn call_of(
@@ -22,22 +24,40 @@ pub fn call_of(
     }
 }
 
+/* runs inside the tool's own mutation transaction */
+pub fn record_in(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    scope: McpScope,
+    call: McpToolCall,
+) -> Result<(), OpError> {
+    append_run_quiet(
+        tx,
+        meta,
+        &now(tx)?,
+        scope.conversation_id,
+        scope.run_id,
+        Event::McpToolCalled(call),
+    )?;
+
+    Ok(())
+}
+
+pub fn record_ok_in(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    scope: McpScope,
+    tool: &str,
+    target: Option<ConversationId>,
+) -> Result<(), OpError> {
+    record_in(tx, meta, scope, call_of(tool, McpOutcome::Ok, None, target))
+}
+
 pub async fn record(store: &Store, scope: McpScope, call: McpToolCall) -> Result<(), OpError> {
     let meta = store.meta();
 
     store
-        .write(move |tx| {
-            append_run_quiet(
-                tx,
-                meta,
-                &now(tx)?,
-                scope.conversation_id,
-                scope.run_id,
-                Event::McpToolCalled(call),
-            )?;
-
-            Ok(())
-        })
+        .write(move |tx| record_in(tx, meta, scope, call))
         .await
 }
 

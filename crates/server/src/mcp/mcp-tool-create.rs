@@ -11,6 +11,7 @@ use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
 use crate::mcp::create_parts::{folder_project, planned_target, prepare, synthetic_body};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{child_chat_id, first_message_id};
+use crate::mcp::journal::record_ok_in;
 use crate::mcp::limits::Budget;
 use crate::mcp::scoped::{read_in_scope, write_in_scope};
 use crate::mcp::sessions::McpScope;
@@ -89,7 +90,7 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
 
     app.submit.scheduler.notify_one();
 
-    Ok(ToolOutput::on(
+    let output = ToolOutput::on(
         json!({
             "chat_id": ids.chat,
             "agent": request.harness,
@@ -97,7 +98,12 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
             "replayed": matches!(made, Made::Replayed)
         }),
         ids.chat,
-    ))
+    );
+
+    Ok(match made {
+        Made::Started { .. } => output.journaled(),
+        Made::Replayed => output,
+    })
 }
 
 fn now_unix(app: &App) -> McpResult<i64> {
@@ -155,6 +161,7 @@ async fn start(
         let started = start_target(tx, &cx, &planned, added)?;
 
         record_creation(tx, &ids.chat.to_string(), parent, "chat", now)?;
+        record_ok_in(tx, meta, scope, "create_chat", Some(ids.chat))?;
 
         Ok(Made::Started {
             setup: started.setup,

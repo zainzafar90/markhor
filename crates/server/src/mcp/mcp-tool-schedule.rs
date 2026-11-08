@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use crate::mcp::children::{MAX_TASKS_PER_DAY, made_today, record_creation};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::task_id;
+use crate::mcp::journal::record_ok_in;
 use crate::mcp::scoped::write_in_scope;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args};
@@ -97,6 +98,7 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
         .map_err(|error| McpFailure::from(OpError::Persistence(error)))?;
 
     let adapters = app.submit.adapters.clone();
+    let meta = app.store.meta();
 
     let (view, replayed) = write_in_scope(&app.store, &app.mcp, scope, move |tx| {
         if find_task(tx, id)?.is_none() && made_today(tx, parent, "task", now)? >= MAX_TASKS_PER_DAY
@@ -109,6 +111,7 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
         let created = create_in(tx, &adapters, &body, ScheduleCreator::Agent, now, None)?;
 
         record_creation(tx, &id.to_string(), parent, "task", now)?;
+        record_ok_in(tx, meta, scope, "schedule_task", None)?;
 
         Ok(created)
     })
@@ -120,5 +123,6 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
         "enabled": view.enabled,
         "paused_reason": view.paused_reason,
         "replayed": replayed
-    })))
+    }))
+    .journaled())
 }

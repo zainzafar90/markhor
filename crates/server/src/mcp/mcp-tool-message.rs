@@ -11,6 +11,7 @@ use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::children_room::require_room_to_wake;
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
+use crate::mcp::journal::record_ok_in;
 use crate::mcp::scoped::write_in_scope_then;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args, parse_chat};
@@ -60,7 +61,11 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
                     require_within_ceiling(tx, parent, chat)?;
                     require_room_to_wake(tx, parent, chat, command)?;
 
-                    accept(tx, meta, &adapters, chat, &body)
+                    let accepted = accept(tx, meta, &adapters, chat, &body)?;
+
+                    record_ok_in(tx, meta, scope, "send_message", Some(chat))?;
+
+                    Ok(accepted)
                 },
                 move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
             ),
@@ -75,7 +80,8 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
             "replayed": accepted.reply.replayed
         }),
         chat,
-    ))
+    )
+    .journaled())
 }
 
 pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
@@ -109,15 +115,16 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
                         )
                     };
 
-                    accept(tx, meta, &adapters, chat, &body)
+                    let accepted = accept(tx, meta, &adapters, chat, &body)?;
+
+                    record_ok_in(tx, meta, scope, "stop_chat", Some(chat))?;
+
+                    Ok(accepted)
                 },
                 move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
             ),
         )
         .await??;
 
-    Ok(ToolOutput::on(
-        json!({ "chat_id": chat, "stopping": true }),
-        chat,
-    ))
+    Ok(ToolOutput::on(json!({ "chat_id": chat, "stopping": true }), chat).journaled())
 }
