@@ -18,7 +18,7 @@ fn position(messages: &[Value], id: &str) -> Option<usize> {
         .position(|message| id_of(message) == Some(id))
 }
 
-/* an unknown id may make OpenCode copy later turns */
+/* unknown id may copy later turns */
 pub fn require_sent(messages: &[Value], prompt: &str) -> Result<(), String> {
     position(messages, prompt).map(|_| ()).ok_or_else(|| {
         "the turn to cut at never reached OpenCode, so it cannot be forked there".to_owned()

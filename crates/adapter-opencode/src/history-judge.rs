@@ -40,7 +40,7 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Recon
     }
 }
 
-/* a command turn stores the template, not what was typed */
+/* command turns store the expanded template */
 fn expands_to_other_text(prompt: &str) -> bool {
     prompt.trim_start().starts_with('/') && !is_compact_command(prompt)
 }

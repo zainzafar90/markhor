@@ -1,4 +1,4 @@
-/* ported from T3 Code (MIT): packages/provider-opencode/src/server/v2/adapter.ts (commandOf, command.list, session.command) */
+/* ported from T3 Code (MIT): packages/provider-opencode/src/server/v2/adapter.ts */
 use std::path::Path;
 use std::time::Duration;
 
@@ -102,7 +102,7 @@ pub fn probe_commands(
     receiver
 }
 
-/* bare text only; images and compaction go as prompts */
+/* bare text only; no images */
 pub async fn command_for(
     api: &SessionApi,
     request: &TurnRequest,
@@ -115,7 +115,7 @@ pub async fn command_for(
     listed_command(api, &request.text).await
 }
 
-/* none: plain text, or a name OpenCode does not list */
+/* none: plain text or unlisted name */
 async fn listed_command(api: &SessionApi, text: &str) -> Option<SlashCommand> {
     let command = slash_command(text)?;
 
@@ -131,7 +131,7 @@ async fn listed_command(api: &SessionApi, text: &str) -> Option<SlashCommand> {
 }
 
 impl SessionApi {
-    /* OpenCode expands the template; our message id is not taken */
+    /* template expands; message id not ours */
     pub async fn command(self, command: SlashCommand) -> Result<Reply, HttpError> {
         let body = json!({ "name": command.name, "text": command.text });
 
