@@ -7,7 +7,16 @@ import type {
 const AT = "2026-10-26T08:30:00Z";
 
 function comment(id: string, author: string, body: string, bot = false): PrComment {
-  return { id, author, bot, body, body_cut: false, created_at: AT, url: null };
+  return {
+    id,
+    author,
+    bot,
+    body,
+    body_cut: false,
+    created_at: AT,
+    url: null,
+    can_edit: author === "zain",
+  };
 }
 
 function thread(id: string, over: Partial<PrThread>): PrThread {

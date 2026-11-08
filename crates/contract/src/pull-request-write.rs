@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::git_action::MergeMethod;
 use crate::ids::EnvironmentId;
 use crate::pull_request_conversation::PrSide;
 use crate::pull_request_facts::PrPart;
@@ -10,6 +11,20 @@ pub enum PrVerdict {
     Comment,
     Approve,
     RequestChanges,
+}
+
+/* the host's own reaction set */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrReaction {
+    ThumbsUp,
+    ThumbsDown,
+    Laugh,
+    Hooray,
+    Confused,
+    Heart,
+    Rocket,
+    Eyes,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +72,21 @@ pub enum PrWrite {
     /* false closes; true reopens */
     Open {
         open: bool,
+    },
+    /* adds only; never removes */
+    React {
+        comment_id: String,
+        content: PrReaction,
+    },
+    /* the host allows the author only */
+    EditComment {
+        comment_id: String,
+        body: String,
+    },
+    /* none: the remembered or default method */
+    AutoMerge {
+        enabled: bool,
+        method: Option<MergeMethod>,
     },
 }
 

@@ -130,6 +130,17 @@ fn a_deleted_author_reads_as_ghost() {
 }
 
 #[test]
+fn the_hosts_edit_permission_reaches_the_comment_and_defaults_to_no() {
+    let own = comment(4001, "zain", "User", r#""mine""#)
+        .replace(r#""url""#, r#""viewerCanUpdate":true,"url""#);
+    let other = comment(4002, "ci", "User", r#""theirs""#);
+    let read = parse_conversation(&wrap(&format!("{own},{other}"), "", "", (2, 0, 0))).unwrap();
+
+    assert!(read.comments[0].can_edit);
+    assert!(!read.comments[1].can_edit);
+}
+
+#[test]
 fn a_missing_pull_request_is_an_unreadable_reply() {
     assert!(parse_conversation(r#"{"data":{"repository":{"pullRequest":null}}}"#).is_err());
 }

@@ -43,7 +43,7 @@ type GitPushBody = { confirmed: boolean; branch_off: boolean };
 
 type GitPrBody = { title: string | null; body: string | null };
 
-const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
+export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
 
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 

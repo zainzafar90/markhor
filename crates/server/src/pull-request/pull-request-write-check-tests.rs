@@ -98,3 +98,24 @@ fn an_edit_needs_a_field_and_a_non_empty_title() {
     assert!(check_write(&edit(None, Some(""))).is_ok());
     assert!(check_write(&edit(Some("Title"), None)).is_ok());
 }
+
+#[test]
+fn a_comment_id_is_digits_only_and_a_comment_edit_needs_text() {
+    use markhor_contract::pull_request_write::PrReaction;
+
+    let react = |id: &str| PrWrite::React {
+        comment_id: id.to_owned(),
+        content: PrReaction::Eyes,
+    };
+    let edit = |id: &str, body: &str| PrWrite::EditComment {
+        comment_id: id.to_owned(),
+        body: body.to_owned(),
+    };
+
+    assert!(check_write(&react("5001")).is_ok());
+    assert!(check_write(&react("")).is_err());
+    assert!(check_write(&react("1/../x")).is_err());
+    assert!(check_write(&react(&"1".repeat(21))).is_err());
+    assert!(check_write(&edit("5001", "ok")).is_ok());
+    assert!(check_write(&edit("5001", " ")).is_err());
+}

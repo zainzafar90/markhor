@@ -4,6 +4,7 @@ import type {
   PrConversation,
   PrReviewVerdict,
 } from "../../contract/git/pull-request-conversation-contract.ts";
+import { PrCommentTools } from "../thread/pr-comment-tools.tsx";
 import { PrAuthorLine, PrBody } from "../thread/pr-comment-view.tsx";
 import { CutNote } from "./pr-notices.tsx";
 import { PrThreadCard } from "../thread/pr-thread-card.tsx";
@@ -32,6 +33,7 @@ function Item(props: { item: TimelineItem; now: number }): ReactElement {
           now={now}
         />
         <PrBody slot={`pr-comment-${comment.id}`} text={comment.body} cut={comment.body_cut} />
+        <PrCommentTools comment={comment} />
       </li>
     );
   }

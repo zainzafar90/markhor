@@ -69,6 +69,8 @@ pub mod chat_place;
 pub mod chat_replay;
 #[path = "pull-request-write.rs"]
 pub mod write;
+#[path = "pull-request-write-auto-merge.rs"]
+pub mod write_auto_merge;
 #[path = "pull-request-write-check.rs"]
 pub mod write_check;
 #[path = "pull-request-write-drafts.rs"]
@@ -77,6 +79,8 @@ pub mod write_drafts;
 pub mod write_drafts_check;
 #[path = "pull-request-write-payload.rs"]
 pub mod write_payload;
+#[path = "pull-request-write-remark.rs"]
+pub mod write_remark;
 #[path = "pull-request-write-rerun.rs"]
 pub mod write_rerun;
 #[path = "pull-request-write-run.rs"]

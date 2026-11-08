@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { usePanelWidth } from "../../shell/use-shell-width.ts";
 import type { PrThread } from "../../contract/git/pull-request-conversation-contract.ts";
 import { PrAuthorLine, PrBody } from "./pr-comment-view.tsx";
+import { PrCommentTools } from "./pr-comment-tools.tsx";
 import { PrThreadActions } from "./pr-thread-actions.tsx";
 
 function threadWhere(thread: PrThread): string {
@@ -55,6 +56,7 @@ export function PrThreadCard(props: {
             now={props.now}
           />
           <PrBody slot={`pr-thread-${comment.id}`} text={comment.body} cut={comment.body_cut} />
+          <PrCommentTools comment={comment} />
         </div>
       ))}
       {more > 0 && (

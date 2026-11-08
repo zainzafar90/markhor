@@ -2,8 +2,10 @@ import { readEvent } from "../run/event-contract.ts";
 import { readPrDraftList } from "./pull-request-draft-contract.ts";
 import { readPrDetail, readPrPatchReply } from "./pull-request-detail-contract.ts";
 import { readPrList } from "./pull-request-list-contract.ts";
+import { MERGE_METHODS } from "./git-action-contract.ts";
 import { fail, readExact, readTag } from "../contract-reader.ts";
 import {
+  PR_REACTIONS,
   PR_VERDICTS,
   readOpenPrChat,
   readPrLineComment,
@@ -58,6 +60,29 @@ function readWrite(value: unknown, path: string): PrWrite {
     case "open": {
       return { kind, open: only(["open"]).bool("open") };
     }
+    case "react": {
+      const react = only(["comment_id", "content"]);
+
+      return {
+        kind,
+        comment_id: react.str("comment_id"),
+        content: react.oneOf("content", PR_REACTIONS),
+      };
+    }
+    case "edit_comment": {
+      const edit = only(["comment_id", "body"]);
+
+      return { kind, comment_id: edit.str("comment_id"), body: edit.str("body") };
+    }
+    case "auto_merge": {
+      const auto = only(["enabled", "method"]);
+
+      return {
+        kind,
+        enabled: auto.bool("enabled"),
+        method: auto.nullableOneOf("method", MERGE_METHODS),
+      };
+    }
     default: {
       return fail(`${path}.kind`, `unknown PR write "${kind}"`);
     }
@@ -91,6 +116,9 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-edit.json": readPrWriteRequest,
   "pr-write-rerun.json": readPrWriteRequest,
   "pr-write-open.json": readPrWriteRequest,
+  "pr-write-react.json": readPrWriteRequest,
+  "pr-write-edit-comment.json": readPrWriteRequest,
+  "pr-write-auto-merge.json": readPrWriteRequest,
   "pr-chat-open.json": readOpenPrChat,
   "reply-pr-write.json": readPrWriteReply,
   "reply-pr-drafts.json": readPrDraftList,

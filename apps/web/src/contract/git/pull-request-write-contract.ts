@@ -1,10 +1,24 @@
 import { readExact, readUuid } from "../contract-reader.ts";
+import type { MergeMethod } from "./git-action-contract.ts";
 import { PR_SIDES, type PrSide } from "./pull-request-conversation-contract.ts";
 import { readParts, type PrPart } from "./pull-request-facts-contract.ts";
 
 export const PR_VERDICTS = ["comment", "approve", "request_changes"] as const;
 
 export type PrVerdict = (typeof PR_VERDICTS)[number];
+
+export const PR_REACTIONS = [
+  "thumbs_up",
+  "thumbs_down",
+  "laugh",
+  "hooray",
+  "confused",
+  "heart",
+  "rocket",
+  "eyes",
+] as const;
+
+export type PrReaction = (typeof PR_REACTIONS)[number];
 
 export type PrLineComment = {
   path: string;
@@ -28,7 +42,10 @@ export type PrWrite =
   | { kind: "ready"; ready: boolean }
   | { kind: "edit"; title: string | null; body: string | null }
   | { kind: "rerun" }
-  | { kind: "open"; open: boolean };
+  | { kind: "open"; open: boolean }
+  | { kind: "react"; comment_id: string; content: PrReaction }
+  | { kind: "edit_comment"; comment_id: string; body: string }
+  | { kind: "auto_merge"; enabled: boolean; method: MergeMethod | null };
 
 /* a moved head is pr_head_moved */
 /* draft_revision names the draft sent; only it drops */

@@ -20,6 +20,9 @@ export type PrOverlay = {
   state: PrState | null;
   rerun: boolean;
   drafts: PrDraft[];
+  /* comment id to its new body */
+  edits: Map<string, string>;
+  autoMerge: boolean;
 };
 
 const overlays = new WeakMap<MockJournal, Map<number, PrOverlay>>();
@@ -45,6 +48,8 @@ export function overlayOf(journal: MockJournal, number: number): PrOverlay {
     state: null,
     rerun: false,
     drafts: [],
+    edits: new Map(),
+    autoMerge: false,
   };
 
   all.set(number, fresh);
@@ -52,9 +57,15 @@ export function overlayOf(journal: MockJournal, number: number): PrOverlay {
   return fresh;
 }
 
+function editedOf(comment: PrComment, overlay: PrOverlay): PrComment {
+  const body = overlay.edits.get(comment.id);
+
+  return body === undefined ? comment : { ...comment, body };
+}
+
 function threadOf(thread: PrThread, overlay: PrOverlay): PrThread {
   const added = overlay.replies.get(thread.id) ?? [];
-  const comments = [...thread.comments, ...added];
+  const comments = [...thread.comments, ...added].map((comment) => editedOf(comment, overlay));
 
   return {
     ...thread,
@@ -65,7 +76,9 @@ function threadOf(thread: PrThread, overlay: PrOverlay): PrThread {
 }
 
 function conversationOf(base: PrConversation, overlay: PrOverlay): PrConversation {
-  const comments = [...base.comments, ...overlay.comments];
+  const comments = [...base.comments, ...overlay.comments].map((comment) =>
+    editedOf(comment, overlay),
+  );
   const reviews = [...base.reviews, ...overlay.reviews];
 
   return {

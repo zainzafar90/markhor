@@ -102,5 +102,8 @@ pub async fn send(target: &Target<'_>, write: &PrWrite) -> Result<(), WriteStop>
             bare(target, &["pr", verb, number.as_str(), "--repo", repo]).await
         }
         PrWrite::Rerun {} => Err(OpError::invalid("a re-run is started from the checks").into()),
+        PrWrite::React { .. } | PrWrite::EditComment { .. } | PrWrite::AutoMerge { .. } => {
+            Err(OpError::invalid("that write has its own path").into())
+        }
     }
 }
