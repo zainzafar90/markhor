@@ -15,7 +15,7 @@ const DEMO_FILES: readonly RestoreFile[] = [
 /* newest turn changed no files */
 function filesOf(chat: MockConversation, turns: number): FilesChoice {
   if (chat.projectId === null) {
-    return { state: "unavailable", reason: "This chat isn't in a project" };
+    return { state: "unavailable", reason: "This chat isn't in a project", not_applicable: true };
   }
 
   if (turns === 1) {

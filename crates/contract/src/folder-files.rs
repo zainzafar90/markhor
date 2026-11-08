@@ -20,6 +20,9 @@ pub struct FolderFiles {
     pub root_id: RootId,
     pub source: FileSource,
     pub files: Vec<String>,
+    /* files that are symlinks; absent: none */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<String>,
     pub truncated: bool,
 }
 

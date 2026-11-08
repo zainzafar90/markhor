@@ -3,6 +3,7 @@ use markhor_contract::reply::ErrorCode;
 use markhor_contract::rewind::{ChatChoice, FilesChoice, RewindPreview, RewindPreviewRequest};
 use rusqlite::{Connection, OptionalExtension, params};
 
+use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
 use crate::rewind::plan::{CutPlan, plan_cut, read_facts};
 use crate::rewind::service::Rewinds;
@@ -54,20 +55,40 @@ async fn files_choice(
             message,
             ..
         }) => {
-            let reason = rewinds
+            let (reason, not_applicable) = rewinds
                 .store
-                .read(move |conn| why_not_saved(conn, run))
-                .await?
-                .unwrap_or(message);
+                .read(move |conn| why_unavailable(conn, chat, run, message))
+                .await?;
 
-            Ok(FilesChoice::Unavailable { reason })
+            Ok(FilesChoice::Unavailable {
+                reason,
+                not_applicable,
+            })
         }
         Err(other) => Err(other),
     }
 }
 
+/* no project means no checkpoint rows */
+fn why_unavailable(
+    conn: &mut Connection,
+    chat: ConversationId,
+    run: RunId,
+    message: String,
+) -> Result<(String, bool), OpError> {
+    if let Some(saved) = why_not_saved(conn, run)? {
+        return Ok(saved);
+    }
+
+    if chat_project(conn, chat)?.is_none() {
+        return Ok(("This chat isn't in a project".to_owned(), true));
+    }
+
+    Ok((message, false))
+}
+
 /* start checkpoint says why; restore error says no */
-fn why_not_saved(conn: &mut Connection, run: RunId) -> Result<Option<String>, OpError> {
+fn why_not_saved(conn: &mut Connection, run: RunId) -> Result<Option<(String, bool)>, OpError> {
     let reason: Option<Option<String>> = conn
         .query_row(
             "SELECT reason FROM checkpoints WHERE run_id = ?1 AND kind = 'start'",
@@ -75,14 +96,14 @@ fn why_not_saved(conn: &mut Connection, run: RunId) -> Result<Option<String>, Op
             |row| row.get(0),
         )
         .optional()?;
-    let text = match reason.flatten().as_deref() {
-        Some("not_git") => "This folder isn't a git repository",
-        Some("no_project") => "This chat isn't in a project",
-        Some("timed_out") => "Saving files for this turn timed out",
-        Some("too_big") => "This folder was too big to save",
-        Some("failed") => "Saving files for this turn failed",
+    let (text, not_applicable) = match reason.flatten().as_deref() {
+        Some("not_git") => ("This folder isn't a git repository", true),
+        Some("no_project") => ("This chat isn't in a project", true),
+        Some("timed_out") => ("Saving files for this turn timed out", false),
+        Some("too_big") => ("This folder was too big to save", false),
+        Some("failed") => ("Saving files for this turn failed", false),
         _ => return Ok(None),
     };
 
-    Ok(Some(text.to_owned()))
+    Ok(Some((text.to_owned(), not_applicable)))
 }

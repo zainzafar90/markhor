@@ -1,0 +1,4 @@
+{
+  "from": "src/old-name.rs",
+  "to": "src/new-name.rs"
+}

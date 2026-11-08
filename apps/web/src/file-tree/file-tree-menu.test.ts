@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { menuActions, menuPaths } from "./file-tree-menu.ts";
+import { editActions, menuActions, menuPaths } from "./file-tree-menu.ts";
 
 test("a file offers copy, insert and open in editor", () => {
   assert.deepEqual(menuActions("file", { touch: false }), [
@@ -18,6 +18,13 @@ test("a folder cannot be opened in the editor from the tree", () => {
 
 test("a phone has no editor to open", () => {
   assert.equal(menuActions("file", { touch: true }).includes("editor"), false);
+});
+
+test("a folder offers a new file and a file offers a rename, only when edits are on", () => {
+  assert.deepEqual(editActions("dir", true), ["new-file"]);
+  assert.deepEqual(editActions("file", true), ["rename"]);
+  assert.deepEqual(editActions("dir", false), []);
+  assert.deepEqual(editActions("file", false), []);
 });
 
 test("a path outside the chat folder is joined to its root for the absolute copy", () => {

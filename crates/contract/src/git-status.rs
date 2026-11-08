@@ -60,6 +60,13 @@ pub struct GitChangedFile {
     pub path: String,
     pub old_path: Option<String>,
     pub status: DiffFileStatus,
+    /* a submodule pointer, not a file */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub submodule: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 /* one light read; no diff bodies */

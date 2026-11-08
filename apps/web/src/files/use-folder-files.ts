@@ -22,6 +22,8 @@ export type FilesLoad =
 /* root: the chat's absolute folder */
 export type FolderListing = {
   files: readonly string[] | null;
+  /* paths in files that are symlinks */
+  links: ReadonlySet<string>;
   root: string | null;
   source: FileSource | null;
   /* arrival time in ms; 0 before any */
@@ -59,6 +61,7 @@ export function useFolderListing(
     staleTime: FRESH_MS,
     retry: false,
   });
+  const links = useMemo(() => new Set(query.data?.links), [query.data]);
   let load: FilesLoad = { kind: "idle" };
 
   if (query.error) {
@@ -71,6 +74,7 @@ export function useFolderListing(
 
   return {
     files: query.data?.files ?? null,
+    links,
     root: query.data?.root ?? null,
     source: query.data?.source ?? null,
     updatedAt: query.dataUpdatedAt,

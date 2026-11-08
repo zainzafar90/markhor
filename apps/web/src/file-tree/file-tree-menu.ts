@@ -1,4 +1,11 @@
-export type MenuAction = "copy-path" | "copy-relative" | "insert" | "editor" | "search";
+export type MenuAction =
+  | "copy-path"
+  | "copy-relative"
+  | "insert"
+  | "editor"
+  | "search"
+  | "new-file"
+  | "rename";
 
 export const MENU_LABELS: Record<MenuAction, string> = {
   "copy-path": "Copy path",
@@ -6,7 +13,18 @@ export const MENU_LABELS: Record<MenuAction, string> = {
   insert: "Insert into message",
   editor: "Open in editor",
   search: "Search in this folder",
+  "new-file": "New file",
+  rename: "Rename",
 };
+
+/* folders take new files; files rename */
+export function editActions(kind: "dir" | "file", canEdit: boolean): MenuAction[] {
+  if (!canEdit) {
+    return [];
+  }
+
+  return kind === "dir" ? ["new-file"] : ["rename"];
+}
 
 /* editor opens files, never folders; phones lack one */
 export function menuActions(kind: "dir" | "file", device: { touch: boolean }): MenuAction[] {

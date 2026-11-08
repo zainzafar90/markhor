@@ -66,6 +66,13 @@ test("files that cannot be restored confirm so the reason is said", () => {
   );
 });
 
+test("files that do not apply go straight through on the newest turn", () => {
+  const files = { state: "unavailable", reason: "No project", not_applicable: true } as const;
+
+  assert.deepEqual(resendRoute(preview({ files })), { kind: "direct" });
+  assert.deepEqual(resendRoute(preview({ files, turns: 3 })), { kind: "confirm" });
+});
+
 test("an agent that cannot cut the chat blocks the resend with its reason", () => {
   assert.deepEqual(
     resendRoute(preview({ chat: { state: "unavailable", reason: "pi cannot rewind a chat yet" } })),

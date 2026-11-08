@@ -114,6 +114,7 @@ export function decideSendReply(
     case "transfer_id_conflict":
     case "hub_only":
     case "owner_only":
+    case "file_too_large":
     case "last_owner": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }

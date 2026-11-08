@@ -153,8 +153,15 @@ test("an earlier turn waits for the confirm and sends nothing until it is given"
   assert.deepEqual(shownPrompts(rig.store), ["prompt 0", "prompt 1", "prompt 2"]);
 });
 
-test("a chat outside a project confirms because its files cannot be checked", async () => {
+test("a chat outside a project skips the confirm on its newest turn", async () => {
   const rig = await chatWithTurns(1, false);
+  const started = await startResend(rig.deps, rig.prompts[0] ?? "", null);
+
+  assert.notEqual(started.kind, "confirm");
+});
+
+test("a chat outside a project still confirms an earlier turn", async () => {
+  const rig = await chatWithTurns(3, false);
   const started = await startResend(rig.deps, rig.prompts[0] ?? "", null);
 
   assert.equal(started.kind, "confirm");

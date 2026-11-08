@@ -82,6 +82,7 @@ export function CommitBox(props: {
                 />
                 <span className={`file-status status-${file.status}`}>{file.status[0]}</span>
                 <span className="panel-path">{file.path}</span>
+                {file.submodule && <span className="panel-muted">submodule</span>}
               </label>
             </li>
           ))}

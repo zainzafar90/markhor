@@ -40,6 +40,7 @@ mod tests {
             path: "a.ts".to_owned(),
             old_path: None,
             status: DiffFileStatus::Modified,
+            submodule: false,
         }];
 
         assert_eq!(template_for("New chat", &files), "New chat\n\n- a.ts");

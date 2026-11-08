@@ -67,6 +67,7 @@ const ERROR_CODES = [
   "hub_only",
   "owner_only",
   "last_owner",
+  "file_too_large",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

@@ -1,11 +1,9 @@
 import { useDeferredValue, useMemo, useRef, useState, type ReactElement } from "react";
 
-import { BackIcon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import type { FileTreePaneProps } from "./file-tree-pane-props.ts";
-import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFilePrefetch } from "../files/use-file-prefetch.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";
@@ -17,8 +15,10 @@ import { FileTreeContextMenu, type MenuTarget } from "./file-tree-context-menu.t
 import { FileTreeList } from "./file-tree-list.tsx";
 import { treeRoots } from "./file-tree-roots.ts";
 import { FileTreeStates } from "./file-tree-states.tsx";
+import { FileTreeViewer } from "./file-tree-viewer.tsx";
 import { FileTreeToolbar } from "./file-tree-toolbar.tsx";
 import { useChangedFiles } from "./use-file-tree-changed.ts";
+import { useFileNaming } from "./use-file-naming.tsx";
 import { useFileTreeState } from "./use-file-tree-state.ts";
 
 const NO_DOTS: ReadonlySet<string> = new Set();
@@ -62,6 +62,15 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
     applied,
   );
   const changed = useChangedFiles(conversationId, openPath, rootId === null);
+  const fileNaming = useFileNaming({
+    conversationId,
+    rootId,
+    openPath,
+    onOpen: (path) => {
+      setOpenPath(path);
+      state.reveal(path);
+    },
+  });
 
   function open(path: string): void {
     void askToLeave().then((leave) => {
@@ -122,6 +131,14 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
             onRoot={chooseRoot}
             onQuery={setQuery}
             onEnter={openBest}
+            newFile={
+              rootId === null
+                ? {
+                    enabled: fileNaming.canEdit,
+                    onClick: () => fileNaming.request({ kind: "create", folder: "" }),
+                  }
+                : null
+            }
           />
           <FileTreeStates
             listing={listing}
@@ -134,6 +151,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
               open={state.open}
               selected={openPath}
               dots={rootId === null ? changed.dots : NO_DOTS}
+              links={listing.links}
               resetKey={`${rootId ?? ""}:${applied}`}
               query={applied}
               rowHeight={rowHeight()}
@@ -144,36 +162,17 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
             />
           </FileTreeStates>
         </section>
-        <section className="file-tree-view" aria-label="File">
-          {openPath === null ? (
-            <p className="panel-muted file-tree-empty">Pick a file to read it here.</p>
-          ) : (
-            <>
-              <div className="file-tree-view-head">
-                <button
-                  type="button"
-                  className="button small quiet file-tree-back"
-                  onClick={() => leaveThen(() => setOpenPath(null))}
-                >
-                  <BackIcon size={12} /> Files
-                </button>
-                <span className="file-tree-view-path">
-                  {openPath}
-                  {dirty && <span className="fe-dot" role="img" aria-label="Unsaved changes" />}
-                </span>
-              </div>
-              <FileViewerContent
-                key={`${rootId ?? ""}:${openPath}`}
-                envKey={envKey}
-                conversationId={conversationId}
-                path={openPath}
-                rootId={rootId}
-                onDirtyChange={setDirty}
-              />
-            </>
-          )}
-        </section>
+        <FileTreeViewer
+          envKey={envKey}
+          conversationId={conversationId}
+          rootId={rootId}
+          openPath={openPath}
+          dirty={dirty}
+          onBack={() => leaveThen(() => setOpenPath(null))}
+          onDirtyChange={setDirty}
+        />
       </div>
+      {fileNaming.dialog}
       {menu && (
         <FileTreeContextMenu
           target={menu}
@@ -182,6 +181,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
           rootId={rootId}
           root={listing.root}
           onSearchProject={props.onSearchProject}
+          naming={{ canEdit: fileNaming.canEdit, request: fileNaming.request }}
           onNote={setNote}
           onClose={() => setMenu(null)}
         />

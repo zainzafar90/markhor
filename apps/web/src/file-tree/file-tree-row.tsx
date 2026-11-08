@@ -18,6 +18,7 @@ export type RowProps = {
   selected: boolean;
   active: boolean;
   dot: boolean;
+  link: boolean;
   hover: PrefetchHandlers | null;
   onPick(index: number): void;
   onMenu(node: TreeNode, anchor: HTMLElement): void;
@@ -65,6 +66,11 @@ export function FileTreeRow(props: RowProps): ReactElement {
         <span className="file-tree-name-head">{name.head}</span>
         <span className="file-tree-name-tail">{name.tail}</span>
       </span>
+      {props.link && (
+        <span className="file-tree-link" role="img" aria-label="Symbolic link">
+          link
+        </span>
+      )}
       {props.dot && (
         <span className="file-tree-dot" role="img" aria-label="Changed by the last turn" />
       )}

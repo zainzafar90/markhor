@@ -16,7 +16,7 @@ pub struct ReadImage {
 }
 
 fn too_big() -> OpError {
-    OpError::rejected(ErrorCode::Unsupported, "the image is over the 8 MiB limit")
+    OpError::rejected(ErrorCode::FileTooLarge, "the image is over the 8 MiB limit")
 }
 
 /* the real bytes decide, never the declared size */
@@ -74,7 +74,7 @@ mod tests {
 
         assert_eq!(
             read_capped(long, cap).unwrap_err().code(),
-            ErrorCode::Unsupported
+            ErrorCode::FileTooLarge
         );
         assert_eq!(read_capped(exact, cap).unwrap().len() as u64, cap);
     }
@@ -124,7 +124,7 @@ mod tests {
         );
         assert_eq!(
             read(dir.path(), "over.png").unwrap_err().code(),
-            ErrorCode::Unsupported
+            ErrorCode::FileTooLarge
         );
     }
 

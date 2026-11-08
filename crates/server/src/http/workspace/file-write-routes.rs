@@ -1,5 +1,4 @@
 use std::sync::Arc;
-use std::time::Duration;
 
 use axum::Json;
 use axum::extract::rejection::JsonRejection;
@@ -10,30 +9,17 @@ use markhor_contract::file_write::{
     FileEditsReply, FileEditsSettings, FileSaved, FileWriteReply, FileWriteRequest,
 };
 use markhor_contract::ids::ConversationId;
-use markhor_contract::reply::ErrorCode;
 
 use crate::files::save::{Save, save_file};
 use crate::http::error::ApiError;
-use crate::http::file_routes::chat_root_of;
-use crate::http::file_write_held::save_holding;
+use crate::http::file_write_locked::write_in_chat_folder;
 use crate::http::input::json_body;
-use crate::http::write_routes::{Reply, parse_id};
+use crate::http::write_routes::Reply;
 use crate::journal::append::{append_quiet, now};
-use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* a save waits briefly for the folder lock */
-const LOCK_WAIT: Duration = Duration::from_secs(20);
-
-fn edits_off() -> OpError {
-    OpError::rejected(
-        ErrorCode::Unsupported,
-        "file edits are turned off for this server",
-    )
-}
-
 /* a lost event only delays */
-async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
+pub async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
     let meta = app.store.meta();
     let journaled = app
         .store
@@ -52,30 +38,10 @@ pub async fn post_file(
 ) -> Reply<FileWriteReply> {
     let env = app.environment_id();
     let request = json_body(env, body)?;
-    let fail = |error: OpError| ApiError::from_op(env, error);
-
-    if !app.file_edits.enabled() {
-        return Err(fail(edits_off()));
-    }
-
-    let id = ConversationId(parse_id(env, &conversation_id)?);
-    let root = chat_root_of(&app, id).await?;
-    let folder = root.to_string_lossy().into_owned();
-    let guard = app
-        .folder_locks
-        .acquire_or_busy(&folder, LOCK_WAIT)
-        .await
-        .map_err(fail)?;
     let path = request.path.clone();
-    let edits = Arc::clone(&app);
-    let saved = save_holding(guard, move || {
-        /* the switch may have turned off while queued */
-        if !edits.file_edits.enabled() {
-            return Err(edits_off());
-        }
-
+    let (id, saved) = write_in_chat_folder(&app, &conversation_id, move |root| {
         save_file(
-            &root,
+            root,
             &Save {
                 path: &request.path,
                 text: &request.text,
@@ -84,16 +50,7 @@ pub async fn post_file(
             },
         )
     })
-    .await;
-
-    let saved = match saved {
-        Ok(saved) => saved,
-        Err(error) => {
-            tracing::info!(conversation_id = %id, code = ?error.code(), "file not saved");
-
-            return Err(fail(error));
-        }
-    };
+    .await?;
 
     tracing::info!(conversation_id = %id, size = saved.size, "file saved");
     announce(

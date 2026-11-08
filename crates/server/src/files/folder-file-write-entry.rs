@@ -66,6 +66,23 @@ impl Dir {
         checked(unsafe { libc::renameat(fd, from.as_ptr(), fd, to.as_ptr()) }).map(drop)
     }
 
+    /* fails if the target exists: never replaces */
+    pub fn link_into(&self, from: &OsStr, to_dir: &Dir, to: &OsStr) -> io::Result<()> {
+        let (from, to) = (name_bytes(from)?, name_bytes(to)?);
+
+        /* SAFETY: names are NUL-terminated; fds are open */
+        checked(unsafe {
+            libc::linkat(
+                self.fd.as_raw_fd(),
+                from.as_ptr(),
+                to_dir.fd.as_raw_fd(),
+                to.as_ptr(),
+                0,
+            )
+        })
+        .map(drop)
+    }
+
     pub fn unlink(&self, name: &OsStr, folder: bool) -> io::Result<()> {
         let name = name_bytes(name)?;
         let flags = if folder { libc::AT_REMOVEDIR } else { 0 };

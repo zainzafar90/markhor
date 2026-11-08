@@ -16,13 +16,18 @@ pub struct FolderFilesView {
 
 impl Serialize for FolderFilesView {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut out = serializer.serialize_struct("FolderFiles", 6)?;
+        let mut out = serializer.serialize_struct("FolderFiles", 7)?;
 
         out.serialize_field("environment_id", &self.environment_id)?;
         out.serialize_field("root", &self.root)?;
         out.serialize_field("root_id", &self.root_id)?;
         out.serialize_field("source", &self.listing.source)?;
         out.serialize_field("files", &self.listing.files)?;
+
+        if !self.listing.links.is_empty() {
+            out.serialize_field("links", &self.listing.links)?;
+        }
+
         out.serialize_field("truncated", &self.listing.truncated)?;
         out.end()
     }

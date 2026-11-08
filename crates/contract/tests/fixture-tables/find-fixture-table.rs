@@ -35,6 +35,10 @@ pub const FIND_TYPED: &[FixtureCheck] = &[
         "reply-rewind-preview-unavailable",
         assert_round_trip::<RewindPreview>,
     ),
+    (
+        "reply-rewind-preview-not-applicable",
+        assert_round_trip::<RewindPreview>,
+    ),
     ("rewind-request", assert_round_trip::<RewindRequest>),
     (
         "rewind-request-chat-only",

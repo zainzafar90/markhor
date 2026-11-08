@@ -38,8 +38,12 @@ pub mod favourite_routes;
 pub mod file_listing_view;
 #[path = "workspace/file-routes.rs"]
 pub mod file_routes;
+#[path = "workspace/file-name-routes.rs"]
+pub mod file_name_routes;
 #[path = "workspace/file-write-held.rs"]
 pub mod file_write_held;
+#[path = "workspace/file-write-locked.rs"]
+pub mod file_write_locked;
 #[path = "workspace/file-write-routes.rs"]
 pub mod file_write_routes;
 #[path = "workspace/find-routes.rs"]

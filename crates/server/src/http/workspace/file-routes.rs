@@ -5,7 +5,7 @@ use axum::Json;
 use axum::Router;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
-use axum::routing::get;
+use axum::routing::{get, post};
 use base64ct::{Base64, Encoding};
 use markhor_contract::file_image::FileImage;
 use markhor_contract::folder_files::FileText;
@@ -20,6 +20,7 @@ use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
 use crate::http::file_listing_view::FolderFilesView;
+use crate::http::file_name_routes::{post_file_create, post_file_rename};
 use crate::http::file_write_routes::{get_file_edits, post_file, post_file_edits};
 use crate::http::input::query_params;
 use crate::http::write_routes::parse_id;
@@ -188,6 +189,8 @@ pub fn file_router() -> Router<Arc<App>> {
     Router::new()
         .route("/conversations/{id}/files", get(get_files))
         .route("/conversations/{id}/file", get(get_file).post(post_file))
+        .route("/conversations/{id}/file/create", post(post_file_create))
+        .route("/conversations/{id}/file/rename", post(post_file_rename))
         .route("/conversations/{id}/image", get(get_image))
         .route(
             "/settings/file-edits",

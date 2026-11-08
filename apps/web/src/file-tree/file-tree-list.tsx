@@ -13,6 +13,7 @@ type ListProps = {
   open: ReadonlySet<string>;
   selected: string | null;
   dots: ReadonlySet<string>;
+  links: ReadonlySet<string>;
   /* a new list starts at the top row */
   resetKey: string;
   /* the filter these rows answer */
@@ -108,6 +109,7 @@ export function FileTreeList(props: ListProps): ReactElement {
               selected={node.path === props.selected}
               active={virtual.index === index}
               dot={props.dots.has(node.path)}
+              link={props.links.has(node.path)}
               hover={node.kind === "dir" ? null : props.prefetch(node.path)}
               onPick={pick}
               onMenu={props.onMenu}
