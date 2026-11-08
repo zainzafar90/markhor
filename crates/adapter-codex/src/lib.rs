@@ -100,6 +100,8 @@ mod session_test_home;
 #[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[path = "session-title.rs"]
+mod session_title;
 #[path = "session-walk.rs"]
 mod session_walk;
 #[path = "spawn-extras.rs"]
