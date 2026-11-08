@@ -3,6 +3,7 @@ use std::time::Duration;
 use axum::body::Body;
 use axum::http::{Request, Response};
 use hyper::body::Incoming;
+use hyper_rustls::{HttpsConnector, HttpsConnectorBuilder};
 use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::rt::{TokioExecutor, TokioTimer};
@@ -18,10 +19,10 @@ pub enum PeerFailure {
     NoReply(String),
 }
 
-/* pooled HTTP/1 over the tailnet; never follows redirects */
+/* pooled HTTP/1 over the tailnet or HTTPS; no redirects */
 #[derive(Clone)]
 pub struct PeerClient {
-    client: Client<HttpConnector, Body>,
+    client: Client<HttpsConnector<HttpConnector>, Body>,
 }
 
 impl PeerClient {
@@ -33,14 +34,20 @@ impl PeerClient {
         let mut connector = HttpConnector::new();
 
         connector.set_connect_timeout(Some(CONNECT_TIMEOUT));
-        connector.enforce_http(true);
+        connector.enforce_http(false);
 
         /* without a timer the idle timeout never fires */
         let client = Client::builder(TokioExecutor::new())
             .pool_timer(TokioTimer::new())
             .pool_idle_timeout(idle)
             .pool_max_idle_per_host(POOL_IDLE_PER_PEER)
-            .build(connector);
+            .build(
+                HttpsConnectorBuilder::new()
+                    .with_webpki_roots()
+                    .https_or_http()
+                    .enable_http1()
+                    .wrap_connector(connector),
+            );
 
         Self { client }
     }

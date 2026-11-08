@@ -87,15 +87,19 @@ pub fn peer_name(text: &str) -> Result<String, String> {
     Ok(text.to_owned())
 }
 
-/* plain http: the tailnet already encrypts */
+/* http rides the tailnet; https for HTTPS-only peers */
 pub fn peer_url(text: &str) -> Result<String, String> {
-    let host = text
-        .trim()
-        .strip_prefix("http://")
-        .map(|rest| rest.strip_suffix('/').unwrap_or(rest))
+    let text = text.trim();
+    let (scheme, rest) = ["http", "https"]
+        .iter()
+        .find_map(|scheme| {
+            let rest = text.strip_prefix(&format!("{scheme}://"))?;
+
+            Some((*scheme, rest.strip_suffix('/').unwrap_or(rest)))
+        })
         .ok_or_else(|| format!("peer url {text} must look like http://mac.tailnet.ts.net:7420"))?;
 
-    parse_pair_host(host).map(|host| format!("http://{host}"))
+    parse_pair_host(rest).map(|host| format!("{scheme}://{host}"))
 }
 
 /* shape `markhor device add` prints; else stray output */
@@ -134,14 +138,21 @@ mod tests {
     use crate::access::device_token::new_device_token;
 
     #[test]
-    fn peer_urls_are_plain_http_host_and_port_only() {
+    fn peer_urls_are_http_or_https_host_and_port_only() {
+        assert_eq!(
+            peer_url("https://mac.tail1.ts.net:443/").unwrap(),
+            "https://mac.tail1.ts.net:443"
+        );
+
         assert_eq!(
             peer_url("http://mac.tail1.ts.net:7420/").unwrap(),
             "http://mac.tail1.ts.net:7420"
         );
 
         for bad in [
-            "https://mac:7420",
+            "ftp://mac:7420",
+            "https://mac",
+            "https://mac:7420/v1",
             "http://mac",
             "http://mac:7420/v1",
             "http://user@mac:7420",
