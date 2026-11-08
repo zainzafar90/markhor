@@ -157,3 +157,15 @@ test("the label stays plain text even for markdown in a command", () => {
     "Running `echo [x](http://evil) **b**`",
   );
 });
+
+test("a cut MCP preview with arguments first does not name a tool from the arguments", () => {
+  const cut = '{"arguments":{"tool":"inner","q":"x"},"server":"db","tool":"que';
+
+  assert.equal(toolLabel(tool("mcpToolCall", cut)), "Using mcpToolCall");
+});
+
+test("a cut MCP preview with the tool first still names it", () => {
+  const cut = '{"tool":"query","arguments":{"tool":"inner","q":"x';
+
+  assert.equal(toolLabel(tool("mcpToolCall", cut)), "Using query");
+});

@@ -100,7 +100,9 @@ function mcpToolName(preview: string): string | null {
 
     return typeof name === "string" && name !== "" ? name : null;
   } catch {
-    return previewField(preview, ["tool"]);
+    const argumentsAt = preview.indexOf('"arguments"');
+
+    return previewField(argumentsAt < 0 ? preview : preview.slice(0, argumentsAt), ["tool"]);
   }
 }
 
