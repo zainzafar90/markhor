@@ -6,7 +6,7 @@ import { endedLabel } from "./terminal-copy.ts";
 import { TerminalFindBar } from "./terminal-find-bar.tsx";
 import { TerminalKeyBar } from "./terminal-keybar.tsx";
 import { barKeyText, NO_MODS, toggleMod, type BarKey, type Mods } from "./terminal-keys.ts";
-import { terminalHandoff } from "./terminal-handoff.ts";
+import { handoffPaste, terminalHandoff } from "./terminal-handoff.ts";
 import { pasteText } from "./terminal-paste.ts";
 import type { TerminalScreen } from "./terminal-xterm.ts";
 import { useTerminalFind } from "./use-terminal-find.ts";
@@ -60,7 +60,9 @@ export function TerminalSurface(props: {
   }, [typing, ready]);
 
   const pasteWaiting = useLatest((): void => {
-    const text = terminalHandoff.take(props.conversationId, Date.now());
+    const taken = terminalHandoff.take(props.conversationId, Date.now());
+    const text =
+      taken === null ? null : handoffPaste(taken, screenRef.current?.bracketedPaste() ?? false);
 
     if (text !== null) {
       pasteInto(text);

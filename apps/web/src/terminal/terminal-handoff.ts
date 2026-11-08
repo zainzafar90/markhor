@@ -48,3 +48,8 @@ export const terminalHandoff = createTerminalHandoff(EXPIRES_MS);
 
 /* null where no terminal pane exists: no button */
 export const OpenInTerminalContext = createContext<((code: string) => void) | null>(null);
+
+/* unbracketed newlines would run each line */
+export function handoffPaste(text: string, bracketed: boolean): string | null {
+  return text.includes("\n") && !bracketed ? null : text;
+}
