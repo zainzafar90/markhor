@@ -9,7 +9,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::access::device_capability::{Capabilities, Capability};
 use crate::access::device_store::{device_state, now_unix};
 use crate::access::rate_limit::Admission;
-use crate::access::rate_limit_keyed::{is_chunk_upload, is_device_admin};
+use crate::access::rate_limit_keyed::{is_chunk_upload, is_device_admin, is_presence};
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -75,7 +75,7 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
 
     let owner = owner_of(&caller);
 
-    if let Some(limited) = spend_mutation(&app, request.method(), request.uri().path()) {
+    if let Some(limited) = spend_mutation(&app, request.method(), request.uri().path(), &owner) {
         return limited;
     }
 
@@ -113,7 +113,8 @@ fn owner_of(caller: &Caller) -> DeviceOwner {
     }
 }
 
-fn spend_mutation(app: &App, method: &Method, path: &str) -> Option<Response> {
+/* presence beats spend their own per-device bucket */
+fn spend_mutation(app: &App, method: &Method, path: &str, owner: &DeviceOwner) -> Option<Response> {
     let mutates = matches!(
         *method,
         Method::POST | Method::PUT | Method::PATCH | Method::DELETE
@@ -123,7 +124,13 @@ fn spend_mutation(app: &App, method: &Method, path: &str) -> Option<Response> {
         return None;
     }
 
-    let Admission::Limited { retry_after_secs } = app.limiter.check() else {
+    let admission = if is_presence(path) {
+        app.push.presence_limiter.check(owner.label())
+    } else {
+        app.limiter.check()
+    };
+
+    let Admission::Limited { retry_after_secs } = admission else {
         return None;
     };
 

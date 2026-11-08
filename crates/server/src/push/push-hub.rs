@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::http::Uri;
 
+use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::push::delivery::{Delivery, SEND_TIMEOUT, deliver};
 use crate::push::encrypt::push_request;
 use crate::push::notice::PushNotice;
@@ -16,6 +17,7 @@ use crate::store::handle::Store;
 pub struct PushHub {
     pub key: VapidKey,
     pub presence: Presence,
+    pub presence_limiter: KeyedLimiter,
     pub store: Store,
     client: reqwest::Client,
     data_dir: PathBuf,
@@ -42,6 +44,7 @@ impl PushHub {
         Ok(Arc::new(Self {
             key: loaded.key,
             presence: Presence::default(),
+            presence_limiter: KeyedLimiter::new(),
             client,
             store,
             data_dir: data_dir.to_path_buf(),

@@ -46,3 +46,24 @@ async fn upload_chunks_do_not_spend_the_mutation_limit() {
 
     assert_ne!(client.send("PUT", CHUNK, &[], Some("x")).await.status, 429);
 }
+
+#[tokio::test]
+async fn presence_beats_have_their_own_bucket() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let beat = json!({ "subscription_id": ConversationId::new_v7(), "conversation_id": null });
+
+    spend_shared_bucket(&client).await;
+
+    assert_eq!(client.post("/v1/push/presence", &beat).await.status, 200);
+
+    let mut sent = 0;
+
+    while client.post("/v1/push/presence", &beat).await.status == 200 {
+        sent += 1;
+        assert!(sent < 300, "presence limit never applied");
+    }
+
+    assert!(sent >= 100, "own bucket allows a burst, got {sent}");
+}
