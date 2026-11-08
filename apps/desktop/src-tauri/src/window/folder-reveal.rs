@@ -31,6 +31,15 @@ pub fn check_folder(server_origin: &str, path: &str) -> Result<PathBuf, String> 
     Ok(folder.to_owned())
 }
 
+/* -R reveals; bundles never launch */
+fn reveal_command(folder: &Path) -> Command {
+    let mut command = Command::new("/usr/bin/open");
+
+    command.arg("-R").arg("--").arg(folder);
+
+    command
+}
+
 #[tauri::command]
 pub fn folder_reveal(
     webview: Webview,
@@ -46,9 +55,7 @@ pub fn folder_reveal(
         .ok_or_else(|| "no server is chosen".to_owned())?;
     let folder = check_folder(&server, &path)?;
 
-    Command::new("/usr/bin/open")
-        .arg("--")
-        .arg(&folder)
+    reveal_command(&folder)
         .spawn()
         .map(|_| ())
         .map_err(|error| format!("cannot open the folder: {error}"))
@@ -85,6 +92,14 @@ mod tests {
         ] {
             assert!(check_folder(LOCAL, path).is_err(), "{path}");
         }
+    }
+
+    #[test]
+    fn an_app_bundle_is_revealed_never_launched() {
+        let command = reveal_command(Path::new("/Applications/Safari.app"));
+        let args: Vec<_> = command.get_args().collect();
+
+        assert_eq!(args, ["-R", "--", "/Applications/Safari.app"]);
     }
 
     #[test]
