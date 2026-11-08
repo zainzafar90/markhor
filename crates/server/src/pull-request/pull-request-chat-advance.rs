@@ -55,7 +55,7 @@ pub async fn advance(dir: &Path, target: &str, before: Option<&str>) -> Result<A
     }
 }
 
-/* refuses any local change; false leaves everything as found */
+/* refuses local changes; false leaves tree untouched */
 async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError> {
     if commit_of(dir, "HEAD").await? != old {
         return Ok(false);
@@ -80,7 +80,7 @@ async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError>
     Ok(false)
 }
 
-/* only free worktrees move; guard holds the folder until claimed */
+/* only free worktrees move; guard held until claim */
 pub async fn advance_reused(
     app: &App,
     worktree: &Worktree,

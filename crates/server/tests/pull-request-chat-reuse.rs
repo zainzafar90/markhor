@@ -2,75 +2,14 @@
 
 mod support;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use markhor_contract::ids::ConversationId;
-use serde_json::{Value, json};
+use serde_json::json;
 
-use support::pull_requests::{PrWorld, view_json};
+use support::pr_chat::{archive, folder_of, open, push_head};
+use support::pull_requests::PrWorld;
 use support::workspace::git;
-
-/* new commit pushed as pr head ref */
-fn push_head(world: &PrWorld, parent: &str, note: &str, also_branch: bool) -> String {
-    let repo = &world.world.repo;
-    let bare = world.world.bare.to_str().unwrap();
-
-    git(repo, &["checkout", "-q", "-B", "scratch", parent]);
-    std::fs::write(repo.join("pr-note.txt"), format!("{note}\n")).unwrap();
-    git(repo, &["add", "."]);
-    git(repo, &["commit", "-q", "-m", note]);
-
-    let head = git(repo, &["rev-parse", "HEAD"]);
-
-    git(
-        repo,
-        &[
-            "push",
-            "-q",
-            "-f",
-            bare,
-            &format!("{head}:refs/pull/12/head"),
-        ],
-    );
-
-    if also_branch {
-        git(
-            repo,
-            &[
-                "push",
-                "-q",
-                "-f",
-                bare,
-                &format!("{head}:refs/heads/feature"),
-            ],
-        );
-    }
-
-    git(repo, &["checkout", "-q", "main"]);
-    world.write("view-12.json", &view_json(12, &head));
-
-    head
-}
-
-async fn open(world: &PrWorld, chat: ConversationId, head: &str) -> Value {
-    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
-    let body = json!({ "conversation_id": chat, "head": head });
-    let reply = world.world.binary.client.post(&path, &body).await;
-
-    assert!(reply.status == 200 || reply.status == 201, "{}", reply.body);
-
-    reply.value()
-}
-
-async fn archive(world: &PrWorld, chat: ConversationId) {
-    let path = format!("/v1/conversations/{chat}/archive");
-
-    world.world.binary.client.post(&path, &json!({})).await;
-}
-
-fn folder_of(created: &Value) -> PathBuf {
-    PathBuf::from(created["cwd"].as_str().unwrap())
-}
 
 fn config(folder: &Path, key: &str) -> Option<String> {
     let output = std::process::Command::new("git")
@@ -199,57 +138,4 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
         refused.body
     );
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), mine);
-}
-
-#[tokio::test]
-async fn a_retry_after_a_crash_adopts_the_checkout_it_already_made() {
-    let world = PrWorld::start().await;
-    let head = push_head(&world, "main", "first", false);
-    let chat = ConversationId::new_v7();
-    let repo = &world.world.repo;
-    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
-    let branch = "markhor/pr-12/feature";
-
-    git(
-        repo,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "-b",
-            branch,
-            folder.to_str().unwrap(),
-            &head,
-        ],
-    );
-
-    let created = open(&world, chat, &head).await;
-
-    assert_eq!(folder_of(&created), folder);
-    assert_eq!(git(&folder, &["branch", "--show-current"]), branch);
-}
-
-#[tokio::test]
-async fn an_archived_worktree_in_use_by_another_chat_is_not_moved() {
-    let world = PrWorld::start().await;
-    let first = push_head(&world, "main", "first", true);
-    let chat = ConversationId::new_v7();
-    let created = open(&world, chat, &first).await;
-    let folder = folder_of(&created);
-
-    archive(&world, chat).await;
-
-    let client = &world.world.binary.client;
-    let tenant = json!({ "conversation_id": ConversationId::new_v7(), "cwd": folder });
-
-    assert_eq!(client.post("/v1/conversations", &tenant).await.status, 201);
-
-    let second = push_head(&world, &first, "second", true);
-    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
-    let body = json!({ "conversation_id": ConversationId::new_v7(), "head": second });
-    let refused = client.post(&path, &body).await;
-
-    assert_eq!(refused.status, 409, "{}", refused.body);
-    assert_eq!(refused.value()["error"], json!("git_busy"));
-    assert_eq!(git(&folder, &["rev-parse", "HEAD"]), first);
 }

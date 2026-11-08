@@ -22,7 +22,7 @@ pub struct Placement {
     pub tracks: Option<String>,
 }
 
-/* a crash after worktree add left this chat's folder */
+/* crashed open already made this chat's folder */
 pub async fn made_branch(
     app: &App,
     dir: &Path,
