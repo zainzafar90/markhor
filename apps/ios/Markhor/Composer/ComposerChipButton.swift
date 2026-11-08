@@ -7,7 +7,8 @@ final class ComposerChipButton: UIButton {
         setTitle(title, for: .normal)
         contentEdgeInsets = UIEdgeInsets(top: 7, left: 11, bottom: 7, right: 11)
         layer.borderWidth = 1 / UIScreen.main.scale
-        titleLabel?.lineBreakMode = .byTruncatingTail
+        titleLabel?.lineBreakMode = .byClipping
+        setContentCompressionResistancePriority(.required, for: .horizontal)
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chip: ComposerChipButton, _) in
             chip.recolor()
