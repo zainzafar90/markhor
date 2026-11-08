@@ -189,7 +189,7 @@ async fn a_failed_list_is_tried_once_more() {
 async fn a_timeout_is_not_tried_again() {
     let rig = rig("", "hang");
     let answer = rig
-        .adapter(Duration::from_millis(400))
+        .adapter(Duration::from_secs(2))
         .probe_models(rig.path())
         .await
         .unwrap();
