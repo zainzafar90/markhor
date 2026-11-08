@@ -92,9 +92,16 @@ function sourceLabel(source: CommentSource): string {
     : `file ${path}:${source.from}-${source.to}`;
 }
 
+/* empty first line stops reply text reading as a label */
+export const LABEL_SHAPE = /^file ("(?:[^"\\]|\\.)*"):(\d+)(?:-(\d+))?$/;
+
+function plainQuote(quote: string): string {
+  return LABEL_SHAPE.test(quote.split("\n")[0] ?? "") ? `\n${quote}` : quote;
+}
+
 function itemLines(item: ReplyComment, index: number): string[] {
   const comment = item.comment.trim() === "" ? [] : commentLines(item.comment.trim());
-  const quote = item.source ? `${sourceLabel(item.source)}\n${item.quote}` : item.quote;
+  const quote = item.source ? `${sourceLabel(item.source)}\n${item.quote}` : plainQuote(item.quote);
   const [first = "", ...rest] = quoteLines(quote);
 
   return [`${index + 1}. ${first.slice(INDENT.length)}`, ...rest, ...comment];

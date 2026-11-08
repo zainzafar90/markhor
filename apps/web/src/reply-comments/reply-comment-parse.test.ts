@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { HEADER } from "./reply-comment-format.ts";
+import { foldComments, HEADER } from "./reply-comment-format.ts";
 import { parseComments } from "./reply-comment-parse.ts";
 
 test("a block sent before labels moved into the quote still shows its file and line", () => {
@@ -18,4 +18,13 @@ test("a block sent before labels moved into the quote still shows its file and l
       },
     ],
   });
+});
+
+test("reply text that looks like a source label stays a plain quote", () => {
+  const quote = 'file "x":12\nmore';
+  const folded = foldComments("Look.", [{ id: "0", quote, comment: "why", source: null }]);
+
+  assert.deepEqual(parseComments(folded)?.items, [
+    { id: "0", quote, comment: "why", source: null },
+  ]);
 });

@@ -1,4 +1,10 @@
-import { HEADER, INDENT, type CommentSource, type ReplyComment } from "./reply-comment-format.ts";
+import {
+  HEADER,
+  INDENT,
+  LABEL_SHAPE,
+  type CommentSource,
+  type ReplyComment,
+} from "./reply-comment-format.ts";
 
 type ParsedComments = { body: string; items: ReplyComment[] };
 
@@ -11,7 +17,7 @@ function unescape(line: string): string {
 }
 
 function parseSource(line: string): CommentSource | null {
-  const match = /^file ("(?:[^"\\]|\\.)*"):(\d+)(?:-(\d+))?$/.exec(line);
+  const match = LABEL_SHAPE.exec(line);
 
   if (!match?.[1] || !match[2]) {
     return null;
@@ -58,7 +64,13 @@ function parseItem(lines: string[], index: number): ReplyComment | null {
     at += 1;
   }
 
-  const labelled = legacy ? null : parseSource(quote[0] ?? "");
+  const guarded = !legacy && quote[0] === "";
+  const labelled = legacy || guarded ? null : parseSource(quote[0] ?? "");
+
+  if (guarded) {
+    quote.shift();
+  }
+
   const comment = body.slice(at).map(unescape).join("\n");
 
   return {
