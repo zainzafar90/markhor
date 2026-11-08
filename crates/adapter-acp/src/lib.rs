@@ -61,6 +61,8 @@ mod acp_spec;
 #[cfg(test)]
 #[path = "acp-test-request.rs"]
 mod acp_test_request;
+#[path = "acp-terminal-login.rs"]
+mod acp_terminal_login;
 #[path = "acp-timeouts.rs"]
 mod acp_timeouts;
 #[path = "acp-tool.rs"]
@@ -86,4 +88,5 @@ pub use acp_sign_in::{AuthState, GOOGLE_METHOD, SignInError, check_auth, sign_in
 pub use acp_sign_in_callback::{Callback, CallbackRefusal, check_callback};
 pub use acp_sign_in_link::SignInLink;
 pub use acp_spec::{AcpAgentSpec, BASE_ENV, SpecError};
+pub use acp_terminal_login::{TerminalCommand, TerminalLogin, terminal_command, terminal_login};
 pub use acp_timeouts::Timeouts;

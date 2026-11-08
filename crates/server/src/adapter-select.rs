@@ -101,6 +101,10 @@ impl Adapters {
         }
     }
 
+    pub fn acp_spec(&self, id: &AcpAgentId) -> Option<AcpAgentSpec> {
+        self.acp.as_ref()?.spec(id)
+    }
+
     pub fn acp_agent(&self, id: &AcpAgentId) -> Option<Arc<dyn Adapter>> {
         self.acp.as_ref()?.agent(id)
     }

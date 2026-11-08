@@ -8,6 +8,7 @@ use crate::terminal::pty::{Launch, Pty, open_pty};
 fn shell(dir: &std::path::Path) -> (Pty, tokio::process::Child) {
     open_pty(Launch {
         shell: PathBuf::from("/bin/sh"),
+        args: vec!["-l".into()],
         folder: dir.to_path_buf(),
         env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
         cols: 80,

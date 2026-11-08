@@ -1,5 +1,5 @@
 use markhor_contract::terminal::{
-    OpenTerminal, OutputChunk, OutputSnapshot, ResizeTerminal, SetDeviceTerminal, TerminalAccess,
+    OpenSignInTerminal, OpenTerminal, OutputChunk, OutputSnapshot, ResizeTerminal, SetDeviceTerminal, TerminalAccess,
     TerminalEnd, TerminalInput, TerminalInputReply, TerminalList, TerminalReply,
 };
 
@@ -7,6 +7,14 @@ use super::{FixtureCheck, assert_round_trip};
 
 pub const TERMINAL_TYPED: &[FixtureCheck] = &[
     ("terminal-open", assert_round_trip::<OpenTerminal>),
+    (
+        "terminal-sign-in-open",
+        assert_round_trip::<OpenSignInTerminal>,
+    ),
+    (
+        "terminal-sign-in-open-first-method",
+        assert_round_trip::<OpenSignInTerminal>,
+    ),
     ("reply-terminal", assert_round_trip::<TerminalReply>),
     ("reply-terminal-list", assert_round_trip::<TerminalList>),
     ("terminal-input", assert_round_trip::<TerminalInput>),

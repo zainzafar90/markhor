@@ -22,6 +22,9 @@ export type TerminalInfo = {
 
 export type OpenTerminal = { terminal_id: string; cols: number; rows: number };
 
+/* method_id absent: the agent's first terminal method */
+export type OpenSignInTerminal = OpenTerminal & { method_id?: string };
+
 export type TerminalReply = { environment_id: string; replayed: boolean; terminal: TerminalInfo };
 
 export type TerminalList = { environment_id: string; terminals: TerminalInfo[] };

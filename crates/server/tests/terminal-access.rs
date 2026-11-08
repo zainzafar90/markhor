@@ -125,3 +125,31 @@ async fn the_host_token_is_refused_a_terminal_over_http_like_a_device_with_its_s
     assert_eq!(access.permission, TerminalPermission::DeviceOff);
     assert!(access.devices.is_empty());
 }
+
+#[tokio::test]
+async fn the_sign_in_terminal_sits_behind_the_same_switch_and_needs_a_known_agent() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = device(&server, "phone");
+    let body = json!({
+        "terminal_id": TerminalId::new_v7(),
+        "cols": 80,
+        "rows": 24,
+    });
+    let refused = phone
+        .client
+        .post("/v1/terminals/sign-in/hermes", &body)
+        .await;
+
+    assert_eq!(refused.status, 403, "{}", refused.body);
+    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
+
+    switch(&server, &phone, "on");
+
+    let unknown = phone
+        .client
+        .post("/v1/terminals/sign-in/hermes", &body)
+        .await;
+
+    assert_eq!(unknown.status, 404, "{}", unknown.body);
+}

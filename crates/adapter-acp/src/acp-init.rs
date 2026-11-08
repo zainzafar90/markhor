@@ -21,6 +21,8 @@ pub struct AuthMethod {
     pub id: String,
     pub name: String,
     pub terminal_args: Option<Vec<String>>,
+    /* refused text when the agent's variables are not safe */
+    pub terminal_env: Result<Vec<(String, String)>, String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -85,7 +87,50 @@ fn auth_methods(result: &Value) -> Vec<AuthMethod> {
                 id: id.to_owned(),
                 name: name.to_owned(),
                 terminal_args: terminal.then(|| string_list(method.get("args"))),
+                terminal_env: terminal_env(method.get("env")),
             })
+        })
+        .collect()
+}
+
+const ENV_MAX: usize = 32;
+const ENV_VALUE_MAX: usize = 4096;
+
+fn safe_env_name(name: &str) -> bool {
+    let shaped = !name.is_empty()
+        && name.len() <= 64
+        && !name.starts_with(|c: char| c.is_ascii_digit())
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+
+    /* loader variables run code before the agent starts */
+    shaped
+        && !markhor_contract::env_names::is_reserved(name)
+        && !name.starts_with("LD_")
+        && !name.starts_with("DYLD_")
+}
+
+fn terminal_env(value: Option<&Value>) -> Result<Vec<(String, String)>, String> {
+    let Some(object) = value.and_then(Value::as_object) else {
+        return Ok(Vec::new());
+    };
+    let refused =
+        || "the agent's sign-in command sets a variable Markhor does not allow".to_owned();
+
+    if object.len() > ENV_MAX {
+        return Err(refused());
+    }
+
+    object
+        .iter()
+        .map(|(name, value)| {
+            let text = value
+                .as_str()
+                .filter(|text| text.len() <= ENV_VALUE_MAX && !text.contains('\0'));
+
+            match (safe_env_name(name), text) {
+                (true, Some(text)) => Ok((name.clone(), text.to_owned())),
+                _ => Err(refused()),
+            }
         })
         .collect()
 }

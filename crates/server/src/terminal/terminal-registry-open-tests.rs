@@ -44,6 +44,7 @@ fn spec(id: TerminalId, folder: &Path) -> OpenSpec {
         started_at: "2026-10-28T09:00:00.000Z".to_owned(),
         launch: Launch {
             shell: "/bin/sh".into(),
+            args: vec!["-l".into()],
             folder: folder.to_path_buf(),
             env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
             cols: 80,

@@ -43,6 +43,13 @@ verbatim:
   runs its helper with Node; this one is a `/bin/sh` one-liner. The link line the agent prints on stdout is
   not read; only the browser command's line on stderr is.
 
+- `src/acp-terminal-login.rs`, `src/acp-init.rs`: which `initialize.authMethods` of type `terminal` an agent
+  offers, and the command they describe: the agent's launch line plus the method's `args`, with the method's
+  `env` laid over a narrow environment (from T3 Code, Copyright (c) T3 Tools Inc., MIT:
+  `packages/provider-acp-registry/src/server/auth.ts`, `runTerminal`, and `probe.ts`,
+  `terminalAuthCommand`). A method variable that is reserved, a loader variable (`LD_*`, `DYLD_*`) or not
+  text refuses the whole method.
+
 Zeron's permission fallback to the first option when no allow option exists is not ported; see
 `src/acp-permission.rs`.
 

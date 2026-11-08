@@ -120,6 +120,8 @@ pub mod summary_wire;
 pub mod terminal_io_routes;
 #[path = "workspace/terminal-routes.rs"]
 pub mod terminal_routes;
+#[path = "workspace/terminal-sign-in-routes.rs"]
+pub mod terminal_sign_in_routes;
 #[path = "transfer/transfer-routes.rs"]
 pub mod transfer_routes;
 #[path = "transfer/transfer-source-routes.rs"]

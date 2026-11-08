@@ -7,6 +7,7 @@ import {
   readTerminalInputReply,
   readTerminalList,
   readTerminalReply,
+  type OpenSignInTerminal,
   type OpenTerminal,
   type ResizeTerminal,
   type SetDeviceTerminal,
@@ -21,6 +22,23 @@ function readOpenTerminal(value: unknown): OpenTerminal {
     terminal_id: readUuid(body, "terminal_id"),
     cols: body.uint("cols"),
     rows: body.uint("rows"),
+  };
+}
+
+function readOpenSignInTerminal(value: unknown): OpenSignInTerminal {
+  const body = readExact(
+    value,
+    "open_sign_in_terminal",
+    ["terminal_id", "cols", "rows"],
+    ["method_id"],
+  );
+  const method = body.nullableStr("method_id");
+
+  return {
+    terminal_id: readUuid(body, "terminal_id"),
+    cols: body.uint("cols"),
+    rows: body.uint("rows"),
+    ...(method === null ? {} : { method_id: method }),
   };
 }
 
@@ -42,6 +60,8 @@ function readSetDeviceTerminal(value: unknown): SetDeviceTerminal {
 
 export const TERMINAL_READERS: Record<string, (value: unknown) => unknown> = {
   "terminal-open.json": readOpenTerminal,
+  "terminal-sign-in-open.json": readOpenSignInTerminal,
+  "terminal-sign-in-open-first-method.json": readOpenSignInTerminal,
   "reply-terminal.json": readTerminalReply,
   "reply-terminal-list.json": readTerminalList,
   "terminal-input.json": readTerminalInput,

@@ -64,6 +64,13 @@
   color: var(--tone-red);
 }
 
+.agents-sign-in-terminal {
+  display: flex;
+  flex-direction: column;
+  height: 18rem;
+  border: var(--hairline) solid var(--border);
+}
+
 .agents-fix {
   margin: 0;
   color: var(--text-muted);

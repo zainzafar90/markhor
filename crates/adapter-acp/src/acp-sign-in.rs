@@ -43,14 +43,14 @@ pub fn google_method(methods: &[AuthMethod]) -> Option<&AuthMethod> {
         .find(|method| method.id == GOOGLE_METHOD && method.terminal_args.is_none())
 }
 
-struct Session {
-    conn: Conn,
+pub(crate) struct Session {
+    pub(crate) conn: Conn,
     group: ProcessGroup,
     drain: tokio::task::JoinHandle<()>,
 }
 
 impl Session {
-    fn open(
+    pub(crate) fn open(
         spec: &AcpAgentSpec,
         cwd: &Path,
         browser: Option<&str>,
@@ -72,14 +72,17 @@ impl Session {
         })
     }
 
-    async fn close(mut self, kill_grace: Duration) {
+    pub(crate) async fn close(mut self, kill_grace: Duration) {
         self.drain.abort();
         drop(self.conn);
         self.group.stop(Duration::ZERO, kill_grace).await;
     }
 }
 
-async fn handshake(conn: &mut Conn, timeouts: Timeouts) -> Result<Option<AgentCaps>, String> {
+pub(crate) async fn handshake(
+    conn: &mut Conn,
+    timeouts: Timeouts,
+) -> Result<Option<AgentCaps>, String> {
     let id = conn.request("initialize", &initialize_params());
 
     match await_response(conn, id, timeouts.initialize, |_, _| {}).await {

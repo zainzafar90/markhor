@@ -7,6 +7,7 @@ import {
   readTerminalInputReply,
   readTerminalList,
   readTerminalReply,
+  type OpenSignInTerminal,
   type OpenTerminal,
   type ResizeTerminal,
   type SetDeviceTerminal,
@@ -23,6 +24,8 @@ export type TerminalApi = {
   setDeviceTerminal(deviceId: string, body: SetDeviceTerminal): Promise<ApiResult<TerminalAccess>>;
   listTerminals(conversationId: string): Promise<ApiResult<TerminalList>>;
   openTerminal(conversationId: string, body: OpenTerminal): Promise<ApiResult<TerminalReply>>;
+  /* the agent's own login, in a terminal that belongs to no chat */
+  openSignInTerminal(agentId: string, body: OpenSignInTerminal): Promise<ApiResult<TerminalReply>>;
   resizeTerminal(terminalId: string, body: ResizeTerminal): Promise<ApiResult<OkReply>>;
   closeTerminal(terminalId: string): Promise<ApiResult<TerminalReply>>;
   sendTerminalInput(
@@ -56,6 +59,13 @@ export function createHttpTerminalApi(call: HttpCall, connection: TerminalConnec
       call("GET", chatPath(conversationId, "terminals"), json(readTerminalList)),
     openTerminal: (conversationId, body) =>
       call("POST", chatPath(conversationId, "terminals"), json(readTerminalReply), body),
+    openSignInTerminal: (agentId, body) =>
+      call(
+        "POST",
+        `/v1/terminals/sign-in/${encodeURIComponent(agentId)}`,
+        json(readTerminalReply),
+        body,
+      ),
     resizeTerminal: (terminalId, body) =>
       call("POST", terminalPath(terminalId, "resize"), json(readOkReply), body),
     closeTerminal: (terminalId) =>

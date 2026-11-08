@@ -2,6 +2,7 @@ use super::*;
 
 fn method(id: &str, terminal: bool) -> AuthMethod {
     AuthMethod {
+        terminal_env: Ok(Vec::new()),
         id: id.to_owned(),
         name: id.to_owned(),
         terminal_args: terminal.then(Vec::new),

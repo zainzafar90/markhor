@@ -105,6 +105,14 @@ impl AcpDirectory {
             .map(|(_, adapter)| Arc::clone(adapter) as Arc<dyn Adapter>)
     }
 
+    pub fn spec(&self, id: &AcpAgentId) -> Option<AcpAgentSpec> {
+        self.read()
+            .agents
+            .iter()
+            .find(|(known, _)| known == id)
+            .map(|(_, adapter)| adapter.spec().clone())
+    }
+
     pub fn knows(&self, id: &AcpAgentId) -> bool {
         self.read().agents.iter().any(|(known, _)| known == id)
     }

@@ -84,6 +84,7 @@ async fn open_admitted(
             started_at: place.started_at,
             launch: Launch {
                 shell: config.shell.clone(),
+                args: vec!["-l".into()],
                 folder: place.folder,
                 env,
                 cols: body.cols,

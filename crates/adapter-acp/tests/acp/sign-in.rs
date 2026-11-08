@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 
 use markhor_adapter_acp::{
     AcpAgentSpec, AuthState, GOOGLE_METHOD, SignInError, SignInLink, Timeouts, check_auth, sign_in,
+    terminal_login,
 };
 use markhor_contract::acp_agent::AcpAgentId;
 use serde_json::{Value, json};
@@ -192,4 +193,33 @@ async fn the_link_the_agent_gives_its_browser_command_is_reported() {
     assert_eq!(links[0].authorization_url, AUTH_URL);
     assert_eq!(links[0].redirect_uri, "http://127.0.0.1:51234/");
     assert_eq!(links[0].state, "abc");
+}
+
+#[tokio::test]
+async fn a_terminal_method_gives_the_args_and_env_to_run_and_signs_nobody_in() {
+    let agy = Agy::new(json!({ "methods": [
+        { "id": "key", "name": "Key" },
+        { "id": "login", "name": "Login", "type": "terminal",
+          "args": ["auth", "login"], "env": { "FORCE_TTY": "1" } },
+    ] }));
+    let login = terminal_login(&agy.spec, &agy.cwd(), fast(), None)
+        .await
+        .unwrap();
+
+    assert_eq!(login.method_id, "login");
+    assert_eq!(login.args, ["auth", "login"]);
+    assert_eq!(login.env, [("FORCE_TTY".to_owned(), "1".to_owned())]);
+    assert!(!agy.methods().iter().any(|m| m["method"] == "authenticate"));
+    assert!(!agy.signed_in());
+}
+
+#[tokio::test]
+async fn an_agent_with_no_terminal_method_gives_no_login() {
+    let agy = Agy::new(json!({}));
+
+    assert!(
+        terminal_login(&agy.spec, &agy.cwd(), fast(), None)
+            .await
+            .is_err()
+    );
 }
