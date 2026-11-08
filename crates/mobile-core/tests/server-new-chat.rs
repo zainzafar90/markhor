@@ -146,13 +146,25 @@ async fn a_chosen_model_stays_the_chats_default_on_the_server() {
         .create_chat_with(None, AgentKind::Fake, "hi".into(), Vec::new(), choices)
         .await
         .unwrap();
-    let list = owner.get("/v1/conversations").await;
-    let chat = list["conversations"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|each| each["conversation_id"] == id.as_str())
-        .unwrap();
+    /* the model save runs after create returns */
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
 
-    assert_eq!(chat["default_model"], "fake-deep");
+    loop {
+        let list = owner.get("/v1/conversations").await;
+        let model = list["conversations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|each| each["conversation_id"] == id.as_str())
+            .map(|chat| chat["default_model"].clone())
+            .unwrap();
+
+        if model == "fake-deep" || std::time::Instant::now() > deadline {
+            assert_eq!(model, "fake-deep");
+
+            break;
+        }
+
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
 }
