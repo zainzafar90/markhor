@@ -57,7 +57,7 @@ async fn end_while_draining(pty: &Pty) {
             }
         }
     };
-    let (ended, ()) = tokio::join!(end_terminal(pty.group, &pty.tty), drain);
+    let (ended, ()) = tokio::join!(end_terminal(pty.group, &pty.tty, &[]), drain);
 
     ended.unwrap();
 }

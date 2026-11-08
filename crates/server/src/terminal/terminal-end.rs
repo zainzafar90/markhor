@@ -103,16 +103,17 @@ pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {
     Ok(parse_groups(&output.stdout))
 }
 
-pub async fn end_terminal(group: u32, tty: &str) -> Result<(), String> {
+pub async fn end_terminal(group: u32, tty: &str, tracked: &[u32]) -> Result<(), String> {
     let mut groups = attached_groups(tty).await.unwrap_or_else(|error| {
         tracing::warn!(group, %error, "terminal jobs not listed; ending the shell group only");
 
         Vec::new()
     });
 
-    if !groups.contains(&group) {
-        groups.push(group);
-    }
+    groups.push(group);
+    groups.extend(tracked.iter().copied().filter(|g| *g > 1));
+    groups.sort_unstable();
+    groups.dedup();
 
     futures::future::join_all(groups.into_iter().map(end_one))
         .await

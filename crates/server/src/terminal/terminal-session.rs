@@ -14,6 +14,7 @@ use crate::terminal::input_log::InputLog;
 use crate::terminal::pty::{Launch, Pty, open_pty};
 use crate::terminal::session_input::InputState;
 use crate::terminal::shared::Shared;
+use crate::terminal::track::Tracked;
 
 pub use crate::terminal::supervise::supervise;
 
@@ -41,6 +42,7 @@ pub struct Session {
     pub shared: Arc<Shared>,
     pub(super) pty: Pty,
     pub(super) idle_limit: Duration,
+    pub(super) tracked: Tracked,
     started_at: String,
     size: Mutex<(u16, u16)>,
     pub(super) input: tokio::sync::Mutex<InputState>,
@@ -59,6 +61,7 @@ impl Session {
             shared: Shared::new(),
             pty,
             idle_limit: args.idle_limit,
+            tracked: Tracked::default(),
             started_at: args.started_at,
             size: Mutex::new(size),
             input: tokio::sync::Mutex::new(InputState {

@@ -45,6 +45,8 @@ pub mod shell;
 pub mod stream;
 #[path = "terminal-supervise.rs"]
 pub mod supervise;
+#[path = "terminal-track.rs"]
+pub mod track;
 
 #[cfg(test)]
 #[path = "terminal-registry-open-tests.rs"]

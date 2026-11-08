@@ -85,3 +85,36 @@ async fn a_watched_terminal_is_not_ended_as_idle() {
     rig.done.await.unwrap();
     assert!(still_running);
 }
+
+#[tokio::test]
+async fn a_shell_that_exits_alone_takes_its_job_in_another_group_with_it() {
+    let rig = start();
+
+    type_line(
+        &rig.session,
+        "c",
+        0,
+        "set -m; sleep 999 & printf 'j%sb=%s\\n' o $!\n",
+    )
+    .await;
+
+    let text = output_has(&rig.session, "job=").await;
+    let job: u32 = text
+        .lines()
+        .filter_map(|line| line.split_once("job=").map(|(_, digits)| digits.trim()))
+        .find_map(|digits| digits.parse().ok())
+        .unwrap();
+
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    type_line(&rig.session, "c", 1, "exit 0\n").await;
+
+    let end = rig.done.await.unwrap();
+
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let alive = crate::process::marker::read_start_marker(job)
+        .unwrap()
+        .is_some();
+
+    assert_eq!(end.reason, EndReason::Exited);
+    assert!(!alive, "the job in its own group outlived the shell");
+}
