@@ -73,6 +73,9 @@ def initialize(msg_id):
         session_caps["close"] = {}
     if session_caps:
         caps["sessionCapabilities"] = session_caps
+    if cfg.get("v2_shape"):
+        return reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 2),
+                              "info": {"name": "newer", "version": "1"}, "capabilities": {}})
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
                    "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,

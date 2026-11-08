@@ -14,6 +14,9 @@ verbatim:
   `session/load` that replays and then goes quiet for two seconds counts as loaded (from T3 Code,
   Copyright (c) T3 Tools Inc., MIT: `packages/provider-acp/src/server/AcpSessionRuntime.ts`). No polling: the
   wait is one timer that moves with each replay update.
+- `src/acp-init.rs`: a reply is judged by its shape (`info` means v2), not its `protocolVersion`, because
+  Antigravity reports 2 with the v1 shape; `tests/fixtures/antigravity-initialize.json` is T3 Code's recording
+  (`packages/effect-acp/src/client.ts`, `packages/effect-acp/test/fixtures/antigravity-initialize.json`).
 - `src/acp-init.rs`: the `initialize` request that declines the client file system and terminal
   (from `mod.rs`: `initialize_params`).
 

@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): packages/effect-acp/src/client.ts */
 use serde_json::{Value, json};
 
 pub const PROTOCOL_VERSION: u64 = 1;
@@ -36,7 +37,7 @@ pub struct AgentCaps {
 pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
     let version = result.get("protocolVersion").and_then(Value::as_u64);
 
-    if version != Some(PROTOCOL_VERSION) {
+    if version != Some(PROTOCOL_VERSION) && !has_v1_shape(result) {
         return Err(format!(
             "the agent speaks ACP version {}, Markhor speaks {PROTOCOL_VERSION}",
             version.map_or_else(|| "unknown".to_owned(), |v| v.to_string())
@@ -61,6 +62,12 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
             .and_then(Value::as_str)
             .map(str::to_owned),
     })
+}
+
+/* Antigravity says version 2 with the v1 shape */
+fn has_v1_shape(result: &Value) -> bool {
+    result.get("info").is_none()
+        && (result.get("agentInfo").is_some() || result.get("agentCapabilities").is_some())
 }
 
 fn auth_methods(result: &Value) -> Vec<AuthMethod> {

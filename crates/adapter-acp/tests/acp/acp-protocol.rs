@@ -49,7 +49,7 @@ async fn fs_and_terminal_requests_from_the_agent_get_method_not_found() {
 
 #[tokio::test]
 async fn another_protocol_version_fails_the_turn_before_any_session_opens() {
-    let fake = FakeAcp::new(json!({ "protocol_version": 2 }));
+    let fake = FakeAcp::new(json!({ "protocol_version": 2, "v2_shape": true }));
     let (_adapter, mut handle) = start(&fake, fake.request("hi"));
     let (status, error) = ended(&run_to_end(&mut handle).await);
 
