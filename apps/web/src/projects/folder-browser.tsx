@@ -7,6 +7,7 @@ import {
   childPath,
   crumbs,
   homeOf,
+  listingMatches,
   mergedEntries,
   readTypedPath,
 } from "./browse-paging.ts";
@@ -59,6 +60,10 @@ export function FolderBrowser(props: {
   }
 
   function enterOnlyMatch(): void {
+    if (!listingMatches(filter, settled, query.isFetching)) {
+      return;
+    }
+
     const folders = entries.filter((entry) => entry.is_dir);
 
     if (folders.length === 1 && folders[0] !== undefined) {

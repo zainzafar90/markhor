@@ -112,3 +112,8 @@ export function readTypedPath(text: string, home: string | null, shown: string):
 
   return { kind: "at", path: parts.join("/"), q: tail };
 }
+
+/* the debounce has caught up and the read is done */
+export function listingMatches(input: string, settled: string, loading: boolean): boolean {
+  return input.trim() === settled && !loading;
+}
