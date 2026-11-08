@@ -43,7 +43,7 @@ function spawn(): Worker {
   return next;
 }
 
-function run(blob: Blob, heic: boolean): Promise<ImageResult> {
+function run(blob: Blob, heic: boolean, maxBytes: number | null): Promise<ImageResult> {
   if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") {
     const reason = heic
       ? "This browser cannot convert HEIC photos. Export it as JPEG and add it again."
@@ -54,7 +54,7 @@ function run(blob: Blob, heic: boolean): Promise<ImageResult> {
 
   worker ??= spawn();
 
-  const job: ImageJob = { id: nextId, blob, heic };
+  const job: ImageJob = { id: nextId, blob, heic, maxBytes };
   const target = worker;
 
   nextId += 1;
@@ -69,7 +69,14 @@ function run(blob: Blob, heic: boolean): Promise<ImageResult> {
 
 /* one image in memory at a time */
 export function processImage(blob: Blob, heic: boolean): Promise<ImageResult> {
-  const next = chain.then(() => run(blob, heic));
+  const next = chain.then(() => run(blob, heic, null));
+
+  chain = next.catch(() => undefined);
+  return next;
+}
+
+export function shrinkImage(blob: Blob, maxBytes: number): Promise<ImageResult> {
+  const next = chain.then(() => run(blob, false, maxBytes));
 
   chain = next.catch(() => undefined);
   return next;

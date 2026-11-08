@@ -1,7 +1,11 @@
-import { MAX_NAME_CHARS, type NewAttachment } from "../contract/workspace/attachment-contract.ts";
+import {
+  MAX_IMAGE_BYTES,
+  MAX_NAME_CHARS,
+  type NewAttachment,
+} from "../contract/workspace/attachment-contract.ts";
 import { classifyFile, imageOnlyName, jpegName } from "./attachment-kind.ts";
-import { processImage } from "./attachment-image-client.ts";
-import { checkLimits } from "./attachment-limits.ts";
+import { processImage, shrinkImage } from "./attachment-image-client.ts";
+import { checkLimits, MAX_SHRINK_SOURCE_BYTES } from "./attachment-limits.ts";
 import {
   HEADER_BYTES,
   MAX_DECODE_PIXELS,
@@ -66,6 +70,40 @@ async function asImage(
   };
 }
 
+type Made = Awaited<ReturnType<typeof processImage>>;
+
+async function asJpeg(
+  made: Made,
+  file: File,
+  id: string,
+  staged: readonly { size: number }[],
+  fallback: string,
+): Promise<PrepareResult> {
+  if (!made.ok || made.converted === null) {
+    return { ok: false, reason: made.ok ? "The image could not be converted." : made.reason };
+  }
+
+  const jpeg = made.converted;
+  const limit = checkLimits({ kind: "image", size: jpeg.size }, staged);
+
+  if (!limit.ok) {
+    return limit;
+  }
+
+  const body: NewAttachment = {
+    attachment_id: id,
+    name: cleanName(jpegName(file.name), fallback),
+    mime: "image/jpeg",
+    kind: "image",
+    size: jpeg.size,
+    width: made.width,
+    height: made.height,
+    ...(made.thumbnail && { thumbnail: await toBase64(made.thumbnail) }),
+  };
+
+  return { ok: true, prepared: { body, blob: jpeg, preview: made.thumbnail } };
+}
+
 async function fromHeic(
   file: File,
   id: string,
@@ -81,32 +119,17 @@ async function fromHeic(
     return { ok: false, reason: size === null ? "This HEIC file could not be read." : TOO_BIG };
   }
 
-  const made = await processImage(file, true);
+  return asJpeg(await processImage(file, true), file, id, staged, "photo.jpg");
+}
 
-  if (!made.ok || made.converted === null) {
-    return { ok: false, reason: made.ok ? "The photo could not be converted." : made.reason };
-  }
-
-  const jpeg = made.converted;
-  const limit = checkLimits({ kind: "image", size: jpeg.size }, staged);
-
-  if (!limit.ok) {
-    return limit;
-  }
-
-  const name = cleanName(jpegName(file.name), "photo.jpg");
-  const body: NewAttachment = {
-    attachment_id: id,
-    name,
-    mime: "image/jpeg",
-    kind: "image",
-    size: jpeg.size,
-    width: made.width,
-    height: made.height,
-    ...(made.thumbnail && { thumbnail: await toBase64(made.thumbnail) }),
-  };
-
-  return { ok: true, prepared: { body, blob: jpeg, preview: made.thumbnail } };
+/* animated gifs would flatten, so they are refused */
+function canShrink(intake: ReturnType<typeof classifyFile>, bytes: number): boolean {
+  return (
+    intake.kind === "image" &&
+    intake.mime !== "image/gif" &&
+    bytes > MAX_IMAGE_BYTES &&
+    bytes <= MAX_SHRINK_SOURCE_BYTES
+  );
 }
 
 /* checks size and pixels before any decode */
@@ -123,7 +146,8 @@ export async function prepareAttachment(
   }
 
   const kind = intake.kind === "image" ? "image" : "file";
-  const limit = checkLimits({ kind, size: file.size }, staged);
+  const shrink = canShrink(intake, file.size);
+  const limit = checkLimits({ kind, size: shrink ? MAX_IMAGE_BYTES : file.size }, staged);
 
   if (!limit.ok) {
     return limit;
@@ -141,8 +165,18 @@ export async function prepareAttachment(
     return { ok: false, reason: TOO_BIG };
   }
 
+  if (shrink && size !== null) {
+    return asJpeg(await shrinkImage(file, MAX_IMAGE_BYTES), file, id, staged, "image.jpg");
+  }
+
   /* unreadable header: send the bytes as a file */
   if (size === null) {
+    const asFile = checkLimits({ kind: "file", size: file.size }, staged);
+
+    if (!asFile.ok) {
+      return asFile;
+    }
+
     return { ok: true, prepared: { body: { ...base, kind: "file" }, blob: file, preview: null } };
   }
 

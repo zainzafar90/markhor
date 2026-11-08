@@ -34,3 +34,4 @@
   (`packages/client-runtime/src/work-log/commandLabel.ts`, `commandLabel.test.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `src/contract/git/pull-request-write-contract.ts` (`OpenPrChat`): the open-in-worktree request for a pull request (from T3 Code `apps/server/src/git/GitManager.ts` `preparePullRequestThread`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `usageLimitResetAt` in `src/schedule/schedule-resume-model.ts` ports the usage-limit reset rule of `packages/shared/src/orchestrationV2ThreadError.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `shrinkUnder` in `src/attachments/attachment-limits.ts` ports the quality and size step ladder of `apps/web/src/lib/imageCompression.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. The `heic-to` decoder is not ported.
