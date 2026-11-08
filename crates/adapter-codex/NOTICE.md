@@ -25,6 +25,8 @@ Ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.):
 
 - `src/codex-wire.rs`: `initialize` always sends `experimentalApi: true`
   (from `apps/server/src/provider/CodexProvider.ts`).
+- `src/codex-rpc-error.rs`: the JSON-RPC error `code` is kept and a missing thread counts only as `-32600` with
+  Codex's own wording (from `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`).
 - `src/turn-list.rs`: the `thread/turns/list` request (`sortDirection: desc`, `itemsView: summary`) and the
   recorded page shape in its tests (from `apps/server/src/provider/CodexThreadRevert.ts` and the `thread_rollback`
   fixture). `thread/revert` was not ported: it drops turns in place, and Markhor rewinds by forking.

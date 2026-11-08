@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::drive::{Driver, Outcome};
+use crate::rpc_error::RpcError;
 use crate::turn_input::text_input;
 use crate::wire::{request_line, text_at};
 
@@ -157,7 +158,7 @@ impl Driver {
     }
 
     /* true when the reply was a steer's */
-    pub fn on_steer_reply(&mut self, id: Option<u64>, outcome: &Result<Value, String>) -> bool {
+    pub fn on_steer_reply(&mut self, id: Option<u64>, outcome: &Result<Value, RpcError>) -> bool {
         let sent = &mut self.steers.sent;
         let Some(at) = id.and_then(|id| sent.iter().position(|steer| steer.request_id == id))
         else {

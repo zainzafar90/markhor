@@ -1,3 +1,4 @@
+use crate::rpc_error::{INVALID_REQUEST, RpcError};
 use crate::wire::*;
 
 fn parse(line: &str) -> Message {
@@ -29,7 +30,7 @@ fn error_responses_carry_their_message() {
         reply,
         Message::Response {
             id: Some(2),
-            outcome: Err("no rollout".into()),
+            outcome: Err(RpcError::new(Some(INVALID_REQUEST), "no rollout")),
         }
     );
 }

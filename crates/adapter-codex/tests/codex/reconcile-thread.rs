@@ -28,6 +28,18 @@ async fn an_unknown_thread_is_not_started_only_on_a_first_turn() {
 }
 
 #[tokio::test]
+async fn a_missing_thread_message_without_the_request_code_proves_nothing() {
+    let internal = json!({
+        "id": "{{id}}",
+        "error": { "code": -32603, "message": format!("thread not found: {FAKE_THREAD}") },
+    });
+
+    let answer = reconcile(&fake_history(&internal), false).await;
+
+    assert!(matches!(answer, Reconciled::Unknown { reason } if reason.contains("could not read")));
+}
+
+#[tokio::test]
 async fn a_never_assigned_thread_is_not_started_without_spawning() {
     let fake = fake_history(&history(vec![]));
     let adapter = fake.adapter(fast_timeouts());

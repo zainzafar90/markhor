@@ -4,6 +4,7 @@ use tokio::time::Instant;
 
 use crate::drive::{Driver, Outcome, Stop};
 use crate::mcp_list::MCP_LIST_ID;
+use crate::rpc_error::RpcError;
 use crate::session::Advance;
 use crate::turn_fence::{Gate, gate};
 use crate::wire::{Message, parse_message};
@@ -40,7 +41,7 @@ impl Driver {
     async fn on_response(
         &mut self,
         id: Option<u64>,
-        outcome: Result<Value, String>,
+        outcome: Result<Value, RpcError>,
     ) -> Option<Outcome> {
         if self.on_steer_reply(id, &outcome) || self.on_interrupt_reply(id, &outcome) {
             return None;

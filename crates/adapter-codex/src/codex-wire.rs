@@ -3,6 +3,7 @@ use markhor_contract::adapter::TurnRequest;
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
 
+use crate::rpc_error::RpcError;
 use crate::thread_config::thread_config;
 
 pub const INITIALIZE_ID: u64 = 1;
@@ -14,7 +15,7 @@ pub const INTERRUPT_ID: u64 = 4;
 pub enum Message {
     Response {
         id: Option<u64>,
-        outcome: Result<Value, String>,
+        outcome: Result<Value, RpcError>,
     },
     Notification {
         method: String,
@@ -54,7 +55,7 @@ pub fn parse_message(line: &str) -> Result<Option<Message>, serde_json::Error> {
     Ok(Some(message))
 }
 
-fn response_outcome(mut value: Value) -> Result<Value, String> {
+fn response_outcome(mut value: Value) -> Result<Value, RpcError> {
     let Some(error) = value.get("error").filter(|error| !error.is_null()) else {
         return Ok(value
             .get_mut("result")
@@ -62,9 +63,11 @@ fn response_outcome(mut value: Value) -> Result<Value, String> {
             .unwrap_or(Value::Null));
     };
 
+    let code = error.get("code").and_then(Value::as_i64);
+
     match error.get("message").and_then(Value::as_str) {
-        Some(message) => Err(message.to_owned()),
-        None => Err(error.to_string()),
+        Some(message) => Err(RpcError::new(code, message)),
+        None => Err(RpcError::new(code, error.to_string())),
     }
 }
 

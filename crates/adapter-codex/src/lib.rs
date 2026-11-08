@@ -78,6 +78,8 @@ mod reconcile_history;
 mod reference;
 #[path = "codex-rfc3339.rs"]
 mod rfc3339;
+#[path = "codex-rpc-error.rs"]
+mod rpc_error;
 #[path = "codex-session.rs"]
 mod session;
 #[cfg(test)]
