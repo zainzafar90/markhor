@@ -114,6 +114,34 @@ test("unsaved text on screen is never replaced by another tab's saved draft", ()
   assert.equal(state.shown, state.persisted);
 });
 
+test("a draft another tab saves mid-restore is kept, not overwritten", () => {
+  const { state, fake } = io("first save", [], "");
+  const reads = ["first save", "tab two save"];
+
+  fake.readPersisted = () => {
+    const next = reads.shift();
+
+    if (next !== undefined) {
+      state.persisted = next;
+    }
+
+    return state.persisted;
+  };
+
+  assert.equal(restoreEarlierSteer(fake, "earlier"), true);
+  assert.equal(state.persisted, "earlier\n\ntab two save");
+});
+
+test("a draft that never settles is an error, and the tray stays", () => {
+  const { state, fake } = io("busy", [NOTE]);
+  let tick = 0;
+
+  fake.readPersisted = () => `tab two save ${(tick += 1)}`;
+
+  assert.throws(() => restoreEarlierSteer(fake, foldComments("body", [NOTE])), /kept changing/);
+  assert.equal(state.cleared, false);
+});
+
 test("reconciling keeps both drafts unless one holds the other", () => {
   assert.equal(reconcileDrafts("same", "same"), "same");
   assert.equal(reconcileDrafts("", "saved"), "saved");
