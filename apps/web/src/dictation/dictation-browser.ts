@@ -150,8 +150,7 @@ export function browserRecognizer(make: Make): Recognizer {
           try {
             recognition.abort();
           } catch (error) {
-            console.warn("markhor: browser dictation cancel", error);
-            markClosed();
+            console.error("markhor: browser dictation abort failed", error);
             finishCancel?.(false);
           }
 

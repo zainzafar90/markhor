@@ -64,12 +64,19 @@ test("a cancel that times out keeps the claim until the late end event", async (
   assert.equal(claims.owner(), null);
 });
 
-test("an abort that throws cannot leave the mic locked for good", async () => {
-  const { claims, take } = setup(() => {
+test("an abort that throws keeps the claim until the real end event", async (context) => {
+  const errors = context.mock.method(console, "error", () => {});
+  const { claims, fire, take } = setup(() => {
     throw new Error("not running");
   });
 
   assert.equal(await take.cancel(), false);
+  await settle();
+
+  assert.equal(errors.mock.callCount(), 1);
+  assert.equal(claims.claim("voice"), null, "capture state is uncertain");
+
+  fire({ type: "end" });
   await settle();
 
   assert.equal(claims.owner(), null);
