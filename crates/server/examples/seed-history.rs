@@ -15,7 +15,7 @@ use markhor_server::{
 };
 
 use seed_http::post_json;
-use seed_rows::seed_conversation;
+use seed_rows::{ReplySize, seed_conversation};
 
 const DATABASE_FILE: &str = "markhor.sqlite3";
 
@@ -30,6 +30,8 @@ struct SeedArgs {
     conversations: usize,
     #[arg(long, help = "Give each turn a run, so it can be rewound")]
     rewindable: bool,
+    #[arg(long, help = "Short replies, so a big chat stays small")]
+    lean: bool,
 }
 
 /* the server's own write path creates each chat */
@@ -108,8 +110,14 @@ async fn seed(args: SeedArgs) -> Result<(), String> {
     let started = Instant::now();
     let ids = create_conversations(&args.data_dir, args.conversations).await?;
 
+    let size = if args.lean {
+        ReplySize::Lean
+    } else {
+        ReplySize::Real
+    };
+
     for id in &ids {
-        seed_conversation(&db, id, args.messages, args.rewindable)?;
+        seed_conversation(&db, id, args.messages, args.rewindable, size)?;
     }
 
     println!(

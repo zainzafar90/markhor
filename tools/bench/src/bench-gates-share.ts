@@ -8,6 +8,7 @@ const EXPORT_MS = 1_500;
 const REDACT_MS = 50;
 const CHUNK_GZIP_LIMIT = 20 * 1024;
 const OVERHEAD_LIMIT = 1.05;
+const EXPORT_BYTES_LIMIT = 5 * 1024 * 1024;
 
 export function shareGates(result: ShareResult): Gate[] {
   const overhead = result.exportBytes / result.storedBytes;
@@ -35,6 +36,14 @@ export function shareGates(result: ShareResult): Gate[] {
       `${overhead.toFixed(3)}x (${mib(result.exportBytes)} of ${mib(result.storedBytes)})`,
       overhead,
       Number.isFinite(overhead) && overhead <= OVERHEAD_LIMIT,
+    ),
+    once(
+      "S55",
+      `Export size, ${blocks} blocks`,
+      "≤ 5 MiB",
+      mib(result.exportBytes),
+      result.exportBytes,
+      result.exportBytes > 0 && result.exportBytes <= EXPORT_BYTES_LIMIT,
     ),
     once(
       "S55",
@@ -83,8 +92,7 @@ export function shareNotes(result: ShareResult): Note[] {
     {
       scenario: "S55",
       name: "Size bound",
-      value:
-        "the spec's 5 MiB assumed a lighter chat; the seed's 1.5 to 4 KB replies make the text itself larger, so overhead is gated instead",
+      value: "the export seed uses short replies (seed-history --lean) so 10,000 blocks fit 5 MiB",
     },
   ];
 }
