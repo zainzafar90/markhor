@@ -29,6 +29,12 @@ verbatim:
   checksums come from the ACP registry manifest instead of Zeron's 1.2.1 pins. The anchored settings folder
   follows Zeron's `antigravity_paths.rs`.
 
+- `src/acp-model-menu.rs`: the model list and its config option id come from the session's `model` select option
+  (flat or grouped, no repeats, 256 at most) before the older `models` block, and switching uses
+  `session/set_config_option` when that option exists (from T3 Code, Copyright (c) T3 Tools Inc., MIT:
+  `packages/provider-acp-registry/src/server/probe.ts`, `packages/provider-acp/src/server/AcpSessionRuntime.ts`);
+  `tests/acp/model-config.rs` follows its `AcpRegistryAdapterV2.test.ts` model switching.
+
 Zeron's permission fallback to the first option when no allow option exists is not ported; see
 `src/acp-permission.rs`.
 

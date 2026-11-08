@@ -10,35 +10,24 @@ use crate::acp_call::await_response;
 use crate::acp_init::{initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_launch::spawn_agent;
+use crate::acp_model_menu::model_menu;
 use crate::acp_session::describe;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
 /* the agent's current model is what Default runs */
 pub fn listed_models(response: &Value) -> Vec<ModelInfo> {
-    let models = response.get("models");
-    let current = models
-        .and_then(|models| models.get("currentModelId"))
-        .and_then(Value::as_str);
-    let offered = models
-        .and_then(|models| models.get("availableModels"))
-        .and_then(Value::as_array)
+    let menu = model_menu(response);
+
+    menu.choices
         .into_iter()
-        .flatten();
-
-    offered
-        .filter_map(|model| {
-            let id = model.get("modelId").and_then(Value::as_str)?;
-            let label = model.get("name").and_then(Value::as_str).unwrap_or(id);
-
-            Some(ModelInfo {
-                id: id.to_owned(),
-                label: label.to_owned(),
-                is_default: current == Some(id),
-                efforts: None,
-                context_window: None,
-                accepts_images: None,
-            })
+        .map(|(id, label)| ModelInfo {
+            is_default: menu.current.as_deref() == Some(id.as_str()),
+            id,
+            label,
+            efforts: None,
+            context_window: None,
+            accepts_images: None,
         })
         .collect()
 }

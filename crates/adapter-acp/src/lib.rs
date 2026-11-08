@@ -28,6 +28,8 @@ mod acp_load;
 mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
+#[path = "acp-model-menu.rs"]
+mod acp_model_menu;
 #[path = "acp-model-list.rs"]
 mod acp_model_list;
 #[path = "acp-permission.rs"]
