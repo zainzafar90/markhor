@@ -5,6 +5,7 @@ use crate::project::paths::path_text;
 use crate::worktree::add::AddRequest;
 use crate::worktree::base::ResolvedBase;
 use crate::worktree::branch_name::{branch_name, with_suffix};
+use crate::worktree::failed_add::discard_failed_add;
 use markhor_contract::reply::ErrorCode;
 
 const MAX_BRANCH_TRIES: u32 = 20;
@@ -65,14 +66,20 @@ pub async fn create(
             return Ok(branch);
         }
 
+        let failure = OpError::rejected(
+            ErrorCode::GitFailed,
+            format!(
+                "git worktree add failed: {}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            ),
+        );
+
         if !branch_exists(request.project, &branch).await? {
-            return Err(OpError::rejected(
-                ErrorCode::GitFailed,
-                format!(
-                    "git worktree add failed: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                ),
-            ));
+            return Err(failure);
+        }
+
+        if discard_failed_add(request.project, &branch, &folder.name).await? {
+            return Err(failure);
         }
     }
 

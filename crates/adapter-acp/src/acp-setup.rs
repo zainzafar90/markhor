@@ -2,7 +2,7 @@ use markhor_contract::adapter::{AdapterEvent, TurnRequest};
 use markhor_contract::ids::NativeSessionId;
 use tokio::sync::mpsc;
 
-use crate::acp_auth::sign_in_message;
+use crate::acp_auth::sign_in_text;
 use crate::acp_call::await_response;
 use crate::acp_end::TurnEnd;
 use crate::acp_init::{AgentCaps, initialize_params, parse_init};
@@ -33,7 +33,7 @@ pub async fn prepare(
             opened
         }
         Err(OpenError::Auth) => {
-            let text = sign_in_message(&spec.label, &spec.command, &caps.auth_methods);
+            let text = sign_in_text(&spec.id, &spec.label, &spec.command, &caps.auth_methods);
 
             return Err(TurnEnd::signed_out(text));
         }

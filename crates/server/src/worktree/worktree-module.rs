@@ -2,6 +2,8 @@
 pub mod add;
 #[path = "create/worktree-add-rollback.rs"]
 pub mod add_rollback;
+#[path = "create/worktree-failed-add.rs"]
+pub mod failed_add;
 #[path = "create/worktree-base.rs"]
 pub mod base;
 #[path = "create/worktree-base-fallback.rs"]
