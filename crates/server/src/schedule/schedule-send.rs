@@ -43,8 +43,20 @@ pub async fn send_claimed(app: Arc<App>, claim: Claim) {
             fail(&app, &claim, &message).await;
         }
         Err(OpError::Persistence(error)) => {
-            tracing::error!(%run_id, %error, "scheduled send unconfirmed; boot will settle it");
+            tracing::error!(%run_id, %error, "scheduled send unconfirmed; boot will retry it");
+            mark_unconfirmed(&app, run_id).await;
         }
+    }
+}
+
+async fn mark_unconfirmed(app: &App, run_id: ScheduleRunId) {
+    let marked = app
+        .store
+        .write(move |tx| crate::schedule::pending::mark_unconfirmed(tx, run_id))
+        .await;
+
+    if let Err(error) = marked {
+        tracing::error!(%run_id, %error, "cannot mark a scheduled send unconfirmed");
     }
 }
 
