@@ -75,6 +75,15 @@ pub async fn put_attachment_content(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
+pub async fn post_attachment_copy(State(app): State<Arc<App>>, Path(id): Path<String>) -> Reply {
+    let env = app.environment_id();
+    let copied = app.uploads.copy(attachment(&app, &id)?).await;
+
+    copied
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
 pub async fn post_attachment_remove(
     State(app): State<Arc<App>>,
     Path(id): Path<String>,

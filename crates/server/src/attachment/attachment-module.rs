@@ -4,6 +4,8 @@ pub mod budget;
 pub mod chunk;
 #[path = "attachment-claim.rs"]
 pub mod claim;
+#[path = "attachment-copy.rs"]
+pub mod copy;
 #[path = "attachment-files.rs"]
 pub mod files;
 #[path = "attachment-input.rs"]

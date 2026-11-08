@@ -16,7 +16,7 @@ use crate::http::agent_command_routes::get_agent_commands;
 use crate::http::attachment_budget_gate::{UploadGate, reserve_upload};
 use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
-    post_attachment_remove, put_attachment_content,
+    post_attachment_copy, post_attachment_remove, put_attachment_content,
 };
 use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
 use crate::http::error::ApiError;
@@ -102,6 +102,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
                 .layer(DefaultBodyLimit::max(MAX_CHUNK_BYTES)),
         )
         .route("/attachments/{id}/thumbnail", get(get_attachment_thumbnail))
+        .route("/attachments/{id}/copy", post(post_attachment_copy))
         .route("/attachments/{id}/remove", post(post_attachment_remove))
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route("/commands/{command_id}/send-again", post(post_send_again))
