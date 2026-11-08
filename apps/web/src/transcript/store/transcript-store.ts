@@ -3,6 +3,11 @@ import { failureMessage } from "../../api/markhor-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { applyTranscriptEvent, canFold } from "./transcript-event-apply.ts";
 import { createRunTracker } from "../run/transcript-active-run.ts";
+import {
+  browserFrames,
+  createDeltaCoalescer,
+  isDelta,
+} from "../stream/transcript-delta-coalescer.ts";
 import { createSignal } from "./transcript-signal.ts";
 import { readTranscriptPage } from "./transcript-page-read.ts";
 import { blockAtOrdinal } from "./transcript-ordinal.ts";
@@ -19,6 +24,10 @@ export function createTranscriptStore(
   const blocks = createBlockIndex();
   const [phaseSignal, missedSignal] = [createSignal(), createSignal()];
   const runs = createRunTracker();
+  const deltas = createDeltaCoalescer(
+    (due) => blocks.batch(() => due.forEach((event) => applyTranscriptEvent(event, blocks, runs))),
+    source.frames === undefined ? browserFrames() : source.frames,
+  );
   let phase: TranscriptPhase = { kind: "loading" };
   let focus: string | null = null;
   let view: TranscriptWindow = "latest";
@@ -39,10 +48,19 @@ export function createTranscriptStore(
   }
 
   function fold(event: MarkhorEvent): void {
-    if (event.seq > seq) {
-      seq = event.seq;
-      applyTranscriptEvent(event, blocks, runs);
+    if (event.seq <= seq) {
+      return;
     }
+
+    seq = event.seq;
+
+    if (isDelta(event)) {
+      deltas.push(event);
+      return;
+    }
+
+    deltas.flush();
+    applyTranscriptEvent(event, blocks, runs);
   }
 
   async function loadPage(
@@ -51,6 +69,8 @@ export function createTranscriptStore(
     target: number | null = null,
   ): Promise<LoadAroundResult> {
     epoch += 1;
+    /* a late flush would double-apply */
+    deltas.flush();
 
     const started = epoch;
     const isCurrent = (): boolean => started === epoch;
@@ -189,6 +209,7 @@ export function createTranscriptStore(
     jumpTo,
     listenerCount: () => phaseSignal.size() + blocks.listenerCount(),
     dispose() {
+      deltas.dispose();
       epoch += 1;
       buffer = [];
       runs.clear();

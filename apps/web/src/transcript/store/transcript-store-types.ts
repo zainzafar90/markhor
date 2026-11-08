@@ -3,6 +3,7 @@ import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 import type { ApiResult } from "../../api/api-result.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import type { JumpTarget, LoadAroundResult, TranscriptPhase } from "../run/transcript-phase.ts";
+import type { FrameScheduler } from "../stream/transcript-delta-coalescer.ts";
 import type { RunClock } from "../run/transcript-run-clock.ts";
 
 /* last newest pages, kept across reloads */
@@ -15,6 +16,8 @@ export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   onUnauthorized(): void;
   snapshots?: TranscriptSnapshots;
+  /* default: animation frames; none outside a browser */
+  frames?: FrameScheduler | null;
 };
 
 export type TranscriptStore = {
