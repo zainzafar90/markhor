@@ -7,7 +7,7 @@ import { useAppSession } from "../../app/app-context.tsx";
 import { createRefresh } from "../../conversations/conversation-create-refresh.ts";
 import { selectConversation } from "../../conversations/use-selected-conversation.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
-import { openPrChat } from "./pr-open-chat.ts";
+import { OPEN_CHAT_NOTE, openPrChat } from "./pr-open-chat.ts";
 import "../../styles/pr-manage.css";
 
 type OpenState = { kind: "idle" } | { kind: "opening" } | { kind: "failed"; message: string };
@@ -64,9 +64,7 @@ export function PrOpenChatButton(): ReactElement {
       >
         {opening ? "Opening…" : "Open in a worktree chat"}
       </button>
-      <span className="panel-muted">
-        Checks out this head in its own worktree. Nothing is pushed or set up.
-      </span>
+      <span className="panel-muted">{OPEN_CHAT_NOTE}</span>
       {state.kind === "failed" && (
         <p className="pr-failure" role="alert">
           {state.message}

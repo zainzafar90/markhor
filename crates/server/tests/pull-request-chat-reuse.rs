@@ -2,75 +2,14 @@
 
 mod support;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use markhor_contract::ids::ConversationId;
-use serde_json::{Value, json};
+use serde_json::json;
 
-use support::pull_requests::{PrWorld, view_json};
+use support::pr_chat::{archive, folder_of, open, push_head};
+use support::pull_requests::PrWorld;
 use support::workspace::git;
-
-/* new commit pushed as pr head ref */
-fn push_head(world: &PrWorld, parent: &str, note: &str, also_branch: bool) -> String {
-    let repo = &world.world.repo;
-    let bare = world.world.bare.to_str().unwrap();
-
-    git(repo, &["checkout", "-q", "-B", "scratch", parent]);
-    std::fs::write(repo.join("pr-note.txt"), format!("{note}\n")).unwrap();
-    git(repo, &["add", "."]);
-    git(repo, &["commit", "-q", "-m", note]);
-
-    let head = git(repo, &["rev-parse", "HEAD"]);
-
-    git(
-        repo,
-        &[
-            "push",
-            "-q",
-            "-f",
-            bare,
-            &format!("{head}:refs/pull/12/head"),
-        ],
-    );
-
-    if also_branch {
-        git(
-            repo,
-            &[
-                "push",
-                "-q",
-                "-f",
-                bare,
-                &format!("{head}:refs/heads/feature"),
-            ],
-        );
-    }
-
-    git(repo, &["checkout", "-q", "main"]);
-    world.write("view-12.json", &view_json(12, &head));
-
-    head
-}
-
-async fn open(world: &PrWorld, chat: ConversationId, head: &str) -> Value {
-    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
-    let body = json!({ "conversation_id": chat, "head": head });
-    let reply = world.world.binary.client.post(&path, &body).await;
-
-    assert!(reply.status == 200 || reply.status == 201, "{}", reply.body);
-
-    reply.value()
-}
-
-async fn archive(world: &PrWorld, chat: ConversationId) {
-    let path = format!("/v1/conversations/{chat}/archive");
-
-    world.world.binary.client.post(&path, &json!({})).await;
-}
-
-fn folder_of(created: &Value) -> PathBuf {
-    PathBuf::from(created["cwd"].as_str().unwrap())
-}
 
 fn config(folder: &Path, key: &str) -> Option<String> {
     let output = std::process::Command::new("git")
@@ -187,7 +126,16 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
 
     let rewritten = push_head(&world, "main", "rewritten", true);
 
-    open(&world, ConversationId::new_v7(), &rewritten).await;
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": ConversationId::new_v7(), "head": rewritten });
+    let refused = world.world.binary.client.post(&path, &body).await;
 
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(refused.value()["error"], json!("git_busy"));
+    assert!(
+        refused.body.contains("commits of its own"),
+        "{}",
+        refused.body
+    );
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), mine);
 }

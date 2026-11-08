@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { createMockApi } from "../../mock/mock-api.ts";
 import { seedProject } from "../../mock/workspace/mock-workspace-seed.ts";
-import { openPrChat } from "./pr-open-chat.ts";
+import { OPEN_CHAT_NOTE, openPrChat } from "./pr-open-chat.ts";
 
 const CHAT = "01920000-0000-7000-8000-00000000c001";
 const NUMBER = 12;
@@ -51,4 +51,10 @@ test("a head that moved fails with the reason and opens nothing", async () => {
 
   assert.ok(outcome.kind === "failed");
   assert.match(outcome.message, /new commits/);
+});
+
+test("the note says a new checkout runs setup and a reused one does not", () => {
+  assert.match(OPEN_CHAT_NOTE, /runs the project's setup/);
+  assert.match(OPEN_CHAT_NOTE, /reused checkout/);
+  assert.doesNotMatch(OPEN_CHAT_NOTE, /set up/);
 });

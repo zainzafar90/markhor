@@ -15,6 +15,9 @@ export type OpenPrChatOutcome =
   | { kind: "failed"; message: string }
   | { kind: "unauthorized" };
 
+export const OPEN_CHAT_NOTE =
+  "Checks out this head in a worktree. A new checkout runs the project's setup; a reused checkout does not. Nothing is pushed.";
+
 /* server dedupes by chat id */
 export async function openPrChat(
   api: Pick<PrWriteApi, "openPrChat">,

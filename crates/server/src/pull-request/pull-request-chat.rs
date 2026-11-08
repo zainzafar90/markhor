@@ -7,13 +7,13 @@ use markhor_contract::pull_request_detail::PrHeader;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
-use crate::conversation::create::{CreateContext, create_conversation};
+use crate::conversation::create::{CreateContext, create_conversation_held};
 use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
 use crate::git::repo::commit_of;
 use crate::op_error::OpError;
 use crate::pull_request::chat_advance::advance_reused;
 use crate::pull_request::chat_find::find_pr_worktree;
-use crate::pull_request::chat_place::{place, track};
+use crate::pull_request::chat_place::{made_branch, place, track};
 use crate::pull_request::read::Reader;
 use crate::pull_request::repo::{Scope, remote_name};
 use crate::pull_request::write_stop::{WriteStop, require_head};
@@ -125,9 +125,10 @@ pub async fn open_pr_chat(
     require_head(&commit, &header.head_sha)?;
 
     let existing = find_pr_worktree(&app.store, project_id, number).await?;
+    let mut held = None;
     let (target, branch) = match &existing {
         Some(worktree) => {
-            advance_reused(app, worktree, &commit, before.as_deref()).await?;
+            held = advance_reused(app, worktree, &commit, before.as_deref()).await?;
 
             let target = Target {
                 base: None,
@@ -138,14 +139,18 @@ pub async fn open_pr_chat(
             (target, worktree.branch.clone())
         }
         None => {
-            let placed = place(scope.dir, &remote, &header, &commit).await?;
+            let made = made_branch(app, scope.dir, project_id, body.conversation_id).await?;
+            let branch = match made {
+                Some(branch) => branch,
+                None => place(scope.dir, &remote, &header, &commit).await?.branch,
+            };
             let target = Target {
                 base: Some(commit),
-                branch: Some(placed.branch.clone()),
+                branch: Some(branch.clone()),
                 reuse: None,
             };
 
-            (target, placed.branch)
+            (target, branch)
         }
     };
 
@@ -157,8 +162,8 @@ pub async fn open_pr_chat(
         scripts: &app.scripts,
         worktrees: &app.worktrees,
     };
-    let reply =
-        create_conversation(&context, request_of(body, project_id, &header, target)).await?;
+    let request = request_of(body, project_id, &header, target);
+    let reply = create_conversation_held(&context, request, held).await?;
 
     link_pr(&app.store, reply.worktree_id, &header).await?;
 

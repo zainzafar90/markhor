@@ -1,22 +1,23 @@
 /* ported from T3 Code (MIT): apps/server/src/vcs/GitVcsDriverCore.ts refreshCheckedOutBranch */
 use std::path::Path;
-use std::time::Duration;
 
+use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{Worktree, WorktreeState};
 
+use crate::dispatch::folder_locks::FolderGuard;
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run};
 use crate::git::repo::{commit_of, current_branch, git};
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::worktree::reuse::admit_reuse;
 
-const FOLDER_WAIT: Duration = Duration::from_secs(30);
 pub const PREVIOUS_REF: &str = "refs/markhor/pre-refresh";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Advance {
     Already,
     Moved,
-    Left,
+    Left(&'static str),
 }
 
 /* clean checkouts only; reset needs prior head */
@@ -28,7 +29,7 @@ pub async fn advance(dir: &Path, target: &str, before: Option<&str>) -> Result<A
     }
 
     if !git(dir, &["status", "--porcelain"]).await?.is_empty() {
-        return Ok(Advance::Left);
+        return Ok(Advance::Left("the checkout has uncommitted changes"));
     }
 
     let ancestor = run(
@@ -41,55 +42,75 @@ pub async fn advance(dir: &Path, target: &str, before: Option<&str>) -> Result<A
     .success;
 
     if !ancestor && before != Some(head.as_str()) {
-        return Ok(Advance::Left);
+        return Ok(Advance::Left("the checkout has commits of its own"));
     }
 
-    if ancestor {
-        git_move(dir, &["merge", "--ff-only", target]).await?;
-
-        return Ok(Advance::Moved);
+    if !ancestor {
+        git(dir, &["update-ref", PREVIOUS_REF, &head]).await?;
     }
 
-    git(dir, &["update-ref", PREVIOUS_REF, &head]).await?;
-    /* reset --merge refuses racing edits */
-    git_move(dir, &["reset", "--merge", target]).await?;
-
-    Ok(Advance::Moved)
+    match move_head(dir, &head, target).await? {
+        true => Ok(Advance::Moved),
+        false => Ok(Advance::Left("the checkout changed while it was moved")),
+    }
 }
 
-async fn git_move(dir: &Path, args: &[&str]) -> Result<(), OpError> {
-    crate::git::command::run_ok(Tool::Git, dir, args, PUBLISH_STEP).await?;
+/* refuses local changes; false leaves tree untouched */
+async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError> {
+    if commit_of(dir, "HEAD").await? != old {
+        return Ok(false);
+    }
 
-    Ok(())
+    let read = ["read-tree", "-m", "-u", old, target];
+
+    if !run(Tool::Git, dir, &read, PUBLISH_STEP).await?.success {
+        return Ok(false);
+    }
+
+    let swap = ["update-ref", "HEAD", target, old];
+
+    if run(Tool::Git, dir, &swap, PUBLISH_STEP).await?.success {
+        return Ok(true);
+    }
+
+    let back = ["read-tree", "-m", "-u", target, old];
+
+    crate::git::command::run_ok(Tool::Git, dir, &back, PUBLISH_STEP).await?;
+
+    Ok(false)
 }
 
-/* only free worktrees move */
+/* only free worktrees move; guard held until claim */
 pub async fn advance_reused(
     app: &App,
     worktree: &Worktree,
     commit: &str,
     before: Option<&str>,
-) -> Result<(), OpError> {
+) -> Result<Option<FolderGuard>, OpError> {
     let folder = Path::new(&worktree.path);
 
     if worktree.state != WorktreeState::Abandoned
         || current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str())
     {
-        return Ok(());
+        return Ok(None);
     }
 
-    let _held = app
-        .worktrees
-        .folders
-        .acquire_or_busy(&worktree.path, FOLDER_WAIT)
-        .await?;
+    let held = admit_reuse(
+        &app.worktrees,
+        Some(worktree.worktree_id),
+        worktree.project_id,
+    )
+    .await?;
 
     match advance(folder, commit, before).await? {
-        Advance::Left => {
-            tracing::warn!(pr = %worktree.worktree_id, "reused worktree left on its head")
-        }
-        Advance::Already | Advance::Moved => {}
+        Advance::Left(reason) => Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            format!("cannot move the worktree to the pull request head: {reason}"),
+        )),
+        Advance::Already | Advance::Moved => Ok(held),
     }
-
-    Ok(())
 }
+
+#[cfg(test)]
+#[path = "pull-request-chat-advance-tests.rs"]
+mod tests;

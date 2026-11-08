@@ -54,8 +54,8 @@ async fn concurrent_reuse_retries_replay_the_same_created_chat() {
         .unwrap();
 
     let mut requests = Box::pin(futures::future::join(
-        create_project_chat(&context, body.clone(), "continued".into()),
-        create_project_chat(&context, body, "continued".into()),
+        create_project_chat(&context, body.clone(), "continued".into(), None),
+        create_project_chat(&context, body, "continued".into(), None),
     ));
 
     assert!(
