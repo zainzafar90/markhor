@@ -86,6 +86,23 @@ enum AttentionNotices {
         center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
+    /* chat notices left by a pairing that no longer exists */
+    static func stale(_ identifiers: [String], keeping pairingIds: Set<String>) -> [String] {
+        identifiers.filter { $0.hasPrefix("chat-") && !belongs($0, to: pairingIds) }
+    }
+
+    /* after a restart, drop notices of dropped pairings */
+    static func reconcile(keeping pairingIds: Set<String>) {
+        let center = UNUserNotificationCenter.current()
+
+        center.getPendingNotificationRequests { requests in
+            center.removePendingNotificationRequests(withIdentifiers: stale(requests.map(\.identifier), keeping: pairingIds))
+        }
+        center.getDeliveredNotifications { delivered in
+            center.removeDeliveredNotifications(withIdentifiers: stale(delivered.map(\.request.identifier), keeping: pairingIds))
+        }
+    }
+
     /* other servers' notices stay */
     static func clear(pairingIds: Set<String>) {
         let center = UNUserNotificationCenter.current()

@@ -38,6 +38,7 @@ final class AppModel: ObservableObject {
         connection = fleet.connectionState()
         servers = fleet.servers()
         pairingIds = Self.pairingIds(of: fleet)
+        AttentionNotices.reconcile(keeping: pairingIds)
         tickets = Self.tickets(of: fleet)
         listener.attach(self)
         announceNewAsks()
