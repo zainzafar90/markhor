@@ -47,8 +47,8 @@ final class ComposerAttachmentPicker: NSObject, PHPickerViewControllerDelegate, 
             let type = provider.registeredTypeIdentifiers.compactMap(UTType.init).first { $0.conforms(to: .image) }
             let name = (provider.suggestedName ?? "photo") + "." + (type?.preferredFilenameExtension ?? "jpg")
 
-            provider.loadDataRepresentation(forTypeIdentifier: (type ?? .image).identifier) { [weak self] data, error in
-                let item = data.map { Self.shrunk($0, name: name, mime: ComposerPickedItem.mime(for: type)) }
+            provider.loadFileRepresentation(forTypeIdentifier: (type ?? .image).identifier) { [weak self] url, error in
+                let item = url.map { Self.shrunk($0, name: name, mime: ComposerPickedItem.mime(for: type)) }
 
                 DispatchQueue.main.async { self?.finish(item, error: error) }
             }
@@ -56,7 +56,13 @@ final class ComposerAttachmentPicker: NSObject, PHPickerViewControllerDelegate, 
     }
 
     /* nil: too large to shrink under the limit */
-    private static func shrunk(_ data: Data, name: String, mime: String) -> ComposerPickedItem? {
+    private static func shrunk(_ url: URL, name: String, mime: String) -> ComposerPickedItem? {
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+
+        guard ComposerImageShrink.readable(bytes: size), let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+
         guard ComposerImageShrink.needs(mime: mime, bytes: data.count) else {
             return .bytes(data, name: name, mime: mime)
         }
@@ -101,7 +107,8 @@ final class ComposerAttachmentPicker: NSObject, PHPickerViewControllerDelegate, 
             return (.file(url, name: name, mime: mime), nil)
         }
 
-        guard let data = try? Data(contentsOf: url), let small = ComposerImageShrink.shrink(data) else {
+        guard ComposerImageShrink.readable(bytes: size),
+              let data = try? Data(contentsOf: url), let small = ComposerImageShrink.shrink(data) else {
             return (nil, "\(name) is too large to shrink.")
         }
 
