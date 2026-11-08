@@ -3,7 +3,12 @@
 use axum::body::Body;
 use axum::http::{Request, header};
 
-use super::upstream_request;
+use markhor_contract::attachment::MAX_CHUNK_BYTES;
+use markhor_contract::ids::EnvironmentId;
+
+use super::{admit_chunk, upstream_request};
+use crate::attachment::budget::UploadBudget;
+use crate::http::attachment_budget_gate::UploadGate;
 
 #[test]
 fn proxy_keeps_the_summary_opt_in_on_every_accept_value() {
@@ -38,4 +43,34 @@ fn proxy_forwards_wire_capability_and_replaces_browser_credentials() {
         upstream.headers().get(header::AUTHORIZATION).unwrap(),
         "Bearer peer"
     );
+}
+
+fn put(path: &str, bytes: usize) -> Request<Body> {
+    Request::builder()
+        .method("PUT")
+        .uri(path)
+        .body(Body::from(vec![0u8; bytes]))
+        .unwrap()
+}
+
+fn gate() -> UploadGate {
+    UploadGate::new(UploadBudget::new(), EnvironmentId::new_v7())
+}
+
+#[tokio::test]
+async fn a_chunk_through_the_hub_is_bounded_and_holds_budget() {
+    let path = "/v1/peers/mac/v1/attachments/a1/content?offset=0";
+    let over = admit_chunk(&gate(), put(path, MAX_CHUNK_BYTES + 1)).await;
+
+    assert_eq!(over.err().unwrap().status(), 413);
+    let (_, hold) = admit_chunk(&gate(), put(path, 8)).await.unwrap();
+
+    assert!(hold.is_some());
+
+    let other = "/v1/peers/mac/v1/conversations/c1/commands";
+    let (_, hold) = admit_chunk(&gate(), put(other, MAX_CHUNK_BYTES + 1))
+        .await
+        .unwrap();
+
+    assert!(hold.is_none());
 }

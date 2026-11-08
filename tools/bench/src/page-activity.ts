@@ -1,17 +1,18 @@
 import type { LabelWrite } from "./bench-gates-activity.ts";
 
+type LabelProbe = { labels: LabelWrite[]; shown: string; stop: () => void };
+
 declare global {
   interface Window {
-    markhorActivity?: { labels: LabelWrite[]; shown: string };
+    markhorActivity?: LabelProbe;
     markhorRenders?: Record<string, number>;
   }
 }
 
 export function armLabelProbe(): void {
-  const state: { labels: LabelWrite[]; shown: string } = { labels: [], shown: "" };
+  window.markhorActivity?.stop();
 
-  window.markhorActivity = state;
-  new MutationObserver(() => {
+  const observer = new MutationObserver(() => {
     const text = document.querySelector(".activity-label")?.textContent ?? "";
 
     if (text === "" || state.shown === text) {
@@ -26,7 +27,11 @@ export function armLabelProbe(): void {
     void window.markhorBench?.paint().then(({ end }) => {
       write.paintAt = end;
     });
-  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  const state: LabelProbe = { labels: [], shown: "", stop: () => observer.disconnect() };
+
+  window.markhorActivity = state;
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 }
 
 type PassReading = {

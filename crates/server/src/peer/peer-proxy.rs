@@ -2,11 +2,13 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::extract::{Path, Request, State};
-use axum::http::{HeaderName, HeaderValue, StatusCode, header};
+use axum::http::{HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use markhor_contract::ids::EnvironmentId;
 use markhor_contract::reply::ErrorCode;
 
+use crate::attachment::budget::Reserved;
+use crate::http::attachment_budget_gate::{UploadGate, admit_upload};
 use crate::http::error::ApiError;
 use crate::peer::client::PeerFailure;
 use crate::peer::route::{Forward, forward_rule};
@@ -36,10 +38,42 @@ pub async fn proxy_peer(
     Path((peer_id, _)): Path<(String, String)>,
     request: Request,
 ) -> Response {
+    let gate = UploadGate::new(app.uploads.budget.clone(), app.environment_id());
+    let (request, _hold) = match admit_chunk(&gate, request).await {
+        Ok(admitted) => admitted,
+        Err(refused) => return *refused,
+    };
+
     match forward(&app, &peer_id, request).await {
         Ok(response) => response,
         Err(error) => error.into_response(),
     }
+}
+
+/* hub chunks share the upload budget */
+async fn admit_chunk(
+    gate: &UploadGate,
+    request: Request,
+) -> Result<(Request, Option<Reserved>), Box<Response>> {
+    if !is_chunk_upload(&request) {
+        return Ok((request, None));
+    }
+
+    let (held, request) = admit_upload(gate, request).await?;
+
+    Ok((request, Some(held)))
+}
+
+fn is_chunk_upload(request: &Request) -> bool {
+    let rest = request
+        .uri()
+        .path()
+        .split_once("/v1/peers/")
+        .and_then(|(_, rest)| rest.split_once("/v1/"))
+        .map(|(_, rest)| rest.split('/').collect::<Vec<_>>());
+
+    request.method() == Method::PUT
+        && matches!(rest.as_deref(), Some(["attachments", _, "content"]))
 }
 
 async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response, ApiError> {

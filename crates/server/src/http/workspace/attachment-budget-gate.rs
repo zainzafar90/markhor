@@ -9,7 +9,7 @@ use futures::StreamExt;
 use markhor_contract::attachment::MAX_CHUNK_BYTES;
 use markhor_contract::ids::EnvironmentId;
 
-use crate::attachment::budget::UploadBudget;
+use crate::attachment::budget::{Reserved, UploadBudget};
 use crate::http::error::ApiError;
 
 const RETRY_AFTER_SECS: u64 = 1;
@@ -95,27 +95,40 @@ pub async fn reserve_upload(
     request: Request,
     next: Next,
 ) -> Response {
+    match admit_upload(&gate, request).await {
+        Ok((held, mut request)) => {
+            request.extensions_mut().insert(held);
+
+            next.run(request).await
+        }
+        Err(refused) => *refused,
+    }
+}
+
+/* body read whole under budget */
+pub async fn admit_upload(
+    gate: &UploadGate,
+    request: Request,
+) -> Result<(Reserved, Request), Box<Response>> {
     let bytes = declared_bytes(request.headers());
     let Ok(held) = gate.budget.reserve(bytes).await else {
         tracing::warn!(bytes, path = %request.uri().path(), "upload budget full");
 
-        return ApiError::rate_limited(
-            gate.environment_id,
-            "too many uploads in progress, try again",
-            RETRY_AFTER_SECS,
-        )
-        .into_response();
+        return Err(Box::new(
+            ApiError::rate_limited(
+                gate.environment_id,
+                "too many uploads in progress, try again",
+                RETRY_AFTER_SECS,
+            )
+            .into_response(),
+        ));
     };
-    let (mut parts, body) = request.into_parts();
-    let received = match read_body(body, &gate).await {
-        Ok(received) => received,
-        Err(intake) => return refused_intake(intake, bytes),
-    };
-
-    parts.extensions.insert(held);
-
-    next.run(Request::from_parts(parts, Body::from(received)))
+    let (parts, body) = request.into_parts();
+    let received = read_body(body, gate)
         .await
+        .map_err(|intake| Box::new(refused_intake(intake, bytes)))?;
+
+    Ok((held, Request::from_parts(parts, Body::from(received))))
 }
 
 #[cfg(test)]

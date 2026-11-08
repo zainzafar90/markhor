@@ -4,6 +4,8 @@ pub mod budget;
 pub mod chunk;
 #[path = "attachment-claim.rs"]
 pub mod claim;
+#[path = "attachment-copy.rs"]
+pub mod copy;
 #[path = "attachment-files.rs"]
 pub mod files;
 #[path = "attachment-input.rs"]
@@ -16,6 +18,8 @@ pub mod row;
 pub mod serve;
 #[path = "attachment-sniff.rs"]
 pub mod sniff;
+#[path = "attachment-stream.rs"]
+pub mod stream;
 #[path = "attachment-sweep.rs"]
 pub mod sweep;
 #[path = "attachment-upload.rs"]
