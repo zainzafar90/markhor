@@ -6,3 +6,5 @@ pub mod config;
 pub mod managed;
 #[path = "acp-presets.rs"]
 pub mod presets;
+#[path = "acp-reload.rs"]
+pub mod reload;

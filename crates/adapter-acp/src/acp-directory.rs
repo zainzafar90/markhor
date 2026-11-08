@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard};
 
 use markhor_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
 use markhor_contract::adapter::{
@@ -11,35 +11,85 @@ use crate::acp_adapter::AcpAdapter;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
+type Agents = Vec<(AcpAgentId, Arc<AcpAdapter>)>;
+
+struct State {
+    agents: Agents,
+    /* retired adapters live on: dropping interrupts turns */
+    retired: Vec<Arc<AcpAdapter>>,
+}
+
 pub struct AcpDirectory {
-    agents: Vec<(AcpAgentId, Arc<AcpAdapter>)>,
+    state: RwLock<State>,
+    timeouts: Timeouts,
+}
+
+/* an unchanged spec keeps its adapter, so its turns carry on */
+fn build(specs: Vec<AcpAgentSpec>, timeouts: Timeouts, current: &Agents) -> Result<Agents, String> {
+    let mut agents: Agents = Vec::new();
+
+    for spec in specs {
+        let id = spec.id.clone();
+
+        if agents.iter().any(|(seen, _)| *seen == id) {
+            return Err(format!("ACP agent {id} is configured twice"));
+        }
+
+        let kept = current
+            .iter()
+            .find(|(known, adapter)| *known == id && *adapter.spec() == spec);
+        let adapter = match kept {
+            Some((_, adapter)) => Arc::clone(adapter),
+            None => Arc::new(AcpAdapter::new(spec, timeouts).map_err(|error| error.to_string())?),
+        };
+
+        agents.push((id, adapter));
+    }
+
+    Ok(agents)
 }
 
 impl AcpDirectory {
     pub fn new(specs: Vec<AcpAgentSpec>, timeouts: Timeouts) -> Result<Self, String> {
-        let mut agents: Vec<(AcpAgentId, Arc<AcpAdapter>)> = Vec::new();
+        let agents = build(specs, timeouts, &Vec::new())?;
 
-        for spec in specs {
-            let id = spec.id.clone();
+        Ok(Self {
+            state: RwLock::new(State {
+                agents,
+                retired: Vec::new(),
+            }),
+            timeouts,
+        })
+    }
 
-            if agents.iter().any(|(seen, _)| *seen == id) {
-                return Err(format!("ACP agent {id} is configured twice"));
-            }
+    /* a refused list leaves the current agents in place */
+    pub fn replace(&self, specs: Vec<AcpAgentSpec>) -> Result<(), String> {
+        let mut state = self.state.write().unwrap_or_else(PoisonError::into_inner);
+        let next = build(specs, self.timeouts, &state.agents)?;
+        let dropped: Vec<Arc<AcpAdapter>> = state
+            .agents
+            .iter()
+            .filter(|(_, old)| !next.iter().any(|(_, kept)| Arc::ptr_eq(kept, old)))
+            .map(|(_, old)| Arc::clone(old))
+            .collect();
 
-            let adapter = AcpAdapter::new(spec, timeouts).map_err(|error| error.to_string())?;
+        state.retired.extend(dropped);
+        state.agents = next;
 
-            agents.push((id, Arc::new(adapter)));
-        }
+        Ok(())
+    }
 
-        Ok(Self { agents })
+    fn read(&self) -> RwLockReadGuard<'_, State> {
+        self.state.read().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.agents.is_empty()
+        self.read().agents.is_empty()
     }
 
     pub fn infos(&self) -> Vec<AcpAgentInfo> {
-        self.agents
+        self.read()
+            .agents
             .iter()
             .map(|(id, adapter)| AcpAgentInfo {
                 id: id.clone(),
@@ -49,14 +99,15 @@ impl AcpDirectory {
     }
 
     pub fn agent(&self, id: &AcpAgentId) -> Option<Arc<dyn Adapter>> {
-        self.agents
+        self.read()
+            .agents
             .iter()
             .find(|(known, _)| known == id)
             .map(|(_, adapter)| Arc::clone(adapter) as Arc<dyn Adapter>)
     }
 
     pub fn knows(&self, id: &AcpAgentId) -> bool {
-        self.agents.iter().any(|(known, _)| known == id)
+        self.read().agents.iter().any(|(known, _)| known == id)
     }
 }
 
@@ -97,3 +148,7 @@ impl Adapter for AcpDirectory {
         }))
     }
 }
+
+#[cfg(test)]
+#[path = "acp-directory-tests.rs"]
+mod tests;
