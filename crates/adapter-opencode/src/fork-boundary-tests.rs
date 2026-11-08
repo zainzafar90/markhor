@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::{successor, turn_tail};
+use super::{require_sent, successor, turn_tail};
 
 fn listed(ids: &[&str]) -> Vec<Value> {
     ids.iter()
@@ -68,4 +68,12 @@ fn a_run_whose_prompt_never_reached_opencode_has_no_tail() {
     let messages = listed(&["p1", "a1"]);
 
     assert!(turn_tail(&messages, "p2", &[]).is_err());
+}
+
+#[test]
+fn a_cut_prompt_missing_from_history_never_reached_opencode() {
+    let messages = listed(&["p1", "a1"]);
+
+    assert_eq!(require_sent(&messages, "p1"), Ok(()));
+    assert!(require_sent(&messages, "p2").is_err());
 }

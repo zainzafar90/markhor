@@ -33,6 +33,9 @@ T3 Code's `forkThread` does (`packages/provider-opencode/src/server/v2/adapter.t
 `src/history-read.rs` pages a fork pin's search through `message.list` with no message cap, as T3 Code's `userMessages`
 does (`packages/provider-opencode/src/server/v2/adapter.ts`); ours keeps ids only and pages 200, not 100.
 
+`src/fork-boundary.rs` refuses a fork whose cut prompt is missing from OpenCode's history, as T3 Code's `forkThread`
+and `boundaryAfter` only cut at prompts it holds (`packages/provider-opencode/src/server/v2/adapter.ts`).
+
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 

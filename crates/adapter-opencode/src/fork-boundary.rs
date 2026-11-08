@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): packages/provider-opencode/src/server/v2/adapter.ts (forkThread boundary) */
 use std::time::Duration;
 
 use markhor_contract::adapter::{CutError, SessionCut, TailQuery};
@@ -15,6 +16,13 @@ fn position(messages: &[Value], id: &str) -> Option<usize> {
     messages
         .iter()
         .position(|message| id_of(message) == Some(id))
+}
+
+/* an unknown id may make OpenCode copy later turns */
+pub fn require_sent(messages: &[Value], prompt: &str) -> Result<(), String> {
+    position(messages, prompt).map(|_| ()).ok_or_else(|| {
+        "the turn to cut at never reached OpenCode, so it cannot be forked there".to_owned()
+    })
 }
 
 /* history order, not id order */
@@ -50,7 +58,11 @@ pub async fn fork_from(
     let cut = cut.ok_or("this fork has no cut")?;
 
     match (cut.drops_run, cut.keep_until.as_deref()) {
-        (Some(_), before) => source.fork(before).await,
+        (Some(_), Some(before)) => {
+            require_sent(&source.history_back_to(before).await?, before)?;
+            source.fork(Some(before)).await
+        }
+        (Some(_), None) => source.fork(None).await,
         (None, Some(pin)) => fork_after(source, pin).await,
         (None, None) => {
             Err("this fork has no boundary, so it would copy later messages".to_owned())
