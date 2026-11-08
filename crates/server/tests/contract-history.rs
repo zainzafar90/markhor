@@ -68,9 +68,10 @@ async fn block_page_and_run_events_match_golden_fixtures() {
             block["sent_at"] = json!("2026-10-24T03:00:00Z");
         }
 
-        if block["kind"] == "run_status" {
-            block["started_at"] = json!("2026-10-24T03:00:01Z");
-            block["ended_at"] = json!("2026-10-24T03:00:02Z");
+        /* run times are the server's clock too */
+        if let Some(run) = block.as_object_mut().filter(|b| b["kind"] == "run_status") {
+            run.remove("started_at");
+            run.remove("ended_at");
         }
     }
 
