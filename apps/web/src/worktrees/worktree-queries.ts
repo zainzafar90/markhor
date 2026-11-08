@@ -38,9 +38,13 @@ export function envCopyQuery(session: AppSession, projectId: string) {
   };
 }
 
+export function newChatsKey(envKey: string, projectId: string): readonly unknown[] {
+  return [...familyKey(envKey, "new-chats"), projectId];
+}
+
 export function newChatsQuery(session: AppSession, projectId: string) {
   return {
-    queryKey: [...familyKey(session.environment.key, "new-chats"), projectId],
+    queryKey: newChatsKey(session.environment.key, projectId),
     retry: false,
     queryFn: () => apiValue(session, session.api.getNewChats(projectId)),
   };

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
+import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { parseSection, type SettingsSectionId } from "../settings/page/settings-sections.ts";
 
@@ -35,9 +36,14 @@ export function settingsView(
   };
 }
 
-/* saved base may have been deleted */
-export function changeBaseView(creation: CreationState): MainView | null {
-  if (creation.kind !== "failed" || creation.mode !== "worktree" || creation.projectId === null) {
+/* mode null: the server applies the project's saved default */
+export function changeBaseView(
+  creation: CreationState,
+  savedStart: ConversationMode | null,
+): MainView | null {
+  const worktree = (creation.mode ?? savedStart) === "worktree";
+
+  if (creation.kind !== "failed" || !worktree || creation.projectId === null) {
     return null;
   }
 
