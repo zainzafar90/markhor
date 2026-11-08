@@ -135,3 +135,22 @@ async fn a_typed_branch_requires_a_new_worktree() {
         ErrorCode::Invalid
     );
 }
+
+#[tokio::test]
+async fn a_failing_post_checkout_hook_leaves_no_worktree_or_branch() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let world = world().await;
+    let hook = world.project.join(".git/hooks/post-checkout");
+
+    std::fs::write(&hook, "#!/bin/sh\nexit 1\n").unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let failed = create(&world, body(&world, "fix/hooked").await)
+        .await
+        .unwrap_err();
+
+    assert_eq!(failed.code(), ErrorCode::GitFailed);
+    assert!(git(&world.project, &["branch", "--list", "fix/hooked"]).is_empty());
+    assert!(!git(&world.project, &["worktree", "list"]).contains("fix/hooked"));
+}
