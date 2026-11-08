@@ -1,9 +1,11 @@
 use markhor_contract::pull_request_conversation::PrConversation;
 use markhor_contract::pull_request_facts::PrFailure;
 
+use crate::git::command::Tool;
 use crate::git::gh_host::checks_query;
+use crate::git::gh_host_config::ensure_host;
 use crate::pull_request::checks::{self, ChecksRead, build_checks};
-use crate::pull_request::gh::{JSON_CAP, read_text};
+use crate::pull_request::gh::{JSON_CAP, read_text, tool_failure};
 use crate::pull_request::json::unreadable;
 use crate::pull_request::pages::{Cursors, read_pages};
 use crate::pull_request::repo::Scope;
@@ -43,6 +45,10 @@ async fn graphql(
 }
 
 pub async fn read_checks(scope: Scope<'_>, number: u64) -> Result<ChecksRead, PrFailure> {
+    ensure_host(Tool::Gh, scope.dir)
+        .await
+        .map_err(tool_failure)?;
+
     let page = move |after: Option<String>| async move {
         let text = graphql(
             scope,

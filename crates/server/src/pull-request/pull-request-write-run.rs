@@ -9,8 +9,9 @@ use tokio::task::JoinHandle;
 
 use crate::git::capped::{Ended, Flow, Limits, run_child};
 use crate::git::command::{Tool, ToolError, command};
+use crate::git::gh_host_config::ensure_host;
 use crate::pull_request::failure::failure;
-use crate::pull_request::gh::refused;
+use crate::pull_request::gh::{refused, tool_failure};
 use crate::pull_request::json::unreadable;
 
 /* one review, one call; up to 50 comments */
@@ -39,6 +40,8 @@ pub async fn gh_write(
     if !dir.is_dir() {
         return Err(unreadable("gh write", "the project folder is missing"));
     }
+
+    ensure_host(Tool::Gh, dir).await.map_err(tool_failure)?;
 
     let mut cmd = command(Tool::Gh, dir, args);
 

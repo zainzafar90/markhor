@@ -42,14 +42,20 @@ pub async fn stream_refusal(
     sink: &mut impl FnMut(&[u8]) -> Flow,
 ) -> Result<Result<bool, String>, PrFailure> {
     match run_lines(Tool::Gh, dir, args, limits, sink).await {
-        Err(ToolError::Missing(_)) => Err(failure(PrFailureClass::GhMissing)),
-        Err(ToolError::Timeout(_)) => Err(failure(PrFailureClass::GhTimeout)),
-        Err(ToolError::Failed(error)) => Err(unreadable("gh", error)),
+        Err(error) => Err(tool_failure(error)),
         Ok(Ended::TimedOut) => Err(failure(PrFailureClass::GhTimeout)),
         Ok(Ended::ByteCap) => Ok(Ok(true)),
         Ok(Ended::Stopped) => Ok(Ok(false)),
         Ok(Ended::Exited { success: true, .. }) => Ok(Ok(false)),
         Ok(Ended::Exited { stderr, .. }) => Ok(Err(stderr)),
+    }
+}
+
+pub fn tool_failure(error: ToolError) -> PrFailure {
+    match error {
+        ToolError::Missing(_) => failure(PrFailureClass::GhMissing),
+        ToolError::Timeout(_) => failure(PrFailureClass::GhTimeout),
+        ToolError::Failed(error) => unreadable("gh", error),
     }
 }
 
