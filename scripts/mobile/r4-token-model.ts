@@ -72,7 +72,7 @@ function readRadiusBlocks(css: string): Map<string, Map<string, number>> {
       values.set(decl[1] ?? "", Number(decl[2]));
     }
 
-    blocks.set(match[1] ?? "round", values);
+    blocks.set(match[1] ?? "soft", values);
   }
 
   return blocks;
