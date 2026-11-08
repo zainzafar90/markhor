@@ -8,7 +8,9 @@ use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_composer::SendResolution;
 use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::newchat::newchat_create::NewChat;
-use crate::newchat::newchat_kit::{ORIGIN, Rig, accepted, created, down, exhaust, rig, settle};
+use crate::newchat::newchat_kit::{
+    ORIGIN, Rig, accepted, created, down, exhaust, not_found, rig, settle,
+};
 use crate::wire::wire_request::Reply;
 
 fn input() -> NewChat {
@@ -21,6 +23,7 @@ fn switched() -> (Arc<AtomicBool>, Rig) {
     let rig = rig(
         move |request, _| match request.path.ends_with("/commands") {
             true => accepted(),
+            false if request.path.ends_with("/archive") => not_found(),
             false if flag.load(Ordering::SeqCst) => created(),
             false => down(),
         },

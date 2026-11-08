@@ -1,11 +1,12 @@
 use crate::chat::chat_project_bits::{ended, items, recovery_lines, send_state, tokens, view};
 use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::CommandStatus;
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::handoff::SwitchKind;
 use markhor_contract::question::QuestionStatus;
 
 use crate::chat::chat_project::Env;
-use crate::ffi::ffi_records_chat::{AskState, RowBody};
+use crate::ffi::ffi_records_chat::{AskState, RowBody, SendState};
 use crate::rich::rich_stream::render;
 
 pub fn first_line(text: &str) -> String {
@@ -27,6 +28,18 @@ pub fn ask_state(status: ApprovalStatus) -> AskState {
     }
 }
 
+/* a retried failure keeps no Retry link */
+fn shown_state(block: &Block, status: CommandStatus, env: &Env) -> SendState {
+    let retried = block
+        .command_id
+        .is_some_and(|id| env.retried.contains(&id.to_string()));
+
+    match (retried, status) {
+        (true, CommandStatus::Failed | CommandStatus::Interrupted) => SendState::Sent,
+        _ => send_state(status),
+    }
+}
+
 pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
     let id = block.block_id.0.as_str();
 
@@ -41,7 +54,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         } => RowBody::User {
             text: text.clone(),
             attachments: attachments.iter().map(view).collect(),
-            state: send_state(*status),
+            state: shown_state(block, *status, env),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
             recovery: recovery_lines(recovery.as_ref(), *status),

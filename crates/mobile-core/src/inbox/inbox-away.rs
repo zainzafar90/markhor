@@ -85,6 +85,25 @@ pub fn merge_found(found: &mut Vec<AwayEntry>, fresh: Vec<AwayEntry>) {
     sort_entries(found);
 }
 
+/* no sighting: it happened while the app was killed */
+pub fn missed_returns(
+    before: &[ConversationSummary],
+    after: &[ConversationSummary],
+    (since, until): (i64, i64),
+    back_at: &mut BackTimes,
+) {
+    for chat in after {
+        let was_shelved = before
+            .iter()
+            .find(|old| old.conversation_id == chat.conversation_id)
+            .is_some_and(|old| is_snoozed(&old.marks, old.output_seq, since));
+
+        if was_shelved && !is_snoozed(&chat.marks, chat.output_seq, until) {
+            back_at.entry(chat.conversation_id).or_insert(until);
+        }
+    }
+}
+
 pub fn changed_chats(
     before: &[ConversationSummary],
     after: &[ConversationSummary],

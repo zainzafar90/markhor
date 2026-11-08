@@ -53,6 +53,7 @@ impl ChatCtx {
         let result = writes::send_again(&transport, original).await;
         let reply = self.settle(&transport, result)?;
 
+        self.mark_retried(&original.to_string());
         self.reload();
 
         Ok(reply.command_id.to_string())

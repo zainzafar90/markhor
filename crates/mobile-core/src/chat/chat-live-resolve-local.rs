@@ -114,6 +114,23 @@ impl ChatCtx {
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 
+    /* the old failed row stops offering Retry */
+    pub fn mark_retried(&self, command_id: &str) {
+        let mut state = self.lock();
+
+        state.live.retried.insert(command_id.to_owned());
+
+        let at = state
+            .live
+            .blocks
+            .get(&format!("cmd:{command_id}"))
+            .map(|block| block.ordinal);
+
+        reproject(&self.id, &mut state, at);
+        drop(state);
+        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
+    }
+
     pub fn pending_state(&self, command_id: &str, next: SendState) {
         self.move_pending(command_id, None, next);
     }

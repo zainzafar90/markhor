@@ -31,6 +31,15 @@ pub fn accepted() -> Result<Reply, String> {
     ok(ACCEPTED)
 }
 
+pub fn not_found() -> Result<Reply, String> {
+    Ok(Reply {
+        status: 404,
+        body: r#"{"environment_id":"01920000-0000-7000-8000-00000000e001","error":"not_found","message":"conversation not found"}"#
+            .to_owned(),
+        retry_after_ms: None,
+    })
+}
+
 pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
@@ -66,6 +75,7 @@ pub fn rig_in(
         if creates
             || request.path.ends_with("/commands")
             || request.path.ends_with("/settings")
+            || request.path.ends_with("/archive")
             || request.path.starts_with("/v1/projects")
             || request.path.starts_with("/v1/models")
         {

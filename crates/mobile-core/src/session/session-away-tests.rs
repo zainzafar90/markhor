@@ -104,3 +104,29 @@ async fn the_window_survives_a_second_kill_until_it_is_dismissed() {
     assert!(!dir.path().join(cache_away_window::FILE).exists());
     assert_eq!(stops(&relaunched), None);
 }
+
+#[tokio::test]
+async fn an_unshelve_done_while_the_app_was_killed_shows_as_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let vault = std::sync::Arc::new(MemVault::default());
+    let paired = pairing("https://a.test");
+    let (script, _) = stub(None);
+    let session = client(dir.path(), &vault, &paired, script);
+    let path = dir.path().to_str().unwrap();
+    let shelved = crate::inbox::inbox_kit::snoozed_until(chat_at(100, 10), None);
+    let mut cleared = shelved.clone();
+
+    cleared.marks.snooze = None;
+    save_pairing(&vault, &paired);
+    cache_away::save(path, &paired.pairing_id, now_ms() - 90 * 60_000, &[shelved]).unwrap();
+    session.lock().chats = vec![cleared];
+    session.note_return();
+
+    let away = session.lock().snapshot(now_ms()).away.unwrap();
+
+    assert_eq!(away.stops.len(), 1);
+    assert_eq!(
+        away.stops[0].reason,
+        crate::ffi::ffi_records_inbox::AwayReason::Back
+    );
+}
