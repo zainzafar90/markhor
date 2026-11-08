@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use markhor_contract::harness::Harness;
 use markhor_contract::ids::{CommandId, ConversationId};
 
 use crate::cache::cache_outbox::{Phase, StoredSend};
@@ -27,6 +28,16 @@ pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
     })
 }
 
+/* sends saved before the harness was kept show as generic */
+fn recovery_harness(record: &StoredSend) -> Harness {
+    record
+        .create
+        .as_ref()
+        .and_then(|body| body.harness)
+        .or(record.harness)
+        .unwrap_or(Harness::Acp)
+}
+
 impl Session {
     fn saved_sends(&self) -> Vec<StoredSend> {
         let (origin, pairing_id) = match self.lock().pairing.as_ref() {
@@ -52,13 +63,18 @@ impl Session {
 
     /* unsent first messages must stay visible */
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
-        let mut snapshot = self.lock().snapshot(now_ms());
         let saved = self.saved_sends();
-        let mut unsent: Vec<InboxCard> = saved
-            .iter()
-            .filter(|each| each.create.is_some() && each.phase == Phase::Held)
-            .filter_map(|each| Some(card_of(each, each.create.as_ref()?.harness?)))
-            .collect();
+        let (mut snapshot, mut unsent) = {
+            let mut state = self.lock();
+            let unsent = saved
+                .iter()
+                .filter(|each| each.phase == Phase::Held)
+                .filter(|each| each.create.is_some() || state.chat(&each.conversation_id).is_none())
+                .map(|each| card_of(each, recovery_harness(each)))
+                .collect::<Vec<InboxCard>>();
+
+            (state.snapshot(now_ms()), unsent)
+        };
 
         note_held(&mut snapshot.cards, &saved);
         note_held(&mut snapshot.shelf, &saved);
