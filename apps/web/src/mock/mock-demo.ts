@@ -53,7 +53,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   const api = createMockApi({
     stepDelayMs: 50,
     latencyMs: 40,
-    harnesses: ["claude", "codex", "opencode"],
+    harnesses: ["claude", "codex", "opencode", "acp"],
     acpAgents: [
       { id: "hermes", label: "Hermes" },
       { id: "grok", label: "Grok" },
