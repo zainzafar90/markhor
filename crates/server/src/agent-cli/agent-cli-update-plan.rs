@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::CliSpec;
+use crate::agent_cli::update_brew::{homebrew_keg, homebrew_plan};
 
 const CODEX_PACKAGE: &str = "@openai/codex";
 const STANDALONE: &str = "/packages/standalone/";
@@ -19,6 +20,11 @@ pub enum UpdatePlan {
     /* the package manager that owns the install */
     Package {
         program: &'static str,
+        args: Vec<String>,
+    },
+    /* the brew of the keg's own prefix */
+    Brew {
+        brew: PathBuf,
         args: Vec<String>,
     },
     /* nothing safe to run */
@@ -46,6 +52,18 @@ pub fn plan_update(spec: &CliSpec, resolved: &Path, real: &Path) -> UpdatePlan {
         return package("bun", ["i", "-g", "@openai/codex@latest"]);
     }
 
+    if paths.iter().any(|path| is_pnpm_global(path)) {
+        return package(
+            "pnpm",
+            [
+                "add",
+                "-g",
+                &format!("--allow-build={CODEX_PACKAGE}"),
+                &format!("{CODEX_PACKAGE}@latest"),
+            ],
+        );
+    }
+
     if paths.iter().any(|path| is_yarn_global(path)) {
         return package("yarn", ["global", "add", "@openai/codex@latest"]);
     }
@@ -62,7 +80,7 @@ pub fn plan_update(spec: &CliSpec, resolved: &Path, real: &Path) -> UpdatePlan {
                 &format!("{CODEX_PACKAGE}@latest"),
             ],
         ),
-        None => UpdatePlan::Manual,
+        None => homebrew_keg(&real.to_string_lossy()).map_or(UpdatePlan::Manual, homebrew_plan),
     }
 }
 
@@ -88,6 +106,7 @@ pub fn shown_command(spec: &CliSpec, plan: &UpdatePlan) -> String {
             .chain(args.iter().map(String::as_str))
             .collect::<Vec<_>>()
             .join(" "),
+        UpdatePlan::Brew { args, .. } => format!("brew {}", args.join(" ")),
         UpdatePlan::Manual => spec.install_command.to_owned(),
     }
 }
@@ -116,6 +135,18 @@ fn standalone_home(path: &Path) -> Option<PathBuf> {
     }))
 }
 
+fn is_pnpm_global(path: &str) -> bool {
+    [
+        "/.local/share/pnpm/",
+        "/library/pnpm/",
+        "/local/share/pnpm/",
+        "/appdata/local/pnpm/",
+        "/pnpm/global/",
+    ]
+    .iter()
+    .any(|marker| path.contains(marker))
+}
+
 fn is_yarn_global(path: &str) -> bool {
     path.contains("/yarn/global/node_modules/") || path.contains("/yarn/data/global/node_modules/")
 }
@@ -140,3 +171,7 @@ fn npm_prefix(real: &str) -> Option<String> {
 #[cfg(test)]
 #[path = "agent-cli-update-plan-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "agent-cli-update-plan-owner-tests.rs"]
+mod owner_tests;

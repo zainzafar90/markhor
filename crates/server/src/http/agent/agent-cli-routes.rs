@@ -46,7 +46,7 @@ async fn get_agents(
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let agents = app
         .agent_cli
-        .list(query.refresh)
+        .list_with_latest(query.refresh)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 

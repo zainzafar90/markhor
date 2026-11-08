@@ -42,6 +42,8 @@ rewritten, not copied verbatim.
 - `src/pull-request/pull-request-chat.rs`: opening a pull request in its own worktree from `refs/pull/<n>/head` (from `GitManager.ts` `preparePullRequestThread`; no reuse of an existing worktree, no upstream set).
 
 - `src/import/import-candidates.rs`: the folder candidates list merged across agents, deduped by real folder, with a `truncated` flag (from T3 Code `apps/server/src/project/AgentSessionScanner.ts`).
+- `src/agent-cli/agent-cli-latest.rs`, `agent-cli-latest-fetch.rs`: the latest-version lookup with a one hour found and one minute missing cache, shared in-flight lookups, and the npm registry reply (from `packages/provider-core/src/server/ProviderLatestVersions.ts` and `maintenanceResolver.ts`).
+- `src/agent-cli/agent-cli-update-brew.rs`, `agent-cli-update-plan.rs`: Homebrew keg ownership from the real path and the pnpm global update command (from `maintenanceResolver.ts`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

@@ -70,6 +70,7 @@ impl Fakes {
             usual_dirs: usual,
             probe_limit: Duration::from_secs(5),
             update_limit: Duration::from_secs(30),
+            registry: None,
         }
     }
 }
