@@ -10,6 +10,7 @@ import kotlin.math.roundToInt
 /* Claude refuses inline images over 5 MiB */
 const val SHRINK_OVER_BYTES = 5L * 1024 * 1024
 const val SHRINK_MAX_EDGE = 2000
+/* ported from T3 Code (MIT): apps/web/src/lib/imageCompression.ts */
 private val QUALITY_STEPS = intArrayOf(92, 85, 78, 68)
 private val SCALE_STEPS = floatArrayOf(1f, 0.75f, 0.55f)
 

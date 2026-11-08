@@ -5,6 +5,7 @@ enum ComposerImageShrink {
     /* Claude refuses inline images over 5 MiB */
     static let overBytes = 5 * 1024 * 1024
     static let maxEdge = 2000
+    /* ported from T3 Code (MIT): apps/web/src/lib/imageCompression.ts */
     private static let qualities: [CGFloat] = [0.92, 0.85, 0.78, 0.68]
     private static let scales: [CGFloat] = [1, 0.75, 0.55]
 
