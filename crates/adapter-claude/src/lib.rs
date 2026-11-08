@@ -61,6 +61,8 @@ mod normalize_tests;
 mod null_default;
 #[path = "parked-agent.rs"]
 mod parked_agent;
+#[path = "parked-held.rs"]
+mod parked_held;
 #[path = "parked-observe.rs"]
 mod parked_observe;
 #[path = "permission-args.rs"]

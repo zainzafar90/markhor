@@ -73,6 +73,8 @@ fn start_error_text(error: &AdapterError) -> String {
 
 #[cfg(test)]
 mod tests {
+    use markhor_contract::agent_input_limits::InputOverload;
+
     use super::*;
 
     #[test]
@@ -92,6 +94,16 @@ mod tests {
         assert_eq!(
             start_error_text(&too_old),
             "Cursor 1 is too old for Markhor."
+        );
+    }
+
+    #[test]
+    fn an_overload_shows_its_plain_sentence() {
+        let full = AdapterError::from(InputOverload::Lines { limit: 256 });
+
+        assert_eq!(
+            start_error_text(&full),
+            "The agent has too many messages waiting (256)."
         );
     }
 }

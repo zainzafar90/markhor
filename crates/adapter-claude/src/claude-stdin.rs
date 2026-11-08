@@ -1,3 +1,6 @@
+use std::sync::Arc;
+
+use markhor_contract::agent_input_limits::{InputOverload, QueueLoad};
 use tokio::io::AsyncWriteExt;
 use tokio::process::ChildStdin;
 use tokio::sync::{mpsc, oneshot};
@@ -6,6 +9,7 @@ type Line = (String, Option<oneshot::Sender<bool>>);
 
 pub struct StdinLink {
     lines: Option<mpsc::UnboundedSender<Line>>,
+    load: Arc<QueueLoad>,
     /* acks the latest prompt only */
     pub written: oneshot::Receiver<bool>,
 }
@@ -17,6 +21,7 @@ impl StdinLink {
 
         Self {
             lines: None,
+            load: Arc::default(),
             written,
         }
     }
@@ -37,6 +42,11 @@ impl StdinLink {
         self.push(line, Some(written));
     }
 
+    /* steers only; control lines always go through */
+    pub fn room_for(&self, len: usize) -> Result<(), InputOverload> {
+        self.load.check(len)
+    }
+
     pub fn close(&mut self) {
         self.lines = None;
     }
@@ -46,7 +56,12 @@ impl StdinLink {
             return;
         };
 
+        let len = line.len() + 1;
+
+        self.load.queued(len);
+
         if lines.send((line, written)).is_err() {
+            self.load.flushed(len);
             tracing::debug!("claude stdin already closed");
         }
     }
@@ -56,10 +71,14 @@ impl StdinLink {
 pub fn spawn_writer(mut stdin: ChildStdin) -> StdinLink {
     let (lines_tx, mut lines_rx) = mpsc::unbounded_channel::<Line>();
     let (_, unprompted) = oneshot::channel();
+    let load = Arc::<QueueLoad>::default();
+    let flushed = load.clone();
 
     tokio::spawn(async move {
         while let Some((line, written)) = lines_rx.recv().await {
             let result = write_line(&mut stdin, &line).await;
+
+            flushed.flushed(line.len() + 1);
 
             if let Some(written) = written
                 && written.send(result.is_ok()).is_err()
@@ -77,6 +96,7 @@ pub fn spawn_writer(mut stdin: ChildStdin) -> StdinLink {
 
     StdinLink {
         lines: Some(lines_tx),
+        load,
         written: unprompted,
     }
 }
@@ -86,3 +106,7 @@ async fn write_line(stdin: &mut ChildStdin, line: &str) -> std::io::Result<()> {
     stdin.write_all(b"\n").await?;
     stdin.flush().await
 }
+
+#[cfg(test)]
+#[path = "claude-stdin-tests.rs"]
+mod tests;
