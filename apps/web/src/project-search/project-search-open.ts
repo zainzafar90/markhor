@@ -3,11 +3,16 @@ import type { OpenHow } from "./project-search-keys.ts";
 import { insertSnippet, type FlatHit } from "./project-search-model.ts";
 
 export type OpenContext = {
-  openFile(path: string, line: number): void;
+  openFile(path: string, line: number | null): void;
   insert(snippet: string): void;
   /* message to show; null once editor was asked */
   openInEditor(ref: FileRef): Promise<string | null>;
 };
+
+/* a snippet path opens at its own line */
+export function openLinked(ref: FileRef, openFile: OpenContext["openFile"]): void {
+  openFile(ref.path, ref.line);
+}
 
 export async function runOpen(
   how: OpenHow,

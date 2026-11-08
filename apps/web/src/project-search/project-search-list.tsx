@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
+import type { FileIndex, FileRef } from "../file-links/file-link-scan.ts";
 import { ProjectSearchLine } from "./project-search-line.tsx";
 import { parseInput, type ParsedQuery, type SearchInput } from "./project-search-queries.ts";
 
@@ -19,6 +20,9 @@ type ProjectSearchListProps = {
   input: SearchInput;
   active: number;
   stale: boolean;
+  /* null until the chat's file list has loaded */
+  files: FileIndex | null;
+  onLink(ref: FileRef): void;
   optionId(index: number): string;
   onActive(index: number): void;
   onPick(index: number, event: MouseEvent): void;
@@ -33,6 +37,8 @@ type RowProps = {
   id: string;
   selected: boolean;
   query: ParsedQuery;
+  files: FileIndex | null;
+  onLink(ref: FileRef): void;
   onActive(at: number): void;
   onPick(at: number, event: MouseEvent): void;
   onInsert(at: number): void;
@@ -55,7 +61,12 @@ const Row = memo(function Row(props: RowProps): ReactElement {
         {props.line}
       </span>
       <span className="project-search-text">
-        <ProjectSearchLine text={props.text} query={props.query} />
+        <ProjectSearchLine
+          text={props.text}
+          query={props.query}
+          files={props.files}
+          onLink={props.onLink}
+        />
       </span>
       {props.selected && (
         <button
@@ -103,6 +114,7 @@ export function ProjectSearchList(props: ProjectSearchListProps): ReactElement {
     [],
   );
   const onInsert = useCallback((at: number) => latest.current.onInsert(at), []);
+  const onLink = useCallback((ref: FileRef) => latest.current.onLink(ref), []);
 
   useEffect(() => {
     if (activeId) {
@@ -140,6 +152,8 @@ export function ProjectSearchList(props: ProjectSearchListProps): ReactElement {
                   id={props.optionId(at)}
                   selected={at === props.active}
                   query={query}
+                  files={props.files}
+                  onLink={onLink}
                   onActive={onActive}
                   onPick={onPick}
                   onInsert={onInsert}

@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { fileIndex, type FileIndex } from "../file-links/file-link-scan.ts";
+import { useFolderListing } from "../files/use-folder-files.ts";
 import type { SearchInput } from "./project-search-queries.ts";
 import { readSaved, savedKey, writeSaved } from "./project-search-saved.ts";
 import { createProjectSearchStore, type SearchView } from "./project-search-store.ts";
@@ -48,4 +50,11 @@ export function useProjectSearch(envKey: string, conversationId: string): Projec
   const view = useSyncExternalStore(subscribe, store.view);
 
   return { view, setInput: store.setInput, retry: store.retry };
+}
+
+/* loads once there are hits to link */
+export function useProjectSearchFiles(conversationId: string, hasHits: boolean): FileIndex | null {
+  const { files, root } = useFolderListing(conversationId, hasHits);
+
+  return useMemo(() => (files && root ? fileIndex(root, files) : null), [files, root]);
 }

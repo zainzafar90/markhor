@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { runOpen, type OpenContext } from "./project-search-open.ts";
+import { openLinked, runOpen, type OpenContext } from "./project-search-open.ts";
 
 const HIT = { key: "src/a.ts:12", path: "src/a.ts", line: 12, text: "x" };
 
@@ -39,4 +39,16 @@ test("the editor path hands the line to the editor and returns its message", asy
 
   assert.equal(await runOpen("editor", HIT, ctx), "Copied the path.");
   assert.deepEqual(seen, ["editor src/a.ts:12"]);
+});
+
+test("opening a link sends its path and line, or the top when it has none", () => {
+  const seen: string[] = [];
+  const openFile = (path: string, line: number | null): void => {
+    seen.push(`${path}:${line}`);
+  };
+
+  openLinked({ path: "src/b.ts", line: 42, endLine: null, column: null }, openFile);
+  openLinked({ path: "src/a.ts", line: null, endLine: null, column: null }, openFile);
+
+  assert.deepEqual(seen, ["src/b.ts:42", "src/a.ts:null"]);
 });
