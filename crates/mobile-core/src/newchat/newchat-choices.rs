@@ -94,14 +94,35 @@ fn offers_no_list(failure: &Failure) -> bool {
     )
 }
 
+fn project_of(id: Option<String>) -> Result<Option<ProjectId>, CoreError> {
+    id.map(|text| Uuid::from_str(&text).map(ProjectId))
+        .transpose()
+        .map_err(|_| CoreError::invalid("the project is not a valid id"))
+}
+
 impl Session {
+    #[cfg(test)]
     pub async fn new_chat_models(
         self: &Arc<Self>,
         agent: AgentKind,
     ) -> Result<ModelsView, CoreError> {
+        self.new_chat_models_in(agent, None).await
+    }
+
+    /* project lists are never saved as this server's list */
+    pub async fn new_chat_models_in(
+        self: &Arc<Self>,
+        agent: AgentKind,
+        project_id: Option<String>,
+    ) -> Result<ModelsView, CoreError> {
+        let project = project_of(project_id)?.filter(|_| agent == AgentKind::Opencode);
+        let scoped = project.is_some();
         let transport = self.transport()?;
         let harness = harness_of(agent)?;
-        let reply = self.guard(&transport, chat_api::models(&transport, harness, None).await)?;
+        let reply = self.guard(
+            &transport,
+            chat_api::models(&transport, harness, project).await,
+        )?;
         let shown = view(agent, &reply);
 
         if shown.models.is_empty() {
@@ -109,6 +130,7 @@ impl Session {
         }
 
         if !self.demo
+            && !scoped
             && let Err(error) = cache_models::save(&self.options.cache_dir, harness, &reply)
         {
             tracing::warn!(class = error.class(), "could not save the model list");
