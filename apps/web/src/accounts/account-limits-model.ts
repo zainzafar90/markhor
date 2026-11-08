@@ -1,5 +1,6 @@
 import { formatClock } from "../schedule/schedule-describe.ts";
 import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { SignInState } from "../contract/agent/agent-cli-contract.ts";
 import type { EndReason } from "../contract/run/run-end-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type {
@@ -11,7 +12,7 @@ import type {
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountLabel } from "./accounts-model.ts";
 
-type LimitEndOption = { account: string; text: string };
+type LimitEndOption = { account?: string; text: string };
 
 type LimitEndView = { head: string; options: LimitEndOption[] };
 
@@ -77,6 +78,7 @@ export function limitEndView(input: {
   chat: { harness: Harness; account?: string };
   accounts: readonly AccountView[];
   limits: LimitsReply | undefined;
+  nativeSignIn?: SignInState;
   timeZone?: string;
   now?: number;
 }): LimitEndView | null {
@@ -91,10 +93,13 @@ export function limitEndView(input: {
   const window = tightest(limitsOf(input.limits, chat.harness, chat.account));
   const reset = resetText(window, input.now ?? Date.now(), input.timeZone);
 
+  const named: LimitEndOption[] = siblings
+    .filter((account) => account.account_id !== chat.account && account.sign_in === "signed_in")
+    .map((account) => ({ account: account.account_id, text: `Continue on ${account.label}` }));
+  const toDefault = chat.account !== undefined && input.nativeSignIn === "signed_in";
+
   return {
     head: `Limit reached on ${name}${reset}`,
-    options: siblings
-      .filter((account) => account.account_id !== chat.account && account.sign_in === "signed_in")
-      .map((account) => ({ account: account.account_id, text: `Continue on ${account.label}` })),
+    options: toDefault ? [...named, { text: "Continue on Default" }] : named,
   };
 }

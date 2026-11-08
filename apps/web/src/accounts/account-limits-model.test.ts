@@ -149,6 +149,40 @@ test("a chat on Default names Default and may continue on any signed-in account"
   );
 });
 
+test("a chat on a named account may continue on Default when its native sign-in is ready", () => {
+  const input = {
+    reason: "usage_limit",
+    chat: { harness: "claude", account: WORK },
+    accounts: ACCOUNTS,
+    limits: REPLY,
+    timeZone: "UTC",
+    now: NOW,
+  } as const;
+  const signedIn = limitEndView({ ...input, nativeSignIn: "signed_in" });
+  const signedOut = limitEndView({ ...input, nativeSignIn: "signed_out" });
+  const unread = limitEndView({ ...input, nativeSignIn: undefined });
+
+  assert.deepEqual(
+    signedIn?.options.map((option) => option.text),
+    ["Continue on Personal", "Continue on Default"],
+  );
+  assert.equal(signedIn?.options.at(-1)?.account, undefined);
+  assert.equal(signedOut?.options.length, 1);
+  assert.equal(unread?.options.length, 1);
+});
+
+test("a chat already on Default is not offered Default", () => {
+  const view = limitEndView({
+    reason: "usage_limit",
+    chat: { harness: "claude" },
+    accounts: ACCOUNTS,
+    limits: REPLY,
+    nativeSignIn: "signed_in",
+  });
+
+  assert.ok(!view?.options.some((option) => option.text === "Continue on Default"));
+});
+
 test("a chat whose account was removed is named as such, not as Default", () => {
   const view = limitEndView({
     reason: "usage_limit",
