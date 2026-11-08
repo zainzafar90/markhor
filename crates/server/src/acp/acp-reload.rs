@@ -3,7 +3,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use markhor_adapter_acp::AcpAgentSpec;
-use markhor_contract::harness::Harness;
 use tokio::sync::watch;
 
 use crate::acp::config::load_agents;
@@ -29,16 +28,11 @@ pub fn reload_once(
     Ok(true)
 }
 
-/* first agent still needs a restart */
 pub async fn watch_acp_agents(
     adapters: Arc<Adapters>,
     data_dir: PathBuf,
     mut shutdown: watch::Receiver<bool>,
 ) {
-    if adapters.get(Harness::Acp).is_none() {
-        return;
-    }
-
     let mut last = None;
     let mut last_problem = String::new();
 

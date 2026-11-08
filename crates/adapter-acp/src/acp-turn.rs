@@ -10,7 +10,7 @@ use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
-use crate::acp_process::ProcessGroup;
+use crate::acp_process::{Cleanup, ProcessGroup};
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
 use crate::acp_setup::prepare;
 use crate::acp_spec::AcpAgentSpec;
@@ -44,10 +44,16 @@ pub async fn run_turn(setup: TurnSetup) {
     let tail = StderrTail::default();
     let mut drain = start_stderr(pipes.stderr, tail.clone());
     let mut conn = Conn::attach(pipes.stdin, pipes.stdout);
-    let end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
+    let mut end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
     let graceful = end
         .as_ref()
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
+
+    /* the result must not wait on stop and drain */
+    if graceful && let Some(done) = end.take() {
+        send_end(&events, done).await;
+    }
+
     let broken = end
         .as_ref()
         .is_some_and(|end| matches!(end.status, TurnEndStatus::Failed | TurnEndStatus::Unknown));
@@ -71,10 +77,17 @@ pub async fn run_turn(setup: TurnSetup) {
     drain.settle(DRAIN_BOUND).await;
 
     let Some(end) = end else {
+        if let Cleanup::Unknown(reason) = cleanup {
+            tracing::warn!(%reason, "agent cleanup failed after a completed turn");
+        }
+
         return;
     };
-    let end = explain(end, (&tail, &group, died), cleanup);
 
+    send_end(&events, explain(end, (&tail, &group, died), cleanup)).await;
+}
+
+async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: TurnEnd) {
     for event in end.into_events() {
         if events.send(event).await.is_err() {
             tracing::debug!("turn ended after its receiver closed");

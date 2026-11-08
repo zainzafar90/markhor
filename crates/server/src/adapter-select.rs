@@ -21,6 +21,8 @@ pub struct Adapters {
     entries: Vec<(Harness, Arc<dyn Adapter>)>,
     replacement_store: Option<Arc<OnceLock<Store>>>,
     acp: Option<Arc<AcpDirectory>>,
+    /* acp joins the list once its first agent is added */
+    late_acp: Option<Arc<dyn Adapter>>,
 }
 
 impl Adapters {
@@ -39,6 +41,7 @@ impl Adapters {
             entries,
             replacement_store: None,
             acp: None,
+            late_acp: None,
         })
     }
 
@@ -68,21 +71,32 @@ impl Adapters {
         self.entries[0].0
     }
 
+    fn live(&self) -> impl Iterator<Item = (Harness, &Arc<dyn Adapter>)> {
+        let late = self
+            .late_acp
+            .as_ref()
+            .filter(|_| self.acp.as_ref().is_some_and(|acp| !acp.is_empty()))
+            .map(|adapter| (Harness::Acp, adapter));
+
+        self.entries
+            .iter()
+            .map(|(harness, adapter)| (*harness, adapter))
+            .chain(late)
+    }
+
     pub fn harnesses(&self) -> Vec<Harness> {
-        self.entries.iter().map(|(harness, _)| *harness).collect()
+        self.live().map(|(harness, _)| harness).collect()
     }
 
     pub fn steer_harnesses(&self) -> Vec<Harness> {
-        self.entries
-            .iter()
+        self.live()
             .filter(|(_, adapter)| adapter.capabilities().steer)
-            .map(|(harness, _)| *harness)
+            .map(|(harness, _)| harness)
             .collect()
     }
 
     pub fn get(&self, harness: Harness) -> Option<&Arc<dyn Adapter>> {
-        self.entries
-            .iter()
+        self.live()
             .find(|(enabled, _)| *enabled == harness)
             .map(|(_, adapter)| adapter)
     }
@@ -138,6 +152,13 @@ pub fn select_adapters_with(
     let mut adapters = Adapters::new(entries)?;
 
     adapters.acp = directory;
+
+    if adapters.acp.is_none() {
+        let late = Arc::new(AcpDirectory::new(Vec::new(), Timeouts::default())?);
+
+        adapters.late_acp = Some(Arc::clone(&late) as Arc<dyn Adapter>);
+        adapters.acp = Some(late);
+    }
 
     if harnesses.contains(&Harness::Claude) {
         adapters.replacement_store = Some(store);

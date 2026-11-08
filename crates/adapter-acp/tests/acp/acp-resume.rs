@@ -100,6 +100,27 @@ async fn a_slow_load_with_no_replay_is_still_waited_for() {
 }
 
 #[tokio::test]
+async fn a_slow_mode_verified_agent_keeps_the_modes_from_initialize() {
+    let fake = FakeAcp::new(json!({
+        "load_session": true,
+        "init_meta": { "modeState": {
+            "currentModeId": "default",
+            "availableModes": [{ "id": "default", "name": "Default" }],
+        } },
+        "load_replay": [
+            { "sessionUpdate": "agent_message_chunk", "content": { "type": "text", "text": "old" } },
+        ],
+        "restore_sleep": 3,
+        "prompt": [],
+    }));
+    let (_adapter, mut handle) = start(&fake, fake.resumed("again", "agent-session-9"));
+    let events = run_to_end(&mut handle).await;
+
+    assert_eq!(ended(&events).0, TurnEndStatus::Completed);
+    assert!(fake.methods().contains(&"session/prompt".to_owned()));
+}
+
+#[tokio::test]
 async fn an_agent_with_neither_gets_a_fresh_session_and_the_seam_row() {
     let fake = FakeAcp::new(json!({ "prompt": [] }));
     let (_adapter, mut handle) = start(&fake, fake.resumed("again", "agent-session-9"));

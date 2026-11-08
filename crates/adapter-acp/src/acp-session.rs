@@ -131,7 +131,7 @@ pub async fn open_session(
     let sent = conn.request(method, &params);
     /* load replay is dropped, not shown */
     let restored = match method {
-        "session/load" => await_load(conn, sent, &id, timeouts.session_load).await,
+        "session/load" => await_load(conn, sent, &id, timeouts.session_load, &caps.idle_load).await,
         _ => await_response(conn, sent, timeouts.session_new, |_, _| {}).await,
     };
 

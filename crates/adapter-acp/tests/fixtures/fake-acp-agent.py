@@ -79,7 +79,8 @@ def initialize(msg_id):
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
                    "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,
-                   "authMethods": cfg.get("auth_methods", [])})
+                   "authMethods": cfg.get("auth_methods", []),
+                   "_meta": cfg.get("init_meta")})
 
 
 def with_modes(result):
@@ -189,6 +190,7 @@ while True:
     if msg is None:
         if "saved" in cfg:
             open(cfg["saved"], "w").write("saved")
+        time.sleep(cfg.get("linger_on_eof", 0))
         break
     method, msg_id = msg.get("method"), msg.get("id")
     if method == "initialize":
@@ -207,6 +209,12 @@ while True:
         if cfg.get("mode_on_set_model"):
             update(cfg.get("mode_session", msg["params"]["sessionId"]), {"sessionUpdate": "current_mode_update",
                                                 "currentModeId": cfg["mode_on_set_model"]})
+        if cfg.get("config_mode_on_set_model"):
+            update(msg["params"]["sessionId"], {
+                "sessionUpdate": "config_option_update",
+                "configOptions": [{"id": "mode", "name": "Mode", "category": "mode",
+                                   "type": "select", "currentValue": cfg["config_mode_on_set_model"],
+                                   "options": []}]})
         reply(msg_id, {})
     elif method == "session/set_config_option":
         conf = cfg["model_config"]

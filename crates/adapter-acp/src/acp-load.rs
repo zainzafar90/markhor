@@ -15,6 +15,7 @@ pub async fn await_load(
     id: u64,
     session: &str,
     within: Duration,
+    idle: &Value,
 ) -> Result<Value, CallError> {
     let deadline = Instant::now() + within;
     let mut last_replay: Option<Instant> = None;
@@ -34,7 +35,7 @@ pub async fn await_load(
                     return done;
                 }
             }
-            Err(_) if quiet_at.is_some_and(|at| at <= deadline) => return Ok(json!({})),
+            Err(_) if quiet_at.is_some_and(|at| at <= deadline) => return Ok(idle.clone()),
             Err(_) => return Err(CallError::TimedOut),
         }
     }

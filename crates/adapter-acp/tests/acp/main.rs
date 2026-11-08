@@ -1,5 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "config-update.rs"]
+mod config_update;
 #[path = "fake-acp.rs"]
 mod fake_acp;
 #[path = "acp-launch.rs"]
