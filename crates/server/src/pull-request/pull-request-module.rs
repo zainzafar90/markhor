@@ -14,6 +14,8 @@ pub mod cooldown;
 pub mod deadline;
 #[path = "pull-request-diff.rs"]
 pub mod diff;
+#[path = "pull-request-diff-paged.rs"]
+pub mod diff_paged;
 #[path = "pull-request-diff-read.rs"]
 pub mod diff_read;
 #[path = "pull-request-event.rs"]

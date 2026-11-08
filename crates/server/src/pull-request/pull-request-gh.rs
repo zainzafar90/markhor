@@ -28,15 +28,28 @@ pub async fn stream(
     limits: Limits,
     sink: &mut impl FnMut(&[u8]) -> Flow,
 ) -> Result<bool, PrFailure> {
+    match stream_refusal(dir, args, limits, sink).await? {
+        Ok(capped) => Ok(capped),
+        Err(stderr) => Err(refused(dir, &stderr).await),
+    }
+}
+
+/* a refusal hands stderr back to the caller */
+pub async fn stream_refusal(
+    dir: &Path,
+    args: &[&str],
+    limits: Limits,
+    sink: &mut impl FnMut(&[u8]) -> Flow,
+) -> Result<Result<bool, String>, PrFailure> {
     match run_lines(Tool::Gh, dir, args, limits, sink).await {
         Err(ToolError::Missing(_)) => Err(failure(PrFailureClass::GhMissing)),
         Err(ToolError::Timeout(_)) => Err(failure(PrFailureClass::GhTimeout)),
         Err(ToolError::Failed(error)) => Err(unreadable("gh", error)),
         Ok(Ended::TimedOut) => Err(failure(PrFailureClass::GhTimeout)),
-        Ok(Ended::ByteCap) => Ok(true),
-        Ok(Ended::Stopped) => Ok(false),
-        Ok(Ended::Exited { success: true, .. }) => Ok(false),
-        Ok(Ended::Exited { stderr, .. }) => Err(refused(dir, &stderr).await),
+        Ok(Ended::ByteCap) => Ok(Ok(true)),
+        Ok(Ended::Stopped) => Ok(Ok(false)),
+        Ok(Ended::Exited { success: true, .. }) => Ok(Ok(false)),
+        Ok(Ended::Exited { stderr, .. }) => Ok(Err(stderr)),
     }
 }
 

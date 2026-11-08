@@ -60,6 +60,14 @@ impl Collector {
         }
     }
 
+    /* the file's patch is not available to read */
+    pub fn omit_patch(&mut self) {
+        if let Some(open) = self.current.as_mut() {
+            open.push_bare(b"@@ -0,0 +0,0 @@");
+            open.skipped(1);
+        }
+    }
+
     fn close(&mut self) {
         if let Some(open) = self.current.take() {
             let (file, patch) = settle(open, &mut self.budget);

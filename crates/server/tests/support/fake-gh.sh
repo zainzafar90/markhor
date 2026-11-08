@@ -67,6 +67,14 @@ case "$1 $2" in
     echo "GraphQL: Could not resolve to a PullRequest with the number of $3. (repository.pullRequest)" >&2
     exit 1
     ;;
+  "api --paginate")
+    last="${!#}"
+    number="${last#*/pulls/}"
+    number="${number%%/*}"
+    if [ -f "$dir/files-$number.ndjson" ]; then cat "$dir/files-$number.ndjson"; exit 0; fi
+    echo "HTTP 404: Not Found" >&2
+    exit 1
+    ;;
   "auth status")
     if [ -f "$dir/auth-fails" ]; then
       echo "error connecting to api.github.com" >&2
