@@ -21,6 +21,9 @@ rewritten, not copied verbatim.
   `packages/provider-core/src/server/maintenanceResolver.ts`). pnpm, Volta, mise and Homebrew installs are not ported.
 - `src/transfer/transfer-source-read.rs`: a move refuses a chat over 10,000 blocks instead of cutting it (from
   `apps/server/src/orchestration-v2/http.ts`, `thread_transcript_too_large`).
+- `src/worktree/move/worktree-move-submodules.rs`: a worktree with submodules is not moved or removed. It is one
+  when its admin folder has `modules`, or an index gitlink has a `.git` (from `apps/server/src/vcs/worktreeRemoval.ts`).
+  LFS is not handled.
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

@@ -11,6 +11,7 @@ use crate::op_error::OpError;
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::guards::live_reasons;
 use crate::worktree::move_ignored::require_no_ignored_files;
+use crate::worktree::move_submodules::require_no_submodules;
 use crate::worktree::remove::{Found, find_for_removal, mark_removed, prune};
 use crate::worktree::root::require_managed;
 use crate::worktree::status::{uncommitted_of, unpushed_of};
@@ -84,6 +85,7 @@ pub async fn force_remove(
         ));
     }
 
+    require_no_submodules(dir).await?;
     require_no_ignored_files(dir).await?;
 
     let (files, commits) = (

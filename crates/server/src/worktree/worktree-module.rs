@@ -121,6 +121,9 @@ pub mod env_write;
 #[path = "move/worktree-move-ignored.rs"]
 pub mod move_ignored;
 
+#[path = "move/worktree-move-submodules.rs"]
+pub mod move_submodules;
+
 #[path = "move/worktree-move-flush.rs"]
 pub mod move_flush;
 
@@ -159,6 +162,10 @@ mod move_state_tests;
 #[cfg(test)]
 #[path = "move/worktree-move-guard-tests.rs"]
 mod move_guard_tests;
+
+#[cfg(test)]
+#[path = "move/worktree-move-submodules-tests.rs"]
+mod move_submodules_tests;
 
 #[cfg(test)]
 #[path = "create/worktree-reuse-replay-tests.rs"]
