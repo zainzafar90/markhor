@@ -144,6 +144,12 @@ impl Fleet {
         let Some(slot) = self.slot(id) else {
             return;
         };
+
+        self.record_slot(&slot);
+        self.retire(&slot);
+    }
+
+    fn record_slot(&self, slot: &Slot) {
         /* reads sit under the lock settling uses */
         let mut held = slot.record.lock().unwrap_or_else(PoisonError::into_inner);
         let pairing = match slot.client.session.saved_state() {
