@@ -1,13 +1,9 @@
 import { useState, type ReactElement } from "react";
 
-import type { ShareFormat } from "../contract/transfer/share-contract.ts";
 import { copyLabel } from "../markdown/blocks/markdown-copy.ts";
 import { copyText } from "../ui/browser-copy.ts";
-import { buildShareFile, type ShareFile } from "./share-file.ts";
-import type { ShareTheme } from "./share-html-style.ts";
+import type { ShareFile } from "./share-file.ts";
 import { canShareFile, downloadShareFile, shareFileSheet, type SaveOutcome } from "./share-save.ts";
-import { loadHtmlRenderer } from "./use-html-renderer.ts";
-import type { FullExport } from "./use-share-export.ts";
 
 type Status =
   | { kind: "idle" }
@@ -43,54 +39,27 @@ async function perform(action: Action, file: ShareFile): Promise<Status> {
     : { kind: "done", text: copyLabel(copied) };
 }
 
-/* fetches the whole export, never the cut preview */
-export function ShareActions(props: {
-  format: ShareFormat;
-  theme: ShareTheme | null;
-  ready: boolean;
-  fetchFull(): Promise<FullExport>;
-}): ReactElement {
+/* shares the reviewed file, never a rebuilt one */
+export function ShareActions(props: { file: ShareFile | null }): ReactElement {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const working = status.kind === "working";
   const canSheet = typeof navigator.share === "function";
 
   async function run(action: Action): Promise<void> {
+    if (props.file === null) {
+      return;
+    }
+
     setStatus({ kind: "working" });
-
-    const full = await props.fetchFull();
-
-    if (full.kind === "failed") {
-      setStatus({ kind: "failed", message: full.message });
-      return;
-    }
-
-    let html = null;
-
-    try {
-      if (props.format === "html" && full.result.body.kind === "items") {
-        html = await loadHtmlRenderer(full.result.body.items);
-      }
-    } catch (error) {
-      console.warn("markhor: the share renderer failed to load", error);
-      setStatus({ kind: "failed", message: "Couldn't prepare the HTML file. Try again." });
-      return;
-    }
-
-    const built = buildShareFile(full.result, props.format, props.theme, html);
-
-    setStatus(
-      built.kind === "ok"
-        ? await perform(action, built.file)
-        : { kind: "failed", message: built.reason },
-    );
+    setStatus(await perform(action, props.file));
   }
 
-  const disabled = working || !props.ready;
+  const disabled = working || props.file === null;
 
   return (
     <div className="modal-actions share-actions">
       <span className="share-status" role="status">
-        {status.kind === "working" && "Preparing the file…"}
+        {status.kind === "working" && "Working…"}
         {status.kind === "done" && status.text}
       </span>
       {status.kind === "failed" && (

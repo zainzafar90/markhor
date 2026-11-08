@@ -5,6 +5,7 @@ import {
   buildRequest,
   defaultOptions,
   rangeProblem,
+  reviewRequest,
   setInclude,
   utcOffsetMinutes,
 } from "./share-options.ts";
@@ -41,6 +42,14 @@ test("a range request carries both ends and the readers zone", () => {
   assert.equal(request.from_ordinal, 5);
   assert.equal(request.to_ordinal, 21);
   assert.equal(request.utc_offset_minutes, -300);
+});
+
+test("the review asks for the whole range, never a cut preview", () => {
+  const request = reviewRequest({ ...defaultOptions(5), range: { from: 5, to: 21 } }, 0);
+
+  assert.equal(request.preview, false);
+  assert.equal(request.from_ordinal, 5);
+  assert.equal(request.to_ordinal, 21);
 });
 
 test("turning tool steps off also turns their output off", () => {

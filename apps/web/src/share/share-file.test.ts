@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ShareExport } from "../contract/transfer/share-contract.ts";
 import { parseMarkdown } from "../markdown/parse/markdown-parse.ts";
-import { buildShareFile, shareFileName, type HtmlRenderer } from "./share-file.ts";
+import { buildShareFile, fileToShare, shareFileName, type HtmlRenderer } from "./share-file.ts";
 import { renderShareHtml, type ShareTheme } from "./share-html.ts";
 
 const THEME: ShareTheme = {
@@ -94,4 +94,18 @@ test("an HTML export before the page builder has loaded says so", () => {
   const built = buildShareFile(exported({ kind: "items", items: [] }), "html", THEME, null);
 
   assert.deepEqual(built, { kind: "failed", reason: "The page builder has not loaded." });
+});
+
+test("only the file the review shows can be shared, and only once it is ready", () => {
+  const built = buildShareFile(
+    exported({ kind: "markdown", text: "# hi" }),
+    "markdown",
+    THEME,
+    null,
+  );
+
+  assert.equal(built.kind === "ok" && fileToShare(built, true) === built.file, true);
+  assert.equal(fileToShare(built, false), null);
+  assert.equal(fileToShare(null, true), null);
+  assert.equal(fileToShare({ kind: "failed", reason: "x" }, true), null);
 });

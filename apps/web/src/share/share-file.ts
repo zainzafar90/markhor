@@ -3,7 +3,7 @@ import type { ShareTheme } from "./share-html-style.ts";
 
 export type ShareFile = { name: string; mime: string; text: string };
 
-type BuiltFile = { kind: "ok"; file: ShareFile } | { kind: "failed"; reason: string };
+export type BuiltFile = { kind: "ok"; file: ShareFile } | { kind: "failed"; reason: string };
 
 export type HtmlRenderer = (input: {
   title: string;
@@ -27,6 +27,11 @@ export function shareFileName(title: string, format: ShareFormat): string {
     .replace(/-+$/g, "");
 
   return `${slug === "" ? "chat" : slug}.${TYPES[format].extension}`;
+}
+
+/* only the reviewed file, once ready */
+export function fileToShare(built: BuiltFile | null, ready: boolean): ShareFile | null {
+  return ready && built?.kind === "ok" ? built.file : null;
 }
 
 export function buildShareFile(
