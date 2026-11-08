@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "opencode-approval.rs"]
 mod approval;
 #[path = "approval-edges.rs"]
 mod approval_edges;
@@ -7,20 +8,29 @@ mod approval_edges;
 mod approval_gate;
 #[path = "approval-gate-signal.rs"]
 mod approval_gate_signal;
+#[path = "opencode-busy.rs"]
 mod busy;
+#[path = "opencode-compact.rs"]
 mod compact;
+#[path = "opencode-controls.rs"]
 mod controls;
+#[path = "opencode-diagnostics.rs"]
 mod diagnostics;
+#[path = "opencode-exit.rs"]
 mod exit;
+#[path = "opencode-failures.rs"]
 mod failures;
 #[path = "fake-opencode.rs"]
 mod fake_opencode;
+#[path = "opencode-fork.rs"]
 mod fork;
 #[path = "fork-tail.rs"]
 mod fork_tail;
+#[path = "opencode-form.rs"]
 mod form;
 #[path = "form-edges.rs"]
 mod form_edges;
+#[path = "opencode-interrupt.rs"]
 mod interrupt;
 #[path = "live-shell.rs"]
 mod live_shell;
@@ -40,7 +50,9 @@ mod process_gone;
 mod prompt_id;
 #[path = "prompt-images.rs"]
 mod prompt_images;
+#[path = "opencode-reconcile.rs"]
 mod reconcile;
+#[path = "opencode-reference.rs"]
 mod reference;
 #[path = "retry-stop.rs"]
 mod retry_stop;
@@ -56,6 +68,7 @@ mod shared_server_turns;
 mod shell_live;
 #[path = "shown-text.rs"]
 mod shown_text;
+#[path = "opencode-steer.rs"]
 mod steer;
 #[path = "steer-reconnect.rs"]
 mod steer_reconnect;
@@ -63,7 +76,11 @@ mod steer_reconnect;
 mod steer_retract;
 #[path = "stop-confirm.rs"]
 mod stop_confirm;
+#[path = "opencode-subagents.rs"]
 mod subagents;
+#[path = "opencode-tolerance.rs"]
 mod tolerance;
+#[path = "opencode-turn.rs"]
 mod turn;
+#[path = "opencode-watchdog.rs"]
 mod watchdog;

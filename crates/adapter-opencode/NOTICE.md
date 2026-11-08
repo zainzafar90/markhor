@@ -4,20 +4,20 @@ Parts of this crate are adapted from deesign's `crates/harness/src/opencode/`, w
 from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not copied verbatim.
 Auto-resume and the fence/relay sandboxing were not carried over.
 
-- `src/launch.rs`, `src/auth.rs`, `src/ready.rs`: the `opencode serve --port --hostname 127.0.0.1`
+- `src/opencode-launch.rs`, `src/opencode-auth.rs`, `src/opencode-ready.rs`: the `opencode serve --port --hostname 127.0.0.1`
   launch, the `OPENCODE_PASSWORD` / `OPENCODE_SERVER_PASSWORD` HTTP Basic scheme with user
   `opencode`, and the version-bearing `GET /api/info` readiness probe (from `mod.rs`, `Server::spawn_with`
   and `Protocol::detect`).
-- `src/api.rs`, `src/http.rs`: the v2 routes (`POST /api/session` with `location.directory`,
+- `src/api.rs`, `src/opencode-http.rs`: the v2 routes (`POST /api/session` with `location.directory`,
   `GET /api/session/{id}`, `POST /api/session/{id}/model`, `/prompt`, `/interrupt`,
   `/permission/{id}/reply` with `decision`) and the percent-encoded `x-opencode-directory`
   header (from `mod.rs`).
-- `src/wire.rs`, `src/payload.rs`: the v2 `/api/event` vocabulary (`session.execution.*`,
+- `src/opencode-wire.rs`, `src/opencode-payload.rs`: the v2 `/api/event` vocabulary (`session.execution.*`,
   `session.step.*`, `session.text.delta`, `session.reasoning.delta`, `session.tool.*`,
   `permission.asked`, `session.created`), the tool id keyed by message and call id, and per-step
   tokens from `session.step.ended` instead of the cumulative `session.usage.updated` (from
   `mod.rs` `normalize_v2_frame` and `src/opencode/tests.rs`).
-- `src/sse.rs`: the `Accept: text/event-stream` requirement and `data:` line parsing (from
+- `src/opencode-sse.rs`: the `Accept: text/event-stream` requirement and `data:` line parsing (from
   `mod.rs` `bus_task` and `stream_bus.rs`); bounded reply sizes follow `http_limits.rs`.
 - `tests/fixtures/fake-opencode.py` and `tests/fixtures/scenarios/*.json`: the idea of a scripted
   fake server with the frame shapes above (from `tests/opencode.rs` and `src/opencode/tests.rs`).
