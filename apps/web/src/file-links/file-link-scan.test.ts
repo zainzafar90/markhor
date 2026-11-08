@@ -31,6 +31,11 @@ test("every position form gives the same line and column", () => {
   assert.deepEqual(found("src/a.ts#L12-L20"), ["src/a.ts", 12, null, 20]);
 });
 
+test("a bare line range gives the first and last line", () => {
+  assert.deepEqual(found("src/a.ts#L12-20"), ["src/a.ts", 12, null, 20]);
+  assert.deepEqual(found("src/a.ts:12-20"), ["src/a.ts", 12, null, 20]);
+});
+
 test("a line or column of 0 means no position", () => {
   assert.deepEqual(at("src/a.ts:0"), { path: "src/a.ts", line: null, column: null, endLine: null });
   assert.equal(at("src/a.ts:12:0")?.column, null);
