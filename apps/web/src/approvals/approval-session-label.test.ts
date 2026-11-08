@@ -10,3 +10,7 @@ test("Codex names what it remembers; others keep the plain label", () => {
   assert.equal(sessionLabel("claude", "command"), "Allow for session");
   assert.equal(sessionLabel(null, "file_change"), "Allow for session");
 });
+
+test("ACP agents scope their own always, so the button says always", () => {
+  assert.equal(sessionLabel("acp", "command"), "Always allow");
+});

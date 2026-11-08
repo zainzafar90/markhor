@@ -1,4 +1,7 @@
-use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, TurnEndStatus};
+use markhor_adapter_acp::AcpAdapter;
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus, TurnHandle,
+};
 use markhor_contract::agent_controls::PermissionMode;
 use serde_json::json;
 
@@ -71,6 +74,54 @@ async fn allow_with_no_allow_option_answers_cancelled_and_never_picks_a_reject()
     run_to_end(&mut handle).await;
 
     assert_eq!(agent_answer(&fake), json!({ "outcome": "cancelled" }));
+}
+
+async fn session_card(fake: &FakeAcp) -> (bool, String, (AcpAdapter, TurnHandle)) {
+    let (adapter, mut handle) = start(fake, PermissionMode::Ask);
+
+    loop {
+        match handle.events.recv().await {
+            Some(AdapterEvent::ApprovalRequested {
+                native_id,
+                can_allow_session,
+                ..
+            }) => return (can_allow_session, native_id, (adapter, handle)),
+            Some(AdapterEvent::Ended { .. }) | None => panic!("no approval was requested"),
+            Some(_) => {}
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_always_option_offers_allow_for_session_and_selects_it() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &ALL)] }));
+    let (offered, native_id, (_adapter, mut handle)) = session_card(&fake).await;
+
+    assert!(offered);
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            answer: ApprovalAnswer::AllowSession,
+        })
+        .await
+        .unwrap();
+    run_to_end(&mut handle).await;
+
+    assert_eq!(
+        agent_answer(&fake),
+        json!({ "outcome": "selected", "optionId": "always" })
+    );
+}
+
+#[tokio::test]
+async fn no_always_option_means_no_allow_for_session() {
+    let options = [("once", "allow_once"), ("no", "reject_once")];
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &options)] }));
+    let (offered, _, _handle) = session_card(&fake).await;
+
+    assert!(!offered);
 }
 
 #[tokio::test]

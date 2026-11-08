@@ -1,4 +1,41 @@
 use super::*;
+use crate::mcp::sessions::McpScope;
+use markhor_contract::ids::{ConversationId, RunId};
+
+#[tokio::test]
+async fn an_old_scope_stays_stale_after_off_then_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("db")).await.unwrap();
+    let sessions = McpSessions::default();
+    let project = ProjectId::new_v7();
+
+    store
+        .write(move |tx| {
+            tx.execute(
+                "INSERT INTO projects (project_id, name, path, default_harness,
+                     created_at, last_active_at) VALUES (?1, 'p', '/tmp', 'fake', 'now', 'now')",
+                [project.to_string()],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+    set_enabled(&store, &sessions, project, true).await.unwrap();
+
+    let old = McpScope {
+        conversation_id: ConversationId::new_v7(),
+        run_id: RunId::new_v7(),
+        project_id: project,
+        generation: sessions.generation(project),
+    };
+
+    set_enabled(&store, &sessions, project, false).await.unwrap();
+    set_enabled(&store, &sessions, project, true).await.unwrap();
+
+    assert!(store.read(move |c| is_enabled(c, project)).await.unwrap());
+    assert!(!sessions.is_current(old));
+}
 
 #[tokio::test]
 async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
