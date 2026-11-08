@@ -5,6 +5,7 @@ import { readPrList } from "./pull-request-list-contract.ts";
 import { fail, readExact, readTag } from "../contract-reader.ts";
 import {
   PR_VERDICTS,
+  readOpenPrChat,
   readPrLineComment,
   readPrWriteReply,
   type PrWrite,
@@ -90,6 +91,7 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-edit.json": readPrWriteRequest,
   "pr-write-rerun.json": readPrWriteRequest,
   "pr-write-open.json": readPrWriteRequest,
+  "pr-chat-open.json": readOpenPrChat,
   "reply-pr-write.json": readPrWriteReply,
   "reply-pr-drafts.json": readPrDraftList,
   "event-pr-updated.json": readEvent,

@@ -8,6 +8,7 @@ rewritten, not copied verbatim.
   `mergeProviderInstanceEnvironment` and `pathExpansion.ts`).
 - `src/session-folder-key.rs`: keying a project folder by `dev:ino` from one stat, falling back to its real path
   (from `apps/server/src/project/AgentSessionScanner.ts` `directoryIdentity` and the project merge).
+- `src/pull-request-chat.rs`: the open-in-worktree request for a pull request (from `GitManager.ts` `preparePullRequestThread`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

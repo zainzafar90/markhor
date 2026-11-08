@@ -1,6 +1,7 @@
 use markhor_contract::pull_request_conversation::PrConversation;
 use markhor_contract::pull_request_facts::PrFailure;
 
+use crate::git::gh_host::checks_query;
 use crate::pull_request::checks::{self, ChecksRead, build_checks};
 use crate::pull_request::gh::{JSON_CAP, read_text};
 use crate::pull_request::json::unreadable;
@@ -43,7 +44,13 @@ async fn graphql(
 
 pub async fn read_checks(scope: Scope<'_>, number: u64) -> Result<ChecksRead, PrFailure> {
     let page = move |after: Option<String>| async move {
-        let text = graphql(scope, checks::QUERY, number, &[("after", &after)]).await?;
+        let text = graphql(
+            scope,
+            &checks_query(scope.dir, checks::QUERY),
+            number,
+            &[("after", &after)],
+        )
+        .await?;
 
         checks::parse_pull(&text)
     };

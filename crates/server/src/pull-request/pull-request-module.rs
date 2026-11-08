@@ -52,6 +52,8 @@ pub mod threads_shape;
 pub mod time;
 #[path = "pull-request-view.rs"]
 pub mod view;
+#[path = "pull-request-chat.rs"]
+pub mod chat;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-check.rs"]

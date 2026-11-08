@@ -14,6 +14,7 @@ use crate::http::git_routes::git_router;
 use crate::http::handoff_routes::handoff_router;
 use crate::http::preview_routes::preview_router;
 use crate::http::project_search_routes::project_search_router;
+use crate::http::pull_request_chat_routes::pull_request_chat_router;
 use crate::http::pull_request_routes::pull_request_router;
 use crate::http::pull_request_write_routes::pull_request_write_router;
 use crate::http::push_routes::push_router;
@@ -33,6 +34,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(worktree_router())
         .merge(pull_request_router())
         .merge(pull_request_write_router())
+        .merge(pull_request_chat_router())
         .merge(checkpoint_router())
         .merge(rewind_router())
         .merge(turn_diff_router())

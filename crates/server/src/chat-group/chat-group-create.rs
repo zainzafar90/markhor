@@ -1,3 +1,5 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/ThreadLaunchService.ts */
+
 use std::path::Path;
 
 use futures::future::join_all;
@@ -5,6 +7,7 @@ use markhor_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupPlaceme
 
 use crate::chat_group::check::{Checked, Pending, check_group};
 use crate::chat_group::plan::{Plan, plan_group};
+use crate::conversation::title::auto_title;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};
@@ -102,11 +105,12 @@ async fn prepare_one(
         return Prepared::Ready(None);
     };
 
+    let branch_title = auto_title(&body.text);
     let request = AddRequest {
         project: Path::new(&project.path),
         project_id: project.project_id,
         conversation_id: planned.target.conversation_id,
-        title: None,
+        title: branch_title.as_deref(),
         base: body.base.as_deref(),
         config,
         copy_paths,

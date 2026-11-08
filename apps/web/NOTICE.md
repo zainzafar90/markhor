@@ -32,3 +32,4 @@
   (`apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `src/transcript/command-label/` ports the shell, PowerShell, cd, env and sudo unwrapping and its tests from T3 Code
   (`packages/client-runtime/src/work-log/commandLabel.ts`, `commandLabel.test.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `src/contract/git/pull-request-write-contract.ts` (`OpenPrChat`): the open-in-worktree request for a pull request (from T3 Code `apps/server/src/git/GitManager.ts` `preparePullRequestThread`), Copyright (c) 2026 T3 Tools Inc., MIT License.

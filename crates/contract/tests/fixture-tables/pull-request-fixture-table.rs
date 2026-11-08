@@ -1,4 +1,5 @@
 use markhor_contract::event::EventEnvelope;
+use markhor_contract::pull_request_chat::OpenPrChat;
 use markhor_contract::pull_request_detail::{PrDetail, PrPatchReply};
 use markhor_contract::pull_request_draft::PrDraftList;
 use markhor_contract::pull_request_list::PrList;
@@ -23,6 +24,7 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-edit", assert_round_trip::<PrWriteRequest>),
     ("pr-write-rerun", assert_round_trip::<PrWriteRequest>),
     ("pr-write-open", assert_round_trip::<PrWriteRequest>),
+    ("pr-chat-open", assert_round_trip::<OpenPrChat>),
     ("reply-pr-write", assert_round_trip::<PrWriteReply>),
     ("reply-pr-drafts", assert_round_trip::<PrDraftList>),
     ("event-pr-updated", assert_round_trip::<EventEnvelope>),

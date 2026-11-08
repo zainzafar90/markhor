@@ -82,6 +82,8 @@ pub mod project_search_routes;
 pub mod pull_request_route_input;
 #[path = "git/pull-request-routes.rs"]
 pub mod pull_request_routes;
+#[path = "git/pull-request-chat-routes.rs"]
+pub mod pull_request_chat_routes;
 #[path = "git/pull-request-write-routes.rs"]
 pub mod pull_request_write_routes;
 #[path = "gateway/push-routes.rs"]

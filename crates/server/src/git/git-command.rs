@@ -79,7 +79,7 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
-    command
+    crate::git::gh_host::with_host(tool, dir, command)
 }
 
 pub fn spawn(tool: Tool, dir: &Path, args: &[&str]) -> Result<Child, ToolError> {
