@@ -139,6 +139,15 @@ mod tests {
     }
 
     #[test]
+    fn a_recorded_idle_state_is_not_busy_but_compacting_or_queued_is() {
+        let state = |compacting: bool, pending: u64| json!({ "isStreaming": false, "isCompacting": compacting, "pendingMessageCount": pending });
+
+        assert_eq!(native_busy(&state(false, 0)), Ok(false));
+        assert_eq!(native_busy(&state(true, 0)), Ok(true));
+        assert_eq!(native_busy(&state(false, 1)), Ok(true));
+    }
+
+    #[test]
     fn only_our_extension_command_proves_the_guard() {
         let ours = json!({ "commands": [{ "name": GUARD_COMMAND, "source": "extension" }] });
         let prompt = json!({ "commands": [{ "name": GUARD_COMMAND, "source": "prompt" }] });
