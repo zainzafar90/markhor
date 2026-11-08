@@ -19,11 +19,22 @@ use crate::reference::ReferenceGuard;
 use crate::refresh_lock::RefreshLock;
 use crate::spawn_extras::apply_spawn;
 
-/* nested Claude markers change CLI behaviour */
-pub(crate) const NESTED_MARKERS: [&str; 4] = [
+/* ported from T3 Code (MIT): apps/server/src/provider/Drivers/ClaudeHome.ts */
+/* host session markers make a child act as that session */
+pub(crate) const NESTED_MARKERS: [&str; 14] = [
     "CLAUDECODE",
     "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_CODE_SSE_PORT",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_HOST_SESSION_ID",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_DESKTOP_APP_VERSION",
+    "CLAUDE_EFFORT",
+    "CLAUDE_PID",
     "CLAUDE_AGENT_SDK_VERSION",
 ];
 
