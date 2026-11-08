@@ -6,7 +6,7 @@ import { moveChoices } from "./transfer-machines.ts";
 import { TransferSheetBody } from "./transfer-sheet-body.tsx";
 import "../styles/transfer.css";
 
-export type TransferSheetProps = {
+type TransferSheetProps = {
   conversationId: string;
   title: string;
   sourceEnvKey: string;

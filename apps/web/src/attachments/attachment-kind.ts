@@ -2,7 +2,7 @@ export const IMAGE_MIMES = ["image/png", "image/jpeg", "image/gif", "image/webp"
 
 export type ImageMime = (typeof IMAGE_MIMES)[number];
 
-export type FileIntake =
+type FileIntake =
   | { kind: "image"; mime: ImageMime }
   | { kind: "heic" }
   | { kind: "file"; mime: string };

@@ -9,7 +9,7 @@ import type { MarkhorServer } from "./markhor-client.ts";
 const START_TIMEOUT_MS = 30_000;
 const OPEN_URL = /^http:\/\/(127\.0\.0\.1:\d+)\/#token=([0-9a-f]+)$/;
 
-export type FakeMarkhor = { server: MarkhorServer; stop(): Promise<void> };
+type FakeMarkhor = { server: MarkhorServer; stop(): Promise<void> };
 
 function exited(child: ChildProcess, ms: number): Promise<boolean> {
   if (child.exitCode !== null || child.signalCode !== null) {

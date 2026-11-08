@@ -40,7 +40,7 @@ private const val GONE = "That server is no longer paired."
 
 fun MarkhorModel.client(serverId: String): MarkhorClient? = core?.client(serverId)
 
-/* a sheet stays with the pairing that opened it */
+/* sheet stays with the pairing that opened it */
 fun MarkhorModel.bind(serverId: String): ServerBinding = ServerBinding(serverId, core?.pairingTicket(serverId))
 
 fun MarkhorModel.openChat(ref: ChatRef): Result<ChatHandle> = runCatching {

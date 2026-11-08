@@ -13,7 +13,7 @@ export type PatchSession = Pick<AppSession, "api" | "environment" | "reportUnaut
 
 export type PatchSpan = { runId: string; until: TurnUntil; tree: string };
 
-export type TurnPatchLoad = { kind: "ok"; patch: DiffPatch } | Failed<TurnPatchReply>;
+type TurnPatchLoad = { kind: "ok"; patch: DiffPatch } | Failed<TurnPatchReply>;
 
 /* patch fixed per tree: never stale; unmount aborts */
 export function turnPatchQuery(

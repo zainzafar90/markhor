@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "../ui/use-reduced-motion.ts";
 
-export type RevealPoint = { x: number; y: number };
+type RevealPoint = { x: number; y: number };
 
 const REVEAL_MS = 620;
 const REVEAL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";

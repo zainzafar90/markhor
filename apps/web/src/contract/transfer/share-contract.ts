@@ -2,7 +2,7 @@ import { fail, readExact, readTag, readUuid, type Reader } from "../contract-rea
 
 export type ShareFormat = "markdown" | "html";
 
-export const SHARE_FORMATS: readonly ShareFormat[] = ["markdown", "html"];
+const SHARE_FORMATS: readonly ShareFormat[] = ["markdown", "html"];
 
 export type ShareInclude = {
   tools: boolean;
@@ -31,7 +31,7 @@ export type ShareItem =
   | { kind: "thinking"; text: string }
   | { kind: "notice"; text: string };
 
-export type ShareBody = { kind: "markdown"; text: string } | { kind: "items"; items: ShareItem[] };
+type ShareBody = { kind: "markdown"; text: string } | { kind: "items"; items: ShareItem[] };
 
 export type ShareExport = {
   environment_id: string;

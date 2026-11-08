@@ -30,8 +30,8 @@ export type ScheduleForm = {
   limitGuardPercent: number;
 };
 
-export const DEFAULT_CATCH_UP_MINUTES = 60;
-export const DEFAULT_LIMIT_GUARD_PERCENT = 95;
+const DEFAULT_CATCH_UP_MINUTES = 60;
+const DEFAULT_LIMIT_GUARD_PERCENT = 95;
 
 export function emptyForm(timeZone: string): ScheduleForm {
   return {

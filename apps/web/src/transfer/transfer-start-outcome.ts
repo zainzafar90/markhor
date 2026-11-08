@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import { lostReplyLead, workspaceErrorCopy, type Failure } from "../errors/workspace-error-copy.ts";
 
@@ -8,7 +8,7 @@ export function failureText(result: Failure): string {
   return workspaceErrorCopy(result, HUB);
 }
 
-export type StartOutcome =
+type StartOutcome =
   | { kind: "tracking"; view: TransferView }
   /* keepId: hub may hold the move; reuse id */
   | { kind: "failed"; message: string; keepId: boolean };

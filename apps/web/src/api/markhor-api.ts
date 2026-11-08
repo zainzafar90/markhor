@@ -27,7 +27,6 @@ import type { ModelsReply } from "../contract/agent/model-list-contract.ts";
 import type { QuestionAnswerBody, QuestionReply } from "../contract/run/question-contract.ts";
 import type {
   AcceptedReply,
-  ErrorReply,
   OkReply,
   SendAgainReply,
   ResolveCommand,
@@ -64,15 +63,9 @@ import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { WorktreeApi } from "../worktrees/worktree-api.ts";
+import type { ApiResult } from "./api-result.ts";
+import type { ConnectionState, StopStream } from "./stream-state.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
-
-export type ApiResult<T> =
-  | { kind: "ok"; status: number; value: T }
-  | { kind: "rejected"; status: number; error: ErrorReply; retryAfterMs: number | null }
-  /* reason is for logs only */
-  | { kind: "unknown"; reason: string; unreadable?: true };
-
-export type ConnectionState = "connected" | "reconnecting" | "offline";
 
 export type StreamHandlers = {
   onEvent(event: MarkhorEvent): void;
@@ -84,8 +77,6 @@ export type StreamHandlers = {
   onConnection(state: ConnectionState): void;
   onUnauthorized(): void;
 };
-
-export type StopStream = () => void;
 
 export type MarkhorApi = WorkspaceApi &
   UsageApi &

@@ -5,7 +5,7 @@ import type { Block } from "../contract/run/block-contract.ts";
 import { blobQuery } from "../transcript/store/blob-queries.ts";
 import { planSource, readPlan } from "./plan-card-model.ts";
 
-export type PlanText =
+type PlanText =
   | { kind: "ready"; markdown: string; cut: boolean }
   | { kind: "loading" }
   | { kind: "failed"; message: string }

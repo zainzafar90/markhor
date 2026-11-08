@@ -6,7 +6,7 @@ import type { CommitDraft } from "./commit-draft.ts";
 import { commitTemplate, messageToSend } from "./publish-copy.ts";
 
 /* null files means every change, as on server */
-export function commitBody(
+function commitBody(
   title: string,
   files: readonly GitChangedFile[],
   ticked: ReadonlySet<string>,

@@ -120,7 +120,7 @@ function raiseAll(
 }
 
 /* raises any failing foreground; backgrounds stay as seeded */
-export function hardenColors(colors: ThemeColors): ThemeColors {
+function hardenColors(colors: ThemeColors): ThemeColors {
   const out = { ...colors };
 
   raiseAll(out, TEXT_PAIRS, MIN_TEXT_CONTRAST);

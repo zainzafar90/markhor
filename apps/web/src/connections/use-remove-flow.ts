@@ -4,9 +4,9 @@ import type { ForgetResult } from "../environments/forget-server-data.ts";
 import { canManage, type ServerRow } from "./server-rows.ts";
 import { useRemoveServer, type RemoveOutcome } from "./use-remove-server.ts";
 
-export type RemoveNotice = { text: string; retry: (() => void) | null };
+type RemoveNotice = { text: string; retry: (() => void) | null };
 
-export type RemoveFlow = {
+type RemoveFlow = {
   removing: ServerRow | null;
   pending: boolean;
   notice: RemoveNotice | null;

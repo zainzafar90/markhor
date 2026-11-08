@@ -17,7 +17,7 @@ const images = createImageCache<LoadedImage>({
   now: () => Date.now(),
 });
 
-export type LocalImageState =
+type LocalImageState =
   | { kind: "label" }
   | { kind: "loading" }
   | { kind: "not_found"; path: string }

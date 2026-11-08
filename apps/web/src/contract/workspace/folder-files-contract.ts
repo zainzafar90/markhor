@@ -1,6 +1,6 @@
 import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
 
-export const FILE_SOURCES = ["git", "walk"] as const;
+const FILE_SOURCES = ["git", "walk"] as const;
 
 export type FileSource = (typeof FILE_SOURCES)[number];
 
@@ -17,7 +17,7 @@ export type FolderFiles = {
   truncated: boolean;
 };
 
-export const LINE_ENDINGS = ["lf", "crlf", "mixed", "none"] as const;
+const LINE_ENDINGS = ["lf", "crlf", "mixed", "none"] as const;
 
 export type LineEnding = (typeof LINE_ENDINGS)[number];
 
@@ -148,7 +148,7 @@ export function readFileText(value: unknown): FileText {
 }
 
 /* the edit cap; bigger files open read-only */
-export const MAX_EDIT_BYTES = 1024 * 1024;
+const MAX_EDIT_BYTES = 1024 * 1024;
 
 /* editable only when bytes can round-trip */
 function checkEditable(file: FileText): FileText {

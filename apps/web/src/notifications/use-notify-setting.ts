@@ -34,7 +34,7 @@ async function permissionFor(current: Permission): Promise<Permission> {
   }
 }
 
-export type NotifySetting = {
+type NotifySetting = {
   state: NotifyState;
   change(on: boolean): Promise<void>;
 };

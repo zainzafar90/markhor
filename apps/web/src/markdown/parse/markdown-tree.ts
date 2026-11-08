@@ -25,7 +25,7 @@ export type CodeSpan = { tone: string | null; text: string };
 
 export type CodeLine = CodeSpan[];
 
-export type TaskState = "none" | "checked" | "unchecked";
+type TaskState = "none" | "checked" | "unchecked";
 
 export type TableAlign = "left" | "right" | "center" | null;
 

@@ -18,7 +18,7 @@ export function hitRange(
   return { first: line - 1, last: last - 1 };
 }
 
-export type ViewerTarget = {
+type ViewerTarget = {
   path: string;
   rootId?: RootId;
   line?: number | null;

@@ -14,7 +14,7 @@ import type { MachineInfo } from "./onboarding-machines-model.ts";
 import type { FlowKind } from "./use-onboarding-device.ts";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
-export type PageProps = {
+type PageProps = {
   step: Step;
   kind: FlowKind;
   canNotify: boolean;

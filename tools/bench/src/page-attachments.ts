@@ -3,7 +3,7 @@ export type FileSpec =
   | { kind: "png" | "jpeg"; name: string; width: number; height: number; noiseWidth: number }
   | { kind: "bytes"; name: string; size: number };
 
-export type Milestone = "tile" | "thumbnail" | "ready";
+type Milestone = "tile" | "thumbnail" | "ready";
 
 /* performance.now stamps at paint; null: never reached */
 export type AddTimes = {

@@ -1,4 +1,4 @@
-export type FindProbe = {
+type FindProbe = {
   lastInput: number;
   countMs: number | null;
   partialMs: number | null;

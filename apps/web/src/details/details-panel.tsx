@@ -21,7 +21,7 @@ import { DetailsFold } from "./details-fold.tsx";
 import { DetailsTodos } from "./details-todos.tsx";
 import { WorktreeRows } from "./details-worktree-rows.tsx";
 
-export type DetailsPanelProps = {
+type DetailsPanelProps = {
   conversationId: string;
   workspace: ChatWorkspace;
   projectId: string | null;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { addressText, openOutcome, serverText, stoppedText } from "./preview-outcome.ts";

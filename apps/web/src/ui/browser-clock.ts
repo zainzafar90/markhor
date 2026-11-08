@@ -1,4 +1,4 @@
-export type BrowserClock = {
+type BrowserClock = {
   now(): number;
   later(fn: () => void, ms: number): () => void;
   every(fn: () => void, ms: number): () => void;

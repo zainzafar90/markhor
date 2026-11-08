@@ -10,7 +10,7 @@ export type ComposerSteerResult =
   | { kind: "broken"; key: string; message: string }
   | { kind: "unsaved"; message: string };
 
-export type ComposerSteerDeps = SteerDeps & {
+type ComposerSteerDeps = SteerDeps & {
   storage: StorageLike;
   /* true: saved; false: box held it; throws: unsaved */
   restore(text: string): boolean;

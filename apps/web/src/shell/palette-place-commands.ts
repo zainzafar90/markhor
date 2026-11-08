@@ -1,8 +1,8 @@
 import type { ActionId } from "../palette/palette-item.ts";
-import type { PaletteInputs } from "./palette-commands.ts";
+import type { PaletteInputs } from "./palette-inputs.ts";
 import { settingsView } from "./use-main-view.ts";
 
-export type PlaceAction = Extract<
+type PlaceAction = Extract<
   ActionId,
   | "agents"
   | "connections"

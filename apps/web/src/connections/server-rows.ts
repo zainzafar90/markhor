@@ -2,7 +2,7 @@ import type { EnvironmentRef } from "../app/app-session.ts";
 import type { Pairing } from "../environments/environment-pairing.ts";
 import { pairingName } from "../environments/pairing-edit.ts";
 
-export type ServerKind = "current" | "peer" | "paired";
+type ServerKind = "current" | "peer" | "paired";
 
 export type ServerRow = {
   key: string;

@@ -1,4 +1,4 @@
-export type PairInput =
+type PairInput =
   | { kind: "code"; code: string }
   | { kind: "token"; token: string }
   | { kind: "invalid"; reason: string };

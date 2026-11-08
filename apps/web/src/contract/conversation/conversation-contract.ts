@@ -23,13 +23,7 @@ import { type ChatMove } from "../transfer/transfer-link-contract.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
-export const CONVERSATION_STATUSES = [
-  "idle",
-  "queued",
-  "running",
-  "paused",
-  "needs_attention",
-] as const;
+const CONVERSATION_STATUSES = ["idle", "queued", "running", "paused", "needs_attention"] as const;
 
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
 
@@ -42,7 +36,7 @@ export const CONVERSATION_MODES = ["in_folder", "worktree"] as const;
 
 export type ConversationMode = (typeof CONVERSATION_MODES)[number];
 
-export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
+const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
 export type AttentionKind = (typeof ATTENTION_KINDS)[number];
 

@@ -7,7 +7,7 @@ import { turnDiffQuery, turnListQuery } from "../git/use-turn-diffs.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { dotPaths, lastTurnRun, nextSeen, type SeenFiles } from "./file-tree-changed.ts";
 
-export type ChangedFiles = {
+type ChangedFiles = {
   dots: ReadonlySet<string>;
   /* an opened file loses its dot */
   markSeen(path: string): void;

@@ -13,7 +13,7 @@ export function splitName(name: string): { head: string; tail: string } {
   return { head: name.slice(0, -TAIL_CHARS), tail: name.slice(-TAIL_CHARS) };
 }
 
-export type TreeNotes = {
+type TreeNotes = {
   /* the list was cut at the cap */
   cut: string | null;
   /* what a walk leaves out, outside git */

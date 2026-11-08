@@ -42,7 +42,7 @@ export type ForkReply = {
   truncated: boolean;
 };
 
-export function readRewindState(value: unknown, path: string): RewindState {
+function readRewindState(value: unknown, path: string): RewindState {
   const state = readExact(value, path, [
     "rewind_id",
     "from_ordinal",

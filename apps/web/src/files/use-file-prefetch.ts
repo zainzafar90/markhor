@@ -6,15 +6,9 @@ import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { warmFileViewer } from "../shell/pane-chunks.ts";
 import { createDwell, type Timers } from "./file-prefetch-dwell.ts";
 import { createPrefetcher } from "./file-prefetch.ts";
+import type { PrefetchHandlers } from "./file-prefetch-handlers.ts";
 import { fileTextQuery } from "./files-queries.ts";
 import { viewerKind } from "./file-viewer-kind.ts";
-
-export type PrefetchHandlers = {
-  onPointerEnter(): void;
-  onPointerLeave(): void;
-  onFocus(): void;
-  onBlur(): void;
-};
 
 const BROWSER_TIMERS: Timers = {
   set: (run, ms) => window.setTimeout(run, ms),

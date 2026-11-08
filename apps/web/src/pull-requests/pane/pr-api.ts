@@ -1,5 +1,5 @@
 import { json, projectPath, queryString, type HttpCall } from "../../api/http-call.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { readChecks, type PrChecks } from "../../contract/git/pull-request-checks-contract.ts";
 import {
   readPrDetail,
@@ -12,7 +12,7 @@ import { readPrList, type PrList } from "../../contract/git/pull-request-list-co
 
 const DETAIL_MS = 25_000;
 
-export type PrPatchRequest = { path: string; head: string };
+type PrPatchRequest = { path: string; head: string };
 
 export type PrApi = {
   getPrList(projectId: string, cursor: string | null, refresh: boolean): Promise<ApiResult<PrList>>;

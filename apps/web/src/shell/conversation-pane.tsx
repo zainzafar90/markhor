@@ -6,7 +6,7 @@ import type { PanelTab } from "./panel-memory.ts";
 import { Creating, EmptyPane, NotFound } from "./conversation-pane-states.tsx";
 import { ConversationView } from "./conversation-view.tsx";
 
-export type PaneProps = {
+type PaneProps = {
   conversationId: string | null;
   workspace: ChatWorkspace | null;
   creation: CreationState | undefined;

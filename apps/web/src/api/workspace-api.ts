@@ -23,12 +23,12 @@ import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/git/turn-diff-contract.ts";
 import type { TurnPatchReply } from "../contract/git/turn-patch-contract.ts";
 import type { RemoveWorktreeReply, WorktreeList } from "../contract/git/worktree-contract.ts";
-import type { ApiResult } from "./markhor-api.ts";
+import type { ApiResult } from "./api-result.ts";
 
-export type ProjectQuery = { q: string; cursor: string | null };
+type ProjectQuery = { q: string; cursor: string | null };
 
 /* path is relative to the environment's home */
-export type BrowseQuery = { path: string; q: string; cursor: string | null };
+type BrowseQuery = { path: string; q: string; cursor: string | null };
 
 /* now scope names the tree its list used */
 export type TurnPatchRequest = {

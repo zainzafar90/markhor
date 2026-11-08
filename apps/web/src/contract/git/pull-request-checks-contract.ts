@@ -2,7 +2,7 @@ import { readExact } from "../contract-reader.ts";
 import { CHECKS_SUMMARIES, type ChecksSummary } from "./git-status-contract.ts";
 import { readCut, type PrCut } from "./pull-request-facts-contract.ts";
 
-export const PR_CHECK_STATES = ["failing", "pending", "passing", "skipped", "cancelled"] as const;
+const PR_CHECK_STATES = ["failing", "pending", "passing", "skipped", "cancelled"] as const;
 
 export type PrCheckState = (typeof PR_CHECK_STATES)[number];
 

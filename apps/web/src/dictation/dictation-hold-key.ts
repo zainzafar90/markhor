@@ -7,7 +7,7 @@ import {
 
 export type HoldKeyEvent = KeyEventLike & Pick<KeyboardEvent, "repeat">;
 
-export type HoldKeyAction = "press" | "repeat" | "release" | "none";
+type HoldKeyAction = "press" | "repeat" | "release" | "none";
 
 const MODIFIER_OF: Record<string, keyof Combo> = {
   Meta: "meta",

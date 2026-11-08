@@ -4,7 +4,7 @@ import type { SessionRow } from "../contract/transfer/session-import-contract.ts
 /* the agents whose session files Markhor reads */
 const IMPORTABLE: readonly Harness[] = ["claude", "codex"];
 
-export type RowState =
+type RowState =
   | { kind: "ready" }
   | { kind: "in_markhor"; conversationId: string }
   | { kind: "greyed"; reason: string };

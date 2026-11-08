@@ -1,6 +1,6 @@
 export type SaveBase = { text: string; hash: string };
 
-export type EditorPhase =
+type EditorPhase =
   | { kind: "editing" }
   | { kind: "saving" }
   | { kind: "conflict" }

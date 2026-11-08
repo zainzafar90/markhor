@@ -10,7 +10,7 @@ const THREADS = Array.from({ length: 20 }, (_, index) =>
   ),
 );
 
-/* S30: stage 20 threads into an open composer */
+/* stage 20 threads into an open composer */
 export function stageTwentyThreads(): void {
   let text = "my notes";
   const stop = registerUpdater("bench-chat", (change) => {

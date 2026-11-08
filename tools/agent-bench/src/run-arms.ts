@@ -18,7 +18,7 @@ import { chatByRole, withChat, type RunState } from "./run-state.ts";
 import { loadState, readTextIfExists, runDir, writeAtomic } from "./run-store.ts";
 import { applyPatch, baseRepoPath, cloneForGrade, commitAll } from "./task-repo.ts";
 
-export const REVIEW_MODE = "worktree-on-candidate-commit";
+const REVIEW_MODE = "worktree-on-candidate-commit";
 
 async function taskProject(handle: RunHandle): Promise<string> {
   const { roots, plan, server } = handle.context;

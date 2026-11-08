@@ -1,7 +1,7 @@
 import { MAX_THUMBNAIL_BYTES } from "../contract/workspace/attachment-contract.ts";
 import type { ImageSize } from "./image-header.ts";
 
-export const THUMBNAIL_EDGE = 320;
+const THUMBNAIL_EDGE = 320;
 
 const QUALITIES = [0.82, 0.7, 0.58, 0.46, 0.34, 0.22] as const;
 

@@ -2,14 +2,11 @@ import { hasCommand } from "../find/find-keys.ts";
 
 type KeyEvent = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
 
-export type MoveKey = "ArrowDown" | "ArrowUp" | "PageDown" | "PageUp";
+type MoveKey = "ArrowDown" | "ArrowUp" | "PageDown" | "PageUp";
 
 export type OpenHow = "viewer" | "editor" | "insert";
 
-export type ResultKey =
-  | { kind: "move"; key: MoveKey }
-  | { kind: "open"; how: OpenHow }
-  | { kind: "none" };
+type ResultKey = { kind: "move"; key: MoveKey } | { kind: "open"; how: OpenHow } | { kind: "none" };
 
 const MOVE_KEYS: readonly string[] = ["ArrowDown", "ArrowUp", "PageDown", "PageUp"];
 

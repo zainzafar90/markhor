@@ -1,11 +1,12 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import {
   MAX_CHUNK_BYTES,
   type AttachmentStatus,
   type NewAttachment,
 } from "../contract/workspace/attachment-contract.ts";
-import type { OutboxClock } from "../send/send-outbox.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 
 export type UploadDeps = {
@@ -13,9 +14,9 @@ export type UploadDeps = {
   clock: Pick<OutboxClock, "setTimeout">;
 };
 
-export type UploadJob = { conversationId: string; body: NewAttachment; blob: Blob };
+type UploadJob = { conversationId: string; body: NewAttachment; blob: Blob };
 
-export type UploadHooks = {
+type UploadHooks = {
   cancelled(): boolean;
   progress(sent: number): void;
   /* a transient failure; it retries on its own */

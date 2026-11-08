@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
-import type { ApiResult, MarkhorApi } from "../../api/markhor-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import { refreshWorktreeAction, type ActionRefresh } from "./worktree-action-refresh.ts";
 import { refusalText } from "./worktree-refusal-text.ts";

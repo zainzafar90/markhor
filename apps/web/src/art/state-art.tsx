@@ -18,7 +18,7 @@ export const CRACKED_GARDEN = [
   "└───────┴───────┘",
 ].join("\n");
 
-export type StateArtProps = {
+type StateArtProps = {
   art?: string;
   title?: string;
   className?: string;

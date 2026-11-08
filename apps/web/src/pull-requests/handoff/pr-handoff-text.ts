@@ -19,7 +19,7 @@ const HIDDEN_CHARACTERS = new RegExp(
 const LINK = /https?:\/\/[^\s<>()[\]"'`]+/gi;
 const TRAILING = /[.,;:!?]+$/;
 
-export const LINK_REMOVED = "[link removed]";
+const LINK_REMOVED = "[link removed]";
 
 /* untrusted text: strip hidden, bidi, control characters */
 export function sanitize(text: string): string {
@@ -40,7 +40,7 @@ export function quoteLines(text: string): string {
     .join("\n");
 }
 
-export type Clipped = { text: string; cut: boolean };
+type Clipped = { text: string; cut: boolean };
 
 export function clipChars(text: string, max: number): Clipped {
   const points = Array.from(text);

@@ -1,6 +1,6 @@
 import { useEffect, useState, type PointerEvent, type RefObject } from "react";
 
-export type TapReveal = {
+type TapReveal = {
   open: boolean;
   /* touch only; a mouse reveals by hover */
   onBubblePointerUp(event: PointerEvent): void;

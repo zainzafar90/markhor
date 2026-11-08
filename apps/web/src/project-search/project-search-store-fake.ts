@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
 import type { ParsedQuery, SearchInput } from "./project-search-queries.ts";
 

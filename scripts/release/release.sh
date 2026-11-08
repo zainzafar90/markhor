@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Builds Markhor for macOS (universal, with the menu bar app) and Linux (x86_64 and arm64), and with --publish uploads the packages to the
-# public releases repo that https://markhor.cc/install downloads from. Run on a Mac from a clean checkout.
 #   scripts/release/release.sh [--publish]
-# Linux builds need zig and cargo-zigbuild: brew install zig cargo-zigbuild
+# needs: brew install zig cargo-zigbuild
 set -euo pipefail
 
 releases_repo="zainzafar90/markhor-releases"
@@ -22,7 +20,6 @@ command -v cargo-zigbuild >/dev/null || fail "Linux builds need cargo-zigbuild: 
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "commit or stash your changes first"
 
 version="$(git describe --tags --always)"
-# the server compares this tag to the latest release
 [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+-g[0-9a-f]+)?$ ]] || fail "release tag $version is not vX.Y.Z[-N-gHASH]; tag a commit vX.Y.Z first"
 export MARKHOR_RELEASE_TAG="$version"
 target_dir="${CARGO_TARGET_DIR:-$PWD/target}"
@@ -36,7 +33,7 @@ mkdir -p "$out_dir"
 
 (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 
-# pack NAME BINARY FILE... -> markhor-NAME.tar.gz and its .sha256 in out_dir
+# pack NAME BINARY FILE... -> tarball and .sha256
 pack() {
   local name="$1" binary="$2" pkg="$stage/$1/markhor"
   shift 2
@@ -63,7 +60,8 @@ codesign --force --sign - "$stage/markhor-universal"
   CARGO_TARGET_DIR="$target_dir/desktop" pnpm tauri build --bundles app --target universal-apple-darwin)
 cp -R "$target_dir/desktop/universal-apple-darwin/release/bundle/macos/Markhor.app" "$stage/Markhor.app"
 codesign --force --deep --sign - --entitlements apps/desktop/src-tauri/Entitlements.plist "$stage/Markhor.app"
-pack macos-universal "$stage/markhor-universal" deploy/macos/install.sh deploy/macos/markhor-plist.sh "$stage/Markhor.app"
+pack macos-universal "$stage/markhor-universal" deploy/macos/install.sh deploy/macos/markhor-plist.sh \
+  deploy/macos/markhor-settings.sh "$stage/Markhor.app"
 
 linux_files=(deploy/linux/install.sh deploy/linux/install-env.sh deploy/linux/markhor-offsite.sh
   deploy/linux/markhor.service deploy/linux/markhor-backup.service deploy/linux/markhor-backup.timer)

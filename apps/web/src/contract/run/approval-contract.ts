@@ -11,12 +11,7 @@ export const APPROVAL_STATUSES = [
 
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
 
-export const RESOLVED_APPROVAL_STATUSES = [
-  "allowed",
-  "allowed_session",
-  "denied",
-  "expired",
-] as const;
+const RESOLVED_APPROVAL_STATUSES = ["allowed", "allowed_session", "denied", "expired"] as const;
 
 export type ResolvedApprovalStatus = (typeof RESOLVED_APPROVAL_STATUSES)[number];
 

@@ -2,13 +2,8 @@ import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { UploadWait } from "../attachments/attachment-staging-restore.ts";
 import { decideSendReply, type RefreshTarget } from "./send-decision.ts";
 import { stateAfter, type OutboxEntry, type PendingSend } from "./send-entry.ts";
+import type { OutboxClock } from "./send-clock.ts";
 import type { StorageLike } from "./send-record.ts";
-
-export type OutboxClock = {
-  now(): number;
-  setTimeout(run: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-};
 
 export type OutboxOptions = {
   api: Pick<MarkhorApi, "submitCommand">;
@@ -20,7 +15,7 @@ export type OutboxOptions = {
   uploads?: { wait(ids: readonly string[]): Promise<UploadWait> };
 };
 
-export type AttemptDeps = OutboxOptions & {
+type AttemptDeps = OutboxOptions & {
   entries: ReadonlyMap<string, OutboxEntry>;
   timers: Map<string, unknown>;
   put(entry: OutboxEntry, key: string): void;

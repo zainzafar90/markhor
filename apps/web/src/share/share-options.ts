@@ -4,7 +4,7 @@ import type {
   ShareRequest,
 } from "../contract/transfer/share-contract.ts";
 
-export type ShareRange = { from: number | null; to: number | null };
+type ShareRange = { from: number | null; to: number | null };
 
 export type ShareOptions = {
   format: ShareFormat;

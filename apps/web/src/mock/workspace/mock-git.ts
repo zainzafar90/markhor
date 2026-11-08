@@ -1,15 +1,15 @@
 import type { DiffReply, PublishBody, PublishReply } from "../../contract/git/git-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { addMockWorktree, shortChatId } from "./mock-worktrees.ts";
 import {
-  emitWorkspace,
   liveProject,
   liveWorktreeOf,
   type MockProject,
   type MockWorktree,
 } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 export type GitTarget = { conversation: MockConversation; project: MockProject };
 

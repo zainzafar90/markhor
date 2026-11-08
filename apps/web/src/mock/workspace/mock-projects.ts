@@ -4,20 +4,15 @@ import type {
   ProjectList,
   ProjectReply,
 } from "../../contract/workspace/project-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { baseName, displayNameProblem, folderNameProblem } from "../../projects/project-rules.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { nextCursor, pageWindow, type MockPageQuery } from "./mock-browse.ts";
-import {
-  addMockDir,
-  emitWorkspace,
-  isMockDir,
-  relativeToHome,
-  type MockProject,
-} from "./mock-workspace-state.ts";
+import { addMockDir, isMockDir, relativeToHome, type MockProject } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
-export type NewProject = {
+type NewProject = {
   project_id: string;
   name: string;
   path: string;

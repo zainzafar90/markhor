@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { SteerQueued } from "../contract/run/queue-edit-contract.ts";
 import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { ENVIRONMENT, manualClock, rejected, settle, UNKNOWN } from "../send/send-test-kit.ts";

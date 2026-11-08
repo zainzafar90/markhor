@@ -78,6 +78,7 @@ test("images never carry a fetchable source, only a link target", () => {
 test("a url that is not http or https never becomes a web link", () => {
   assert.equal(safeWebHref("javascript:alert(1)"), null);
   assert.equal(safeWebHref("data:text/html,x"), null);
+  assert.equal(safeWebHref("ftp://x.example/a"), null);
   assert.equal(safeWebHref("not a url"), null);
   assert.equal(safeWebHref(null), null);
   assert.equal(safeWebHref("https://github.com/z/r/pull/1"), "https://github.com/z/r/pull/1");

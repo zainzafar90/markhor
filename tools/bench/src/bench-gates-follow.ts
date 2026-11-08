@@ -8,7 +8,7 @@ const PROBE_MIN_FRAMES = 30;
 const PROBE_CATCH_SHARE = 0.9;
 const ANCHOR_DRIFT_PX = 1;
 
-export type FollowResults = {
+type FollowResults = {
   follow: FollowResult;
   sent: SendFollowResult;
   probe: ProbeCheckResult;

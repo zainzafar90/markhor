@@ -1,6 +1,6 @@
 import { readExact, readNullableUuid, readUuid } from "../contract-reader.ts";
 
-export const SCHEDULE_RUN_STATES = [
+const SCHEDULE_RUN_STATES = [
   "pending",
   "queued",
   "running",

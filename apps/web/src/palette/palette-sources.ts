@@ -4,7 +4,7 @@ import { serializeThemeChoice, type ThemeChoice } from "../theme/theme-choice.ts
 import type { Theme } from "../theme/theme-roles.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 
-export type BranchLookup = (envKey: string, worktreeId: string) => string | null;
+type BranchLookup = (envKey: string, worktreeId: string) => string | null;
 
 export function chatKey(envKey: string, conversationId: string): string {
   return `chat:${envKey}:${conversationId}`;

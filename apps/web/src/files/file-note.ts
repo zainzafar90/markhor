@@ -1,6 +1,6 @@
 import type { FilesLoad } from "./use-folder-files.ts";
 
-export type FileNote = { text: string; retry: boolean };
+type FileNote = { text: string; retry: boolean };
 
 /* the files menu's one status line */
 export function filesNote(load: FilesLoad, empty: boolean, query: string): FileNote | null {

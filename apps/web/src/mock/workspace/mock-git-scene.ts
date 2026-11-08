@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type {
   GitActionKind,
   GitActionReply,
@@ -8,7 +8,8 @@ import type { MockJournal } from "../mock-journal.ts";
 import { ok } from "../mock-reply.ts";
 import type { GitTarget } from "./mock-git.ts";
 import type { MockGitExtra } from "./mock-git-status.ts";
-import { emitWorkspace, type MockWorktree } from "./mock-workspace-state.ts";
+import { type MockWorktree } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 export type Done = Partial<Pick<GitActionReply, "branch" | "commit" | "pr_url" | "pr_number">>;
 

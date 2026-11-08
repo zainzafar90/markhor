@@ -5,7 +5,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { AccountList } from "../contract/agent/account-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
-export function accountsKey(envKey: string): readonly unknown[] {
+function accountsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "accounts");
 }
 

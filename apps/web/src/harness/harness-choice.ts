@@ -104,7 +104,7 @@ export function chosenAcpAgent(picker: HarnessPicker): string | null {
   }
 }
 
-export function acpPlacement(picker: HarnessPicker): { acpAgent?: string } {
+function acpPlacement(picker: HarnessPicker): { acpAgent?: string } {
   const acpAgent = chosenAcpAgent(picker);
 
   return acpAgent === null ? {} : { acpAgent };

@@ -1,5 +1,5 @@
 import { describeError, upperFirst } from "../api/failure-text.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 
 export type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;
@@ -62,7 +62,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `${envLabel} didn't answer in time, so the outcome is unknown. Trying again is safe.`,
 };
 
-export type LostReply = Extract<Failure, { kind: "unknown" }>;
+type LostReply = Extract<Failure, { kind: "unknown" }>;
 
 export function lostReplyLead(failure: LostReply, envLabel: string): string {
   return failure.unreadable

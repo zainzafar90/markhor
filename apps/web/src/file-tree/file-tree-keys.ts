@@ -1,6 +1,6 @@
 import type { TreeNode } from "./file-tree-build.ts";
 
-export type TreeKeyResult =
+type TreeKeyResult =
   | { kind: "move"; index: number }
   | { kind: "toggle"; path: string }
   | { kind: "open"; path: string }

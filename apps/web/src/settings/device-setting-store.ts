@@ -1,6 +1,6 @@
 import type { SettingStorage } from "./device-storage.ts";
 
-export type DeviceStore<T> = {
+type DeviceStore<T> = {
   get(): T;
   subscribe(listener: () => void): () => void;
   /* after this tab saved, or another tab did */

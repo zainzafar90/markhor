@@ -1,6 +1,6 @@
 import type { BaseCandidate, BaseList } from "../../contract/git/worktree-base-contract.ts";
 
-export type BaseSection = {
+type BaseSection = {
   id: "shortcut" | "local" | "remote";
   title: string;
   rows: BaseCandidate[];

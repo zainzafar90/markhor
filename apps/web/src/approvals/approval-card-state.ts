@@ -11,7 +11,7 @@ export type LocalDecision =
   | { kind: "checking" }
   | { kind: "failed"; message: string };
 
-export type ApprovalCardView =
+type ApprovalCardView =
   | { kind: "pending"; sending: Decision | null; error: string | null }
   | { kind: "checking" }
   | { kind: "resolved"; status: ResolvedApprovalStatus; label: string };

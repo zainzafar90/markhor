@@ -32,7 +32,7 @@ export const PR_GROUPS = ["needs_you", "yours", "others"] as const;
 
 export type PrGroup = (typeof PR_GROUPS)[number];
 
-export const PR_FAILURE_CLASSES = [
+const PR_FAILURE_CLASSES = [
   "gh_missing",
   "gh_logged_out",
   "gh_rate_limited",
@@ -49,7 +49,7 @@ export type PrFailure = { class: PrFailureClass; reset_at: string | null };
 /* a failed section leaves the others */
 export type PrSection<T> = { state: "ready"; data: T } | { state: "failed"; data: PrFailure };
 
-export const PR_PARTS = ["header", "checks", "conversation", "files"] as const;
+const PR_PARTS = ["header", "checks", "conversation", "files"] as const;
 
 export type PrPart = (typeof PR_PARTS)[number];
 

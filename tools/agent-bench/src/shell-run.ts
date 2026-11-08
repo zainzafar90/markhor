@@ -8,7 +8,7 @@ const execFileAsync = promisify(execFile);
 const GIT_TIMEOUT_MS = 10 * 60_000;
 const TAIL_BYTES = 4_000;
 
-export class GitError extends Error {}
+class GitError extends Error {}
 
 export async function git(cwd: string, args: string[], env?: NodeJS.ProcessEnv): Promise<string> {
   try {
@@ -42,7 +42,7 @@ export async function gitBuffer(cwd: string, args: string[]): Promise<Buffer> {
   }
 }
 
-export type ShellResult =
+type ShellResult =
   | { kind: "exited"; code: number; ms: number; tail: string }
   | { kind: "timeout"; ms: number; tail: string };
 

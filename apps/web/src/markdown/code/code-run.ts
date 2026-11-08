@@ -9,7 +9,7 @@ export const CodeRunContext = createContext<RunCommand | null>(null);
 
 const SHELL_LANGUAGES = new Set(["bash", "sh", "zsh", "shell", "console"]);
 
-export const RUN_PROMPT = "Run this command and show me the output:";
+const RUN_PROMPT = "Run this command and show me the output:";
 
 export function isShellLanguage(language: string | null): boolean {
   return language !== null && SHELL_LANGUAGES.has(language.trim().toLowerCase());

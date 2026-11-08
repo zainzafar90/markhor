@@ -1,9 +1,12 @@
 import type { StreamHandlers } from "../api/markhor-api.ts";
 import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
-import type { MockNetwork } from "./mock-api.ts";
 import type { MockServer } from "./mock-server.ts";
 
-export type StreamControl = { onNetwork(): void; onRestore(): void };
+type StreamControl = { onNetwork(): void; onRestore(): void };
+
+export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
+
+export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
 
 export function createMockStreams(server: MockServer, network: () => MockNetwork) {
   const streams = new Set<StreamControl>();

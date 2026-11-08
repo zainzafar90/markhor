@@ -13,7 +13,7 @@ import {
 import { performSave, type SaveOutcome } from "./file-editor-save.ts";
 import { useLatest } from "../ui/use-latest.ts";
 
-export type FileEditorModel = {
+type FileEditorModel = {
   state: EditorState;
   type(text: string): void;
   save(overwrite: boolean): Promise<boolean>;

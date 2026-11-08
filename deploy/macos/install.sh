@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Installs or upgrades Markhor as a launchd user agent on macOS.
-# Run from the repo root after building (see docs/mac.md), or from an unpacked release:
 #   deploy/macos/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https] [--dry-run] [--uninstall]
 set -euo pipefail
@@ -29,6 +27,8 @@ fail() { echo "install: $*" >&2; exit 1; }
 
 # shellcheck source=deploy/macos/markhor-plist.sh
 . "$(dirname "$0")/markhor-plist.sh"
+# shellcheck source=deploy/macos/markhor-settings.sh
+. "$(dirname "$0")/markhor-settings.sh"
 
 run() {
   if [[ "$dry_run" == true ]]; then
@@ -59,7 +59,6 @@ if [[ "$uninstall" == true ]]; then
   exit 0
 fi
 
-# the pin is MARKHOR_DATA_DIR in the environment, else in the env file
 pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
 [[ -z "$pinned" || -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin"
 data_dir="${pinned:-$HOME/.markhor}"
@@ -86,20 +85,6 @@ if [[ "$tailscale_https" == true ]]; then
   "$ts" serve status >/dev/null 2>&1 ||
     fail "tailscale serve is unavailable; sign in to Tailscale and turn on HTTPS Certificates, then rerun (nothing was changed)"
 fi
-
-join_flag() {
-  local flag="$1" out=""
-  shift
-  for value in "$@"; do out+="$flag $value "; done
-  printf '%s' "${out% }"
-}
-
-set_line() {
-  printf '%s\n' "$1" | grep -v "^$2=" || true
-  printf '%s=%s\n' "$2" "$3"
-}
-
-setting() { printf '%s\n' "$settings" | sed -n "s/^$1=//p" | tail -n1; }
 
 harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
 peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
@@ -133,16 +118,7 @@ bind="$(setting MARKHOR_BIND)"
 read -r -a harness_words <<< "$(setting MARKHOR_HARNESS_ARGS)"
 read -r -a peer_words <<< "$(setting MARKHOR_PEER_ARGS)"
 
-[[ "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "MARKHOR_BIND=$bind must be IP:PORT"
-
-for word in ${harness_words[@]+"${harness_words[@]}"}; do
-  [[ "$word" == --harness || "$word" =~ ^[a-z]+$ ]] || fail "bad harness: $word"
-done
-
-for word in ${peer_words[@]+"${peer_words[@]}"}; do
-  [[ "$word" == --peer-origin || "$word" =~ ^https?://([a-z0-9.-]+|\[[0-9a-f:.]+\])(:[0-9]{1,5})?$ ]] ||
-    fail "peer origin $word must be http(s)://host[:port], lowercase, no path"
-done
+check_settings
 
 args=("$bin_dir/markhor" serve --data-dir "$data_dir" --web-dir "$share_dir/web" --bind "$bind"
   ${harness_words[@]+"${harness_words[@]}"} ${peer_words[@]+"${peer_words[@]}"})

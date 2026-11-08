@@ -7,7 +7,7 @@ import {
 } from "./checkpoint-contract.ts";
 import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
 
-export type ChatChoice = { state: "available" } | { state: "unavailable"; reason: string };
+type ChatChoice = { state: "available" } | { state: "unavailable"; reason: string };
 
 export type FilesChoice =
   | { state: "available"; files: RestoreFile[]; skipped: string[] }

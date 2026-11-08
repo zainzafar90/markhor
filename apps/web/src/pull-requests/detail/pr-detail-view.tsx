@@ -29,7 +29,7 @@ const TABS = [
   { value: "files", label: "Files" },
 ] as const;
 
-export type PrDetailViewProps = {
+type PrDetailViewProps = {
   projectId: string;
   number: number;
   head: string | null;

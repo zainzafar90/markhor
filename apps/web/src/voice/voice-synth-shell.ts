@@ -13,7 +13,7 @@ export function shellSpeech(): ShellSpeech | null {
   return shellPart<ShellSpeech>("speech", ["speak", "pause", "resume", "stop", "subscribe"]);
 }
 
-export type SpeechEvent = { kind: "ended" } | { kind: "failed"; message: string };
+type SpeechEvent = { kind: "ended" } | { kind: "failed"; message: string };
 
 export function parseSpeechEvent(raw: unknown): SpeechEvent {
   if (typeof raw === "object" && raw !== null) {

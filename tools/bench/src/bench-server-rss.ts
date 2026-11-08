@@ -15,7 +15,7 @@ export async function sampleRssKib(pid: number): Promise<number> {
   return kib;
 }
 
-export type RssSampler = { stop(): number[] };
+type RssSampler = { stop(): number[] };
 
 export function sampleRssEvery(pid: number, intervalMs: number): RssSampler {
   const samples: number[] = [];

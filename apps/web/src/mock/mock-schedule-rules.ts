@@ -7,7 +7,7 @@ import { MAX_ENABLED_TASKS } from "../contract/schedule/schedule-task-contract.t
 import type { MockJournal } from "./mock-journal.ts";
 import { enabledCount, type MockScheduleState } from "./mock-schedule-state.ts";
 
-export type MockPlan = {
+type MockPlan = {
   name: string;
   prompt: string;
   schedule: Schedule;

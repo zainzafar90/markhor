@@ -4,7 +4,7 @@ import { readChatId } from "./push-notice-read.ts";
 
 export const OPEN_CHAT_MESSAGE = "markhor.open-chat";
 
-export type WindowLike = { focused: boolean; visibilityState: string };
+type WindowLike = { focused: boolean; visibilityState: string };
 
 /* the app reads ?c= on load */
 export function chatPath(conversationId: unknown): string {
@@ -32,7 +32,7 @@ export function clickedChat(data: unknown): string | null {
   return readChatId(data.conversationId);
 }
 
-export const ACK_MS = 1_500;
+const ACK_MS = 1_500;
 
 export type OpenTarget = {
   focus(): Promise<unknown>;

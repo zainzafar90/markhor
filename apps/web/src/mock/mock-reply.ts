@@ -1,5 +1,5 @@
 import type { ErrorCode, ErrorReply } from "../contract/conversation/reply-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 export type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;

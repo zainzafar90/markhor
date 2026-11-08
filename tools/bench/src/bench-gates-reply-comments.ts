@@ -11,7 +11,6 @@ const raw = (samples: ReplyCommentsResult["selection"]): number[] =>
 const aligned = (samples: ReplyCommentsResult["keys"]): number[] =>
   samples.map((sample) => sample.alignedMs);
 
-/* S24 from the wave 3 reply comments spec */
 export function replyCommentGates(result: ReplyCommentsResult): Gate[] {
   return [
     within(

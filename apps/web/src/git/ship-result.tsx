@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import type { ActionState } from "./use-git-action.ts";
 import type { ConfirmWay } from "./ship-request.ts";
 import { canBranchOff } from "./ship-request.ts";
@@ -29,15 +30,17 @@ export function ShipResult(props: {
   }
 
   if (state.kind === "done") {
+    const repoHref = safeWebHref(state.repoUrl);
+
     return (
       <p className="ship-note" role="status">
         {state.message}
-        {state.repoUrl && (
+        {repoHref !== null && (
           <>
             {" "}
             Made a private repo:{" "}
-            <a href={state.repoUrl} target="_blank" rel="noreferrer">
-              {state.repoUrl.replace("https://", "")}
+            <a href={repoHref} target="_blank" rel="noreferrer">
+              {repoHref.replace("https://", "")}
             </a>
           </>
         )}

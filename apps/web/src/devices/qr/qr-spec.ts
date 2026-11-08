@@ -1,7 +1,7 @@
 import { at } from "./qr-at.ts";
 
 /* level M only: screens scan at short distance */
-export type VersionSpec = {
+type VersionSpec = {
   version: number;
   checkPerBlock: number;
   /* [block count, data bytes per block] */
@@ -60,7 +60,7 @@ export function dataBytesOf(spec: VersionSpec): number {
 }
 
 /* the mode and length header before the bytes */
-export function headerBits(version: number): number {
+function headerBits(version: number): number {
   return 4 + (version >= 10 ? 16 : 8);
 }
 

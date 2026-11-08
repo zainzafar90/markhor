@@ -6,7 +6,7 @@ const RANGE = 480;
 
 export type Box = { w: number; h: number };
 
-export type Tilt = { x: number; y: number };
+type Tilt = { x: number; y: number };
 
 export type Spec = { x: number; y: number; a: number };
 

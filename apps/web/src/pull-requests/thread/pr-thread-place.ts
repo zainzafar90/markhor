@@ -1,9 +1,9 @@
 import type { PrThread } from "../../contract/git/pull-request-conversation-contract.ts";
 import type { PatchLine } from "../../git/diff-patch.ts";
 
-export type TopThread = { thread: PrThread; why: "outdated" | "not_shown" };
+type TopThread = { thread: PrThread; why: "outdated" | "not_shown" };
 
-export type PlacedThreads = {
+type PlacedThreads = {
   inline: Map<number, PrThread[]>;
   top: TopThread[];
 };

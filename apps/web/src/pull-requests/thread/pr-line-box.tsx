@@ -14,7 +14,7 @@ const NEEDS_TEXT = "Write the comment first.";
 const NO_LINE = "That selection has no line GitHub can take a comment on.";
 
 /* plain enter stays a newline */
-export function lineBoxKey(event: KeyboardEvent<HTMLTextAreaElement>): "review" | "cancel" | null {
+function lineBoxKey(event: KeyboardEvent<HTMLTextAreaElement>): "review" | "cancel" | null {
   if (event.nativeEvent.isComposing || event.keyCode === 229) {
     return null;
   }

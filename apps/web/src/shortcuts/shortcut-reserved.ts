@@ -1,8 +1,8 @@
 import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 
-export type ReservedKind = "fixed" | "os" | "browser";
+type ReservedKind = "fixed" | "os" | "browser";
 
-export type Reserved = { kind: ReservedKind; reason: string };
+type Reserved = { kind: ReservedKind; reason: string };
 
 type Row = readonly [text: string, reason: string];
 

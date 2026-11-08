@@ -3,12 +3,12 @@ import { readExact, readUuid, type Reader } from "../contract-reader.ts";
 /* a script named setup runs on worktree create */
 export const SETUP_SCRIPT = "setup";
 
-export const SCRIPT_TRIGGERS = ["setup", "manual"] as const;
+const SCRIPT_TRIGGERS = ["setup", "manual"] as const;
 
-export type ScriptTrigger = (typeof SCRIPT_TRIGGERS)[number];
+type ScriptTrigger = (typeof SCRIPT_TRIGGERS)[number];
 
 /* unknown: the server stopped mid-run */
-export const SCRIPT_RUN_STATUSES = [
+const SCRIPT_RUN_STATUSES = [
   "running",
   "succeeded",
   "failed",

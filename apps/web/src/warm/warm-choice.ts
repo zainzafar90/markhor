@@ -5,7 +5,7 @@ import {
 } from "../contract/conversation/warm-chats-contract.ts";
 
 /* one select covers on/off and the cap */
-export type WarmChoice = "off" | WarmCap;
+type WarmChoice = "off" | WarmCap;
 
 export const WARM_CHOICES: readonly WarmChoice[] = ["off", ...WARM_CAPS];
 

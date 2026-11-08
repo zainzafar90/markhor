@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { Block } from "../contract/run/block-contract.ts";
 import type { ResumeAtReset } from "../contract/schedule/schedule-request-contract.ts";
 import type {

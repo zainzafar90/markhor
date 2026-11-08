@@ -4,9 +4,9 @@ export type Size = { w: number; h: number };
 
 export type Point = { x: number; y: number };
 
-export const MIN_SCALE = 0.1;
+const MIN_SCALE = 0.1;
 
-export const MAX_SCALE = 8;
+const MAX_SCALE = 8;
 
 export function clampScale(scale: number): number {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));

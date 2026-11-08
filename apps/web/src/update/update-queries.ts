@@ -9,7 +9,7 @@ import { isInstalling } from "./update-notice-model.ts";
 /* the server checks daily; this only follows it */
 const IDLE_REFRESH_MS = 30 * 60_000;
 /* polls through the restart until it answers */
-export const INSTALL_POLL_MS = 2_000;
+const INSTALL_POLL_MS = 2_000;
 
 export function updateKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "update");

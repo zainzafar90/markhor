@@ -1,13 +1,13 @@
 import { backoffDelayMs } from "./retry-backoff.ts";
 import { createSseParser, type SseRecord } from "./sse-parser.ts";
-import type { ConnectionState, StopStream } from "./markhor-api.ts";
+import type { ConnectionState, StopStream } from "./stream-state.ts";
 
 /* server heartbeats arrive well inside this */
-export const HEARTBEAT_TIMEOUT_MS = 45_000;
+const HEARTBEAT_TIMEOUT_MS = 45_000;
 
 export type SseOutcome = "stop" | "retry" | "retry_fresh";
 
-export type SseLoop = {
+type SseLoop = {
   fetch: typeof fetch;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   isOnline?: () => boolean;

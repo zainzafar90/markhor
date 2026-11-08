@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { TerminalInput, TerminalInputReply } from "../contract/workspace/terminal-contract.ts";
 import { decodeBase64 } from "./terminal-base64.ts";
 import { createInputPump } from "./terminal-input-pump.ts";

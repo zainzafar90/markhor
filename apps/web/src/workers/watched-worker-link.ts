@@ -7,7 +7,7 @@ export type WatchedHandlers<Res> = {
 
 export type LostEntry<Entry> = { id: number; entry: Entry };
 
-export type WatchedOptions<Req, Res, Entry> = {
+type WatchedOptions<Req, Res, Entry> = {
   spawn(handlers: WatchedHandlers<Res>): WatchedPort<Req>;
   timeoutMs: number;
   stallReason: string;
@@ -16,7 +16,7 @@ export type WatchedOptions<Req, Res, Entry> = {
   onLost(lost: readonly LostEntry<Entry>[], reason: string, cause: "crashed" | "stalled"): void;
 };
 
-export type WatchedWorker<Req, Entry> = {
+type WatchedWorker<Req, Entry> = {
   /* throws if worker cannot take it; nothing registered */
   submit(entry: Entry, build: (id: number) => Req): void;
   resubmit(id: number, entry: Entry, request: Req): void;

@@ -1,7 +1,7 @@
 import { modelSaver, type ModelSaver } from "./model-saver.ts";
 import type { SaverDeps } from "./model-saver-list.ts";
 
-export const SAVER_GRACE_MS = 30_000;
+const SAVER_GRACE_MS = 30_000;
 
 type Owned = {
   saver: ModelSaver;

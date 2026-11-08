@@ -12,7 +12,7 @@ import "../styles/diff-comment.css";
 
 type Picked = { anchor: number; head: number };
 
-export type LineComment = {
+type LineComment = {
   enabled: boolean;
   covers(index: number): boolean;
   /* first tap starts, next extends, same line closes */

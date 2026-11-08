@@ -8,7 +8,7 @@ export type PrBoxKey = {
   composing: boolean;
 };
 
-export type PrBoxAction = "post" | "cancel";
+type PrBoxAction = "post" | "cancel";
 
 /* null: the textarea handles it */
 export function prBoxKeyAction(input: PrBoxKey): PrBoxAction | null {

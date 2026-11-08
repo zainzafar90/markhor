@@ -8,7 +8,7 @@ const OPEN = /^<(kbd|sub|sup)>$/i;
 
 const BREAK = /^<br\s*\/?>$/i;
 
-export type InlineHtml = { kind: "break" } | { kind: "pair"; tag: HtmlTag; close: number };
+type InlineHtml = { kind: "break" } | { kind: "pair"; tag: HtmlTag; close: number };
 
 function tagOf(name: string): HtmlTag | null {
   const lower = name.toLowerCase();

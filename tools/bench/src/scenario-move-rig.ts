@@ -59,7 +59,7 @@ export async function sendFiles(
   }
 }
 
-export type MoveView = { state: string; reason: string | null; target: string };
+type MoveView = { state: string; reason: string | null; target: string };
 
 export async function readView(hub: MarkhorServer, transfer: string): Promise<MoveView> {
   const view = await call(hub, "GET", `/v1/transfers/${transfer}`);

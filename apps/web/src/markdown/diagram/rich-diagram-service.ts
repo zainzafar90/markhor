@@ -2,7 +2,6 @@ import { createBudgetMap } from "../parse/markdown-budget-map.ts";
 import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-types.ts";
 import type { DiagramTheme } from "./rich-diagram-protocol.ts";
 
-/* proposal 32 MiB, as the spec's S33 cache */
 export const DIAGRAM_CACHE_BYTES = 32 * 1024 * 1024;
 
 export type DiagramService = {
@@ -10,7 +9,7 @@ export type DiagramService = {
   draw(source: string, theme: DiagramTheme): Drawing;
 };
 
-export type DiagramServiceOptions = { client: FrameClient; budgetBytes: number };
+type DiagramServiceOptions = { client: FrameClient; budgetBytes: number };
 
 type Entry = { result: DiagramResult; signature: string };
 

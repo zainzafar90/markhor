@@ -15,17 +15,11 @@ export const SIGN_IN_STATES = ["signed_in", "signed_out", "unknown"] as const;
 
 export type SignInState = (typeof SIGN_IN_STATES)[number];
 
-export const UPDATE_OUTCOMES = [
-  "running",
-  "updated",
-  "already_latest",
-  "failed",
-  "unknown",
-] as const;
+const UPDATE_OUTCOMES = ["running", "updated", "already_latest", "failed", "unknown"] as const;
 
-export type UpdateOutcome = (typeof UPDATE_OUTCOMES)[number];
+type UpdateOutcome = (typeof UPDATE_OUTCOMES)[number];
 
-export type ProviderSignIn = { provider: string; state: SignInState };
+type ProviderSignIn = { provider: string; state: SignInState };
 
 export type AgentUpdateView = {
   outcome: UpdateOutcome;

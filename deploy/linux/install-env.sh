@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Env-file helpers for install.sh (sourced).
-#   join_flag FLAG VALUE...   -> "FLAG VALUE FLAG VALUE"
-#   set_line TEXT KEY VALUE   -> TEXT with the KEY line replaced
-#   setting TEXT KEY          -> value of KEY in TEXT
-#   choose_data_dir PIN       -> sets data_dir; fails on a missing pin
-#   wait_healthy BIND         -> succeeds once the new service answers 200 on BIND
 
 join_flag() {
   local flag="$1" out=""

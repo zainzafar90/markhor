@@ -1,6 +1,6 @@
 import { fail, readExact, type Reader } from "../contract-reader.ts";
 
-export const TOOL_KINDS = [
+const TOOL_KINDS = [
   "read",
   "edit",
   "command",

@@ -12,7 +12,7 @@ export type TrayStorage = {
   removeItem(key: string): void;
 };
 
-export type TrayAdd =
+type TrayAdd =
   | { kind: "added" }
   | { kind: "full"; message: string }
   | { kind: "unsaved"; message: string };

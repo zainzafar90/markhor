@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { AttachmentStatus, NewAttachment } from "../contract/workspace/attachment-contract.ts";
 import { ENVIRONMENT, rejected, UNKNOWN } from "../send/send-test-kit.ts";
 import type { AttachmentApi } from "./attachment-api.ts";

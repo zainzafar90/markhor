@@ -7,7 +7,7 @@ import "../styles/reply-comments.css";
 
 const OPENING_CHARS = 80;
 
-export function quoteOpening(item: ReplyComment): string {
+function quoteOpening(item: ReplyComment): string {
   const line = item.quote.split("\n").find((part) => part.trim() !== "") ?? "";
   const label = item.source ? `${item.source.path}:${item.source.from} ` : "";
   const clipped = line.length > OPENING_CHARS ? `${line.slice(0, OPENING_CHARS)}…` : line;

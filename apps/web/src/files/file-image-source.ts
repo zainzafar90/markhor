@@ -1,6 +1,6 @@
 import type { LoadedImage } from "./file-image-loaded.ts";
 
-export type ImageSource = {
+type ImageSource = {
   url: string;
   release(): void;
 };

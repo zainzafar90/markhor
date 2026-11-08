@@ -1,4 +1,4 @@
-export type AppMode =
+type AppMode =
   | { kind: "server" }
   | { kind: "mock"; perf: boolean; empty: boolean; projects: number; onboarding: boolean };
 

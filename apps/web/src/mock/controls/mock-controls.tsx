@@ -2,7 +2,8 @@ import { useCallback, useRef, useState, type ReactElement } from "react";
 
 import { SelectField } from "../../ui/select-field.tsx";
 import { useDismiss } from "../../ui/use-dismiss.ts";
-import type { MockApi, MockNetworkMode } from "../mock-api.ts";
+import type { MockApi } from "../mock-api.ts";
+import type { MockNetworkMode } from "../mock-api-stream.ts";
 import { MockCommands } from "./mock-commands.tsx";
 import { MockSwitch } from "./mock-switch.tsx";
 import { MockWorkspaceControls } from "../workspace/mock-workspace-controls.tsx";

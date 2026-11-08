@@ -1,6 +1,6 @@
 import type { BrowseEntry, BrowsePage } from "../contract/workspace/browse-contract.ts";
 
-export type Crumb = { label: string; path: string };
+type Crumb = { label: string; path: string };
 
 /* path is home-relative, "" being home */
 export function childPath(path: string, name: string): string {

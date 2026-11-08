@@ -12,7 +12,7 @@ import type { ChatGroupTarget } from "./chat-group-target.ts";
 export const IN_FOLDER_BLOCKED =
   "Several agents can't write one folder at once; pick a git project";
 
-export type ChatGroupPlace = { projectId: string | null; worktree: boolean };
+type ChatGroupPlace = { projectId: string | null; worktree: boolean };
 
 export type ChatGroupCheck =
   | { kind: "ok"; placement: GroupPlacement }

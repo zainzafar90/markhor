@@ -1,4 +1,4 @@
-export type ReaderGate = {
+type ReaderGate = {
   waitFor(closed: Promise<boolean>): void;
   run(ready: () => void, failed: (error: unknown) => void): void;
 };

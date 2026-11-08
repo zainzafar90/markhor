@@ -20,7 +20,7 @@ export type Machine = {
   acp: readonly AcpEntry[];
 };
 
-export type RowAction =
+type RowAction =
   | { kind: "none" }
   | { kind: "sign-in"; command: string }
   | { kind: "update" }
@@ -63,7 +63,7 @@ function actionOf(view: AgentCliView): RowAction {
   }
 }
 
-export type AgentRing = "done" | "needs_you" | "queued";
+type AgentRing = "done" | "needs_you" | "queued";
 
 export function agentRing(view: AgentCliView): AgentRing {
   switch (view.status) {
@@ -85,7 +85,7 @@ export function rowOf(view: AgentCliView): AgentRow {
   return { status: statusOf(view), action: actionOf(view) };
 }
 
-export function readyAgents(machine: Machine): readonly AgentCliView[] {
+function readyAgents(machine: Machine): readonly AgentCliView[] {
   return machine.scan.kind === "found"
     ? machine.scan.agents.filter((view) => view.status === "ready" && view.enabled)
     : [];
@@ -95,7 +95,7 @@ export function readyHarnesses(machines: readonly Machine[]): Harness[] {
   return [...new Set(machines.flatMap(readyAgents).map((view) => view.harness))];
 }
 
-export type AgentsSummary = { value: string; reason: string | null };
+type AgentsSummary = { value: string; reason: string | null };
 
 /* start never blocks; the agents row explains itself */
 export function agentsSummary(machines: readonly Machine[]): AgentsSummary {
@@ -112,7 +112,7 @@ export function agentsSummary(machines: readonly Machine[]): AgentsSummary {
   return { value: "None ready", reason: NO_AGENT_REASON };
 }
 
-export function joinNames(names: readonly string[]): string {
+function joinNames(names: readonly string[]): string {
   const last = names.at(-1);
 
   if (names.length < 2 || last === undefined) {
@@ -122,7 +122,7 @@ export function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${last}`;
 }
 
-export function installedNames(agents: readonly AgentCliView[]): string[] {
+function installedNames(agents: readonly AgentCliView[]): string[] {
   return agents
     .filter((view) => view.binary_path !== null)
     .map((view) => HARNESS_LABEL[view.harness]);
@@ -130,7 +130,7 @@ export function installedNames(agents: readonly AgentCliView[]): string[] {
 
 const NAMED_MAX = 3;
 
-export function foundNames(machine: Machine): string[] {
+function foundNames(machine: Machine): string[] {
   const agents = machine.scan.kind === "found" ? machine.scan.agents : [];
   const acp = machine.acp.filter((entry) => entry.lamp !== "off").map((entry) => entry.label);
 

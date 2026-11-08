@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { adoptFragmentToken, storeToken } from "./auth-token.ts";
 import { claimPairing, takePairCode, type ClaimResult } from "./pair-claim.ts";
 
-export type TokenState =
+type TokenState =
   | { kind: "present" }
   | { kind: "claiming"; code: string }
   | { kind: "missing"; reason: string | null };

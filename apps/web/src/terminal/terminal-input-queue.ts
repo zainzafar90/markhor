@@ -4,7 +4,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 export const MAX_WRITE_BYTES = 64 * 1024;
 export const MAX_QUEUED_BYTES = 256 * 1024;
 
-export type InputWrite = { seq: number; data: Uint8Array };
+type InputWrite = { seq: number; data: Uint8Array };
 
 /* seq from 0 per client id */
 export type InputQueue = {
@@ -15,7 +15,7 @@ export type InputQueue = {
   writes: readonly InputWrite[];
 };
 
-export type Enqueued = { kind: "queued"; queue: InputQueue } | { kind: "full" };
+type Enqueued = { kind: "queued"; queue: InputQueue } | { kind: "full" };
 
 export type Settled =
   | { kind: "continue"; queue: InputQueue }

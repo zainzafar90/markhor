@@ -14,7 +14,7 @@ export type BookmarksLoad =
   | { kind: "failed"; message: string }
   | { kind: "ready" };
 
-export type ChatBookmarks = { items: readonly PaletteItem[]; load: BookmarksLoad; retry(): void };
+type ChatBookmarks = { items: readonly PaletteItem[]; load: BookmarksLoad; retry(): void };
 
 /* refreshed by the bookmark event, so no timer */
 export function useChatBookmarks(conversationId: string | null, wanted: boolean): ChatBookmarks {

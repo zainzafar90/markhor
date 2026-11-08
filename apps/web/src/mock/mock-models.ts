@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { AgentModels, ModelInfo, ModelsReply } from "../contract/agent/model-list-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";

@@ -4,7 +4,7 @@ import { keysWithPrefix } from "./keys-with-prefix.ts";
 type ReadStorage = Pick<Storage, "getItem">;
 type ListStorage = Pick<Storage, "getItem" | "key" | "length">;
 
-export type RecordSpec<T> = {
+type RecordSpec<T> = {
   prefix: string;
   /* throws ContractViolation on unknown shape */
   read(value: unknown): T;
@@ -14,13 +14,13 @@ export type RecordSpec<T> = {
   idOf?(record: T): string;
 };
 
-export type StoredRecord<T> =
+type StoredRecord<T> =
   | { kind: "valid"; key: string; record: T }
   | { kind: "broken"; key: string; raw: string; reason: string };
 
 export type SaveResult = { kind: "saved"; key: string } | { kind: "failed"; error: unknown };
 
-export type RemoveResult = { kind: "removed" } | { kind: "failed"; error: unknown };
+type RemoveResult = { kind: "removed" } | { kind: "failed"; error: unknown };
 
 const KEY_MISMATCH = "storage key does not match the record";
 

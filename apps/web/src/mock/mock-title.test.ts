@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { createAppSession } from "../app/app-session.ts";
 import type { ConversationList } from "../contract/conversation/conversation-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";

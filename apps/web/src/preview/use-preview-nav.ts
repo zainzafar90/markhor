@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { EMPTY_TRAIL, stepTrail, visitStop, type TrailStop } from "./preview-trail.ts";
 import type { OpenRequest } from "./use-preview-view.ts";
 
-export type PreviewNav = {
+type PreviewNav = {
   canBack: boolean;
   canForward: boolean;
   back(): void;

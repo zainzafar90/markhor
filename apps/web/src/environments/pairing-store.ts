@@ -1,8 +1,6 @@
 import { loadPairings, savePairings, type Pairing } from "./environment-pairing.ts";
 
-export type EditResult =
-  | { kind: "saved"; pairings: Pairing[] }
-  | { kind: "failed"; reason: string };
+type EditResult = { kind: "saved"; pairings: Pairing[] } | { kind: "failed"; reason: string };
 
 type PairingStorage = Parameters<typeof loadPairings>[0];
 

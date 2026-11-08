@@ -54,7 +54,7 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
   );
 }
 
-export function matchesTheme(theme: Theme, query: string): boolean {
+function matchesTheme(theme: Theme, query: string): boolean {
   const needle = query.trim().toLowerCase();
 
   return (

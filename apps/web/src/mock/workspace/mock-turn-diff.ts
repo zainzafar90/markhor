@@ -1,10 +1,7 @@
-import type { ApiResult } from "../../api/markhor-api.ts";
-import type { DiffFile } from "../../contract/git/git-contract.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type {
-  HeadMove,
   TurnDiffReply,
   TurnList,
-  TurnState,
   TurnSummary,
   TurnUntil,
 } from "../../contract/git/turn-diff-contract.ts";
@@ -12,14 +9,8 @@ import { diffTotals } from "../../git/diff-summary.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { listed, treeOf } from "./mock-turn-files.ts";
+import type { MockTurnDiff } from "./mock-workspace-state.ts";
 import { mockSpan, runsOf, type Run } from "./mock-turn-span.ts";
-
-export type MockTurnDiff = {
-  files: DiffFile[];
-  state?: TurnState;
-  reason?: TurnSummary["reason"];
-  headMoved?: HeadMove;
-};
 
 function promptOf(conversation: MockConversation, commandId: string | null): string {
   const user = conversation.blocks.find(

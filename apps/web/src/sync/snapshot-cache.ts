@@ -3,7 +3,7 @@ import { parseWith } from "../contract/contract-reader.ts";
 import { contentHash } from "../markdown/parse/markdown-cache.ts";
 import type { TranscriptSnapshots } from "../transcript/store/transcript-store-types.ts";
 
-export const SNAPSHOT_LIMIT = 5;
+const SNAPSHOT_LIMIT = 5;
 
 export type SnapshotMeta = {
   key: string;
@@ -29,7 +29,7 @@ export type SnapshotCache = TranscriptSnapshots & {
   close(): Promise<void>;
 };
 
-export type SnapshotCacheOptions = {
+type SnapshotCacheOptions = {
   port: Promise<SnapshotPort | null>;
   /* the server these snapshots belong to */
   origin: string;
@@ -65,7 +65,7 @@ export function belongsToOrigin(meta: SnapshotMeta, origin: string): boolean {
 }
 
 /* old tokens, and anything past the limit */
-export function staleSnapshotKeys(
+function staleSnapshotKeys(
   all: readonly SnapshotMeta[],
   origin: string,
   scope: string,

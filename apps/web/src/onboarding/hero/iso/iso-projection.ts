@@ -2,7 +2,7 @@ import type { Projection, Vec2, Vec3 } from "./iso-types.ts";
 
 export const AZIMUTH = 45;
 
-export const ELEVATION = 30;
+const ELEVATION = 30;
 
 const RADIANS = Math.PI / 180;
 
@@ -69,7 +69,7 @@ export function coordinate(value: number): string {
   return tenth(value);
 }
 
-export type FitOptions = { pad?: number; azimuth?: number };
+type FitOptions = { pad?: number; azimuth?: number };
 
 export function fitProjection(
   points: readonly Vec3[],

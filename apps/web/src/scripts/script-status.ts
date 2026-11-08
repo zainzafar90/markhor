@@ -1,6 +1,6 @@
 import type { ScriptRun, ScriptRunStatus } from "../contract/workspace/project-script-contract.ts";
 
-export type RunTone = "neutral" | "good" | "bad" | "warn";
+type RunTone = "neutral" | "good" | "bad" | "warn";
 
 const TONE: Record<ScriptRunStatus, RunTone> = {
   running: "neutral",

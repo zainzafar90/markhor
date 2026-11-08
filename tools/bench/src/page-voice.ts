@@ -1,4 +1,4 @@
-export type FakeVoice = {
+type FakeVoice = {
   speaks: { text: string; rate: number; at: number }[];
   stops(): number;
   /* live listeners on the app's speech events */

@@ -12,7 +12,7 @@ import type { ProjectSearchResults } from "../contract/workspace/project-search-
 import { ProjectSearchLine } from "./project-search-line.tsx";
 import { parseInput, type ParsedQuery, type SearchInput } from "./project-search-queries.ts";
 
-export type ProjectSearchListProps = {
+type ProjectSearchListProps = {
   listId: string;
   results: ProjectSearchResults;
   /* what found these results, for the marks */

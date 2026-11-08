@@ -10,7 +10,7 @@ export function remoteHost(href: string): string | null {
   return url.protocol === "https:" ? url.hostname : null;
 }
 
-export type LocalImageContext = {
+type LocalImageContext = {
   /* false outside an open chat */
   links: boolean;
   /* null until the chat's file list has loaded */
@@ -19,7 +19,7 @@ export type LocalImageContext = {
   canRead: boolean;
 };
 
-export type LocalImagePlan =
+type LocalImagePlan =
   | { kind: "label" }
   | { kind: "waiting" }
   | { kind: "not_found"; path: string }

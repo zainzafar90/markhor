@@ -10,7 +10,7 @@ import { repeat } from "./bench-stats.ts";
 import type { KeyPaint } from "./page-probe.ts";
 import { timeKey } from "./scenario-composer.ts";
 
-export type MentionSizes = { files: number; queries: number; coldRuns: number };
+type MentionSizes = { files: number; queries: number; coldRuns: number };
 
 export type MentionResult = {
   files: number;
@@ -50,7 +50,7 @@ async function warmQueries(client: BenchClient, queries: readonly string[]): Pro
   return samples;
 }
 
-export type MentionRepo = { repo: string; paths: string[] };
+type MentionRepo = { repo: string; paths: string[] };
 
 /* written once, shared by every engine */
 export async function withMentionRepo<T>(

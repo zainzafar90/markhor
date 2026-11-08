@@ -9,13 +9,13 @@ export const CHECKS_SUMMARIES = ["passing", "failing", "pending", "none"] as con
 
 export type ChecksSummary = (typeof CHECKS_SUMMARIES)[number];
 
-export const PR_UNAVAILABLE = ["gh_missing", "gh_logged_out", "unreachable", "not_github"] as const;
+const PR_UNAVAILABLE = ["gh_missing", "gh_logged_out", "unreachable", "not_github"] as const;
 
-export type PrUnavailable = (typeof PR_UNAVAILABLE)[number];
+type PrUnavailable = (typeof PR_UNAVAILABLE)[number];
 
-export const FETCH_STATES = ["not_run", "done", "auth_failed", "failed"] as const;
+const FETCH_STATES = ["not_run", "done", "auth_failed", "failed"] as const;
 
-export type FetchState = (typeof FETCH_STATES)[number];
+type FetchState = (typeof FETCH_STATES)[number];
 
 /* null until a refresh has asked the host */
 export type PrSummary = {

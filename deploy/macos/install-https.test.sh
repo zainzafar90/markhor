@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016
-# Dry-runs deploy/macos/install.sh --tailscale-https against a stub tailscale.
 #   bash deploy/macos/install-https.test.sh
 set -euo pipefail
 

@@ -63,7 +63,7 @@ export async function startSleepProxy(target: MarkhorServer): Promise<SleepProxy
   };
 }
 
-export type SeenEvent = { at: number; data: Record<string, unknown> };
+type SeenEvent = { at: number; data: Record<string, unknown> };
 
 function eventOf(line: string, type: string): SeenEvent | null {
   const parsed: unknown = JSON.parse(line.slice("data:".length));

@@ -1,4 +1,4 @@
-export const MAX_TITLE_CHARS = 120;
+const MAX_TITLE_CHARS = 120;
 
 /* mirrors the server's rename rule */
 export function titleProblem(title: string): string | null {

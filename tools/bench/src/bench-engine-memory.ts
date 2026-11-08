@@ -14,7 +14,7 @@ const FOOTPRINT = /Footprint:\s+(\d+) B/;
 /* JS heap on Chromium, WebContent footprint on WebKit */
 export type MemoryProbe = { kind: "js-heap" | "footprint"; bytes(): Promise<number> };
 
-export type ChromeProbes = { memory: MemoryProbe; cdpMeter: ByteMeter };
+type ChromeProbes = { memory: MemoryProbe; cdpMeter: ByteMeter };
 
 function metric(metrics: { name: string; value: number }[], name: string): number {
   const found = metrics.find((entry) => entry.name === name);

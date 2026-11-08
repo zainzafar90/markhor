@@ -4,7 +4,7 @@ import type { AwayEntry } from "./away-changes.ts";
 import { reasonRank } from "./away-reason.ts";
 
 /* none: nothing to show, or dismissed */
-export type AwayState =
+type AwayState =
   | { kind: "none" }
   | { kind: "away"; since: number; endedAt: number; entries: readonly AwayEntry[]; cursor: number };
 

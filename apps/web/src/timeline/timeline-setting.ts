@@ -6,7 +6,7 @@ import { createDeviceStore, readKey, writeKey } from "../settings/device-setting
 const HIDDEN_KEY = "markhor.timeline.hidden";
 
 /* unreadable storage means shown */
-export function readTimelineShown(storage: SettingStorage | null): boolean {
+function readTimelineShown(storage: SettingStorage | null): boolean {
   return readKey(storage, HIDDEN_KEY) !== "1";
 }
 

@@ -8,7 +8,7 @@ import { moveButton, whyIsRepeated } from "./transfer-rules.ts";
 import { TransferTargetSelect } from "./transfer-target-select.tsx";
 import type { PreviewState } from "./use-move-preview.ts";
 
-export type PlanPhaseProps = {
+type PlanPhaseProps = {
   conversationId: string;
   targets: readonly MoveEnv[];
   target: MoveEnv;

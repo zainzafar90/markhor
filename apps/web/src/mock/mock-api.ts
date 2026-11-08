@@ -1,5 +1,6 @@
-import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
-import { createMockStreams } from "./mock-api-stream.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
+import { createMockStreams, type MockNetwork } from "./mock-api-stream.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";
 import { mockAccountsApi } from "./mock-accounts.ts";
@@ -35,10 +36,6 @@ import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 import { mockWorktreeApi } from "./workspace/mock-worktree-api.ts";
 
-export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
-
-export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
-
 export type MockApi = MarkhorApi & {
   server: MockServer;
   hub: MockHub;
@@ -52,7 +49,7 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
-export type MockApiOptions = MockServerOptions &
+type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
 
 export function createMockApi(options: MockApiOptions): MockApi {

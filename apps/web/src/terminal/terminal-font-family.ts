@@ -29,7 +29,7 @@ export function terminalFamily(custom: string, base: string): string {
   return names.length === 0 ? base : `${names.join(", ")}, ${base}`;
 }
 
-export function readFamily(storage: SettingStorage | null): string {
+function readFamily(storage: SettingStorage | null): string {
   return parseFamilies(readKey(storage, FAMILY_KEY) ?? "").join(", ");
 }
 

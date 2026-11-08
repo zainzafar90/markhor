@@ -28,7 +28,7 @@ function thread(id: string, over: Partial<PrThread>): PrThread {
   };
 }
 
-export const EMPTY_CUT = { shown: 0, total: 0 };
+const EMPTY_CUT = { shown: 0, total: 0 };
 
 export function busyConversation(): PrConversation {
   const comments = [

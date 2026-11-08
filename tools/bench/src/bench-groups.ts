@@ -35,7 +35,7 @@ export const GROUPS = [
 
 export type Group = (typeof GROUPS)[number];
 
-export const WEB_GROUPS = ["shortcuts", "onboarding"] as const;
+const WEB_GROUPS = ["shortcuts", "onboarding"] as const;
 
 export type WebGroup = (typeof WEB_GROUPS)[number];
 

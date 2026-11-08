@@ -19,7 +19,7 @@ export type UsageLimits = {
   observed_at: string;
 };
 
-export const LIMITS_SOURCES = ["reported", "unsupported"] as const;
+const LIMITS_SOURCES = ["reported", "unsupported"] as const;
 
 export type LimitsSource = (typeof LIMITS_SOURCES)[number];
 

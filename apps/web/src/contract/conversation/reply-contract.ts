@@ -6,7 +6,7 @@ import {
 } from "../run/command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "../contract-reader.ts";
 
-export const ERROR_CODES = [
+const ERROR_CODES = [
   "invalid",
   "unauthorized",
   "not_found",
@@ -124,7 +124,7 @@ export function readErrorReply(value: unknown): ErrorReply {
   };
 }
 
-export type AbandonReply = { outcome: "abandoned" } | { outcome: "exists"; status: CommandStatus };
+type AbandonReply = { outcome: "abandoned" } | { outcome: "exists"; status: CommandStatus };
 
 export type SendAgainReply = { command_id: string; environment_id: string };
 

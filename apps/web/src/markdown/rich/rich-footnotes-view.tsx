@@ -2,7 +2,7 @@ import { useContext, useId, type ReactElement, type ReactNode } from "react";
 
 import { footnoteLink, MarkdownFootnoteContext } from "./rich-footnote-link.ts";
 
-export type FootnoteRow = { number: number; id: string; body: ReactNode };
+type FootnoteRow = { number: number; id: string; body: ReactNode };
 
 function jump(from: Element, number: number, target: "note" | "ref"): void {
   const root = from.closest(".markdown");

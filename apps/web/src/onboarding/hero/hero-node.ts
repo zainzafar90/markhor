@@ -1,7 +1,7 @@
 import { coordinate } from "./iso/iso-projection.ts";
 import type { SolidPaths, Vec2 } from "./iso/iso-types.ts";
 
-export type HeroAttrs = Readonly<Record<string, string | number>>;
+type HeroAttrs = Readonly<Record<string, string | number>>;
 
 export type HeroNode = {
   tag: "g" | "path" | "circle" | "ellipse" | "rect" | "text";
@@ -12,9 +12,9 @@ export type HeroNode = {
 
 export type Tone = "hi" | "mid" | "lo" | "faint";
 
-export type Material = "metal" | "dark";
+type Material = "metal" | "dark";
 
-export type SolidStyle = { tone?: Tone; crease?: Tone | "none"; material?: Material };
+type SolidStyle = { tone?: Tone; crease?: Tone | "none"; material?: Material };
 
 export function group(attrs: HeroAttrs, children: readonly HeroNode[]): HeroNode {
   return { tag: "g", attrs, children };

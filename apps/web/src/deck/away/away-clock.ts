@@ -1,6 +1,6 @@
 export const AWAY_AFTER_MS = 30 * 60 * 1000;
 
-export type AwayInterval = { since: number; until: number };
+type AwayInterval = { since: number; until: number };
 
 export type AwayClock = {
   lastInputAt: number;
@@ -8,7 +8,7 @@ export type AwayClock = {
   interval: AwayInterval | null;
 };
 
-export type AwayReturn = { clock: AwayClock; since: number | null };
+type AwayReturn = { clock: AwayClock; since: number | null };
 
 export function startClock(now: number): AwayClock {
   return { lastInputAt: now, hiddenAt: null, interval: null };

@@ -13,7 +13,7 @@ export const page = readBlockPage(
   JSON.parse(readFileSync(new URL("block-page.json", FIXTURES), "utf8")),
 );
 
-export type FakePort = SnapshotPort & {
+type FakePort = SnapshotPort & {
   pages: Map<string, unknown>;
   meta: Map<string, SnapshotMeta>;
 };

@@ -1,6 +1,6 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const SEARCH_HIT_KINDS = ["user_text", "assistant_text", "tool"] as const;
+const SEARCH_HIT_KINDS = ["user_text", "assistant_text", "tool"] as const;
 
 export type SearchHitKind = (typeof SEARCH_HIT_KINDS)[number];
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ChatFindResults } from "../contract/conversation/chat-find-contract.ts";
 import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { createFindStore } from "./find-store.ts";

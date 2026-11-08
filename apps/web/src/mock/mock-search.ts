@@ -1,6 +1,6 @@
 import type { Block } from "../contract/run/block-contract.ts";
 import type { SearchHit, SearchResults } from "../contract/conversation/search-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
@@ -31,7 +31,7 @@ function searchable(conversation: MockConversation, block: Block): Searchable | 
 }
 
 /* plain text around the first matching word */
-export function mockSnippet(text: string, firstMatch: number): string {
+function mockSnippet(text: string, firstMatch: number): string {
   const chars = [...text];
   const start = Math.max(0, firstMatch - CONTEXT_BEFORE);
 

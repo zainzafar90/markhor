@@ -13,7 +13,7 @@ const MARKHOR_COMMANDS: readonly { id: MarkhorCommandId; description: string }[]
   { id: "plan", description: "Turn plan mode on or off" },
 ];
 
-export const SLASH_LIMIT = 20;
+const SLASH_LIMIT = 20;
 const NAME_WEIGHT = 10;
 
 /* agent keeps clashing names; ours gets prefix */
@@ -30,7 +30,7 @@ function markhorItems(agent: readonly AgentCommand[], planSupported: boolean): S
 }
 
 /* name first, description second, 0 excludes */
-export function slashScore(name: string, detail: string | null, query: string): number {
+function slashScore(name: string, detail: string | null, query: string): number {
   const token = query.toLowerCase();
 
   if (token === "") {

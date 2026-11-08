@@ -39,7 +39,7 @@ export type SubmitCommand = {
   retry_of?: string;
 };
 
-export type SettingsSnapshot = { harness: Harness; model: string; cwd: string };
+type SettingsSnapshot = { harness: Harness; model: string; cwd: string };
 
 export type Receipt = {
   command_id: string;

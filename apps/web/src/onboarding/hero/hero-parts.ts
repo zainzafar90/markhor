@@ -19,7 +19,7 @@ export function rigOf(
 
 export type Disc = { cx: number; cy: number; r: number; z: number };
 
-export function discPath(disc: Disc, P: Projection, steps = 48): string {
+function discPath(disc: Disc, P: Projection, steps = 48): string {
   return onTop(circleRing(disc.cx, disc.cy, disc.r, steps), disc.z, P, true);
 }
 

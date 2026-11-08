@@ -1,4 +1,4 @@
-export type Rect = { left: number; top: number; width: number; height: number };
+type Rect = { left: number; top: number; width: number; height: number };
 
 export type Size = { width: number; height: number };
 
@@ -8,7 +8,7 @@ export type Side = "below" | "above";
 
 export type Placement = { left: number; top: number; side: Side };
 
-export type PlaceOptions = { align: Align; gap?: number; margin?: number; prefer?: Side };
+type PlaceOptions = { align: Align; gap?: number; margin?: number; prefer?: Side };
 
 function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(value, Math.max(low, high)));

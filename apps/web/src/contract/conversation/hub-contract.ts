@@ -1,22 +1,22 @@
 import { readExact, readNullableUuid, readUuid } from "../contract-reader.ts";
 
-export const PEER_STATUSES = ["online", "offline", "rejected"] as const;
+const PEER_STATUSES = ["online", "offline", "rejected"] as const;
 
-export type PeerStatus = (typeof PEER_STATUSES)[number];
+type PeerStatus = (typeof PEER_STATUSES)[number];
 
 /* a machine the hub forwards to */
-export type PeerInfo = {
+type PeerInfo = {
   peer_id: string;
   status: PeerStatus;
   peer_environment_id: string | null;
 };
 
-export type PeerList = { environment_id: string; peers: PeerInfo[] };
+type PeerList = { environment_id: string; peers: PeerInfo[] };
 
-export type PairClaim = { code: string };
+type PairClaim = { code: string };
 
 /* token shown once; server keeps only a hash */
-export type PairedDevice = { environment_id: string; device_id: string; token: string };
+type PairedDevice = { environment_id: string; device_id: string; token: string };
 
 function readPeer(value: unknown, path: string): PeerInfo {
   const peer = readExact(value, path, ["peer_id", "status", "peer_environment_id"]);

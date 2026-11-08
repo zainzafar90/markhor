@@ -22,7 +22,7 @@ import { useFolderListing } from "./use-folder-files.ts";
 import { useChangedFiles } from "../file-tree/use-file-tree-changed.ts";
 import { FileCacheStatus } from "./file-cache-status.tsx";
 
-export type FileViewerContentProps = {
+type FileViewerContentProps = {
   envKey: string;
   conversationId: string;
   path: string;

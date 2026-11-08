@@ -22,7 +22,7 @@ import "../styles/onboarding-detail.css";
 import "../styles/onboarding-motion.css";
 import "@fontsource-variable/outfit/wght.css";
 
-export type OnboardingFlowProps = {
+type OnboardingFlowProps = {
   projects: readonly OnboardingProjectItem[];
   chatIds: ReadonlyMap<string, string>;
   onShowTerminal(chatId: string): void;

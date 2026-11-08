@@ -4,7 +4,7 @@ import type {
 } from "../contract/transfer/transfer-preview-contract.ts";
 import type { PreviewState } from "./use-move-preview.ts";
 
-export type RefusalAction = "push" | "add-project";
+type RefusalAction = "push" | "add-project";
 
 const ACTIONS: Partial<Record<RefusalReason, RefusalAction>> = {
   branch_not_pushed: "push",
@@ -21,7 +21,7 @@ export function needsAction(preview: TransferPreview, action: RefusalAction): bo
   return preview.refusals.some((refusal) => refusalAction(refusal.reason) === action);
 }
 
-export type MoveButton = { enabled: true } | { enabled: false; reason: string };
+type MoveButton = { enabled: true } | { enabled: false; reason: string };
 
 export function previewButton(preview: TransferPreview): MoveButton {
   const [first, ...rest] = preview.refusals;

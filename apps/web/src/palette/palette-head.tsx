@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent, type ReactElement } from "react";
 
 import { BackIcon, CloseIcon } from "../art/icon.tsx";
 
-export type PaletteHeadProps = {
+type PaletteHeadProps = {
   label: string;
   placeholder: string;
   listId: string;

@@ -6,7 +6,7 @@ const TERMINAL = ".terminal-surface";
 
 const ESCAPE_OWNER = 'dialog[open], [popover]:popover-open, [role="menu"], [role="listbox"]';
 
-export type WatchInput = {
+type WatchInput = {
   owner: ReadOwner;
   blocks: Pick<BlockIndex, "newestUserOrdinal" | "subscribeAny">;
   target: EventTarget;

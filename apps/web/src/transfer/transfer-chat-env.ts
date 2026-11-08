@@ -1,6 +1,6 @@
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 
-export type EnvChats = { envKey: string; chats: readonly ConversationSummary[] | undefined };
+type EnvChats = { envKey: string; chats: readonly ConversationSummary[] | undefined };
 
 /* null: no environment has it loaded */
 export function chatEnvKey(lists: readonly EnvChats[], conversationId: string): string | null {

@@ -23,7 +23,7 @@ const OnboardingFlow = lazy(() =>
   import("./onboarding-flow.tsx").then((module) => ({ default: module.OnboardingFlow })),
 );
 
-export type OnboardingHostProps = {
+type OnboardingHostProps = {
   index: WorkspaceIndex;
   /* mock only: setup even with existing chats */
   force: boolean;

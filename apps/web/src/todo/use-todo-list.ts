@@ -9,7 +9,7 @@ import { newerTodos } from "./todo-model.ts";
 
 const NONE: readonly TodoItem[] = [];
 
-export type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
+type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
 
 /* the server derives it; events keep it fresh */
 export function useTodoLoad(conversationId: string): TodoLoad {

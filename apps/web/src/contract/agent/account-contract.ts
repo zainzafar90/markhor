@@ -52,7 +52,7 @@ const VIEW_KEYS = [
   "chats",
 ] as const;
 
-export function readAccountView(value: unknown, path: string): AccountView {
+function readAccountView(value: unknown, path: string): AccountView {
   const view = readExact(value, path, VIEW_KEYS);
 
   return {

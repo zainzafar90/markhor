@@ -49,7 +49,7 @@ enum ScreenFixtures {
         }
     }
 
-    /* demo only: the VPS goes while its chat is open */
+    /* demo only: VPS goes while chat open */
     private static func serverLost(_ root: RootViewController) {
         let cards = root.model.snapshot.cards
 

@@ -1,4 +1,5 @@
-import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { SettingField } from "./model-saver-list.ts";
 
 export type ModelChange =

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { runRecoveryAction } from "./recovery-action.ts";
 
 const OK: ApiResult<unknown> = { kind: "ok", status: 200, value: {} };

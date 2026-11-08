@@ -4,7 +4,7 @@ import type {
   MarksReply,
 } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { applyMark } from "../conversations/chat-marks.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

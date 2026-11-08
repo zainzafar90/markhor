@@ -8,9 +8,9 @@ export type ProjectAgentToolsReply = {
   enabled: boolean;
 };
 
-export const MCP_OUTCOMES = ["ok", "refused", "failed"] as const;
+const MCP_OUTCOMES = ["ok", "refused", "failed"] as const;
 
-export type McpOutcome = (typeof MCP_OUTCOMES)[number];
+type McpOutcome = (typeof MCP_OUTCOMES)[number];
 
 /* never holds arguments or text */
 export type McpToolCall = {

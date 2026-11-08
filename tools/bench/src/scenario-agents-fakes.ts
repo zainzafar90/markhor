@@ -2,7 +2,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 /* a node CLI starts this slowly */
-export const START_MS = 150;
+const START_MS = 150;
 const TICK_MS = 100;
 
 type Fake = { name: string; version: string; answer: string };

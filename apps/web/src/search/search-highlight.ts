@@ -1,4 +1,4 @@
-export type HighlightPart = { text: string; match: boolean };
+type HighlightPart = { text: string; match: boolean };
 
 /* longest first, so "test" wins over "te" */
 function queryWords(query: string): string[] {

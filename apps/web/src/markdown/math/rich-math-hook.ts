@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { MathOutcome } from "./rich-math-client.ts";
 import { mathClient } from "./rich-math-spawn.ts";
 
-export type MathState = { kind: "loading" } | MathOutcome;
+type MathState = { kind: "loading" } | MathOutcome;
 
 type Settled = { tex: string; display: boolean; outcome: MathOutcome };
 

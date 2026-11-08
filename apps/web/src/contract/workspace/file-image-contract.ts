@@ -2,9 +2,9 @@ import { fail, readExact, readUuid } from "../contract-reader.ts";
 import type { RootId } from "./folder-files-contract.ts";
 
 /* over the cap is refused, never cut */
-export const IMAGE_READ_CAP_BYTES = 8 * 1024 * 1024;
+const IMAGE_READ_CAP_BYTES = 8 * 1024 * 1024;
 
-export const IMAGE_TYPES = ["png", "jpeg", "gif", "webp", "avif", "svg"] as const;
+const IMAGE_TYPES = ["png", "jpeg", "gif", "webp", "avif", "svg"] as const;
 
 /* sniffed from bytes, never the name */
 export type ImageType = (typeof IMAGE_TYPES)[number];
@@ -22,7 +22,7 @@ export type FileImage = {
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /* bytes the padded base64 text decodes to */
-export function decodedLength(data: string): number {
+function decodedLength(data: string): number {
   const padding = data.length - data.replace(/=+$/, "").length;
 
   return (data.length / 4) * 3 - padding;

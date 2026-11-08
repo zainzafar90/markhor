@@ -6,7 +6,7 @@ import {
   type PrVerdict,
 } from "./pull-request-write-contract.ts";
 
-export const PR_DRAFT_KINDS = ["comment", "reply", "review"] as const;
+const PR_DRAFT_KINDS = ["comment", "reply", "review"] as const;
 
 export type PrDraftKind = (typeof PR_DRAFT_KINDS)[number];
 
@@ -31,7 +31,7 @@ export type PrDraftList = {
   drafts: PrDraft[];
 };
 
-export function readPrDraftBody(value: unknown, path: string): PrDraftBody {
+function readPrDraftBody(value: unknown, path: string): PrDraftBody {
   const draft = readExact(value, path, [
     "kind",
     "thread_id",

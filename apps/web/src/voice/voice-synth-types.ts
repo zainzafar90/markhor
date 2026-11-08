@@ -1,4 +1,4 @@
-export type SynthFailure = { message: string };
+type SynthFailure = { message: string };
 
 export type SpeakEvents = {
   onEnd(): void;

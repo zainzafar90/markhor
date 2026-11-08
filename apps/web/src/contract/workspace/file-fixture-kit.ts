@@ -26,7 +26,7 @@ export function readFileWriteRequest(value: unknown): FileWriteRequest {
   };
 }
 
-export function readFileEditsSettings(value: unknown): FileEditsSettings {
+function readFileEditsSettings(value: unknown): FileEditsSettings {
   return { enabled: readExact(value, "file_edits", ["enabled"]).bool("enabled") };
 }
 

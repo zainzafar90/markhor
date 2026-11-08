@@ -10,7 +10,7 @@ export type ShipAction = {
   reason: string | null;
 };
 
-export type ShipContext = { envLabel: string; online: boolean };
+type ShipContext = { envLabel: string; online: boolean };
 
 type Rule = (status: GitStatusReply, context: ShipContext) => string | null;
 
@@ -122,7 +122,7 @@ export function shipActions(status: GitStatusReply, context: ShipContext): ShipA
   return actions;
 }
 
-export type BarFact = { key: string; text: string; tone: "plain" | "warn" };
+type BarFact = { key: string; text: string; tone: "plain" | "warn" };
 
 /* what the bar shows beside the branch */
 export function barFacts(status: GitStatusReply): BarFact[] {

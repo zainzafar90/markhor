@@ -5,7 +5,7 @@ import type { PrLineComment } from "../../contract/git/pull-request-write-contra
 export const MAX_REVIEW_COMMENTS = 50;
 export const FULL_REVIEW = "A review holds 50 comments. Submit this one first.";
 
-export type ReviewAdd = { kind: "added"; draft: PrDraftBody } | { kind: "full"; message: string };
+type ReviewAdd = { kind: "added"; draft: PrDraftBody } | { kind: "full"; message: string };
 
 function same(a: PrLineComment, b: PrLineComment): boolean {
   return (

@@ -16,7 +16,7 @@ export type SendRecord = {
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
-export type StoredSend =
+type StoredSend =
   | { kind: "valid"; storageKey: string; environmentId: string; record: SendRecord }
   | { kind: "broken"; storageKey: string; raw: string; reason: string };
 

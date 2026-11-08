@@ -3,7 +3,7 @@ import { withSnippet } from "../composer/composer-insert.ts";
 /* the draft and selection when the take began */
 export type Anchor = { draft: string; start: number; end: number };
 
-export type InsertPlan = { kind: "at-cursor" | "at-end"; text: string; caret: number };
+type InsertPlan = { kind: "at-cursor" | "at-end"; text: string; caret: number };
 
 /* spaces keep speech from gluing to words */
 function gaps(before: string, after: string): { lead: string; tail: string } {

@@ -26,7 +26,7 @@ export function newestDivider(
 
 export type PendingTarget = { harness: Harness; acp_agent?: string; kind: SwitchKind };
 
-export function pendingTarget(summary: ConversationSummary | null): PendingTarget | null {
+function pendingTarget(summary: ConversationSummary | null): PendingTarget | null {
   const pending = summary?.pending_switch;
 
   if (summary === null || pending === undefined) {

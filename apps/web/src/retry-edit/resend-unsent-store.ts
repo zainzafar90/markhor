@@ -11,7 +11,7 @@ import {
 
 export type Unsent = UnsentRecord & { reason: string | null };
 
-export type UnsentHold =
+type UnsentHold =
   | { kind: "held"; record: UnsentRecord }
   | { kind: "unsaved"; record: UnsentRecord; message: string };
 

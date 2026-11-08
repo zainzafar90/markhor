@@ -1,7 +1,7 @@
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
-import type { OutboxClock } from "../send/send-outbox.ts";
+import type { OutboxClock } from "../send/send-clock.ts";
 
 export type SteerOutcome =
   | { kind: "stored" }

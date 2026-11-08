@@ -7,7 +7,7 @@ export const MIN_INDICATOR_CONTRAST = 3;
 
 export type ContrastPair = { readonly fg: ThemeRole; readonly bg: ThemeRole };
 
-export type ContrastResult = ContrastPair & { readonly ratio: number; readonly minimum: number };
+type ContrastResult = ContrastPair & { readonly ratio: number; readonly minimum: number };
 
 const SURFACES: readonly ThemeRole[] = [
   "bg",
@@ -72,7 +72,7 @@ function channel(value: number): number {
   return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
 }
 
-export function luminance(rgb: readonly [number, number, number]): number {
+function luminance(rgb: readonly [number, number, number]): number {
   const [red, green, blue] = rgb.map(channel);
 
   return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);

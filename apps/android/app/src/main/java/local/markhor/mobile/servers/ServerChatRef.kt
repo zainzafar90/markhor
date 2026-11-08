@@ -3,7 +3,7 @@ package local.markhor.mobile.servers
 import local.markhor.mobile.core.AwayStop
 import local.markhor.mobile.core.InboxCard
 
-/* the same chat id can exist on two servers */
+/* chat ids repeat across servers */
 data class ChatRef(val serverId: String, val chatId: String) {
     val key: String get() = "$serverId/$chatId"
 

@@ -9,11 +9,11 @@ export const MAX_THUMBNAIL_BYTES = 30 * 1024;
 export const MAX_CHUNK_BYTES = 4 * 1024 * 1024;
 export const MAX_NAME_CHARS = 255;
 
-export const ATTACHMENT_KINDS = ["image", "file"] as const;
+const ATTACHMENT_KINDS = ["image", "file"] as const;
 
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
 
-export const UPLOAD_STATES = ["uploading", "ready", "claimed"] as const;
+const UPLOAD_STATES = ["uploading", "ready", "claimed"] as const;
 
 export type UploadState = (typeof UPLOAD_STATES)[number];
 

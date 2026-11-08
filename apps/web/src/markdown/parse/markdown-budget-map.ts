@@ -1,4 +1,4 @@
-export type BudgetMap<V> = {
+type BudgetMap<V> = {
   get(key: string): V | undefined;
   /* a read that makes the entry the newest */
   touch(key: string): V | undefined;

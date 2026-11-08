@@ -9,7 +9,7 @@ export type MathHandlers = WatchedHandlers<MathResponse>;
 
 export type MathLink = { send(request: MathRequest): void; terminate(): void };
 
-export type MathClientOptions = {
+type MathClientOptions = {
   spawn(handlers: MathHandlers): MathLink;
   timeoutMs: number;
 };

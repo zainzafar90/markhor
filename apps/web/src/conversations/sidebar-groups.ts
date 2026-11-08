@@ -27,7 +27,7 @@ export type SidebarGroups = {
   unreachable: Unreachable[];
 };
 
-export function groupKey(envKey: string, projectId: string): string {
+function groupKey(envKey: string, projectId: string): string {
   return `${envKey}:${projectId}`;
 }
 

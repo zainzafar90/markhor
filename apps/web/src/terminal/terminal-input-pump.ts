@@ -1,5 +1,5 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { TerminalInput, TerminalInputReply } from "../contract/workspace/terminal-contract.ts";
 import { encodeBytes } from "./terminal-base64.ts";
 import {
@@ -10,7 +10,7 @@ import {
   type InputQueue,
 } from "./terminal-input-queue.ts";
 
-export type InputPumpOptions = {
+type InputPumpOptions = {
   clientId?: string;
   /* remount resumes the same server-side client */
   terminalId?: string;

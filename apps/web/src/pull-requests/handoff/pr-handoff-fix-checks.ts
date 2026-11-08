@@ -1,6 +1,13 @@
 import type { PrCheck } from "../../contract/git/pull-request-checks-contract.ts";
 import type { PrHeader } from "../../contract/git/pull-request-detail-contract.ts";
-import { assemble, branchLine, left, MAX_ITEMS, prLines, readFullPr } from "./pr-handoff-common.ts";
+import {
+  assemble,
+  branchLine,
+  left,
+  MAX_ITEMS,
+  prLines,
+  readFullPr,
+} from "./pr-handoff-message.ts";
 import { inlineCode, ownLink } from "./pr-handoff-text.ts";
 
 export function failingChecks(checks: readonly PrCheck[]): PrCheck[] {

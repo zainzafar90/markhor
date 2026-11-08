@@ -4,7 +4,7 @@ import { BackIcon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
-import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
+import type { FileTreePaneProps } from "./file-tree-pane-props.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFilePrefetch } from "../files/use-file-prefetch.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
@@ -41,12 +41,7 @@ function leaveThen(next: () => void): void {
   });
 }
 
-export function FileTreePane(props: {
-  conversationId: string;
-  references: readonly ReferenceDir[];
-  /* null when no project search can open */
-  onSearchProject: (() => void) | null;
-}): ReactElement {
+export function FileTreePane(props: FileTreePaneProps): ReactElement {
   const { conversationId } = props;
   const envKey = useAppSession().environment.key;
   const roots = useMemo(() => treeRoots(props.references), [props.references]);

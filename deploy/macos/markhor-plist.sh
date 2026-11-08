@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Renders the launchd agent plist; sourced by install.sh.
 #   render_plist LABEL LOG_FILE SETTINGS PROGRAM [ARG]...
-# SETTINGS lines become environment variables except the four the arguments carry.
+# settings keys carried by arguments are skipped
 
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 

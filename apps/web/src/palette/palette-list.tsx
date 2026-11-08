@@ -4,7 +4,7 @@ import { CaretIcon } from "../art/icon.tsx";
 import { HighlightedText } from "../search/highlighted-text.ts";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
-export type PaletteListProps = {
+type PaletteListProps = {
   listId: string;
   sections: readonly PaletteSection[];
   active: number;

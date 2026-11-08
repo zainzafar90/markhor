@@ -2,7 +2,7 @@ import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
-export function worktreeSettingsKey(envKey: string): readonly unknown[] {
+function worktreeSettingsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "worktree-settings");
 }
 

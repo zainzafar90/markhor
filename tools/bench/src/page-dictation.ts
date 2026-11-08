@@ -1,4 +1,4 @@
-export type FakeSpeech = {
+type FakeSpeech = {
   calls: { starts: number; stops: number; cancels: number; languages: number };
   /* live listeners and live 125 ms ticks */
   alive(): { listeners: number; ticks: number };
@@ -58,8 +58,16 @@ export function installFakeSpeech(): void {
       nativeClear(id);
     },
   });
-  window.addEventListener("pointerdown", (event) => (window.markhorPressAt = event.timeStamp), true);
-  window.addEventListener("pointerup", (event) => (window.markhorReleaseAt = event.timeStamp), true);
+  window.addEventListener(
+    "pointerdown",
+    (event) => (window.markhorPressAt = event.timeStamp),
+    true,
+  );
+  window.addEventListener(
+    "pointerup",
+    (event) => (window.markhorReleaseAt = event.timeStamp),
+    true,
+  );
   Object.defineProperty(window, "__markhorShell", {
     value: {
       dictation: {

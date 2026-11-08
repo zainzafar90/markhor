@@ -1,5 +1,5 @@
 import { json, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { readUpdateStatus, type UpdateStatus } from "../contract/workspace/update-contract.ts";
 
 /* every call answers with the current status */

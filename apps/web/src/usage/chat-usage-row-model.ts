@@ -2,12 +2,12 @@ import type { ChatUsageReply } from "../contract/agent/usage-summary-contract.ts
 import { refreshLine, type RefreshLine, type RefreshState } from "./usage-refresh-model.ts";
 import { chatUsageCell, type Cell } from "./usage-summary-model.ts";
 
-export type ChatUsageState = RefreshState & {
+type ChatUsageState = RefreshState & {
   data: ChatUsageReply | undefined;
   dataUpdatedAt: number;
 };
 
-export type ChatUsageView =
+type ChatUsageView =
   | { kind: "value"; cell: Cell; stale: RefreshLine | null }
   | { kind: "failed"; message: string }
   | { kind: "waiting"; text: string };

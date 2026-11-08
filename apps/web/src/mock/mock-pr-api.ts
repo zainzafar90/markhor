@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import type { PrDetail, PrPatchReply } from "../contract/git/pull-request-detail-contract.ts";
 import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";

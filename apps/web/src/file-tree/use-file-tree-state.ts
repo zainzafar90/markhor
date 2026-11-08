@@ -13,7 +13,7 @@ const NONE_OPEN: ReadonlySet<string> = new Set();
 
 type Held = { key: string; tree: FileTree | null; open: ReadonlySet<string> };
 
-export type FileTreeState = {
+type FileTreeState = {
   tree: FileTree | null;
   rows: readonly TreeNode[];
   open: ReadonlySet<string>;

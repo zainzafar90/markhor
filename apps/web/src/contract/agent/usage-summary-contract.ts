@@ -5,7 +5,7 @@ import { readHarness, type Harness } from "./harness-contract.ts";
 import { readCounts, type TokenCounts } from "./usage-contract.ts";
 
 /* rolling windows ending now: 1, 7, 30 days */
-export const SUMMARY_RANGES = ["day", "week", "month"] as const;
+const SUMMARY_RANGES = ["day", "week", "month"] as const;
 
 export type SummaryRange = (typeof SUMMARY_RANGES)[number];
 

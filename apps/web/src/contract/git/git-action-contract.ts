@@ -7,7 +7,7 @@ import {
   type Reader,
 } from "../contract-reader.ts";
 
-export const GIT_ACTION_KINDS = [
+const GIT_ACTION_KINDS = [
   "commit",
   "push",
   "open_pr",
@@ -19,13 +19,13 @@ export const GIT_ACTION_KINDS = [
 
 export type GitActionKind = (typeof GIT_ACTION_KINDS)[number];
 
-export const GIT_PHASES = ["branch", "commit", "push", "pr", "merge"] as const;
+const GIT_PHASES = ["branch", "commit", "push", "pr", "merge"] as const;
 
 export type GitPhase = (typeof GIT_PHASES)[number];
 
-export const GIT_PHASE_STATES = ["started", "done", "failed"] as const;
+const GIT_PHASE_STATES = ["started", "done", "failed"] as const;
 
-export type GitPhaseState = (typeof GIT_PHASE_STATES)[number];
+type GitPhaseState = (typeof GIT_PHASE_STATES)[number];
 
 /* journaled so every device sees the phase */
 export type GitProgress = { action: GitActionKind; phase: GitPhase; state: GitPhaseState };
@@ -38,11 +38,11 @@ export type GitCommitBody = {
   branch_off: boolean;
 };
 
-export type GitPushBody = { confirmed: boolean; branch_off: boolean };
+type GitPushBody = { confirmed: boolean; branch_off: boolean };
 
-export type GitPrBody = { title: string | null; body: string | null };
+type GitPrBody = { title: string | null; body: string | null };
 
-export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
+const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
 
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 
@@ -57,7 +57,7 @@ export type GitMergeBody = {
 /* repo's allowed methods; default is a plain press */
 export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
 
-export type GitBranchBody = { name: string };
+type GitBranchBody = { name: string };
 
 export type GitActionRequest =
   | { action: "commit"; body: GitCommitBody }

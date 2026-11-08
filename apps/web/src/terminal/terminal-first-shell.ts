@@ -6,7 +6,7 @@ export type FirstShellState = {
   decided: boolean;
 };
 
-export type FirstShellStep = "wait" | "done" | "open" | "consume";
+type FirstShellStep = "wait" | "done" | "open" | "consume";
 
 /* decided once per view */
 export function firstShellStep(state: FirstShellState): FirstShellStep {

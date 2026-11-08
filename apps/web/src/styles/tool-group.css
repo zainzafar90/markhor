@@ -3,7 +3,7 @@
   font-size: var(--text-sm);
 }
 
-/* the header's colour snaps, as in Zeron */
+/* header colour snaps, no transition */
 .tool-group-head {
   display: flex;
   align-items: center;

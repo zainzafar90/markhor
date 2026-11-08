@@ -1,5 +1,5 @@
-export const PRELOAD_DELAY_MS = 120;
-export const PRELOAD_CONCURRENCY = 2;
+const PRELOAD_DELAY_MS = 120;
+const PRELOAD_CONCURRENCY = 2;
 
 export type PreloadClock = {
   setTimeout(run: () => void, ms: number): unknown;
@@ -12,7 +12,7 @@ export type ChatPreloader = {
   dispose(): void;
 };
 
-export type PreloaderOptions = {
+type PreloaderOptions = {
   load(conversationId: string): Promise<void>;
   clock: PreloadClock;
   delayMs?: number;

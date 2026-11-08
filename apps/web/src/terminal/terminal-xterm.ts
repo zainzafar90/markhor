@@ -9,7 +9,7 @@ import { readXtermTheme } from "./terminal-theme.ts";
 const SCROLLBACK = 5_000;
 const DROPPED_LINE = "\x1b[2m-- earlier output dropped --\x1b[0m\r\n";
 
-export type ScreenOptions = {
+type ScreenOptions = {
   fontSize: number;
   fontFamily: string;
   links(line: string): TerminalLink[];

@@ -31,7 +31,7 @@ function Chevron(): ReactElement {
   );
 }
 
-export type ExpandRowProps = Label & {
+type ExpandRowProps = Label & {
   id: string;
   summary: ReactNode;
   open: boolean;

@@ -1,5 +1,5 @@
 import { chatPath, json, type BlobCall, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import {
   readAttachmentStatus,
   type AttachmentStatus,
@@ -8,7 +8,7 @@ import {
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import type { TileState } from "./attachment-tile.ts";
 
-export type AttachmentBytes = "content" | "thumbnail";
+type AttachmentBytes = "content" | "thumbnail";
 
 export type AttachmentApi = {
   createAttachment(

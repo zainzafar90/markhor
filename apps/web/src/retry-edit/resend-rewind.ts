@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";

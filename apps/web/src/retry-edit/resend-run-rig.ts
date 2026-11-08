@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { RewindPreview, RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";

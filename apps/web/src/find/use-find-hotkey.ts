@@ -3,7 +3,7 @@ import { FIND_INPUT_ID } from "./find-input.tsx";
 import type { FindStore } from "./find-types.ts";
 
 /* other fields keep their own ⌘F */
-export function findKeyAllowed(target: EventTarget | null): boolean {
+function findKeyAllowed(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return true;
   }

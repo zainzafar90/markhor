@@ -1,4 +1,4 @@
-export type EditKeyAction = "cancel" | "send";
+type EditKeyAction = "cancel" | "send";
 
 type KeyFacts = {
   key: string;

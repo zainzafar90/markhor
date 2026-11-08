@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { CRACKED_GARDEN, StateArt } from "../art/state-art.tsx";
 import { refreshLine, type RefreshState } from "./usage-refresh-model.ts";
 
-export type UsageQuery = RefreshState & {
+type UsageQuery = RefreshState & {
   isPending: boolean;
   dataUpdatedAt: number;
   refetch(): unknown;

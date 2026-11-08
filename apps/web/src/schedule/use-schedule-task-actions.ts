@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { deviceStorageLike } from "../settings/device-storage.ts";

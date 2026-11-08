@@ -7,7 +7,7 @@ export function runningText(startedAt: number, now: number): string {
   return formatElapsed(now - startedAt);
 }
 
-export type ToolStartClock = {
+type ToolStartClock = {
   /* first sight wins; remounts keep it */
   begin(key: string, now: number): number;
 };

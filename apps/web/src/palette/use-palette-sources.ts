@@ -18,7 +18,7 @@ import { chatItems, hitItems, projectItems, themeItems } from "./palette-sources
 import { useChatBookmarks, type BookmarksLoad } from "../timeline/use-chat-bookmarks.ts";
 import { usePaletteProjects } from "./use-palette-projects.ts";
 
-export type PaletteData = {
+type PaletteData = {
   sources: PaletteSources;
   messages: SearchState;
   projects: ProjectsLoad;

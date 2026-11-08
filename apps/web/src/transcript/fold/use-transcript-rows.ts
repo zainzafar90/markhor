@@ -10,7 +10,7 @@ import { foldTurns, groupPartition, isFailedTool, type TurnFolds } from "./turn-
 import { useWorkMode } from "./turn-fold-setting.ts";
 import { useOpenTurns } from "./use-open-turns.ts";
 
-export type TranscriptRows = {
+type TranscriptRows = {
   rows: TranscriptRow[];
   reveal(blockId: string): void;
   toggleTurn(runId: string): void;

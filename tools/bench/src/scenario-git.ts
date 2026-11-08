@@ -11,7 +11,7 @@ import { commitAll, gitIn, withHomeServer } from "./bench-world.ts";
 const DIRTY_FILES = 20;
 const WARMUPS = 3;
 
-export type GitSizes = { files: number; statusReads: number; refreshes: number; actions: number };
+type GitSizes = { files: number; statusReads: number; refreshes: number; actions: number };
 
 export type GitResult = {
   files: number;

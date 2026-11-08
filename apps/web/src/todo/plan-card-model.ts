@@ -4,7 +4,7 @@ import type { RingProgress } from "../status/status-ring.tsx";
 import { formatRunClock } from "../deck/state/deck-run-clock.ts";
 import type { TodoSummary } from "./todo-model.ts";
 
-export type StepRing = { status: ChatStatus; progress: RingProgress };
+type StepRing = { status: ChatStatus; progress: RingProgress };
 
 /* done, current at half, pending idle */
 export function stepRing(status: TodoStatus): StepRing {

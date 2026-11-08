@@ -49,7 +49,7 @@ export function pickVoice(
   );
 }
 
-export type BrowserEnv = {
+type BrowserEnv = {
   api: BrowserSpeech;
   /* the dictation language; null follows the system */
   language(): string | null;

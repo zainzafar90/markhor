@@ -9,11 +9,7 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { applyMark } from "./chat-marks.ts";
 
 /* resolves true once the server saved it */
-export type ChatMarker = (
-  envKey: string,
-  conversationId: string,
-  change: MarkChange,
-) => Promise<boolean>;
+type ChatMarker = (envKey: string, conversationId: string, change: MarkChange) => Promise<boolean>;
 
 function patchMarks(
   queryClient: QueryClient,

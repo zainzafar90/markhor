@@ -1,8 +1,8 @@
-export type FrecencyEntry = { readonly count: number; readonly last: number };
+type FrecencyEntry = { readonly count: number; readonly last: number };
 
 export type FrecencyTable = ReadonlyMap<string, FrecencyEntry>;
 
-export type FrecencyStorage = Pick<Storage, "getItem" | "setItem">;
+type FrecencyStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const FRECENCY_KEY = "markhor.palette-frecency";
 
@@ -32,7 +32,7 @@ export function frecencyScore(entry: FrecencyEntry | undefined, now: number): nu
 }
 
 /* keeps the highest-scoring entries */
-export function pruneFrecency(table: FrecencyTable, now: number, limit: number): FrecencyTable {
+function pruneFrecency(table: FrecencyTable, now: number, limit: number): FrecencyTable {
   if (table.size <= limit) {
     return table;
   }

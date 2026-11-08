@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { HandoffPreview } from "../contract/transfer/handoff-preview-contract.ts";
 import { agentName } from "../handoff/handoff-agent-label.ts";
 import { runKey } from "./mock-handoff-account.ts";

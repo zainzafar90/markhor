@@ -7,7 +7,7 @@ import type { CodeFence, ContainerMark } from "../parse/markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
 
-export type Mended = { start: number; text: string };
+type Mended = { start: number; text: string };
 
 const BLANK_LINE = /\n[ \t]*\n/;
 

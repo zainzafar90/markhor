@@ -1,4 +1,3 @@
-/* constants match Zeron's veil crate */
 export const VEIL_EMA_SEED_MS = 160;
 
 const MIN_FADE_MS = 120;

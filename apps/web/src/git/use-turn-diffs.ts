@@ -16,7 +16,7 @@ import { settled, type Failed } from "./turn-load.ts";
 const ROWS_STALE_MS = 60_000;
 
 export type TurnListLoad = { kind: "ok"; turns: TurnSummary[] } | Failed<TurnList>;
-export type TurnDiffLoad = { kind: "ok"; diff: TurnDiffReply } | Failed<TurnDiffReply>;
+type TurnDiffLoad = { kind: "ok"; diff: TurnDiffReply } | Failed<TurnDiffReply>;
 
 export function turnListQuery(session: AppSession, conversationId: string) {
   return {

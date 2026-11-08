@@ -3,7 +3,7 @@ import type { PrCommentBoxProps } from "../thread/pr-comment-box.tsx";
 import { usePrScope, type PrScope } from "../pane/pr-scope.ts";
 import { usePrWriter, type PrWriter } from "./pr-write-state.ts";
 
-export type PrCompose = {
+type PrCompose = {
   scope: PrScope;
   draft: PrDraftState;
   writer: PrWriter;

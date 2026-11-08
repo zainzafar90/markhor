@@ -41,7 +41,7 @@ export function machineNote(info: MachineInfo): string {
   }
 }
 
-export type MachineRing = "done" | "working" | "shelved" | "failed";
+type MachineRing = "done" | "working" | "shelved" | "failed";
 
 export function machineRing(info: MachineInfo): MachineRing {
   switch (planOf(info)) {

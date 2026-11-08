@@ -3,7 +3,8 @@ import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
@@ -16,12 +17,12 @@ import { prepareRewind, type PreparedRewind } from "./rewind-preview.ts";
 
 export type RewindMode = "chat_and_files" | "chat_only" | "files_only";
 
-export type RewindSubmit =
+type RewindSubmit =
   | { kind: "idle" }
   | { kind: "working"; mode: RewindMode }
   | { kind: "failed"; message: string };
 
-export type RewindDialogState = {
+type RewindDialogState = {
   preview: RewindPreview | null;
   loading: boolean;
   error: string | null;
@@ -34,7 +35,7 @@ export type RewindDialogState = {
   run(mode: RewindMode): void;
 };
 
-export type RewindDialogOptions = {
+type RewindDialogOptions = {
   /* preview already read: no second fetch */
   prepared?: PreparedRewind | undefined;
   /* instead of filling the composer */

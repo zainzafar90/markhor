@@ -11,7 +11,7 @@ import { countLines, withFakeGhServer } from "./scenario-prs-server.ts";
 const COLD_LATENCY_S = "0.3";
 const POLL_MS = 120_000;
 
-export type PrsSizes = {
+type PrsSizes = {
   reads: number;
   coldReads: number;
   hiddenSeconds: number;

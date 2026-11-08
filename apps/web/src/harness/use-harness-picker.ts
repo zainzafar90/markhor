@@ -21,7 +21,7 @@ function subscribe(listener: () => void): () => void {
 
 const session = sessionHarnessChoice(browserStorage);
 
-export type HarnessChoice = {
+type HarnessChoice = {
   picker: HarnessPicker;
   acpAgents: readonly AcpAgent[];
   choose(key: string): void;

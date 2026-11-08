@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { BlockPage } from "../../contract/run/block-contract.ts";
 import type { TranscriptSource } from "./transcript-store-types.ts";
 

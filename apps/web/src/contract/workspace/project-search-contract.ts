@@ -1,7 +1,7 @@
 import { fail, readExact, readUuid } from "../contract-reader.ts";
 
 /* text is one line, cut at first match */
-export type ProjectSearchHit = { line: number; text: string };
+type ProjectSearchHit = { line: number; text: string };
 
 /* more: unlisted matches; more_capped: a floor, not count */
 export type ProjectSearchFile = {
@@ -23,9 +23,9 @@ export type ProjectSearchResults = {
   indexing: boolean;
 };
 
-export const SEARCH_INDEX_STATES = ["ready", "indexing", "unavailable"] as const;
+const SEARCH_INDEX_STATES = ["ready", "indexing", "unavailable"] as const;
 
-export type SearchIndexState = (typeof SEARCH_INDEX_STATES)[number];
+type SearchIndexState = (typeof SEARCH_INDEX_STATES)[number];
 
 export type ProjectSearchWarm = { environment_id: string; state: SearchIndexState };
 

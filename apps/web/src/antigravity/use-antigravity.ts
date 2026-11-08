@@ -2,14 +2,15 @@ import { useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-
 import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
-import { describeServerFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeServerFailure } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AntigravityView } from "../contract/agent/antigravity-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 import { isAntigravityBusy, type AntigravityAction } from "./antigravity-model.ts";
 
 /* polls only while an install or sign-in runs */
-export const ANTIGRAVITY_POLL_MS = 1_000;
+const ANTIGRAVITY_POLL_MS = 1_000;
 
 function antigravityKey(session: AppSession): readonly unknown[] {
   return familyKey(session.environment.key, "antigravity");

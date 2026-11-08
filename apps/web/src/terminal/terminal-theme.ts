@@ -1,5 +1,5 @@
 /* the subset of xterm's ITheme this app sets */
-export type XtermColors = {
+type XtermColors = {
   background: string;
   foreground: string;
   cursor: string;

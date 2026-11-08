@@ -12,7 +12,7 @@ export type ProjectsLoad =
   | { kind: "partial"; shown: number }
   | { kind: "complete" };
 
-export type ProjectsResult = {
+type ProjectsResult = {
   data?: ProjectPages | undefined;
   isPending: boolean;
   error: Error | null;
@@ -40,7 +40,7 @@ export function projectsLoad(results: readonly ProjectsResult[]): ProjectsLoad {
 
 export type NoteRetry = "messages" | "projects" | "files" | "bookmarks";
 
-export type PaletteNote = { text: string; retry: NoteRetry | null };
+type PaletteNote = { text: string; retry: NoteRetry | null };
 
 export type NoteInput = {
   menu: PaletteMenu;

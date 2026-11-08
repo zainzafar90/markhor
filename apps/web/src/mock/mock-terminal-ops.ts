@@ -18,7 +18,7 @@ type MockTerminal = {
   viewers: Set<TerminalStreamHandlers>;
 };
 
-export type TerminalState = {
+type TerminalState = {
   terminals: Map<string, MockTerminal>;
   devices: TerminalAccess["devices"];
 };

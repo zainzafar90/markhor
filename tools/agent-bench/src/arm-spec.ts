@@ -11,7 +11,7 @@ export const ARM_IDS = [
 
 export type ArmId = (typeof ARM_IDS)[number];
 
-export type ArmShape =
+type ArmShape =
   | { kind: "single"; agent: Agent }
   | { kind: "handoff"; planner: Agent; implementer: Agent }
   | { kind: "review"; authorArm: "single-claude"; reviewer: Agent }

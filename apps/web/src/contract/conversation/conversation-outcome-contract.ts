@@ -2,7 +2,7 @@ import { readExact, readUuid, type Reader } from "../contract-reader.ts";
 import { RUN_END_STATUSES, type RunEndStatus } from "../run/run-end-contract.ts";
 
 /* how the last run ended; reason is short */
-export type LastRunOutcome = { status: RunEndStatus; reason?: string };
+type LastRunOutcome = { status: RunEndStatus; reason?: string };
 
 /* what a needs-attention chat waits on */
 export type PendingAsk =

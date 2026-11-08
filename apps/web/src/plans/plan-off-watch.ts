@@ -2,7 +2,7 @@ import type { Block } from "../contract/run/block-contract.ts";
 import { isPlanToolName } from "./plan-card-model.ts";
 import { turnsPlanOff } from "./plan-implement-model.ts";
 
-export type PlanOffSource = {
+type PlanOffSource = {
   awaitingIds(): readonly string[];
   get(blockId: string): Block | undefined;
 };

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { userBlockId } from "../contract/run/block-ids.ts";
 import type { SteerQueued } from "../contract/run/queue-edit-contract.ts";
 import type { OkReply } from "../contract/conversation/reply-contract.ts";

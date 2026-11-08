@@ -5,7 +5,8 @@ import type {
 } from "../contract/run/question-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 
 export type AnswerOutcome =
   | { kind: "answered"; status: ResolvedQuestionStatus }
@@ -14,7 +15,7 @@ export type AnswerOutcome =
 
 type AnswerStep = AnswerOutcome | { kind: "retry"; reason: string; delayMs: number };
 
-export type AnswerOptions = {
+type AnswerOptions = {
   api: Pick<MarkhorApi, "answerQuestion">;
   sleep(ms: number): Promise<void>;
   maxAttempts?: number;
@@ -23,7 +24,7 @@ export type AnswerOptions = {
 const MAX_ATTEMPTS = 5;
 
 /* replaying the same body is safe: 200 */
-export function answerQuestionReply(result: ApiResult<QuestionReply>, attempt: number): AnswerStep {
+function answerQuestionReply(result: ApiResult<QuestionReply>, attempt: number): AnswerStep {
   if (result.kind === "ok") {
     return { kind: "answered", status: result.value.status };
   }

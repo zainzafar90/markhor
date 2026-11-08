@@ -1,6 +1,6 @@
 import { shellGlobal } from "./shell-global.ts";
 
-export type MobileShell = {
+type MobileShell = {
   mobile: true;
   readToken(): Promise<string | null>;
   storeToken(token: string | null): Promise<void>;

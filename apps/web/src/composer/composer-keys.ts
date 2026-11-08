@@ -14,7 +14,7 @@ export type KeyInput = {
   defaultPrevented?: boolean;
 };
 
-export type KeyIntent =
+type KeyIntent =
   | "ime"
   | "menu-next"
   | "menu-prev"

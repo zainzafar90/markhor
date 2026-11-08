@@ -7,7 +7,7 @@ import type { ModelList } from "./model-choices.ts";
 import { fetchAgentModels } from "./model-list-fetch.ts";
 import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";
 
-export type ModelListQuery = { list: ModelList; refresh(): void };
+type ModelListQuery = { list: ModelList; refresh(): void };
 
 function listOf(data: AgentModels | undefined, error: Error | null, asking: boolean): ModelList {
   if (data) {

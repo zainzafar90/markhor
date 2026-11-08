@@ -1,5 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type {
   ScheduleRunReply,
   ScheduleRunView,

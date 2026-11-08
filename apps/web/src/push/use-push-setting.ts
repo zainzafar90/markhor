@@ -27,7 +27,7 @@ function problemOf(outcome: PushOutcome): string | null {
   return outcome.kind === "failed" || outcome.kind === "unknown" ? outcome.message : null;
 }
 
-export type PushSetting = {
+type PushSetting = {
   on: boolean;
   /* off if unsupported or request in flight */
   disabled: boolean;

@@ -12,7 +12,7 @@ import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 export type Pairing = { url: string; token: string; name?: string; off?: boolean };
 
 /* claim: one-use code still to trade for token */
-export type PairingParse =
+type PairingParse =
   | { kind: "ok"; pairing: Pairing }
   | { kind: "claim"; url: string; code: string }
   | { kind: "invalid"; reason: string };
@@ -41,9 +41,7 @@ function readPairings(value: unknown): Pairing[] {
   return value.map((item, index) => readPairing(item, `pairings[${index}]`));
 }
 
-export type StoredPairings =
-  | { kind: "ok"; pairings: Pairing[] }
-  | { kind: "unreadable"; reason: string };
+type StoredPairings = { kind: "ok"; pairings: Pairing[] } | { kind: "unreadable"; reason: string };
 
 /* storage can throw or hold junk */
 export function loadPairings(storage: StorageGetter): StoredPairings {

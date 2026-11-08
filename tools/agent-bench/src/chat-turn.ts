@@ -8,16 +8,16 @@ import { streamEvents } from "./markhor-stream.ts";
 const INTERRUPT_GRACE_MS = 5 * 60_000;
 const ENDS = ["completed", "failed", "interrupted"] as const;
 
-export type TurnContext = {
+type TurnContext = {
   server: MarkhorServer;
   runId: string;
   capMs: number;
   save: (turn: TurnState) => Promise<void>;
 };
 
-export type TurnResult = { turn: TurnState; events: MarkhorEvent[]; text: string };
+type TurnResult = { turn: TurnState; events: MarkhorEvent[]; text: string };
 
-export class TurnInfraError extends Error {}
+class TurnInfraError extends Error {}
 
 async function ignoreResolved(request: Promise<unknown>): Promise<void> {
   try {

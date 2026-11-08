@@ -16,7 +16,7 @@ import { useChatGroupBase, type ChatGroupBase } from "./use-chat-group-base.ts";
 import { useChatGroupSend, type ChatGroupSendControls } from "./use-chat-group-send.ts";
 
 /* target 0 is open chat; model/effort editable */
-export type ChatGroupFirst = {
+type ChatGroupFirst = {
   target: ChatGroupTarget;
   chooseModel(model: string): void;
   chooseEffort(effort: string): void;
@@ -41,7 +41,7 @@ export type ChatGroup = {
   remove(index: number): void;
 };
 
-export type ChatGroupInput = {
+type ChatGroupInput = {
   store: TranscriptStore;
   conversationId: string;
   harness: Harness | null;

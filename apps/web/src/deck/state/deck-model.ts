@@ -3,7 +3,7 @@ import { isSettled } from "../../conversations/sidebar-rows.ts";
 import { chatStatus } from "../../status/chat-status.ts";
 
 export const DEFAULT_DECK_CAP = 6;
-export const QUIET_AFTER_MS = 2 * 60 * 60 * 1000;
+const QUIET_AFTER_MS = 2 * 60 * 60 * 1000;
 
 export type Deck = { cards: ChatRow[]; shelf: ChatRow[] };
 

@@ -8,7 +8,7 @@ export type RightPane = "panel" | PanelTab | "closed";
 export type PanelMemory = { wide: boolean; medium: boolean };
 
 /* valid only within its width class */
-export type PanelMoment = { width: PanelWidth; phoneOpen: boolean; tab: PanelTab | null };
+type PanelMoment = { width: PanelWidth; phoneOpen: boolean; tab: PanelTab | null };
 
 export type PanelState = { memory: PanelMemory; moment: PanelMoment | null };
 

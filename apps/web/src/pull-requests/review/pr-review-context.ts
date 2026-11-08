@@ -3,7 +3,7 @@ import { createContext, use } from "react";
 import type { PrDraftBody } from "../../contract/git/pull-request-draft-contract.ts";
 import type { PrLineComment, PrVerdict } from "../../contract/git/pull-request-write-contract.ts";
 
-export type ReviewAddResult = { kind: "added" } | { kind: "full" | "loading"; message: string };
+type ReviewAddResult = { kind: "added" } | { kind: "full" | "loading"; message: string };
 
 export type PrReview = {
   draft: PrDraftBody;

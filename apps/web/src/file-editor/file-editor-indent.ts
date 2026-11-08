@@ -1,4 +1,4 @@
-export type IndentEdit = { start: number; end: number; insert: string };
+type IndentEdit = { start: number; end: number; insert: string };
 
 export function indentEdit(text: string, start: number, end: number): IndentEdit {
   if (start === end) {

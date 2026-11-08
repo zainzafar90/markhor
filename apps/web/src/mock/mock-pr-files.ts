@@ -4,7 +4,7 @@ import type { PrCut } from "../contract/git/pull-request-facts-contract.ts";
 
 export const BIG_PR = 5;
 export const BIG_TOTAL = 600;
-export const FILE_CAP = 500;
+const FILE_CAP = 500;
 
 const SMALL_PATCH = "@@ -1,3 +1,4 @@\n keep\n-old\n+new\n+added\n tail\n";
 
@@ -21,7 +21,7 @@ function modified(path: string, over: Partial<PrFile> = {}): PrFile {
   };
 }
 
-export const SHARE_PATCH =
+const SHARE_PATCH =
   "@@ -1,4 +1,5 @@\n export const share = true;\n-const open = false;\n+const open = true;\n+const close = false;\n export const sheet = 1;\n tail\n";
 
 function bigFiles(): PrFile[] {

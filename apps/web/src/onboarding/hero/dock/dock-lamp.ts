@@ -9,7 +9,7 @@ export type DockEntry = { key: string; label: string; lamp: LampState };
 
 const RANK: Record<LampState, number> = { off: 0, idle: 1, "signed-out": 2, update: 3, ready: 4 };
 
-export const DOCK_SOCKETS = 10;
+const DOCK_SOCKETS = 10;
 
 const EMPTY_SOCKET: DockEntry = { key: "", label: "", lamp: "off" };
 

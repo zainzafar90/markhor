@@ -8,7 +8,7 @@ import type {
 import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
-export type MockKept = { conversationId: string; archived: DiscardedGroupChat[] };
+type MockKept = { conversationId: string; archived: DiscardedGroupChat[] };
 
 export type MockGroup = {
   request: CreateChatGroup;

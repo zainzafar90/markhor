@@ -11,7 +11,7 @@ export const CLEANUP_REASON_LABEL: Record<CleanupReason, string> = {
   idle: "Idle",
 };
 
-export type CleanupGroup = { reason: CleanupReason; rows: CleanupRemoved[] };
+type CleanupGroup = { reason: CleanupReason; rows: CleanupRemoved[] };
 
 export type CleanupPlan = {
   groups: CleanupGroup[];

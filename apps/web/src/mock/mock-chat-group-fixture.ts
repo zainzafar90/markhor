@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { buildGroupRequest, newChatGroupIds } from "../chat-group/chat-group-request.ts";
@@ -21,7 +21,7 @@ export function errorOf(result: ApiResult<unknown>): string {
   return result.error.error;
 }
 
-export type GroupSetup = { api: MockApi; openChat: string; projectId: string };
+type GroupSetup = { api: MockApi; openChat: string; projectId: string };
 
 export async function groupSetup(harnesses: readonly Harness[] = ["claude", "codex"]) {
   const api = createMockApi({ stepDelayMs: 1, harnesses });

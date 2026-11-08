@@ -16,7 +16,7 @@ export type ChatSetting = {
 };
 
 /* unknown mode or plan sends nothing; server rejects */
-export function settingsBody(field: SettingField, value: string, expected: number): ChatSettings {
+function settingsBody(field: SettingField, value: string, expected: number): ChatSettings {
   return {
     subagents: null,
     default_model: field === "default_model" ? value : null,

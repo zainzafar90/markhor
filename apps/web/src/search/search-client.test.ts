@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { SearchResults } from "../contract/conversation/search-contract.ts";
 import { createSearchClient, SEARCH_DEBOUNCE_MS, type SearchClient } from "./search-client.ts";
 

@@ -1,5 +1,6 @@
 import { chatPath, json, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult, StopStream } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
+import type { StopStream } from "../api/stream-state.ts";
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import {
   readTerminalAccess,

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createSseParser } from "./sse-parser.ts";
-import type { ConnectionState } from "./markhor-api.ts";
+import type { ConnectionState } from "./stream-state.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

@@ -12,7 +12,7 @@ export const SETTINGS_SECTIONS = [
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
-export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /* empty or unknown: none chosen; phone lists */
 export function parseSection(value: string): SettingsSectionId | null {

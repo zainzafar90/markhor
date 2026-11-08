@@ -1,5 +1,5 @@
 /* the bench reads this entry by name */
-export const TREE_BUILD_MEASURE = "markhor:file-tree-build";
+const TREE_BUILD_MEASURE = "markhor:file-tree-build";
 
 export function timedBuild<T>(run: () => T): T {
   const start = performance.now();

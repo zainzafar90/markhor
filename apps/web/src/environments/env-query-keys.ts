@@ -112,7 +112,7 @@ export function sessionsKey(key: string, projectId: string, harness: string): re
 }
 
 /* a refresh event drops them together */
-export function prFamilyKey(key: string): readonly unknown[] {
+function prFamilyKey(key: string): readonly unknown[] {
   return familyKey(key, "pr");
 }
 

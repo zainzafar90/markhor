@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { DeviceInfo, DeviceList, PairingLink } from "../contract/workspace/device-contract.ts";
 import type { DevicesApi } from "../devices/devices-api.ts";
 import type { MockJournal } from "./mock-journal.ts";

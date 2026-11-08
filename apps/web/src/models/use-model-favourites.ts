@@ -9,7 +9,7 @@ import type { ModelFavourite } from "../contract/agent/model-favourites-contract
 import { envRootKey } from "../environments/env-query-keys.ts";
 import { createInflight, withFavourite } from "./model-favourites.ts";
 
-export type ModelFavouritesState = {
+type ModelFavouritesState = {
   list: readonly ModelFavourite[];
   problem: string | null;
   set(harness: Harness, model: string, favourite: boolean): void;

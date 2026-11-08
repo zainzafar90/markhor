@@ -5,7 +5,7 @@ import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
 
 const PARSE_TIMEOUT_MS = 8_000;
 
-export const PREPARE_FAILED = "Could not prepare this reply for reading";
+const PREPARE_FAILED = "Could not prepare this reply for reading";
 
 /* screen's tree: cache first, else parse worker */
 export function settledDocument(slot: string, text: string): Promise<MdDocument> {

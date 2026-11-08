@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-export const DEV_SOURCE = `
+const DEV_SOURCE = `
 const http = require("node:http");
 const crypto = require("node:crypto");
 const page = "x".repeat(1024);

@@ -59,7 +59,7 @@ test("a group at the end of the order is marked, so a live run can shimmer it", 
   });
 });
 
-test("the summary uses Zeron's wording and counts each kind of work across harnesses", () => {
+test("the summary counts each kind of work across harnesses", () => {
   const blocks = [
     thinking,
     tool("Bash"),

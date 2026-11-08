@@ -5,7 +5,7 @@ import { turnDiffsKey } from "../environments/env-query-keys.ts";
 import { createThrottle, type Throttle } from "../transcript/activity/activity-throttle.ts";
 
 /* folder read: cap one refresh per 2 s */
-export const SO_FAR_GAP_MS = 2_000;
+const SO_FAR_GAP_MS = 2_000;
 
 /* idle chats cost one entry; hidden never refetch */
 export function createSoFarRefresher(

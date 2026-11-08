@@ -6,7 +6,7 @@ import type { PromptHistory } from "./history/use-prompt-history.ts";
 import type { ComposerMenu } from "./menu/use-composer-menu.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
-export type KeyDeps = {
+type KeyDeps = {
   draft: ComposerText;
   menu: ComposerMenu;
   history: PromptHistory;

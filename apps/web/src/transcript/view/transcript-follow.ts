@@ -1,4 +1,4 @@
-export const STICK_DISTANCE_PX = 72;
+const STICK_DISTANCE_PX = 72;
 const AT_BOTTOM_PX = 1;
 
 export type FollowState = {

@@ -7,7 +7,7 @@ export type EditorId = (typeof EDITORS)[number];
 /* local: this device runs the server; remote: ssh */
 export type EditorSite = { kind: "local" } | { kind: "remote"; host: string };
 
-export type EditorUrlResult = { kind: "ok"; url: string } | { kind: "refused"; reason: string };
+type EditorUrlResult = { kind: "ok"; url: string } | { kind: "refused"; reason: string };
 
 /* no leading dash, port, path or query */
 const SSH_HOST = /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/;

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
 
-export function revokeWarning(device: DeviceInfo): string {
+function revokeWarning(device: DeviceInfo): string {
   return device.current
     ? "This is the device you are using. Revoking it signs you out of this server."
     : `Revoke ${device.name}? It stops working right away and must pair again.`;

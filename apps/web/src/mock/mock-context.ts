@@ -57,3 +57,24 @@ export function mockCompactSteps(
     },
   ];
 }
+
+export function mockRunUsage(): EventBody {
+  return {
+    type: "run.usage",
+    data: {
+      scope: "self_only",
+      completeness: "complete",
+      run: {
+        uncached_input_tokens: 200,
+        cache_read_tokens: 1000,
+        cache_write_tokens: null,
+        cache_write_5m_tokens: null,
+        cache_write_1h_tokens: null,
+        output_tokens: 180,
+        reported_cost_usd: null,
+      },
+      session: null,
+      models: [],
+    },
+  };
+}

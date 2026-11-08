@@ -6,13 +6,13 @@ import { createDeviceStore, readKey, writeKey } from "../../settings/device-sett
 const OLDER_KEY = "markhor.model-picker.older";
 
 /* unreadable storage means collapsed */
-export function readOlderOpen(storage: SettingStorage | null): boolean {
+function readOlderOpen(storage: SettingStorage | null): boolean {
   return readKey(storage, OLDER_KEY) === "open";
 }
 
 const store = createDeviceStore(() => readOlderOpen(deviceStorage()));
 
-export function saveOlderOpen(storage: SettingStorage | null, open: boolean): boolean {
+function saveOlderOpen(storage: SettingStorage | null, open: boolean): boolean {
   const saved = writeKey(storage, OLDER_KEY, open ? "open" : null);
 
   if (saved) {

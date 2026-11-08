@@ -18,7 +18,7 @@ export type ResendDeps = {
   finish(text: string, id: string): ResendOutcome;
 };
 
-export type ResendStart =
+type ResendStart =
   | { kind: "confirm"; prepared: PreparedRewind }
   | { kind: "done"; outcome: ResendOutcome }
   | { kind: "failed"; message: string }

@@ -2,7 +2,7 @@ export const MOCK_PROMPT = "demo $ ";
 
 export type MockShell = { line: string };
 
-export type MockShellStep = { shell: MockShell; output: string; exited: boolean };
+type MockShellStep = { shell: MockShell; output: string; exited: boolean };
 
 const FILES = ["README.md", "package.json", "src"];
 

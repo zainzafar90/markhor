@@ -8,12 +8,12 @@ export type SearchState =
   | { kind: "invalid"; query: string; message: string }
   | { kind: "failed"; query: string; message: string };
 
-export type SearchTimers = {
+type SearchTimers = {
   setTimeout(run: () => void, ms: number): unknown;
   clearTimeout(handle: unknown): void;
 };
 
-export type SearchClientOptions = {
+type SearchClientOptions = {
   search: MarkhorApi["search"];
   timers: SearchTimers;
   onUnauthorized(): void;

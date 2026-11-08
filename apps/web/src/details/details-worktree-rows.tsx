@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { ExternalIcon } from "../art/arrow-icons.tsx";
 import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { WORKTREE_STATE_LABEL, aheadBehind } from "../worktrees/worktree-labels.ts";
 import { sizeLabel } from "../worktrees/worktree-size.ts";
 import { CopyButton } from "./details-copy-button.tsx";
@@ -23,6 +24,7 @@ export function WorktreeRows(props: {
 }): ReactElement {
   const { worktree, status } = props;
   const dirty = worktree.uncommitted ?? status?.uncommitted ?? null;
+  const prHref = safeWebHref(worktree.pr_url);
 
   return (
     <dl className="wt-rows">
@@ -37,8 +39,8 @@ export function WorktreeRows(props: {
       <Row label="Ahead / behind">{aheadBehind(status?.ahead ?? null, status?.behind ?? null)}</Row>
       <Row label="Uncommitted">{dirty === null ? "unknown" : `${dirty} files`}</Row>
       <Row label="PR">
-        {worktree.pr_url ? (
-          <a href={worktree.pr_url} target="_blank" rel="noreferrer">
+        {prHref !== null ? (
+          <a href={prHref} target="_blank" rel="noreferrer">
             #{worktree.pr_number ?? "?"} <ExternalIcon />
           </a>
         ) : (

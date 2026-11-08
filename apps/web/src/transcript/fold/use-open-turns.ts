@@ -8,7 +8,7 @@ const NONE: OpenTurns = new Set();
 /* kept for the page session, per chat */
 const remembered = new Map<string, OpenTurns>();
 
-export type OpenTurnsControl = {
+type OpenTurnsControl = {
   open: OpenTurns;
   toggle(runId: string): void;
   /* opens the turn that hides this block */

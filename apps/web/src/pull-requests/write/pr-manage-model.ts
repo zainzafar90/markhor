@@ -21,9 +21,9 @@ export function manageActions(state: PrState): ManageAction[] {
   }
 }
 
-export type EditChanges = { title: string | null; body: string | null };
+type EditChanges = { title: string | null; body: string | null };
 
-export type EditFields = { title: string; body: string; body_cut: boolean };
+type EditFields = { title: string; body: string; body_cut: boolean };
 
 /* null keeps host field; compared with opened values */
 export function editChanges(opened: EditFields, title: string, body: string): EditChanges {
@@ -60,7 +60,7 @@ export function rerunnableFailing(checks: readonly PrCheck[]): number {
 
 export const MERGE_ELSEWHERE = "Merge from the chat that owns this pull request.";
 
-export type MergeFacts = {
+type MergeFacts = {
   state: PrState;
   online: boolean;
   envLabel: string;

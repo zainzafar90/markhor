@@ -2,7 +2,7 @@ import { hostLabel, type Pairing } from "./environment-pairing.ts";
 
 const NAME_LIMIT = 60;
 
-export type NameCheck = { kind: "ok"; name: string | null } | { kind: "invalid"; reason: string };
+type NameCheck = { kind: "ok"; name: string | null } | { kind: "invalid"; reason: string };
 
 /* blank means the address label */
 export function cleanServerName(text: string): NameCheck {

@@ -38,7 +38,7 @@ export function movedComments(draft: PrDraftBody, shownHead: string): string[] |
   return draft.line_comments.map(placeOf);
 }
 
-export type ReviewWrite = Extract<PrWrite, { kind: "review" }>;
+type ReviewWrite = Extract<PrWrite, { kind: "review" }>;
 
 export function reviewWrite(draft: PrDraftBody): ReviewWrite {
   const summary = draft.text.trim();

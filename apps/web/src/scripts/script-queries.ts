@@ -3,7 +3,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { ProjectScript, ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
-export const RUN_POLL_MS = 1_000;
+const RUN_POLL_MS = 1_000;
 const IDLE_POLL_MS = 5_000;
 
 export function scriptsKey(envKey: string, projectId: string): readonly unknown[] {

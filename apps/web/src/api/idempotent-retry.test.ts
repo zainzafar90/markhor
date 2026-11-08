@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { retryIdempotent } from "./idempotent-retry.ts";
-import type { ApiResult } from "./markhor-api.ts";
+import type { ApiResult } from "./api-result.ts";
 
 const NO_WAIT = (): Promise<void> => Promise.resolve();
 

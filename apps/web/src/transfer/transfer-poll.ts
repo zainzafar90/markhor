@@ -5,7 +5,7 @@ export const POLL_MS = 1_000;
 
 export const RESOLVE_MS = 10_000;
 
-export type PollStep = "stop" | "poll" | "resolve";
+type PollStep = "stop" | "poll" | "resolve";
 
 /* unknown moves also ask the hub to resolve */
 export function pollStep(input: {

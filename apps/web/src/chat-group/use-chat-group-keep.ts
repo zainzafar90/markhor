@@ -5,7 +5,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 import { keepChat } from "./chat-group-keep.ts";
 
-export type KeepState =
+type KeepState =
   | { kind: "idle" }
   | { kind: "confirm"; conversationId: string; label: string }
   | { kind: "pending"; conversationId: string; label: string }

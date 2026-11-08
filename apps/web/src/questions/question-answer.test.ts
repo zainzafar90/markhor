@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { QuestionAnswerBody, QuestionReply } from "../contract/run/question-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { sendQuestionAnswer } from "./question-answer.ts";
 
 const QUESTION = "01920000-0000-7000-8000-00000000f001";

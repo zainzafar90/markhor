@@ -7,7 +7,7 @@ import { formatElapsed } from "../run/transcript-run-clock.ts";
 import type { TurnFold } from "./turn-fold.ts";
 
 /* Worked alone when no clock */
-export function workedText(timing: { startedAt: number; endedAt: number | null } | null): string {
+function workedText(timing: { startedAt: number; endedAt: number | null } | null): string {
   if (timing === null || timing.endedAt === null) {
     return "Worked";
   }

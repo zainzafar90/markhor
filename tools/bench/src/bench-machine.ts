@@ -30,7 +30,7 @@ async function read(command: string, args: string[], fallback: string): Promise<
   }
 }
 
-export type EngineVersions = { chromium: string | null; webkit: string | null };
+type EngineVersions = { chromium: string | null; webkit: string | null };
 
 export async function machineInfo(
   { chromium, webkit }: EngineVersions,

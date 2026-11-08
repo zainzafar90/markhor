@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 const KEY = "markhorHistoryIndex";
 
-export type Position = { index: number; last: number };
+type Position = { index: number; last: number };
 
 export function indexOfState(state: unknown): number {
   const value = typeof state === "object" && state !== null ? Reflect.get(state, KEY) : undefined;

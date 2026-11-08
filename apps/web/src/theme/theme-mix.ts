@@ -28,7 +28,7 @@ export function normalizeHex(value: string): string | null {
   return long.endsWith("ff") && long.length === 8 ? `#${long.slice(0, 6)}` : `#${long}`;
 }
 
-export function alphaOf(hex: string): number {
+function alphaOf(hex: string): number {
   const long = normalizeHex(hex);
 
   return long && long.length === 9 ? Number.parseInt(long.slice(7), 16) / 255 : 1;
@@ -56,7 +56,7 @@ export function flattenOver(hex: string, background: string): string {
   return mixHex(background, toHex(rgbOf(hex)), alphaOf(hex));
 }
 
-export function minContrast(color: string, backgrounds: readonly string[]): number {
+function minContrast(color: string, backgrounds: readonly string[]): number {
   return Math.min(...backgrounds.map((background) => contrastRatio(color, background) ?? 0));
 }
 

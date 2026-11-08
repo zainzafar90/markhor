@@ -15,7 +15,7 @@ export { MAX_DEPTH };
 
 export const MAX_SOURCE_CHARS = 200_000;
 
-export type ParseOptions = { singleDollar?: boolean };
+type ParseOptions = { singleDollar?: boolean };
 
 type Shown = Pick<MdDocument, "blocks" | "fence">;
 

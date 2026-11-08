@@ -28,7 +28,7 @@ async function writeAgents(dataDir: string): Promise<void> {
   await writeFile(join(dataDir, "acp-agents.json"), JSON.stringify({ agents }), { mode: 0o600 });
 }
 
-export type AcpWorld = HomeWorld<null>;
+type AcpWorld = HomeWorld<null>;
 
 export function withAcpWorld<T>(
   artifacts: Artifacts,

@@ -1,6 +1,6 @@
 /* runs in the page: no outer values */
 
-export type DrawRecord = {
+type DrawRecord = {
   appeared: number;
   started: number | null;
   done: number | null;
@@ -8,7 +8,7 @@ export type DrawRecord = {
   reason: string;
 };
 
-export type FormulaTimes = { started: number | null; finished: number | null; found: number };
+type FormulaTimes = { started: number | null; finished: number | null; found: number };
 
 type RichProbe = { draws: Map<Element, DrawRecord>; formulas: FormulaTimes; stop(): void };
 
@@ -69,7 +69,7 @@ export function readFormulaTimes(): FormulaTimes | null {
   return window.markhorRich?.formulas ?? null;
 }
 
-export type ScrollThrough = {
+type ScrollThrough = {
   durations: number[];
   failed: number;
   stuck: number;
@@ -106,7 +106,9 @@ export async function scrollThroughDiagrams(args: {
     }
   }
 
-  const records = [...window.markhorRich.draws.values()].toSorted((a, b) => a.appeared - b.appeared);
+  const records = [...window.markhorRich.draws.values()].toSorted(
+    (a, b) => a.appeared - b.appeared,
+  );
   const finished = records.filter((record) => record.done !== null);
   const drawn = finished.filter((record) => record.started !== null);
 

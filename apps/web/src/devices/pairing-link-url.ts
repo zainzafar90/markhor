@@ -1,4 +1,4 @@
-export type PairingUrl =
+type PairingUrl =
   | { kind: "ok"; url: string; loopback: boolean }
   | { kind: "invalid"; reason: string };
 

@@ -17,7 +17,7 @@ export type AwayEntry = {
 };
 
 /* chat key to snooze-lift sighting time, ms */
-export type BackTimes = ReadonlyMap<string, number>;
+type BackTimes = ReadonlyMap<string, number>;
 
 function activityOf(row: ChatRow): number {
   return row.lastActivityAt === null ? 0 : Date.parse(row.lastActivityAt) || 0;
@@ -50,7 +50,7 @@ export function changedChats(
     .map((item) => item.entry);
 }
 
-export function countByReason(entries: readonly AwayEntry[], reason: AwayReason): number {
+function countByReason(entries: readonly AwayEntry[], reason: AwayReason): number {
   return entries.filter((entry) => entry.reason === reason).length;
 }
 

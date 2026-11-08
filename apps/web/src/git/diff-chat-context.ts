@@ -1,6 +1,6 @@
 import { createContext, use } from "react";
 
-export type DiffChat = { conversationId: string; envLabel: string };
+type DiffChat = { conversationId: string; envLabel: string };
 
 export const DiffChatContext = createContext<DiffChat | null>(null);
 

@@ -10,7 +10,7 @@ import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
-export type ConversationCreated = {
+type ConversationCreated = {
   title: string;
   default_model: string;
   cwd: string;

@@ -1,7 +1,5 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const MAX_INPUT_BYTES = 64 * 1024;
-export const KEPT_OUTPUT_BYTES = 1024 * 1024;
 export const MAX_PER_CHAT = 4;
 export const MAX_COLS = 500;
 export const MAX_ROWS = 200;
@@ -34,11 +32,11 @@ export type TerminalInputReply = { environment_id: string; applied: boolean; nex
 
 export type ResizeTerminal = { cols: number; rows: number };
 
-export const TERMINAL_PERMISSIONS = ["allowed", "device_off", "public_bind"] as const;
+const TERMINAL_PERMISSIONS = ["allowed", "device_off", "public_bind"] as const;
 
 export type TerminalPermission = (typeof TERMINAL_PERMISSIONS)[number];
 
-export type TerminalDevice = { device_id: string; name: string; enabled: boolean };
+type TerminalDevice = { device_id: string; name: string; enabled: boolean };
 
 export type TerminalAccess = {
   environment_id: string;
@@ -48,9 +46,9 @@ export type TerminalAccess = {
 
 export type SetDeviceTerminal = { enabled: boolean };
 
-export type OutputChunk = { offset: number; data: string };
+type OutputChunk = { offset: number; data: string };
 
-export type OutputSnapshot = { offset: number; dropped: boolean; data: string };
+type OutputSnapshot = { offset: number; dropped: boolean; data: string };
 
 function readEnd(value: unknown, path: string): TerminalEnd {
   const end = readExact(value, path, ["reason", "exit_code"]);

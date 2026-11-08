@@ -19,7 +19,7 @@ export function isCaptureCancel(error: unknown): boolean {
   );
 }
 
-export type CaptureHost = {
+type CaptureHost = {
   hasDisplayMedia: boolean;
   /* phones and tablets: no window to capture */
   coarsePointer: boolean;

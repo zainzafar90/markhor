@@ -1,4 +1,4 @@
-export type MicOwner = "voice" | "dictation";
+type MicOwner = "voice" | "dictation";
 
 export type MicClaims = {
   claim(owner: MicOwner): (() => void) | null;

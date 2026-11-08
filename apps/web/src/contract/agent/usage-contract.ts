@@ -11,11 +11,11 @@ export type TokenCounts = {
   reported_cost_usd: number | null;
 };
 
-export const USAGE_SCOPES = ["self_only", "tree"] as const;
+const USAGE_SCOPES = ["self_only", "tree"] as const;
 
-export const USAGE_COMPLETENESS = ["complete", "children_unknown"] as const;
+const USAGE_COMPLETENESS = ["complete", "children_unknown"] as const;
 
-export type ModelUsage = { model: string; run: TokenCounts | null; session: TokenCounts | null };
+type ModelUsage = { model: string; run: TokenCounts | null; session: TokenCounts | null };
 
 /* sum run, never session: session is cumulative */
 export type Usage = {

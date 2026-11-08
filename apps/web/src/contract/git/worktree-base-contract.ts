@@ -1,8 +1,8 @@
 import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
 
-export const BASE_KINDS = ["local", "remote"] as const;
+const BASE_KINDS = ["local", "remote"] as const;
 
-export type BaseKind = (typeof BASE_KINDS)[number];
+type BaseKind = (typeof BASE_KINDS)[number];
 
 export type BaseCandidate = {
   name: string;

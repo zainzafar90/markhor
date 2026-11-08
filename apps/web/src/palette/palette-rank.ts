@@ -67,7 +67,7 @@ export function matchScore(search: readonly string[], tokens: readonly string[])
   return Math.round(total * 10);
 }
 
-export function frecencyBoost(table: FrecencyTable, key: string, now: number): number {
+function frecencyBoost(table: FrecencyTable, key: string, now: number): number {
   return Math.min(MAX_BOOST, Math.round(frecencyScore(table.get(key), now) * 10));
 }
 

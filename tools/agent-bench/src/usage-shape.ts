@@ -10,7 +10,7 @@ export type TokenUsage = {
 };
 
 /* legacy and partial are priced as lower bounds */
-export type UsageShape = "explicit" | "partial" | "legacy";
+type UsageShape = "explicit" | "partial" | "legacy";
 
 export const NO_USAGE: TokenUsage = {
   uncachedInput: 0,
@@ -109,8 +109,4 @@ export function addUsage(left: TokenUsage, right: TokenUsage): TokenUsage {
     cacheWrite1h: addCount(left.cacheWrite1h, right.cacheWrite1h),
     output: addCount(left.output, right.output),
   };
-}
-
-export function isFullyKnown(usage: TokenUsage): boolean {
-  return Object.values(usage).every((count) => count !== null);
 }

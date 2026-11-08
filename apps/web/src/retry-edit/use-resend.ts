@@ -14,7 +14,7 @@ import { resendSendDeps } from "./resend-send.ts";
 import { startResend } from "./resend-run.ts";
 import { resendUnsent } from "./resend-unsent.ts";
 
-export type ResendState =
+type ResendState =
   | { kind: "idle" }
   | { kind: "checking" }
   | { kind: "confirm"; prepared: PreparedRewind; text: string | null }

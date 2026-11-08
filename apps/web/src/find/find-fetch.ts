@@ -1,4 +1,5 @@
-import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ChatFindResults } from "../contract/conversation/chat-find-contract.ts";
 import type { FindApi } from "./find-api.ts";
 import { matchList, NO_MATCHES, type MatchList } from "./find-matches.ts";

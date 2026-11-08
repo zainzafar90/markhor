@@ -1,6 +1,6 @@
 import type { WorktreeList, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 
-export type WorktreeLookup = (envKey: string, worktreeId: string) => WorktreeStatus | null;
+type WorktreeLookup = (envKey: string, worktreeId: string) => WorktreeStatus | null;
 
 /* built once per update; palette queries per chat */
 export function worktreeLookup(

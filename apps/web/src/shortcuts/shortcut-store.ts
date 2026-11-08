@@ -51,7 +51,7 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
-export function settleSaved(saved: Saved, env: CollisionEnv, knownActions?: string[]): Loaded {
+function settleSaved(saved: Saved, env: CollisionEnv, knownActions?: string[]): Loaded {
   const problems: Problem[] = [];
   const candidates = parseSaved(saved, env, problems);
 

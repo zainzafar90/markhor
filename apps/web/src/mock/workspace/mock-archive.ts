@@ -3,11 +3,12 @@ import type {
   ArchiveReply,
 } from "../../contract/conversation/conversation-archive-contract.ts";
 import type { WorktreeRemoval } from "../../contract/git/worktree-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { setWorktreeState, tryRemoveWorktree } from "./mock-worktrees.ts";
-import { emitWorkspace, liveWorktreeOf } from "./mock-workspace-state.ts";
+import { liveWorktreeOf } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 function reply(
   journal: MockJournal,

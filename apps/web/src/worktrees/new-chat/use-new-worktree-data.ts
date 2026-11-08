@@ -9,7 +9,7 @@ import { reuseRows, type ReuseRow } from "./worktree-reuse-model.ts";
 import { worktreesQuery } from "../use-worktrees.ts";
 import { basesQuery, reusableQuery, worktreeSettingsQuery } from "../worktree-queries.ts";
 
-export type NewWorktreeData = {
+type NewWorktreeData = {
   bases: UseQueryResult<BaseList>;
   rows: readonly ReuseRow[];
   prefix: string;

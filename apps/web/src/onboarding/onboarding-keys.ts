@@ -1,4 +1,4 @@
-export type TargetFacts = {
+type TargetFacts = {
   tag: string;
   editable: boolean;
   insideDialog: boolean;
@@ -12,7 +12,7 @@ export type KeyFacts = {
   defaultPrevented: boolean;
 };
 
-export type KeyAction = "start" | "none";
+type KeyAction = "start" | "none";
 
 const OWN_ENTER = ["button", "a", "summary"];
 

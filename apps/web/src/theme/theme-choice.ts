@@ -43,7 +43,7 @@ export function serializeThemeChoice(choice: ThemeChoice): string {
 }
 
 /* bare string predates the record */
-export function parseSavedChoice(raw: string | null): ThemeChoice {
+function parseSavedChoice(raw: string | null): ThemeChoice {
   if (raw === null || !raw.startsWith("{")) {
     return parseThemeChoice(raw);
   }

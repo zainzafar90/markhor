@@ -1,7 +1,7 @@
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
 /* carried: tray comment ids the steer holds */
-export type RestorePlan = { draft: string; carried: readonly string[] };
+type RestorePlan = { draft: string; carried: readonly string[] };
 
 export type RestoreIo = {
   /* what the composer shows now, saved or not */

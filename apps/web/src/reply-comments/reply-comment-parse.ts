@@ -1,6 +1,6 @@
 import { HEADER, INDENT, type CommentSource, type ReplyComment } from "./reply-comment-format.ts";
 
-export type ParsedComments = { body: string; items: ReplyComment[] };
+type ParsedComments = { body: string; items: ReplyComment[] };
 
 function unquote(line: string): string {
   return line.startsWith("> ") ? line.slice(2) : line.slice(1);

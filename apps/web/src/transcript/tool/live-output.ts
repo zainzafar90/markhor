@@ -2,11 +2,11 @@ import { useSyncExternalStore } from "react";
 
 export const LIVE_MAX_LINES = 200;
 export const LIVE_MAX_CHARS = 64 * 1024;
-export const LIVE_SHOWN_LINES = 6;
+const LIVE_SHOWN_LINES = 6;
 export const FINISHED_TOOL_LIMIT = 500;
 const FINISHED_RUN_LIMIT = 50;
 
-export type LiveOutputFrame = {
+type LiveOutputFrame = {
   run_id: string;
   tool_id: string;
   text: string;
@@ -14,7 +14,7 @@ export type LiveOutputFrame = {
   replace: boolean;
 };
 
-export type LiveOutputs = ReadonlyMap<string, string>;
+type LiveOutputs = ReadonlyMap<string, string>;
 
 const NONE: LiveOutputs = new Map();
 
@@ -100,7 +100,7 @@ export function withLiveOutput(outputs: LiveOutputs, frame: LiveOutputFrame): Li
   return new Map(outputs).set(key, capLiveText(foldProgress(before, frame.text)));
 }
 
-export function withoutLiveTool(outputs: LiveOutputs, runId: string, toolId: string): LiveOutputs {
+function withoutLiveTool(outputs: LiveOutputs, runId: string, toolId: string): LiveOutputs {
   const key = keyOf(runId, toolId);
 
   if (!outputs.has(key)) {
@@ -113,14 +113,14 @@ export function withoutLiveTool(outputs: LiveOutputs, runId: string, toolId: str
   return next;
 }
 
-export function withoutLiveRun(outputs: LiveOutputs, runId: string): LiveOutputs {
+function withoutLiveRun(outputs: LiveOutputs, runId: string): LiveOutputs {
   const prefix = `${runId}|`;
   const kept = [...outputs].filter(([key]) => !key.startsWith(prefix));
 
   return kept.length === outputs.size ? outputs : new Map(kept);
 }
 
-export type LiveOutputStore = {
+type LiveOutputStore = {
   apply(frame: LiveOutputFrame): void;
   clearTool(runId: string, toolId: string): void;
   clearRun(runId: string): void;

@@ -1,5 +1,5 @@
 import type { BrowsePage } from "../../contract/workspace/browse-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 
@@ -8,12 +8,12 @@ export type MockPageQuery = { q: string; cursor: string | null; limit: number | 
 const BROWSE_DEFAULT = 200;
 const BROWSE_MAX = 500;
 
-export function encodeCursor(offset: number): string {
+function encodeCursor(offset: number): string {
   return btoa(`o:${offset}`);
 }
 
 /* null means the cursor is bad */
-export function decodeCursor(cursor: string | null): number | null {
+function decodeCursor(cursor: string | null): number | null {
   if (cursor === null) {
     return 0;
   }
@@ -27,7 +27,7 @@ export function decodeCursor(cursor: string | null): number | null {
   }
 }
 
-export type PageWindow = { start: number; limit: number };
+type PageWindow = { start: number; limit: number };
 
 export function pageWindow(
   journal: MockJournal,

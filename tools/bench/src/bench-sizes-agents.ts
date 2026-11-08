@@ -5,14 +5,14 @@ export type AgentsSizes = {
   updateTicks: number;
 };
 
-export const AGENTS_FULL: AgentsSizes = {
+const AGENTS_FULL: AgentsSizes = {
   coldOpens: 15,
   cachedReads: 50,
   idleSeconds: 10,
   updateTicks: 20,
 };
 
-export const AGENTS_QUICK: AgentsSizes = {
+const AGENTS_QUICK: AgentsSizes = {
   coldOpens: 5,
   cachedReads: 20,
   idleSeconds: 4,

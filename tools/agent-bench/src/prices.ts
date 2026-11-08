@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { asObject, isObject, readString, SpecError } from "./spec-read.ts";
 import type { TokenUsage } from "./usage-shape.ts";
 
-export type ModelPrice = Record<keyof TokenUsage, number | null>;
+type ModelPrice = Record<keyof TokenUsage, number | null>;
 
 export type PriceTable = { date: string; models: Record<string, ModelPrice> };
 
@@ -41,7 +41,7 @@ function readPrice(value: unknown, where: string): ModelPrice {
   };
 }
 
-export function parsePrices(value: unknown, where: string): PriceTable {
+function parsePrices(value: unknown, where: string): PriceTable {
   const table = asObject(value, where);
   const models = table["models"];
 

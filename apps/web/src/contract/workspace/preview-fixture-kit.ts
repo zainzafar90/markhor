@@ -8,13 +8,13 @@ import {
   type PreviewTicketRequest,
 } from "./preview-contract.ts";
 
-export function readOpenPreview(value: unknown): OpenPreview {
+function readOpenPreview(value: unknown): OpenPreview {
   const body = readExact(value, "open_preview", ["port", "confirmed"]);
 
   return { port: body.uint("port"), confirmed: body.bool("confirmed") };
 }
 
-export function readPreviewTicketRequest(value: unknown): PreviewTicketRequest {
+function readPreviewTicketRequest(value: unknown): PreviewTicketRequest {
   return { path: readExact(value, "preview_ticket_request", ["path"]).str("path") };
 }
 

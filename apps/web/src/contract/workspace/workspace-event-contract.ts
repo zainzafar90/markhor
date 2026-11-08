@@ -9,7 +9,7 @@ import {
   type WorktreeState,
 } from "../git/worktree-contract.ts";
 
-export type WorktreePublished = {
+type WorktreePublished = {
   worktree_id: string;
   commit: string;
   pr_url: string | null;

@@ -71,7 +71,7 @@ export function runningLabel(request: ShipRequest): string {
   }
 }
 
-export type DoneFacts = {
+type DoneFacts = {
   done: boolean;
   branch: string | null;
   prNumber: number | null;

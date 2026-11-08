@@ -3,7 +3,7 @@ import type { StashSummary } from "../../contract/conversation/draft-stash-contr
 import { keysWithPrefix } from "../../send/keys-with-prefix.ts";
 import type { StorageLike } from "../../send/send-record.ts";
 
-export type RestoreReceipt = {
+type RestoreReceipt = {
   entry: StashSummary;
   requestId: string;
   received: boolean;

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016
-# Runs deploy/linux/markhor-offsite.sh against stub age/curl in a temp HOME.
 #   bash deploy/linux/markhor-offsite.test.sh
 set -euo pipefail
 

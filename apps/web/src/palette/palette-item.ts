@@ -27,7 +27,7 @@ export type ActionId =
   | "move-chat"
   | "project-search";
 
-export type SettingId = "theme" | "agent";
+type SettingId = "theme" | "agent";
 
 export type PaletteTarget =
   | { kind: "action"; action: ActionId }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 import { createDeferredStop } from "../run/transcript-deferred-stop.ts";
 import { keepsFollowing, type FollowState, type ScrollReading } from "./transcript-follow.ts";
 
-export type FollowControl = {
+type FollowControl = {
   state: RefObject<FollowState>;
   unstick(): void;
   /* scroller held until pointer release */

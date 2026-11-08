@@ -7,16 +7,12 @@ import type {
   WorktreeState,
   WorktreeStatus,
 } from "../../contract/git/worktree-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
-import {
-  emitWorkspace,
-  liveProject,
-  type MockProject,
-  type MockWorktree,
-} from "./mock-workspace-state.ts";
+import { liveProject, type MockProject, type MockWorktree } from "./mock-workspace-state.ts";
+import { emitWorkspace } from "./mock-workspace-emit.ts";
 
 const BASE_COMMIT = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 
@@ -24,7 +20,7 @@ export function shortChatId(conversationId: string): string {
   return conversationId.replaceAll("-", "").slice(-12);
 }
 
-export type WorktreeOptions = { base?: string; branch?: string };
+type WorktreeOptions = { base?: string; branch?: string };
 
 export function addMockWorktree(
   journal: MockJournal,

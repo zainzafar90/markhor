@@ -5,7 +5,7 @@ export type MoveEnv = { key: string; label: string; machine: Machine };
 
 export const HUB_NEEDED = "Moving needs the hub. See docs/vps-operations.md";
 
-export type MoveChoices =
+type MoveChoices =
   | { kind: "ready"; source: MoveEnv; targets: MoveEnv[] }
   | { kind: "unavailable"; reason: string };
 

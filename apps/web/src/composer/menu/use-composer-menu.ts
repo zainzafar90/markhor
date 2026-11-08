@@ -13,7 +13,7 @@ import { useAgentCommands } from "../slash/use-agent-commands.ts";
 import type { ComposerTrigger } from "../trigger/composer-trigger.ts";
 import type { ComposerText } from "../use-composer-text.ts";
 
-export type MenuOption = {
+type MenuOption = {
   key: string;
   label: string;
   detail: string | null;
@@ -40,7 +40,7 @@ export type ComposerMenu = {
   close(): void;
 };
 
-export type MenuInputs = {
+type MenuInputs = {
   draft: ComposerText;
   conversationId: string;
   /* changes when the chat moves folder */

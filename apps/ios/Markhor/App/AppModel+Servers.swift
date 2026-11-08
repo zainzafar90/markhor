@@ -15,7 +15,7 @@ extension AppModel {
         fleet.pairingTicket(serverId: serverId)
     }
 
-    /* a sheet stays with the pairing that opened it */
+    /* sheet stays with the pairing that opened it */
     nonisolated func client(for serverId: String, ticket: String?) throws -> MarkhorClient {
         guard let ticket, let client = fleet.clientForTicket(serverId: serverId, ticket: ticket) else {
             throw CoreError.Invalid(reason: "That server is no longer paired.")

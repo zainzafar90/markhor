@@ -54,7 +54,7 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
   const labels = useMemo(() => markLabels(groups), [groups]);
   const turns = state.kind === "ready" ? state.turns.turns : 0;
 
-  /* S14 reads it: renders per streamed token */
+  /* bench reads it: renders per streamed token */
   useLayoutEffect(() => {
     renders.current += 1;
     strip.current?.setAttribute("data-renders", String(renders.current));

@@ -1,4 +1,4 @@
-export type FakeVoiceMode = {
+type FakeVoiceMode = {
   calls: { starts: number; stops: number; cancels: number };
   speaks: { text: string; at: number }[];
   /* wall clock, Date.now */

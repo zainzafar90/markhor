@@ -8,7 +8,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 const MAX_STEP = 0.1;
 
-export type LightTargets = {
+type LightTargets = {
   box: RefObject<HTMLDivElement | null>;
   spec: RefObject<SVGCircleElement | null>;
   glint: RefObject<SVGRectElement | null>;

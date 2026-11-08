@@ -12,7 +12,7 @@ export function voiceOnline(connection: SyncConnection): boolean {
   return connection === "connected";
 }
 
-export type ListenVerdict = "continue" | "end-of-speech" | "idle" | "cap";
+type ListenVerdict = "continue" | "end-of-speech" | "idle" | "cap";
 
 export function listenVerdict(input: {
   elapsedMs: number;

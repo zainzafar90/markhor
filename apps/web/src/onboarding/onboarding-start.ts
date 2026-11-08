@@ -1,6 +1,6 @@
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 
-export type StartInput = {
+type StartInput = {
   first: OnboardingProjectItem | undefined;
   finish(): void;
   onStartChat(project: OnboardingProjectItem): void;

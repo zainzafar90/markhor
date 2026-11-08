@@ -1,7 +1,7 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 import { readPendingSwitch, type PendingSwitch } from "./handoff-contract.ts";
 
-export type BriefView = {
+type BriefView = {
   text: string;
   tokens: number;
   budget_tokens: number;

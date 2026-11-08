@@ -15,9 +15,9 @@ export type Live = {
 };
 
 /* set while the composer is mounted */
-export type LiveSlot = { live: Live | null };
+type LiveSlot = { live: Live | null };
 
-export type ComposerTake = {
+type ComposerTake = {
   controller: TakeController;
   /* returns the detach for when the composer unmounts */
   attach(live: Live): () => void;
@@ -50,7 +50,7 @@ function captureContext(live: Live): TakeContext {
 }
 
 /* take wired to composer; live null unmounted */
-export function createComposerTake(slot: LiveSlot): TakeController {
+function createComposerTake(slot: LiveSlot): TakeController {
   return createTakeController<TakeContext>({
     recognizer: () => slot.live?.recognizer ?? null,
     language: () => slot.live?.language ?? null,

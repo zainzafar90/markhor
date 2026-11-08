@@ -22,7 +22,7 @@ export function runOf(gates: Gate[], notes: Note[], results: object): Run {
   return { gates, own: [], notes, results };
 }
 
-export type ServerGroup = (context: GroupContext) => Promise<PerEngine<Run>>;
+type ServerGroup = (context: GroupContext) => Promise<PerEngine<Run>>;
 
 /* server only: one run serves every engine */
 export function serverGroup<Result extends object>(

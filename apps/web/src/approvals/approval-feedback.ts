@@ -4,7 +4,7 @@ import { sendApprovalDecision, type DecisionOptions } from "./approval-decision.
 
 export const DECLINE_HINT = "Send to decline with feedback";
 
-export type DeclineOutcome = { kind: "declined" } | { kind: "failed"; message: string };
+type DeclineOutcome = { kind: "declined" } | { kind: "failed"; message: string };
 
 export function pendingApprovalIds(blocks: readonly Block[]): string[] {
   return blocks.flatMap((block) =>
@@ -33,7 +33,7 @@ export async function declineApprovals(
   return { kind: "declined" };
 }
 
-export type DeclineGate = { current: boolean };
+type DeclineGate = { current: boolean };
 
 /* repeat calls while one runs are dropped */
 export async function declineThenSend(input: {

@@ -1,7 +1,7 @@
 import { readExact, readNullableUuid, readUuid, readUuidItem } from "../contract-reader.ts";
 import { readKeepReason, type KeepReason } from "./worktree-contract.ts";
 
-export const CLEANUP_REASONS = ["merged", "idle"] as const;
+const CLEANUP_REASONS = ["merged", "idle"] as const;
 
 export type CleanupReason = (typeof CLEANUP_REASONS)[number];
 

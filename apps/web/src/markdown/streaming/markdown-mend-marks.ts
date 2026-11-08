@@ -1,7 +1,7 @@
-export type MarkChar = "*" | "_" | "~";
+type MarkChar = "*" | "_" | "~";
 
 /* at: index just past the run */
-export type OpenMark = { char: MarkChar; length: number; at: number };
+type OpenMark = { char: MarkChar; length: number; at: number };
 
 /* one stack per delimiter keeps closing O(1) */
 export type InlineScan = {

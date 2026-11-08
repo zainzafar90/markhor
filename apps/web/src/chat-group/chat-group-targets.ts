@@ -3,7 +3,7 @@ import type { ChatGroupTarget } from "./chat-group-target.ts";
 
 export type ChatGroupPlan = { on: false } | { on: true; others: ChatGroupTarget[] };
 
-export type ChatGroupAction =
+type ChatGroupAction =
   | { kind: "start"; target: ChatGroupTarget }
   | { kind: "add"; target: ChatGroupTarget }
   | { kind: "change"; index: number; patch: Partial<ChatGroupTarget> }

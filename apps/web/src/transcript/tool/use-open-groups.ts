@@ -15,7 +15,7 @@ export type OpenGroupsControl = {
   reveal(blockId: string): void;
 };
 
-/* fold state belongs to one chat, like Zeron */
+/* fold state belongs to one chat */
 export function useOpenGroups(
   store: TranscriptStore,
   slots: ReadonlyMap<string, GroupSlot>,

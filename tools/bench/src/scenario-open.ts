@@ -15,7 +15,7 @@ export type OpenResult = {
   firstPageBytes: number;
 };
 
-export type FirstPage = { blocks: number; bytes: number };
+type FirstPage = { blocks: number; bytes: number };
 
 function countBlocks(body: Buffer): number {
   const page: unknown = JSON.parse(body.toString("utf8"));
