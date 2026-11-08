@@ -89,6 +89,11 @@ impl ChatHandle {
         self.ctx.lock().settings.clone()
     }
 
+    /* once: the model chosen at creation was not kept */
+    pub fn take_model_note(&self) -> Option<String> {
+        self.ctx.session.take_model_note(&self.ctx.id)
+    }
+
     pub async fn models(&self, agent: AgentKind) -> Result<ModelsView, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 

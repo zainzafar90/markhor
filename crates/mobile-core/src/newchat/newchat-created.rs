@@ -6,8 +6,11 @@ use markhor_contract::worktree_base::BaseFetch;
 use markhor_contract::write::ConversationCreatedReply;
 
 use crate::cache::cache_outbox::StoredSend;
+use crate::chat::chat_notifier::ChatChange;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_chat as chat_api;
+
+const MODEL_NOTE: &str = "Your model was not saved; this chat uses the default.";
 
 impl Session {
     pub(crate) fn note_base_fetch(&self, chat: &str, reply: &ConversationCreatedReply) {
@@ -27,8 +30,35 @@ impl Session {
             .take_base_note(chat)
     }
 
+    /* once: the chosen model was not kept */
+    pub fn take_model_note(&self, chat: &str) -> Option<String> {
+        let unsaved = self
+            .new_chat
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take_model_note(chat);
+
+        unsaved.then(|| MODEL_NOTE.to_owned())
+    }
+
+    fn model_unsaved(&self, chat: &str) {
+        self.new_chat
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .note_model(chat);
+        self.live_chats()
+            .iter()
+            .filter(|ctx| ctx.id == chat)
+            .for_each(|ctx| ctx.changed(&[ChatChange::Settings]));
+    }
+
     /* off the send path; command names the model */
-    pub(crate) fn pin_model(&self, record: &StoredSend, pairing_gen: u64, chat: ConversationId) {
+    pub(crate) fn pin_model(
+        self: &Arc<Self>,
+        record: &StoredSend,
+        pairing_gen: u64,
+        chat: ConversationId,
+    ) {
         let Some(model) = record.command.settings.model.clone() else {
             return;
         };
@@ -44,9 +74,13 @@ impl Session {
             return;
         };
 
+        let session = Arc::clone(self);
+        let shown = record.conversation_id.clone();
+
         self.handle.spawn(async move {
             if let Err(failure) = chat_api::change_settings(&pinned, chat, &body).await {
                 tracing::warn!(class = failure.class(), "could not keep the chosen model");
+                session.model_unsaved(&shown);
             }
         });
     }
