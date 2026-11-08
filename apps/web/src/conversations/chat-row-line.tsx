@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 
 import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
+import { useSyncSnapshot } from "../app/app-context.tsx";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import { snoozeUntil, type SnoozePreset } from "./chat-marks.ts";
 import { ConversationRow } from "./conversation-row.tsx";
 import { ConversationRowSignal } from "./conversation-row-signal.tsx";
@@ -69,8 +71,13 @@ function RowAge(props: { at: string | null; now: number }): ReactElement | null 
   );
 }
 
-function metaText(row: ChatRow, nested: boolean, agentChild: AgentChild | undefined): string {
-  const parts = rowMeta(row, !nested);
+function metaText(
+  row: ChatRow,
+  nested: boolean,
+  agentChild: AgentChild | undefined,
+  acpAgents: readonly AcpAgent[],
+): string {
+  const parts = rowMeta(row, !nested, acpAgents);
   const note = row.worktree === null ? null : WORKTREE_NOTE[row.worktree];
   const worktree = note === null ? [] : [note];
   const parent = agentChild === undefined ? [] : [agentChildHint(agentChild.parentTitle)];
@@ -100,7 +107,8 @@ export function ChatRowLine(props: {
   const actions = useSidebarActions();
   const { row } = props;
   const current = row.id === actions.selected;
-  const meta = metaText(row, props.nested, props.agentChild);
+  const { environment } = useSyncSnapshot();
+  const meta = metaText(row, props.nested, props.agentChild, environment?.acp_agents ?? []);
 
   return (
     <ConversationRow

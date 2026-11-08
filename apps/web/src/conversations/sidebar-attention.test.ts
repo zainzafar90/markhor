@@ -154,3 +154,11 @@ test("the second line names the project outside its group, the agent, and the PR
   assert.deepEqual(rowMeta(withPr, false), ["Codex", "#42"]);
   assert.deepEqual(rowMeta({ ...row, branch: "markhor/836637c2e1" }, false), ["Codex"]);
 });
+
+test("an ACP chat row names the agent by its label, falling back to the id", () => {
+  const [row] = summaryRows(env([chat("a", { harness: "acp", acp_agent: "gemini" })]), NOW);
+
+  assert.ok(row);
+  assert.deepEqual(rowMeta(row, false, [{ id: "gemini", label: "Gemini CLI" }]), ["Gemini CLI"]);
+  assert.deepEqual(rowMeta(row, false), ["gemini"]);
+});
