@@ -157,6 +157,10 @@ mod pending_admission_tests;
 mod move_state_tests;
 
 #[cfg(test)]
+#[path = "move/worktree-move-guard-tests.rs"]
+mod move_guard_tests;
+
+#[cfg(test)]
 #[path = "create/worktree-reuse-replay-tests.rs"]
 mod reuse_replay_tests;
 

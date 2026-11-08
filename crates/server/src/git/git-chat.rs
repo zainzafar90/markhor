@@ -95,6 +95,8 @@ pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, O
 }
 
 fn read_chat(conn: &Connection, id: ConversationId) -> Result<Chat, OpError> {
+    crate::worktree::move_state::require_settled(conn, id)?;
+
     let row: Option<(String, Option<String>, Option<String>)> = conn
         .query_row(
             "SELECT c.title, c.project_id, p.path
