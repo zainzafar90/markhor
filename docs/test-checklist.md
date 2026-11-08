@@ -4,6 +4,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real iPhone
 
+- 2026-11-08 · P2 · **Phone wave 2**: Not tried in the app: the picker shrinking an oversize photo, a refused send with its reason, Edit and Discard, the unsaved model note, recovery evidence and the cancel note rows.
 - 2026-11-02 · P3 · **Android several servers**: Not built on the iPhone: a filter by server, renaming a server, going through the hub.
 - 2026-11-02 · P3 · **Android several servers**: Merge, launch and background budgets are not measured on the phone.
 - 2026-11-01 · P2 · **iPhone new chat**: The iPhone model and branch pick was never tried against a real server.
@@ -40,6 +41,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real Android
 
+- 2026-11-08 · P2 · **Phone wave 2**: Not tried in the app: the picker shrinking an oversize photo, a refused send with its reason, Edit and Discard, the unsaved model note, recovery evidence and the cancel note rows.
 - 2026-11-02 · P3 · **Android several servers**: No emulator run of a real pairing, a 401 on one server, or a notification tap.
 - 2026-10-29 · P2 · **Native mobile phase 2**: Android X8 cover only works on API 33 and up.
 - 2026-10-29 · P2 · **Android shell (Tauri 2)**: Not verified: a real Keystore key invalidation (only a corrupt record was simulated), haptics and external links in the system browser, whether a redirect to `http://tauri.localhost` always serves bundled content on a device, a physical device and the release APK at runtime.
