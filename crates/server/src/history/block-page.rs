@@ -3,7 +3,7 @@ use markhor_contract::ids::ConversationId;
 use rusqlite::params;
 
 use crate::history::active_run::read_active_run;
-use crate::history::block_row::{into_block, read_raw};
+use crate::history::block_row::{into_read_block, read_raw};
 use crate::history::block_select::{BLOCK_SELECT, QUEUED_BLOCKS_SQL};
 use crate::journal::append::to_i64;
 use crate::journal::read::journal_head;
@@ -78,7 +78,7 @@ pub async fn read_block_page(
             let mut blocks = Vec::new();
 
             for row in rows {
-                blocks.push(into_block(row?)?);
+                blocks.push(into_read_block(&tx, row?)?);
             }
 
             let more_rows = blocks.len() > limit as usize;
@@ -129,7 +129,7 @@ fn queued_below(
     let mut blocks = Vec::new();
 
     for row in rows {
-        blocks.push(into_block(row?)?);
+        blocks.push(into_read_block(tx, row?)?);
     }
 
     Ok(blocks)

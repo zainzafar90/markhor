@@ -1,7 +1,11 @@
-use markhor_contract::attachment::AttachmentRef;
+use markhor_contract::attachment::{AttachmentKind, AttachmentRef};
 use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use markhor_contract::reconcile::RecoveryNote;
+use rusqlite::Connection;
 
+use crate::attachment::link::linked_claimed_by;
+use crate::attachment::row::claimed_by;
 use crate::command::status::parse_status;
 use crate::history::block_row::required;
 use crate::op_error::OpError;
@@ -44,3 +48,31 @@ pub fn stored_attachments(json: Option<String>) -> Result<Vec<AttachmentRef>, Op
         None => Ok(Vec::new()),
     }
 }
+
+/* blocks stored before the field lack it; the claim still has it */
+pub fn restore_as_file(
+    conn: &Connection,
+    command_id: Option<CommandId>,
+    refs: &mut [AttachmentRef],
+) -> Result<(), OpError> {
+    let unmarked = |each: &AttachmentRef| each.kind == AttachmentKind::Image && !each.as_file;
+
+    let Some(command_id) = command_id.filter(|_| refs.iter().any(unmarked)) else {
+        return Ok(());
+    };
+    let mut claims = claimed_by(conn, command_id)?;
+
+    claims.extend(linked_claimed_by(conn, command_id)?);
+
+    for each in refs.iter_mut().filter(|each| unmarked(each)) {
+        each.as_file = claims
+            .iter()
+            .any(|row| row.as_file && row.reference.attachment_id == each.attachment_id);
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "block-as-file-tests.rs"]
+mod as_file_tests;
