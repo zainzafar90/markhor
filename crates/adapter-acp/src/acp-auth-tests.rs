@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use markhor_contract::acp_agent::AcpAgentId;
+
 use super::*;
 
 fn method(name: &str, terminal_args: Option<&[&str]>) -> AuthMethod {
@@ -41,4 +43,25 @@ fn agent_supplied_names_cannot_carry_control_characters_into_the_chat() {
 
     assert!(!text.contains('\x1b'));
     assert_eq!(text.lines().count(), 2);
+}
+
+#[test]
+fn antigravity_sends_the_person_to_the_agents_page_not_a_cli() {
+    let id = AcpAgentId::parse("antigravity").unwrap();
+    let text = sign_in_text(
+        &id,
+        "Antigravity",
+        Path::new("/a"),
+        &[method("Google", None)],
+    );
+
+    assert_eq!(text, "Sign in to Antigravity from the Agents page.");
+}
+
+#[test]
+fn other_agents_keep_the_method_list() {
+    let id = AcpAgentId::parse("hermes").unwrap();
+    let text = sign_in_text(&id, "Hermes", Path::new("/h"), &[method("Key", None)]);
+
+    assert!(text.contains("sign in with the agent's own CLI"), "{text}");
 }
