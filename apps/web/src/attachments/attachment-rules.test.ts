@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { classifyFile, imageOnlyName } from "./attachment-kind.ts";
-import { checkLimits, formatBytes } from "./attachment-limits.ts";
+import { checkLimits, formatBytes, shrinkUnder } from "./attachment-limits.ts";
 
 const MIB = 1024 * 1024;
 
@@ -64,4 +64,41 @@ test("sizes read in plain units", () => {
   assert.equal(formatBytes(900), "900 B");
   assert.equal(formatBytes(2048), "2 KB");
   assert.equal(formatBytes(3.5 * MIB), "3.5 MB");
+});
+
+const wide = { width: 4000, height: 3000 };
+
+function blobOf(bytes: number): Blob {
+  return new Blob([new Uint8Array(bytes)]);
+}
+
+test("a shrink starts at 2000 px and the first quality that fits wins", async () => {
+  const tried: string[] = [];
+  const result = await shrinkUnder(wide, 1000, async (size, quality) => {
+    tried.push(`${size.width}x${size.height}@${quality}`);
+
+    return blobOf(quality > 0.8 ? 2000 : 900);
+  });
+
+  assert.deepEqual(tried, ["2000x1500@0.92", "2000x1500@0.85", "2000x1500@0.78"]);
+  assert.deepEqual(result?.size, { width: 2000, height: 1500 });
+});
+
+test("a shrink steps the edge down when no quality fits and gives up at the last step", async () => {
+  const edges: number[] = [];
+  const result = await shrinkUnder(wide, 1000, async (size) => {
+    edges.push(size.width);
+
+    return blobOf(5000);
+  });
+
+  assert.equal(result, null);
+  assert.deepEqual([...new Set(edges)], [2000, 1500, 1100]);
+  assert.equal(edges.length, 12);
+});
+
+test("a small image is never enlarged by a shrink", async () => {
+  const result = await shrinkUnder({ width: 800, height: 600 }, 1000, async () => blobOf(10));
+
+  assert.deepEqual(result?.size, { width: 800, height: 600 });
 });

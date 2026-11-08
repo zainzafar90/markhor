@@ -6,6 +6,16 @@ import {
   type AttachmentKind,
 } from "../contract/workspace/attachment-contract.ts";
 
+/* ported from T3 Code (MIT): apps/web/src/lib/imageCompression.ts */
+const SHRINK_MAX_EDGE = 2000;
+const QUALITY_STEPS = [0.92, 0.85, 0.78, 0.68] as const;
+const SCALE_STEPS = [1, 0.75, 0.55] as const;
+
+/* bounds the decode memory of a shrink */
+export const MAX_SHRINK_SOURCE_BYTES = 50 * 1024 * 1024;
+
+export type Shrunk = { blob: Blob; size: { width: number; height: number } };
+
 type LimitCheck = { ok: true } | { ok: false; reason: string };
 
 const UNITS = ["B", "KB", "MB", "GB"] as const;
@@ -58,4 +68,32 @@ export function checkLimits(
   }
 
   return { ok: true };
+}
+
+/* never enlarges; null: nothing fit */
+export async function shrinkUnder(
+  size: { width: number; height: number },
+  maxBytes: number,
+  encode: (size: { width: number; height: number }, quality: number) => Promise<Blob>,
+): Promise<Shrunk | null> {
+  const edge = Math.max(size.width, size.height);
+  const base = Math.min(SHRINK_MAX_EDGE, edge);
+
+  for (const step of SCALE_STEPS) {
+    const scale = (base * step) / edge;
+    const fitted = {
+      width: Math.max(1, Math.round(size.width * scale)),
+      height: Math.max(1, Math.round(size.height * scale)),
+    };
+
+    for (const quality of QUALITY_STEPS) {
+      const blob = await encode(fitted, quality);
+
+      if (blob.size <= maxBytes) {
+        return { blob, size: fitted };
+      }
+    }
+  }
+
+  return null;
 }

@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { taskFixture } from "./schedule-fixture.ts";
-import { offerFor, resumeLabel, resumeView } from "./schedule-resume-model.ts";
+import {
+  offerFor,
+  resumeLabel,
+  resumeView,
+  usageLimitNote,
+  usageLimitResetAt,
+} from "./schedule-resume-model.ts";
 
 const OFFER = { run_id: "r1", resets_at: "2026-10-27T14:20:00Z" };
 const SCHEDULED = taskFixture({
@@ -15,6 +21,23 @@ const IDLE = { kind: "idle" } as const;
 test("the button names the reset time in the person's clock", () => {
   assert.equal(resumeLabel(OFFER, "UTC"), "Resume at reset (14:20)");
   assert.equal(resumeLabel(OFFER, "Asia/Tokyo"), "Resume at reset (23:20)");
+});
+
+const BEFORE = Date.parse("2026-10-27T12:00:00Z");
+
+test("the retry row shows the reset time for the run the offer names", () => {
+  assert.equal(usageLimitResetAt(OFFER, "r1", BEFORE), OFFER.resets_at);
+});
+
+test("another run, no offer or a passed reset shows no reset time", () => {
+  assert.equal(usageLimitResetAt(OFFER, "r2", BEFORE), null);
+  assert.equal(usageLimitResetAt(null, "r1", BEFORE), null);
+  assert.equal(usageLimitResetAt(OFFER, "r1", Date.parse("2026-10-27T16:00:00Z")), null);
+  assert.equal(usageLimitResetAt({ ...OFFER, resets_at: "soon" }, "r1", BEFORE), null);
+});
+
+test("the note names the reset clock time", () => {
+  assert.equal(usageLimitNote(OFFER.resets_at, "UTC"), "Usage limit resets at 14:20");
 });
 
 test("an offer applies only to the run it was made for, so older rows get no button", () => {

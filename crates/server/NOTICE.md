@@ -63,3 +63,4 @@ IN THE SOFTWARE.
   read with `index.sparse=true` so out-of-cone files stay flagged and are not saved as deletions, and a non-cone
   sparse checkout refuses the rebuild (from `apps/server/src/vcs/GitVcsDriver.ts`, the checkpoint index setup). The
   racy-timestamp restore and the flagged-entry rescan are not ported.
+- `src/timeline/timeline-turn-cache.rs`: the cache sums retained bytes and drops past a cap, as `apps/server/src/orchestration-v2/LiveStreamBudget.ts` does (ours drops the least recently opened list, not the stream; the size memo is not ported).

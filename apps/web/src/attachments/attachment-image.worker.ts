@@ -1,4 +1,5 @@
 import type { ImageJob, ImageResult } from "./attachment-image-protocol.ts";
+import { shrinkUnder } from "./attachment-limits.ts";
 import { fitThumbnail, thumbnailSize } from "./thumbnail-fit.ts";
 
 const HEIC_QUALITY = 0.9;
@@ -18,6 +19,31 @@ function draw(bitmap: ImageBitmap, width: number, height: number): OffscreenCanv
   return canvas;
 }
 
+type Converted = { blob: Blob; width: number; height: number };
+
+async function convert(bitmap: ImageBitmap, job: ImageJob): Promise<Converted | null> {
+  const { width, height } = bitmap;
+
+  if (job.maxBytes !== null) {
+    const shrunk = await shrinkUnder({ width, height }, job.maxBytes, (size, quality) =>
+      draw(bitmap, size.width, size.height).convertToBlob({ type: "image/jpeg", quality }),
+    );
+
+    return shrunk === null ? null : { blob: shrunk.blob, ...shrunk.size };
+  }
+
+  if (!job.heic) {
+    return null;
+  }
+
+  const blob = await draw(bitmap, width, height).convertToBlob({
+    type: "image/jpeg",
+    quality: HEIC_QUALITY,
+  });
+
+  return { blob, width, height };
+}
+
 async function processImage(job: ImageJob): Promise<ImageResult> {
   let bitmap: ImageBitmap;
 
@@ -32,20 +58,21 @@ async function processImage(job: ImageJob): Promise<ImageResult> {
   }
 
   try {
-    const { width, height } = bitmap;
-    const converted = job.heic
-      ? await draw(bitmap, width, height).convertToBlob({
-          type: "image/jpeg",
-          quality: HEIC_QUALITY,
-        })
-      : null;
+    const converted = await convert(bitmap, job);
+
+    if (job.maxBytes !== null && converted === null) {
+      return { id: job.id, ok: false, reason: "The image could not be shrunk enough to attach." };
+    }
+
+    const width = converted?.width ?? bitmap.width;
+    const height = converted?.height ?? bitmap.height;
     const small = thumbnailSize({ width, height });
     const canvas = draw(bitmap, small.width, small.height);
     const thumbnail = await fitThumbnail((quality) =>
       canvas.convertToBlob({ type: "image/jpeg", quality }),
     );
 
-    return { id: job.id, ok: true, width, height, converted, thumbnail };
+    return { id: job.id, ok: true, width, height, converted: converted?.blob ?? null, thumbnail };
   } catch (error) {
     return {
       id: job.id,

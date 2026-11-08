@@ -1,4 +1,5 @@
 import type { ApiResult } from "../api/api-result.ts";
+import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AttachmentApi } from "../attachments/attachment-api.ts";
 import { IMAGE_MIMES } from "../attachments/attachment-kind.ts";
 import { checkLimits } from "../attachments/attachment-limits.ts";
@@ -112,6 +113,23 @@ async function putChunk(journal: MockJournal, id: string, offset: number, chunk:
   return statusOf(journal, upload);
 }
 
+function copyUpload(journal: MockJournal, id: string) {
+  const source = journal.uploads.get(id);
+
+  if (source === undefined || source.state === "uploading") {
+    return rejection(journal, "not_found", "attachment not found");
+  }
+
+  const copy: MockUpload = {
+    ...source,
+    ref: { ...source.ref, attachment_id: uuidV7() },
+    state: "ready",
+  };
+
+  journal.uploads.set(copy.ref.attachment_id, copy);
+  return statusOf(journal, copy);
+}
+
 export function claimMockAttachments(
   journal: MockJournal,
   conversationId: string,
@@ -151,6 +169,7 @@ export function mockAttachmentApi(
           : rejection(journal, "not_found", "unknown attachment");
       }),
     putAttachmentChunk: (id, offset, chunk) => write(() => putChunk(journal, id, offset, chunk)),
+    copyAttachment: (id) => write(() => copyUpload(journal, id)),
     removeAttachment: (id) =>
       write(() => {
         if (find(id)?.state === "claimed") {

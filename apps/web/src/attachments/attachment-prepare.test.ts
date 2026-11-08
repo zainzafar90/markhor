@@ -47,10 +47,26 @@ test("a plain file is prepared as a file with its own name and size", async () =
   });
 });
 
-test("an image over 10 MB is refused before any decode", async () => {
+test("an image over 50 MB is refused before any decode", async () => {
+  const result = await prepareAttachment(png(100, 100, 51 * MIB), ID, [], 1);
+
+  assert.ok(!result.ok);
+  assert.match(result.reason, /up to 10 MB/);
+});
+
+test("an image over 10 MB is sent to be shrunk, and refused where nothing can", async () => {
   const result = await prepareAttachment(png(100, 100, 11 * MIB), ID, [], 1);
 
-  assert.equal(result.ok, false);
+  assert.ok(!result.ok);
+  assert.match(result.reason, /cannot process images/);
+});
+
+test("a gif over 10 MB is refused, not flattened", async () => {
+  const gif = new File([new Uint8Array(11 * MIB)], "a.gif", { type: "image/gif" });
+  const result = await prepareAttachment(gif, ID, [], 1);
+
+  assert.ok(!result.ok);
+  assert.match(result.reason, /up to 10 MB/);
 });
 
 test("an image whose header says over 64 MP is refused before decode", async () => {

@@ -2,8 +2,11 @@ import {
   HEADER,
   INDENT,
   LABEL_SHAPE,
+  TERMINAL_HEADER,
+  TERMINAL_SHAPE,
   type CommentSource,
   type ReplyComment,
+  type TerminalSource,
 } from "./reply-comment-format.ts";
 
 type ParsedComments = { body: string; items: ReplyComment[] };
@@ -28,6 +31,25 @@ function parseSource(line: string): CommentSource | null {
     const from = Number(match[2]);
 
     return typeof path === "string" ? { path, from, to: match[3] ? Number(match[3]) : from } : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseTerminal(line: string): TerminalSource | null {
+  const match = TERMINAL_SHAPE.exec(line);
+
+  if (!match?.[1] || !match[2]) {
+    return null;
+  }
+
+  try {
+    const label: unknown = JSON.parse(match[1]);
+    const from = Number(match[2]);
+
+    return typeof label === "string"
+      ? { label, from, to: match[3] ? Number(match[3]) : from }
+      : null;
   } catch {
     return null;
   }
@@ -65,7 +87,9 @@ function parseItem(lines: string[], index: number): ReplyComment | null {
   }
 
   const guarded = !legacy && quote[0] === "";
-  const labelled = legacy || guarded ? null : parseSource(quote[0] ?? "");
+  const first = legacy || guarded ? "" : (quote[0] ?? "");
+  const labelled = parseSource(first);
+  const terminal = labelled ? null : parseTerminal(first);
 
   if (guarded) {
     quote.shift();
@@ -75,9 +99,10 @@ function parseItem(lines: string[], index: number): ReplyComment | null {
 
   return {
     id: `${index}`,
-    quote: (labelled ? quote.slice(1) : quote).join("\n"),
+    quote: (labelled || terminal ? quote.slice(1) : quote).join("\n"),
     comment,
     source: legacy ?? labelled,
+    ...(terminal && { terminal }),
   };
 }
 
@@ -102,13 +127,17 @@ function splitItems(lines: string[]): string[][] | null {
 
 /* null: not our block; bubble shows plain */
 export function parseComments(text: string): ParsedComments | null {
-  const at = text.lastIndexOf(`\n\n${HEADER}\n`);
+  const found = [HEADER, TERMINAL_HEADER]
+    .map((header) => ({ header, at: text.lastIndexOf(`\n\n${header}\n`) }))
+    .filter((each) => each.at >= 0)
+    .toSorted((a, b) => b.at - a.at)[0];
 
-  if (at < 0) {
+  if (found === undefined) {
     return null;
   }
 
-  const groups = splitItems(text.slice(at + HEADER.length + 3).split("\n"));
+  const { at, header } = found;
+  const groups = splitItems(text.slice(at + header.length + 3).split("\n"));
   const items = groups?.map((group, index) => parseItem(group, index)) ?? [];
 
   if (items.length === 0 || items.some((item) => item === null)) {

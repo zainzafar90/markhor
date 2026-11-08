@@ -39,10 +39,19 @@
 }
 
 .terminal-surface {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
+}
+
+/* overlay, so the screen never shifts */
+.terminal-add {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  z-index: 2;
 }
 
 .terminal-host {

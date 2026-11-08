@@ -39,3 +39,8 @@
   T3 Tools Inc., MIT License.
 - `src/pull-requests/chat/pr-open-chat-button.tsx`: the Open in a worktree chat button for a pull request (from T3 Code
   `apps/server/src/git/GitManager.ts` `preparePullRequestThread`; setup scripts never run), Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `usageLimitResetAt` in `src/schedule/schedule-resume-model.ts` ports the usage-limit reset rule of `packages/shared/src/orchestrationV2ThreadError.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `shrinkUnder` in `src/attachments/attachment-limits.ts` ports the quality and size step ladder of `apps/web/src/lib/imageCompression.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. The `heic-to` decoder is not ported.
+- `src/transcript/stream/transcript-delta-coalescer.ts` ports the per-block text delta merge of `apps/server/src/orchestration-v2/Adapters/ProviderTextDeltaCoalescer.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. Ours flushes per animation frame on the web side only.
+- `src/retry-edit/files/resend-file-copy.ts` follows the keep-existing-files rule of T3 Code `apps/web/src/components/chat/queuedMessageEdit.ts`, Copyright (c) 2026 T3 Tools Inc., MIT License. Adding new files while editing is not ported.
+- `src/reply-comments/terminal-comment.ts` and `src/terminal/chat/terminal-add-to-chat.ts` port the terminal selection context (label, line range, empty check) of `apps/web/src/lib/terminalContext.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License. Ours rides the existing reply-comment tray and goes out as message text.
