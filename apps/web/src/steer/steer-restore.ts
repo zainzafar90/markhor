@@ -10,8 +10,8 @@ export type RestoreIo = {
   visible(): string;
   /* the latest saved draft; throws when storage fails */
   readPersisted(): string;
-  /* throws when storage fails */
-  writePersisted(text: string): void;
+  /* false when the saved draft is no longer expected; throws when storage fails */
+  swapPersisted(expected: string, text: string): boolean;
   tray(): readonly ReplyComment[];
   removeComments(ids: readonly string[]): void;
   show(text: string): void;
@@ -71,8 +71,8 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
     }
 
     /* another tab saved since the read: plan again */
-    if (io.readPersisted() === base) {
-      saveRestore(io, plan);
+    if (io.swapPersisted(base, plan.draft)) {
+      finishRestore(io, plan);
 
       return true;
     }
@@ -81,9 +81,7 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
   throw new Error("the draft kept changing in another tab");
 }
 
-function saveRestore(io: RestoreIo, plan: RestorePlan): void {
-  io.writePersisted(plan.draft);
-
+function finishRestore(io: RestoreIo, plan: RestorePlan): void {
   if (io.readPersisted() !== plan.draft) {
     throw new Error("the draft was not saved");
   }
