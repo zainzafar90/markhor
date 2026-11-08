@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useId, useRef, type FormEvent, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
+import { useImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
 import { ImagesNote } from "../attachments/images-note.tsx";
 import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
@@ -66,7 +67,7 @@ export function Composer(props: {
   const stash = useComposerStash(draft, props.conversationId);
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
-  const [imagesAsFiles, setImagesAsFiles] = useState(false);
+  const [imagesAsFiles, setImagesAsFiles] = useImagesAsFiles(props.conversationId);
   const chatGroup = useChatGroup({
     store: props.store,
     conversationId: props.conversationId,

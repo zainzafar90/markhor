@@ -36,6 +36,8 @@ function rig(missing: string | null = null) {
   const staging = {
     adopt: (_chat: string, refs: readonly AttachmentRef[]) => {
       adopted.push(refs.map((each) => each.attachment_id));
+
+      return { kind: "saved" as const };
     },
   };
 

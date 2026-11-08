@@ -1,7 +1,7 @@
 use markhor_contract::block::Block;
 use rusqlite::{Connection, Params};
 
-use crate::history::block_row::{into_block, read_raw};
+use crate::history::block_row::{into_read_block, read_raw};
 use crate::op_error::OpError;
 
 macro_rules! block_columns {
@@ -61,7 +61,7 @@ pub fn read_blocks(
     let mut blocks = Vec::new();
 
     for raw in rows {
-        blocks.push(into_block(raw?)?);
+        blocks.push(into_read_block(conn, raw?)?);
     }
 
     Ok(blocks)

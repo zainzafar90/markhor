@@ -65,6 +65,8 @@ pub mod chat_advance;
 pub mod chat_find;
 #[path = "pull-request-chat-place.rs"]
 pub mod chat_place;
+#[path = "pull-request-chat-replay.rs"]
+pub mod chat_replay;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-check.rs"]

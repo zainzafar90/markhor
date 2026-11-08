@@ -117,3 +117,25 @@ export function readTypedPath(text: string, home: string | null, shown: string):
 export function listingMatches(input: string, settled: string, loading: boolean): boolean {
   return input.trim() === settled && !loading;
 }
+
+export type Listing = "loading" | "failed" | "loaded";
+
+export function listingOf(query: { isError: boolean; isSuccess: boolean }): Listing {
+  if (query.isError) {
+    return "failed";
+  }
+
+  return query.isSuccess ? "loaded" : "loading";
+}
+
+/* path must resolve and its listing load */
+export function mayEnterMatch(
+  input: string,
+  settled: string,
+  typed: TypedPath | null,
+  listing: Listing,
+): boolean {
+  const resolved = typed === null || typed.kind === "at";
+
+  return resolved && listing === "loaded" && listingMatches(input, settled, false);
+}

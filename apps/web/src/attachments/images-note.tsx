@@ -8,7 +8,7 @@ import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { imagesNoteText } from "./note/images-note-text.ts";
 import { isSendable, type Tile } from "./attachment-tile.ts";
 
-/* lists models only once an image shows */
+/* cached models only: listing spawns agents */
 export function ImagesNote(props: {
   tiles: readonly Tile[];
   harness: Harness | null;
@@ -25,11 +25,7 @@ export function ImagesNote(props: {
 }
 
 function Listed(props: Parameters<typeof ImagesNote>[0]): ReactElement {
-  const { list } = useModelList(
-    props.harness ?? "claude",
-    props.harness !== null,
-    props.summary?.acp_agent ?? null,
-  );
+  const { list } = useModelList(props.harness ?? "claude", false, props.summary?.acp_agent ?? null);
 
   return (
     <p className="composer-images-note" data-testid="images-note">

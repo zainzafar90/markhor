@@ -1,4 +1,4 @@
-import { persistDraft, readDraft, writeDraft } from "./composer-draft.ts";
+import { persistDraft, readDraft, readSavedDraft, writeDraft } from "./composer-draft.ts";
 
 type Inserter = (snippet: string) => void;
 type Change = (text: string) => string;
@@ -49,6 +49,21 @@ export function registerInserter(conversationId: string, insert: Inserter): () =
       inserters.delete(conversationId);
     }
   };
+}
+
+export type StrictInsert = { kind: "inserted" } | { kind: "failed"; error: unknown };
+
+/* saved draft first: a refusing storage inserts nothing */
+export function insertSaved(conversationId: string, snippet: string): StrictInsert {
+  try {
+    persistDraft(conversationId, withSnippet(readSavedDraft(conversationId), snippet));
+  } catch (error) {
+    return { kind: "failed", error };
+  }
+
+  updaters.get(conversationId)?.((now) => withSnippet(now, snippet));
+
+  return { kind: "inserted" };
 }
 
 /* no composer open: the draft keeps it */

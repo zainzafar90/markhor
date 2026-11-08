@@ -139,3 +139,46 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
     );
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), mine);
 }
+
+#[tokio::test]
+async fn two_identical_opens_of_a_reused_worktree_both_return_the_one_chat() {
+    let world = PrWorld::start().await;
+    let first = push_head(&world, "main", "first", true);
+    let chat = ConversationId::new_v7();
+
+    open(&world, chat, &first).await;
+    archive(&world, chat).await;
+
+    let second = push_head(&world, &first, "second", true);
+    let again = ConversationId::new_v7();
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": again, "head": second });
+    let client = &world.world.binary.client;
+    let (one, two) = tokio::join!(client.post(&path, &body), client.post(&path, &body));
+
+    for reply in [&one, &two] {
+        assert!(reply.status == 200 || reply.status == 201, "{}", reply.body);
+        assert_eq!(reply.value()["conversation_id"], json!(again));
+    }
+}
+
+#[tokio::test]
+async fn a_clean_worktree_switched_to_another_branch_is_not_reused() {
+    let world = PrWorld::start().await;
+    let first = push_head(&world, "main", "first", true);
+    let chat = ConversationId::new_v7();
+    let created = open(&world, chat, &first).await;
+    let folder = folder_of(&created);
+
+    archive(&world, chat).await;
+    git(&folder, &["checkout", "-q", "-b", "elsewhere"]);
+
+    let second = push_head(&world, &first, "second", true);
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": ConversationId::new_v7(), "head": second });
+    let refused = world.world.binary.client.post(&path, &body).await;
+
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(refused.value()["error"], json!("git_busy"));
+    assert_eq!(git(&folder, &["rev-parse", "HEAD"]), first);
+}

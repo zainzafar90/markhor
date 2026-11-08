@@ -1,12 +1,12 @@
 use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId};
 use markhor_contract::tool_facts::ToolFacts;
-use rusqlite::Row;
+use rusqlite::{Connection, Row};
 
 use crate::approval::status::parse_approval_status;
 use crate::command::receipt::parse_uuid;
 use crate::history::block_run_status::{StoredRunEnd, run_status_kind};
-use crate::history::block_user::{recovery_note, stored_attachments, user_status};
+use crate::history::block_user::{recovery_note, restore_as_file, stored_attachments, user_status};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::question::row::question_kind;
@@ -186,4 +186,16 @@ fn stored_facts(text: Option<&str>) -> Result<ToolFacts, OpError> {
 
 pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
     value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
+}
+
+/* old blocks get images-as-files back */
+pub fn into_read_block(conn: &Connection, raw: RawBlock) -> Result<Block, OpError> {
+    let mut block = into_block(raw)?;
+    let command_id = block.command_id;
+
+    if let BlockKind::UserText { attachments, .. } = &mut block.kind {
+        restore_as_file(conn, command_id, attachments)?;
+    }
+
+    Ok(block)
 }

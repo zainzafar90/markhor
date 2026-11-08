@@ -5,13 +5,14 @@ use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree::{Worktree, WorktreeState};
 
 use crate::dispatch::folder_locks::FolderGuard;
-use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run};
+use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolError, run};
 use crate::git::repo::{commit_of, current_branch, git};
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::worktree::reuse::admit_reuse;
 
 pub const PREVIOUS_REF: &str = "refs/markhor/pre-refresh";
+const MOVING_REF: &str = "refs/markhor/moving";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Advance {
@@ -22,6 +23,8 @@ pub enum Advance {
 
 /* clean checkouts only; reset needs prior head */
 pub async fn advance(dir: &Path, target: &str, before: Option<&str>) -> Result<Advance, OpError> {
+    undo_half_move(dir).await?;
+
     let head = commit_of(dir, "HEAD").await?;
 
     if head == target {
@@ -61,23 +64,76 @@ async fn move_head(dir: &Path, old: &str, target: &str) -> Result<bool, OpError>
         return Ok(false);
     }
 
+    git(dir, &["update-ref", MOVING_REF, target]).await?;
+
+    let moved = swap_trees(dir, old, target).await?;
+
+    clear_marker(dir).await?;
+
+    Ok(moved)
+}
+
+/* failure after files change restores old tree */
+async fn swap_trees(dir: &Path, old: &str, target: &str) -> Result<bool, OpError> {
     let read = ["read-tree", "-m", "-u", old, target];
 
-    if !run(Tool::Git, dir, &read, PUBLISH_STEP).await?.success {
-        return Ok(false);
+    match run(Tool::Git, dir, &read, PUBLISH_STEP).await {
+        Ok(out) if out.success => {}
+        Ok(_) => return Ok(false),
+        Err(error) => {
+            restore(dir, old, target).await?;
+
+            return Err(error.into());
+        }
     }
 
     let swap = ["update-ref", "HEAD", target, old];
+    let swapped = run(Tool::Git, dir, &swap, PUBLISH_STEP).await;
 
-    if run(Tool::Git, dir, &swap, PUBLISH_STEP).await?.success {
+    if matches!(&swapped, Ok(out) if out.success) || commit_of(dir, "HEAD").await? == target {
         return Ok(true);
     }
 
+    restore(dir, old, target).await?;
+
+    swapped.map(|_| false).map_err(OpError::from)
+}
+
+async fn restore(dir: &Path, old: &str, target: &str) -> Result<(), OpError> {
     let back = ["read-tree", "-m", "-u", target, old];
 
     crate::git::command::run_ok(Tool::Git, dir, &back, PUBLISH_STEP).await?;
 
-    Ok(false)
+    Ok(())
+}
+
+async fn clear_marker(dir: &Path) -> Result<(), OpError> {
+    git(dir, &["update-ref", "-d", MOVING_REF]).await?;
+
+    Ok(())
+}
+
+/* cut-short move: target files under old head */
+async fn undo_half_move(dir: &Path) -> Result<(), OpError> {
+    let target = match commit_of(dir, MOVING_REF).await {
+        Ok(target) => target,
+        Err(ToolError::Failed(_)) => return Ok(()),
+        Err(other) => return Err(other.into()),
+    };
+    let head = commit_of(dir, "HEAD").await?;
+
+    if head != target {
+        let back = ["read-tree", "-m", "-u", &target, &head];
+
+        if !run(Tool::Git, dir, &back, PUBLISH_STEP).await?.success {
+            return Err(OpError::rejected(
+                ErrorCode::GitBusy,
+                "an interrupted move of this worktree needs a manual reset",
+            ));
+        }
+    }
+
+    clear_marker(dir).await
 }
 
 /* only free worktrees move; guard held until claim */
@@ -89,9 +145,7 @@ pub async fn advance_reused(
 ) -> Result<Option<FolderGuard>, OpError> {
     let folder = Path::new(&worktree.path);
 
-    if worktree.state != WorktreeState::Abandoned
-        || current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str())
-    {
+    if worktree.state != WorktreeState::Abandoned {
         return Ok(None);
     }
 
@@ -101,6 +155,13 @@ pub async fn advance_reused(
         worktree.project_id,
     )
     .await?;
+
+    if current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str()) {
+        return Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            "the worktree is on another branch than the pull request's",
+        ));
+    }
 
     match advance(folder, commit, before).await? {
         Advance::Left(reason) => Err(OpError::rejected(
