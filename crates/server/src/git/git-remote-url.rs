@@ -2,7 +2,7 @@ fn host_of(authority: &str) -> &str {
     authority.rsplit('@').next().unwrap_or(authority)
 }
 
-/* host and path of an https, ssh or scp-style remote */
+/* https, ssh and scp forms */
 pub fn host_and_path(url: &str) -> Option<(&str, &str)> {
     if let Some(rest) = url
         .strip_prefix("https://")

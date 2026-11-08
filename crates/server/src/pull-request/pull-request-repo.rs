@@ -47,10 +47,6 @@ pub fn host_and_repo_of_remote(url: &str) -> Option<(String, String)> {
     repo_ok(path).then(|| (host.to_ascii_lowercase(), path.to_owned()))
 }
 
-pub fn repo_of_remote(url: &str) -> Option<String> {
-    host_and_repo_of_remote(url).map(|(_, repo)| repo)
-}
-
 fn not_github() -> OpError {
     OpError::invalid(
         "this project's remote is not a GitHub repository (github.com), so it has no pull requests here",
@@ -58,7 +54,7 @@ fn not_github() -> OpError {
 }
 
 /* origin, else the only remote */
-async fn remote_name(dir: &Path) -> Result<String, OpError> {
+pub async fn remote_name(dir: &Path) -> Result<String, OpError> {
     let listed = git(dir, &["remote"]).await?;
     let names: Vec<&str> = listed.lines().filter(|line| !line.is_empty()).collect();
 
@@ -112,7 +108,9 @@ mod tests {
             "git@acme.ghe.com:zain/site.git",
             "  https://github.com/zain/site.git\n",
         ] {
-            assert_eq!(repo_of_remote(url).as_deref(), Some("zain/site"), "{url}");
+            let found = host_and_repo_of_remote(url).map(|(_, repo)| repo);
+
+            assert_eq!(found.as_deref(), Some("zain/site"), "{url}");
         }
     }
 
@@ -135,7 +133,7 @@ mod tests {
             "https://github.com/zain/si te",
             "",
         ] {
-            assert_eq!(repo_of_remote(url), None, "{url}");
+            assert_eq!(host_and_repo_of_remote(url), None, "{url}");
         }
     }
 

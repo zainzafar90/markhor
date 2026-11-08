@@ -21,7 +21,7 @@ fn plain_host(host: &str) -> bool {
     })
 }
 
-/* github.com, an enterprise cloud subdomain, or the GH_HOST value */
+/* dotcom, ghe.com subdomain, or GH_HOST */
 pub fn host_ok(host: &str, configured: Option<&str>) -> bool {
     let host = host.to_ascii_lowercase();
 
@@ -43,7 +43,7 @@ pub fn asks_required(host: &str) -> bool {
     host.eq_ignore_ascii_case(DOTCOM)
 }
 
-/* gh gets the host the remote named, never the server's own */
+/* pin the remote's host, not the server's */
 pub fn pin(dir: &Path, host: &str) {
     let mut guard = PINNED.lock().unwrap_or_else(PoisonError::into_inner);
     let table = guard.get_or_insert_with(HashMap::new);

@@ -27,7 +27,7 @@ pub struct DraftKey {
     pub thread_id: Option<String>,
 }
 
-fn stop_error(env: EnvironmentId, stop: WriteStop) -> ApiError {
+pub fn stop_error(env: EnvironmentId, stop: WriteStop) -> ApiError {
     match stop {
         WriteStop::Refused(error) => ApiError::from_op(env, error),
         WriteStop::Gh(failure) => gh_error(env, failure),

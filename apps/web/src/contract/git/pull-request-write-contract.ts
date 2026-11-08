@@ -69,3 +69,17 @@ export function readPrWriteReply(value: unknown): PrWriteReply {
     changed: readParts(reply, "changed"),
   };
 }
+
+/* ported from T3 Code (MIT): apps/server/src/git/GitManager.ts preparePullRequestThread */
+/* moved head is pr_head_moved */
+export type OpenPrChat = {
+  conversation_id: string;
+  head: string;
+};
+
+/* client only sends this; tests read fixtures */
+export function readOpenPrChat(value: unknown): OpenPrChat {
+  const body = readExact(value, "pr_chat", ["conversation_id", "head"]);
+
+  return { conversation_id: readUuid(body, "conversation_id"), head: body.str("head") };
+}

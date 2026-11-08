@@ -117,7 +117,7 @@ pub fn repo_of_url(url: &str) -> Option<String> {
     Some(format!("{owner}/{name}"))
 }
 
-/* path after an https host that passes the host rule */
+/* path of an https url on allowed host */
 pub fn https_path(url: &str) -> Option<&str> {
     let (host, path) = url.strip_prefix("https://")?.split_once('/')?;
 
