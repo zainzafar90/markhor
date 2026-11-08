@@ -1,6 +1,7 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::agent_mcp::{McpAttach, McpToken, TurnSpawn};
 
 use crate::fake_claude::{collect, fake, fast_timeouts, fixtures, group_gone};
 use crate::warm::{next_turn, parked_then_completed, run, spawns, warm_request};
@@ -102,15 +103,8 @@ async fn a_wake_turn_that_switches_plan_mode_while_parked_is_never_reused() {
     assert_eq!(spawns(&fake), 2, "the drifted process was reused");
 }
 
-#[tokio::test]
-async fn a_parked_agent_holding_a_run_credential_is_never_reused() {
-    use markhor_contract::agent_mcp::{McpAttach, McpToken, TurnSpawn};
-
-    let fake = fake("warm", "background-turn.jsonl");
-    let adapter = fake.adapter(fast_timeouts());
-    let mut first = fake.request(false, None);
-
-    first.spawn = TurnSpawn {
+fn credentialed(mut request: TurnRequest) -> TurnRequest {
+    request.spawn = TurnSpawn {
         mcp: Some(McpAttach {
             url: "http://127.0.0.1:4455/mcp".to_owned(),
             token: McpToken::new("zmcp_first-run".to_owned()),
@@ -119,6 +113,14 @@ async fn a_parked_agent_holding_a_run_credential_is_never_reused() {
         ..TurnSpawn::default()
     };
 
+    request
+}
+
+#[tokio::test]
+async fn an_idle_parked_agent_holding_a_run_credential_is_never_reused() {
+    let fake = fake("warm", "text-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let first = credentialed(warm_request(&fake));
     let (_, events) = run(&adapter, first.clone()).await;
 
     assert!(parked_then_completed(&events), "{events:?}");
@@ -126,4 +128,34 @@ async fn a_parked_agent_holding_a_run_credential_is_never_reused() {
     run(&adapter, next_turn(&first, "Second prompt")).await;
 
     assert_eq!(spawns(&fake), 2, "a stale credential was reused");
+}
+
+#[tokio::test]
+async fn a_busy_parked_agent_holding_a_run_credential_refuses_the_next_turn() {
+    let fake = fake("warm", "background-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let first = credentialed(fake.request(false, None));
+    let chat = first.conversation_id;
+    let (_, events) = run(&adapter, first.clone()).await;
+
+    assert!(parked_then_completed(&events), "{events:?}");
+
+    let next = next_turn(&first, "Second prompt");
+    let pid = fake.logged_pid("pid");
+
+    assert!(matches!(
+        adapter.validate_turn(&next),
+        Err(AdapterError::Unsupported(_))
+    ));
+    assert!(matches!(
+        adapter.start_turn(next),
+        Err(AdapterError::Unsupported(_))
+    ));
+    assert_eq!(adapter.warm_chats(), vec![chat]);
+    assert!(running(pid), "the refusal killed the background work");
+    assert_eq!(spawns(&fake), 1);
+
+    adapter.release_warm(chat).await.unwrap();
+
+    assert!(group_gone(pid).await);
 }

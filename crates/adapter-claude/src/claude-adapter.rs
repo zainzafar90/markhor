@@ -22,6 +22,7 @@ use crate::launch::spawn_agent;
 use crate::model_handshake::probe_handshake_models;
 use crate::model_list::{claude_models, is_pinned, restrict};
 use crate::parked_agent::ParkedClaude;
+use crate::parked_held::refuse_busy_credentialed;
 use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
 use crate::session_lost::Respawn;
@@ -73,10 +74,14 @@ impl Adapter for ClaudeAdapter {
     }
 
     fn validate_turn(&self, request: &TurnRequest) -> Result<(), AdapterError> {
+        refuse_busy_credentialed(&self.parking, request)?;
+
         validate_turn(request)
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
+        refuse_busy_credentialed(&self.parking, &request)?;
+
         let (input, steers) = turn_input(request, self.config_root.as_deref())?;
 
         let runtime = tokio::runtime::Handle::try_current()
