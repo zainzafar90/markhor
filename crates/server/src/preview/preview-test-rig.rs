@@ -183,7 +183,7 @@ impl Rig {
         };
         let issued = self
             .previews
-            .ticket(self.chat, slot.slot, grant)
+            .ticket(self.chat, slot.slot, grant, || Ok(true))
             .await
             .unwrap();
         let request = format!(

@@ -11,6 +11,8 @@ use markhor_contract::write::OkReply;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::cors::parse_origin;
+use crate::access::device_capability::Capability;
+use crate::access::device_store::list_devices;
 use crate::access::local_only::local_only_gate;
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
@@ -39,6 +41,7 @@ fn ui_origin(headers: &HeaderMap) -> Option<String> {
 
 fn ticket_error(env: EnvironmentId, error: TicketError) -> ApiError {
     match error {
+        TicketError::Off => off(env),
         TicketError::NoSuchSlot => slot_gone(env),
         TicketError::TooMany => {
             ApiError::rate_limited(env, "too many sign-ins are waiting; retry shortly", 5)
@@ -49,6 +52,17 @@ fn ticket_error(env: EnvironmentId, error: TicketError) -> ApiError {
             ApiError::persistence(env, "cannot sign in to the preview right now; retry")
         }
     }
+}
+
+/* the host has no switch */
+fn preview_on_for(data_dir: &std::path::Path, device: Option<&str>) -> Result<bool, String> {
+    let Some(id) = device else {
+        return Ok(true);
+    };
+
+    Ok(list_devices(data_dir)?
+        .iter()
+        .any(|each| each.device_id == id && each.capabilities.has(Capability::Preview)))
 }
 
 pub async fn post_ticket(
@@ -71,9 +85,13 @@ pub async fn post_ticket(
         path: body.path,
         ui_origin: ui_origin(&headers),
     };
+    let data_dir = app.data_dir.clone();
+    let device = owner.id.clone();
     let issued = app
         .previews
-        .ticket(chat, slot, grant)
+        .ticket(chat, slot, grant, move || {
+            preview_on_for(&data_dir, device.as_deref())
+        })
         .await
         .map_err(|error| ticket_error(env, error))?;
 
@@ -120,6 +138,46 @@ mod tests {
 
         map.insert(header::ORIGIN, HeaderValue::from_str(origin).unwrap());
         map
+    }
+
+    #[test]
+    fn a_switched_off_device_is_not_on_for_preview() {
+        use crate::access::device_admin::switch_as;
+        use crate::access::device_store::mint_device;
+
+        let dir = tempfile::tempdir().unwrap();
+        let phone = mint_device(dir.path(), "phone").unwrap();
+
+        assert_eq!(preview_on_for(dir.path(), None), Ok(true));
+        assert_eq!(
+            preview_on_for(dir.path(), Some(&phone.device_id)),
+            Ok(false)
+        );
+
+        switch_as(
+            dir.path(),
+            None,
+            &phone.device_id,
+            Capability::Preview,
+            true,
+        )
+        .unwrap();
+
+        assert_eq!(preview_on_for(dir.path(), Some(&phone.device_id)), Ok(true));
+
+        switch_as(
+            dir.path(),
+            None,
+            &phone.device_id,
+            Capability::Preview,
+            false,
+        )
+        .unwrap();
+
+        assert_eq!(
+            preview_on_for(dir.path(), Some(&phone.device_id)),
+            Ok(false)
+        );
     }
 
     #[test]

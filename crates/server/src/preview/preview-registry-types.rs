@@ -24,6 +24,7 @@ pub enum OpenError {
 
 #[derive(Debug)]
 pub enum TicketError {
+    Off,
     NoSuchSlot,
     TooMany,
     Failed(String),
