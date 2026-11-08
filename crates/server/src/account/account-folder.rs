@@ -73,6 +73,9 @@ pub fn check_existing(
         return Err(OpError::invalid("that path is not a folder"));
     }
 
+    std::fs::read_dir(&real)
+        .map_err(|_| OpError::invalid("the server cannot read that folder"))?;
+
     let default_real = default.and_then(|dir| std::fs::canonicalize(dir).ok());
 
     if default_real.as_deref() == Some(real.as_path()) {
