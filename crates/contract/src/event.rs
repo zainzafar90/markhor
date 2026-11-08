@@ -9,7 +9,7 @@ pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::git_action::GitProgress;
 use crate::handoff::{AgentSwitched, Handoff};
-use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
+use crate::ids::{AccountId, ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
 use crate::mcp_server_state::McpServerState;
 use crate::project::ProjectFacts;
 use crate::pull_request_facts::PrUpdated;
@@ -87,6 +87,9 @@ pub enum Event {
         error: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<EndReason>,
+        /* none: the Default account */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        account: Option<AccountId>,
     },
     #[serde(rename = "run.notice")]
     RunNotice {

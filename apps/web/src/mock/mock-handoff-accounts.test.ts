@@ -87,3 +87,19 @@ test("an account that never ran in the chat starts fresh instead of resuming", a
 
   assert.equal(reply.switched.pending?.resumes, false);
 });
+
+test("a limit end names the account its run used, even after the chat moves to Default", async () => {
+  const rig = await startChat(1);
+
+  okValue(await pick(rig, { harness: "claude", account: PERSONAL_ID }));
+  await sendAndWait(rig, "/usage-limit please");
+  okValue(await pick(rig, { harness: "claude" }));
+
+  const ends = blocksOf(rig).flatMap((block) =>
+    block.kind === "run_status" && block.reason === "usage_limit" ? [block] : [],
+  );
+
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0]?.account, PERSONAL_ID);
+  assert.equal(summaryOf(rig).account_id, undefined);
+});

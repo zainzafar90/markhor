@@ -1,3 +1,4 @@
+import { readOptionalAccountId } from "../agent/account-contract.ts";
 import { readExact, type Reader } from "../contract-reader.ts";
 
 export const RUN_END_STATUSES = ["completed", "failed", "interrupted"] as const;
@@ -20,7 +21,13 @@ const NOTICE_KINDS = ["context_lost", "retrying", "stalled"] as const;
 
 type NoticeKind = (typeof NOTICE_KINDS)[number];
 
-export type RunEnded = { status: RunEndStatus; error: string | null; reason?: EndReason };
+/* account absent: the Default account */
+export type RunEnded = {
+  status: RunEndStatus;
+  error: string | null;
+  reason?: EndReason;
+  account?: string;
+};
 
 export type RunEndEventBody =
   | { type: "run.ended"; data: RunEnded }
@@ -34,7 +41,9 @@ export function readRunEnded(reader: Reader): RunEnded {
     error: reader.nullableStr("error"),
   };
 
-  return reason === null ? ended : { ...ended, reason };
+  const withReason = reason === null ? ended : { ...ended, reason };
+
+  return { ...withReason, ...readOptionalAccountId(reader, "account") };
 }
 
 export function readRunEndEvent(
@@ -43,7 +52,10 @@ export function readRunEndEvent(
   path: string,
 ): RunEndEventBody {
   if (type === "run.ended") {
-    return { type, data: readRunEnded(readExact(value, path, ["status", "error"], ["reason"])) };
+    return {
+      type,
+      data: readRunEnded(readExact(value, path, ["status", "error"], ["reason", "account"])),
+    };
   }
 
   const data = readExact(value, path, ["block_id", "kind", "text"]);

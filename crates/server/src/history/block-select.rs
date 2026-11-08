@@ -14,7 +14,7 @@ macro_rules! block_columns {
     b.end_reason, b.attachments, r.accepted_at,
     (b.kind = 'user_text' AND EXISTS (SELECT 1 FROM message_bookmarks m
         WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)),
-    b.rewind_id, a.can_allow_session, b.tool_facts"
+    b.rewind_id, a.can_allow_session, b.tool_facts, d.account_id"
     };
 }
 
@@ -23,6 +23,7 @@ macro_rules! side_joins {
     () => {
         "
     LEFT JOIN receipts r ON b.kind = 'user_text' AND r.command_id = b.command_id
+    LEFT JOIN run_dispatches d ON b.kind = 'run_status' AND d.run_id = b.run_id
     LEFT JOIN approvals a ON b.kind = 'approval' AND a.approval_id = substr(b.block_id, 5)
     LEFT JOIN questions qs ON b.kind = 'question' AND qs.question_id = substr(b.block_id, 5)
     LEFT JOIN journal cj ON b.kind = 'compaction' AND cj.type = 'run.compacted'

@@ -151,6 +151,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
             status,
             error,
             reason,
+            account,
         } => {
             let Some(run) = run else {
                 return Vec::new();
@@ -160,6 +161,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                 status: *status,
                 error: error.clone(),
                 reason: *reason,
+                account: *account,
             };
 
             once(env, index, &id, kind)

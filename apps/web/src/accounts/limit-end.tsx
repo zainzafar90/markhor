@@ -34,7 +34,7 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
     reason: block.reason,
     chat: {
       harness: chat.harness,
-      ...(chat.account_id === undefined ? {} : { account: chat.account_id }),
+      ...(block.account === undefined ? {} : { account: block.account }),
     },
     accounts,
     limits: limits.data,

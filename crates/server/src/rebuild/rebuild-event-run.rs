@@ -71,6 +71,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             status,
             error,
             reason,
+            ..
         } => {
             set_command(conn, row, ended_status(status), None)?;
             end_block(conn, row, status, error, reason)?;

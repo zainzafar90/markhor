@@ -86,6 +86,9 @@ pub enum BlockKind {
         error: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<EndReason>,
+        /* none: the Default account */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        account: Option<crate::ids::AccountId>,
     },
     Notice {
         text: String,

@@ -11,6 +11,7 @@ fn ended(status: RunEndStatus) -> Event {
         status,
         error: Some("secret path /home/zain/.ssh".to_owned()),
         reason: None,
+        account: None,
     }
 }
 

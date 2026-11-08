@@ -68,6 +68,7 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),
     ("reply-question", assert_round_trip::<QuestionReply>),
     ("block-user-recovered", assert_round_trip::<Block>),
+    ("block-run-status-account", assert_round_trip::<Block>),
     (
         "approval-decision",
         assert_round_trip::<ApprovalDecisionBody>,

@@ -8,6 +8,8 @@ pub mod block_facts;
 pub mod block_page;
 #[path = "block-row.rs"]
 pub mod block_row;
+#[path = "block-run-status.rs"]
+pub mod block_run_status;
 #[path = "block-select.rs"]
 pub mod block_select;
 #[path = "block-user.rs"]
