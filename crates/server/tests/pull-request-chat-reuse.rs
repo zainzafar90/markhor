@@ -139,3 +139,24 @@ async fn a_rewritten_head_never_discards_commits_made_in_the_worktree() {
     );
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), mine);
 }
+
+#[tokio::test]
+async fn a_clean_worktree_switched_to_another_branch_is_not_reused() {
+    let world = PrWorld::start().await;
+    let first = push_head(&world, "main", "first", true);
+    let chat = ConversationId::new_v7();
+    let created = open(&world, chat, &first).await;
+    let folder = folder_of(&created);
+
+    archive(&world, chat).await;
+    git(&folder, &["checkout", "-q", "-b", "elsewhere"]);
+
+    let second = push_head(&world, &first, "second", true);
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": ConversationId::new_v7(), "head": second });
+    let refused = world.world.binary.client.post(&path, &body).await;
+
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(refused.value()["error"], json!("git_busy"));
+    assert_eq!(git(&folder, &["rev-parse", "HEAD"]), first);
+}

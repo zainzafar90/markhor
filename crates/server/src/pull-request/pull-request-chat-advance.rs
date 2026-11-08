@@ -145,9 +145,7 @@ pub async fn advance_reused(
 ) -> Result<Option<FolderGuard>, OpError> {
     let folder = Path::new(&worktree.path);
 
-    if worktree.state != WorktreeState::Abandoned
-        || current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str())
-    {
+    if worktree.state != WorktreeState::Abandoned {
         return Ok(None);
     }
 
@@ -157,6 +155,13 @@ pub async fn advance_reused(
         worktree.project_id,
     )
     .await?;
+
+    if current_branch(folder).await?.as_deref() != Some(worktree.branch.as_str()) {
+        return Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            "the worktree is on another branch than the pull request's",
+        ));
+    }
 
     match advance(folder, commit, before).await? {
         Advance::Left(reason) => Err(OpError::rejected(
