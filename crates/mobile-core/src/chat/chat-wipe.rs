@@ -1,4 +1,7 @@
+use std::sync::atomic::Ordering;
+
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_live_open::seed_pending;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_rows::RowStore;
 use crate::chat::chat_state::Live;
@@ -31,6 +34,17 @@ impl ChatCtx {
         state.context = None;
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);
+    }
+}
+
+impl ChatCtx {
+    /* a failed re-pair keeps this handle's pairing */
+    pub fn resume_after_failed_pair(&self) {
+        self.draft_gen
+            .store(self.session.drafts.generation(), Ordering::SeqCst);
+        self.lock().live.pending.clear();
+        seed_pending(self);
+        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 }
 

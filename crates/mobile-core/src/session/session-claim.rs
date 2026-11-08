@@ -143,5 +143,8 @@ impl Session {
 #[path = "session-adopt-tests.rs"]
 mod adopt_tests;
 #[cfg(test)]
+#[path = "session-claim-failed-tests.rs"]
+mod failed_tests;
+#[cfg(test)]
 #[path = "session-claim-tests.rs"]
 mod tests;

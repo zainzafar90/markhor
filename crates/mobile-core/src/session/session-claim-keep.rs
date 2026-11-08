@@ -40,6 +40,11 @@ impl Session {
         if let Some(earlier) = earlier {
             self.outbox.open_for(earlier);
         }
+
+        drop(state);
+        self.live_chats()
+            .iter()
+            .for_each(|ctx| ctx.resume_after_failed_pair());
     }
 
     /* vault untouched, so a crash keeps one pairing */
