@@ -74,6 +74,16 @@ impl Fleet {
         }
     }
 
+    /* handles in flight keep the runtime until they finish */
+    pub(crate) fn retire(&self, slot: &Slot) {
+        let lost = slot.retired.load(Ordering::SeqCst);
+        let empty = matches!(slot.client.session.saved_state(), SavedPairing::Missing);
+
+        if lost && empty && slot.id != PRIMARY {
+            self.lock_slots().retain(|each| each.id != slot.id);
+        }
+    }
+
     /* vault first; a failure retries next launch */
     pub(crate) fn discard(&self, slot: &Slot) {
         let session = &slot.client.session;

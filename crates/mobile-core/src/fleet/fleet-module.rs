@@ -75,6 +75,9 @@ pub mod fleet_servers;
 pub mod fleet_slot;
 #[path = "fleet-slot-live.rs"]
 pub mod fleet_slot_live;
+#[path = "fleet-slot-retire-tests.rs"]
+#[cfg(test)]
+mod fleet_slot_retire_tests;
 #[path = "fleet-slot-tests.rs"]
 #[cfg(test)]
 mod fleet_slot_tests;

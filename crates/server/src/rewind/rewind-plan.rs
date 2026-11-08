@@ -12,6 +12,7 @@ use crate::account::spawn::config_dir;
 use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::handoff::rewind::{Back, back_to, divider_floor};
+use crate::handoff::run_session::session_of_run;
 use crate::op_error::OpError;
 use crate::rewind::cut::read_cut;
 use crate::rewind::service::Rewinds;
@@ -67,6 +68,7 @@ pub fn read_facts(
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         )?;
 
+    let ran_in = session_of_run(conn, turn.run_id)?.map(|id| id.0);
     let (harness, resume, account) = match &back {
         Back::To { switched, .. } => (
             switched.agent.harness,
@@ -77,7 +79,11 @@ pub fn read_facts(
                 .map(|id| id.0.clone()),
             switched.agent.account,
         ),
-        _ => (parse_harness(&harness)?, resume, stored_account(account)?),
+        _ => (
+            parse_harness(&harness)?,
+            ran_in.or(resume),
+            stored_account(account)?,
+        ),
     };
 
     Ok(Facts {

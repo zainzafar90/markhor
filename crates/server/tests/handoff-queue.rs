@@ -9,7 +9,48 @@ use serde_json::json;
 
 use support::control::resume;
 use support::flow::{create_conversation, send_new, wait_status};
-use support::handoff::{dividers, pick, say, start, transcript};
+use support::handoff::{dividers, pick, say, start, switch_to, transcript};
+use support::rewind::shown;
+
+#[tokio::test]
+async fn a_message_queued_before_a_pick_runs_on_the_picked_model() {
+    let dir = tempfile::tempdir().unwrap();
+    let (server, agents) = start(dir.path());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+
+    agents.claude.push_script(
+        Script::new()
+            .session()
+            .text("partial")
+            .end(TurnEndStatus::Failed, Some("boom")),
+    );
+    client
+        .post(
+            &format!("/v1/conversations/{chat}/settings"),
+            &json!({ "default_model": "opus" }),
+        )
+        .await;
+
+    let failed = send_new(&client, chat, "fails").await;
+
+    wait_status(&client, chat, failed, CommandStatus::Failed).await;
+
+    let queued = send_new(&client, chat, "waits").await;
+    let last = shown(&client, chat).await;
+    let body =
+        json!({ "harness": "claude", "model": "sonnet", "fresh": true, "last_ordinal": last });
+    let picked = switch_to(&client, chat, body).await;
+
+    assert_eq!(picked.status, 200, "{}", picked.body);
+    assert_eq!(resume(&client, chat).await, 200);
+    wait_status(&client, chat, queued, CommandStatus::Completed).await;
+
+    let sent = agents.claude.starts().pop().unwrap();
+
+    assert_eq!(sent.model.as_deref(), Some("sonnet"));
+    server.stop();
+}
 
 #[tokio::test]
 async fn a_message_queued_before_a_switch_runs_on_the_new_agent_with_its_default_model() {
