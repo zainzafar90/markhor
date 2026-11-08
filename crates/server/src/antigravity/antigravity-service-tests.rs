@@ -132,6 +132,31 @@ async fn cancelling_a_stalled_install_leaves_nothing_installed_and_no_problem() 
 }
 
 #[tokio::test]
+async fn settings_set_to_oauth_business_refuse_sign_in_with_a_note() {
+    let rig = rig(json!({})).await;
+
+    rig.service.install().await.unwrap();
+    settled(&rig.service).await;
+
+    let home = rig.dir.path().join("gemini-home");
+
+    std::fs::create_dir(&home).unwrap();
+    std::fs::write(
+        home.join("settings.json"),
+        r#"{"auth":{"type":"oauth-business"}}"#,
+    )
+    .unwrap();
+
+    let business = Config {
+        home: Some(home.into_os_string()),
+        ..config(rig.dir.path(), Ok(rig.pin.clone()), rig.args.clone())
+    };
+    let error = Antigravity::new(business).sign_in().await.unwrap_err();
+
+    assert!(error.to_string().contains("oauth-business"));
+}
+
+#[tokio::test]
 async fn a_relative_settings_folder_refuses_sign_in() {
     let rig = rig(json!({})).await;
 

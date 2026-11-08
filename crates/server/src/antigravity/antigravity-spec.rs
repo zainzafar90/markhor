@@ -1,10 +1,11 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use markhor_adapter_acp::AcpAgentSpec;
+use markhor_adapter_acp::{AcpAgentSpec, GOOGLE_METHOD};
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::antigravity::ANTIGRAVITY_ID;
 
+const SETTINGS_CAP: u64 = 1 << 20;
 const LABEL: &str = "Antigravity";
 /* relative value moves with the cwd */
 pub const HOME_VAR: &str = "GEMINI_HOME";
@@ -31,6 +32,53 @@ pub fn check_home(value: Option<OsString>) -> Result<(), String> {
             Err(format!("{HOME_VAR} must be an absolute path"))
         }
         _ => Ok(()),
+    }
+}
+
+/* only auth.type is read; never a credential */
+pub fn settings_auth_method(text: &str) -> Option<String> {
+    let value: serde_json::Value = match serde_json::from_str(text) {
+        Ok(value) => value,
+        Err(error) => {
+            tracing::debug!(%error, "Antigravity settings are not JSON");
+
+            return None;
+        }
+    };
+
+    value.get("auth")?.get("type")?.as_str().map(str::to_owned)
+}
+
+pub fn check_auth_method(method: Option<&str>) -> Result<(), String> {
+    match method {
+        None | Some(GOOGLE_METHOD) => Ok(()),
+        Some(other) => Err(format!(
+            "Antigravity settings use {other}, which Markhor does not support yet. Switch the settings to the Google account method and sign in again."
+        )),
+    }
+}
+
+/* settings.json in the agent's home; absent means default */
+pub async fn read_auth_method(home: Option<&OsString>) -> Option<String> {
+    let path = Path::new(home?).join("settings.json");
+
+    match tokio::fs::metadata(&path).await {
+        Ok(meta) if meta.len() <= SETTINGS_CAP => {}
+        Ok(_) => return None,
+        Err(error) => {
+            tracing::debug!(%error, "Antigravity settings not read");
+
+            return None;
+        }
+    }
+
+    match tokio::fs::read_to_string(&path).await {
+        Ok(text) => settings_auth_method(&text),
+        Err(error) => {
+            tracing::warn!(%error, "Antigravity settings could not be read");
+
+            None
+        }
     }
 }
 

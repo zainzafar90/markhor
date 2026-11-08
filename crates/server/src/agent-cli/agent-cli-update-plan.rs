@@ -68,6 +68,14 @@ pub fn plan_update(spec: &CliSpec, resolved: &Path, real: &Path) -> UpdatePlan {
         return package("yarn", ["global", "add", "@openai/codex@latest"]);
     }
 
+    if paths.iter().any(|path| path.contains("/.volta/")) {
+        return package("volta", ["install", "@openai/codex@latest"]);
+    }
+
+    if paths.iter().any(|path| is_mise_owned(path)) {
+        return package("mise", ["use", "-g", "npm:@openai/codex@latest"]);
+    }
+
     match npm {
         Some(prefix) => package(
             "npm",
@@ -145,6 +153,10 @@ fn is_pnpm_global(path: &str) -> bool {
     ]
     .iter()
     .any(|marker| path.contains(marker))
+}
+
+fn is_mise_owned(path: &str) -> bool {
+    path.contains("/mise/shims/") || path.contains("/mise/installs/npm-")
 }
 
 fn is_yarn_global(path: &str) -> bool {

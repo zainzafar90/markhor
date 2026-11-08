@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::json;
@@ -43,6 +44,14 @@ pub fn google_method(methods: &[AuthMethod]) -> Option<&AuthMethod> {
         .find(|method| method.id == GOOGLE_METHOD && method.terminal_args.is_none())
 }
 
+fn report<F: FnMut(SignInLink)>(shared: &Mutex<F>, link: SignInLink) {
+    let mut on_link = shared
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+
+    on_link(link);
+}
+
 pub(crate) struct Session {
     pub(crate) conn: Conn,
     group: ProcessGroup,
@@ -56,6 +65,8 @@ impl Session {
         browser: Option<&str>,
         on_link: impl FnMut(SignInLink) + Send + 'static,
     ) -> Result<Self, String> {
+        let shared = Arc::new(Mutex::new(on_link));
+        let from_stdout = shared.clone();
         let env: Vec<(&str, &str)> = browser
             .map(|helper| ("BROWSER", helper))
             .into_iter()
@@ -63,10 +74,14 @@ impl Session {
         let (group, pipes) = spawn_agent_with(spec, &cwd.to_string_lossy(), None, &env)
             .map_err(|error| error.to_string())?;
         let stderr = pipes.stderr;
-        let drain = tokio::spawn(read_links(stderr, on_link));
+        let drain = tokio::spawn(read_links(stderr, move |link| report(&shared, link)));
 
         Ok(Self {
-            conn: Conn::attach(pipes.stdin, pipes.stdout),
+            conn: Conn::attach_with_links(
+                pipes.stdin,
+                pipes.stdout,
+                Some(Box::new(move |link| report(&from_stdout, link))),
+            ),
             group,
             drain,
         })

@@ -174,4 +174,5 @@ pub use claude_binary::{BINARY_ENV, configured_binary, resolve_binary};
 pub use cli_version::{MINIMUM_CLI as MINIMUM_VERSION, UPGRADE_HINT};
 pub use process_owner::ProcessOwner;
 pub use steer_uuid::steer_uuid;
+pub use session_store::ClaudeSessions;
 pub use transcript::default_config_root;

@@ -90,3 +90,35 @@ fn a_keg_with_no_brew_beside_it_or_owned_by_mise_is_left_to_the_user() {
     );
     assert_eq!(codex("/opt/homebrew/bin/codex", &mise), UpdatePlan::Manual);
 }
+
+#[test]
+fn a_volta_install_is_updated_by_volta() {
+    let plan = codex(
+        "/home/u/.volta/bin/codex",
+        "/home/u/.volta/tools/image/packages/@openai/codex/lib/node_modules/@openai/codex/bin/codex.js",
+    );
+
+    assert_eq!(
+        plan,
+        UpdatePlan::Package {
+            program: "volta",
+            args: words(["install", "@openai/codex@latest"]),
+        }
+    );
+}
+
+#[test]
+fn a_mise_shim_or_npm_install_is_updated_by_mise() {
+    let shim = codex("/home/u/.local/share/mise/shims/codex", "/usr/bin/mise");
+    let npm = codex(
+        "/home/u/.local/share/mise/installs/npm-openai-codex/0.5.0/bin/codex",
+        "/home/u/.local/share/mise/installs/npm-openai-codex/0.5.0/lib/node_modules/@openai/codex/bin/codex.js",
+    );
+    let want = UpdatePlan::Package {
+        program: "mise",
+        args: words(["use", "-g", "npm:@openai/codex@latest"]),
+    };
+
+    assert_eq!(shim, want);
+    assert_eq!(npm, want);
+}

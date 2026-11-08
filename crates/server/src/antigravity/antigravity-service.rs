@@ -11,7 +11,7 @@ use crate::antigravity::callback::{ForwardError, forward};
 use crate::antigravity::config::Config;
 use crate::antigravity::jobs::{spawn_install, spawn_sign_in};
 use crate::antigravity::layout::{agent_root, empty_folder, installed_entry, installed_version};
-use crate::antigravity::spec::{check_home, managed_spec};
+use crate::antigravity::spec::{check_auth_method, check_home, managed_spec, read_auth_method};
 use crate::antigravity::state::{Kind, State};
 use crate::op_error::OpError;
 
@@ -147,6 +147,8 @@ impl Antigravity {
 
     pub async fn sign_in(self: &Arc<Self>) -> Result<AntigravityView, OpError> {
         check_home(self.config.home.clone()).map_err(OpError::invalid)?;
+        check_auth_method(read_auth_method(self.config.home.as_ref()).await.as_deref())
+            .map_err(OpError::invalid)?;
 
         let spec = self.spec()?;
         let cancel = {

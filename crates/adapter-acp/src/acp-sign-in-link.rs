@@ -4,6 +4,7 @@ use crate::acp_sign_in_query::{pairs, single};
 pub const LINK_MARKER: &str = "MARKHOR_AUTH_URL ";
 /* no colon or %s inside the script */
 pub const BROWSER_HELPER: &str = r#"/bin/sh -c 'echo "MARKHOR_AUTH_URL $0" >&2' %s"#;
+const STDOUT_PREFIX: &str = "Open the following link to authenticate the ACP server: ";
 const AUTH_ORIGIN_PATH: &str = "https://accounts.google.com/o/oauth2/v2/auth?";
 const LOOPBACK: &str = "http://127.0.0.1:";
 const MAX_URL: usize = 16_384;
@@ -57,6 +58,11 @@ pub fn parse_authorization_url(text: &str) -> Option<SignInLink> {
 /* the browser helper's stderr line */
 pub fn link_in_line(line: &str) -> Option<SignInLink> {
     parse_authorization_url(line.trim_end().strip_prefix(LINK_MARKER)?)
+}
+
+/* agy prints this line on the protocol stream */
+pub fn link_in_stdout_line(line: &str) -> Option<SignInLink> {
+    parse_authorization_url(line.trim_end().strip_prefix(STDOUT_PREFIX)?)
 }
 
 #[cfg(test)]

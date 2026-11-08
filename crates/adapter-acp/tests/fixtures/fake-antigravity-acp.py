@@ -3,7 +3,8 @@
 
 Scenario keys: marker (file whose presence means signed in), log, methods,
 authenticate_error, authenticate_sleep, env_log, auth_url
-(handed to the BROWSER command, as Python webbrowser does).
+(handed to the BROWSER command, as Python webbrowser does), stdout_url
+(printed on stdout as agy does).
 """
 import json
 import os
@@ -40,6 +41,9 @@ def signed_in():
 def authenticate(msg_id, params):
     if cfg.get("authenticate_error"):
         return fail(msg_id, -32603, cfg["authenticate_error"])
+    if cfg.get("stdout_url"):
+        sys.stdout.write("Open the following link to authenticate the ACP server: " + cfg["stdout_url"] + "\n")
+        sys.stdout.flush()
     if cfg.get("auth_url"):
         browser = [a.replace("%s", cfg["auth_url"]) for a in shlex.split(os.environ["BROWSER"])]
         subprocess.run(browser, check=True)
