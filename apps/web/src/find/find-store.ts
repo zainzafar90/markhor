@@ -10,7 +10,7 @@ import {
 import { loadedTotal, localCounts, sameCounts } from "./find-local.ts";
 import { recountSelection } from "./find-selection.ts";
 import { createFindRequest } from "./find-request.ts";
-import { watchBlocks } from "./find-watch.ts";
+import { watchBlocks, type MissedSource } from "./find-watch.ts";
 import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
@@ -31,7 +31,7 @@ import {
   type FindView,
 } from "./find-types.ts";
 
-type FindOptions = FindSource & { debounceMs: number };
+type FindOptions = FindSource & { debounceMs: number; missed?: MissedSource };
 
 export function createFindStore(
   conversationId: string,
@@ -143,11 +143,7 @@ export function createFindStore(
         return;
       }
 
-      stopBlocks = watchBlocks(blocks, recount, () => {
-        if (pattern !== null) {
-          requests.start(view.query.trim(), 0);
-        }
-      });
+      stopBlocks = watchBlocks(blocks, recount, requests.restart, options.missed);
       publish({ ...CLOSED, open: true });
     },
     close() {

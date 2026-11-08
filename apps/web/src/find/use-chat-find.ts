@@ -10,6 +10,8 @@ import { useFindHotkey } from "./use-find-hotkey.ts";
 const DEBOUNCE_MS = 60;
 /* one retry, past a quick server restart */
 const RETRY_MS = 400;
+/* older-window recounts wait this long between requests */
+const MISSED_REFRESH_MS = 500;
 
 /* one per open chat; switching starts fresh */
 export function useChatFind(store: TranscriptStore): FindStore {
@@ -21,6 +23,7 @@ export function useChatFind(store: TranscriptStore): FindStore {
         onUnauthorized: session.reportUnauthorized,
         retryMs: RETRY_MS,
         debounceMs: DEBOUNCE_MS,
+        missed: { watch: store.subscribeMissed, refreshMs: MISSED_REFRESH_MS },
       }),
     [store, session],
   );

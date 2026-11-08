@@ -17,6 +17,7 @@ export function createTranscriptStore(
 ): TranscriptStore {
   const blocks = createBlockIndex();
   const phaseListeners = new Set<() => void>();
+  const missedListeners = new Set<() => void>();
   const runs = createRunTracker();
   let phase: TranscriptPhase = { kind: "loading" };
   let focus: string | null = null;
@@ -182,7 +183,13 @@ export function createTranscriptStore(
       /* an errored transcript reloads before folding */
       if (canFold(phase, view, event)) {
         fold(event);
+      } else if (phase.kind === "ready") {
+        missedListeners.forEach((listener) => listener());
       }
+    },
+    subscribeMissed(listener) {
+      missedListeners.add(listener);
+      return () => missedListeners.delete(listener);
     },
     load: () => loadPage(null, null).then(() => undefined),
     loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null, ordinal),
@@ -194,6 +201,7 @@ export function createTranscriptStore(
       buffer = [];
       runs.clear();
       phaseListeners.clear();
+      missedListeners.clear();
       blocks.dispose();
     },
   };
