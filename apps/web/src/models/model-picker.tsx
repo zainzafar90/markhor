@@ -78,7 +78,7 @@ export function ModelPicker(props: {
   /* desktop chip names its model, so needs list */
   const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
   const [railWanted, setRailWanted] = useState(false);
-  const tabs = useAgentTabs(props.agentRail, railWanted);
+  const tabs = useAgentTabs(props.agentRail, railWanted, props.project ?? null);
   const acpAgent = props.agentRail.current.acp_agent ?? null;
   const { list, refresh } = useModelList(harness, wanted, acpAgent, props.project ?? null);
   const choices = modelChoices(list, chat.shown);

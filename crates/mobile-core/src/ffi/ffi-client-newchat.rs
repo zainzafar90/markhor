@@ -99,11 +99,15 @@ impl MarkhorClient {
         self.session.saved_new_chat_models(agent)
     }
 
-    /* this server's models; empty when unknown */
-    pub async fn new_chat_models(&self, agent: AgentKind) -> Result<ModelsView, CoreError> {
+    /* this server's models; the project scopes OpenCode */
+    pub async fn new_chat_models(
+        &self,
+        agent: AgentKind,
+        project_id: Option<String>,
+    ) -> Result<ModelsView, CoreError> {
         let session = self.session.clone();
 
-        self.run(async move { session.new_chat_models(agent).await })
+        self.run(async move { session.new_chat_models_in(agent, project_id).await })
             .await
     }
 

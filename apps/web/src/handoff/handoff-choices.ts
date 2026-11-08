@@ -4,6 +4,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
+import { listFolder } from "../models/model-list-queries.ts";
 import type { AgentChoice } from "./handoff-picker-items.ts";
 
 function modelsOf(list: AgentModels | undefined): AgentChoice["models"] {
@@ -48,4 +49,21 @@ export function agentChoices(input: {
       })),
     ];
   });
+}
+
+export type ModelSource = { harness: Harness; id: string | null; folder: string | null };
+
+export function modelSources(
+  harnesses: readonly Harness[],
+  acpAgents: readonly { id: string }[],
+  project: string | null,
+): ModelSource[] {
+  const plain = harnesses
+    .filter((harness) => harness !== "acp")
+    .map((harness) => ({ harness, id: null, folder: listFolder(harness, project) }));
+  const acp = harnesses.includes("acp")
+    ? acpAgents.map((agent) => ({ harness: "acp" as const, id: agent.id, folder: null }))
+    : [];
+
+  return [...plain, ...acp];
 }

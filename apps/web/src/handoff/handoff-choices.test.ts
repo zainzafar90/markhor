@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { AgentModels } from "../contract/agent/model-list-contract.ts";
-import { agentChoices } from "./handoff-choices.ts";
+import { agentChoices, modelSources } from "./handoff-choices.ts";
 
 const CODEX: AgentModels = {
   harness: "codex",
@@ -82,4 +82,23 @@ test("the ACP harness expands to one choice per configured agent", () => {
       ["acp", "kimi", "Kimi"],
     ],
   );
+});
+
+test("only opencode lists models per project folder", () => {
+  const sources = modelSources(["claude", "opencode", "acp"], [{ id: "gem" }], "/work/app");
+
+  assert.deepEqual(
+    sources.map(({ harness, id, folder }) => [harness, id, folder]),
+    [
+      ["claude", null, null],
+      ["opencode", null, "/work/app"],
+      ["acp", "gem", null],
+    ],
+  );
+});
+
+test("no project leaves every folder empty", () => {
+  const sources = modelSources(["opencode"], [], null);
+
+  assert.equal(sources[0]?.folder, null);
 });

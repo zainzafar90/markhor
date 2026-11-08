@@ -9,6 +9,7 @@ struct NewChatScope: Equatable {
 
     func keepsModels(in next: NewChatScope) -> Bool {
         serverId == next.serverId && ticket == next.ticket && agent == next.agent
+            && projectId == next.projectId
     }
 
     func keepsBranches(in next: NewChatScope) -> Bool {
@@ -157,7 +158,7 @@ final class NewChatChoicesModel: ObservableObject {
         do {
             let client = try model.client(for: next.serverId, ticket: next.ticket)
 
-            return try await client.newChatModels(agent: agent).models
+            return try await client.newChatModels(agent: agent, projectId: next.projectId).models
         } catch {
             CoreLog.failed("new-chat-models", error)
             return nil

@@ -6,25 +6,20 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { fetchAgentModels } from "../models/model-list-fetch.ts";
 import { LIST_FRESH_MS, modelListKey } from "../models/model-list-queries.ts";
-import { agentChoices } from "./handoff-choices.ts";
+import { agentChoices, modelSources } from "./handoff-choices.ts";
 import type { AgentChoice } from "./handoff-picker-items.ts";
 
-export function useAgentChoices(wanted: boolean): AgentChoice[] {
+export function useAgentChoices(wanted: boolean, project: string | null = null): AgentChoice[] {
   const session = useAppSession();
   const accounts = useAccounts(wanted);
   const { environment } = useSyncSnapshot();
   const harnesses = environment?.harnesses ?? [];
   const acpAgents = environment?.acp_agents ?? [];
-  const sources = [
-    ...harnesses.filter((harness) => harness !== "acp").map((harness) => ({ harness, id: null })),
-    ...(harnesses.includes("acp")
-      ? acpAgents.map((agent) => ({ harness: "acp" as const, id: agent.id }))
-      : []),
-  ];
+  const sources = modelSources(harnesses, acpAgents, project);
   const lists = useQueries({
-    queries: sources.map(({ harness, id }) => ({
-      queryKey: modelListKey(session.environment.key, harness, id),
-      queryFn: () => fetchAgentModels(session, harness, id),
+    queries: sources.map(({ harness, id, folder }) => ({
+      queryKey: modelListKey(session.environment.key, harness, id, folder),
+      queryFn: () => fetchAgentModels(session, harness, id, folder),
       enabled: wanted,
       staleTime: LIST_FRESH_MS,
     })),

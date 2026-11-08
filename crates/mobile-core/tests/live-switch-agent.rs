@@ -111,7 +111,7 @@ async fn a_claude_chat_moved_to_codex_keeps_its_history() {
     println!("live replies: {:?}", assistant_texts(&chat));
 
     for agent in [AgentKind::Claude, AgentKind::Codex, AgentKind::Opencode] {
-        let view = client.new_chat_models(agent).await.unwrap();
+        let view = client.new_chat_models(agent, None).await.unwrap();
         let labels: Vec<_> = view.models.iter().map(|m| m.label.clone()).collect();
 
         println!("{agent:?} models: {labels:?} problem: {:?}", view.problem);

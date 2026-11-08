@@ -11,8 +11,12 @@ export type AgentRailSource = {
   chat: { mode: string; plan: string };
 };
 
-export function useAgentTabs(source: AgentRailSource, wanted: boolean): AgentTab[] {
-  const agents = useAgentChoices(wanted);
+export function useAgentTabs(
+  source: AgentRailSource,
+  wanted: boolean,
+  project: string | null = null,
+): AgentTab[] {
+  const agents = useAgentChoices(wanted, project);
 
   return agentTabs({
     current: source.current,
