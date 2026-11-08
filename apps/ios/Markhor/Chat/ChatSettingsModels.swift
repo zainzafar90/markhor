@@ -30,13 +30,32 @@ struct ChatSettingsModels: View {
 
     @ViewBuilder
     private var panel: some View {
-        if draft.models == nil {
+        if let note = draft.modelsNote {
+            Text(note)
+                .font(.r4(15))
+                .foregroundStyle(Color.r4(\.muted))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .r4Panel()
+        } else if draft.models == nil {
             ProgressView().frame(maxWidth: .infinity, minHeight: 80).r4Panel()
         } else {
+            ForEach(ModelProviderGroups.groups(draft.visibleModels), id: \.title) { group in
+                section(group)
+            }
+        }
+    }
+
+    private func section(_ group: ModelGroup) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title = group.title {
+                Text(title).font(.r4(13, .medium)).foregroundStyle(Color.r4(\.muted)).padding(.leading, 4)
+            }
+
             VStack(spacing: 0) {
-                ForEach(draft.visibleModels, id: \.id) { option in
+                ForEach(group.models, id: \.id) { option in
                     row(option)
-                    if option.id != draft.visibleModels.last?.id {
+                    if option.id != group.models.last?.id {
                         RowDivider()
                     }
                 }

@@ -130,12 +130,11 @@ enum ChatSendStateText {
         }
     }
 
-    /* mirrors the core's allowed actions per state */
+    /* failed and unconfirmed act in the composer queue */
     static func actions(_ state: SendState) -> [SendResolution] {
         switch state {
         case .sending: [.stop]
-        case .unconfirmed: [.retry, .discard]
-        case .failed, .interrupted: [.retry]
+        case .interrupted: [.retry]
         case .dispatchUnknown: [.markDone, .sendAsNew, .cancel]
         default: []
         }

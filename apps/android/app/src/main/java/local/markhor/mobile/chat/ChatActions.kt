@@ -12,6 +12,7 @@ import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SendResolution
 import local.markhor.mobile.core.SendReceipt
 import local.markhor.mobile.core.SettingsChange
+import local.markhor.mobile.core.SwitchedAgent
 import local.markhor.mobile.core.ToolDetail
 
 /* core calls return Result; screens never crash */
@@ -34,6 +35,9 @@ class ChatActions(private val handle: ChatHandle) {
     suspend fun models(agent: AgentKind): Result<ModelsView> = guard("models") { handle.models(agent) }
 
     suspend fun apply(change: SettingsChange): Result<ChatSettingsView> = guard("apply settings") { handle.applySettings(change) }
+
+    suspend fun switchAgent(agent: AgentKind, model: String?): Result<SwitchedAgent> =
+        guard("switch agent") { handle.switchAgent(agent, model) }
 
     suspend fun upload(path: String, name: String, mime: String): Result<String> =
         guard("upload") { handle.uploadAttachmentFile(path, name, mime) }

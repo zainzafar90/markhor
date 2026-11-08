@@ -27,6 +27,24 @@ fun changeOf(view: ChatSettingsView, draft: SettingsDraft): SettingsChange? {
 fun visibleModels(models: List<ModelOption>, query: String): List<ModelOption> =
     if (query.isBlank()) models else models.filter { it.label.contains(query.trim(), ignoreCase = true) }
 
+data class ModelGroup(val title: String?, val models: List<ModelOption>)
+
+/* "anthropic/opus" names its provider; plain ids do not */
+fun providerOf(id: String): String? = id.substringBefore('/', "").takeIf { it.isNotEmpty() }
+
+/* one provider or none: a single untitled group */
+fun groupModels(models: List<ModelOption>): List<ModelGroup> {
+    val providers = models.map { providerOf(it.id) }
+
+    if (providers.filterNotNull().toSet().size < 2) {
+        return listOf(ModelGroup(null, models))
+    }
+
+    return providers.distinct().map { key ->
+        ModelGroup(key?.replaceFirstChar { it.uppercase() }, models.filter { providerOf(it.id) == key })
+    }
+}
+
 /* "default" or empty means the option flagged default */
 fun isSelected(option: ModelOption, selected: String): Boolean =
     option.id == selected || ((selected.isBlank() || selected.equals("default", true)) && option.isDefault)
