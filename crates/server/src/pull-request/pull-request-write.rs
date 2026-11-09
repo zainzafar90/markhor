@@ -12,6 +12,7 @@ use crate::pull_request::repo::Scope;
 use crate::pull_request::state::PrCaches;
 use crate::pull_request::write_auto_merge::auto_merge;
 use crate::pull_request::write_check::check_write;
+use crate::pull_request::write_reaction::react;
 use crate::pull_request::write_remark::remark;
 use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
@@ -33,6 +34,7 @@ pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
         | PrWrite::Reply { .. }
         | PrWrite::Resolve { .. }
         | PrWrite::React { .. }
+        | PrWrite::Reaction { .. }
         | PrWrite::EditComment { .. } => vec![PrPart::Conversation],
         PrWrite::Review { .. } => vec![PrPart::Header, PrPart::Conversation],
         PrWrite::Edit { .. }
@@ -74,6 +76,7 @@ pub async fn write_pr(
         PrWrite::React { .. } | PrWrite::EditComment { .. } => {
             remark(&target, &reader, &request.write).await?;
         }
+        PrWrite::Reaction { .. } => react(&target, &reader, &request.write).await?,
         PrWrite::AutoMerge { enabled, method } => {
             let (scope, store) = (writer.scope, writer.store);
 

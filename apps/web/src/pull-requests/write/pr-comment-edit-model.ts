@@ -20,10 +20,6 @@ export function commentEditWrite(comment: PrComment, text: string): PrWrite | nu
   return { kind: "edit_comment", comment_id: comment.id, body };
 }
 
-export function likeWrite(comment: PrComment): PrWrite {
-  return { kind: "react", comment_id: comment.id, content: "thumbs_up" };
-}
-
 export function autoMergeWrite(enabled: boolean): PrWrite {
   return { kind: "auto_merge", enabled, method: null };
 }

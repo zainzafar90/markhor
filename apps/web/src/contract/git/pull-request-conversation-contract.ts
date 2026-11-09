@@ -1,5 +1,42 @@
-import { readExact, readOptionalFlag } from "../contract-reader.ts";
+import { fail, readExact, readOptionalFlag } from "../contract-reader.ts";
 import { readCut, type PrCut } from "./pull-request-facts-contract.ts";
+
+export const PR_REACTIONS = [
+  "thumbs_up",
+  "thumbs_down",
+  "laugh",
+  "hooray",
+  "confused",
+  "heart",
+  "rocket",
+  "eyes",
+] as const;
+
+export type PrReaction = (typeof PR_REACTIONS)[number];
+
+/* mine: the viewer reacted this way */
+export type PrReactionCount = { content: PrReaction; count: number; mine: boolean };
+
+/* absent reads as none */
+function readReactions(raw: unknown, path: string): PrReactionCount[] {
+  if (raw === undefined) {
+    return [];
+  }
+
+  if (!Array.isArray(raw)) {
+    return fail(path, "expected list");
+  }
+
+  return raw.map((item: unknown, index) => {
+    const count = readExact(item, `${path}[${index}]`, ["content", "count", "mine"]);
+
+    return {
+      content: count.oneOf("content", PR_REACTIONS),
+      count: count.uint("count"),
+      mine: count.bool("mine"),
+    };
+  });
+}
 
 export type PrComment = {
   id: string;
@@ -11,6 +48,7 @@ export type PrComment = {
   url: string | null;
   /* the host decides; absent means no */
   can_edit?: boolean;
+  reactions: PrReactionCount[];
 };
 
 const PR_REVIEW_VERDICTS = ["approved", "changes_requested", "commented", "dismissed"] as const;
@@ -25,6 +63,7 @@ export type PrReview = {
   body: string;
   body_cut: boolean;
   submitted_at: string;
+  reactions: PrReactionCount[];
 };
 
 export const PR_SIDES = ["left", "right"] as const;
@@ -47,6 +86,7 @@ export type PrThread = {
 
 /* each list reports its own cut */
 export type PrConversation = {
+  body_reactions: PrReactionCount[];
   comments: PrComment[];
   comments_cut: PrCut;
   reviews: PrReview[];
@@ -60,7 +100,7 @@ function readComment(value: unknown, path: string): PrComment {
     value,
     path,
     ["id", "author", "bot", "body", "body_cut", "created_at", "url"],
-    ["can_edit"],
+    ["can_edit", "reactions"],
   );
 
   return {
@@ -72,19 +112,17 @@ function readComment(value: unknown, path: string): PrComment {
     created_at: comment.str("created_at"),
     url: comment.nullableStr("url"),
     ...(readOptionalFlag(comment, "can_edit") && { can_edit: true }),
+    reactions: readReactions(comment.raw("reactions"), `${path}.reactions`),
   };
 }
 
 function readReview(value: unknown, path: string): PrReview {
-  const review = readExact(value, path, [
-    "id",
-    "author",
-    "bot",
-    "verdict",
-    "body",
-    "body_cut",
-    "submitted_at",
-  ]);
+  const review = readExact(
+    value,
+    path,
+    ["id", "author", "bot", "verdict", "body", "body_cut", "submitted_at"],
+    ["reactions"],
+  );
 
   return {
     id: review.str("id"),
@@ -94,6 +132,7 @@ function readReview(value: unknown, path: string): PrReview {
     body: review.str("body"),
     body_cut: review.bool("body_cut"),
     submitted_at: review.str("submitted_at"),
+    reactions: readReactions(review.raw("reactions"), `${path}.reactions`),
   };
 }
 
@@ -128,16 +167,15 @@ function readThread(value: unknown, path: string): PrThread {
 }
 
 export function readPrConversation(value: unknown, path: string): PrConversation {
-  const conversation = readExact(value, path, [
-    "comments",
-    "comments_cut",
-    "reviews",
-    "reviews_cut",
-    "threads",
-    "threads_cut",
-  ]);
+  const conversation = readExact(
+    value,
+    path,
+    ["comments", "comments_cut", "reviews", "reviews_cut", "threads", "threads_cut"],
+    ["body_reactions"],
+  );
 
   return {
+    body_reactions: readReactions(conversation.raw("body_reactions"), `${path}.body_reactions`),
     comments: conversation
       .list("comments")
       .map((comment, index) => readComment(comment, `${path}.comments[${index}]`)),

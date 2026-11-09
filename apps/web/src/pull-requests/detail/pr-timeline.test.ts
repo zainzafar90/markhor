@@ -18,6 +18,7 @@ function comment(id: string, at: string, over: Partial<PrComment> = {}): PrComme
     body_cut: false,
     created_at: at,
     url: null,
+    reactions: [],
     ...over,
   };
 }
@@ -42,6 +43,7 @@ function conversation(over: Partial<PrConversation>): PrConversation {
   const cut = { shown: 0, total: 0 };
 
   return {
+    body_reactions: [],
     comments: [],
     comments_cut: cut,
     reviews: [],
@@ -61,6 +63,7 @@ test("comments, reviews and threads interleave by time", () => {
     body: "",
     body_cut: false,
     submitted_at: "2026-10-26T08:20:00Z",
+    reactions: [],
   };
   const items = buildTimeline(
     conversation({

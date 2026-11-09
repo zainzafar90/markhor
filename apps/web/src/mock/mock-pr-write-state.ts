@@ -6,6 +6,9 @@ import type {
   PrThread,
 } from "../contract/git/pull-request-conversation-contract.ts";
 import type { PrDraft } from "../contract/git/pull-request-draft-contract.ts";
+import type { PrReactionCount } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrReaction, PrReactionSubject } from "../contract/git/pull-request-write-contract.ts";
+import { subjectKey, withReaction } from "../pull-requests/reaction/pr-reaction-model.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { Scene } from "./mock-pr-scenes.ts";
 
@@ -23,6 +26,8 @@ export type PrOverlay = {
   /* comment id to its new body */
   edits: Map<string, string>;
   autoMerge: boolean;
+  /* reactions set, in order, per subject */
+  reactions: Map<string, [PrReaction, boolean][]>;
 };
 
 const overlays = new WeakMap<MockJournal, Map<number, PrOverlay>>();
@@ -50,6 +55,7 @@ export function overlayOf(journal: MockJournal, number: number): PrOverlay {
     drafts: [],
     edits: new Map(),
     autoMerge: false,
+    reactions: new Map(),
   };
 
   all.set(number, fresh);
@@ -57,10 +63,21 @@ export function overlayOf(journal: MockJournal, number: number): PrOverlay {
   return fresh;
 }
 
-function editedOf(comment: PrComment, overlay: PrOverlay): PrComment {
-  const body = overlay.edits.get(comment.id);
+function reactedOf(
+  subject: PrReactionSubject,
+  base: readonly PrReactionCount[],
+  overlay: PrOverlay,
+): PrReactionCount[] {
+  const set = overlay.reactions.get(subjectKey(subject)) ?? [];
 
-  return body === undefined ? comment : { ...comment, body };
+  return set.reduce((all, [content, on]) => withReaction(all, content, on), [...base]);
+}
+
+function editedOf(comment: PrComment, overlay: PrOverlay): PrComment {
+  const body = overlay.edits.get(comment.id) ?? comment.body;
+  const reactions = reactedOf({ kind: "comment", id: comment.id }, comment.reactions, overlay);
+
+  return { ...comment, body, reactions };
 }
 
 function threadOf(thread: PrThread, overlay: PrOverlay): PrThread {
@@ -79,9 +96,13 @@ function conversationOf(base: PrConversation, overlay: PrOverlay): PrConversatio
   const comments = [...base.comments, ...overlay.comments].map((comment) =>
     editedOf(comment, overlay),
   );
-  const reviews = [...base.reviews, ...overlay.reviews];
+  const reviews = [...base.reviews, ...overlay.reviews].map((review) => ({
+    ...review,
+    reactions: reactedOf({ kind: "review", id: review.id }, review.reactions, overlay),
+  }));
 
   return {
+    body_reactions: reactedOf({ kind: "body" }, base.body_reactions, overlay),
     comments,
     comments_cut: { shown: comments.length, total: comments.length },
     reviews,

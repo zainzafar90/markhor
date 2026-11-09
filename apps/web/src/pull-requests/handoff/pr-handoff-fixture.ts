@@ -51,6 +51,7 @@ export function comment(body: string, over: Partial<PrComment> = {}): PrComment 
     body_cut: false,
     created_at: "2026-10-26T08:00:00Z",
     url: null,
+    reactions: [],
     ...over,
   };
 }

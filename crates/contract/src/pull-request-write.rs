@@ -27,6 +27,15 @@ pub enum PrReaction {
     Eyes,
 }
 
+/* where a reaction lands */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum PrReactionSubject {
+    Comment { id: String },
+    Review { id: String },
+    Body,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrLineComment {
@@ -77,6 +86,12 @@ pub enum PrWrite {
     React {
         comment_id: String,
         content: PrReaction,
+    },
+    /* on false the viewer's own reaction is removed */
+    Reaction {
+        subject: PrReactionSubject,
+        content: PrReaction,
+        on: bool,
     },
     /* the host allows the author only */
     EditComment {

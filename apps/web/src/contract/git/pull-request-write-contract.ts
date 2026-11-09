@@ -1,24 +1,24 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 import type { MergeMethod } from "./git-action-contract.ts";
-import { PR_SIDES, type PrSide } from "./pull-request-conversation-contract.ts";
+
+import {
+  PR_REACTIONS,
+  PR_SIDES,
+  type PrReaction,
+  type PrSide,
+} from "./pull-request-conversation-contract.ts";
 import { readParts, type PrPart } from "./pull-request-facts-contract.ts";
 
 export const PR_VERDICTS = ["comment", "approve", "request_changes"] as const;
 
 export type PrVerdict = (typeof PR_VERDICTS)[number];
 
-export const PR_REACTIONS = [
-  "thumbs_up",
-  "thumbs_down",
-  "laugh",
-  "hooray",
-  "confused",
-  "heart",
-  "rocket",
-  "eyes",
-] as const;
+export { PR_REACTIONS, type PrReaction };
 
-export type PrReaction = (typeof PR_REACTIONS)[number];
+export type PrReactionSubject =
+  | { kind: "comment"; id: string }
+  | { kind: "review"; id: string }
+  | { kind: "body" };
 
 export type PrLineComment = {
   path: string;
@@ -44,6 +44,7 @@ export type PrWrite =
   | { kind: "rerun" }
   | { kind: "open"; open: boolean }
   | { kind: "react"; comment_id: string; content: PrReaction }
+  | { kind: "reaction"; subject: PrReactionSubject; content: PrReaction; on: boolean }
   | { kind: "edit_comment"; comment_id: string; body: string }
   | { kind: "auto_merge"; enabled: boolean; method: MergeMethod | null };
 

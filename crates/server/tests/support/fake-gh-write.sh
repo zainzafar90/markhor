@@ -5,6 +5,10 @@ dir="${FAKE_GH_DIR:?}"
 
 n=$(( $(wc -l < "$dir/writes.log" 2>/dev/null || echo 0) + 1 ))
 printf '%s\n' "gh $*" >> "$dir/writes.log"
+# an id lookup reads no stdin; the id is the path's last part
+case "$*" in
+  *"--jq .node_id"*) echo "NODE_${2##*/}"; exit 0 ;;
+esac
 cat > "$dir/stdin-$n.txt"
 cp "$dir/stdin-$n.txt" "$dir/last-stdin.txt"
 

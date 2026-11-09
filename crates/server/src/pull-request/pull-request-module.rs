@@ -34,6 +34,8 @@ pub mod pages;
 pub mod list;
 #[path = "pull-request-list-read.rs"]
 pub mod list_read;
+#[path = "pull-request-reactions.rs"]
+pub mod reactions;
 #[path = "pull-request-read.rs"]
 pub mod read;
 #[path = "pull-request-read-diff.rs"]
@@ -79,6 +81,8 @@ pub mod write_drafts;
 pub mod write_drafts_check;
 #[path = "pull-request-write-payload.rs"]
 pub mod write_payload;
+#[path = "pull-request-write-reaction.rs"]
+pub mod write_reaction;
 #[path = "pull-request-write-remark.rs"]
 pub mod write_remark;
 #[path = "pull-request-write-rerun.rs"]

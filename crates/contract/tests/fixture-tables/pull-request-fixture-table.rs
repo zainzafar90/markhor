@@ -25,6 +25,7 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-rerun", assert_round_trip::<PrWriteRequest>),
     ("pr-write-open", assert_round_trip::<PrWriteRequest>),
     ("pr-write-react", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-reaction", assert_round_trip::<PrWriteRequest>),
     ("pr-write-edit-comment", assert_round_trip::<PrWriteRequest>),
     ("pr-write-auto-merge", assert_round_trip::<PrWriteRequest>),
     ("pr-chat-open", assert_round_trip::<OpenPrChat>),

@@ -4,12 +4,13 @@ use markhor_contract::pull_request_conversation::{
 use markhor_contract::pull_request_facts::{PrCut, PrFailure};
 
 use crate::pull_request::json::{author_name, unreadable};
+use crate::pull_request::reactions::counts_of;
 use crate::pull_request::text::clean;
 use crate::pull_request::threads_shape::{
     Connection, Envelope, Pull, RawComment, RawReview, RawThread,
 };
 
-pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$commentsAfter:String,$reviewsAfter:String,$threadsAfter:String){repository(owner:$owner,name:$name){pullRequest(number:$number){comments(first:100,after:$commentsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate}} reviews(first:100,after:$reviewsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} state body submittedAt}} reviewThreads(first:100,after:$threadsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate}}}}}}}";
+pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$commentsAfter:String,$reviewsAfter:String,$threadsAfter:String){repository(owner:$owner,name:$name){pullRequest(number:$number){reactionGroups{content viewerHasReacted reactors{totalCount}} comments(first:100,after:$commentsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate reactionGroups{content viewerHasReacted reactors{totalCount}}}} reviews(first:100,after:$reviewsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} state body submittedAt reactionGroups{content viewerHasReacted reactors{totalCount}}}} reviewThreads(first:100,after:$threadsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url viewerCanUpdate reactionGroups{content viewerHasReacted reactors{totalCount}}}}}}}}}";
 
 pub const BODY_CAP: usize = 16 * 1024;
 
@@ -43,6 +44,7 @@ pub fn build_conversation(pull: Pull) -> Result<PrConversation, PrFailure> {
         .collect::<Result<_, _>>()?;
 
     Ok(PrConversation {
+        body_reactions: counts_of(pull.reactions),
         comments: pull.comments.nodes.into_iter().map(comment_of).collect(),
         comments_cut,
         reviews,
@@ -73,6 +75,7 @@ fn comment_of(raw: RawComment) -> PrComment {
         created_at: raw.created,
         url: web_link(raw.url),
         can_edit: raw.can_edit,
+        reactions: counts_of(raw.reactions),
     }
 }
 
@@ -97,6 +100,7 @@ fn reviews_of(connection: Connection<RawReview>) -> Result<(Vec<PrReview>, PrCut
             body,
             body_cut,
             submitted_at: raw.submitted.unwrap_or_default(),
+            reactions: counts_of(raw.reactions),
         });
     }
 

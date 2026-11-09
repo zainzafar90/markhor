@@ -10,9 +10,26 @@ import {
   readOpenPrChat,
   readPrLineComment,
   readPrWriteReply,
+  type PrReactionSubject,
   type PrWrite,
   type PrWriteRequest,
 } from "./pull-request-write-contract.ts";
+
+function readSubject(value: unknown, path: string): PrReactionSubject {
+  const kind = readTag(value, path, "kind");
+
+  if (kind === "body") {
+    readExact(value, path, ["kind"]);
+
+    return { kind };
+  }
+
+  if (kind === "comment" || kind === "review") {
+    return { kind, id: readExact(value, path, ["kind", "id"]).str("id") };
+  }
+
+  return fail(`${path}.kind`, `unknown reaction subject "${kind}"`);
+}
 
 function readWrite(value: unknown, path: string): PrWrite {
   const kind = readTag(value, path, "kind");
@@ -69,6 +86,16 @@ function readWrite(value: unknown, path: string): PrWrite {
         content: react.oneOf("content", PR_REACTIONS),
       };
     }
+    case "reaction": {
+      const react = only(["subject", "content", "on"]);
+
+      return {
+        kind,
+        subject: readSubject(react.raw("subject"), `${path}.subject`),
+        content: react.oneOf("content", PR_REACTIONS),
+        on: react.bool("on"),
+      };
+    }
     case "edit_comment": {
       const edit = only(["comment_id", "body"]);
 
@@ -117,6 +144,7 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-rerun.json": readPrWriteRequest,
   "pr-write-open.json": readPrWriteRequest,
   "pr-write-react.json": readPrWriteRequest,
+  "pr-write-reaction.json": readPrWriteRequest,
   "pr-write-edit-comment.json": readPrWriteRequest,
   "pr-write-auto-merge.json": readPrWriteRequest,
   "pr-chat-open.json": readOpenPrChat,
