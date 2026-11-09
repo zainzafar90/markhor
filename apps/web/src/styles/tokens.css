@@ -76,10 +76,10 @@
 
 :root {
   --font-sans:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable", "Segoe UI",
+    var(--font-sans-user, ) "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable", "Segoe UI",
     system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
-    "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
+    var(--font-mono-user, ) "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
     monospace;
   /* installed Nerd Fonts, then the bundled symbols */
   --font-terminal:
@@ -87,14 +87,14 @@
     "FiraCode Nerd Font Mono", "Hack Nerd Font Mono", "MesloLGS NF", "Markhor Symbols",
     ui-monospace, "SF Mono", Menlo, monospace;
 
-  --text-2xs: 10.5px;
-  --text-xs: 11.5px;
-  --text-sm: 12.5px;
-  --text-md: 14px;
+  --text-2xs: calc(10.5px * var(--ui-scale, 1));
+  --text-xs: calc(11.5px * var(--ui-scale, 1));
+  --text-sm: calc(12.5px * var(--ui-scale, 1));
+  --text-md: calc(14px * var(--ui-scale, 1));
   --text-input-min: 16px;
-  --text-lg: 15px;
-  --text-xl: 17px;
-  --text-2xl: 22px;
+  --text-lg: calc(15px * var(--ui-scale, 1));
+  --text-xl: calc(17px * var(--ui-scale, 1));
+  --text-2xl: calc(22px * var(--ui-scale, 1));
   --leading: 1.6;
   --leading-tight: 1.45;
   --leading-code: 1.55;

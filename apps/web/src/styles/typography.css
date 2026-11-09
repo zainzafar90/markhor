@@ -1,0 +1,16 @@
+.composer-input {
+  font-family: var(--font-composer-user, ) var(--font-sans);
+  font-size: var(--prompt-size, inherit);
+}
+
+:root[data-smoothing="auto"] body {
+  -webkit-font-smoothing: auto;
+}
+
+:root[data-chat-width="wide"] {
+  --column-width: 960px;
+}
+
+:root[data-chat-width="full"] {
+  --column-width: 4000px;
+}

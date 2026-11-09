@@ -61,7 +61,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   overflow: auto;
-  font-size: var(--text-sm);
+  font-size: var(--code-size, var(--text-sm));
   line-height: var(--leading-code);
   white-space: pre;
   overflow-wrap: normal;
