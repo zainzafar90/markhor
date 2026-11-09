@@ -81,3 +81,6 @@ mod fleet_slot_retire_tests;
 #[path = "fleet-slot-tests.rs"]
 #[cfg(test)]
 mod fleet_slot_tests;
+#[path = "fleet-ticket-tests.rs"]
+#[cfg(test)]
+mod fleet_ticket_tests;

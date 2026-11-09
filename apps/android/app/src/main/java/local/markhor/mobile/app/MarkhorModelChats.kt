@@ -14,27 +14,27 @@ import local.markhor.mobile.servers.ServerBinding
 /* every call goes to the card's own server */
 suspend fun MarkhorModel.approvalDetail(server: ServerBinding, chatId: String): Result<ApprovalDetail> =
     demoApprovalGate(launch)
-        ?: call("approval detail", server) { it.approvalDetail(chatId) }.map { demoStretch(launch, it) }
+        ?: call("approval detail", server) { it.approvalDetail(chatId, server.ticket) }.map { demoStretch(launch, it) }
 
 suspend fun MarkhorModel.decideApproval(server: ServerBinding, approvalId: String, allow: Boolean) =
-    call("decide approval", server) { it.decideApproval(approvalId, allow) }
+    call("decide approval", server) { it.decideApproval(approvalId, allow, server.ticket) }
 
 suspend fun MarkhorModel.questionDetail(server: ServerBinding, chatId: String): Result<QuestionDetail> =
-    demoQuestionGate(launch) ?: call("question detail", server) { it.questionDetail(chatId) }
+    demoQuestionGate(launch) ?: call("question detail", server) { it.questionDetail(chatId, server.ticket) }
 
 suspend fun MarkhorModel.answerQuestion(server: ServerBinding, questionId: String, answers: List<AnswerInput>) =
-    call("answer question", server) { it.answerQuestion(questionId, answers) }
+    call("answer question", server) { it.answerQuestion(questionId, answers, server.ticket) }
 
 suspend fun MarkhorModel.skipQuestion(server: ServerBinding, questionId: String) =
-    call("skip question", server) { it.skipQuestion(questionId) }
+    call("skip question", server) { it.skipQuestion(questionId, server.ticket) }
 
-suspend fun MarkhorModel.shelve(ref: ChatRef) = call("shelve", bind(ref.serverId)) { it.shelve(ref.chatId) }
+suspend fun MarkhorModel.shelve(ref: ChatRef) = bind(ref.serverId).let { server -> call("shelve", server) { it.shelve(ref.chatId, server.ticket) } }
 
-suspend fun MarkhorModel.unshelve(ref: ChatRef) = call("unshelve", bind(ref.serverId)) { it.unshelve(ref.chatId) }
+suspend fun MarkhorModel.unshelve(ref: ChatRef) = bind(ref.serverId).let { server -> call("unshelve", server) { it.unshelve(ref.chatId, server.ticket) } }
 
-suspend fun MarkhorModel.stopRun(ref: ChatRef) = call("stop run", bind(ref.serverId)) { it.stopRun(ref.chatId) }
+suspend fun MarkhorModel.stopRun(ref: ChatRef) = bind(ref.serverId).let { server -> call("stop run", server) { it.stopRun(ref.chatId, server.ticket) } }
 
-suspend fun MarkhorModel.markSeen(ref: ChatRef) = call("mark seen", bind(ref.serverId)) { it.markSeen(ref.chatId) }
+suspend fun MarkhorModel.markSeen(ref: ChatRef) = bind(ref.serverId).let { server -> call("mark seen", server) { it.markSeen(ref.chatId, server.ticket) } }
 
 private const val GONE = "That server is no longer paired."
 
@@ -44,7 +44,7 @@ fun MarkhorModel.client(serverId: String): MarkhorClient? = core?.client(serverI
 fun MarkhorModel.bind(serverId: String): ServerBinding = ServerBinding(serverId, core?.pairingTicket(serverId))
 
 fun MarkhorModel.openChat(ref: ChatRef): Result<ChatHandle> = runCatching {
-    client(ref.serverId)?.openChat(ref.chatId) ?: throw CoreException.Invalid(GONE)
+    client(ref.serverId)?.openChat(ref.chatId, core?.pairingTicket(ref.serverId)) ?: throw CoreException.Invalid(GONE)
 }.onFailure { (it as? CoreException)?.let { e -> logFailure("open chat", e) } }
 
 internal suspend fun <T> MarkhorModel.call(step: String, binding: ServerBinding, work: suspend (MarkhorClient) -> T): Result<T> {

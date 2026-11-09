@@ -87,6 +87,10 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func refreshServers() {
+        pull(.connection)
+    }
+
     func remove(serverId: String) -> String? {
         unpairedByUser = true
 

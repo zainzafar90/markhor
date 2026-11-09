@@ -40,11 +40,11 @@ async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
 
     relaunched.resume();
     until("the chat in the list", || {
-        relaunched.open_chat(target.clone()).ok().map(|_| ())
+        relaunched.open_chat(target.clone(), None).ok().map(|_| ())
     })
     .await;
 
-    let chat = relaunched.open_chat(target.clone()).unwrap();
+    let chat = relaunched.open_chat(target.clone(), None).unwrap();
     let state_of = |chat: &markhor_mobile::ChatHandle| {
         rows_of(chat).iter().find_map(|row| match &row.body {
             RowBody::User {
