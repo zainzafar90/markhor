@@ -1,19 +1,23 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
 use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::ids::ConversationId;
 use markhor_contract::model_list::ProbedModels;
+use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
 use tokio::sync::{mpsc, watch};
 
 use crate::acp_commands::probe_commands;
 use crate::acp_launch::spawn_agent;
 use crate::acp_model_list::probe_models;
+use crate::acp_parked::{ParkedAcp, parked_activity, release_parked};
 use crate::acp_prompt::Channels;
 use crate::acp_spec::{AcpAgentSpec, SpecError};
 use crate::acp_timeouts::Timeouts;
-use crate::acp_turn::{TurnSetup, run_turn};
+use crate::acp_turn::{Agent, Fresh, TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -25,6 +29,8 @@ pub struct AcpAdapter {
     timeouts: Timeouts,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
+    /* dropping a parked agent kills it */
+    parking: Arc<Parking<ParkedAcp>>,
 }
 
 impl AcpAdapter {
@@ -35,11 +41,29 @@ impl AcpAdapter {
             spec: spec.checked()?,
             timeouts,
             shutdown,
+            parking: Arc::default(),
         })
     }
 
     pub fn spec(&self) -> &AcpAgentSpec {
         &self.spec
+    }
+
+    /* a parked agent for another session is dropped, killed */
+    fn claim(&self, request: &TurnRequest) -> Result<Agent, AdapterError> {
+        let warm = self
+            .parking
+            .take(request.conversation_id)
+            .and_then(|mut parked| parked.reusable(request).then_some(parked));
+
+        if let Some(parked) = warm {
+            return Ok(Agent::Warm(Box::new(parked)));
+        }
+
+        let (group, pipes) =
+            spawn_agent(&self.spec, &request.cwd, request.spawn.origin.as_deref())?;
+
+        Ok(Agent::Cold(Box::new(Fresh { group, pipes })))
     }
 }
 
@@ -86,9 +110,8 @@ impl Adapter for AcpAdapter {
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
-        let (group, pipes) =
-            spawn_agent(&self.spec, &request.cwd, request.spawn.origin.as_deref())?;
-        let leader = group.leader();
+        let agent = self.claim(&request)?;
+        let leader = agent.leader();
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
@@ -103,8 +126,8 @@ impl Adapter for AcpAdapter {
         runtime.spawn(run_turn(TurnSetup {
             spec: self.spec.clone(),
             request,
-            group,
-            pipes,
+            agent,
+            parking: Arc::clone(&self.parking),
             events: events_tx,
             channels,
             timeouts: self.timeouts,
@@ -126,5 +149,17 @@ impl Adapter for AcpAdapter {
 
     fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
         probe_models(self.spec.clone(), cwd, self.timeouts)
+    }
+
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
+        release_parked(&self.parking, conversation_id, self.timeouts)
+    }
+
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        self.parking.live(|parked| parked.alive())
+    }
+
+    fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
+        parked_activity(&self.parking, conversation_id)
     }
 }

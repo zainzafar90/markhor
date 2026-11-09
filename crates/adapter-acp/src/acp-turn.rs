@@ -1,50 +1,124 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use markhor_contract::stderr_drain::StderrDrain;
 use markhor_contract::stderr_tail::StderrTail;
-use serde_json::json;
+use markhor_contract::warm::Parking;
 use tokio::sync::mpsc;
 
-use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
+use crate::acp_parked::{Live, ParkedAcp, Place, Session, park};
 use crate::acp_process::{Cleanup, ProcessGroup};
-use crate::acp_prompt::{Channels, Prompt, PromptResult};
-use crate::acp_setup::prepare;
+use crate::acp_prompt::Channels;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
+use crate::acp_turn_drive::{Driven, drive};
 use crate::acp_turn_explain::explain;
 
 /* detached children may hold stderr open */
 const DRAIN_BOUND: Duration = Duration::from_millis(200);
 const EXIT_SETTLE: Duration = Duration::from_millis(250);
 
+pub struct Fresh {
+    pub group: ProcessGroup,
+    pub pipes: Pipes,
+}
+
+pub enum Agent {
+    Cold(Box<Fresh>),
+    Warm(Box<ParkedAcp>),
+}
+
+impl Agent {
+    pub fn leader(&self) -> u32 {
+        match self {
+            Self::Cold(fresh) => fresh.group.leader(),
+            Self::Warm(parked) => parked.leader(),
+        }
+    }
+}
+
 pub struct TurnSetup {
     pub spec: AcpAgentSpec,
     pub request: TurnRequest,
-    pub group: ProcessGroup,
-    pub pipes: Pipes,
+    pub agent: Agent,
+    pub parking: Arc<Parking<ParkedAcp>>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
     pub timeouts: Timeouts,
+}
+
+fn open_agent(agent: Agent) -> (Live, Option<Session>) {
+    match agent {
+        Agent::Warm(parked) => {
+            let (live, session) = parked.into_parts();
+
+            (live, Some(session))
+        }
+        Agent::Cold(fresh) => {
+            let Fresh { group, pipes } = *fresh;
+            let tail = StderrTail::default();
+            let drain = start_stderr(pipes.stderr, tail.clone());
+            let conn = Conn::attach(pipes.stdin, pipes.stdout);
+
+            (
+                Live {
+                    conn,
+                    group,
+                    drain,
+                    tail,
+                },
+                None,
+            )
+        }
+    }
 }
 
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         spec,
         request,
-        mut group,
-        pipes,
+        agent,
+        parking,
         events,
         mut channels,
         timeouts,
     } = setup;
-    let tail = StderrTail::default();
-    let mut drain = start_stderr(pipes.stderr, tail.clone());
-    let mut conn = Conn::attach(pipes.stdin, pipes.stdout);
-    let end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
+    let (mut live, warm) = open_agent(agent);
+    let driven = drive(
+        &mut live.conn,
+        (&spec, &request),
+        (&events, &mut channels),
+        (timeouts, warm),
+    )
+    .await;
+    let Driven { end, session } = driven;
+    let parkable = session.filter(|_| request.keep_warm && live.group.alive());
+
+    if let (Some(session), Some(_)) = (parkable, end.as_ref()) {
+        let parked = ParkedAcp::new(live, session, Place::of(&request));
+
+        return park(&parking, request.conversation_id, parked, &events).await;
+    }
+
+    finish(live, end, &events, timeouts).await;
+}
+
+async fn finish(
+    live: Live,
+    end: Option<TurnEnd>,
+    events: &mpsc::Sender<AdapterEvent>,
+    timeouts: Timeouts,
+) {
+    let Live {
+        conn,
+        mut group,
+        mut drain,
+        tail,
+    } = live;
     let graceful = end
         .as_ref()
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
@@ -79,7 +153,7 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     };
 
-    send_end(&events, explain(end, (&tail, &group, died), cleanup)).await;
+    send_end(events, explain(end, (&tail, &group, died), cleanup)).await;
 }
 
 async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: TurnEnd) {
@@ -102,58 +176,3 @@ where
 #[cfg(test)]
 #[path = "acp-stderr-tests.rs"]
 mod stderr_tests;
-
-async fn drive(
-    conn: &mut Conn,
-    spec: &AcpAgentSpec,
-    request: &TurnRequest,
-    events: &mpsc::Sender<AdapterEvent>,
-    channels: &mut Channels,
-    timeouts: Timeouts,
-) -> Option<TurnEnd> {
-    let (opened, held, caps) = tokio::select! {
-        result = prepare(conn, spec, request, events, timeouts) => match result {
-            Ok(prepared) => prepared,
-            Err(end) => return Some(end),
-        },
-        Ok(_) = channels.interrupt.wait_for(|stop| *stop) => {
-            return Some(TurnEnd::interrupted());
-        }
-        _ = channels.shutdown.changed() => return Some(TurnEnd::interrupted()),
-        _ = events.closed() => return None,
-    };
-
-    /* setup cancellation forbids prompt dispatch */
-    if *channels.interrupt.borrow() {
-        return Some(TurnEnd::interrupted());
-    }
-
-    let blocks = match prompt_blocks(request, &caps) {
-        Ok(blocks) => blocks,
-        Err(message) => return Some(TurnEnd::failed(message)),
-    };
-    let params = json!({ "sessionId": opened.session_id, "prompt": blocks });
-    let (prompt_id, mut flushed) = conn.request_tracked("session/prompt", &params);
-    let mode = request.controls.permission_mode;
-    let session = (opened.session_id.as_str(), spec.label.as_str());
-    let mut prompt = Prompt::new(conn, events, channels, session, mode, timeouts).enforcing(held);
-    let result = prompt.run(prompt_id).await;
-
-    match result {
-        PromptResult::End(end) => Some(end),
-        PromptResult::AgentGone => Some(match flushed.try_recv() {
-            Ok(false) => TurnEnd::failed("The turn never reached the agent."),
-            _ => TurnEnd::unknown(
-                "The agent exited mid-turn; Markhor can't tell whether the work finished.",
-            ),
-        }),
-        PromptResult::AdapterShutdown => Some(TurnEnd::new(
-            TurnEndStatus::Interrupted,
-            Some("adapter shut down".to_owned()),
-        )),
-        PromptResult::CancelTimedOut => Some(TurnEnd::unknown(
-            "The agent did not confirm cancel; its work may have run.",
-        )),
-        PromptResult::ConsumerGone => None,
-    }
-}

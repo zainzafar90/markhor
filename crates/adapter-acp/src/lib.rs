@@ -34,6 +34,8 @@ mod acp_model;
 mod acp_model_menu;
 #[path = "acp-model-list.rs"]
 mod acp_model_list;
+#[path = "acp-parked.rs"]
+mod acp_parked;
 #[path = "acp-permission.rs"]
 mod acp_permission;
 #[path = "acp-process.rs"]
@@ -71,6 +73,8 @@ mod acp_timeouts;
 mod acp_tool;
 #[path = "acp-turn.rs"]
 mod acp_turn;
+#[path = "acp-turn-drive.rs"]
+mod acp_turn_drive;
 #[path = "acp-turn-explain.rs"]
 mod acp_turn_explain;
 #[path = "acp-update.rs"]

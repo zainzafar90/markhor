@@ -9,17 +9,27 @@ use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_mode::apply_mode;
 use crate::acp_model::{apply_model, refresh_model};
+use crate::acp_parked::Session;
 use crate::acp_session::{OpenError, Opened, describe, open_session};
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
+pub type Prepared = (Opened, Option<String>, AgentCaps);
+
+/* warm: the session is open and the handshake is done */
 pub async fn prepare(
     conn: &mut Conn,
     spec: &AcpAgentSpec,
     request: &TurnRequest,
     events: &mpsc::Sender<AdapterEvent>,
-    timeouts: Timeouts,
-) -> Result<(Opened, Option<String>, AgentCaps), TurnEnd> {
+    (timeouts, warm): (Timeouts, Option<Session>),
+) -> Result<Prepared, TurnEnd> {
+    if let Some(Session { mut opened, caps }) = warm {
+        refresh_model(conn, &mut opened);
+
+        return configure(conn, spec, request, events, (opened, caps, timeouts)).await;
+    }
+
     let caps = match handshake(conn, &spec.label, timeouts).await {
         Ok(caps) => caps,
         Err(end) => return Err(end),
@@ -40,6 +50,17 @@ pub async fn prepare(
         }
         Err(OpenError::Failed(message)) => return Err(TurnEnd::failed(message)),
     };
+
+    configure(conn, spec, request, events, (opened, caps, timeouts)).await
+}
+
+async fn configure(
+    conn: &mut Conn,
+    spec: &AcpAgentSpec,
+    request: &TurnRequest,
+    events: &mpsc::Sender<AdapterEvent>,
+    (mut opened, caps, timeouts): (Opened, AgentCaps, Timeouts),
+) -> Result<Prepared, TurnEnd> {
     let started = AdapterEvent::SessionStarted {
         native_session_id: NativeSessionId(opened.session_id.clone()),
         model: opened
@@ -53,7 +74,8 @@ pub async fn prepare(
         .await
         .map_err(|_| TurnEnd::interrupted())?;
 
-    if let Some(lost) = opened.lost.clone() {
+    /* a parked session must not repeat it */
+    if let Some(lost) = opened.lost.take() {
         events
             .send(AdapterEvent::Notice(lost))
             .await
@@ -64,11 +86,19 @@ pub async fn prepare(
         return Err(TurnEnd::failed(message));
     }
 
+    if let Some(model) = request.model.as_deref() {
+        opened.current_model = Some(model.to_owned());
+    }
+
     let ceiling = request.controls.permission_mode;
     let held = match apply_mode(conn, (spec, &caps), ceiling, &opened, &timeouts).await {
         Ok(held) => held,
         Err(message) => return Err(TurnEnd::failed(message)),
     };
+
+    if let (Some(modes), Some(mode)) = (opened.modes.as_mut(), held.as_ref()) {
+        modes.current = Some(mode.clone());
+    }
 
     Ok((opened, held, caps))
 }

@@ -61,6 +61,10 @@ impl Watch {
         self.ahead.push_back(message);
     }
 
+    pub fn has_ahead(&self) -> bool {
+        !self.ahead.is_empty()
+    }
+
     pub fn next_ahead(&mut self) -> Option<Incoming> {
         self.ahead.pop_front()
     }
