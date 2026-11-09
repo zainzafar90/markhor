@@ -5,6 +5,7 @@ use tokio::process::Command;
 
 use crate::agent_process::Agent;
 use crate::group::ProcessGroup;
+use crate::held_child::HeldChild;
 use crate::refresh_lock::RefreshLock;
 use crate::timeouts::Timeouts;
 
@@ -30,7 +31,7 @@ async fn retirement_keeps_stdin_open_until_refresh_settles() {
         .with_refresh(RefreshLock::in_config(Some(root.path())));
     let timeouts = Timeouts::default();
     let mut process = Agent::Cold {
-        child,
+        child: HeldChild::new(child, RefreshLock::default()),
         group,
         guard: Box::default(),
     }

@@ -37,6 +37,8 @@ mod fork_args;
 mod group;
 #[path = "group-exit.rs"]
 mod group_exit;
+#[path = "claude-held-child.rs"]
+mod held_child;
 #[path = "claude-history.rs"]
 mod history;
 #[path = "claude-launch.rs"]

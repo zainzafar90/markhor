@@ -11,6 +11,7 @@ use crate::configured_model::{native_configured_model, native_thinking_shown};
 use crate::control_args::{control_args, validate_controls};
 use crate::fork_args::fork_args;
 use crate::group::ProcessGroup;
+use crate::held_child::HeldChild;
 use crate::lease::spawn_leased;
 use crate::mcp_config::McpConfigFile;
 use crate::model_arg::model_arg;
@@ -178,11 +179,13 @@ pub fn spawn_agent(
     let (mut child, lease) = spawn_leased(build, &request.run_id.to_string())
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
+    let refresh = RefreshLock::in_config(config_root);
+
     match child.id().map(ProcessGroup::from_leader) {
         Some(Ok(group)) => Ok(Agent::Cold {
-            child,
+            child: HeldChild::new(child, refresh.clone()),
             group: group
-                .with_refresh(RefreshLock::in_config(config_root))
+                .with_refresh(refresh)
                 .with_files(mcp_config)
                 .with_lease(lease),
             guard: Box::new(guard),
