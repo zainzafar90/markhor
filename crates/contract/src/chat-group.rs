@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::PermissionMode;
 use crate::harness::Harness;
 use crate::ids::{
@@ -39,6 +40,9 @@ pub struct GroupTarget {
     pub conversation_id: ConversationId,
     pub command_id: CommandId,
     pub harness: Harness,
+    /* acp only: which configured agent */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acp_agent: Option<AcpAgentId>,
     #[serde(default)]
     pub model: Option<String>,
     #[serde(default)]

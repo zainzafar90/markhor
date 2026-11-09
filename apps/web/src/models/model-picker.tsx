@@ -110,6 +110,7 @@ export function ModelPicker(props: {
         }),
         harness,
         compare,
+        acpAgent,
       )
     : [];
 

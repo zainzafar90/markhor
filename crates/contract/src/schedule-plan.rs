@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::harness::Harness;
 use crate::ids::{ConversationId, ProjectId};
 use crate::write::ConversationMode;
@@ -29,6 +30,9 @@ pub enum ScheduleTarget {
         mode: ConversationMode,
         #[serde(default)]
         harness: Option<Harness>,
+        /* acp only: which configured agent */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        acp_agent: Option<AcpAgentId>,
         #[serde(default)]
         model: Option<String>,
         #[serde(default)]

@@ -3,8 +3,14 @@ import { useId, useSyncExternalStore, type ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import { FolderIcon } from "../art/icon.tsx";
 import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
-import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
-import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
+import {
+  acpAgentOfKey,
+  agentKeys,
+  harnessOfKey,
+  keyOfAgent,
+  optionLabel,
+} from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import { ScheduleField, type FieldProps } from "./schedule-field.tsx";
@@ -22,10 +28,6 @@ const MODES: readonly SegmentOption<ConversationMode>[] = [
   { value: "in_folder", label: "In the folder" },
   { value: "worktree", label: "In a worktree" },
 ];
-
-function asHarness(value: string): Harness | null {
-  return HARNESSES.find((harness) => harness === value) ?? null;
-}
 
 function listNote<T>(list: LoadedList<T>, what: string): string | null {
   if (list.kind === "loading") {
@@ -71,25 +73,33 @@ function HarnessPicker(props: TargetProps): ReactElement {
     props.session.sync.subscribe,
     props.session.sync.snapshot,
   );
-  /* a schedule cannot name an ACP agent yet */
-  const enabled: readonly Harness[] = (environment?.harnesses ?? []).filter(
-    (harness) => harness !== "acp",
-  );
-  const chosen = props.form.harness;
-  const kept = chosen !== null && !enabled.includes(chosen);
+  const acpAgents = environment?.acp_agents ?? [];
+  const keys = agentKeys(environment?.harnesses ?? [], acpAgents);
+  const { harness, acpAgent } = props.form;
+  const chosen = keyOfAgent(harness, acpAgent);
+  const choice = (key: string): { value: string; label: string; icon: ReactElement } => ({
+    value: key,
+    label: optionLabel(key, acpAgents),
+    icon: (
+      <HarnessMark harness={harnessOfKey(key)} acpAgent={acpAgentOfKey(key)} label="" size={15} />
+    ),
+  });
+  const kept = chosen !== "" && !keys.includes(chosen);
 
   return (
     <ScheduleField id={id} label="Agent">
       <SelectField
         id={id}
         label="Agent"
-        value={chosen ?? ""}
+        value={chosen}
         choices={[
           { value: "", label: "Server default" },
-          ...(kept && chosen ? [harnessSelectChoice(chosen)] : []),
-          ...enabled.map(harnessSelectChoice),
+          ...(kept ? [choice(chosen)] : []),
+          ...keys.map(choice),
         ]}
-        onChange={(value) => props.onChange({ harness: asHarness(value) })}
+        onChange={(value) =>
+          props.onChange({ harness: harnessOfKey(value), acpAgent: acpAgentOfKey(value) })
+        }
       />
     </ScheduleField>
   );

@@ -94,6 +94,7 @@ pub fn synthetic_body(request: &Request, ids: Ids, project: &Project) -> CreateC
             conversation_id: ids.chat,
             command_id: ids.command,
             harness: request.harness,
+            acp_agent: request.acp_agent.clone(),
             model: request.model.clone(),
             effort: request.effort.clone(),
             permission_mode: None,

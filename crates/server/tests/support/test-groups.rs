@@ -8,6 +8,7 @@ pub struct Target {
     pub command: CommandId,
     pub harness: &'static str,
     pub mode: Option<&'static str>,
+    pub acp_agent: Option<&'static str>,
 }
 
 impl Target {
@@ -17,6 +18,14 @@ impl Target {
             command: CommandId::new_v7(),
             harness,
             mode: None,
+            acp_agent: None,
+        }
+    }
+
+    pub fn acp(agent: &'static str) -> Self {
+        Self {
+            acp_agent: Some(agent),
+            ..Self::new("acp")
         }
     }
 
@@ -35,6 +44,7 @@ impl Target {
             "conversation_id": self.chat,
             "command_id": self.command,
             "harness": self.harness,
+            "acp_agent": self.acp_agent,
             "model": null,
             "effort": null,
             "permission_mode": self.mode,

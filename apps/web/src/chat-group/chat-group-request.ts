@@ -56,6 +56,7 @@ export function buildGroupRequest(ids: ChatGroupIds, draft: ChatGroupDraft): Cre
       conversation_id: idsAt(ids, index).conversationId,
       command_id: idsAt(ids, index).commandId,
       harness: target.harness,
+      ...(target.acpAgent !== undefined && { acp_agent: target.acpAgent }),
       model: target.model,
       effort: target.effort,
       permission_mode: permissionFor(target.harness, draft.placement),

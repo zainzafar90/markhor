@@ -24,10 +24,18 @@ export function acpKey(id: string): string {
   return `${ACP_PREFIX}${id}`;
 }
 
-function keysFor(enabled: readonly Harness[], acpAgents: readonly AcpAgent[]): string[] {
+export function agentKeys(enabled: readonly Harness[], acpAgents: readonly AcpAgent[]): string[] {
   return enabled.flatMap((harness) =>
     harness === "acp" ? acpAgents.map((agent) => acpKey(agent.id)) : [harness],
   );
+}
+
+export function keyOfAgent(harness: Harness | null, acpAgent: string | null): string {
+  if (harness === null) {
+    return "";
+  }
+
+  return acpAgent === null ? harness : acpKey(acpAgent);
 }
 
 export function harnessOfKey(key: string): Harness | null {
@@ -59,7 +67,7 @@ export function pickerFor(
   remembered: string | null,
   acpAgents: readonly AcpAgent[] = [],
 ): HarnessPicker {
-  const keys = enabled === null ? [] : keysFor(enabled, acpAgents);
+  const keys = enabled === null ? [] : agentKeys(enabled, acpAgents);
   const fallback = keys[0];
 
   if (fallback === undefined) {

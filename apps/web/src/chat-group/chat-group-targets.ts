@@ -12,6 +12,7 @@ type ChatGroupAction =
   | { kind: "start"; target: ChatGroupTarget }
   | { kind: "add"; target: ChatGroupTarget }
   | { kind: "change"; index: number; patch: Partial<ChatGroupTarget> }
+  | { kind: "replace"; index: number; target: ChatGroupTarget }
   | { kind: "remove"; index: number }
   | { kind: "leave-open" }
   | { kind: "join-open" }
@@ -74,6 +75,15 @@ export function planReducer(plan: ChatGroupPlan, action: ChatGroupAction): ChatG
             others: plan.others.map((each, at) =>
               at === action.index ? { ...each, ...action.patch } : each,
             ),
+            open: plan.open,
+          }
+        : plan;
+    }
+    case "replace": {
+      return plan.on
+        ? {
+            on: true,
+            others: plan.others.map((each, at) => (at === action.index ? action.target : each)),
             open: plan.open,
           }
         : plan;

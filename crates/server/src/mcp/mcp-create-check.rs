@@ -1,3 +1,4 @@
+use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::chat_group::GroupPlacement;
 use markhor_contract::chat_settings::ChatSettings;
 use markhor_contract::command::{CommandKind, SubmitCommand};
@@ -9,7 +10,7 @@ use rusqlite::Connection;
 use crate::adapter_select::Adapters;
 use crate::command::receipt::find_receipt;
 use crate::command::text::text_command;
-use crate::conversation::acp::refuse_bare_acp;
+use crate::conversation::acp::acp_choice;
 use crate::conversation::existing::find_existing;
 use crate::mcp::child_mode::child_settings;
 use crate::mcp::children::{MAX_CHILDREN_PER_DAY, chat_mode, made_today, started_by};
@@ -20,6 +21,7 @@ use crate::project::row::live_project;
 
 pub struct Request {
     pub harness: Harness,
+    pub acp_agent: Option<AcpAgentId>,
     pub model: Option<String>,
     pub effort: Option<String>,
     pub prompt: String,
@@ -67,7 +69,7 @@ pub fn check(
         ));
     }
 
-    refuse_bare_acp(request.harness, "an agent-started chat")?;
+    acp_choice(request.harness, request.acp_agent.as_ref(), adapters)?;
 
     if adapters.get(request.harness).is_none() {
         return Err(OpError::invalid(format!(
@@ -124,3 +126,7 @@ fn refuse_past_caps(conn: &Connection, parent: ConversationId, now: i64) -> Resu
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "mcp-create-acp-tests.rs"]
+mod acp_tests;

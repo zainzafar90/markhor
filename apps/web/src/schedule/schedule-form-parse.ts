@@ -77,6 +77,7 @@ function parseTarget(form: ScheduleForm): Parsed<ScheduleTarget> {
       project_id: form.projectId,
       mode: form.mode,
       harness: form.harness,
+      ...(form.acpAgent !== null && { acp_agent: form.acpAgent }),
       model: optionalText(form.model),
       effort: optionalText(form.effort),
     },

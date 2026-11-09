@@ -3,7 +3,10 @@ import { test } from "node:test";
 
 import { parseWith } from "../contract/contract-reader.ts";
 import { readCreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
+import { targetLabels } from "./chat-group-labels.ts";
 import { buildGroupRequest, newChatGroupIds, type ChatGroupDraft } from "./chat-group-request.ts";
+import { partnerTarget, type ChatGroupTarget } from "./chat-group-target.ts";
+import { OFF, planReducer } from "./chat-group-targets.ts";
 
 const OPEN_CHAT = "01920000-0000-7000-8000-00000000c001";
 
@@ -122,4 +125,52 @@ test("with the open chat out of the group every target gets a new chat id", () =
     false,
   );
   assert.equal(new Set(request.targets.map((target) => target.conversation_id)).size, 2);
+});
+
+const ACP: ChatGroupTarget = { harness: "acp", acpAgent: "hermes", model: null, effort: null };
+const CODEX: ChatGroupTarget = { harness: "codex", model: null, effort: null };
+
+function acpIds(): ReturnType<typeof newChatGroupIds> {
+  let next = 0;
+
+  return newChatGroupIds(null, 2, () => {
+    next += 1;
+
+    return `01920000-0000-7000-8000-${String(next).padStart(12, "0")}`;
+  });
+}
+
+test("an acp target is labelled by its agent, so two agents stay apart", () => {
+  const labels = targetLabels([ACP, { ...ACP, acpAgent: "goose" }]);
+
+  assert.deepEqual(labels, ["hermes", "goose"]);
+});
+
+test("an acp target carries its agent and a native one carries none", () => {
+  const request = buildGroupRequest(acpIds(), {
+    text: "Fix it.",
+    projectId: null,
+    placement: "in_folder",
+    targets: [ACP, CODEX],
+    attachments: [],
+    imagesAsFiles: false,
+  });
+
+  assert.equal(request.targets[0]?.acp_agent, "hermes");
+  assert.equal("acp_agent" in (request.targets[1] ?? {}), false);
+  assert.equal(parseWith(readCreateChatGroup, request).ok, true);
+});
+
+test("the partner can be an acp agent and keeps its id", () => {
+  const partner = partnerTarget("claude", ["claude", "acp:hermes"]);
+
+  assert.equal(partner?.harness, "acp");
+  assert.equal(partner?.acpAgent, "hermes");
+});
+
+test("replacing a target's agent drops the old acp agent", () => {
+  const plan = planReducer(OFF, { kind: "add", target: ACP });
+  const next = planReducer(plan, { kind: "replace", index: 0, target: CODEX });
+
+  assert.deepEqual(next.on ? next.others : [], [CODEX]);
 });

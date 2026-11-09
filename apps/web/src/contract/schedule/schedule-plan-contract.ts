@@ -3,6 +3,7 @@ import {
   CONVERSATION_MODES,
   type ConversationMode,
 } from "../conversation/conversation-contract.ts";
+import { readOptionalAcpAgentId } from "../agent/acp-agent-contract.ts";
 import { readHarness, type Harness } from "../agent/harness-contract.ts";
 
 export const MIN_EVERY_MINUTES = 15;
@@ -21,6 +22,8 @@ export type ScheduleTarget =
       project_id: string;
       mode: ConversationMode;
       harness: Harness | null;
+      /* acp only: which configured agent */
+      acp_agent?: string;
       model: string | null;
       effort: string | null;
     };
@@ -74,20 +77,19 @@ export function readScheduleTarget(value: unknown, path: string): ScheduleTarget
       return { kind, conversation_id: readUuid(reader, "conversation_id") };
     }
     case "new_chat": {
-      const reader = readExact(value, path, [
-        "kind",
-        "project_id",
-        "mode",
-        "harness",
-        "model",
-        "effort",
-      ]);
+      const reader = readExact(
+        value,
+        path,
+        ["kind", "project_id", "mode", "harness", "model", "effort"],
+        ["acp_agent"],
+      );
 
       return {
         kind,
         project_id: readUuid(reader, "project_id"),
         mode: reader.oneOf("mode", CONVERSATION_MODES),
         harness: readTargetHarness(reader),
+        ...readOptionalAcpAgentId(reader, "acp_agent"),
         model: reader.nullableStr("model"),
         effort: reader.nullableStr("effort"),
       };

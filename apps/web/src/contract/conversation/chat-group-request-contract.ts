@@ -7,6 +7,7 @@ import {
   readUuid,
   type Reader,
 } from "../contract-reader.ts";
+import { readOptionalAcpAgentId } from "../agent/acp-agent-contract.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
 export const MIN_GROUP_TARGETS = 2;
@@ -22,6 +23,8 @@ export type GroupTarget = {
   conversation_id: string;
   command_id: string;
   harness: Harness;
+  /* acp only: which configured agent */
+  acp_agent?: string;
   model: string | null;
   effort: string | null;
   /* null: the agent's own start mode, never raised */
@@ -44,7 +47,7 @@ export type CreateChatGroup = {
 export type KeepGroupChat = { conversation_id: string };
 
 const TARGET_KEYS = ["conversation_id", "command_id", "harness"];
-const TARGET_OPTIONAL = ["model", "effort", "permission_mode"];
+const TARGET_OPTIONAL = ["acp_agent", "model", "effort", "permission_mode"];
 
 function readTarget(value: unknown, path: string): GroupTarget {
   const target = readExact(value, path, TARGET_KEYS, TARGET_OPTIONAL);
@@ -53,6 +56,7 @@ function readTarget(value: unknown, path: string): GroupTarget {
     conversation_id: readUuid(target, "conversation_id"),
     command_id: readUuid(target, "command_id"),
     harness: target.oneOf("harness", HARNESSES),
+    ...readOptionalAcpAgentId(target, "acp_agent"),
     model: readOptionalStr(target, "model"),
     effort: readOptionalStr(target, "effort"),
     permission_mode: target.nullableOneOf("permission_mode", PERMISSION_MODES),

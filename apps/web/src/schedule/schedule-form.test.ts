@@ -92,3 +92,23 @@ test("editing a one-off or chat task shows its saved values", () => {
   assert.equal(form.conversationId, CHAT_ID);
   assert.equal(form.timeZone, "America/New_York");
 });
+
+test("an acp agent travels with the form into the new-chat target and back", () => {
+  const parsed = parseForm(formFixture({ harness: "acp", acpAgent: "hermes" }));
+
+  assert.ok(parsed.ok);
+  assert.ok(parsed.draft.target.kind === "new_chat");
+  assert.equal(parsed.draft.target.acp_agent, "hermes");
+
+  const form = formFromTask(taskFixture({ target: parsed.draft.target }));
+
+  assert.equal(form.harness, "acp");
+  assert.equal(form.acpAgent, "hermes");
+});
+
+test("a native agent leaves acp_agent off the target", () => {
+  const parsed = parseForm(formFixture({ harness: "codex" }));
+
+  assert.ok(parsed.ok);
+  assert.equal("acp_agent" in parsed.draft.target, false);
+});
