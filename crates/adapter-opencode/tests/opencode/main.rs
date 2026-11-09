@@ -34,6 +34,8 @@ mod fake_opencode;
 mod fork;
 #[path = "fork-deep.rs"]
 mod fork_deep;
+#[path = "fork-kept.rs"]
+mod fork_kept;
 #[path = "fork-move.rs"]
 mod fork_move;
 #[path = "fork-tail.rs"]

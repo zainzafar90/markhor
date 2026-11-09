@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
@@ -13,12 +12,12 @@ use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::command_api::probe_commands;
 use crate::fork_boundary::session_tail;
+use crate::fork_cut::{cut_after_kept, dropped_boundary};
 use crate::history::{Plan, answered, plan, reconcile};
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
 use crate::model_list::PROBE_LIMIT;
 use crate::model_list_live::probe_models;
 use crate::prompt_files::image_files;
-use crate::prompt_id::prompt_message_id;
 use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::subagents::subagent_rules;
@@ -28,32 +27,7 @@ use crate::turn_controls::mode_rules;
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub start: Duration,
-    pub request: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    /* a completed end waits for sent steers */
-    pub steer_hold: Duration,
-    /* no event, not even a heartbeat */
-    pub quiet: Duration,
-    pub server_idle: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            start: Duration::from_secs(30),
-            request: Duration::from_secs(30),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            steer_hold: Duration::from_secs(30),
-            quiet: Duration::from_secs(45),
-            server_idle: Duration::from_secs(600),
-        }
-    }
-}
+pub use crate::timeouts::Timeouts;
 
 pub struct OpenCodeAdapter {
     binary: PathBuf,
@@ -106,13 +80,16 @@ impl Adapter for OpenCodeAdapter {
         }
     }
 
-    /* the cut is exclusive of the dropped message */
+    /* a kept run asks OpenCode where its turn ends */
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
-        Ok(Some(
-            query
-                .dropped_ref
-                .unwrap_or_else(|| prompt_message_id(query.drops_run)),
-        ))
+        let Some(kept) = query.kept_run else {
+            return Ok(Some(dropped_boundary(&query)));
+        };
+        let (runtime, server) = self
+            .server_for(&query.cwd)
+            .map_err(|error| CutError::Unreadable(error.to_string()))?;
+
+        runtime.block_on(cut_after_kept(server, &query, kept, self.timeouts.request))
     }
 
     /* newest message; later ones cut at first send */

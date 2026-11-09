@@ -50,6 +50,9 @@ recorded in `opencode2_command/opencode_transcript.ndjson`, used by `tests/openc
 `src/fork-boundary.rs` refuses a fork whose cut prompt is missing from OpenCode's history, as T3 Code's `forkThread`
 and `boundaryAfter` only cut at prompts it holds (`packages/provider-opencode/src/server/v2/adapter.ts`).
 
+`src/fork-cut.rs` cuts a fork where the kept turn ends, at the first later prompt OpenCode holds, as T3 Code's
+`boundaryAfter` does (`packages/provider-opencode/src/server/v2/adapter.ts`); tested by `tests/opencode/fork-kept.rs`.
+
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 

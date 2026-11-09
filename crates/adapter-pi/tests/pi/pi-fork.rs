@@ -11,6 +11,9 @@ fn pi_cannot_fork_so_rewind_and_fork_stay_off_for_it() {
         drops_run: RunId::new_v7(),
         kept_ref: None,
         dropped_ref: None,
+        kept_run: None,
+        later_runs: Vec::new(),
+        later_refs: Vec::new(),
         config_dir: None,
     };
 
