@@ -10,6 +10,7 @@ import { useGitAction } from "../git/use-git-action.ts";
 import { gitRefreshQuery, gitStatusQuery, mergeStatus } from "../git/use-git-status.ts";
 import { AppSessionContext } from "../app/app-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { basesQuery } from "./worktree-queries.ts";
 import { refreshWorktreeAction } from "./actions/worktree-action-refresh.ts";
 import {
   worktreeLocalMergeReason,
@@ -84,6 +85,7 @@ function LocalMergeForm(props: { session: AppSession; worktree: WorktreeStatus }
   const id = worktree.conversation_id;
   const queryClient = useQueryClient();
   const local = useQuery(gitStatusQuery(session, id));
+  const bases = useQuery(basesQuery(session, worktree.project_id));
   const { state, run, answer, reset } = useGitAction(
     session,
     id,
@@ -95,8 +97,9 @@ function LocalMergeForm(props: { session: AppSession; worktree: WorktreeStatus }
         projectId: worktree.project_id,
       }),
   );
-  const error = local.error?.message ?? null;
-  const reason = error ?? worktreeLocalMergeReason(worktree, local.data ?? null);
+  const error = local.error?.message ?? bases.error?.message ?? null;
+  const reason =
+    error ?? worktreeLocalMergeReason(worktree, local.data ?? null, bases.data ?? null);
   const busy = state.kind === "running" || state.kind === "done";
 
   return (

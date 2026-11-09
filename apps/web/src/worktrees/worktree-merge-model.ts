@@ -1,3 +1,4 @@
+import type { BaseList } from "../contract/git/worktree-base-contract.ts";
 import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 
@@ -44,13 +45,44 @@ export function worktreeMergeReason(
   return status.pr.state === "open" ? null : "The PR must be open.";
 }
 
+/* mirrors the server's local-base rule */
+export function baseHasLocalBranch(base: string, list: BaseList): boolean {
+  const has = (kind: "local" | "remote", name: string) =>
+    list.bases.some((row) => row.kind === kind && row.name === name);
+
+  if (has("local", base)) {
+    return true;
+  }
+
+  const short = base.slice(base.indexOf("/") + 1);
+
+  return base.includes("/") && has("remote", base) && has("local", short);
+}
+
+function baseReason(worktree: WorktreeStatus, bases: BaseList | null): string | null {
+  if (bases === null) {
+    return "Reading the branch list…";
+  }
+
+  return baseHasLocalBranch(worktree.base_branch, bases)
+    ? null
+    : `${worktree.base_branch} has no local branch to merge into. Merge it another way.`;
+}
+
 /* with no PR the branch merges locally */
 export function worktreeLocalMergeReason(
   worktree: WorktreeStatus,
   status?: GitStatusReply | null,
+  bases?: BaseList | null,
 ): string | null {
   if (worktree.kind !== "folder" || worktree.state !== "active") {
     return "This worktree has no branch left to merge.";
+  }
+
+  const missingBase = bases === undefined ? null : baseReason(worktree, bases);
+
+  if (missingBase) {
+    return missingBase;
   }
 
   if (status === undefined) {

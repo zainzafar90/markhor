@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import { readGitStatusReply } from "../contract/git/git-status-contract.ts";
 import { readWorktreeList } from "../contract/git/worktree-contract.ts";
+import { readBaseList } from "../contract/git/worktree-base-contract.ts";
 import {
   worktreeLocalMergeReason,
   worktreeMergeReason,
@@ -86,4 +87,30 @@ test("a local merge needs an active folder worktree on a clean branch", () => {
     /uncommitted/,
   );
   assert.match(worktreeLocalMergeReason(local, { ...clean, branch: "other" }) ?? "", /branch/);
+});
+
+const bases = readBaseList(
+  JSON.parse(readFileSync(new URL("worktree-bases.json", fixtures), "utf8")),
+);
+const only = (...rows: (typeof bases.bases)[number][]) => ({ ...bases, bases: rows });
+const [localMain, remoteMain] = bases.bases as [
+  (typeof bases.bases)[number],
+  (typeof bases.bases)[number],
+];
+
+test("a local merge needs a local branch for the base", () => {
+  const onMain = { ...local, base_branch: "main" };
+  const onRemote = { ...local, base_branch: "origin/main" };
+
+  assert.equal(worktreeLocalMergeReason(onMain, undefined, bases), null);
+  assert.equal(worktreeLocalMergeReason(onRemote, undefined, bases), null);
+  assert.match(worktreeLocalMergeReason(onMain, undefined, null) ?? "", /Reading/);
+  assert.match(
+    worktreeLocalMergeReason(onRemote, undefined, only(remoteMain)) ?? "",
+    /no local branch/,
+  );
+  assert.match(
+    worktreeLocalMergeReason({ ...local, base_branch: "dev" }, undefined, only(localMain)) ?? "",
+    /no local branch/,
+  );
 });
