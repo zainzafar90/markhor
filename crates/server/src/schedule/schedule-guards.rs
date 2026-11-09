@@ -8,7 +8,7 @@ use crate::conversation::controls::agent_controls;
 use crate::op_error::OpError;
 use crate::schedule::guard_facts::{
     chat_facts, exists, last_ended_signed_out, limit_nearly_used, moved_on, over_daily_cap,
-    over_worktree_cap, project_harness,
+    over_worktree_cap, project_whose,
 };
 use crate::schedule::task_row::TaskRow;
 
@@ -79,7 +79,7 @@ pub fn check_guards(conn: &Connection, task: &TaskRow, now: i64) -> Result<Optio
         return Ok(Some(Skip::StillRunning));
     }
 
-    let mut whose = project_harness(conn, &task.target)?.map(|harness| (harness, None));
+    let mut whose = project_whose(conn, &task.target)?;
 
     if let ScheduleTarget::Chat { conversation_id } = &task.target {
         let chat = conversation_id.to_string();

@@ -91,7 +91,16 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
 
 /* no spawn attempt row: the crash came first */
 fn never_spawned(tx: &Connection, scope: &RunScope) -> Result<bool, OpError> {
-    Ok(!spawn_attempted(tx, scope.run_id)? && current_process(tx, scope.run_id)?.is_none())
+    let dispatched: bool = tx.query_row(
+        "SELECT EXISTS (SELECT 1 FROM run_dispatches WHERE run_id = ?1)",
+        [scope.run_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    /* legacy runs have no dispatch row: unknown */
+    Ok(dispatched
+        && !spawn_attempted(tx, scope.run_id)?
+        && current_process(tx, scope.run_id)?.is_none())
 }
 
 fn not_started() -> RunOutcome {
