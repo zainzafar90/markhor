@@ -5,6 +5,8 @@ pub mod bounds;
 #[cfg(test)]
 #[path = "project-search-dialect-tests.rs"]
 mod dialect_tests;
+#[path = "project-search-index-attrs.rs"]
+pub mod index_attrs;
 #[path = "project-search-index-build.rs"]
 pub mod index_build;
 #[path = "project-search-index-delta.rs"]

@@ -7,6 +7,7 @@ use crate::git::command::{Tool, ToolError, kill_group, spawn};
 use crate::git::ls_files::LS_FILES;
 use crate::git::repo::is_not_a_repo;
 use crate::project::paths::WORKTREES_DIR;
+use crate::project_search::index_attrs::without_binary_attributes;
 use crate::project_search::index_scan::in_scope;
 
 pub const MAX_PATHS: usize = 300_000;
@@ -55,7 +56,9 @@ pub async fn list_repo_bytes(
     let listed = run(root, LS_FILES).await?;
 
     if listed.success {
-        return raw_paths(&listed.stdout, scope).map(Some);
+        let names = raw_paths(&listed.stdout, scope)?;
+
+        return without_binary_attributes(root, names).await.map(Some);
     }
 
     if !is_not_a_repo(&listed.stderr) {

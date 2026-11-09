@@ -13,7 +13,7 @@ pub struct Matcher {
 }
 
 impl Matcher {
-    /* ASCII classes and folding, as git grep -P in C */
+    /* ASCII classes, as git grep -P */
     pub fn new(request: &SearchRequest) -> Result<Self, OpError> {
         let body = if request.regex {
             request.text.clone()
