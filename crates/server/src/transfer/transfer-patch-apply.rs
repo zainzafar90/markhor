@@ -15,6 +15,8 @@ use crate::transfer::patch_sections::split_sections;
 use crate::transfer::patch_targets::check_targets;
 use crate::transfer::refusal::refused;
 
+use undo::stage_index;
+
 /* isolated repo: no target config, filters, hooks */
 fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::Command {
     let mut git = command(Tool::Git, worktree, args);
@@ -132,59 +134,43 @@ pub async fn apply_sealed(
     begin_apply(marker).await?;
 
     let (staged, unstaged) = split_sections(&patch);
-    let mut wrote = false;
 
     if let Some(staged) = staged {
-        write_files(worktree, scratch, staged, marker, wrote).await?;
-        wrote = true;
-        stage_index(worktree, staged).await?;
+        write_files(worktree, scratch, staged, &[]).await?;
+
+        if let Err(error) = stage_index(worktree, staged, &[]).await {
+            return undo::undo(worktree, scratch, staged, marker, error).await;
+        }
     }
 
     match unstaged.is_empty() {
         true => Ok(()),
-        false => write_files(worktree, scratch, unstaged, marker, wrote).await,
+        false => match write_files(worktree, scratch, unstaged, &[]).await {
+            Ok(()) => Ok(()),
+            Err(error) => undo::undo(worktree, scratch, staged.unwrap_or(&[]), marker, error).await,
+        },
     }
 }
 
-/* only a first refused apply is clean */
 async fn write_files(
     worktree: &Path,
     scratch: &Path,
     patch: &[u8],
-    marker: &Path,
-    wrote: bool,
+    extra: &[&str],
 ) -> Result<(), OpError> {
-    let args = ["apply", "--binary", "--whitespace=nowarn", "-"];
+    let mut args = vec!["apply", "--binary", "--whitespace=nowarn"];
+
+    args.extend(extra);
+    args.push("-");
+
     let done = run_on(isolated(worktree, scratch, &args), patch).await?;
-
-    if done.success {
-        return Ok(());
-    }
-
-    if !wrote {
-        tokio::fs::remove_file(marker)
-            .await
-            .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?;
-    }
-
-    Err(rejected(
-        &done,
-        "The uncommitted changes do not apply there",
-    ))
-}
-
-/* staged part also enters the index */
-async fn stage_index(worktree: &Path, patch: &[u8]) -> Result<(), OpError> {
-    let args = ["apply", "--cached", "--binary", "--whitespace=nowarn", "-"];
-    let mut git = command(Tool::Git, worktree, &args);
-
-    git.stdin(Stdio::piped());
-
-    let done = run_on(git, patch).await?;
 
     match done.success {
         true => Ok(()),
-        false => Err(rejected(&done, "The staged changes do not apply there")),
+        false => Err(rejected(
+            &done,
+            "The uncommitted changes do not apply there",
+        )),
     }
 }
 
@@ -194,3 +180,5 @@ mod marker_tests;
 #[cfg(test)]
 #[path = "transfer-patch-apply-tests.rs"]
 mod tests;
+#[path = "transfer-patch-undo.rs"]
+mod undo;
