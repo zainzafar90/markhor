@@ -8,6 +8,7 @@ use markhor_contract::attachment::CopyAttachment;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::reply::EnvironmentInfo;
 use markhor_contract::session_import::SessionList;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
@@ -99,4 +100,11 @@ fn a_session_list_without_accounts_still_parses() {
 
     assert_eq!(list.sessions.len(), 2);
     assert!(list.sessions.iter().all(|row| row.account.is_none()));
+}
+
+#[test]
+fn an_acp_agent_without_capabilities_still_parses() {
+    let info: EnvironmentInfo = legacy("environment-before-acp-capabilities");
+
+    assert_eq!(info.acp_agents[0].capabilities, None);
 }

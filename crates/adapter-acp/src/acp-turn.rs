@@ -7,6 +7,7 @@ use markhor_contract::stderr_tail::StderrTail;
 use markhor_contract::warm::Parking;
 use tokio::sync::mpsc;
 
+use crate::acp_caps::Learned;
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
@@ -49,6 +50,7 @@ pub struct TurnSetup {
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
     pub timeouts: Timeouts,
+    pub learned: Arc<Learned>,
 }
 
 fn open_agent(agent: Agent) -> (Live, Option<Session>) {
@@ -86,11 +88,12 @@ pub async fn run_turn(setup: TurnSetup) {
         events,
         mut channels,
         timeouts,
+        learned,
     } = setup;
     let (mut live, warm) = open_agent(agent);
     let driven = drive(
         &mut live.conn,
-        (&spec, &request),
+        (&spec, &request, &learned),
         (&events, &mut channels),
         (timeouts, warm),
     )

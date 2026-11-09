@@ -1,3 +1,5 @@
+#[path = "acp-caps.rs"]
+mod acp_caps;
 #[path = "acp-adapter.rs"]
 mod acp_adapter;
 #[path = "acp-auth.rs"]

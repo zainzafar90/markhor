@@ -12,7 +12,12 @@
   "acp_agents": [
     {
       "id": "hermes",
-      "label": "Hermes"
+      "label": "Hermes",
+      "capabilities": {
+        "steer": false,
+        "fork": false,
+        "model_in_place": true
+      }
     }
   ]
 }

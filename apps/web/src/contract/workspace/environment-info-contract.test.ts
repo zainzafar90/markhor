@@ -32,6 +32,28 @@ test("the server's home is read when sent and optional when not", () => {
   );
 });
 
+test("each ACP agent carries its own capabilities", () => {
+  const [agent] = readEnvironmentInfo(fixture("environment-acp.json")).acp_agents;
+
+  assert.deepEqual(agent?.capabilities, { steer: false, fork: false, model_in_place: true });
+});
+
+test("an older server without agent capabilities still parses", () => {
+  const legacy = fixture("legacy/environment-before-acp-capabilities.json");
+  const [agent] = readEnvironmentInfo(legacy).acp_agents;
+
+  assert.equal(agent !== undefined && "capabilities" in agent, false);
+});
+
+test("an agent capability must be a boolean", () => {
+  const bad = fixture("environment-acp.json");
+  const caps = { steer: 1, fork: false, model_in_place: true };
+
+  bad["acp_agents"] = [{ id: "hermes", label: "Hermes", capabilities: caps }];
+
+  assert.equal(parseWith(readEnvironmentInfo, bad).ok, false);
+});
+
 test("a machine name must be a string", () => {
   const bad = { ...fixture("environment.json"), machine_name: 4 };
 

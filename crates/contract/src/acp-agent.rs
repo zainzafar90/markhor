@@ -51,11 +51,22 @@ impl<'de> Deserialize<'de> for AcpAgentId {
     }
 }
 
+/* what the UI may offer for one agent */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AcpAgentCapabilities {
+    pub steer: bool,
+    pub fork: bool,
+    pub model_in_place: bool,
+}
+
 /* listing never exposes command or env */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AcpAgentInfo {
     pub id: AcpAgentId,
     pub label: String,
+    /* absent: older server, nothing enabled */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capabilities: Option<AcpAgentCapabilities>,
 }
 
 #[cfg(test)]

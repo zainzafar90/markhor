@@ -14,6 +14,7 @@ fn info(id: &str, label: &str) -> AcpAgentInfo {
     AcpAgentInfo {
         id: AcpAgentId::parse(id).unwrap(),
         label: label.to_owned(),
+        capabilities: None,
     }
 }
 
