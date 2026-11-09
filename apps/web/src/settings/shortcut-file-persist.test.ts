@@ -20,7 +20,9 @@ function memory(initial: string): Storage {
 
 function desktop(write: (text: string | null) => Promise<void>): void {
   Reflect.set(globalThis, "window", {
-    __markhorShell: { shortcutsFile: { read: () => Promise.resolve(null), write } },
+    __markhorShell: {
+      shortcutsFile: { read: () => Promise.resolve(null), write },
+    },
   });
 }
 
@@ -33,6 +35,30 @@ test("a failed file write is reported and storage rolls back", async () => {
 
   assert.equal(result.ok, false);
   assert.equal(storage.getItem(SHORTCUTS_KEY), '{"old":"x"}');
+});
+
+test("a failed earlier save cannot overwrite a later one", async () => {
+  const storage = memory('{"old":"x"}');
+  const writes: Array<(failed: boolean) => void> = [];
+
+  desktop(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        writes.push((failed) => (failed ? reject(new Error("disk full")) : resolve()));
+      }),
+  );
+
+  const first = persisted(storage, () => writeSaved(storage, { "chat.new": "Mod+j" }));
+  const second = persisted(storage, () => writeSaved(storage, { "chat.new": "Mod+k" }));
+
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  writes[0]?.(true);
+  assert.equal((await first).ok, false);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  writes[1]?.(false);
+
+  assert.deepEqual(await second, { ok: true });
+  assert.match(String(storage.getItem(SHORTCUTS_KEY)), /Mod\+k/);
 });
 
 test("a saved file write reports success", async () => {

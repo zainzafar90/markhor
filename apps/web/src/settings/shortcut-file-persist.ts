@@ -4,8 +4,22 @@ import type { SaveResult } from "../shortcuts/shortcut-store.ts";
 
 const FILE_FAILED = "The shortcuts file could not be saved";
 
+let queue: Promise<unknown> = Promise.resolve();
+
+/* saves run one at a time */
+export function persisted(
+  storage: ShortcutStorage | null,
+  write: () => SaveResult,
+): Promise<SaveResult> {
+  const next = queue.then(() => persistOne(storage, write));
+
+  queue = next.catch(() => undefined);
+
+  return next;
+}
+
 /* failed file write restores old value */
-export async function persisted(
+async function persistOne(
   storage: ShortcutStorage | null,
   write: () => SaveResult,
 ): Promise<SaveResult> {
