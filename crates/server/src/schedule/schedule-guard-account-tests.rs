@@ -1,5 +1,7 @@
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::schedule_plan::ScheduleTarget;
 use markhor_contract::schedule_task::ScheduleCreator;
+use markhor_contract::write::ConversationMode;
 use rusqlite::{Connection, params};
 
 use crate::schedule::guards::{Skip, check_guards};
@@ -140,6 +142,52 @@ async fn the_chats_own_account_signing_out_skips_the_run() {
     let (_dir, store, task) = account_chat().await;
 
     end_signed_out(&store, Some(ACCOUNT)).await;
+
+    assert_eq!(verdict(&store, task).await, Some(Skip::SignedOut));
+}
+
+#[tokio::test]
+async fn a_signed_out_project_default_account_skips_a_new_chat_task() {
+    let (_dir, store, task) = account_chat().await;
+    let project = ProjectId::new_v7();
+    let target = ScheduleTarget::NewChat {
+        project_id: project,
+        mode: ConversationMode::InFolder,
+        harness: None,
+        acp_agent: None,
+        model: None,
+        effort: None,
+    };
+
+    store
+        .write(move |tx| {
+            tx.execute(
+                "INSERT INTO projects (project_id, name, path, default_harness, created_at,
+                     last_active_at, default_account_id)
+                 VALUES (?1, 'p', '/tmp', 'claude', 'now', 'now', ?2)",
+                params![project.to_string(), ACCOUNT],
+            )?;
+            tx.execute(
+                "UPDATE schedule_tasks SET target = ?2 WHERE task_id = ?1",
+                params![task.to_string(), serde_json::to_string(&target).unwrap()],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+    end_signed_out(&store, Some(ACCOUNT)).await;
+    store
+        .write(|tx| {
+            tx.execute(
+                "UPDATE conversations SET harness = 'claude' WHERE conversation_id = 'other'",
+                [],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
 
     assert_eq!(verdict(&store, task).await, Some(Skip::SignedOut));
 }

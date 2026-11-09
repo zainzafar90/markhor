@@ -10,6 +10,7 @@ use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::conversation::controls::parse_mode;
 use crate::op_error::OpError;
+use crate::project::defaults::chat_account;
 use crate::project::row::find_project;
 use crate::schedule::task_row::TaskRow;
 use crate::usage::limits_record::stored_limits;
@@ -102,20 +103,23 @@ pub fn limit_nearly_used(
     }))
 }
 
-pub fn project_harness(
-    conn: &Connection,
-    target: &ScheduleTarget,
-) -> Result<Option<Harness>, OpError> {
+pub fn project_whose(conn: &Connection, target: &ScheduleTarget) -> Result<Option<Whose>, OpError> {
     match target {
         ScheduleTarget::NewChat {
-            harness: Some(harness),
-            ..
-        } => Ok(Some(*harness)),
-        ScheduleTarget::NewChat {
             project_id,
-            harness: None,
+            harness,
             ..
-        } => Ok(find_project(conn, *project_id)?.map(|stored| stored.project.default_harness)),
+        } => {
+            let Some(stored) = find_project(conn, *project_id)? else {
+                return Ok(harness.map(|harness| (harness, None)));
+            };
+            let harness = harness.unwrap_or(stored.project.default_harness);
+
+            Ok(Some((
+                harness,
+                chat_account(conn, &stored.project, harness)?,
+            )))
+        }
         ScheduleTarget::Chat { .. } => Ok(None),
     }
 }
