@@ -1,91 +1,50 @@
 use std::collections::HashMap;
-use std::time::Duration;
 
 use markhor_contract::subagent_facts::SubagentFacts;
-use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
-use tokio::time::Instant;
-
-pub const WRITE_INTERVAL: Duration = Duration::from_millis(500);
+use markhor_contract::subagent_update::SubagentUpdate;
 
 pub type Ready = (String, SubagentFacts);
 
-struct Trail {
-    facts: SubagentFacts,
-    written_at: Instant,
-    dirty: bool,
-}
-
-/* running progress writes at most once per interval per call */
+/* writes only on a new step or a status change */
 #[derive(Default)]
 pub struct SubagentHold {
-    trails: HashMap<String, Trail>,
+    known: HashMap<String, SubagentFacts>,
 }
 
 impl SubagentHold {
-    pub fn push(&mut self, update: &SubagentUpdate, now: Instant) -> Option<Ready> {
+    pub fn push(&mut self, update: &SubagentUpdate) -> Option<Ready> {
         if update.tool_id.is_empty() {
             return None;
         }
 
-        let trail = self
-            .trails
-            .entry(update.tool_id.clone())
-            .and_modify(|known| known.facts.apply(update))
-            .or_insert_with(|| Trail {
-                facts: SubagentFacts::started(update),
-                written_at: now.checked_sub(WRITE_INTERVAL).unwrap_or(now),
-                dirty: true,
-            });
+        let facts = match self.known.get_mut(&update.tool_id) {
+            Some(facts) => {
+                let (steps, status) = (facts.steps.clone(), facts.status);
 
-        trail.dirty = true;
+                facts.apply(update);
 
-        let ended = update.status != SubagentStatus::Running;
+                if facts.steps == steps && facts.status == status {
+                    return None;
+                }
 
-        if !ended && now.duration_since(trail.written_at) < WRITE_INTERVAL {
-            return None;
-        }
+                facts
+            }
+            None => self
+                .known
+                .entry(update.tool_id.clone())
+                .or_insert_with(|| SubagentFacts::started(update)),
+        };
 
-        Some(write(&update.tool_id, trail, now))
+        Some((update.tool_id.clone(), facts.clone()))
     }
-
-    pub fn deadline(&self) -> Option<Instant> {
-        self.trails
-            .values()
-            .filter(|trail| trail.dirty)
-            .map(|trail| trail.written_at + WRITE_INTERVAL)
-            .min()
-    }
-
-    pub fn take_due(&mut self, now: Instant) -> Vec<Ready> {
-        self.trails
-            .iter_mut()
-            .filter(|(_, trail)| trail.dirty && trail.written_at + WRITE_INTERVAL <= now)
-            .map(|(tool_id, trail)| write(tool_id, trail, now))
-            .collect()
-    }
-
-    /* the run is ending: nothing stays held */
-    pub fn take_all(&mut self, now: Instant) -> Vec<Ready> {
-        self.trails
-            .iter_mut()
-            .filter(|(_, trail)| trail.dirty)
-            .map(|(tool_id, trail)| write(tool_id, trail, now))
-            .collect()
-    }
-}
-
-fn write(tool_id: &str, trail: &mut Trail, now: Instant) -> Ready {
-    trail.dirty = false;
-    trail.written_at = now;
-
-    (tool_id.to_owned(), trail.facts.clone())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use markhor_contract::subagent_update::SubagentStatus;
 
-    fn running(tool: &str) -> SubagentUpdate {
+    fn running(tool: &str, uses: u32) -> SubagentUpdate {
         SubagentUpdate {
             tool_id: "t1".into(),
             task_id: "a1".into(),
@@ -93,38 +52,38 @@ mod tests {
             description: String::new(),
             summary: None,
             last_tool: Some(tool.into()),
-            tool_uses: 1,
+            tool_uses: uses,
             total_tokens: 1,
         }
     }
 
-    #[tokio::test(start_paused = true)]
-    async fn rapid_progress_is_held_then_written_once_with_every_step() {
+    #[test]
+    fn a_hundred_frames_with_no_new_tool_write_nothing_extra() {
         let mut hold = SubagentHold::default();
-        let start = Instant::now();
+        let writes = (0..100)
+            .filter_map(|uses| hold.push(&running("Read", uses)))
+            .count();
 
-        assert!(hold.push(&running("Read"), start).is_some());
-        assert!(hold.push(&running("Grep"), start).is_none());
-        assert!(hold.push(&running("Edit"), start).is_none());
-        assert_eq!(hold.deadline(), Some(start + WRITE_INTERVAL));
-        assert!(hold.take_due(start).is_empty());
-
-        let due = hold.take_due(start + WRITE_INTERVAL);
-
-        assert_eq!(due[0].1.steps, ["Read", "Grep", "Edit"]);
-        assert_eq!(hold.deadline(), None);
+        assert_eq!(writes, 1);
     }
 
-    #[tokio::test(start_paused = true)]
-    async fn an_end_writes_at_once() {
+    #[test]
+    fn a_new_step_and_an_end_each_write_with_the_latest_counts() {
         let mut hold = SubagentHold::default();
-        let start = Instant::now();
-        let mut end = running("Read");
+        let mut end = running("Grep", 9);
 
-        hold.push(&running("Read"), start);
+        hold.push(&running("Read", 1));
+
+        let step = hold.push(&running("Grep", 2)).unwrap();
 
         end.status = SubagentStatus::Completed;
 
-        assert!(hold.push(&end, start).is_some());
+        let last = hold.push(&end).unwrap();
+
+        assert_eq!((step.1.steps.len(), step.1.tool_uses), (2, 2));
+        assert_eq!(
+            (last.1.status, last.1.tool_uses),
+            (SubagentStatus::Completed, 9)
+        );
     }
 }

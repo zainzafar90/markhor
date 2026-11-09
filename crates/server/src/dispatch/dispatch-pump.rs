@@ -100,7 +100,6 @@ impl Pump<'_> {
 
         loop {
             let flush_at = self.coalescer.deadline();
-            let subagents_at = self.subagents.deadline();
 
             tokio::select! {
                 biased;
@@ -114,7 +113,6 @@ impl Pump<'_> {
                 }
                 () = sleep_until(give_up_at.unwrap_or_else(Instant::now)), if give_up_at.is_some() => {
                     self.flush().await?;
-                    self.flush_subagents().await?;
 
                     return Ok(RunOutcome::Ended {
                         status: RunEndStatus::Interrupted,
@@ -125,20 +123,15 @@ impl Pump<'_> {
                 () = sleep_until(flush_at.unwrap_or_else(Instant::now)), if flush_at.is_some() => {
                     self.flush().await?;
                 }
-                () = sleep_until(subagents_at.unwrap_or_else(Instant::now)), if subagents_at.is_some() => {
-                    self.flush_subagents_due().await?;
-                }
                 event = handle.events.recv() => {
                     let Some(event) = event else {
                         self.flush().await?;
-                        self.flush_subagents().await?;
 
                         return Ok(closed_outcome(self.saw_session || self.saw_output));
                     };
 
                     if let Some(outcome) = self.apply(event).await? {
                         self.flush().await?;
-                        self.flush_subagents().await?;
 
                         return Ok(outcome);
                     }

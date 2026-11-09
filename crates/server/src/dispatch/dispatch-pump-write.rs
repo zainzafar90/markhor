@@ -55,26 +55,10 @@ impl Pump<'_> {
         &mut self,
         update: &SubagentUpdate,
     ) -> Result<(), OpError> {
-        match self.subagents.push(update, Instant::now()) {
+        match self.subagents.push(update) {
             Some(ready) => self.write_subagent(ready).await,
             None => Ok(()),
         }
-    }
-
-    pub(super) async fn flush_subagents_due(&mut self) -> Result<(), OpError> {
-        for ready in self.subagents.take_due(Instant::now()) {
-            self.write_subagent(ready).await?;
-        }
-
-        Ok(())
-    }
-
-    pub(super) async fn flush_subagents(&mut self) -> Result<(), OpError> {
-        for ready in self.subagents.take_all(Instant::now()) {
-            self.write_subagent(ready).await?;
-        }
-
-        Ok(())
     }
 
     async fn write_subagent(&self, (tool_id, facts): Ready) -> Result<(), OpError> {
