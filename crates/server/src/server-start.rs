@@ -39,6 +39,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let listen_settings = ListenSettings::from(&config);
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
+
+    markhor_run_cgroup::use_data_dir(&config.data_dir);
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
 
     let attachments = AttachmentDir::open(&config.data_dir)

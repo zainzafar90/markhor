@@ -24,7 +24,7 @@ fn a_lease_is_created_once_and_named_by_its_run() {
 
     assert_eq!(first, again);
     assert_eq!(first, RunCgroup::named(base.path(), "r1"));
-    assert!(base.path().join("markhor-run-r1").is_dir());
+    assert!(base.path().join("markhor-run-local-r1").is_dir());
 }
 
 #[test]
@@ -41,7 +41,7 @@ fn kill_writes_one_and_populated_reads_the_events_file() {
     std::fs::write(base.path().join("cgroup.procs"), "").unwrap();
 
     let lease = RunCgroup::create_in(base.path(), "r2").unwrap();
-    let dir = base.path().join("markhor-run-r2");
+    let dir = base.path().join("markhor-run-local-r2");
 
     assert!(!lease.populated().unwrap());
 
@@ -62,7 +62,7 @@ fn the_joiner_writes_zero_into_the_leases_procs_file() {
     std::fs::write(base.path().join("cgroup.procs"), "").unwrap();
 
     let lease = RunCgroup::create_in(base.path(), "r3").unwrap();
-    let procs = base.path().join("markhor-run-r3/cgroup.procs");
+    let procs = base.path().join("markhor-run-local-r3/cgroup.procs");
 
     std::fs::write(&procs, "").unwrap();
 
@@ -73,7 +73,7 @@ fn the_joiner_writes_zero_into_the_leases_procs_file() {
 #[test]
 fn the_sweep_kills_populated_leases_and_ignores_other_entries() {
     let base = tempfile::tempdir().unwrap();
-    let busy = base.path().join("markhor-run-busy");
+    let busy = base.path().join("markhor-run-local-busy");
     let other = base.path().join("system.slice");
 
     std::fs::create_dir(&busy).unwrap();
@@ -86,4 +86,29 @@ fn the_sweep_kills_populated_leases_and_ignores_other_entries() {
         "1"
     );
     assert!(other.is_dir());
+}
+
+#[test]
+fn the_sweep_leaves_another_servers_leases_alone() {
+    let base = tempfile::tempdir().unwrap();
+    let mine = RunCgroup::named(base.path(), "r1");
+    let theirs = base.path().join("markhor-run-0123456789abcdef-r2");
+
+    std::fs::create_dir(&mine.dir).unwrap();
+    std::fs::create_dir(&theirs).unwrap();
+    std::fs::write(mine.dir.join("cgroup.events"), "populated 1\n").unwrap();
+    std::fs::write(theirs.join("cgroup.events"), "populated 1\n").unwrap();
+
+    assert_eq!(sweep_leases(base.path()).unwrap(), 1);
+    assert!(mine.dir.join("cgroup.kill").exists());
+    assert!(!theirs.join("cgroup.kill").exists());
+}
+
+#[test]
+fn a_namespace_is_stable_per_data_folder_and_differs_between_them() {
+    let one = namespace_of(Path::new("/data/one"));
+
+    assert_eq!(one, namespace_of(Path::new("/data/one")));
+    assert_ne!(one, namespace_of(Path::new("/data/two")));
+    assert_eq!(one.len(), 16);
 }

@@ -42,7 +42,10 @@ mod tests {
     #[tokio::test]
     async fn a_dead_servers_populated_lease_is_killed_at_boot() {
         let base = tempfile::tempdir().unwrap();
-        let lease = base.path().join("markhor-run-r1");
+        let lease = base.path().join(format!(
+            "markhor-run-{}-r1",
+            markhor_run_cgroup::namespace()
+        ));
 
         std::fs::create_dir(&lease).unwrap();
         std::fs::write(lease.join("cgroup.events"), "populated 1\n").unwrap();

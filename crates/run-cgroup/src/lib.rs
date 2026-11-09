@@ -3,6 +3,11 @@ use std::io;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
+#[path = "run-cgroup-namespace.rs"]
+mod namespace_id;
+
+pub use namespace_id::{namespace, namespace_of, use_data_dir};
+
 const PREFIX: &str = "markhor-run-";
 const CGROUP_ROOT: &str = "/sys/fs/cgroup";
 
@@ -40,7 +45,7 @@ impl RunCgroup {
     /* no mkdir: the path only */
     pub fn named(base: &Path, run_id: &str) -> Self {
         Self {
-            dir: base.join(format!("{PREFIX}{run_id}")),
+            dir: base.join(format!("{}{run_id}", lease_prefix())),
         }
     }
 
@@ -117,14 +122,19 @@ fn join_self(procs: &CString) -> io::Result<()> {
     }
 }
 
-/* boot: every lease left by a dead server */
+fn lease_prefix() -> String {
+    format!("{PREFIX}{}-", namespace())
+}
+
+/* boot: this data folder's leases left by a dead server */
 pub fn sweep_leases(base: &Path) -> io::Result<usize> {
+    let prefix = lease_prefix();
     let mut killed = 0;
 
     for entry in std::fs::read_dir(base)? {
         let entry = entry?;
 
-        if !entry.file_name().to_string_lossy().starts_with(PREFIX) {
+        if !entry.file_name().to_string_lossy().starts_with(&prefix) {
             continue;
         }
 

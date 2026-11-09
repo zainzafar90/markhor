@@ -62,7 +62,7 @@ mod tests {
     #[tokio::test]
     async fn the_child_joins_its_lease_before_it_runs() {
         let base = tempfile::tempdir().unwrap();
-        let procs = base.path().join("markhor-run-r1/cgroup.procs");
+        let procs = base.path().join("markhor-run-local-r1/cgroup.procs");
 
         std::fs::write(base.path().join("cgroup.procs"), "").unwrap();
 
