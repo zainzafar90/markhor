@@ -24,7 +24,7 @@ type LoginHooks = {
   onClosed?(): void;
 };
 
-/* leaving the screen closes the shell it opened */
+/* shell follows the connection, not the session wrapper */
 export function useLoginTerminal(
   session: AppSession,
   command: string | null,
@@ -35,8 +35,18 @@ export function useLoginTerminal(
   const [problem, setProblem] = useState<string | null>(null);
   const shellRef = useRef<LoginShell | null>(null);
 
+  const { api } = session;
+  const [owner, setOwner] = useState(api);
+
+  if (owner !== api) {
+    setOwner(api);
+    setTerminalId(null);
+    setBusy(false);
+    setProblem(null);
+  }
+
   useEffect(() => {
-    const shell = createLoginShell(session.api);
+    const shell = createLoginShell(api);
 
     shellRef.current = shell;
 
@@ -44,7 +54,7 @@ export function useLoginTerminal(
       shellRef.current = null;
       shell.dispose();
     };
-  }, [session]);
+  }, [api]);
 
   async function run(): Promise<void> {
     const shell = shellRef.current;
