@@ -86,6 +86,21 @@ async fn a_missing_folder_is_an_error() {
     assert!(list_paths(&dir.path().join("gone")).await.is_err());
 }
 
+#[test]
+fn only_grep_exits_zero_and_one_are_a_listing() {
+    let exit = |code| Listed {
+        success: code == Some(0),
+        code,
+        stdout: Vec::new(),
+        stderr: "fatal".to_owned(),
+    };
+
+    assert!(grep_exit_ok(&exit(Some(0))).is_ok());
+    assert!(grep_exit_ok(&exit(Some(1))).is_ok());
+    assert!(grep_exit_ok(&exit(Some(128))).is_err());
+    assert!(grep_exit_ok(&exit(None)).is_err());
+}
+
 fn listing(names: impl Iterator<Item = String>) -> Vec<u8> {
     names
         .map(|name| format!("{name}\0"))

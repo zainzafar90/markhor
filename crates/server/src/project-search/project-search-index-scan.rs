@@ -6,8 +6,9 @@ use regex_automata::meta::Cache;
 
 use crate::git::capped::Flow;
 use crate::project_search::index_entry::{Entry, Index};
-use crate::project_search::index_load::{Safe, read_rel, unchanged};
+use crate::project_search::index_load::{read_rel, unchanged};
 use crate::project_search::index_match::Matcher;
+use crate::project_search::index_safe::Safe;
 use crate::project_search::parse::{MAX_COUNT, Record};
 
 /* clock and cancel flag checked per this many */
@@ -29,7 +30,7 @@ pub enum Done {
     Cancelled,
 }
 
-/* a matching file is rechecked against disk first */
+/* cached text trusted only while unchanged */
 pub fn scan(
     index: &Index,
     ctx: &Scan,
@@ -78,10 +79,15 @@ pub fn in_scope(path: &str, within: Option<&str>) -> bool {
 fn file_records(entry: &Entry, ctx: &Scan, safe: &mut Safe, cache: &mut Cache) -> Vec<Record> {
     let disk;
     let text: &[u8] = match &entry.text {
-        Some(text) if !ctx.matcher.is_match(cache, text) => return Vec::new(),
-        Some(text) if unchanged(ctx.root, entry) => text,
+        Some(text) if unchanged(ctx.root, entry) => {
+            if !ctx.matcher.is_match(cache, text) {
+                return Vec::new();
+            }
+
+            text
+        }
         _ => {
-            let Some(bytes) = read_rel(ctx.root, safe, &entry.path) else {
+            let Some(bytes) = read_rel(safe, &entry.path) else {
                 return Vec::new();
             };
 

@@ -44,6 +44,7 @@ impl From<ToolError> for ListFailed {
 
 struct Listed {
     success: bool,
+    code: Option<i32>,
     stdout: Vec<u8>,
     stderr: String,
 }
@@ -80,12 +81,18 @@ pub async fn list_scoped(root: &Path, scope: Option<&str>) -> Result<Vec<String>
 
     let listed = run(root, NO_REPO).await?;
 
-    /* grep exits 1 when nothing matched */
-    if !listed.success && !listed.stdout.is_empty() {
-        return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
-    }
+    grep_exit_ok(&listed)?;
 
     raw_paths(&listed.stdout, scope).map(utf8_sorted)
+}
+
+/* grep exits 1 when nothing matched */
+fn grep_exit_ok(listed: &Listed) -> Result<(), ListFailed> {
+    if matches!(listed.code, Some(0 | 1)) {
+        return Ok(());
+    }
+
+    Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)))
 }
 
 async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
@@ -116,6 +123,7 @@ async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
 
         Ok(Listed {
             success: output.status.success(),
+            code: output.status.code(),
             stdout,
             stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
         })

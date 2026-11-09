@@ -3,6 +3,7 @@ use std::time::Duration;
 use super::*;
 use crate::project_search::index_entry::Budget;
 use crate::project_search::index_load::load_all;
+use crate::project_search::index_safe::Safe;
 use crate::project_search::request::SearchRequest;
 
 fn request(text: &str) -> SearchRequest {
@@ -144,6 +145,22 @@ fn the_sink_can_stop_the_scan_and_a_cancel_flag_ends_it() {
     assert_eq!(
         scan(&index, &ctx, &mut safe, &mut |_| Flow::Continue),
         Done::Cancelled
+    );
+}
+
+#[test]
+fn a_cached_nonmatching_file_that_gains_a_match_is_found() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("a.txt"), "other\n").unwrap();
+
+    let index = index_of(dir.path(), &["a.txt"], 1 << 20);
+
+    std::fs::write(dir.path().join("a.txt"), "other\nneedle here\n").unwrap();
+
+    assert_eq!(
+        run(&index, dir.path(), "needle", None),
+        [("a.txt".to_owned(), 2)]
     );
 }
 

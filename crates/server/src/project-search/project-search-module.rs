@@ -21,6 +21,8 @@ pub mod index_load;
 pub mod index_match;
 #[path = "project-search-index-run.rs"]
 pub mod index_run;
+#[path = "project-search-index-safe.rs"]
+pub mod index_safe;
 #[path = "project-search-index-scan.rs"]
 pub mod index_scan;
 #[path = "project-search-index-state.rs"]
