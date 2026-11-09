@@ -15,7 +15,7 @@ pub struct Entry {
     pub oid: String,
 }
 
-/* absent paths are left out; keys are the shown names */
+/* absent paths omitted; keys are shown names */
 pub async fn entries(
     store: &GitEnv,
     tree: &str,
@@ -45,7 +45,7 @@ pub async fn entries(
     Ok(found)
 }
 
-/* a name that is not utf-8 must be one we asked for */
+/* non-utf-8 names must be ones we asked for */
 fn parse_record(
     record: &[u8],
     (asked, names): (&[String], &Names),

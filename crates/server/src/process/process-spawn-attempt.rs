@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
-/* written before the agent can exist; kept until the run ends */
+/* written before the agent exists; kept until run ends */
 pub fn record_spawn_attempt(conn: &Connection, run_id: RunId) -> Result<(), OpError> {
     let at = now(conn)?;
 

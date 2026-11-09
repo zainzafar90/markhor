@@ -11,7 +11,7 @@ pub struct Names {
 }
 
 impl Names {
-    /* Err: one shown name stands for two different files */
+    /* Err: one shown name, two different files */
     pub fn note(&mut self, shown: &str, bytes: Option<Vec<u8>>) -> Result<(), String> {
         if !shown.contains('\u{fffd}') {
             return Ok(());
@@ -31,7 +31,7 @@ impl Names {
         }
     }
 
-    /* exact bytes of the file; the shown text when valid */
+    /* exact file bytes; shown text when valid */
     pub fn bytes<'a>(&'a self, shown: &'a str) -> &'a [u8] {
         self.raw.get(shown).map_or(shown.as_bytes(), Vec::as_slice)
     }
@@ -52,7 +52,7 @@ impl Names {
         restorable(shown) || (!shown.contains('\n') && self.is_raw(shown))
     }
 
-    /* only names that need bytes, for the restore log */
+    /* only names needing bytes, for restore log */
     pub fn raw_of(&self, shown: &str) -> Option<&[u8]> {
         self.raw
             .get(shown)

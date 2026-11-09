@@ -23,7 +23,7 @@ fn bounded(line: &str) -> String {
     line.chars().take(MAX_MESSAGE_CHARS).collect()
 }
 
-/* a running update has no result yet; skip it */
+/* a running update has no result yet */
 pub fn save_update(
     conn: &Connection,
     harness: Harness,
@@ -54,7 +54,7 @@ pub fn save_update(
     Ok(())
 }
 
-/* the output tail is not kept; it reads empty */
+/* output tail is not kept; reads empty */
 pub fn load_update(
     conn: &Connection,
     harness: Harness,

@@ -4,7 +4,7 @@ use crate::op_error::OpError;
 
 pub const V_NAME_BYTES: i64 = 57;
 
-/* exact bytes only for names that are not utf-8; safe twice */
+/* exact bytes only for non-utf-8 names; safe twice */
 const COLUMNS: [(&str, &str); 3] = [
     ("checkpoint_files", "path_bytes"),
     ("checkpoint_files", "from_path_bytes"),

@@ -1,6 +1,6 @@
 pub const V_RUN_SPAWNS: i64 = 58;
 
-/* v58; safe twice; running runs may hold an agent */
+/* safe twice; running runs may hold an agent */
 pub const RUN_SPAWNS_DDL: &str = "
 CREATE TABLE IF NOT EXISTS run_spawns (
     run_id TEXT PRIMARY KEY REFERENCES run_dispatches (run_id),

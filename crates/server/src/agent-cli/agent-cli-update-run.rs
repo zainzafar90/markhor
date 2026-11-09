@@ -91,7 +91,7 @@ async fn save_result(job: &UpdateJob) {
     }
 }
 
-/* the program that ran: the agent itself, npm, brew */
+/* program that ran: agent, npm or brew */
 fn method_of(program: &Path) -> String {
     program
         .file_name()
