@@ -1,5 +1,6 @@
 .deck-machines {
   --machine-tile: 22px;
+  --machine-gap: 6px;
   --machine-ring: var(--bg-sidebar);
 
   position: relative;
@@ -32,7 +33,7 @@
 }
 
 .deck-machine-stack .deck-machine + .deck-machine {
-  margin-left: -6px;
+  margin-left: var(--machine-gap);
 }
 
 .deck-machine .connection {
