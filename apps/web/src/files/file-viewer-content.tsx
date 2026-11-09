@@ -121,7 +121,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
         <button type="button" className="button" onClick={() => void copyPath()}>
           <span aria-live="polite">{copied ? copyLabel(copied) : "Copy path"}</span>
         </button>
-        <button type="button" className="button primary" onClick={insert}>
+        <button type="button" className="button" onClick={insert}>
           Insert into message
         </button>
         {editable && editor.launch === null && (
