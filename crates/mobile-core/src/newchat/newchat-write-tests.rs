@@ -146,3 +146,43 @@ async fn a_restored_sheet_sees_the_create_under_way_and_waits_for_it() {
 
     assert_eq!(chat, ids.0.to_string());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_resumed_start_keeps_its_acp_agent_model_and_base() {
+    let first = rig_in(tempfile::tempdir().unwrap(), |_, _| down());
+    let pairing = pairing_id(&first);
+    let facts = first.session.pairing_facts().unwrap();
+    let ids = (
+        markhor_contract::ids::ConversationId::new_v7(),
+        markhor_contract::ids::CommandId::new_v7(),
+    );
+    let mut chat = input();
+
+    chat.harness = markhor_contract::harness::Harness::Acp;
+    chat.acp_agent = Some(markhor_contract::acp_agent::AcpAgentId::parse("gemini").unwrap());
+    chat.model = Some("fast".into());
+    chat.base = Some("develop".into());
+
+    first.session.save_intent(&chat, ids, &facts).unwrap();
+    first.session.outbox.end_attempt(&ids.1.to_string());
+
+    let Rig { _dir, session, .. } = first;
+
+    drop(session);
+
+    let relaunched = rig_in(_dir, |_, _| down());
+
+    relaunched
+        .session
+        .lock()
+        .pairing
+        .as_mut()
+        .unwrap()
+        .pairing_id = pairing;
+
+    let resumed = relaunched.session.resumed_new_chat().unwrap();
+
+    assert_eq!(resumed.acp_agent.as_deref(), Some("gemini"));
+    assert_eq!(resumed.model.as_deref(), Some("fast"));
+    assert_eq!(resumed.base_branch.as_deref(), Some("develop"));
+}

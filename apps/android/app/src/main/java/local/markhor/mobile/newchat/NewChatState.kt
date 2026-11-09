@@ -81,6 +81,7 @@ class NewChatState {
         agent = input.agent
         acpAgent = input.acpAgent
         text = input.text
+        picks.recover(input.model, input.base)
     }
 
     /* the draft keeps its server; the person must pick another */

@@ -21,6 +21,9 @@ impl Session {
             text: request.text,
             project_id: request.project.map(|id| id.to_string()),
             agent: agent_kind(request.harness),
+            acp_agent: request.acp_agent.map(|id| id.to_string()),
+            model: request.model,
+            base_branch: request.base,
             attachment_ids: request
                 .attachments
                 .iter()

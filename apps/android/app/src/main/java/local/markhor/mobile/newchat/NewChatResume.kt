@@ -8,7 +8,7 @@ fun resumeStart(starter: NewChatStarter, saved: ResumedNewChat?, serverId: Strin
         return false
     }
 
-    starter.begin(StartInput(serverId, saved.projectId, saved.agent, saved.text)) { await(saved.chatId) }
+    starter.begin(StartInput(serverId, saved.projectId, saved.agent, saved.text, saved.model, saved.baseBranch, saved.acpAgent)) { await(saved.chatId) }
 
     return true
 }

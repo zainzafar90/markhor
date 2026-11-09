@@ -52,6 +52,9 @@ pub struct ResumedNewChat {
     pub project_id: Option<String>,
     pub agent: AgentKind,
     pub attachment_ids: Vec<String>,
+    pub acp_agent: Option<String>,
+    pub model: Option<String>,
+    pub base_branch: Option<String>,
 }
 
 /* absent fields keep the server's own choice */
