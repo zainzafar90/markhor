@@ -12,7 +12,7 @@ import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
 @Composable
-fun NewChatModelMenu(picks: NewChatPicks) {
+fun NewChatModelMenu(picks: NewChatPicks, modifier: Modifier = Modifier) {
     val colors = Design.colors
 
     if (offersModels(picks.models)) {
@@ -22,8 +22,8 @@ fun NewChatModelMenu(picks: NewChatPicks) {
         }
         val sections = if (picks.offersDefaultModel) listOf(MenuSection(null, listOf(default))) + groups else groups
 
-        ChoiceMenu("Model", sections) {
-            ZText(picks.modelTitle, TextKind.MetaStrong, colors.text, Modifier.widthIn(max = 160.dp), maxLines = 1)
+        ChoiceMenu("Model", sections, modifier) {
+            ZText(picks.modelTitle, TextKind.MetaStrong, colors.text, Modifier.widthIn(max = 160.dp).weight(1f, fill = false), maxLines = 1)
         }
     } else if (picks.modelsUnavailable) {
         ZText("Models unavailable", TextKind.MetaStrong, colors.faint, maxLines = 1)

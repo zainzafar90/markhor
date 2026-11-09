@@ -22,6 +22,10 @@ class NewChatPicks {
     var branch by mutableStateOf<String?>(null)
         private set
 
+    /* a recovered choice, applied once its list arrives */
+    private var wantedModel: String? = null
+    private var wantedBranch: String? = null
+
     val modelTitle: String get() = modelTitle(models, modelId)
 
     val branchTitle: String get() = branch ?: branches?.startsFrom ?: "Detached"
@@ -30,15 +34,36 @@ class NewChatPicks {
 
     fun isPicked(option: BranchOption): Boolean = option.name == (branch ?: branches?.startsFrom)
 
+    fun recover(model: String?, base: String?) {
+        wantedModel = model
+        wantedBranch = base
+        applyWanted()
+    }
+
+    private fun applyWanted() {
+        wantedModel?.takeIf { wanted -> models.any { it.id == wanted && !it.isDefault } }?.let {
+            modelId = it
+            wantedModel = null
+        }
+
+        wantedBranch?.takeIf { wanted -> branches?.branches?.any { it.name == wanted } == true }?.let {
+            branch = it.takeUnless { name -> name == branches?.startsFrom }
+            wantedBranch = null
+        }
+    }
+
     fun pick(option: ModelOption) {
+        wantedModel = null
         modelId = option.id.takeUnless { option.isDefault }
     }
 
     fun pickDefaultModel() {
+        wantedModel = null
         modelId = null
     }
 
     fun pick(option: BranchOption) {
+        wantedBranch = null
         branch = option.name.takeUnless { it == branches?.startsFrom }
     }
 
@@ -54,6 +79,8 @@ class NewChatPicks {
         if (modelId != null && models.none { it.id == modelId }) {
             modelId = null
         }
+
+        applyWanted()
     }
 
     fun modelsFailed() {
@@ -67,5 +94,6 @@ class NewChatPicks {
 
     fun branchesFound(found: BranchList?) {
         branches = found
+        applyWanted()
     }
 }

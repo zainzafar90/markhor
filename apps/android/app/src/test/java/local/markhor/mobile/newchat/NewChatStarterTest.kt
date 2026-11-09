@@ -57,7 +57,7 @@ class NewChatStarterTest {
     @Test
     fun aRestoredSheetShowsTheSavedStartAndRefusesANewOne() {
         val gate = CompletableDeferred<Result<String>>()
-        val saved = ResumedNewChat("chat-9", "hello", "p", AgentKind.CLAUDE, emptyList())
+        val saved = ResumedNewChat("chat-9", "hello", "p", AgentKind.CLAUDE, emptyList(), null, null, null)
         var created = 0
 
         assertTrue(resumeStart(starter, saved, "s") { gate.await() })

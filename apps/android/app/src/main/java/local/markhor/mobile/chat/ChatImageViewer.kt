@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.max
+import kotlin.math.min
 import local.markhor.mobile.ask.Load
 import local.markhor.mobile.ask.rememberLoad
 import local.markhor.mobile.design.Design
@@ -39,9 +41,10 @@ private const val MAX_ZOOM = 4f
 private const val DOUBLE_TAP_ZOOM = 2.5f
 
 /* a zoomed image never pans past its own edge */
-fun clampPan(pan: Offset, scale: Float, size: IntSize): Offset {
-    val x = size.width * (scale - 1f) / 2f
-    val y = size.height * (scale - 1f) / 2f
+fun clampPan(pan: Offset, scale: Float, size: IntSize, image: IntSize): Offset {
+    val fit = min(size.width.toFloat() / image.width, size.height.toFloat() / image.height)
+    val x = max(0f, image.width * fit * scale - size.width) / 2f
+    val y = max(0f, image.height * fit * scale - size.height) / 2f
 
     return Offset(pan.x.coerceIn(-x, x), pan.y.coerceIn(-y, y))
 }
@@ -69,6 +72,7 @@ private fun ZoomableImage(image: ImageBitmap, name: String) {
     var scale by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    val imageSize = IntSize(image.width, image.height)
 
     Image(
         image, name,
@@ -76,13 +80,13 @@ private fun ZoomableImage(image: ImageBitmap, name: String) {
             .pointerInput(Unit) {
                 detectTapGestures(onDoubleTap = {
                     scale = if (scale > 1f) 1f else DOUBLE_TAP_ZOOM
-                    pan = clampPan(pan, scale, size)
+                    pan = clampPan(pan, scale, size, imageSize)
                 })
             }
             .pointerInput(Unit) {
                 detectTransformGestures { _, shift, zoom, _ ->
                     scale = (scale * zoom).coerceIn(1f, MAX_ZOOM)
-                    pan = clampPan(pan + shift * scale, scale, size)
+                    pan = clampPan(pan + shift * scale, scale, size, imageSize)
                 }
             }
             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = pan.x, translationY = pan.y),

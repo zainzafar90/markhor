@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,7 +35,7 @@ data class MenuSection(val title: String?, val rows: List<MenuRow>)
 
 /* Material supplies the popup; rows use our tokens */
 @Composable
-fun ChoiceMenu(description: String, sections: List<MenuSection>, modifier: Modifier = Modifier, label: @Composable () -> Unit) {
+fun ChoiceMenu(description: String, sections: List<MenuSection>, modifier: Modifier = Modifier, label: @Composable RowScope.() -> Unit) {
     val colors = Design.colors
     val haptics = LocalHaptics.current
     var open by remember { mutableStateOf(false) }
