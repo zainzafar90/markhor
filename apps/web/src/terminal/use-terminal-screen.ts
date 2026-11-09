@@ -49,6 +49,8 @@ const FIRST: ScreenState = { ready: false, link: "connected", ended: null, notic
 
 export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
   const session = useAppSession();
+  const sessionRef = useLatest(session);
+  const { api } = session;
   const hostRef = useRef<HTMLDivElement>(null);
   const pumpRef = useRef<InputPump | null>(null);
   const sentSize = useRef("");
@@ -65,12 +67,12 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
     }
 
     sentSize.current = `${size.cols}x${size.rows}`;
-    void session.api.resizeTerminal(terminalId, size).then((result) => {
+    void api.resizeTerminal(terminalId, size).then((result) => {
       if (result.kind !== "ok") {
         sentSize.current = "";
       }
     });
-  }, [screenRef, session, terminalId]);
+  }, [screenRef, api, terminalId]);
 
   const sendRaw = useCallback((text: string) => {
     pumpRef.current?.write(new TextEncoder().encode(text));
@@ -114,10 +116,10 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
       });
       const pump = createInputPump({
         terminalId,
-        send: (body) => session.api.sendTerminalInput(terminalId, body),
+        send: (body) => api.sendTerminalInput(terminalId, body),
         onRefused: (notice) => setState((was) => ({ ...was, notice })),
       });
-      const stop = session.api.streamTerminal(terminalId, {
+      const stop = api.streamTerminal(terminalId, {
         onWrite: (bytes) => screen.write(bytes),
         onReset: (bytes, dropped) => screen.reset(bytes, dropped),
         onEnded: (ended) => setState((was) => ({ ...was, ended })),
@@ -127,7 +129,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
           latest.current.onGone();
         },
         onOff: () => latest.current.onOff(),
-        onUnauthorized: session.reportUnauthorized,
+        onUnauthorized: () => sessionRef.current.reportUnauthorized(),
         onFailed: (notice) => setState((was) => ({ ...was, notice })),
       });
       let settle = 0;
@@ -175,7 +177,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
       cancelled = true;
       cleanup();
     };
-  }, [terminalId, session, screenRef, latest, pushSize, sendText]);
+  }, [terminalId, api, sessionRef, screenRef, latest, pushSize, sendText]);
 
   return { hostRef, state, sendText, sendRaw };
 }

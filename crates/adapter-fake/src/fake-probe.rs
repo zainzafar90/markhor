@@ -54,6 +54,17 @@ impl<T> Queue<T> {
     }
 }
 
+impl<T> Queue<T> {
+    fn release(&self, answer: Result<T, ProbeError>) {
+        let sender = lock(&self.hanging).pop();
+
+        if let Some(sender) = sender {
+            /* a dropped asker needs no answer */
+            drop(sender.send(answer));
+        }
+    }
+}
+
 /* a sign-in ask and its done callback */
 pub struct LoginSeen {
     pub config_dir: Option<PathBuf>,
@@ -83,6 +94,11 @@ impl FakeProbes {
 
     pub fn push_commands(&self, plan: ProbePlan<Vec<AgentCommand>>) {
         lock(&self.commands.plans).push_back(plan);
+    }
+
+    /* answers the newest hanging commands probe */
+    pub fn release_commands(&self, answer: Result<Vec<AgentCommand>, ProbeError>) {
+        self.commands.release(answer);
     }
 
     pub fn push_login(&self, plan: ProbePlan<String>) {
