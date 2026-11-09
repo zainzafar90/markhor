@@ -14,7 +14,6 @@ use crate::wire::wire_api_chat as api;
 use crate::wire::wire_api_reads::PAGE_LIMIT;
 use crate::wire::wire_backoff::backoff_delay_ms;
 
-const MAX_PROMPT_PAGES: usize = 4;
 pub const LOAD_TRIES: u32 = 5;
 
 /* holds no chat while waiting; closing ends it */
@@ -117,21 +116,6 @@ impl ChatCtx {
                 self.changed(&[ChatChange::Header]);
 
                 Err(error)
-            }
-        }
-    }
-
-    /* the prompt may precede the tail; look back */
-    async fn find_prompt(self: &Arc<Self>) {
-        for _ in 0..MAX_PROMPT_PAGES {
-            let lost = {
-                let state = self.lock();
-
-                state.running && state.turn_text.is_none() && state.live.next_before.is_some()
-            };
-
-            if !lost || self.load_older_real().await.is_err() {
-                return;
             }
         }
     }

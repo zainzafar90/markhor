@@ -151,6 +151,7 @@ impl ChatCtx {
         live.loading = false;
         live.failure = None;
         state.running = page.active_run.is_some();
+        state.live.prompt_command = page.active_run.as_ref().and_then(|run| run.command_id);
         state.run_id = page.active_run.map(|run| run.run_id.to_string());
         state.turn_text = restored_turn_text(&state);
 

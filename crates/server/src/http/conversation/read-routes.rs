@@ -5,7 +5,7 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, header};
 use axum::response::IntoResponse;
-use markhor_contract::block::{BlockPage, ConversationList};
+use markhor_contract::block::{Block, BlockPage, ConversationList};
 use markhor_contract::ids::{BlobId, ConversationId};
 use markhor_contract::reply::EnvironmentInfo;
 use markhor_contract::search::SearchResults;
@@ -14,6 +14,7 @@ use serde::Deserialize;
 use crate::acp::reload::list_acp_agents;
 use crate::conversation::list::list_conversations;
 use crate::history::blob_read::read_blob;
+use crate::history::block_one::read_block;
 use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
 use crate::http::machine_name::machine_name;
@@ -128,6 +129,19 @@ pub async fn get_blocks(
     }
 
     Ok(Json(page))
+}
+
+pub async fn get_block(
+    State(app): State<Arc<App>>,
+    Path((conversation_id, block_id)): Path<(String, String)>,
+) -> Result<Json<Block>, ApiError> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+
+    read_block(&app.store, conversation_id, block_id)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
 }
 
 pub async fn get_search(

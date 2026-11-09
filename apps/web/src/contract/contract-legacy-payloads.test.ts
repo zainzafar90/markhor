@@ -8,6 +8,7 @@ import { readCopyAttachment } from "./workspace/attachment-contract.ts";
 import { readEvent } from "./run/event-contract.ts";
 import { readTurnList } from "./git/turn-diff-contract.ts";
 import { readTodoListReply } from "./run/todo-contract.ts";
+import { readBlockPage } from "./run/block-contract.ts";
 
 const LEGACY_DIR = new URL("../../../../crates/contract/fixtures/legacy/", import.meta.url);
 
@@ -55,4 +56,11 @@ test("a turn list without start facts reads them from the state", () => {
 
 test("a copy request without a destination keeps the owner", () => {
   assert.deepEqual(readCopyAttachment(legacy("attachment-copy-before-destination.json")), {});
+});
+
+test("an active run without its command reads without one", () => {
+  const page = readBlockPage(legacy("block-page-active-run-before-command.json"));
+
+  assert.equal(page.active_run?.command_id, undefined);
+  assert.ok(page.active_run?.run_id);
 });

@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use markhor_contract::agent_cli::AgentCliList;
 use markhor_contract::attachment::CopyAttachment;
+use markhor_contract::block::BlockPage;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
@@ -109,4 +110,12 @@ fn a_requeue_without_a_refusal_reason_still_parses() {
         envelope.event,
         Event::CommandRequeued { reason: None, .. }
     ));
+}
+
+#[test]
+fn an_active_run_without_its_command_still_parses() {
+    let page: BlockPage = legacy("block-page-active-run-before-command");
+    let run = page.active_run.unwrap();
+
+    assert_eq!(run.command_id, None);
 }

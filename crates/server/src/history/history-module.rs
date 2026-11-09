@@ -4,6 +4,8 @@ pub mod active_run;
 pub mod blob_read;
 #[path = "block-facts.rs"]
 pub mod block_facts;
+#[path = "block-one.rs"]
+pub mod block_one;
 #[path = "block-page.rs"]
 pub mod block_page;
 #[path = "block-row.rs"]
