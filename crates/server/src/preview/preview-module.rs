@@ -32,6 +32,11 @@ pub mod headers_response;
 pub mod landing;
 #[path = "preview-listener-check.rs"]
 pub mod listener_check;
+#[path = "preview-peer.rs"]
+pub mod peer;
+#[cfg(any(target_os = "linux", test))]
+#[path = "preview-peer-parse.rs"]
+pub mod peer_parse;
 #[path = "preview-permissions-policy.rs"]
 pub mod permissions_policy;
 #[path = "preview-probe.rs"]

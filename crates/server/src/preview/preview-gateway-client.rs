@@ -100,7 +100,9 @@ impl UpstreamPool {
             tracing::debug!(%error, "cannot set TCP_NODELAY on the upstream");
         }
 
-        match check.verify(upstream).await {
+        let ours = stream.local_addr().map_err(UpstreamError::Connect)?;
+
+        match check.verify(upstream, ours).await {
             Verdict::Holds => {}
             Verdict::Lost => return Err(UpstreamError::Lost),
             Verdict::Unreadable => return Err(UpstreamError::Unreadable),
