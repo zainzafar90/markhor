@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
@@ -85,6 +85,12 @@ function SignInCard(props: { session: AppSession; agent: AcpAgent }): ReactEleme
 /* Antigravity has its own card */
 export function AcpSignInCards(props: { session: AppSession }): ReactElement | null {
   const { environment } = useSyncSnapshot();
+  const { sync } = props.session;
+
+  useEffect(() => {
+    void sync.refreshEnvironment();
+  }, [sync]);
+
   const agents = (environment?.acp_agents ?? []).filter((agent) => agent.id !== "antigravity");
 
   if (agents.length === 0) {
