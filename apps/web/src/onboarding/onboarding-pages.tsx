@@ -80,6 +80,7 @@ export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] 
   return (
     <>
       <PageHead title="Your first project" line="A project is a folder on one of your machines." />
+      <AddFolderAgain />
       {props.projects.length > 0 && (
         <ul className="setup-rows">
           {props.projects.map((project) => (
@@ -89,7 +90,6 @@ export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] 
           ))}
         </ul>
       )}
-      <AddFolderAgain />
     </>
   );
 }

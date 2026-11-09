@@ -189,3 +189,5 @@ Zain took these picks:
 - Running agents as a separate OS user, and one place across the VPS and the Mac, stay open as design work.
 - Buttons default to soft corners, not pills.
 - The max-effort jet animation stays in the effort control.
+- Onboarding shows the folder picker above the added projects.
+- Read aloud sender provenance is dropped; its meaning was never set.
