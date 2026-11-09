@@ -13,7 +13,7 @@ use crate::handoff::sessions::find_entry;
 use crate::handoff::state::read_agent;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
-use crate::rewind::fork_tail::{later_run_ids, resolve_tail};
+use crate::rewind::fork_tail::{later_run_ids, tail_pin};
 use crate::rewind::plan::{Facts, read_facts};
 use crate::rewind::service::Rewinds;
 use crate::rewind::turns::{
@@ -159,29 +159,22 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 .map_err(|join| unsupported(format!("the cut check failed: {join}")))?
                 .map_err(|error| unsupported(error.to_string()))?;
 
-            SessionCut {
-                drops_run: Some(drops_run),
-                keep_until,
-                new_session_id,
-                single: source.only_next,
+            match keep_until {
+                Some(keep_until) => SessionCut {
+                    drops_run: Some(drops_run),
+                    keep_until: Some(keep_until),
+                    new_session_id,
+                    single: source.only_next,
+                },
+                /* nothing received after the kept turn */
+                None => tail_pin(rewinds, source, &session, new_session_id).await?,
             }
         }
         (None, Some(StoredCut::Fork { cut, .. })) => SessionCut {
             new_session_id,
             ..cut.clone()
         },
-        (None, _) => {
-            let tail = resolve_tail(rewinds, source, session.clone())
-                .await
-                .map_err(unsupported)?;
-
-            SessionCut {
-                drops_run: None,
-                keep_until: Some(tail),
-                new_session_id,
-                single: false,
-            }
-        }
+        (None, _) => tail_pin(rewinds, source, &session, new_session_id).await?,
     };
 
     Ok(StoredCut::Fork {

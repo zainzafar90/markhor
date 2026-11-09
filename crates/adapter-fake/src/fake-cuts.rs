@@ -15,6 +15,7 @@ pub struct FakeCuts {
     tails: Mutex<Vec<TailQuery>>,
     refusal: Mutex<Option<CutError>>,
     native_turns: AtomicBool,
+    no_boundary: AtomicBool,
 }
 
 impl FakeCuts {
@@ -24,6 +25,10 @@ impl FakeCuts {
 
     pub fn track_native_turns(&self) {
         self.native_turns.store(true, Ordering::SeqCst);
+    }
+
+    pub fn leave_boundary_open(&self) {
+        self.no_boundary.store(true, Ordering::SeqCst);
     }
 
     pub fn tracking(&self) -> bool {
@@ -58,6 +63,10 @@ impl FakeCuts {
         let point = format!("fake-cut:{}", query.drops_run);
 
         lock(&self.queries).push(query);
+
+        if self.no_boundary.load(Ordering::SeqCst) {
+            return Ok(None);
+        }
 
         Ok(Some(point))
     }

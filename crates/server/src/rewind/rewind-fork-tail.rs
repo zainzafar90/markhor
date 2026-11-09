@@ -1,5 +1,5 @@
-use markhor_contract::adapter::{CutError, TailQuery};
-use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::adapter::{CutError, SessionCut, TailQuery};
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 use rusqlite::{Connection, params};
 
 use crate::command::receipt::parse_uuid;
@@ -7,6 +7,7 @@ use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 use crate::rewind::fork_cut::Source;
 use crate::rewind::service::Rewinds;
+use markhor_contract::reply::ErrorCode;
 
 /* every later run, rewound or not, any agent */
 pub fn later_run_ids(
@@ -59,4 +60,23 @@ pub async fn resolve_tail(
     found
         .map_err(|join| format!("the tail check failed: {join}"))?
         .map_err(|error: CutError| error.to_string())
+}
+
+/* a cut with nothing dropped, held at the kept turn's end */
+pub async fn tail_pin(
+    rewinds: &Rewinds,
+    source: &Source,
+    session: &NativeSessionId,
+    new_session_id: NativeSessionId,
+) -> Result<SessionCut, OpError> {
+    let tail = resolve_tail(rewinds, source, session.clone())
+        .await
+        .map_err(|why| OpError::rejected(ErrorCode::Unsupported, why))?;
+
+    Ok(SessionCut {
+        drops_run: None,
+        keep_until: Some(tail),
+        new_session_id,
+        single: false,
+    })
 }
