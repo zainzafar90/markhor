@@ -29,7 +29,7 @@ pub(crate) fn note_held(cards: &mut [InboxCard], saved: &[StoredSend]) {
     }
 }
 
-/* unsent cards lead; a listed twin takes the notice */
+/* unsent cards lead; a listed twin keeps notice */
 pub(crate) fn merge_unsent(cards: &mut Vec<InboxCard>, unsent: Vec<InboxCard>) {
     let mut merged = Vec::with_capacity(unsent.len() + cards.len());
 
