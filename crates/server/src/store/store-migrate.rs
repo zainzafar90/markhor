@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 
 use crate::op_error::OpError;
-use crate::store::migrate_v22_on::migrate_from_v22;
+use crate::store::migrate_v22_on::STEPS_FROM_V22;
 use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
@@ -51,6 +51,65 @@ CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
 BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
 ";
 
+/* (version it reaches, step taking stored version) */
+pub type Step = fn(&Connection, i64) -> Result<(), OpError>;
+
+const STEPS_TO_V22: &[(i64, Step)] = &[
+    (2, |conn, _| {
+        conn.execute_batch(V1_CONVERSATIONS)?;
+        conn.execute_batch(V1_JOURNAL)?;
+        conn.execute_batch(&search_ddl())?;
+        conn.execute_batch(&search_backfill())?;
+        Ok(())
+    }),
+    (3, |conn, _| Ok(conn.execute_batch(APPROVALS_DDL)?)),
+    (4, |conn, _| Ok(conn.execute_batch(RUNS_DDL)?)),
+    (5, |conn, _| Ok(conn.execute_batch(RECOVERY_DDL)?)),
+    (6, |conn, _| Ok(conn.execute_batch(TITLES_DDL)?)),
+    (7, |conn, _| Ok(conn.execute_batch(QUESTIONS_DDL)?)),
+    (8, |conn, _| {
+        allow_projectless_journal(conn)?;
+        conn.execute_batch(WORKSPACE_DDL)?;
+        Ok(())
+    }),
+    (9, |conn, _| {
+        conn.execute_batch(SETTINGS_DDL)?;
+        conn.execute_batch(SETTINGS_JOURNAL)?;
+        conn.execute_batch(USAGE_DDL)?;
+        conn.execute_batch(USAGE_JOURNAL)?;
+        Ok(())
+    }),
+    (10, |conn, _| allow_pi_harness(conn)),
+    (11, |conn, _| {
+        conn.execute_batch(LIMITS_DDL)?;
+        conn.execute_batch(MODEL_SETTING_JOURNAL)?;
+        Ok(())
+    }),
+    (12, |conn, _| Ok(conn.execute_batch(SETTINGS_REVISION_DDL)?)),
+    (13, |conn, _| {
+        conn.execute_batch(MARKS_DDL)?;
+        conn.execute_batch(MARKS_BACKFILL)?;
+        Ok(())
+    }),
+    (14, |conn, _| {
+        conn.execute_batch(CONTROLS_DDL)?;
+        conn.execute_batch(&controls_backfill())?;
+        Ok(())
+    }),
+    (15, |conn, _| Ok(conn.execute_batch(WARM_DDL)?)),
+    (16, |conn, _| Ok(conn.execute_batch(PUSH_DDL)?)),
+    (17, |conn, _| Ok(conn.execute_batch(SCRIPTS_DDL)?)),
+    (18, |conn, _| Ok(conn.execute_batch(STASH_DDL)?)),
+    (19, |conn, _| Ok(conn.execute_batch(TURNS_DDL)?)),
+    (20, |conn, _| Ok(conn.execute_batch(INPUTS_DDL)?)),
+    (21, |conn, _| Ok(conn.execute_batch(IMPORT_DDL)?)),
+    (22, |conn, _| {
+        allow_steer_statuses(conn)?;
+        conn.execute_batch(ATTACHMENTS_DDL)?;
+        Ok(())
+    }),
+];
+
 /* runs inside the caller's open transaction */
 pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     if from == SCHEMA_VERSION {
@@ -63,102 +122,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         )));
     }
 
-    if from == 1 {
-        conn.execute_batch(V1_CONVERSATIONS)?;
-        conn.execute_batch(V1_JOURNAL)?;
-        conn.execute_batch(&search_ddl())?;
-        conn.execute_batch(&search_backfill())?;
+    for (version, step) in STEPS_TO_V22.iter().chain(STEPS_FROM_V22) {
+        if *version > from {
+            step(conn, from)?;
+        }
     }
-
-    if from <= 2 {
-        conn.execute_batch(APPROVALS_DDL)?;
-    }
-
-    if from <= 3 {
-        conn.execute_batch(RUNS_DDL)?;
-    }
-
-    if from <= 4 {
-        conn.execute_batch(RECOVERY_DDL)?;
-    }
-
-    if from <= 5 {
-        conn.execute_batch(TITLES_DDL)?;
-    }
-
-    if from <= 6 {
-        conn.execute_batch(QUESTIONS_DDL)?;
-    }
-
-    if from <= 7 {
-        allow_projectless_journal(conn)?;
-        conn.execute_batch(WORKSPACE_DDL)?;
-    }
-
-    if from <= 8 {
-        conn.execute_batch(SETTINGS_DDL)?;
-        conn.execute_batch(SETTINGS_JOURNAL)?;
-        conn.execute_batch(USAGE_DDL)?;
-        conn.execute_batch(USAGE_JOURNAL)?;
-    }
-
-    if from <= 9 {
-        allow_pi_harness(conn)?;
-    }
-
-    if from <= 10 {
-        conn.execute_batch(LIMITS_DDL)?;
-        conn.execute_batch(MODEL_SETTING_JOURNAL)?;
-    }
-
-    if from <= 11 {
-        conn.execute_batch(SETTINGS_REVISION_DDL)?;
-    }
-
-    if from <= 12 {
-        conn.execute_batch(MARKS_DDL)?;
-        conn.execute_batch(MARKS_BACKFILL)?;
-    }
-
-    if from <= 13 {
-        conn.execute_batch(CONTROLS_DDL)?;
-        conn.execute_batch(&controls_backfill())?;
-    }
-
-    if from <= 14 {
-        conn.execute_batch(WARM_DDL)?;
-    }
-
-    if from <= 15 {
-        conn.execute_batch(PUSH_DDL)?;
-    }
-
-    if from <= 16 {
-        conn.execute_batch(SCRIPTS_DDL)?;
-    }
-
-    if from <= 17 {
-        conn.execute_batch(STASH_DDL)?;
-    }
-
-    if from <= 18 {
-        conn.execute_batch(TURNS_DDL)?;
-    }
-
-    if from <= 19 {
-        conn.execute_batch(INPUTS_DDL)?;
-    }
-
-    if from <= 20 {
-        conn.execute_batch(IMPORT_DDL)?;
-    }
-
-    if from <= 21 {
-        allow_steer_statuses(conn)?;
-        conn.execute_batch(ATTACHMENTS_DDL)?;
-    }
-
-    migrate_from_v22(conn, from)?;
 
     conn.execute(
         "UPDATE environment SET schema_version = ?1",
@@ -168,4 +136,20 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     tracing::info!(from, to = SCHEMA_VERSION, "migrated database schema");
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steps_rise_by_one_and_end_at_the_schema_version() {
+        let versions: Vec<i64> = STEPS_TO_V22
+            .iter()
+            .chain(STEPS_FROM_V22)
+            .map(|(version, _)| *version)
+            .collect();
+
+        assert_eq!(versions, (2..=SCHEMA_VERSION).collect::<Vec<_>>());
+    }
 }
