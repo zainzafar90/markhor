@@ -27,8 +27,6 @@ export function DeckList(props: {
   onOpen(id: string): void;
   onShelve(row: ChatRow): void;
   peek: DeckPeekControls;
-  onCreate(): void;
-  onAddProject(): void;
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
@@ -51,14 +49,6 @@ export function DeckList(props: {
         <p className="sidebar-note">
           Nothing on the ledge. Start a chat, or bring one back from the shelf.
         </p>
-        <div className="empty-actions">
-          <button type="button" className="button primary" onClick={props.onCreate}>
-            New chat
-          </button>
-          <button type="button" className="button" onClick={props.onAddProject}>
-            Add project
-          </button>
-        </div>
       </div>
     );
   }
