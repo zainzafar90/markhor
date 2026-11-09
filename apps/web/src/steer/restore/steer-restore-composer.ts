@@ -32,7 +32,7 @@ function restoreSteer(draft: ComposerText, conversationId: string, steer: string
           replyTray.remove(conversationId, id);
         }
       },
-      show: (text) => draft.restoreText(text),
+      show: (text) => draft.showSaved(text),
     },
     steer,
   );

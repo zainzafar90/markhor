@@ -2,55 +2,29 @@ import { useRef, type RefObject } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
 import type { Block } from "../../contract/run/block-contract.ts";
-import { filesTaken, resendRewind, surelyNotDone, type ResendRewind } from "../resend-rewind.ts";
 import { resendUnsent } from "../resend-unsent.ts";
-import { blockedFiles, filesToSend, type EditFiles } from "./resend-edit-files.ts";
+import type { ResendRewind } from "../resend-rewind.ts";
 import { copyForResend, discardCopies } from "./resend-file-copy.ts";
+import { keepingFilesRewind, type NewFiles } from "./resend-keep-files.ts";
 
 /* file copies until a record holds them */
 export function useResendCopies(
   block: Extract<Block, { kind: "user_text" }>,
   chat: string,
   attempt: RefObject<number>,
-  newFiles: { gate(): EditFiles; sent(ids: readonly string[]): void },
+  newFiles: NewFiles,
 ) {
   const session = useAppSession();
   const copies = useRef<string[]>([]);
-  const keepingFiles: ResendRewind = async (request, text, sendId, original) => {
-    const gate = text === null ? null : newFiles.gate();
-
-    /* uploads may have started during the preview */
-    if (gate?.kind === "blocked") {
-      return blockedFiles(gate.message);
-    }
-
-    const mine = copies.current;
-    const keeping = resendRewind(
-      {
-        api: session.api,
-        unsent: resendUnsent,
-        held: () => {
-          copies.current = [];
-        },
-      },
+  const keepingFiles: ResendRewind = (...args) =>
+    keepingFilesRewind({
+      api: session.api,
+      unsent: resendUnsent,
       chat,
-    );
-    const fresh = gate?.ids ?? [];
-    const result = await keeping(request, text, sendId, original, filesToSend(mine, fresh, text), {
+      copies,
+      newFiles,
       imagesAsFiles: block.attachments?.some((file) => file.as_file === true) ?? false,
-    });
-
-    /* refused: copies are ours again */
-    if (surelyNotDone(result) && copies.current.length === 0) {
-      copies.current = mine;
-    }
-
-    if (filesTaken(result) && text !== null) {
-      newFiles.sent(fresh);
-    }
-
-    return result;
-  };
+    })(...args);
 
   async function keepFiles(mine: number): Promise<string | null> {
     const files = block.attachments ?? [];

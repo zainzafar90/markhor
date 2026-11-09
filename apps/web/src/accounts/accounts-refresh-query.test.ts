@@ -117,3 +117,37 @@ test("a list with unknown rows is settled once and the answer replaces it", asyn
     session.dispose();
   }
 });
+
+test("a settled answer lands after a refetch over an equal cached list", async () => {
+  const session = createAppSession({
+    environment: { key: "env", label: "Here", current: true },
+    api: {
+      ...createMockApi({ stepDelayMs: 1 }),
+      listAccounts: () => Promise.resolve(listOf("unknown")),
+      async settleAccounts() {
+        await new Promise<void>((resolve) => setTimeout(resolve, 5));
+
+        return listOf("signed_in");
+      },
+    },
+    storage: memoryStorage(),
+    clock: manualClock(),
+    onConversationsChanged() {},
+    onUnauthorized() {},
+  });
+  const client = new QueryClient();
+  const options = { ...accountsQuery(session), staleTime: 0 };
+  const key = options.queryKey ?? [];
+  const cached = listOf("unknown");
+
+  try {
+    client.setQueryData(key, cached.kind === "ok" ? cached.value : undefined);
+    await client.fetchQuery(options);
+    await new Promise<void>((resolve) => setTimeout(resolve, 30));
+
+    assert.equal(client.getQueryData<AccountList>(key)?.accounts[0]?.sign_in, "signed_in");
+  } finally {
+    client.clear();
+    session.dispose();
+  }
+});
