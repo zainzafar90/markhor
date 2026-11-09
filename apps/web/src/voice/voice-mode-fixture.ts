@@ -31,6 +31,7 @@ export type VoiceEnv = {
     online: boolean;
     claimable: boolean;
     consent: boolean;
+    toneMs: number;
   };
   view(): VoiceState["view"]["phase"];
   notice(): string | null;
@@ -59,6 +60,7 @@ export function voiceEnv(): VoiceEnv {
     online: true,
     claimable: true,
     consent: true,
+    toneMs: 0,
   };
   let reply: Segment[] | Error = [piece("All done.")];
   const replies: Segment[][] = [];
@@ -98,7 +100,7 @@ export function voiceEnv(): VoiceEnv {
 
       return () => void (entry.cancelled = true);
     },
-    tone: (kind) => tones.push(kind),
+    tone: (kind) => (tones.push(kind), options.toneMs),
     claim() {
       if (!options.claimable) {
         return null;

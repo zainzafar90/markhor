@@ -1,5 +1,5 @@
 import { noticeForFailure, type Notice } from "../dictation/dictation-notice.ts";
-import type { Failure } from "../dictation/dictation-recognizer.ts";
+import type { Failure, Recognizer } from "../dictation/dictation-recognizer.ts";
 import {
   CAPPED,
   NO_SPEECH,
@@ -84,6 +84,37 @@ function confirm(ctx: Ctx, s: Session, text: string): void {
   s.stopWindow = ctx.deps.later(() => send(ctx, s, words), CONFIRM_MS);
 }
 
+function openMic(ctx: Ctx, s: Session, recognizer: Recognizer): void {
+  const { deps } = ctx;
+
+  s.take = openTake(
+    {
+      ...deps,
+      recognizer: reopening(recognizer, deps.now),
+      language: deps.language(),
+      silenceMs: deps.silenceMs(),
+    },
+    {
+      listening: () => {
+        s.stopWindow = deps.later(() => ctx.end("idle"), IDLE_MS - (deps.now() - s.idleSince));
+      },
+      frame: (shown) => {
+        if (shown.partial.trim() !== "") {
+          s.stopWindow?.();
+          s.stopWindow = null;
+        }
+
+        ctx.set({ phase: "listening", shown }, ctx.state().notice);
+      },
+      finishing: () => ctx.set({ phase: "finishing" }, ctx.state().notice),
+      settled: (text) => confirm(ctx, s, text),
+      early: (text) => stoppedEarly(ctx, s, text),
+      timeout: (kind, text) => (kind === "idle" ? ctx.end("idle") : capped(ctx, s, text)),
+      failed: (failure, text) => failedTake(ctx, s, failure, text),
+    },
+  );
+}
+
 export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void {
   const { deps } = ctx;
 
@@ -143,32 +174,16 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
   }
 
   ctx.set({ phase: "starting" }, notice);
-  /* before the mic opens, or it hears it */
-  deps.tone("listening");
-  s.take = openTake(
-    {
-      ...deps,
-      recognizer: reopening(recognizer, deps.now),
-      language: deps.language(),
-      silenceMs: deps.silenceMs(),
-    },
-    {
-      listening: () => {
-        s.stopWindow = deps.later(() => ctx.end("idle"), IDLE_MS - (deps.now() - s.idleSince));
-      },
-      frame: (shown) => {
-        if (shown.partial.trim() !== "") {
-          s.stopWindow?.();
-          s.stopWindow = null;
-        }
+  /* mic opens only after the tone ends */
+  const toneMs = deps.tone("listening");
 
-        ctx.set({ phase: "listening", shown }, ctx.state().notice);
-      },
-      finishing: () => ctx.set({ phase: "finishing" }, ctx.state().notice),
-      settled: (text) => confirm(ctx, s, text),
-      early: (text) => stoppedEarly(ctx, s, text),
-      timeout: (kind, text) => (kind === "idle" ? ctx.end("idle") : capped(ctx, s, text)),
-      failed: (failure, text) => failedTake(ctx, s, failure, text),
-    },
-  );
+  if (toneMs <= 0) {
+    openMic(ctx, s, recognizer);
+    return;
+  }
+
+  s.stopWindow = deps.later(() => {
+    s.stopWindow = null;
+    openMic(ctx, s, recognizer);
+  }, toneMs);
 }

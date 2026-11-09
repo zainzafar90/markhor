@@ -72,7 +72,7 @@ export function playbackRig(options: { cancel?: () => Promise<boolean> } = {}): 
     online: () => true,
     reply: () => Promise.resolve([piece("voice reply")]),
     say: (lines, done) => speakerOn(reader)("c1", lines, done),
-    tone: () => {},
+    tone: () => 0,
     claim: () => () => {},
     hold: () => () => {},
   };
