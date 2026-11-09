@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use markhor_contract::attachment::{MAX_CHUNK_BYTES, MAX_NAME_CHARS};
 
+use crate::chat::chat_live_resume::ResumeKey;
 use crate::ffi::ffi_error::CoreError;
 
 pub enum Source {
@@ -17,6 +18,13 @@ impl Source {
             Self::File(path) => std::fs::metadata(path)
                 .map(|meta| meta.len())
                 .map_err(|_| CoreError::invalid("the file could not be read")),
+        }
+    }
+
+    pub fn resume_key(&self, size: u64, name: &str, mime: &str) -> Option<ResumeKey> {
+        match self {
+            Self::Bytes(_) => None,
+            Self::File(path) => Some(ResumeKey::of_file(path, size, name, mime)),
         }
     }
 
