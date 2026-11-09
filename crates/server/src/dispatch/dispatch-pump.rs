@@ -14,6 +14,7 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::run::coalesce::{BlockCursor, Coalescer};
 use crate::run::record::{RunOutcome, RunScope};
+use crate::run::subagent_hold::SubagentHold;
 
 #[path = "dispatch-pump-apply.rs"]
 mod apply;
@@ -40,6 +41,7 @@ struct Pump<'a> {
     exits: HashMap<String, i32>,
     /* last command list this chat was told of */
     told_commands: Option<Vec<AgentCommand>>,
+    subagents: SubagentHold,
 }
 
 pub enum Pumped {
@@ -69,6 +71,7 @@ pub async fn pump_events(
         lost_resume: false,
         exits: HashMap::new(),
         told_commands: None,
+        subagents: SubagentHold::default(),
     };
     let outcome = pump.run(handle, interrupt).await;
 
@@ -97,6 +100,7 @@ impl Pump<'_> {
 
         loop {
             let flush_at = self.coalescer.deadline();
+            let subagents_at = self.subagents.deadline();
 
             tokio::select! {
                 biased;
@@ -110,6 +114,7 @@ impl Pump<'_> {
                 }
                 () = sleep_until(give_up_at.unwrap_or_else(Instant::now)), if give_up_at.is_some() => {
                     self.flush().await?;
+                    self.flush_subagents().await?;
 
                     return Ok(RunOutcome::Ended {
                         status: RunEndStatus::Interrupted,
@@ -120,15 +125,20 @@ impl Pump<'_> {
                 () = sleep_until(flush_at.unwrap_or_else(Instant::now)), if flush_at.is_some() => {
                     self.flush().await?;
                 }
+                () = sleep_until(subagents_at.unwrap_or_else(Instant::now)), if subagents_at.is_some() => {
+                    self.flush_subagents_due().await?;
+                }
                 event = handle.events.recv() => {
                     let Some(event) = event else {
                         self.flush().await?;
+                        self.flush_subagents().await?;
 
                         return Ok(closed_outcome(self.saw_session || self.saw_output));
                     };
 
                     if let Some(outcome) = self.apply(event).await? {
                         self.flush().await?;
+                        self.flush_subagents().await?;
 
                         return Ok(outcome);
                     }

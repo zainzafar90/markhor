@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::subagent_update::SubagentUpdate;
 use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::fake_barriers::Point;
@@ -108,6 +109,10 @@ impl Script {
             is_error,
             output: output.to_owned(),
         }))
+    }
+
+    pub fn subagent(self, update: SubagentUpdate) -> Self {
+        self.step(Step::Emit(AdapterEvent::Subagent(update)))
     }
 
     pub fn usage(self, uncached_input_tokens: u64, output_tokens: u64) -> Self {
