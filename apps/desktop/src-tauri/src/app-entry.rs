@@ -16,6 +16,8 @@ mod server {
 mod platform {
     #[path = "keychain-token.rs"]
     pub mod keychain;
+    #[path = "shortcuts-file.rs"]
+    pub mod shortcuts_file;
     #[path = "notify-waiting.rs"]
     pub mod notify;
     #[path = "global-shortcut.rs"]
@@ -160,6 +162,8 @@ mod window {
     pub mod preview;
     #[path = "probe-actions.rs"]
     pub mod probe;
+    #[path = "shortcuts-commands.rs"]
+    pub mod shortcuts_commands;
     #[path = "quit-guard.rs"]
     pub mod quit;
     #[path = "renderer-crash.rs"]

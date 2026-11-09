@@ -1,5 +1,6 @@
 import { writeKey } from "../settings/device-setting-store.ts";
 import { ACTIONS } from "./shortcut-actions.ts";
+import { mirrorToFile } from "../settings/shortcuts-file-mirror.ts";
 
 export const SHORTCUTS_KEY = "markhor.shortcuts";
 
@@ -82,5 +83,10 @@ export function writeSaved(storage: ShortcutStorage, saved: Saved): Written {
           knownActions: ACTIONS.map((action) => action.id),
         });
 
-  return writeKey(storage, SHORTCUTS_KEY, value) ? { ok: true } : { ok: false, reason: NOT_SAVED };
+  if (!writeKey(storage, SHORTCUTS_KEY, value)) {
+    return { ok: false, reason: NOT_SAVED };
+  }
+
+  mirrorToFile(value);
+  return { ok: true };
 }

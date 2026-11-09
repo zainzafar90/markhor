@@ -31,7 +31,7 @@ pub fn is_loading(app: &AppHandle, label: &str) -> bool {
     app.state::<Shell>().lock().loading.is_loading(label)
 }
 
-/* a link held during load opens once the page is up */
+/* a link held during load opens after */
 pub fn page_finished(app: &AppHandle, window: &WebviewWindow) {
     let origin = {
         let shell = app.state::<Shell>();

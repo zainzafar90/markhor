@@ -34,6 +34,7 @@ use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
 use crate::window::quit::request_quit;
 use crate::window::renderer::on_renderer_crash;
+use crate::window::shortcuts_commands as shortcuts;
 
 fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri_plugin_log::Builder::new()
@@ -160,7 +161,9 @@ pub fn run() -> tauri::Result<()> {
             reading::speech_resume,
             reading::speech_stop,
             preview::preview_pop_out,
-            folder::folder_reveal
+            folder::folder_reveal,
+            shortcuts::shell_shortcuts_read,
+            shortcuts::shell_shortcuts_write
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;

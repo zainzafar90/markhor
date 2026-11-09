@@ -6,7 +6,7 @@ use crate::shell::attach::attach_or_fail;
 use crate::shell::deep_link::PairLink;
 use crate::shell::state::Shell;
 
-/* a link from outside pairs only after a yes */
+/* outside links pair only after a yes */
 pub fn confirm_pair(app: &AppHandle, pair: PairLink) {
     let app = app.clone();
     let question = format!("Pair Markhor with {}?", pair.origin);

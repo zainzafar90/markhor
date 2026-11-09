@@ -3,9 +3,12 @@ import { createRoot } from "react-dom/client";
 
 import { initializeMobileToken } from "./auth/auth-token.ts";
 import { AppRoot } from "./app/app-root.tsx";
+import { deviceStorage } from "./settings/device-storage.ts";
 import { trackHistory } from "./shell/history-position.ts";
 import { watchMacFullScreen } from "./shell/mac-full-screen.ts";
 import { inMacApp } from "./shell/shell-bridge.ts";
+import { hydrateShortcutFile } from "./settings/shortcuts-file-mirror.ts";
+import { SHORTCUTS_KEY } from "./shortcuts/shortcut-storage.ts";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
 import { applySavedRoundness } from "./theme/roundness-store.ts";
 import { applySavedTheme } from "./theme/use-theme-choice.ts";
@@ -90,7 +93,10 @@ if (!root) {
   throw new Error("index.html is missing #root");
 }
 
-void initializeMobileToken().then(
+void Promise.all([
+  initializeMobileToken(),
+  hydrateShortcutFile(deviceStorage(), SHORTCUTS_KEY),
+]).then(
   () => {
     createRoot(root).render(
       <StrictMode>
