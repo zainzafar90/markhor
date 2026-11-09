@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use markhor_contract::adapter::{TurnEndStatus, TurnRequest};
+use markhor_contract::agent_mcp::McpAttach;
 use markhor_contract::agent_stdout_lines::AgentLines;
 use markhor_contract::stderr_drain::StderrDrain;
 use markhor_contract::stderr_tail::StderrTail;
@@ -30,6 +31,8 @@ pub struct Carry {
     /* control requests read while parked */
     pub held: Vec<String>,
     pub applied: Applied,
+    /* the credential this process launched with */
+    pub mcp: Option<McpAttach>,
 }
 
 /* the model and effort the process runs with */
