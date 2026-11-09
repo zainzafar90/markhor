@@ -33,6 +33,7 @@ import { offersQuickReply } from "./composer-quick-replied.ts";
 import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
+import { listEnter } from "./composer-list-keys.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerNotices } from "./notices/composer-notices.tsx";
@@ -158,6 +159,7 @@ export function Composer(props: {
           onKeyDown={(event) => {
             intake.onKeyDown(event);
             onKeyDown(event);
+            listEnter(event, draft);
           }}
         />
         {!desktop && <DictationMic draft={draft} conversationId={props.conversationId} />}
