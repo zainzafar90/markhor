@@ -62,6 +62,8 @@ mod shell {
     pub mod connect;
     #[path = "deep-link.rs"]
     pub mod deep_link;
+    #[path = "deep-link-pair.rs"]
+    pub mod deep_link_pair;
     #[path = "bundle-entitlements.rs"]
     pub mod entitlements;
     #[path = "switch-fence.rs"]

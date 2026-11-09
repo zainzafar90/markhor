@@ -14,6 +14,7 @@ use crate::platform::speech_out_commands as reading;
 use crate::platform::wake::on_wake;
 use crate::shell::connect::connect;
 use crate::shell::deep_link::{DeepLink, parse};
+use crate::shell::deep_link_pair::confirm_pair;
 use crate::shell::settings::{self, settings_path};
 use crate::shell::state::Shell;
 use crate::shell::switch::on_server_menu_event;
@@ -52,6 +53,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
         Ok(DeepLink::Chat(id)) => open_chat(app, id),
+        Ok(DeepLink::Pair(pair)) => confirm_pair(app, pair),
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()
