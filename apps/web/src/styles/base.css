@@ -99,6 +99,7 @@ time {
 }
 
 .boot-status {
+  margin: 0;
   padding: var(--space-8);
   color: var(--text-muted);
 }
