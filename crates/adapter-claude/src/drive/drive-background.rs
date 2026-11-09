@@ -60,7 +60,7 @@ fn is_foreground_agent(name: &str, input: &str) -> bool {
 }
 
 impl Driver {
-    /* true: only sub-agents were open, now backgrounded, so now is safe */
+    /* true: only sub-agents open, now backgrounded */
     pub(super) fn background_agents_for_steer(&mut self) -> bool {
         if !self.agent_calls.only_agents(&self.open_tools) {
             return false;

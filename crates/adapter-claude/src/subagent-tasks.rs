@@ -15,7 +15,7 @@ const SHARED_TASK_TOOLS: [&str; 3] = ["TaskCreate", "TaskUpdate", "TaskList"];
 #[derive(Debug, Default)]
 pub struct SubagentTasks {
     open: HashSet<String>,
-    /* running sub-agent task ids; a late progress frame cannot reopen one */
+    /* running agent task ids; late progress cannot reopen */
     agents: HashSet<String>,
 }
 

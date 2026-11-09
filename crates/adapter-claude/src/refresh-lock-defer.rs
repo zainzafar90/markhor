@@ -1,7 +1,7 @@
 use super::RefreshLock;
 
 impl RefreshLock {
-    /* runs `act` once the refresh settles; false means run it now */
+    /* runs act after refresh settles; false: run now */
     pub(crate) fn defer_while_held(&self, act: impl FnOnce() + Send + 'static) -> bool {
         let Ok(runtime) = tokio::runtime::Handle::try_current() else {
             return false;
