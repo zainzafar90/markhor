@@ -7,10 +7,12 @@ import {
   readTerminalInputReply,
   readTerminalList,
   readTerminalReply,
+  readTerminalSettings,
   type OpenSignInTerminal,
   type OpenTerminal,
   type ResizeTerminal,
   type SetDeviceTerminal,
+  type SetTerminalSettings,
   type TerminalInput,
 } from "./terminal-contract.ts";
 
@@ -58,11 +60,20 @@ function readSetDeviceTerminal(value: unknown): SetDeviceTerminal {
   return { enabled: readExact(value, "set_device_terminal", ["enabled"]).bool("enabled") };
 }
 
+function readSetTerminalSettings(value: unknown): SetTerminalSettings {
+  return {
+    idle_hours: readExact(value, "set_terminal_settings", ["idle_hours"]).uint("idle_hours"),
+  };
+}
+
 export const TERMINAL_READERS: Record<string, (value: unknown) => unknown> = {
   "terminal-open.json": readOpenTerminal,
   "terminal-sign-in-open.json": readOpenSignInTerminal,
   "terminal-sign-in-open-first-method.json": readOpenSignInTerminal,
   "reply-terminal.json": readTerminalReply,
+  "reply-terminal-viewers.json": readTerminalReply,
+  "reply-terminal-settings.json": readTerminalSettings,
+  "terminal-settings-set.json": readSetTerminalSettings,
   "reply-terminal-list.json": readTerminalList,
   "terminal-input.json": readTerminalInput,
   "reply-terminal-input.json": readTerminalInputReply,

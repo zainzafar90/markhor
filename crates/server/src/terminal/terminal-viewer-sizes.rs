@@ -20,6 +20,10 @@ impl ViewerSizes {
         self.viewers.entry(key.to_owned()).or_default().streams += 1;
     }
 
+    pub fn count(&self) -> usize {
+        self.viewers.len()
+    }
+
     pub fn detach(&mut self, key: &str) {
         let Some(viewer) = self.viewers.get_mut(key) else {
             return;

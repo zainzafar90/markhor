@@ -10,3 +10,8 @@ export function folderName(path: string | null | undefined): string | null {
 
   return last ?? null;
 }
+
+/* null while only you watch */
+export function presenceLabel(viewers: number): string | null {
+  return viewers > 1 ? `${viewers} watching` : null;
+}

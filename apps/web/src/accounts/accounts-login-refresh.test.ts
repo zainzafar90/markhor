@@ -15,6 +15,7 @@ const TERMINAL: TerminalInfo = {
   busy: false,
   started_at: "2026-10-29T00:00:00Z",
   ended: null,
+  viewers: 0,
 };
 
 const CONNECTION = { streamTerminal: () => () => undefined, reportUnauthorized() {} };

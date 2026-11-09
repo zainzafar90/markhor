@@ -18,6 +18,8 @@ export type TerminalInfo = {
   busy: boolean;
   started_at: string;
   ended: TerminalEnd | null;
+  /* clients watching now; 0 from older servers */
+  viewers: number;
 };
 
 export type OpenTerminal = { terminal_id: string; cols: number; rows: number };
@@ -73,8 +75,10 @@ const INFO_KEYS = [
   "ended",
 ] as const;
 
+const INFO_OPTIONAL = ["viewers"] as const;
+
 function readInfo(value: unknown, path: string): TerminalInfo {
-  const info = readExact(value, path, INFO_KEYS);
+  const info = readExact(value, path, INFO_KEYS, INFO_OPTIONAL);
   const ended = info.raw("ended");
 
   return {
@@ -85,6 +89,7 @@ function readInfo(value: unknown, path: string): TerminalInfo {
     busy: info.bool("busy"),
     started_at: info.str("started_at"),
     ended: ended === null ? null : readEnd(ended, `${path}.ended`),
+    viewers: info.raw("viewers") === undefined ? 0 : info.uint("viewers"),
   };
 }
 

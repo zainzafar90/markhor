@@ -62,6 +62,13 @@ pub struct TerminalInfo {
     pub busy: bool,
     pub started_at: String,
     pub ended: Option<TerminalEnd>,
+    /* clients watching now; absent from older servers */
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub viewers: u32,
+}
+
+fn is_zero(count: &u32) -> bool {
+    *count == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
