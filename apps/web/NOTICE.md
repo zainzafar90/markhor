@@ -13,16 +13,27 @@
 - The Claude, OpenAI (Codex), OpenCode, Pi, Cursor and Antigravity marks in `src/harness/harness-mark-*.ts`, and the matching iOS and Android
   vector assets, are path data from comet `crates/ui/assets/icons/*-mark.svg`, Copyright (c) 2026 Wing, MIT License.
   The marks remain trademarks of their owners.
-- The T3 Code, T3 Chat, Grove, Ocean, Ember and Iris palettes in `src/theme/theme-seeds-t3.ts` are ported from T3 Code
-  (`packages/shared/src/themePalettes.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License. Their success green is the
-  emerald of T3 Code's `index.css`.
-- The extra palettes in `src/theme/theme-seeds-zeron.ts` are ported from comet's theme crate
+- The extra palettes in `src/theme/theme-seeds-classic.ts` are ported from comet's theme crate
   (`crates/theme/src/builtins.rs`), Copyright (c) 2026 Wing, MIT License. Each keeps its upstream licence, all MIT:
   VS Code Dark+ and Light+ (microsoft/vscode), Gruvbox (jdinhify/vscode-theme-gruvbox), Rosé Pine (rose-pine/vscode),
   Nord (nordtheme/visual-studio-code), One Dark Pro (Binaryify/OneDark-Pro), Atom One Dark
   (akamud/vscode-theme-onedark), Night Owl (sdras/night-owl-vscode-theme), Winter is Coming
   (johnpapa/vscode-winteriscoming), Palenight (whizkydee/vscode-palenight-theme), SynthWave '84
   (robb0wen/synthwave-vscode), Cobalt2 (wesbos/cobalt2-vscode) and Andromeda (EliverLara/Andromeda).
+- The palettes in `src/theme/theme-seeds-popular.ts` come from Solarized (altercation/solarized), Monokai
+  (microsoft/vscode `theme-monokai`), Everforest (sainnhe/everforest), Kanagawa (rebelot/kanagawa.nvim), One Light
+  (atom/one-light-syntax), Catppuccin (catppuccin/catppuccin), Rosé Pine (rose-pine/rose-pine-theme), Vitesse
+  (antfu/vscode-theme-vitesse), Poimandres (drcmda/poimandres-theme) and Tokyo Night
+  (tokyo-night/tokyo-night-vscode-theme), each MIT.
+- The palettes in `src/theme/theme-seeds-editor.ts` come from Horizon (jolaleye/horizon-theme-vscode), Aura
+  (daltonmenezes/aura-theme), Min (miguelsolorio/min-theme), Abyss, Kimbie Dark and Quiet Light (microsoft/vscode), Vesper
+  (raunofreiberg/vesper), GitHub Dark Dimmed (primer/github-vscode-theme), Moonlight (atomiks/moonlight-vscode-theme) and Oceanic Next
+  (voronianski/oceanic-next-color-scheme), each MIT.
+- The palettes in `src/theme/theme-seeds-terminal.ts` come from Tomorrow (chriskempson/tomorrow-theme), Kanagawa
+  (rebelot/kanagawa.nvim), Nightfox (EdenEast/nightfox.nvim), Oxocarbon (nyoom-engineering/oxocarbon.nvim), Flexoki
+  (kepano/flexoki), Gruvbox Material (sainnhe/gruvbox-material), Jellybeans (nanotech/jellybeans.vim), Iceberg
+  (cocopon/iceberg.vim), PaperColor (NLKNguyen/papercolor-theme), Sonokai (sainnhe/sonokai) and Srcery
+  (srcery-colors/srcery-vim), each MIT.
 - Shades of Purple is left out: comet lists its licence as MIT with an additional upstream condition, which is not
   clearly permissive.
 - Outfit (headlines in setup) is by The Outfit Project Authors, SIL Open Font License 1.1, via `@fontsource-variable/outfit`.

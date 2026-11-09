@@ -4,15 +4,8 @@ import { test } from "node:test";
 import { loadMoreThemes, namedThemes } from "./theme-named.ts";
 import { MORE_SEEDS } from "./theme-seeds-more.ts";
 
-const CORE = 14;
+const CORE = 12;
 const EXPECTED = [
-  "t3-code-light",
-  "t3-code-dark",
-  "t3-chat-light",
-  "grove-dark",
-  "ocean-light",
-  "ember-dark",
-  "iris-light",
   "vscode-dark-plus",
   "vscode-light-plus",
   "gruvbox-dark",
@@ -26,9 +19,41 @@ const EXPECTED = [
   "synthwave-84",
   "cobalt2",
   "andromeda",
+  "solarized-dark",
+  "monokai",
+  "everforest-light",
+  "kanagawa",
+  "one-light",
+  "catppuccin-frappe",
+  "rose-pine",
+  "vitesse-dark",
+  "poimandres",
+  "tokyo-night-storm",
+  "horizon",
+  "aura",
+  "min-light",
+  "abyss",
+  "kimbie-dark",
+  "quiet-light",
+  "vesper",
+  "github-dark-dimmed",
+  "moonlight",
+  "oceanic-next",
+  "tomorrow-night",
+  "tomorrow",
+  "kanagawa-dragon",
+  "nightfox",
+  "oxocarbon",
+  "flexoki-dark",
+  "gruvbox-material",
+  "jellybeans",
+  "iceberg-light",
+  "papercolor-light",
+  "sonokai",
+  "srcery",
 ];
 
-test("core themes stay 14 until the extra chunk loads", () => {
+test("core themes stay 12 until the extra chunk loads", () => {
   assert.equal(namedThemes().length, CORE);
 });
 
@@ -64,5 +89,14 @@ test("each extra theme derives every colour as hex", async () => {
 
   for (const theme of namedThemes().slice(CORE)) {
     assert.ok(Object.values(theme.colors).every((value) => /^#[0-9a-f]{6,8}$/.test(value)));
+  }
+});
+
+test("no theme carries a T3 or Zeron name", async () => {
+  await loadMoreThemes();
+
+  for (const theme of namedThemes()) {
+    assert.ok(!/zeron|t3/i.test(theme.name + theme.label));
+    assert.ok(!/^(grove|ocean|ember|iris)-/.test(theme.name));
   }
 });

@@ -15,16 +15,6 @@ const SEEDS: readonly ThemeSeed[] = [
     syntax: ["#5ce0c0", "#a8d98a", "#f0b27a", "#7f8a86", "#7aa8f0", "#c3a6f0", "#e8c880"],
   },
   {
-    name: "zeron-dark",
-    label: "Zeron Dark",
-    scheme: "dark",
-    ground: ["#060606", "#0d0d0d", "#0e0e0e"],
-    ink: ["#e8e8ea", "#a9a9ae", "#85858a"],
-    accent: "#8b7cf6",
-    tones: ["#60a5fa", "#facc15", "#f87171", "#34d399"],
-    syntax: ["#8b7cf6", "#34d399", "#facc15", "#92929a", "#60a5fa", "#c084fc", "#22d3ee"],
-  },
-  {
     name: "dusk",
     label: "Dusk",
     scheme: "dark",
@@ -34,16 +24,6 @@ const SEEDS: readonly ThemeSeed[] = [
     button: { fill: "#e6e7ef", text: "#12131a" },
     tones: ["#8fb2ff", "#f0c06a", "#f68f86", "#74d0a0"],
     syntax: ["#a596f7", "#8fd9ae", "#f2a96f", "#8e92a6", "#8fb2ff", "#f0c06a", "#d7a3ec"],
-  },
-  {
-    name: "zeron-light",
-    label: "Zeron Light",
-    scheme: "light",
-    ground: ["#ffffff", "#f3f3f5", "#ffffff"],
-    ink: ["#303035", "#62626a", "#797981"],
-    accent: "#5b43e8",
-    tones: ["#2563eb", "#a16207", "#dc2626", "#15803d"],
-    syntax: ["#5b43e8", "#15803d", "#a16207", "#6b7280", "#2563eb", "#7e22ce", "#0e7490"],
   },
   {
     name: "catppuccin-mocha",

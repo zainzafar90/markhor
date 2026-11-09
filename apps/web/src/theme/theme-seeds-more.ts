@@ -1,5 +1,12 @@
 import type { ThemeSeed } from "./theme-derive.ts";
-import { T3_SEEDS } from "./theme-seeds-t3.ts";
-import { ZERON_SEEDS } from "./theme-seeds-zeron.ts";
+import { CLASSIC_SEEDS } from "./theme-seeds-classic.ts";
+import { EDITOR_SEEDS } from "./theme-seeds-editor.ts";
+import { POPULAR_SEEDS } from "./theme-seeds-popular.ts";
+import { TERMINAL_SEEDS } from "./theme-seeds-terminal.ts";
 
-export const MORE_SEEDS: readonly ThemeSeed[] = [...T3_SEEDS, ...ZERON_SEEDS];
+export const MORE_SEEDS: readonly ThemeSeed[] = [
+  ...CLASSIC_SEEDS,
+  ...POPULAR_SEEDS,
+  ...EDITOR_SEEDS,
+  ...TERMINAL_SEEDS,
+];

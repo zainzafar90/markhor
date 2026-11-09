@@ -1,7 +1,7 @@
 import type { ThemeSeed } from "./theme-derive.ts";
 
-/* palettes from comet's theme crate; see NOTICE.md */
-export const ZERON_SEEDS: readonly ThemeSeed[] = [
+/* upstream licences in NOTICE.md */
+export const CLASSIC_SEEDS: readonly ThemeSeed[] = [
   {
     name: "vscode-dark-plus",
     label: "Dark+",
