@@ -34,6 +34,7 @@ import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
 import { listEnter } from "./composer-list-keys.ts";
+import { usePasteToFocus } from "./composer-paste-focus.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerNotices } from "./notices/composer-notices.tsx";
@@ -99,6 +100,7 @@ export function Composer(props: {
     }),
     planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
+  usePasteToFocus(input, intake.add);
   const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
   const shownError = submit.error ?? settingError ?? handoff.agent.failure;
