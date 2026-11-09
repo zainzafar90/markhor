@@ -29,7 +29,7 @@ impl FakeAdapter {
         self.cuts.refuse(refusal);
     }
 
-    /* cut checks find no message after the kept turn */
+    /* cut checks find nothing after kept turn */
     pub fn leave_boundary_open(&self) {
         self.cuts.leave_boundary_open();
     }

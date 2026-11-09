@@ -62,7 +62,7 @@ pub async fn resolve_tail(
         .map_err(|error: CutError| error.to_string())
 }
 
-/* a cut with nothing dropped, held at the kept turn's end */
+/* nothing dropped; held at kept turn's end */
 pub async fn tail_pin(
     rewinds: &Rewinds,
     source: &Source,
