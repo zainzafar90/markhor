@@ -9,6 +9,15 @@ pub struct Refreshed {
     pub updated: Result<GitOut, ToolError>,
 }
 
+fn add_args<'a>(rehash: &[&'a str], prefix: Option<&'a str>) -> Vec<&'a str> {
+    let mut add = vec!["--literal-pathspecs", "add", "-u", "--ignore-errors"];
+
+    add.extend(rehash);
+    add.extend(limit(prefix));
+
+    add
+}
+
 /* both walk the folder; run them together */
 pub async fn refresh(
     env: &GitEnv,
@@ -16,14 +25,22 @@ pub async fn refresh(
     rehash: &[&str],
     deadline: Deadline,
 ) -> Refreshed {
-    let mut add = vec!["--literal-pathspecs", "add", "-u", "--ignore-errors"];
+    /* renormalize aborts on a deleted file; stage those first */
+    if !rehash.is_empty() {
+        let plain = add_args(&[], prefix);
+        let swept = env.run(&plain, None, deadline).await;
 
-    add.extend(rehash);
+        if swept.is_err() || broke(&swept) {
+            return Refreshed {
+                units: gather(env, prefix, deadline).await,
+                updated: swept,
+            };
+        }
+    }
 
-    add.extend(limit(prefix));
-
+    let add = add_args(rehash, prefix);
     let (units, updated) =
-        tokio::join!(gather(env, prefix, deadline), env.run(&add, None, deadline),);
+        tokio::join!(gather(env, prefix, deadline), env.run(&add, None, deadline));
 
     Refreshed { units, updated }
 }
