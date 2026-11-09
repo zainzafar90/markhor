@@ -69,7 +69,13 @@ fun ComposerStagedRow(model: ComposerModel, actions: ChatActions) {
 
     Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         model.staged.toList().forEach { item ->
-            ComposerStagedChip(item, actions) { model.unstage(item, scope) }
+            val label = when {
+                item.failed -> "${item.name} (failed)"
+                item.id == null -> "${item.name}…"
+                else -> item.name
+            }
+
+            ComposerChip("$label  ✕", { model.unstage(item, scope) })
         }
     }
 }

@@ -7,7 +7,7 @@ import type { ApiResult } from "../../api/api-result.ts";
 import type { BlockPage } from "../../contract/run/block-contract.ts";
 import { chat, env, NOW } from "../../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../../conversations/sidebar-chat-rows.ts";
-import { peekQuery, peekRefreshDelay } from "./deck-peek-queries.ts";
+import { MAX_PEEK_PAGES, peekQuery, peekRefreshDelay } from "./deck-peek-queries.ts";
 
 const row = summaryRows(env({ chats: [chat("a", null, new Date(NOW).toISOString())] }), NOW)[0]!;
 const page: BlockPage = {
@@ -112,6 +112,29 @@ test("peek and Wall find the last agent reply beyond a page of tools", async () 
     assert.equal(data.exchange.agent, "Last agent line");
     assert.equal(data.exchange.user, "Hello");
     assert.deepEqual(before, [null, 100]);
+  } finally {
+    client.clear();
+  }
+});
+
+test("a chat with no agent reply reads a bounded number of pages", async () => {
+  let reads = 0;
+  const source = session(async (_id, cursor) => {
+    reads += 1;
+
+    return {
+      kind: "ok",
+      status: 200,
+      value: { ...page, blocks: [], next_before: (cursor ?? 1_000) - 1 },
+    };
+  });
+  const client = new QueryClient();
+
+  try {
+    const data = await client.fetchQuery(peekQuery(row, source));
+
+    assert.deepEqual(data.exchange, { user: null, agent: null });
+    assert.equal(reads, MAX_PEEK_PAGES);
   } finally {
     client.clear();
   }
