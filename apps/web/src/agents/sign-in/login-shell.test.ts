@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/api-result.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { createLoginShell } from "./login-shell.ts";
 
 function ok(value: unknown): Promise<ApiResult<never>> {

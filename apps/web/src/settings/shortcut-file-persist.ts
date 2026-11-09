@@ -1,10 +1,10 @@
-import { shortcutFileSettled } from "../settings/shortcuts-file-mirror.ts";
-import { SHORTCUTS_KEY, type ShortcutStorage } from "./shortcut-storage.ts";
-import type { SaveResult } from "./shortcut-store.ts";
+import { shortcutFileSettled } from "./shortcuts-file-mirror.ts";
+import { SHORTCUTS_KEY, type ShortcutStorage } from "../shortcuts/shortcut-storage.ts";
+import type { SaveResult } from "../shortcuts/shortcut-store.ts";
 
 const FILE_FAILED = "The shortcuts file could not be saved";
 
-/* a failed file write restores the old storage value */
+/* failed file write restores old value */
 export async function persisted(
   storage: ShortcutStorage | null,
   write: () => SaveResult,

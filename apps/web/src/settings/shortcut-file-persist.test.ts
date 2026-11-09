@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { SHORTCUTS_KEY, writeSaved } from "./shortcut-storage.ts";
-import { persisted } from "./shortcut-persist.ts";
+import { SHORTCUTS_KEY, writeSaved } from "../shortcuts/shortcut-storage.ts";
+import { persisted } from "./shortcut-file-persist.ts";
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, "window");

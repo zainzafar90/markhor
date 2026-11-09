@@ -13,7 +13,7 @@ import {
   type Loaded,
   type SaveResult,
 } from "./shortcut-store.ts";
-import { persisted } from "./shortcut-persist.ts";
+import { persisted } from "../settings/shortcut-file-persist.ts";
 import { swapBinding } from "./shortcut-swap.ts";
 import { shellGlobal } from "../shell/shell-global.ts";
 

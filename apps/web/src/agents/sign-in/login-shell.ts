@@ -1,7 +1,7 @@
-import { describeServerFailure } from "../api/markhor-api.ts";
-import { uuidV7 } from "../api/uuid-v7.ts";
-import { createInputPump } from "../terminal/terminal-input-pump.ts";
-import type { TerminalApi } from "../terminal/terminal-api.ts";
+import { describeServerFailure } from "../../api/markhor-api.ts";
+import { uuidV7 } from "../../api/uuid-v7.ts";
+import { createInputPump } from "../../terminal/terminal-input-pump.ts";
+import type { TerminalApi } from "../../terminal/terminal-api.ts";
 
 const FIRST_SIZE = { cols: 80, rows: 24 };
 
@@ -22,7 +22,7 @@ export type LoginShell = {
   dispose(): void;
 };
 
-/* owns one sign-in terminal and closes it on dispose */
+/* one sign-in shell, closed on dispose */
 export function createLoginShell(api: LoginApi): LoginShell {
   let active: string | null = null;
   let opening = false;

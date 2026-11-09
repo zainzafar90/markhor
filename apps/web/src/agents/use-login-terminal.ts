@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { createLoginShell, type LoginShell } from "./login-shell.ts";
+import { createLoginShell, type LoginShell } from "./sign-in/login-shell.ts";
 
 /* the server's nil sign-in chat id */
 export const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
