@@ -60,7 +60,7 @@ fn node_id_of(text: &str) -> Result<String, OpError> {
         && id.len() <= NODE_ID_CAP
         && id
             .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-');
+            .all(|byte| byte.is_ascii_alphanumeric() || b"_-=+/".contains(&byte));
 
     if valid {
         return Ok(id.to_owned());
