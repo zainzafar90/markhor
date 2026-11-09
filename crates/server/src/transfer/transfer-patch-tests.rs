@@ -126,6 +126,28 @@ async fn staged_and_unstaged_edits_come_back_where_they_were() {
 }
 
 #[tokio::test]
+async fn an_unstage_after_the_index_copy_still_carries_the_edit() {
+    use crate::transfer::patch_diff::{Diffed, both_sections, copy_index};
+
+    let repo = repo();
+    let work = tempfile::tempdir().unwrap();
+    let index = work.path().join("index");
+    let list = work.path().join("list");
+    let out = work.path().join("patch");
+
+    std::fs::write(repo.path().join("a.txt"), "two\n").unwrap();
+    git(repo.path(), &["add", "a.txt"]);
+    copy_index(repo.path(), &index).await.unwrap();
+    git(repo.path(), &["reset", "-q"]);
+
+    let diffed = both_sections(repo.path(), &index, &list, &out)
+        .await
+        .unwrap();
+
+    assert!(matches!(diffed, Diffed::Bytes(bytes) if bytes > 0));
+}
+
+#[tokio::test]
 async fn a_patch_with_nothing_staged_has_no_section_mark() {
     let repo = repo();
 
