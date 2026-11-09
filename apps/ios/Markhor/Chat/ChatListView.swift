@@ -4,7 +4,13 @@ import UIKit
 final class ChatListView: UIStackView {
     var onLink: ((URL) -> Void)?
     var style: ChatRichStyle = .body
-    private var shown: [ListItem]?
+    private var shown: Shown?
+
+    private struct Shown: Equatable {
+        let ordered: Bool
+        let start: UInt64?
+        let items: [ListItem]
+    }
 
     init() {
         super.init(frame: .zero)
@@ -17,11 +23,13 @@ final class ChatListView: UIStackView {
     }
 
     func show(ordered: Bool, start: UInt64?, items: [ListItem]) {
-        guard items != shown else {
+        let next = Shown(ordered: ordered, start: start, items: items)
+
+        guard next != shown else {
             return
         }
 
-        shown = items
+        shown = next
         arrangedSubviews.dropFirst(items.count).forEach {
             removeArrangedSubview($0)
             $0.removeFromSuperview()
@@ -53,7 +61,7 @@ final class ChatListView: UIStackView {
 }
 
 final class ChatListRow: UIStackView {
-    private let marker = UILabel()
+    let marker = UILabel()
     let content = ChatBlockStackView()
 
     init(style: ChatRichStyle, onLink: @escaping (URL) -> Void) {
