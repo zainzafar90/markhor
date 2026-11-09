@@ -3,53 +3,41 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
 use super::Seen;
 
+#[path = "preview-peer-macos-abi.rs"]
+mod abi;
+
+use abi::{InSockInfo, SocketFdInfo, TcpSockInfo};
+
 const PROC_PIDFDSOCKETINFO: libc::c_int = 3;
 const SOCKINFO_TCP: i32 = 2;
 const TCPS_LISTEN: i32 = 1;
 const TCPS_ESTABLISHED: i32 = 4;
 const INI_IPV4: u8 = 1;
-/* sys/proc_info.h: socket_fdinfo, read by offset */
-const KIND: usize = 256;
-const FPORT: usize = 264;
-const LPORT: usize = 268;
-const QLEN: usize = 194;
-const VFLAG: usize = 288;
-const FADDR: usize = 296;
-const LADDR: usize = 312;
-const STATE: usize = 344;
-const SOCKET_INFO_BYTES: usize = 360;
-
-fn word(buffer: &[u8], at: usize) -> Option<i32> {
-    Some(i32::from_ne_bytes(buffer.get(at..at + 4)?.try_into().ok()?))
-}
 
 /* the kernel leaves ports in network order */
-fn port(buffer: &[u8], at: usize) -> Option<u16> {
-    Some(u16::from_be(u16::try_from(word(buffer, at)?).ok()?))
+fn port(raw: i32) -> Option<u16> {
+    Some(u16::from_be(u16::try_from(raw).ok()?))
 }
 
-fn address(buffer: &[u8], at: usize) -> Option<IpAddr> {
-    let bytes: [u8; 16] = buffer.get(at..at + 16)?.try_into().ok()?;
-
-    match buffer.get(VFLAG)? & INI_IPV4 {
-        0 => Some(IpAddr::V6(Ipv6Addr::from(bytes))),
-        _ => Some(IpAddr::V4(Ipv4Addr::new(
-            bytes[12], bytes[13], bytes[14], bytes[15],
-        ))),
+fn address(ini: &InSockInfo, bytes: [u8; 16]) -> IpAddr {
+    match ini.vflag & INI_IPV4 {
+        0 => IpAddr::V6(Ipv6Addr::from(bytes)),
+        _ => IpAddr::V4(Ipv4Addr::new(bytes[12], bytes[13], bytes[14], bytes[15])),
     }
+}
+
+/* the tcp half of a socket fd, if it is one */
+fn tcp(info: &SocketFdInfo) -> Option<&TcpSockInfo> {
+    /* SAFETY: kind says the union holds tcp_sockinfo */
+    (info.psi.kind == SOCKINFO_TCP).then(|| unsafe { &*info.psi.proto.tcp })
 }
 
 /* the established tcp connection one socket fd describes */
-fn connection(buffer: &[u8]) -> Option<(SocketAddr, SocketAddr)> {
-    if buffer.len() < SOCKET_INFO_BYTES
-        || word(buffer, KIND)? != SOCKINFO_TCP
-        || word(buffer, STATE)? != TCPS_ESTABLISHED
-    {
-        return None;
-    }
-
-    let local = SocketAddr::new(address(buffer, LADDR)?, port(buffer, LPORT)?);
-    let remote = SocketAddr::new(address(buffer, FADDR)?, port(buffer, FPORT)?);
+fn connection(info: &SocketFdInfo) -> Option<(SocketAddr, SocketAddr)> {
+    let tcp = tcp(info).filter(|tcp| tcp.state == TCPS_ESTABLISHED)?;
+    let ini = &tcp.ini;
+    let local = SocketAddr::new(address(ini, ini.local_addr), port(ini.local_port)?);
+    let remote = SocketAddr::new(address(ini, ini.foreign_addr), port(ini.foreign_port)?);
 
     Some((local, remote))
 }
@@ -92,24 +80,30 @@ fn socket_fds(pid: libc::c_int) -> Result<Vec<libc::c_int>, io::Error> {
         .collect())
 }
 
-fn socket_info(pid: libc::c_int, fd: libc::c_int) -> Result<Option<Vec<u8>>, io::Error> {
-    let mut buffer = vec![0_u8; 1024];
-    let size = libc::c_int::try_from(buffer.len()).map_err(io::Error::other)?;
-    /* SAFETY: buffer is live for the call */
+/* a short read means the layout moved */
+fn socket_info(pid: libc::c_int, fd: libc::c_int) -> Result<Option<Box<SocketFdInfo>>, io::Error> {
+    let size = libc::c_int::try_from(size_of::<SocketFdInfo>()).map_err(io::Error::other)?;
+    /* SAFETY: all-zero is valid for plain integers and arrays */
+    let mut info: Box<SocketFdInfo> = Box::new(unsafe { std::mem::zeroed() });
+    /* SAFETY: info is live and size_of bytes long */
     let got = unsafe {
         libc::proc_pidfdinfo(
             pid,
             fd,
             PROC_PIDFDSOCKETINFO,
-            buffer.as_mut_ptr().cast(),
+            std::ptr::from_mut(&mut *info).cast(),
             size,
         )
     };
 
-    if got > 0 {
-        buffer.truncate(usize::try_from(got).unwrap_or(0));
+    if got == size {
+        return Ok(Some(info));
+    }
 
-        return Ok(Some(buffer));
+    if got > 0 {
+        return Err(io::Error::other(format!(
+            "socket_fdinfo is {got} bytes, expected {size}"
+        )));
     }
 
     let error = io::Error::last_os_error();
@@ -121,16 +115,12 @@ fn socket_info(pid: libc::c_int, fd: libc::c_int) -> Result<Option<Vec<u8>>, io:
 }
 
 /* completed connections the listener has not accepted yet */
-fn queued_on(buffer: &[u8], upstream: SocketAddr) -> bool {
-    let waiting = buffer
-        .get(QLEN..QLEN + 2)
-        .is_some_and(|bytes| i16::from_ne_bytes([bytes[0], bytes[1]]) > 0);
-
-    buffer.len() >= SOCKET_INFO_BYTES
-        && word(buffer, KIND) == Some(SOCKINFO_TCP)
-        && word(buffer, STATE) == Some(TCPS_LISTEN)
-        && port(buffer, LPORT) == Some(upstream.port())
-        && waiting
+fn queued_on(info: &SocketFdInfo, upstream: SocketAddr) -> bool {
+    tcp(info).is_some_and(|tcp| {
+        tcp.state == TCPS_LISTEN
+            && port(tcp.ini.local_port) == Some(upstream.port())
+            && info.psi.qlen > 0
+    })
 }
 
 fn sees(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) -> io::Result<Seen> {
@@ -142,11 +132,11 @@ fn sees(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) -> io::Result<
     let mut seen = Seen::Absent;
 
     for fd in fds {
-        let Some(buffer) = socket_info(pid, fd)? else {
+        let Some(info) = socket_info(pid, fd)? else {
             continue;
         };
 
-        if connection(&buffer).is_some_and(|(local, remote)| {
+        if connection(&info).is_some_and(|(local, remote)| {
             local.ip().to_canonical() == upstream.ip().to_canonical()
                 && local.port() == upstream.port()
                 && remote.ip().to_canonical() == ours.ip().to_canonical()
@@ -155,7 +145,7 @@ fn sees(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) -> io::Result<
             return Ok(Seen::Held);
         }
 
-        if queued_on(&buffer, upstream) {
+        if queued_on(&info, upstream) {
             seen = Seen::Queued;
         }
     }
@@ -202,33 +192,5 @@ pub fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Result<See
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn an_fd_reused_by_a_file_since_the_listing_is_skipped() {
-        assert!(super::gone(&std::io::Error::from_raw_os_error(
-            libc::ENOTSOCK
-        )));
-    }
-
-    #[test]
-    fn every_child_is_listed_not_a_quarter_of_them() {
-        let mut kids: Vec<_> = (0..5)
-            .map(|_| {
-                std::process::Command::new("sleep")
-                    .arg("5")
-                    .spawn()
-                    .unwrap()
-            })
-            .collect();
-        let found = super::children(std::process::id().try_into().unwrap()).unwrap();
-
-        for kid in &mut kids {
-            kid.kill().unwrap();
-            kid.wait().unwrap();
-        }
-
-        for kid in &kids {
-            assert!(found.contains(&i32::try_from(kid.id()).unwrap()));
-        }
-    }
-}
+#[path = "preview-peer-macos-tests.rs"]
+mod tests;
