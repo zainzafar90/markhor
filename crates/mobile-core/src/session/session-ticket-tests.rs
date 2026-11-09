@@ -41,3 +41,25 @@ async fn a_stop_from_an_old_ticket_never_reaches_the_new_server() {
         Err(CoreError::Invalid { .. })
     ));
 }
+
+#[tokio::test]
+async fn a_chat_opens_on_the_epoch_its_ticket_was_checked_against() {
+    let session = demo().await;
+    let ticket = held(&session);
+    let epoch = session.epoch_with_ticket(Some(&ticket)).unwrap();
+
+    assert_eq!(epoch, session.lock().pairing_gen);
+}
+
+#[tokio::test]
+async fn a_chat_never_opens_with_the_ticket_of_a_replaced_server() {
+    let session = demo().await;
+    let old = held(&session);
+
+    session.enter_demo().unwrap();
+
+    assert!(matches!(
+        session.epoch_with_ticket(Some(&old)),
+        Err(CoreError::Invalid { reason }) if reason.contains("replaced")
+    ));
+}

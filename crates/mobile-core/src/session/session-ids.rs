@@ -40,6 +40,18 @@ impl Session {
         }
     }
 
+    /* ticket and chat epoch are read under one lock */
+    pub(crate) fn epoch_with_ticket(&self, ticket: Option<&str>) -> Result<u64, CoreError> {
+        self.check_ticket(ticket)?;
+
+        let state = self.lock();
+
+        match (ticket, state.pairing.as_ref()) {
+            (Some(held), Some(each)) if each.credential_id != held => Err(replaced()),
+            _ => Ok(state.pairing_gen),
+        }
+    }
+
     /* ticket and transport are read under one lock */
     pub(crate) fn pinned_with_ticket(&self, ticket: Option<&str>) -> Result<Pinned, CoreError> {
         self.check_ticket(ticket)?;

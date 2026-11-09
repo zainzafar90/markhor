@@ -111,7 +111,16 @@ fn empty_state(summary: Option<&ConversationSummary>, lab: bool, demo: bool) -> 
     }
 }
 
+#[cfg(test)]
 pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> {
+    open_with_ticket(session, id, None)
+}
+
+pub fn open_with_ticket(
+    session: Arc<Session>,
+    id: &str,
+    ticket: Option<&str>,
+) -> Result<Arc<ChatCtx>, CoreError> {
     let (summary, lab) = resolve(&session, id)?;
     let handle: Handle = session.handle.clone();
     let demo = session.demo;
@@ -146,7 +155,7 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
         state.turn_text = Some("Fix the flaky sync test".to_owned());
     }
 
-    let epoch = session.lock().pairing_gen;
+    let epoch = session.epoch_with_ticket(ticket)?;
     let draft_gen = session.drafts.generation();
     let ctx = Arc::new(ChatCtx {
         session,
