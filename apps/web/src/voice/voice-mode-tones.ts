@@ -20,8 +20,8 @@ export type ToneContext = {
   close(): Promise<void>;
 };
 
-/* play returns milliseconds the tone sounds */
-export type Tones = { play(kind: ToneKind): number; close(): void };
+/* done runs after the tone; returns cancel */
+export type Tones = { play(kind: ToneKind, done?: () => void): () => void; close(): void };
 
 type Note = { hz: number; at: number };
 
@@ -78,21 +78,53 @@ function beep(context: ToneContext, note: Note): void {
   oscillator.stop(start + NOTE_SECONDS);
 }
 
+function toneMs(kind: ToneKind): number {
+  return Math.max(...NOTES[kind].map((note) => note.at + NOTE_SECONDS)) * 1000;
+}
+
+function warnBlocked(error: unknown): void {
+  console.warn("markhor: tones blocked", error);
+}
+
 /* create on a user tap; browsers block otherwise */
 export function openTones(enabled: () => boolean, make: () => ToneContext | null): Tones {
   const context = make();
+  const pending = new Set<() => void>();
   let open = context !== null;
 
   return {
-    play(kind) {
+    play(kind, done) {
       if (!open || context === null || !enabled()) {
-        return 0;
+        done?.();
+
+        return () => {};
       }
 
-      context.resume().catch((error: unknown) => console.warn("markhor: tones blocked", error));
-      NOTES[kind].forEach((note) => beep(context, note));
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const cancel = (): void => {
+        pending.delete(cancel);
+        clearTimeout(timer);
+        timer = undefined;
+        done = undefined;
+      };
+      const resumed = context.resume().catch(warnBlocked);
 
-      return Math.max(...NOTES[kind].map((note) => note.at + NOTE_SECONDS)) * 1000;
+      NOTES[kind].forEach((note) => beep(context, note));
+      pending.add(cancel);
+      void resumed.then(() => {
+        if (done === undefined) {
+          return;
+        }
+
+        timer = setTimeout(() => {
+          const finish = done;
+
+          cancel();
+          finish?.();
+        }, toneMs(kind));
+      });
+
+      return cancel;
     },
     close() {
       if (!open || context === null) {
@@ -100,6 +132,7 @@ export function openTones(enabled: () => boolean, make: () => ToneContext | null
       }
 
       open = false;
+      [...pending].forEach((cancel) => cancel());
       context
         .close()
         .catch((error: unknown) => console.warn("markhor: tones did not close", error));

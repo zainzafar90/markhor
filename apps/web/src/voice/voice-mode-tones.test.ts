@@ -139,8 +139,21 @@ test("playing after close does nothing", () => {
   assert.equal(env.beeps.length, 0);
 });
 
-test("play reports how long the tone sounds, zero when off", () => {
+function noop(): void {}
+
+function slowResume(env: ReturnType<typeof fakeContext>): () => void {
+  let release: () => void = noop;
+
+  env.context.resume = () => new Promise<void>((resolve) => void (release = resolve));
+
+  return () => release();
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test("done fires after the tone, zero delay when off", async () => {
   const env = fakeContext();
+  const calls: string[] = [];
   const on = openTones(
     () => true,
     () => env.context,
@@ -150,7 +163,45 @@ test("play reports how long the tone sounds, zero when off", () => {
     () => env.context,
   );
 
-  assert.equal(Math.round(on.play("listening")), 120);
-  assert.equal(Math.round(on.play("sent")), 210);
-  assert.equal(off.play("sent"), 0);
+  off.play("sent", () => calls.push("off"));
+  assert.deepEqual(calls, ["off"]);
+  on.play("listening", () => calls.push("on"));
+  await wait(60);
+  assert.deepEqual(calls, ["off"]);
+  await wait(120);
+  assert.deepEqual(calls, ["off", "on"]);
+});
+
+test("done waits for the audio context to resume", async () => {
+  const env = fakeContext();
+  const release = slowResume(env);
+  const tones = openTones(
+    () => true,
+    () => env.context,
+  );
+  let done = 0;
+
+  tones.play("listening", () => (done += 1));
+  await wait(200);
+  assert.equal(done, 0);
+  release();
+  await wait(60);
+  assert.equal(done, 0);
+  await wait(120);
+  assert.equal(done, 1);
+});
+
+test("cancelling the wait or closing never fires done", async () => {
+  const env = fakeContext();
+  const release = slowResume(env);
+  const tones = openTones(
+    () => true,
+    () => env.context,
+  );
+  let done = 0;
+
+  tones.play("listening", () => (done += 1))();
+  release();
+  await wait(200);
+  assert.equal(done, 0);
 });

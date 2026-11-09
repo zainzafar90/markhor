@@ -52,8 +52,8 @@ export type VoiceDeps = Clock & {
   reply(runId: string): Promise<Segment[]>;
   /* done never runs after cancel */
   say(lines: readonly Segment[], done: (outcome: SpeakOutcome) => void): () => void;
-  /* returns milliseconds the tone sounds */
-  tone(kind: ToneKind): number;
+  /* done runs after the tone; returns cancel */
+  tone(kind: ToneKind, done?: () => void): () => void;
   /* null when dictation holds the mic */
   claim(): (() => void) | null;
   hold(): () => void;

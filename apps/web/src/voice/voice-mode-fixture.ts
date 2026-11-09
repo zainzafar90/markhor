@@ -100,7 +100,17 @@ export function voiceEnv(): VoiceEnv {
 
       return () => void (entry.cancelled = true);
     },
-    tone: (kind) => (tones.push(kind), options.toneMs),
+    tone(kind, done) {
+      tones.push(kind);
+
+      if (options.toneMs <= 0) {
+        done?.();
+
+        return () => {};
+      }
+
+      return clock.later(() => done?.(), options.toneMs);
+    },
     claim() {
       if (!options.claimable) {
         return null;
