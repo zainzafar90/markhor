@@ -1,7 +1,18 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::harness::Harness;
-use crate::ids::{EnvironmentId, ProjectId};
+use crate::ids::{AccountId, EnvironmentId, ProjectId};
+
+/* ported from T3 Code (MIT): packages/contracts/src/project.ts */
+/* absent: unchanged; null: cleared */
+fn absent_or_null<'de, T, D>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    T: Deserialize<'de>,
+    D: serde::Deserializer<'de>,
+{
+    Option::<T>::deserialize(deserializer).map(Some)
+}
 
 /* closed to edit tools; path is absolute */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +28,12 @@ pub struct Project {
     pub name: String,
     pub path: String,
     pub default_harness: Harness,
+    /* acp harness only; null: none stored */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_acp_agent: Option<AcpAgentId>,
+    /* null: the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_account_id: Option<AccountId>,
     pub references: Vec<ReferenceDir>,
     pub created_at: String,
     pub last_active_at: String,
@@ -29,6 +46,10 @@ pub struct ProjectFacts {
     pub name: String,
     pub path: String,
     pub default_harness: Harness,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_acp_agent: Option<AcpAgentId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_account_id: Option<AccountId>,
     pub references: Vec<ReferenceDir>,
 }
 
@@ -63,7 +84,7 @@ pub struct CloneProject {
     pub default_harness: Option<Harness>,
 }
 
-/* None leaves a field unchanged */
+/* None leaves a field unchanged; defaults: null clears */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UpdateProject {
@@ -73,6 +94,18 @@ pub struct UpdateProject {
     pub default_harness: Option<Harness>,
     #[serde(default)]
     pub references: Option<Vec<ReferenceDir>>,
+    #[serde(
+        default,
+        deserialize_with = "absent_or_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub default_acp_agent: Option<Option<AcpAgentId>>,
+    #[serde(
+        default,
+        deserialize_with = "absent_or_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub default_account_id: Option<Option<AccountId>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

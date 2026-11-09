@@ -18,6 +18,7 @@ use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
+use crate::store::schema_project_defaults::{V_PROJECT_DEFAULTS, add_project_defaults};
 use crate::store::schema_push::PUSH_OWNERS_DDL;
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
@@ -103,4 +104,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     }),
     (V_NAME_BYTES, |conn, _| add_name_bytes(conn)),
     (V_RUN_SPAWNS, |conn, _| Ok(conn.execute_batch(RUN_SPAWNS_DDL)?)),
+    (V_PROJECT_DEFAULTS, |conn, _| add_project_defaults(conn)),
 ];

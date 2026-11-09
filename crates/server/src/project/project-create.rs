@@ -109,6 +109,8 @@ pub async fn open_project(
         name,
         path: path_text(&path)?,
         default_harness: chosen_harness(ctx.adapters, body.default_harness)?,
+        default_acp_agent: None,
+        default_account_id: None,
         references: Vec::new(),
     };
 
@@ -127,6 +129,8 @@ fn new_folder_facts(
         name: name.to_owned(),
         path: path_text(&path)?,
         default_harness: harness,
+        default_acp_agent: None,
+        default_account_id: None,
         references: Vec::new(),
     };
 

@@ -122,7 +122,7 @@ pub fn replay(
     let same = existing.request_title == body.title
         && existing.request_cwd == body.cwd
         && created_harness == body.harness.unwrap_or(harness)
-        && stored_acp_agent(created_acp)? == body.acp_agent
+        && acp_matches(stored_acp_agent(created_acp)?, body)
         && existing.stored.project_id == body.project_id
         && body.mode.is_none_or(|mode| existing.mode == mode)
         && crate::conversation::worktree_branch::matches_original(conn, body)?
@@ -140,6 +140,16 @@ pub fn replay(
     replied.base_fetch = base_fetch::load(conn, body.conversation_id)?;
 
     Ok(Some(replied))
+}
+
+/* a project chat may take its default agent */
+fn acp_matches(
+    created: Option<markhor_contract::acp_agent::AcpAgentId>,
+    body: &CreateConversation,
+) -> bool {
+    let defaulted = body.acp_agent.is_none() && body.project_id.is_some() && created.is_some();
+
+    defaulted || created == body.acp_agent
 }
 
 pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {

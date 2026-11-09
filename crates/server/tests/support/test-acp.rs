@@ -22,29 +22,23 @@ pub struct AcpWorld {
 }
 
 impl AcpWorld {
-    pub async fn start(mut scenario: Value) -> Self {
-        let data = tempfile::tempdir().unwrap();
-        let root = tempfile::tempdir().unwrap();
-        let work = root.path().join("work");
-
-        std::fs::create_dir(&work).unwrap();
-        /* named hermes: the only agent with verified modes */
-        if scenario.get("modes").is_none() {
-            scenario["modes"] = json!({
-                "current": "default",
-                "available": ["default", "accept_edits", "dont_ask"],
-            });
-        }
-
-        scenario["log"] = json!(root.path().join("received.jsonl"));
-        scenario["info"] = json!(root.path().join("info.json"));
-
-        let path = root.path().join("scenario.json");
-
-        std::fs::write(&path, scenario.to_string()).unwrap();
-        add_agent(data.path(), &fake_agent(), &path).await;
-
+    pub async fn start(scenario: Value) -> Self {
+        let (data, root, work) = prepare(scenario).await;
         let server = spawn_markhor_with(data.path(), &["--harness", "fake"], &[]).await;
+
+        Self {
+            data,
+            root,
+            work,
+            server,
+        }
+    }
+
+    /* home is the work root */
+    pub async fn start_with_home(scenario: Value) -> Self {
+        let (data, root, work) = prepare(scenario).await;
+        let envs = [("HOME", root.path())];
+        let server = spawn_markhor_with(data.path(), &["--harness", "fake"], &envs).await;
 
         Self {
             data,
@@ -94,6 +88,31 @@ impl AcpWorld {
             .filter_map(|message| message["method"].as_str().map(str::to_owned))
             .collect()
     }
+}
+
+async fn prepare(mut scenario: Value) -> (TempDir, TempDir, PathBuf) {
+    let data = tempfile::tempdir().unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let work = root.path().join("work");
+
+    std::fs::create_dir(&work).unwrap();
+    /* named hermes: the only agent with verified modes */
+    if scenario.get("modes").is_none() {
+        scenario["modes"] = json!({
+            "current": "default",
+            "available": ["default", "accept_edits", "dont_ask"],
+        });
+    }
+
+    scenario["log"] = json!(root.path().join("received.jsonl"));
+    scenario["info"] = json!(root.path().join("info.json"));
+
+    let path = root.path().join("scenario.json");
+
+    std::fs::write(&path, scenario.to_string()).unwrap();
+    add_agent(data.path(), &fake_agent(), &path).await;
+
+    (data, root, work)
 }
 
 async fn add_agent(data: &Path, script: &Path, scenario: &Path) {

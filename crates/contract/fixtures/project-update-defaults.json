@@ -1,0 +1,7 @@
+{
+  "name": null,
+  "default_harness": "acp",
+  "references": null,
+  "default_acp_agent": "hermes",
+  "default_account_id": null
+}

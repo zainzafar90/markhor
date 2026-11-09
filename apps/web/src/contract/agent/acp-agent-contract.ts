@@ -17,7 +17,7 @@ export type AcpAgent = {
 /* mirrors the server's AcpAgentId */
 const ACP_AGENT_ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
-function readAcpAgentId(reader: Reader, key: string): string {
+export function readAcpAgentId(reader: Reader, key: string): string {
   const id = reader.str(key);
 
   if (!ACP_AGENT_ID.test(id)) {

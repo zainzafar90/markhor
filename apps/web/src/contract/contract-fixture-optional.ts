@@ -1,5 +1,6 @@
 /* fields added later; older servers omit them */
 export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
+  "reply-project-defaults.json": ["default_acp_agent", "default_account_id"],
   "reply-models.json": ["context_window", "accepts_images"],
   "reply-agent-cli-list.json": ["latest_version", "update_available"],
   "reply-antigravity-signing-in.json": ["authorization_url"],

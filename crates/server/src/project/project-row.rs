@@ -1,13 +1,17 @@
+use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::ids::ProjectId;
 use markhor_contract::project::{Project, ProjectFacts, ReferenceDir};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
+use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::acp::stored_acp_agent;
 use crate::op_error::OpError;
 
 pub const PROJECT_COLUMNS: &str =
-    "project_id, name, path, default_harness, created_at, last_active_at, removed_at";
+    "project_id, name, path, default_harness, created_at, last_active_at, removed_at,
+     default_acp_agent, default_account_id";
 
 pub struct StoredProject {
     pub project: Project,
@@ -23,6 +27,8 @@ pub fn project_from_row(row: &Row<'_>) -> rusqlite::Result<(StoredRow, Option<St
             harness: row.get(3)?,
             created_at: row.get(4)?,
             last_active_at: row.get(5)?,
+            acp_agent: row.get(7)?,
+            account: row.get(8)?,
         },
         row.get(6)?,
     ))
@@ -35,6 +41,8 @@ pub struct StoredRow {
     harness: String,
     created_at: String,
     last_active_at: String,
+    acp_agent: Option<String>,
+    account: Option<String>,
 }
 
 /* references read in the same connection */
@@ -47,6 +55,8 @@ pub fn hydrate(conn: &Connection, row: StoredRow) -> Result<Project, OpError> {
         name: row.name,
         path: row.path,
         default_harness: parse_harness(&row.harness)?,
+        default_acp_agent: stored_acp_agent(row.acp_agent)?,
+        default_account_id: stored_account(row.account)?,
         created_at: row.created_at,
         last_active_at: row.last_active_at,
     })
@@ -80,6 +90,8 @@ pub fn hydrate_new(facts: ProjectFacts, at: String) -> Project {
         name: facts.name,
         path: facts.path,
         default_harness: facts.default_harness,
+        default_acp_agent: facts.default_acp_agent,
+        default_account_id: facts.default_account_id,
         references: facts.references,
         created_at: at.clone(),
         last_active_at: at,
@@ -92,14 +104,17 @@ pub fn facts_of(project: &Project) -> ProjectFacts {
         name: project.name.clone(),
         path: project.path.clone(),
         default_harness: project.default_harness,
+        default_acp_agent: project.default_acp_agent.clone(),
+        default_account_id: project.default_account_id,
         references: project.references.clone(),
     }
 }
 
 pub fn insert_project(conn: &Connection, facts: &ProjectFacts, at: &str) -> Result<(), OpError> {
     let inserted = conn.execute(
-        "INSERT INTO projects (project_id, name, path, default_harness, created_at, last_active_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?5)
+        "INSERT INTO projects (project_id, name, path, default_harness, created_at, last_active_at,
+             default_acp_agent, default_account_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7)
          ON CONFLICT DO NOTHING",
         params![
             facts.project_id.to_string(),
@@ -107,6 +122,8 @@ pub fn insert_project(conn: &Connection, facts: &ProjectFacts, at: &str) -> Resu
             facts.path,
             facts.default_harness.as_str(),
             at,
+            facts.default_acp_agent.as_ref().map(AcpAgentId::as_str),
+            facts.default_account_id.map(|id| id.to_string()),
         ],
     )?;
 
@@ -122,12 +139,16 @@ pub fn insert_project(conn: &Connection, facts: &ProjectFacts, at: &str) -> Resu
 
 pub fn update_project(conn: &Connection, facts: &ProjectFacts) -> Result<(), OpError> {
     conn.execute(
-        "UPDATE projects SET name = ?2, path = ?3, default_harness = ?4 WHERE project_id = ?1",
+        "UPDATE projects SET name = ?2, path = ?3, default_harness = ?4,
+             default_acp_agent = ?5, default_account_id = ?6
+         WHERE project_id = ?1",
         params![
             facts.project_id.to_string(),
             facts.name,
             facts.path,
             facts.default_harness.as_str(),
+            facts.default_acp_agent.as_ref().map(AcpAgentId::as_str),
+            facts.default_account_id.map(|id| id.to_string()),
         ],
     )?;
 
