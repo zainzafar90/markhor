@@ -9,6 +9,7 @@ import {
   readCompactionBlockBody,
   type CompactionBlockBody,
 } from "../conversation/context-contract.ts";
+import type { Harness } from "../agent/harness-contract.ts";
 import { readUuid, type Reader } from "../contract-reader.ts";
 import { readHandoffFacts, type HandoffFacts } from "../transfer/handoff-event-contract.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
@@ -28,6 +29,8 @@ export type BlockBody =
       sent_at?: string;
       /* absent unless bookmarked */
       bookmarked?: boolean;
+      /* from run.started only; pages never carry it */
+      ran_by?: { harness: Harness; acp_agent?: string };
     }
   | { kind: "assistant_text"; text: string }
   | { kind: "reasoning"; text: string }

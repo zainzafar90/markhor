@@ -87,6 +87,29 @@ async fn denying_a_request_with_only_reject_options_selects_a_reject() {
 }
 
 #[tokio::test]
+async fn run_started_names_the_acp_agent_that_ran_the_turn() {
+    let world = AcpWorld::start(json!({ "prompt": [] })).await;
+    let client = world.client();
+    let chat = world.chat(json!({})).await;
+    let command = send_new(&client, chat, "go").await;
+
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+
+    let events = journal(&client).await;
+    let started = of_type(&events, "run.started");
+
+    match &started[0].event {
+        markhor_contract::event::Event::RunStarted {
+            harness, acp_agent, ..
+        } => {
+            assert_eq!(harness.map(|h| h.as_str()), Some("acp"));
+            assert_eq!(acp_agent.as_ref().map(|a| a.as_str()), Some("hermes"));
+        }
+        other => panic!("not run.started: {other:?}"),
+    }
+}
+
+#[tokio::test]
 async fn full_access_still_asks_when_the_agent_offers_no_allow_option() {
     let scenario = json!({ "prompt": [permission(&[("no", "reject_once")])] });
     let world = AcpWorld::start(scenario).await;

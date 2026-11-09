@@ -2,6 +2,7 @@ import type { Block, BlockBody } from "../../contract/run/block-contract.ts";
 import { userBlockId } from "../../contract/run/block-ids.ts";
 import type { CommandStatus } from "../../contract/run/command-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
+import type { RunStarted } from "../../contract/run/run-basic-event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldResolved, foldSteer } from "./transcript-fold-command.ts";
@@ -13,6 +14,7 @@ import { foldRewindInterrupted, foldRewindUndone, foldRewound } from "./transcri
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
 import { foldImported } from "./transcript-fold-import.ts";
 import { foldEnded, foldNotice } from "./transcript-fold-run-end.ts";
+import { ranBy } from "../turn-agent/transcript-turn-ran-by.ts";
 import { foldToolCall, foldToolResult } from "./transcript-fold-tool.ts";
 
 export type FoldLookup = {
@@ -40,9 +42,14 @@ function withStatus(lookup: FoldLookup, commandId: string | null, status: Comman
 }
 
 /* the server moves it to the end too */
-function startedUserBlock(lookup: FoldLookup, commandId: string | null): Block[] {
+function startedUserBlock(
+  lookup: FoldLookup,
+  commandId: string | null,
+  started: RunStarted,
+): Block[] {
   return userBlock(lookup, commandId).map((block) => ({
     ...block,
+    ...ranBy(started),
     status: "running",
     ordinal: lookup.nextOrdinal(),
   }));
@@ -94,7 +101,7 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
       return foldResolved(event, lookup);
     }
     case "run.started": {
-      return startedUserBlock(lookup, event.command_id);
+      return startedUserBlock(lookup, event.command_id, event.data);
     }
     case "run.dispatch_unknown": {
       return withStatus(lookup, event.command_id, "dispatch_unknown");

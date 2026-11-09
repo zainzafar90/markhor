@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compacted, ContextFill};
@@ -9,6 +10,7 @@ pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::git_action::GitProgress;
 use crate::handoff::{AgentSwitched, Handoff};
+use crate::harness::Harness;
 use crate::ids::{AccountId, ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
 use crate::mcp_server_state::McpServerState;
 use crate::project::ProjectFacts;
@@ -64,6 +66,11 @@ pub enum Event {
     RunStarted {
         native_session_id: NativeSessionId,
         model: String,
+        /* absent on events journaled before it was added */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        harness: Option<Harness>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        acp_agent: Option<AcpAgentId>,
     },
     #[serde(rename = "run.text")]
     RunText { block_id: BlockId, text: String },

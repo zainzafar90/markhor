@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use markhor_contract::agent_cli::AgentCliList;
 use markhor_contract::attachment::CopyAttachment;
 use markhor_contract::device::DeviceList;
+use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
@@ -66,6 +67,21 @@ fn a_turn_list_without_start_facts_still_parses() {
 
     assert_eq!(list.turns.len(), 4);
     assert!(list.turns.iter().all(|turn| !turn.start_saved));
+}
+
+#[test]
+fn a_run_started_without_an_agent_still_parses() {
+    let envelope: EventEnvelope = legacy("event-run-started-before-agent");
+
+    match envelope.event {
+        Event::RunStarted {
+            harness, acp_agent, ..
+        } => {
+            assert_eq!(harness, None);
+            assert_eq!(acp_agent, None);
+        }
+        other => panic!("not run.started: {other:?}"),
+    }
 }
 
 #[test]
