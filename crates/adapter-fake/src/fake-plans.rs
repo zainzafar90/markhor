@@ -29,6 +29,11 @@ impl FakeAdapter {
         self.cuts.refuse(refusal);
     }
 
+    /* cut checks find no message after the kept turn */
+    pub fn leave_boundary_open(&self) {
+        self.cuts.leave_boundary_open();
+    }
+
     /* completed turns report their own turn id */
     pub fn track_native_turns(&self) {
         self.cuts.track_native_turns();
