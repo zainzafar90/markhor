@@ -1,0 +1,71 @@
+import type { ApiResult } from "../../api/api-result.ts";
+import type { Tile } from "../../attachments/attachment-tile.ts";
+import type { RewindReply } from "../../contract/transfer/rewind-reply-contract.ts";
+import type { RewindApi } from "../../rewind/rewind-api.ts";
+import { resendRewind, surelyNotDone, type ResendRewind } from "../resend-rewind.ts";
+import type { UnsentStore } from "../resend-unsent-store.ts";
+import { blockedFiles, filesToSend, type EditFiles } from "./resend-edit-files.ts";
+
+export type NewFiles = {
+  gate(): EditFiles;
+  /* the intent record owns them now */
+  take(ids: readonly string[]): Tile[];
+  restore(tiles: readonly Tile[]): void;
+};
+
+type KeepDeps = {
+  api: Pick<RewindApi, "rewind">;
+  unsent: Pick<UnsentStore, "begin" | "remove">;
+  chat: string;
+  copies: { current: string[] };
+  newFiles: NewFiles;
+  imagesAsFiles: boolean;
+};
+
+/* files move to the intent once saved */
+export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
+  const { copies, newFiles } = deps;
+
+  return async (request, text, sendId, original) => {
+    const gate = text === null ? null : newFiles.gate();
+
+    /* uploads may have started during the preview */
+    if (gate?.kind === "blocked") {
+      return blockedFiles(gate.message);
+    }
+
+    const mine = copies.current;
+    const fresh = gate?.ids ?? [];
+    let taken: Tile[] = [];
+    const keeping = resendRewind(
+      {
+        api: deps.api,
+        unsent: deps.unsent,
+        held: () => {
+          copies.current = [];
+          taken = newFiles.take(fresh);
+        },
+      },
+      deps.chat,
+    );
+    const result: ApiResult<RewindReply> = await keeping(
+      request,
+      text,
+      sendId,
+      original,
+      filesToSend(mine, fresh, text),
+      { imagesAsFiles: deps.imagesAsFiles },
+    );
+
+    /* refused: files are ours again */
+    if (surelyNotDone(result)) {
+      if (copies.current.length === 0) {
+        copies.current = mine;
+      }
+
+      newFiles.restore(taken);
+    }
+
+    return result;
+  };
+}
