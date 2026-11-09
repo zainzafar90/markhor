@@ -6,7 +6,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::{AttachmentView, SendState};
 
 impl ChatCtx {
-    /* text and files are on disk before this returns */
+    /* text and files are on disk first */
     pub fn take_held_files(
         &self,
         command_id: &str,
