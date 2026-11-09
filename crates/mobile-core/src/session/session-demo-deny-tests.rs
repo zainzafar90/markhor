@@ -18,7 +18,10 @@ async fn deny_works_from_the_card_ask_alone_in_any_connected_or_offline_state() 
 
         assert_eq!(ask.question_id, None);
         session.set_connection(state);
-        session.decide_approval(&approval, false).await.unwrap();
+        session
+            .decide_approval(&approval, false, None)
+            .await
+            .unwrap();
         session.refresh_list().await.unwrap();
 
         assert_eq!(
@@ -38,7 +41,7 @@ async fn deny_without_detail_is_refused_only_when_unpaired() {
     session.forget().unwrap();
 
     assert!(matches!(
-        session.decide_approval(&approval, false).await,
+        session.decide_approval(&approval, false, None).await,
         Err(CoreError::Unpaired)
     ));
 }
@@ -50,7 +53,7 @@ async fn allow_from_the_card_ask_alone_stays_refused() {
     let approval = card.ask.unwrap().approval_id.unwrap();
 
     assert!(matches!(
-        session.decide_approval(&approval, true).await,
+        session.decide_approval(&approval, true, None).await,
         Err(CoreError::Invalid { .. })
     ));
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import local.markhor.mobile.core.ChangeScope
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ServerSummary
 import local.markhor.mobile.design.ButtonKind

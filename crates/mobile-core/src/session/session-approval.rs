@@ -24,9 +24,10 @@ impl Session {
     pub async fn approval_detail(
         self: &Arc<Self>,
         chat: &str,
+        ticket: Option<&str>,
     ) -> Result<ApprovalDetail, CoreError> {
         let id = conversation_id(chat)?;
-        let transport = self.transport()?;
+        let transport = self.pinned_with_ticket(ticket)?;
         let started_on = self.lock().link;
         let page = self.guard(&transport, reads::blocks(&transport, id, PAGE_LIMIT).await)?;
         let Some(block) = pending_approval(&page.blocks) else {
@@ -143,12 +144,20 @@ impl Session {
         self: &Arc<Self>,
         approval: &str,
         allow: bool,
+        ticket: Option<&str>,
     ) -> Result<(), CoreError> {
         let id = approval_id(approval)?;
+        let pinned = self.pinned_with_ticket(ticket)?;
         let (transport, result) = if allow {
-            let ticket = self.allow_ticket(approval)?;
+            let issued = self.allow_ticket(approval)?;
 
-            match self.send_allow(ticket, id).await {
+            if issued.pinned.epoch != pinned.epoch {
+                return Err(CoreError::invalid(
+                    "The connection changed; open the approval again.",
+                ));
+            }
+
+            match self.send_allow(issued, id).await {
                 Some(sent) => sent,
                 None => {
                     self.request_refresh(0);
@@ -161,10 +170,9 @@ impl Session {
         } else {
             self.lock().confirmed.remove(approval);
 
-            let transport = self.transport()?;
-            let result = writes::decide_approval(&transport, id, Decision::Deny).await;
+            let result = writes::decide_approval(&pinned, id, Decision::Deny).await;
 
-            (transport, result)
+            (pinned, result)
         };
 
         self.request_refresh(0);
