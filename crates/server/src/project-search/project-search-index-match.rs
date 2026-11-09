@@ -13,7 +13,7 @@ pub struct Matcher {
 }
 
 impl Matcher {
-    /* regex is Rust dialect, not git grep's POSIX */
+    /* ASCII classes and folding, as git grep -P in C */
     pub fn new(request: &SearchRequest) -> Result<Self, OpError> {
         let body = if request.regex {
             request.text.clone()
@@ -26,6 +26,8 @@ impl Matcher {
             body
         };
         let syntax = syntax::Config::new()
+            .unicode(false)
+            .utf8(false)
             .case_insensitive(!request.case_sensitive)
             .multi_line(true);
         let regex = Regex::builder()
