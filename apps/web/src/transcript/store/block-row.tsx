@@ -100,10 +100,12 @@ function RunStatus(props: {
           </Suspense>
         </p>
       )}
-      {props.block.reason === "usage_limit" && run_id !== null && (
-        <ScheduleResumeButton conversationId={props.store.conversationId} runId={run_id} />
-      )}
-      <LimitEnd store={props.store} block={props.block} />
+      <div className="limit-row">
+        {props.block.reason === "usage_limit" && run_id !== null && (
+          <ScheduleResumeButton conversationId={props.store.conversationId} runId={run_id} />
+        )}
+        <LimitEnd store={props.store} block={props.block} />
+      </div>
     </>
   );
 }

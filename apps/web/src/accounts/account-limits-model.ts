@@ -99,11 +99,15 @@ export function limitEndView(input: {
 
   const name = chat.account === undefined ? "Default" : accountLabel(chat.account, input.accounts);
   const window = tightest(limitsOf(input.limits, chat.harness, chat.account));
-  const reset = resetText(window, input.now ?? Date.now(), input.timeZone);
+  const reset =
+    reason === "usage_limit" ? "" : resetText(window, input.now ?? Date.now(), input.timeZone);
 
   const named: LimitEndOption[] = siblings
     .filter((account) => account.account_id !== chat.account && account.sign_in === "signed_in")
-    .map((account) => ({ account: account.account_id, text: `Switch to ${account.label}` }));
+    .map((account) => ({
+      account: account.account_id,
+      text: `Switch to ${account.label}`,
+    }));
   const toDefault = chat.account !== undefined && input.nativeSignIn === "signed_in";
 
   return {

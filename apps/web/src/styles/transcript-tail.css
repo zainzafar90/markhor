@@ -21,16 +21,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.transcript-end {
-  justify-content: center;
-  color: var(--text-faint);
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.2em;
-  opacity: 0.6;
-  user-select: none;
-}
-
 .run-worked {
   color: var(--text-faint);
   font-family: var(--font-sans);

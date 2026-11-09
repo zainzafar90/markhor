@@ -18,10 +18,6 @@
   font-size: var(--text-sm);
 }
 
-.agent-card.agent-card:is(.question-pending) {
-  background: var(--tone-amber-bg);
-}
-
 .agent-card-enter {
   animation: agent-card-enter var(--motion-enter) var(--ease-enter) both;
 }
