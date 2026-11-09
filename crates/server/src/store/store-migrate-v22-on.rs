@@ -8,6 +8,7 @@ use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_create_fetch::{CREATE_FETCH_DDL, V_CREATE_FETCH};
 use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
@@ -92,5 +93,8 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (53, |conn, _| Ok(conn.execute_batch(MCP_INDEX_DDL)?)),
     (V_AGENT_UPDATES, |conn, _| {
         Ok(conn.execute_batch(AGENT_UPDATES_DDL)?)
+    }),
+    (V_CREATE_FETCH, |conn, _| {
+        Ok(conn.execute_batch(CREATE_FETCH_DDL)?)
     }),
 ];
