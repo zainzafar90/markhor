@@ -80,6 +80,8 @@ pub mod source_manifest;
 pub mod source_plan;
 #[path = "transfer-source-read.rs"]
 pub mod source_read;
+#[path = "transfer-source-windows.rs"]
+pub mod source_windows;
 #[path = "transfer-step-error.rs"]
 pub mod step_error;
 #[path = "transfer-target-abort.rs"]

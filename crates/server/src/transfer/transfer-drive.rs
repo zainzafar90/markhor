@@ -1,6 +1,7 @@
 use markhor_contract::ids::TransferId;
 use markhor_contract::transfer::TransferState;
 use markhor_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove};
+use tokio::try_join;
 
 use crate::op_error::OpError;
 use crate::server_app::App;
@@ -110,13 +111,11 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .await
         .map_err(|error| halt(error, true))?;
 
-    let blocks = copy_blocks(source, target, tid, chat, locked.facts.moves.blocks)
-        .await
-        .map_err(|error| halt(error, true))?;
-
-    copy_files(source, target, tid, &locked)
-        .await
-        .map_err(|error| halt(error, true))?;
+    let (blocks, ()) = try_join!(
+        copy_blocks(source, target, tid, chat, locked.facts.moves.blocks),
+        copy_files(source, target, tid, &locked)
+    )
+    .map_err(|error| halt(error, true))?;
     target.apply(tid).await.map_err(|error| halt(error, true))?;
     commit_applied(app, transfer, target, blocks).await
 }

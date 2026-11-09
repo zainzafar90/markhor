@@ -10,6 +10,7 @@ use crate::op_error::OpError;
 use crate::rewind::fork_copy::shown_blocks;
 
 /* fork's shown set; past cap newest plus first */
+#[derive(Clone)]
 pub struct Window {
     chat: String,
     from: i64,

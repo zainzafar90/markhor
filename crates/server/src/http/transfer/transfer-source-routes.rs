@@ -20,7 +20,7 @@ use crate::http::input::{json_body, query_params};
 use crate::http::write_routes::parse_id;
 use crate::server_app::App;
 use crate::transfer::files::parse_file_name;
-use crate::transfer::source_blocks::{read_page, window};
+use crate::transfer::source_blocks::read_page;
 use crate::transfer::source_files::read_chunk;
 use crate::transfer::source_lock::{finish_source, lock_source, preview_source, unlock_source};
 
@@ -79,11 +79,12 @@ async fn get_blocks(
     query: Result<Query<After>, QueryRejection>,
 ) -> Result<Json<BlocksPage>, ApiError> {
     let env = app.environment_id();
-    let (_, chat) = ids(&app, &transfer, &chat)?;
+    let (tid, chat) = ids(&app, &transfer, &chat)?;
     let after = query_params(env, query)?.after;
+    let windows = app.transfers.windows.clone();
 
     app.store
-        .read(move |conn| read_page(conn, &window(conn, chat)?, after))
+        .read(move |conn| read_page(conn, &windows.of(conn, tid, chat)?, after))
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
