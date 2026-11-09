@@ -10,9 +10,25 @@ mod platform;
 mod platform;
 
 const READ_LIMIT: Duration = Duration::from_secs(2);
+const ACCEPT_LIMIT: Duration = Duration::from_secs(1);
+const ACCEPT_STEP: Duration = Duration::from_millis(25);
+
+/* a busy accept loop owns no socket yet, so wait */
+pub async fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
+    let deadline = tokio::time::Instant::now() + ACCEPT_LIMIT;
+
+    loop {
+        match read_peer(pid, ours, upstream).await {
+            Some(false) if tokio::time::Instant::now() < deadline => {
+                tokio::time::sleep(ACCEPT_STEP).await;
+            }
+            verdict => return verdict,
+        }
+    }
+}
 
 /* None: unreadable, so the caller refuses to forward */
-pub async fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
+async fn read_peer(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
     let read = tokio::task::spawn_blocking(move || platform::peer_held(pid, ours, upstream));
 
     match tokio::time::timeout(READ_LIMIT, read).await {

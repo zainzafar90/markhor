@@ -81,3 +81,22 @@ async fn a_connection_that_does_not_exist_is_held_by_nobody() {
         Some(false)
     );
 }
+
+#[tokio::test]
+async fn a_connection_still_waiting_to_be_accepted_holds_once_accepted() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let upstream = listener.local_addr().unwrap();
+    let client = TcpStream::connect(upstream).unwrap();
+    let ours = client.local_addr().unwrap();
+    let accept = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        listener.accept().unwrap()
+    });
+
+    assert_eq!(
+        peer_held(std::process::id(), ours, upstream).await,
+        Some(true)
+    );
+
+    drop(accept.join().unwrap());
+}
