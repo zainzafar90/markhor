@@ -4,6 +4,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real iPhone
 
+- 2026-11-09 · P3 · **Phone images**: Not tried by hand on a device or simulator: image thumbnails and viewer, and Edit with files.
 - 2026-11-09 · P3 · **iOS shell**: Not seen on screen: the first suggestion chip no longer cut to "Yes, ...", and the Stop dialog closing when the run ends.
 - 2026-11-08 · P2 · **Phone wave 2**: Not tried in the app: the picker shrinking an oversize photo, a refused send with its reason, Edit and Discard, the unsaved model note, recovery evidence and the cancel note rows.
 - 2026-11-02 · P3 · **Android several servers**: Not built on the iPhone: a filter by server, renaming a server, going through the hub.
@@ -46,6 +47,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real Android
 
+- 2026-11-09 · P3 · **Phone images**: Not tried by hand on a device or emulator: image thumbnails and viewer, Edit with files, the New chat layout with model and branch menus, and ACP agents in New chat.
 - 2026-11-08 · P2 · **Phone wave 2**: Not tried in the app: the picker shrinking an oversize photo, a refused send with its reason, Edit and Discard, the unsaved model note, recovery evidence and the cancel note rows.
 - 2026-11-02 · P3 · **Android several servers**: No emulator run of a real pairing, a 401 on one server, or a notification tap.
 - 2026-10-29 · P2 · **Native mobile phase 2**: Android X8 cover only works on API 33 and up.
@@ -56,6 +58,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real Mac
 
+- 2026-11-09 · P3 · **Desktop editor bridge**: Not run on a Mac: Open in editor from the transcript, search and files, and Cmd+W repeat closing one window.
 - 2026-10-31 · P3 · **Mac over Tailscale HTTPS**: A real chat move between machines was not run (needs two machines).
 - 2026-10-31 · P2 · **Ship pass**: The real Mac app window is still unseen.
 - 2026-10-31 · P2 · **Apple design pass**: Real Mac title bar unseen.
@@ -117,6 +120,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## VPS and Linux
 
+- 2026-11-09 · P3 · **Process containment**: Not run on Linux: cgroup run leases and the boot sweep, Cursor systemd scopes and their crash cleanup, and the `/proc` preview peer check.
 - 2026-11-02 · P2 · **iPhone agent switch**: The VPS may offer only Claude until Codex and OpenCode are set up there, and `opencode` is not installed.
 - 2026-10-26 · P3 · **ACP agents**: Nothing ran on Linux.
 - 2026-10-26 · P2 · **Onboarding**: Real VPS and hub scan time is unmeasured, S57's 2 s is checked against the mock.
@@ -195,6 +199,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 
 ## Real browsers and services
 
+- 2026-11-09 · P3 · **First load speed**: First load on a throttled phone over the real Markhor server with precompressed files is unmeasured (2.05 s LCP was measured only on a Node stand-in).
 - 2026-10-30 · P2 · **iOS simulator first use**: The desktop Connect screen refused its own server's `#pair=` link with "That link is for another server" although the origin looked the same, cause not found.
 - 2026-10-26 · P2 · **PR review writes**: Not run live: the REST review and edit calls (`gh api repos/{repo}/pulls/N/reviews`, PATCH), the GraphQL reply and resolve mutations, `gh pr ready --undo`, `gh run rerun --failed` on fork PRs.
 - 2026-10-26 · P2 · **PR read**: Every gh field and GraphQL name (`viewerLatestReviewRequest`, `isRequired(pullRequestNumber:)`, `reviewThreads`, `mergeable`) was tested against a fake gh only; check once against a real repo.
