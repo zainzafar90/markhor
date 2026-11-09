@@ -11,6 +11,7 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "run-todos-explained-envelope.json": ["explanation"],
   "reply-turn-diff-raw-name.json": ["path_hex", "old_path_hex"],
   "reply-import-candidates.json": ["accounts"],
+  "session-list.json": ["account"],
   "reply-turn-list.json": ["start_saved"],
   "reply-pr-detail.json": ["body_reactions", "reactions"],
   "event-run-started.json": ["harness", "acp_agent"],

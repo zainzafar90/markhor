@@ -44,6 +44,7 @@ export function demoSessions(harness: Harness, now: number): DemoSession[] {
         maybe_open: now - modified < 2 * MINUTE,
         readiness: { state: "ready" },
         conversation_id: null,
+        account: null,
       },
     };
   });
@@ -58,6 +59,7 @@ export function demoSessions(harness: Harness, now: number): DemoSession[] {
       maybe_open: false,
       readiness: { state: "unreadable", reason: "unknown format" },
       conversation_id: null,
+      account: null,
     },
   };
 

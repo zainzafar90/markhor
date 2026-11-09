@@ -1,3 +1,4 @@
+import type { AccountView } from "../contract/agent/account-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 
@@ -23,6 +24,15 @@ export function rowState(row: SessionRow): RowState {
   }
 
   return { kind: "ready" };
+}
+
+/* quiet unless the agent has an added account */
+export function accountNote(
+  row: SessionRow,
+  harness: Harness,
+  accounts: readonly AccountView[],
+): string | null {
+  return accounts.some((account) => account.harness === harness) ? row.account : null;
 }
 
 export function formatSize(bytes: number): string {

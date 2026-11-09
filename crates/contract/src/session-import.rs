@@ -41,6 +41,9 @@ pub struct SessionRow {
     pub readiness: SessionReadiness,
     /* set by the server: already a Markhor chat */
     pub conversation_id: Option<ConversationId>,
+    /* server sets: account folder label */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

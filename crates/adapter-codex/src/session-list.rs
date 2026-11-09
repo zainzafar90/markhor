@@ -169,5 +169,6 @@ fn base_row(rollout: &Rollout, query: &SessionQuery) -> SessionRow {
         maybe_open: query.now_ms.saturating_sub(rollout.modified_ms) < OPEN_WINDOW_MS,
         readiness: SessionReadiness::Ready,
         conversation_id: None,
+        account: None,
     }
 }

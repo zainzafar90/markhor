@@ -65,6 +65,7 @@ fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow
         maybe_open: query.now_ms.saturating_sub(candidate.modified_ms) < OPEN_WINDOW_MS,
         readiness,
         conversation_id: None,
+        account: None,
     };
     let head = match head_lines(&candidate.path, HEAD_BYTES) {
         Ok(head) => head,

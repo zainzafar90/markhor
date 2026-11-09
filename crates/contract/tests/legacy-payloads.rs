@@ -8,6 +8,7 @@ use markhor_contract::attachment::CopyAttachment;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::session_import::SessionList;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
 use markhor_contract::turn_diff::TurnList;
@@ -90,4 +91,12 @@ fn import_candidates_without_accounts_still_parse() {
 
     assert_eq!(reply.candidates.len(), 2);
     assert!(reply.candidates[0].accounts.is_empty());
+}
+
+#[test]
+fn a_session_list_without_accounts_still_parses() {
+    let list: SessionList = legacy("reply-session-list-before-account");
+
+    assert_eq!(list.sessions.len(), 2);
+    assert!(list.sessions.iter().all(|row| row.account.is_none()));
 }

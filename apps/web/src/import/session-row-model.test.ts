@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
 import {
+  accountNote,
   formatSize,
   importableHarnesses,
   pastedSessionId,
@@ -19,6 +21,7 @@ const ROW: SessionRow = {
   maybe_open: false,
   readiness: { state: "ready" },
   conversation_id: null,
+  account: "Work",
 };
 
 test("a row already in Markhor opens its chat, a bad file is greyed with its reason", () => {
@@ -57,4 +60,13 @@ test("the header line says how many messages stayed behind", () => {
     "Earlier history stays in the agent's own session. 299 messages not shown.",
   );
   assert.equal(skippedLine(0), "The whole session is shown.");
+});
+
+test("an account label shows only when the agent has an added account", () => {
+  const work = { harness: "claude", label: "Work" } as AccountView;
+
+  assert.equal(accountNote(ROW, "claude", []), null);
+  assert.equal(accountNote(ROW, "claude", [{ ...work, harness: "codex" }]), null);
+  assert.equal(accountNote(ROW, "claude", [work]), "Work");
+  assert.equal(accountNote({ ...ROW, account: null }, "claude", [work]), null);
 });
