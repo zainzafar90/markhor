@@ -113,7 +113,17 @@ test("the where label quietly adds indexing only while the folder is being index
 });
 
 test("the insert snippet is path:line in code ticks", () => {
-  assert.equal(insertSnippet({ key: "k", path: "src/a.ts", line: 12, text: "x" }), "`src/a.ts:12`");
+  assert.equal(
+    insertSnippet({ key: "k", path: "src/a.ts", line: 12, text: "x" }, "/p"),
+    "`src/a.ts:12`",
+  );
+});
+
+test("a reference hit inserts its absolute path so the folder is not lost", () => {
+  const hit = { key: "k", path: "README.md", line: 12, text: "x", rootId: "r1" };
+
+  assert.equal(insertSnippet(hit, "/refs/lib/"), "`/refs/lib/README.md:12`");
+  assert.equal(insertSnippet(hit, null), null);
 });
 
 test("the note says nothing while a fast search runs and searching only when slow", () => {

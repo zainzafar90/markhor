@@ -46,7 +46,14 @@ export function WindowedBlocks(props: {
   return (
     <>
       <MarkdownBlocks blocks={hidden ? blocks.slice(0, revealed) : blocks} />
-      {hidden && <div ref={sentinel} aria-hidden="true" />}
+      {hidden && (
+        <div
+          ref={sentinel}
+          className="md-window-more"
+          aria-hidden="true"
+          onClick={() => setRevealed(blocks.length)}
+        />
+      )}
     </>
   );
 }

@@ -7,6 +7,7 @@ import { copyText } from "../ui/browser-copy.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
+import { useFolderListing } from "../files/use-folder-files.ts";
 import { hasCommand } from "../find/find-keys.ts";
 import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
@@ -57,6 +58,8 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
   const active = cursor.results === view.results && hits.length > 0 ? cursor.at : 0;
   const files = useProjectSearchFiles(props.conversationId, hits.length > 0);
   const current = hits[active];
+  const hitRootId = current?.rootId ?? null;
+  const hitListing = useFolderListing(props.conversationId, hitRootId !== null, hitRootId);
   const optionId = (at: number): string => `${listId}-option-${at}`;
   const results = view.results;
   const stale = view.status.kind === "waiting" || view.status.kind === "searching";
@@ -89,6 +92,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
     }
 
     const message = await runOpen(how, hit, {
+      root: hit.rootId === undefined ? results.root : hitListing.root,
       openFile: props.onOpenFile,
       insert: (snippet) => {
         insertIntoComposer(props.conversationId, snippet);
@@ -97,7 +101,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
       openInEditor: (ref, rootId) =>
         openFileInEditor({
           envKey: props.envKey,
-          root: rootId ?? results.root,
+          root: rootId === undefined ? results.root : hitListing.root,
           ref,
           storage: deviceStorage(),
           read: (path) => session.api.readFile(props.conversationId, path, rootId ?? null),

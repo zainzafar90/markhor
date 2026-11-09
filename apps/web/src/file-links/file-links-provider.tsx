@@ -16,7 +16,7 @@ import { FileViewerDialog } from "../shell/pane-chunks.ts";
 import { FileViewerSkeleton } from "../shell/pane-skeletons.tsx";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { copyText } from "../ui/browser-copy.ts";
-import { openEditorUrl, openFileInEditor } from "./editor-open.ts";
+import { openFileInEditor } from "./editor-open.ts";
 import { fileIndex, type FileRef } from "./file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "./file-links-context.ts";
 import "../styles/file-links.css";
@@ -65,7 +65,7 @@ export function FileLinksProvider(props: {
         ref,
         storage: deviceStorage(),
         read: (path) => api.readFile(conversationId, path),
-        navigate: (url) => openEditorUrl(url, root ?? "", (to) => window.location.assign(to)),
+        navigate: (url) => window.location.assign(url),
         copy: copyText,
       }).then(setNotice);
     },

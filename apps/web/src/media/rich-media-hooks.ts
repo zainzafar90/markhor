@@ -11,7 +11,11 @@ type MediaLoad =
 
 export type MediaSource = { load: MediaLoad; start(): void };
 
-/* blob url is revoked on unmount */
+export function readyUrl(load: MediaLoad): string | null {
+  return load.kind === "ready" ? load.url : null;
+}
+
+/* blob url is revoked on replace or unmount */
 export function useMediaSource(read: MediaRead, path: string): MediaSource {
   const [load, setLoad] = useState<MediaLoad>({ kind: "idle" });
 
@@ -21,7 +25,6 @@ export function useMediaSource(read: MediaRead, path: string): MediaSource {
     }
 
     let live = true;
-    let made: string | null = null;
 
     void read(path).then((result) => {
       if (!live) {
@@ -29,8 +32,7 @@ export function useMediaSource(read: MediaRead, path: string): MediaSource {
       }
 
       if (result.kind === "ok") {
-        made = URL.createObjectURL(result.value);
-        setLoad({ kind: "ready", url: made });
+        setLoad({ kind: "ready", url: URL.createObjectURL(result.value) });
       } else {
         setLoad({ kind: "failed", message: describeFailure(result) });
       }
@@ -38,12 +40,12 @@ export function useMediaSource(read: MediaRead, path: string): MediaSource {
 
     return () => {
       live = false;
-
-      if (made !== null) {
-        URL.revokeObjectURL(made);
-      }
     };
   }, [load.kind, read, path]);
+
+  const url = readyUrl(load);
+
+  useEffect(() => (url === null ? undefined : () => URL.revokeObjectURL(url)), [url]);
 
   return { load, start: () => setLoad({ kind: "loading" }) };
 }

@@ -3,6 +3,8 @@ import type { OpenHow } from "./project-search-keys.ts";
 import { insertSnippet, type FlatHit } from "./project-search-model.ts";
 
 export type OpenContext = {
+  /* the hit's folder path; null until its listing loads */
+  root: string | null;
   openFile(path: string, line: number | null, rootId?: string): void;
   insert(snippet: string): void;
   /* message to show; null once editor was asked */
@@ -25,7 +27,13 @@ export async function runOpen(
       return null;
     }
     case "insert": {
-      ctx.insert(insertSnippet(hit));
+      const snippet = insertSnippet(hit, ctx.root);
+
+      if (snippet === null) {
+        return "Still loading the folder. Try again in a moment.";
+      }
+
+      ctx.insert(snippet);
       return null;
     }
     case "editor": {
