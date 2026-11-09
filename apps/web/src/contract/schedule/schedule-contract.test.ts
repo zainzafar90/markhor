@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { parseWith } from "../contract-reader.ts";
 import { readSchedule, readScheduleTarget } from "./schedule-plan-contract.ts";
 import { readScheduleRun } from "./schedule-run-contract.ts";
+import { readScheduleTaskReply } from "./schedule-task-contract.ts";
+import { taskFixture } from "../../schedule/schedule-fixture.ts";
 
 const NEW_CHAT = {
   kind: "new_chat",
@@ -53,4 +55,16 @@ test("a run state the page does not know is refused instead of shown as done", (
   };
 
   assert.equal(parseWith((value) => readScheduleRun(value, "r"), run).ok, false);
+});
+
+test("a task from an older server reads moved_on_seq as null", () => {
+  const { moved_on_seq: _gone, ...old } = taskFixture();
+  const body = {
+    environment_id: "01920000-0000-7000-8000-000000001001",
+    replayed: false,
+    task: old,
+  };
+  const parsed = parseWith(readScheduleTaskReply, body);
+
+  assert.equal(parsed.ok && parsed.value.task.moved_on_seq, null);
 });
