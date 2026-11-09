@@ -34,8 +34,6 @@ h3, h4, h5, h6 { margin: 18px 0 6px; }
 .tool { color: var(--muted); font-size: 13px; margin: 2px 0; }
 .notice { color: var(--muted); font-style: italic; }
 .attached { color: var(--muted); font-size: 13px; }
-figure { margin: 8px 0; }
-img { max-width: 100%; height: auto; border-radius: 6px; }
 a { color: var(--accent); }
 code { font: 13px/1.5 ui-monospace, Menlo, monospace; background: var(--subtle); border-radius: 4px; padding: 1px 4px; }
 pre { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; overflow-x: auto; margin: 8px 0; }

@@ -10,7 +10,6 @@ import { defaultOptions, rangeProblem, type ShareOptions } from "./share-options
 import { SharePreview } from "./share-preview.tsx";
 import { readShareTheme, resolveInPage } from "./share-theme.ts";
 import { useHtmlRenderer, type RendererState } from "./use-html-renderer.ts";
-import { useShareImageFetch } from "./image/use-share-image-fetch.ts";
 import { useShareExport } from "./use-share-export.ts";
 import { useShareTurns } from "./use-share-turns.ts";
 import "../styles/share.css";
@@ -49,8 +48,7 @@ export function ShareDialog(props: {
   const theme = useMemo(() => currentTheme(), []);
   const result = view.kind === "ready" ? view.result : null;
   const items = result?.body.kind === "items" ? result.body.items : null;
-  const fetchImage = useShareImageFetch(props.envKey, props.conversationId, options);
-  const renderer = useHtmlRenderer(options.format === "html", items, fetchImage);
+  const renderer = useHtmlRenderer(options.format === "html", items);
   const shown = view.kind === "loading" ? view.last : result;
   const built = useMemo(() => builtFor(shown, theme, renderer), [shown, theme, renderer]);
   const ready = view.kind === "ready" && rangeProblem(options.range) === null;

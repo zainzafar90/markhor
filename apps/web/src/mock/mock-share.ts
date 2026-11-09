@@ -157,7 +157,6 @@ export function mockShareApi(journal: MockJournal, read: Run): ShareApi {
   };
 
   return {
-    shareImage: () => read(() => rejection(journal, "not_found", "the mock has no image bytes")),
     exportChat: (conversationId, request) =>
       read((): ApiResult<ShareExport> => {
         const chat = journal.conversations.get(conversationId);

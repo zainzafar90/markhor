@@ -1,4 +1,4 @@
-import { chatPath, json, queryString, type BlobCall, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/api-result.ts";
 import {
   readShareExport,
@@ -14,12 +14,6 @@ export type ShareApi = {
     request: ShareRequest,
     signal?: AbortSignal,
   ): Promise<ApiResult<ShareExport>>;
-  /* nth image of the range */
-  shareImage(
-    conversationId: string,
-    index: number,
-    range: Pick<ShareRequest, "from_ordinal" | "to_ordinal">,
-  ): Promise<ApiResult<Blob>>;
 };
 
 /* a GET: never spends the write limit */
@@ -39,7 +33,7 @@ export function shareQuery(request: ShareRequest): string {
   });
 }
 
-export function createHttpShareApi(call: HttpCall, blob: BlobCall): ShareApi {
+export function createHttpShareApi(call: HttpCall): ShareApi {
   return {
     exportChat: (conversationId, request, signal) =>
       call(
@@ -50,14 +44,5 @@ export function createHttpShareApi(call: HttpCall, blob: BlobCall): ShareApi {
         EXPORT_TIMEOUT_MS,
         signal,
       ),
-    shareImage: (conversationId, index, range) => {
-      const { from_ordinal: from, to_ordinal: to } = range;
-      const query = queryString({
-        from_ordinal: from === undefined ? null : String(from),
-        to_ordinal: to === undefined ? null : String(to),
-      });
-
-      return blob(chatPath(conversationId, `share/images/${index}${query}`));
-    },
   };
 }
