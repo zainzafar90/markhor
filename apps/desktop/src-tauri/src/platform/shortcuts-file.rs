@@ -42,7 +42,7 @@ fn locked() -> MutexGuard<'static, ()> {
     TRANSACTION.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/* file wins; else seed it from the page's copy */
+/* file wins; else seed from page copy */
 pub fn hydrate(path: &Path, local: Option<&str>) -> Result<Option<String>, String> {
     let _guard = locked();
 

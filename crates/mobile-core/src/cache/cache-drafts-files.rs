@@ -32,7 +32,7 @@ fn write_files(map: &mut Map, chat: &str, files: &[StoredFile]) -> Result<(), Co
 }
 
 impl DraftStore {
-    /* text lands with refs merged into the saved ones */
+    /* text saved, refs merged into kept ones */
     pub fn set_with_files(
         &self,
         chat: &str,

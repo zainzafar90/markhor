@@ -64,8 +64,13 @@ test("a sweep with no column step cannot pass, so the column leg cannot be skipp
 });
 
 test("a sheet at a width that should hold a column, or the reverse, fails", () => {
+  const narrowest = Math.min(
+    ...goodSteps()
+      .filter((step) => step.width >= PANEL_COLUMN_MIN_PX)
+      .map((step) => step.width),
+  );
   const wrongSheet = goodSteps().map((step) =>
-    step.width === PANEL_COLUMN_MIN_PX ? { ...step, pane: "sheet" as const } : step,
+    step.width === narrowest ? { ...step, pane: "sheet" as const } : step,
   );
   const wrongColumn = goodSteps().map((step) =>
     step.width < PANEL_COLUMN_MIN_PX ? { ...step, pane: "column" as const } : step,
