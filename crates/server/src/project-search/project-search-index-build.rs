@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use crate::project_search::index_entry::{Budget, INDEX_BYTES, Index, metadata_bytes};
+use crate::project_search::index_entry::{Budget, Entry, INDEX_BYTES, Index, metadata_bytes};
 use crate::project_search::index_list::{ListFailed, list_paths};
 use crate::project_search::index_load::{LoadFailed, load_all};
 
@@ -23,16 +23,33 @@ pub async fn build(root: &Path, old: Option<Arc<Index>>) -> Result<Index, BuildF
     let started = Instant::now();
     let paths = list_paths(root).await?;
     let root = root.to_path_buf();
-    let entries = tokio::task::spawn_blocking(move || {
+    let (entries, skipped) = tokio::task::spawn_blocking(move || {
         let meta: usize = paths.iter().map(|path| metadata_bytes(path)).sum();
         let cap = INDEX_BYTES.saturating_sub(meta);
         let budget = Budget::with_deadline(cap, Instant::now() + LOAD_LIMIT);
 
-        load_all(&root, &paths, old.as_deref(), &budget)
+        let entries = load_all(&root, &paths, old.as_deref(), &budget)?;
+        let skipped = unloaded(&paths, &entries);
+
+        Ok::<_, LoadFailed>((entries, skipped))
     })
     .await??;
+    let mut index = Index::new(entries, started.elapsed());
 
-    Ok(Index::new(entries, started.elapsed()))
+    index.skipped = skipped;
+
+    Ok(index)
+}
+
+/* entries are a subsequence of the listing */
+fn unloaded(paths: &[String], entries: &[Entry]) -> Vec<Box<str>> {
+    let mut kept = entries.iter().map(|entry| &*entry.path).peekable();
+
+    paths
+        .iter()
+        .filter(|path| kept.next_if_eq(&path.as_str()).is_none())
+        .map(|path| path.as_str().into())
+        .collect()
 }
 
 #[cfg(test)]
@@ -45,12 +62,14 @@ mod tests {
 
         std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
         std::fs::write(dir.path().join("b.bin"), b"a\0").unwrap();
+        std::fs::write(dir.path().join("big.txt"), vec![b'x'; 4 * 1024 * 1024 + 1]).unwrap();
 
         let index = build(dir.path(), None).await.unwrap();
 
         assert_eq!(index.entries.len(), 1);
         assert_eq!(&*index.entries[0].path, "a.txt");
         assert_eq!(index.uncached, 0);
+        assert_eq!(&*index.skipped[0], "big.txt");
     }
 
     #[tokio::test]

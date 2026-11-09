@@ -40,6 +40,8 @@ pub struct Index {
     pub built: Instant,
     /* when the listing began, for new-file checks */
     pub listed_at: SystemTime,
+    /* listed but not loaded (binary, oversize), listing order */
+    pub skipped: Vec<Box<str>>,
 }
 
 impl Index {
@@ -56,6 +58,7 @@ impl Index {
             listed_at: SystemTime::now()
                 .checked_sub(cost)
                 .unwrap_or(SystemTime::UNIX_EPOCH),
+            skipped: Vec::new(),
         }
     }
 }
