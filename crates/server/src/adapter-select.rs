@@ -179,7 +179,10 @@ pub fn select_adapters_with(
         adapters.acp = Some(late);
     }
 
-    if harnesses.contains(&Harness::Claude) {
+    if harnesses
+        .iter()
+        .any(|harness| matches!(harness, Harness::Claude | Harness::Codex | Harness::Pi))
+    {
         adapters.replacement_store = Some(store);
     }
 
