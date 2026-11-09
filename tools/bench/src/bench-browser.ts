@@ -59,15 +59,44 @@ async function openPage(context: BrowserContext, engine: Engine): Promise<Probes
   return { page, memory: webkitMemory(newPid(before, await webContentPids())), cdpMeter: null };
 }
 
+type Proxy = Awaited<ReturnType<typeof startCutProxy>>;
+
 export async function openClient(
   browser: Browser,
   server: MarkhorServer,
   conversation: string | null,
-  { beforeGoto, wide }: ClientOptions = {},
+  options: ClientOptions = {},
 ): Promise<BenchClient> {
   const proxy = await startCutProxy(server);
-  const context = await browser.newContext({ viewport: wide?.viewport ?? DEFAULT_VIEWPORT });
+  let context: BrowserContext | null = null;
 
+  try {
+    const viewport = options.wide?.viewport ?? DEFAULT_VIEWPORT;
+
+    context = await browser.newContext({ viewport });
+
+    return await openIn(context, browser, server, proxy, conversation, options);
+  } catch (error) {
+    try {
+      await context?.close();
+    } catch (closeError) {
+      console.error(`bench: closing the context failed: ${String(closeError).slice(0, 300)}`);
+    } finally {
+      await proxy.close();
+    }
+
+    throw error;
+  }
+}
+
+async function openIn(
+  context: BrowserContext,
+  browser: Browser,
+  server: MarkhorServer,
+  proxy: Proxy,
+  conversation: string | null,
+  { beforeGoto, wide }: ClientOptions,
+): Promise<BenchClient> {
   await context.addInitScript(installProbe);
 
   if (wide !== undefined) {
