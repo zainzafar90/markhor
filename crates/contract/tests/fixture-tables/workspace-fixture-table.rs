@@ -1,8 +1,8 @@
 use markhor_contract::browse::BrowsePage;
 use markhor_contract::git::{DiffReply, PublishBody, PublishReply};
 use markhor_contract::git_action::{
-    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitMergeOptions, GitPrBody,
-    GitPushBody,
+    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBaseBody, GitMergeBody, GitMergeOptions,
+    GitPrBody, GitPushBody,
 };
 use markhor_contract::git_status::{GitBranchList, GitStatusReply};
 use markhor_contract::project::{
@@ -105,6 +105,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<GitMergeBody>,
     ),
     ("git-branch-request", assert_round_trip::<GitBranchBody>),
+    (
+        "git-merge-base-request",
+        assert_round_trip::<GitMergeBaseBody>,
+    ),
     (
         "reply-git-merge-options",
         assert_round_trip::<GitMergeOptions>,

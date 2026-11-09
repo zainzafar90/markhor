@@ -4,7 +4,9 @@ import { test } from "node:test";
 import {
   canBranchOff,
   doneLabel,
+  mergeBaseRequest,
   mergeRequest,
+  runningLabel,
   withAnswer,
   type ShipRequest,
 } from "./ship-request.ts";
@@ -77,4 +79,15 @@ test("a merge the host only queued reads queued, never merged", () => {
 
   assert.equal(doneLabel("merge", facts), "Queued to merge PR #7.");
   assert.equal(doneLabel("merge", { ...facts, queued: false }), "Merged PR #7.");
+});
+
+test("a local merge names the base shown and has its own labels", () => {
+  const request = mergeBaseRequest("main");
+
+  assert.deepEqual(request, { action: "merge-base", body: { base: "main" } });
+  assert.equal(runningLabel(request), "Merging into base…");
+  assert.equal(
+    doneLabel("merge-base", { done: true, branch: "f", prNumber: null }),
+    "Merged into the base.",
+  );
 });

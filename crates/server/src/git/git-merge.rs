@@ -145,7 +145,7 @@ async fn open_branch(chat: &Chat, dir: &std::path::Path) -> Result<Option<String
 }
 
 /* the chat's worktree record follows its PR */
-async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), OpError> {
+pub async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), OpError> {
     let Some(worktree) = chat.worktree.clone().filter(|row| row.branch == branch) else {
         return Ok(());
     };

@@ -5,7 +5,8 @@ use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use markhor_contract::git_action::{
-    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitPrBody, GitPushBody,
+    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBaseBody, GitMergeBody, GitPrBody,
+    GitPushBody,
 };
 use markhor_contract::git_status::{GitBranchList, GitStatusReply};
 use markhor_contract::ids::{ConversationId, EnvironmentId};
@@ -15,6 +16,7 @@ use crate::git::branch::{list_branches, new_branch, switch_branch};
 use crate::git::chat::{GitCtx, load_chat};
 use crate::git::commit::commit_action;
 use crate::git::merge::merge_action;
+use crate::git::merge_base::merge_base_action;
 use crate::git::pr::pr_action;
 use crate::git::push::push_action;
 use crate::git::refresh::refresh_reply;
@@ -162,6 +164,23 @@ pub async fn post_git_merge(
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
     finish(env, id, "merge", merge_action(ctx(&app), id, body).await)
+}
+
+pub async fn post_git_merge_base(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<GitMergeBaseBody>, JsonRejection>,
+) -> Reply<GitActionReply> {
+    let env = app.environment_id();
+    let id = chat_id(env, &conversation_id)?;
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    finish(
+        env,
+        id,
+        "merge_base",
+        merge_base_action(ctx(&app), id, body).await,
+    )
 }
 
 pub async fn post_git_switch(

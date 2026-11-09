@@ -47,6 +47,8 @@ mod hook_refusal_tests;
 pub mod ls_files;
 #[path = "git-merge.rs"]
 pub mod merge;
+#[path = "git-merge-base.rs"]
+pub mod merge_base;
 #[path = "git-merge-method.rs"]
 pub mod merge_method;
 #[path = "git-merge-pin.rs"]
