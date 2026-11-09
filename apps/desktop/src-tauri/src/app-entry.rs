@@ -60,6 +60,8 @@ mod server {
 mod shell {
     #[path = "server-attach.rs"]
     pub mod attach;
+    #[path = "server-attach-select.rs"]
+    pub mod attach_select;
     #[path = "connect-flow.rs"]
     pub mod connect;
     #[path = "deep-link.rs"]

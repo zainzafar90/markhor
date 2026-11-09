@@ -1,10 +1,11 @@
-use std::sync::Mutex;
+use std::sync::{Mutex, Once};
 use std::time::{Duration, Instant};
 
 use block2::RcBlock;
 use objc2::msg_send;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
+use objc2_foundation::NSError;
 
 use crate::speech::event::{Event, Failure, Reason};
 use crate::speech::level::level_of;
@@ -26,6 +27,28 @@ fn first_channel(buffer: &AnyObject) -> Option<&[f32]> {
     let first = unsafe { *channels };
 
     (!first.is_null()).then(|| unsafe { std::slice::from_raw_parts(first, frames as usize) })
+}
+
+static VOICE_WARNED: Once = Once::new();
+
+/* echo cancellation; dictation carries on without it */
+pub fn enable_voice_processing(input: &AnyObject) -> bool {
+    /* SAFETY: out-error form returns a Result */
+    let enabled: Result<(), Retained<NSError>> =
+        unsafe { msg_send![input, setVoiceProcessingEnabled: true, error: _] };
+
+    match enabled {
+        Ok(()) => true,
+        Err(error) => {
+            VOICE_WARNED.call_once(|| {
+                log::warn!(
+                    "voice processing unavailable: {}",
+                    error.localizedDescription()
+                );
+            });
+            false
+        }
+    }
 }
 
 /* reports a level about ten times a second */
