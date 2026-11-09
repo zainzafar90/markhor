@@ -18,6 +18,8 @@ mod bus;
 mod command_api;
 #[path = "command-files.rs"]
 mod command_files;
+#[path = "command-files-read.rs"]
+mod command_files_read;
 #[path = "command-turn-ref.rs"]
 mod command_turn_ref;
 #[path = "context-window.rs"]
@@ -64,14 +66,14 @@ mod listen;
 mod mcp_status;
 #[path = "model-list.rs"]
 mod model_list;
-#[path = "model-list-live.rs"]
-mod model_list_live;
-#[path = "model-list-images.rs"]
-mod model_list_images;
 #[path = "model-list-cli.rs"]
 mod model_list_cli;
 #[path = "model-list-cli-run.rs"]
 mod model_list_cli_run;
+#[path = "model-list-images.rs"]
+mod model_list_images;
+#[path = "model-list-live.rs"]
+mod model_list_live;
 #[path = "opencode-normalize.rs"]
 mod normalize;
 #[cfg(test)]

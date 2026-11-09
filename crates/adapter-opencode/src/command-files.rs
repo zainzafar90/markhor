@@ -1,16 +1,16 @@
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, compact_command};
 use serde_json::Value;
 
+use crate::command_files_read::read_capped;
+
 const MAX_COMMANDS: usize = 200;
-const MAX_FILES: usize = 400;
+const MAX_ENTRIES: usize = 1000;
 const MAX_DEPTH: usize = 4;
 const MAX_ANCESTORS: usize = 24;
-pub(crate) const MAX_FILE_BYTES: u64 = 64 * 1024;
 
 type Found = BTreeMap<String, Option<String>>;
 
@@ -27,10 +27,10 @@ pub fn global_config_dir() -> Option<PathBuf> {
 /* compact first; nearer folders win, files beat json */
 pub fn read_commands(global: Option<&Path>, cwd: &Path) -> Vec<AgentCommand> {
     let mut found = Found::new();
-    let mut files = 0;
+    let mut budget = MAX_ENTRIES;
 
     if let Some(global) = global {
-        read_folder(global, &mut files, &mut found);
+        read_folder(global, &mut budget, &mut found);
     }
 
     let mut ancestors: Vec<&Path> = cwd.ancestors().take(MAX_ANCESTORS).collect();
@@ -40,7 +40,7 @@ pub fn read_commands(global: Option<&Path>, cwd: &Path) -> Vec<AgentCommand> {
     for ancestor in ancestors {
         read_json(&ancestor.join("opencode.json"), &mut found);
         read_json(&ancestor.join("opencode.jsonc"), &mut found);
-        read_folder(&ancestor.join(".opencode"), &mut files, &mut found);
+        read_folder(&ancestor.join(".opencode"), &mut budget, &mut found);
     }
 
     let mut commands = vec![compact_command()];
@@ -62,30 +62,15 @@ pub fn read_commands(global: Option<&Path>, cwd: &Path) -> Vec<AgentCommand> {
     commands
 }
 
-fn read_folder(folder: &Path, files: &mut usize, found: &mut Found) {
+fn read_folder(folder: &Path, budget: &mut usize, found: &mut Found) {
     read_json(&folder.join("opencode.json"), found);
     read_json(&folder.join("opencode.jsonc"), found);
 
     for kind in ["command", "commands"] {
         let root = folder.join(kind);
 
-        scan(&root, &root, 0, files, found);
+        scan(&root, &root, 0, budget, found);
     }
-}
-
-fn read_capped(path: &Path) -> Option<String> {
-    let mut text = String::new();
-    let file = fs::File::open(path).ok()?;
-
-    if file.metadata().ok()?.len() > MAX_FILE_BYTES {
-        tracing::debug!(path = %path.display(), "opencode file over the byte cap");
-
-        return None;
-    }
-
-    file.take(MAX_FILE_BYTES).read_to_string(&mut text).ok()?;
-
-    Some(text)
 }
 
 /* jsonc with comments is skipped */
@@ -110,30 +95,36 @@ fn read_json(path: &Path, found: &mut Found) {
     }
 }
 
-fn scan(root: &Path, folder: &Path, depth: usize, files: &mut usize, found: &mut Found) {
+fn scan(root: &Path, folder: &Path, depth: usize, budget: &mut usize, found: &mut Found) {
     let Ok(entries) = fs::read_dir(folder) else {
         return;
     };
-    let mut paths: Vec<PathBuf> = entries
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+    let mut paths: Vec<(PathBuf, bool)> = entries
+        .take(*budget)
+        .flatten()
+        .map(|entry| {
+            (
+                entry.path(),
+                entry.file_type().is_ok_and(|kind| kind.is_dir()),
+            )
+        })
         .collect();
 
+    *budget -= paths.len();
     paths.sort();
 
-    for path in paths {
-        if path.is_dir() {
+    for (path, is_dir) in paths {
+        if is_dir {
             if depth < MAX_DEPTH {
-                scan(root, &path, depth + 1, files, found);
+                scan(root, &path, depth + 1, budget, found);
             }
 
             continue;
         }
 
-        if path.extension().is_none_or(|ext| ext != "md") || *files >= MAX_FILES {
+        if path.extension().is_none_or(|ext| ext != "md") {
             continue;
         }
-
-        *files += 1;
 
         let Some(name) = path.strip_prefix(root).ok().and_then(command_name) else {
             continue;
