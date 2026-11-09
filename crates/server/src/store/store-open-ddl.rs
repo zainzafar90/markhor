@@ -37,6 +37,7 @@ use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_tool_facts::add_tool_facts;
+use crate::store::schema_run_retries::RUN_RETRIES_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
@@ -100,6 +101,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         WORKTREE_MOVES_DDL,
         RUN_ENDS_DDL,
         ABANDONED_DDL,
+        RUN_RETRIES_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

@@ -19,6 +19,7 @@ use crate::store::schema_push::PUSH_OWNERS_DDL;
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_run_ends::RUN_ENDS_DDL;
+use crate::store::schema_run_retries::{RUN_RETRIES_DDL, V_RUN_RETRIES};
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
 use crate::store::schema_session_grant::add_session_grant;
@@ -89,4 +90,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (51, |conn, _| add_tool_facts(conn)),
     (52, |conn, _| add_session_grant(conn)),
     (53, |conn, _| Ok(conn.execute_batch(MCP_INDEX_DDL)?)),
+    (V_RUN_RETRIES, |conn, _| Ok(conn.execute_batch(RUN_RETRIES_DDL)?)),
 ];

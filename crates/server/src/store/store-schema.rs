@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 53;
+pub use crate::store::schema_run_retries::V_RUN_RETRIES as SCHEMA_VERSION;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
