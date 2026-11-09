@@ -12,6 +12,10 @@ class SubmittedSpan(val submitted: String) {
 
     /* a selection over the sent text means a paste replaced it */
     fun note(old: TextFieldValue, next: TextFieldValue) {
+        if (old.text == next.text) {
+            return
+        }
+
         val overwritten = !old.selection.collapsed && old.selection.min < submitted.length
 
         if (overwritten || !next.text.startsWith(submitted)) {

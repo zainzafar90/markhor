@@ -47,4 +47,14 @@ class ComposerSnapshotTest {
 
         assertEquals("next", span.unsentAfter("go\nnext"))
     }
+
+    @Test
+    fun selectingTheSentTextWithoutEditingStillTrimsIt() {
+        val span = SubmittedSpan("go")
+
+        span.note(at("go"), at("go", 0, 2))
+        span.note(at("go", 0, 2), at("go"))
+
+        assertEquals("", span.unsentAfter("go"))
+    }
 }
