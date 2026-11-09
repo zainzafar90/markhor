@@ -105,7 +105,7 @@ export function AppShell(props: {
     <div
       className="app"
       data-drawer={drawer.open ? "open" : "closed"}
-      data-sidebar={sidebarHidden ? "hidden" : "shown"}
+      data-sidebar={sidebarHidden || (settings.open && drawerScope === null) ? "hidden" : "shown"}
       data-pane={view.kind === "chat" && selected ? panel.pane : "closed"}
     >
       <ShellSidebar
