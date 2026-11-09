@@ -42,7 +42,7 @@ pub fn claim_session(
     Ok((owner != chat).then_some(owner))
 }
 
-/* first start owns its id, or names who does */
+/* first start owns its id or names who */
 pub fn claim_first_start(
     conn: &Connection,
     chat: ConversationId,
