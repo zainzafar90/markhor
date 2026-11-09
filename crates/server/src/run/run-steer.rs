@@ -109,11 +109,15 @@ pub fn requeue_steers(
     }
 
     let places = queued_places(conn, scope.conversation_id)?;
+    let earlier: Vec<CommandId> = queued_steers(conn, scope.conversation_id)?
+        .into_iter()
+        .filter(|id| !missed.contains(id))
+        .collect();
     let rest = places
         .iter()
         .map(|place| place.command_id)
-        .filter(|id| !missed.contains(id));
-    let order: Vec<CommandId> = missed.iter().copied().chain(rest).collect();
+        .filter(|id| !missed.contains(id) && !earlier.contains(id));
+    let order: Vec<CommandId> = earlier.iter().chain(missed).copied().chain(rest).collect();
     let moves = planned_moves(&places, &order);
 
     if moves.is_empty() {
@@ -133,6 +137,29 @@ pub fn waiting_steers(conn: &Connection, run_id: RunId) -> Result<Vec<CommandId>
          ORDER BY b.ordinal, r.seq",
     )?;
     let rows = statement.query_map(params![run_id.to_string()], |row| row.get::<_, String>(0))?;
+    let mut ids = Vec::new();
+
+    for row in rows {
+        ids.push(CommandId(parse_uuid(&row?)?));
+    }
+
+    Ok(ids)
+}
+
+/* already requeued steers keep their place */
+fn queued_steers(
+    conn: &Connection,
+    conversation_id: ConversationId,
+) -> Result<Vec<CommandId>, OpError> {
+    let mut statement = conn.prepare_cached(
+        "SELECT q.command_id FROM command_states q JOIN receipts r ON r.command_id = q.command_id
+         WHERE q.conversation_id = ?1 AND q.status = 'queued'
+           AND (q.steer_run_id IS NOT NULL OR r.kind = 'steer')
+         ORDER BY q.queue_position",
+    )?;
+    let rows = statement.query_map(params![conversation_id.to_string()], |row| {
+        row.get::<_, String>(0)
+    })?;
     let mut ids = Vec::new();
 
     for row in rows {

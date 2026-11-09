@@ -6,7 +6,7 @@ use markhor_adapter_fake::Point;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use support::flow::{journal, of_type, wait_status};
+use support::flow::{journal, of_type, send_new, wait_status};
 use support::steer::{live_turn, steer};
 
 #[tokio::test]
@@ -54,6 +54,34 @@ async fn a_refused_steer_is_queued_with_the_reason_and_runs_once() {
         of_type(&journal(&client).await, "command.requeued").len(),
         1
     );
+}
+
+#[tokio::test]
+async fn several_refused_steers_requeue_in_send_order_ahead_of_follow_ups() {
+    let dir = tempfile::tempdir().unwrap();
+    let live = live_turn(dir.path()).await;
+    let client = live.server.client();
+    let later = send_new(&client, live.chat, "later").await;
+    let (a, b) = (CommandId::new_v7(), CommandId::new_v7());
+
+    live.adapter.refuse_steers(Some("busy"));
+    steer(&client, live.chat, a, live.run, "first steer").await;
+    wait_status(&client, live.chat, a, CommandStatus::Queued).await;
+    steer(&client, live.chat, b, live.run, "second steer").await;
+    wait_status(&client, live.chat, b, CommandStatus::Queued).await;
+
+    live.adapter.refuse_steers(None);
+    live.adapter.barriers().release(Point::MidStream);
+    wait_status(&client, live.chat, later, CommandStatus::Completed).await;
+
+    let starts: Vec<String> = live
+        .adapter
+        .starts()
+        .iter()
+        .map(|start| start.text.clone())
+        .collect();
+
+    assert_eq!(starts, ["build it", "first steer", "second steer", "later"]);
 }
 
 #[tokio::test]
