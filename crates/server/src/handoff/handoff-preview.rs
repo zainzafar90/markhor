@@ -4,6 +4,7 @@ use markhor_contract::ids::ConversationId;
 use crate::handoff::brief::Built;
 use crate::handoff::build::prepare;
 use crate::handoff::dispatch::{TOO_LONG_TEXT, home_dir};
+use crate::handoff::git_note::git_note;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
@@ -14,10 +15,11 @@ pub async fn preview_handoff(
 ) -> Result<HandoffPreview, OpError> {
     let environment_id = store.meta().environment_id;
     let home = home_dir()?;
+    let git = git_note(store, chat).await?;
 
     store
         .read(move |conn| {
-            let Some(prepared) = prepare(conn, chat, None, &home)? else {
+            let Some(prepared) = prepare(conn, chat, None, (&home, git.as_deref()))? else {
                 return Ok(HandoffPreview {
                     environment_id,
                     pending: None,

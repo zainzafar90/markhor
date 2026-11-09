@@ -1,75 +1,71 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnHandle};
 use tokio::sync::{mpsc, oneshot};
 
-use crate::fake_claude::{collect, ended, fake, fast_timeouts, group_gone};
+use crate::fake_claude::{FakeClaude, collect, ended, fast_timeouts, group_gone};
+use crate::warm::{next_turn, run, warm_request};
+use crate::warm_mode::{finish_wake, wait_marker, waking};
 
-#[tokio::test]
-async fn the_replacement_waits_for_its_owners_acknowledgment_before_sending_the_prompt() {
-    let fake = fake("replay", "text-turn.jsonl");
-    let request = fake.request(true, None);
-    let expected = request.run_id;
+type Ack = oneshot::Sender<Result<(), String>>;
+
+/* an idle mode drift starts an owned replacement and asks its owner */
+async fn drift_until_owner_is_asked(fake: &FakeClaude) -> (TurnHandle, Ack) {
     let (asked, mut requests) = mpsc::unbounded_channel();
-
-    fake.env("FAKE_CLAUDE_LOST", "result");
-
     let adapter = fake
         .adapter(fast_timeouts())
-        .with_process_owner(Arc::new(move |run, group| {
+        .with_process_owner(Arc::new(move |_, _| {
             let (ack, receiver) = oneshot::channel();
 
-            asked.send((run, group, ack)).unwrap();
+            asked.send(ack).unwrap();
 
             receiver
         }));
-    let mut handle = adapter.start_turn(request).unwrap();
-    let (run, group, acknowledge) = tokio::time::timeout(Duration::from_secs(5), requests.recv())
+    let first = warm_request(fake);
+
+    run(&adapter, first.clone()).await;
+    wait_marker(fake, "wake-started").await;
+
+    let lock = fake.config.join(".oauth_refresh.lock");
+
+    std::fs::create_dir(&lock).unwrap();
+    finish_wake(fake);
+    wait_marker(fake, "wake-finished").await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+
+    let handle = adapter
+        .start_turn(next_turn(&first, "Second prompt"))
+        .unwrap();
+
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    std::fs::remove_dir(&lock).unwrap();
+
+    let ack = tokio::time::timeout(Duration::from_secs(5), requests.recv())
         .await
         .unwrap()
         .unwrap();
 
-    assert_eq!(run, expected);
-    assert_ne!(Some(group), handle.process_group);
-    assert!(!fake.log.join("stdin").exists());
-
-    acknowledge.send(Ok(())).unwrap();
-
-    let events = collect(&mut handle).await;
-
-    assert!(matches!(
-        ended(&events),
-        AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            ..
-        }
-    ));
+    (handle, ack)
 }
 
 #[tokio::test]
 async fn rejected_ownership_kills_the_replacement_without_sending_its_prompt() {
-    let fake = fake("hang", "text-turn.jsonl");
+    let fake = waking(false);
+    let (mut handle, acknowledge) = drift_until_owner_is_asked(&fake).await;
 
-    fake.env("FAKE_CLAUDE_LOST", "stderr");
+    acknowledge
+        .send(Err("ownership commit refused".into()))
+        .unwrap();
 
-    let adapter = fake
-        .adapter(fast_timeouts())
-        .with_process_owner(Arc::new(|_, _| {
-            let (sender, receiver) = oneshot::channel();
-
-            sender.send(Err("ownership commit refused".into())).unwrap();
-
-            receiver
-        }));
-    let mut handle = adapter.start_turn(fake.request(true, None)).unwrap();
     let events = collect(&mut handle).await;
 
     assert!(
         matches!(ended(&events), AdapterEvent::Ended { status: TurnEndStatus::Failed, error: Some(error) }
         if error.contains("ownership commit refused"))
     );
-    assert!(!fake.log.join("stdin").exists());
+    assert_eq!(fake.logged("stdin").lines().count(), 1);
+
     let pid = fake
         .logged("spawns")
         .lines()
@@ -83,44 +79,20 @@ async fn rejected_ownership_kills_the_replacement_without_sending_its_prompt() {
 
 #[tokio::test]
 async fn cancellation_while_ownership_is_pending_never_sends_the_replacement_prompt() {
-    for shutdown in [false, true] {
-        let fake = fake("hang", "text-turn.jsonl");
-        let (asked, mut requests) = mpsc::unbounded_channel();
+    let fake = waking(false);
+    let (mut handle, acknowledge) = drift_until_owner_is_asked(&fake).await;
 
-        fake.env("FAKE_CLAUDE_LOST", "stderr");
+    handle.request_interrupt();
+    acknowledge.send(Ok(())).unwrap();
 
-        let adapter = fake
-            .adapter(fast_timeouts())
-            .with_process_owner(Arc::new(move |_, _| {
-                let (ack, receiver) = oneshot::channel();
+    let events = collect(&mut handle).await;
 
-                asked.send(ack).unwrap();
-
-                receiver
-            }));
-        let mut handle = adapter.start_turn(fake.request(true, None)).unwrap();
-        let acknowledge = tokio::time::timeout(Duration::from_secs(5), requests.recv())
-            .await
-            .unwrap()
-            .unwrap();
-
-        if shutdown {
-            drop(adapter);
-        } else {
-            handle.request_interrupt();
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Interrupted,
+            ..
         }
-
-        acknowledge.send(Ok(())).unwrap();
-
-        let events = collect(&mut handle).await;
-
-        assert!(matches!(
-            ended(&events),
-            AdapterEvent::Ended {
-                status: TurnEndStatus::Interrupted,
-                ..
-            }
-        ));
-        assert!(!fake.log.join("stdin").exists());
-    }
+    ));
+    assert_eq!(fake.logged("stdin").lines().count(), 1);
 }

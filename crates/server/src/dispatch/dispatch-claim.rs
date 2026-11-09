@@ -2,13 +2,16 @@ use std::sync::Arc;
 
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::ids::{ConversationId, RunId};
+use tokio::sync::watch;
 
 use crate::dispatch::outcome::ended;
-use crate::dispatch::run::finish;
+use crate::dispatch::run::{finish, run_claimed};
 use crate::dispatch::scheduler::Dispatcher;
 use crate::handoff::restart::restart_if_retired;
 use crate::op_error::OpError;
 use crate::queue::claim::{Claim, claim_next};
+use crate::queue::claim_session::UNBOUNDED_FORK;
+use crate::rewind::fork_repair::repair_old_fork;
 use crate::run::record::RunScope;
 
 pub async fn claim_command(
@@ -64,6 +67,25 @@ pub async fn fail_unidentified(
     }
 
     Ok(())
+}
+
+/* an old fork is pinned and run; any other refusal ends the command */
+pub async fn refuse_or_repair(
+    ctx: Arc<Dispatcher>,
+    mut claim: Claim,
+    reason: &'static str,
+    interrupt: watch::Receiver<bool>,
+) {
+    if reason == UNBOUNDED_FORK
+        && let Err(error) = repair_old_fork(&ctx, &mut claim).await
+    {
+        tracing::warn!(chat = %claim.conversation_id, %error, "old fork not repaired");
+    }
+
+    match claim.refusal {
+        Some(reason) => fail_claimed(ctx, claim, reason.to_owned()).await,
+        None => run_claimed(ctx, claim, interrupt).await,
+    }
 }
 
 pub async fn fail_claimed(ctx: Arc<Dispatcher>, claim: Claim, reason: String) {

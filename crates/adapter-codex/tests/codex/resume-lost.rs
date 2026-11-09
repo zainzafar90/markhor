@@ -1,10 +1,7 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
-use markhor_contract::ids::NativeSessionId;
 use markhor_contract::run_end::RunNotice;
 
 use crate::fake_codex::{FakeCodex, collect, ended, fake, fast_timeouts};
-
-const FRESH: &str = "019a0000-0000-7000-8000-00000000f4e5";
 
 fn methods(fake: &FakeCodex) -> Vec<String> {
     fake.sent()
@@ -72,30 +69,25 @@ async fn an_archived_thread_is_unarchived_and_resumed_once() {
 }
 
 #[tokio::test]
-async fn a_missing_rollout_starts_one_fresh_thread_with_a_context_lost_notice() {
+async fn a_missing_rollout_is_reported_lost_before_any_thread_or_prompt() {
     let (fake, events) = resume_failing_with("no rollout found for thread id 019a").await;
 
     assert_eq!(
         methods(&fake),
-        [
-            "initialize",
-            "initialized",
-            "thread/resume",
-            "thread/start",
-            "turn/start"
-        ]
+        ["initialize", "initialized", "thread/resume"]
     );
-    assert_eq!(events[0], AdapterEvent::Notice(RunNotice::context_lost()));
-    assert!(matches!(
-        &events[1],
-        AdapterEvent::SessionStarted { native_session_id, .. }
-            if *native_session_id == NativeSessionId(FRESH.to_owned())
-    ));
+    assert_eq!(events[0], AdapterEvent::ResumeLost);
+    assert!(!events.contains(&AdapterEvent::Notice(RunNotice::context_lost())));
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AdapterEvent::SessionStarted { .. }))
+    );
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            error: None,
+            status: TurnEndStatus::Failed,
+            error: Some("the agent's thread is gone".into()),
         }
     );
 }

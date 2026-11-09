@@ -1,7 +1,6 @@
 use markhor_contract::adapter::{AdapterEvent, TurnRequest};
 use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::ids::NativeSessionId;
-use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
 
 use super::{Advance, EffortReset, Session, reject};
@@ -41,7 +40,6 @@ impl Session {
             turn_id: None,
             accepted: false,
             unarchived: false,
-            fresh: false,
             effort: EffortReset::Unneeded,
         }
     }
@@ -60,7 +58,7 @@ impl Session {
 
         let forked = self.request.cut.is_some();
 
-        if self.request.resume && !self.fresh && !forked && thread != asked {
+        if self.request.resume && !forked && thread != asked {
             return reject(format!(
                 "thread id mismatch: expected {asked}, got {thread}"
             ));
@@ -103,16 +101,13 @@ impl Session {
             Ok(line) => line,
             Err(error) => return reject(error),
         };
-        let notice = self
-            .fresh
-            .then(|| AdapterEvent::Notice(RunNotice::context_lost()));
         let started = AdapterEvent::SessionStarted {
             native_session_id: NativeSessionId(thread.id.clone()),
             model: thread.reported_model.clone(),
         };
 
         Advance::StartTurn {
-            started: notice.into_iter().chain([started]).collect(),
+            started: vec![started],
             line,
         }
     }

@@ -165,6 +165,20 @@ pub async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>)
     }
 }
 
+/* proven lost before init; the server restarts it with a brief */
+pub async fn report_lost(events: &mpsc::Sender<AdapterEvent>) {
+    if events.send(AdapterEvent::ResumeLost).await.is_err() {
+        return;
+    }
+
+    let lost = TurnEnd::new(
+        TurnEndStatus::Failed,
+        Some("the agent's session is gone".to_owned()),
+    );
+
+    send_end(events, Some(lost)).await;
+}
+
 async fn written_in_time(stdin: &mut StdinLink, timeouts: &Timeouts) -> bool {
     let written = timeout(timeouts.kill_grace, &mut stdin.written).await;
 

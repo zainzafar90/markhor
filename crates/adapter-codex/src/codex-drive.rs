@@ -25,6 +25,8 @@ mod watchdog;
 pub enum Stop {
     Turn(TurnEnd),
     Reject(TurnEnd),
+    /* reported after the process is gone */
+    Lost,
 }
 
 pub enum Outcome {

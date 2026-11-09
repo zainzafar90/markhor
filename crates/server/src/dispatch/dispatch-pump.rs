@@ -33,8 +33,16 @@ struct Pump<'a> {
     /* the adapter's classification for its Ended */
     reason: Option<EndReason>,
     parked: bool,
+    /* the adapter proved the resume target gone */
+    lost_resume: bool,
     /* exit codes wait here for their tool result */
     exits: HashMap<String, i32>,
+}
+
+pub enum Pumped {
+    Ended { outcome: RunOutcome, parked: bool },
+    /* nothing of this attempt was recorded */
+    ResumeLost,
 }
 
 /* dispatch step 3: journal each event before SSE */
@@ -43,7 +51,7 @@ pub async fn pump_events(
     scope: &RunScope,
     handle: TurnHandle,
     interrupt: watch::Receiver<bool>,
-) -> Result<(RunOutcome, bool), OpError> {
+) -> Result<Pumped, OpError> {
     let mut pump = Pump {
         ctx,
         scope: *scope,
@@ -55,6 +63,7 @@ pub async fn pump_events(
         notices: 0,
         reason: None,
         parked: false,
+        lost_resume: false,
         exits: HashMap::new(),
     };
     let outcome = pump.run(handle, interrupt).await;
@@ -63,7 +72,14 @@ pub async fn pump_events(
 
     let outcome = outcome?;
 
-    Ok((outcome, pump.parked))
+    if pump.lost_resume {
+        return Ok(Pumped::ResumeLost);
+    }
+
+    Ok(Pumped::Ended {
+        outcome,
+        parked: pump.parked,
+    })
 }
 
 impl Pump<'_> {

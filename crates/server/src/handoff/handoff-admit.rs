@@ -26,7 +26,7 @@ pub fn admit_first_send(
         return Err(OpError::invalid(COMPACT_TEXT));
     }
 
-    let prepared = prepare(conn, chat, None, &home_dir()?)?;
+    let prepared = prepare(conn, chat, None, (&home_dir()?, None))?;
 
     match prepared.map(|prepared| prepared.built) {
         Some(Built::TooLong) => Err(OpError::rejected(ErrorCode::HandoffTooLong, TOO_LONG_TEXT)),

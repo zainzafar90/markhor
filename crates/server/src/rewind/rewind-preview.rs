@@ -5,7 +5,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
-use crate::rewind::plan::{CutPlan, plan_cut, read_facts};
+use crate::rewind::plan::read_facts;
+use crate::rewind::plan_cut::{CutPlan, plan_cut};
 use crate::rewind::service::Rewinds;
 use crate::search::read::ensure_conversation;
 

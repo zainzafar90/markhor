@@ -5,6 +5,7 @@ use markhor_contract::todo_list::{TodoItem, TodoStatus};
 use rusqlite::{Connection, params};
 
 use crate::handoff::brief::{Brief, Built, budget_tokens, build_brief, tokens_of};
+use crate::handoff::changes::{Changes, changed_files, changes_text};
 use crate::handoff::key::AgentKey;
 use crate::handoff::pending::StoredPending;
 use crate::handoff::sessions::find_entry;
@@ -99,12 +100,22 @@ fn scrubbed(built: Built, home: &str) -> Built {
     }
 }
 
+/* the to-do list, changed files and git state, as one block */
+fn extras_text(todos: Option<String>, changes: &Changes, git: Option<&str>) -> Option<String> {
+    let parts: Vec<String> = [todos, changes_text(changes), git.map(str::to_owned)]
+        .into_iter()
+        .flatten()
+        .collect();
+
+    (!parts.is_empty()).then(|| parts.join("\n\n"))
+}
+
 /* none: the chat has no switch waiting */
 pub fn prepare(
     conn: &Connection,
     chat: ConversationId,
     sending: Option<CommandId>,
-    home: &str,
+    (home, git): (&str, Option<&str>),
 ) -> Result<Option<Prepared>, OpError> {
     let agent = read_agent(conn, chat)?;
 
@@ -137,13 +148,14 @@ pub fn prepare(
     );
 
     let todos = todo_text(&read_todos(conn, chat)?.1, home);
+    let extras = extras_text(todos, &changed_files(conn, chat, seen)?, git);
     let budget = budget_tokens(None);
 
     let built = scrubbed(
         build_brief(
             &header(&pending, pending.switch.resumes),
             &turns,
-            todos.as_deref(),
+            extras.as_deref(),
             budget,
         ),
         home,

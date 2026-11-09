@@ -36,6 +36,8 @@ pub enum Advance {
     },
     TurnAccepted,
     Reject(TurnEnd),
+    /* proven: the resumed thread is gone, nothing was sent */
+    ResumeLost,
 }
 
 /* one thread, one turn, fixed request ids */
@@ -48,8 +50,6 @@ pub struct Session {
     turn_id: Option<String>,
     accepted: bool,
     unarchived: bool,
-    /* resume lost the thread; a new one replaced */
-    fresh: bool,
     effort: EffortReset,
 }
 
@@ -63,7 +63,6 @@ impl Session {
             turn_id: None,
             accepted: false,
             unarchived: false,
-            fresh: false,
             effort: EffortReset::Unneeded,
         }
     }
@@ -112,7 +111,6 @@ impl Session {
     pub fn response(&mut self, id: Option<u64>, outcome: Result<Value, RpcError>) -> Advance {
         let method = match id {
             Some(INITIALIZE_ID) => "initialize",
-            Some(THREAD_ID) if self.fresh => "thread/start",
             Some(THREAD_ID) => thread_method(&self.request),
             Some(UNARCHIVE_ID) => "thread/unarchive",
             Some(TURN_ID) if self.compacts() => COMPACT_METHOD,
@@ -129,7 +127,7 @@ impl Session {
 
         let result = match outcome {
             Ok(result) => result,
-            Err(error) if id == Some(THREAD_ID) && self.request.resume && !self.fresh => {
+            Err(error) if id == Some(THREAD_ID) && self.request.resume => {
                 return self.resume_failed(error.message);
             }
             Err(error) => return reject(format!("codex {method} failed: {error}")),

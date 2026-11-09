@@ -32,7 +32,6 @@ impl Session {
     /* a resume model override already drops it */
     pub(super) fn keeps_effort(&self, reply: &Value) -> bool {
         self.request.resume
-            && !self.fresh
             && !self.compacts()
             && self.request.model.is_some()
             && self.request.controls.effort.is_none()

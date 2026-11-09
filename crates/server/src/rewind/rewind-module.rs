@@ -8,6 +8,8 @@ pub mod fork;
 pub mod fork_copy;
 #[path = "rewind-fork-cut.rs"]
 pub mod fork_cut;
+#[path = "rewind-fork-repair.rs"]
+pub mod fork_repair;
 #[path = "rewind-fork-replay.rs"]
 pub mod fork_replay;
 #[path = "rewind-fork-tail.rs"]
@@ -20,6 +22,8 @@ pub mod interrupted;
 pub mod native;
 #[path = "rewind-plan.rs"]
 pub mod plan;
+#[path = "rewind-plan-cut.rs"]
+pub mod plan_cut;
 #[path = "rewind-preview.rs"]
 pub mod preview;
 #[path = "rewind-replay.rs"]

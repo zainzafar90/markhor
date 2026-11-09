@@ -4,12 +4,13 @@ use markhor_contract::rewind::{RewindReply, RewindRequest, Rewound};
 use rusqlite::Connection;
 
 use crate::checkpoint::restore_purpose::RestorePurpose;
-use crate::handoff::rewind::divider_floor;
 use crate::handoff::rewind_apply::on_rewound;
+use crate::handoff::rewind_floor::divider_floor;
 use crate::op_error::OpError;
 use crate::rewind::cut::{read_cut, write_cut};
 use crate::rewind::hide::hide_from;
-use crate::rewind::plan::{CutPlan, plan_cut, read_facts, stale};
+use crate::rewind::plan::{read_facts, stale};
+use crate::rewind::plan_cut::{CutPlan, plan_cut};
 use crate::rewind::reply::{earlier_rewind, reply_for};
 use crate::rewind::rows::insert_rewind;
 use crate::rewind::service::Rewinds;

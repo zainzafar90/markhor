@@ -173,6 +173,13 @@ impl Pump<'_> {
                     .await?;
             }
             AdapterEvent::EndReason(reason) => self.reason = Some(reason),
+            AdapterEvent::ResumeLost => {
+                self.lost_resume = true;
+
+                return Ok(Some(RunOutcome::Unknown {
+                    reason: "the agent's session was lost before the prompt".to_owned(),
+                }));
+            }
             AdapterEvent::Ended { status, error } => {
                 return Ok(Some(outcome_from_end(status, error, self.reason)));
             }

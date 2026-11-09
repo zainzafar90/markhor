@@ -1,13 +1,14 @@
 /* ported from T3 Code (MIT): packages/client-runtime/src/handoff.ts */
-use markhor_contract::handoff::{AgentRef, AgentSwitched, SwitchSession};
-use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::handoff::{
+    AgentRef, AgentSwitched, PendingSwitch, SwitchKind, SwitchSession,
+};
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::handoff::controls::carry;
 use crate::handoff::key::AgentKey;
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::{ChatAgent, read_agent};
-use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::rewind::turns::Turn;
 
@@ -91,26 +92,63 @@ pub fn agent_of_run(
     })
 }
 
-fn switched_to(current: &ChatAgent, turn: TurnAgent, session: SwitchSession, unseen: bool) -> Back {
-    let (_, from_controls) = current.baseline();
+/* where the rewind lands the agent's session */
+enum Landing {
+    /* unseen: the session never saw the rewound turns */
+    Resumed { unseen: bool },
+    /* its session is stale or gone; a brief carries the history */
+    Fresh,
+}
+
+fn switched_to(
+    current: &ChatAgent,
+    turn: TurnAgent,
+    session: SwitchSession,
+    landing: Landing,
+) -> Back {
+    let (from, from_controls) = current.baseline();
     let changes = turn.key != current.key;
 
     match carry(&from_controls, &turn.key, None, changes) {
-        Ok(carried) => Back::To {
-            switched: Box::new(AgentSwitched {
-                agent: AgentRef {
-                    harness: turn.key.harness,
-                    acp_agent: turn.key.acp_agent,
-                    model: turn.model,
-                    account: turn.key.account,
-                },
-                controls: carried.controls,
-                session,
-                pending: None,
-            }),
-            unseen,
-        },
+        Ok(carried) => {
+            let (pending, unseen) = match landing {
+                Landing::Resumed { unseen } => (None, unseen),
+                Landing::Fresh => (
+                    Some(PendingSwitch {
+                        from,
+                        from_controls,
+                        kind: SwitchKind::StartedFresh,
+                        resumes: false,
+                        mode_note: carried.note,
+                        moved_from: None,
+                    }),
+                    false,
+                ),
+            };
+
+            Back::To {
+                switched: Box::new(AgentSwitched {
+                    agent: AgentRef {
+                        harness: turn.key.harness,
+                        acp_agent: turn.key.acp_agent,
+                        model: turn.model,
+                        account: turn.key.account,
+                    },
+                    controls: carried.controls,
+                    session,
+                    pending,
+                }),
+                unseen,
+            }
+        }
         Err(error) => Back::Blocked(error.to_string()),
+    }
+}
+
+fn fresh_session() -> SwitchSession {
+    SwitchSession {
+        native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
+        resume_session_id: None,
     }
 }
 
@@ -142,34 +180,10 @@ pub fn back_to(
                 native_session_id: entry.native_session_id.clone(),
                 resume_session_id: Some(entry.native_session_id.clone()),
             },
-            entry.last_ordinal < floor,
+            Landing::Resumed {
+                unseen: entry.last_ordinal < floor,
+            },
         ),
-        None => Back::Blocked(format!(
-            "{} no longer has the session those turns ran in",
-            turn.key.label()
-        )),
+        None => switched_to(&current, turn, fresh_session(), Landing::Fresh),
     })
-}
-
-/* run's first live divider, capped at from_ordinal */
-pub fn divider_floor(
-    conn: &Connection,
-    chat: ConversationId,
-    run: RunId,
-    from_ordinal: u64,
-) -> Result<u64, OpError> {
-    let found: Option<i64> = conn
-        .query_row(
-            "SELECT MIN(ordinal) FROM blocks WHERE conversation_id = ?1 AND run_id = ?2
-             AND kind = 'agent_switch' AND rewind_id IS NULL",
-            params![chat.to_string(), run.to_string()],
-            |row| row.get(0),
-        )
-        .optional()?
-        .flatten();
-
-    match found {
-        Some(ordinal) => Ok(to_u64(ordinal)?.min(from_ordinal)),
-        None => Ok(from_ordinal),
-    }
 }
