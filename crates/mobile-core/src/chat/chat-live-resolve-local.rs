@@ -116,6 +116,12 @@ impl ChatCtx {
 
     /* the old failed row stops offering Retry */
     pub fn mark_retried(&self, command_id: &str) {
+        if let Some(pairing_id) = self.pairing_id()
+            && let Err(error) = self.session.retried.add(&pairing_id, command_id)
+        {
+            tracing::warn!(class = error.class(), "a retried send was not saved");
+        }
+
         let mut state = self.lock();
 
         state.live.retried.insert(command_id.to_owned());

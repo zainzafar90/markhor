@@ -79,6 +79,14 @@ impl ChatCtx {
             .map(|pairing| pairing.origin.clone())
     }
 
+    pub fn pairing_id(&self) -> Option<String> {
+        self.session
+            .lock()
+            .pairing
+            .as_ref()
+            .map(|pairing| pairing.pairing_id.clone())
+    }
+
     pub fn needs_load(&self) -> bool {
         let state = self.lock();
 

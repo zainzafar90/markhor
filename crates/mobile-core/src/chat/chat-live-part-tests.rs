@@ -53,7 +53,7 @@ async fn a_good_download_replaces_the_destination_in_one_rename() {
 async fn an_abandoned_part_file_deletes_itself() {
     let rig = rig(|_, _| down());
     let dest = dest_in(&rig, None);
-    let mut part = PartFile::beside(&dest).unwrap();
+    let mut part = PartFile::kept_in("", &dest).unwrap();
 
     part.write(b"half").unwrap();
     assert_eq!(leftovers(&rig).len(), 1);
@@ -61,6 +61,23 @@ async fn an_abandoned_part_file_deletes_itself() {
 
     assert!(leftovers(&rig).is_empty());
     assert!(!std::path::Path::new(&dest).exists());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_download_to_another_folder_keeps_its_part_in_the_cache_and_leaves_none() {
+    let rig = rig(|_, _| down());
+    let elsewhere = tempfile::tempdir().unwrap();
+    let dest = elsewhere.path().join("saved.png");
+    let dest = dest.to_str().unwrap().to_owned();
+
+    rig.session.install(Some(Arc::new(Transport::Stub(
+        Stub::new(|_, _| down()).serving(b"new"),
+    ))));
+    rig.ctx.file_real(ATTACHMENT, &dest).await.unwrap();
+
+    assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
+    assert!(leftovers(&rig).is_empty());
+    assert_eq!(std::fs::read_dir(elsewhere.path()).unwrap().count(), 1);
 }
 
 #[tokio::test(start_paused = true)]

@@ -33,7 +33,7 @@ impl ChatCtx {
     /* part file beside dest; replaced only on success */
     pub async fn file_real(self: &Arc<Self>, id: &str, dest: &str) -> Result<(), CoreError> {
         let transport = self.pinned()?;
-        let mut part = PartFile::beside(dest)?;
+        let mut part = PartFile::kept_in(&self.session.options.cache_dir, dest)?;
         let result = self
             .download(
                 &transport,

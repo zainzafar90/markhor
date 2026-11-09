@@ -16,6 +16,10 @@ pub struct CacheStore {
 
 impl CacheStore {
     pub fn new(dir: String) -> Self {
+        if !dir.is_empty() {
+            crate::cache::cache_parts::sweep(&dir);
+        }
+
         Self {
             dir,
             fence: Mutex::new(Fence {
