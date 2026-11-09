@@ -84,6 +84,28 @@ fn each_settings_file_beats_the_ones_below_it() {
 }
 
 #[test]
+fn the_server_managed_cache_beats_the_managed_files() {
+    let home = Home::new();
+
+    home.write("managed/managed-settings.json", r#"{"model":"fable"}"#);
+    home.write("user/remote-settings.json", r#"{"model":"opus"}"#);
+
+    assert_eq!(home.resolve(None), Some("opus".to_owned()));
+}
+
+#[test]
+fn a_server_managed_thinking_switch_is_honoured() {
+    let home = Home::new();
+
+    home.write(
+        "user/remote-settings.json",
+        r#"{"alwaysThinkingEnabled":false}"#,
+    );
+
+    assert!(!home.thinking_shown());
+}
+
+#[test]
 fn a_file_without_a_valid_model_falls_through_to_the_next() {
     let home = Home::new();
 

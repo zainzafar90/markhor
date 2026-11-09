@@ -73,11 +73,7 @@ pub fn refuse_gated_mode(
         return Err(AdapterError::InvalidRequest(ROOT_REFUSAL.to_owned()));
     }
 
-    let mut files = native_settings_files(cwd, config_root);
-
-    if let Some(root) = config_root {
-        files.push(root.join("remote-settings.json"));
-    }
+    let files = native_settings_files(cwd, config_root);
 
     let blocking = files
         .iter()
