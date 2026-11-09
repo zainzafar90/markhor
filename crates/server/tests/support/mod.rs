@@ -2,6 +2,8 @@
 
 #[path = "test-accounts.rs"]
 pub mod accounts;
+#[path = "test-accounts-changed.rs"]
+pub mod accounts_changed;
 #[path = "test-acp.rs"]
 pub mod acp;
 #[path = "test-agent-cli.rs"]
