@@ -138,6 +138,8 @@ mod tray {
 mod window {
     #[path = "window-actions.rs"]
     pub mod actions;
+    #[path = "chat-delivery.rs"]
+    pub mod chat_delivery;
     #[path = "page-commands.rs"]
     pub mod commands;
     #[path = "external-links.rs"]

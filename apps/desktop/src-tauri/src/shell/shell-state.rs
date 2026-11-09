@@ -10,6 +10,7 @@ use crate::sync::poison_lock::lock;
 use crate::tracker::counts::Counts;
 use crate::tracker::run::Tracker;
 use crate::tray::state::{Link, TrayState};
+use crate::window::chat_delivery::Loading;
 
 /* what the local page shows */
 #[derive(Clone, Debug, Serialize)]
@@ -38,6 +39,7 @@ pub struct Inner {
     pub own_failures: u32,
     pub tray: TrayState,
     pub pending_chat: Option<String>,
+    pub loading: Loading,
     pub windows_opened: u32,
     pub zoom: f64,
     pub quitting: bool,
@@ -69,6 +71,7 @@ impl Shell {
                 update: None,
             },
             pending_chat: None,
+            loading: Loading::default(),
             windows_opened: 0,
             zoom: 1.0,
             quitting: false,
