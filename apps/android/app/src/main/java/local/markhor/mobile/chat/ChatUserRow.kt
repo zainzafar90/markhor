@@ -48,7 +48,7 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
                 ZText(body.text, TextKind.Body, colors.text)
             }
 
-            body.attachments.forEach { AttachmentLine(it) }
+            body.attachments.forEach { AttachmentLine(it, actions) }
         }
 
         sendStateWord(body.state)?.let { (word, tone) -> ZText(word, TextKind.Meta, tone(colors)) }
@@ -58,7 +58,11 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
 }
 
 @Composable
-private fun AttachmentLine(attachment: AttachmentView) {
+private fun AttachmentLine(attachment: AttachmentView, actions: ChatRowActions) {
+    if (attachment.isImage) {
+        return ChatAttachmentThumb(attachment, actions)
+    }
+
     ZText(attachment.name, TextKind.MonoMeta, Design.colors.muted, maxLines = 1)
 }
 

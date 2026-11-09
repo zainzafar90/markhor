@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 struct ChatRowActions {
     var link: (URL) -> Void
@@ -8,4 +8,6 @@ struct ChatRowActions {
     var fork: (String) -> Void
     var toggleReasoning: (String) -> Void
     var updating: () -> Bool
+    var thumbnail: (String) async -> UIImage?
+    var openImage: (AttachmentView) -> Void
 }

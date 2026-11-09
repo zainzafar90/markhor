@@ -35,6 +35,9 @@ mod chat_delivery_settle;
 #[path = "chat-delivery-rejected-tests.rs"]
 mod chat_delivery_rejected_tests;
 #[cfg(test)]
+#[path = "chat-delivery-held-files-tests.rs"]
+mod chat_delivery_held_files_tests;
+#[cfg(test)]
 #[path = "chat-delivery-tests.rs"]
 mod chat_delivery_tests;
 #[path = "chat-demo.rs"]
@@ -107,6 +110,8 @@ pub mod chat_live_discard_create;
 pub mod chat_live_download;
 #[path = "chat-live-files.rs"]
 pub mod chat_live_files;
+#[path = "chat-live-held-files.rs"]
+pub mod chat_live_held_files;
 #[path = "chat-live-resume.rs"]
 pub mod chat_live_resume;
 #[path = "chat-live-load.rs"]

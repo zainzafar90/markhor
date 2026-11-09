@@ -45,6 +45,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat:
         is ChatSheet.Stop -> ChatStopSheet(actions, sheet.runId, header?.title.orEmpty(), onClose)
         ChatSheet.Settings -> ChatSettingsSheet(model, serverId, chat, actions, onClose)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
+        is ChatSheet.Image -> ChatImageViewer(sheet.id, sheet.name, actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)
         is ChatSheet.Approval -> AskApprovalSheet(model, ChatRef(serverId, sheet.chatId), header?.title ?: "Approval", header?.projectName, null, onClose)
         is ChatSheet.Question -> AskQuestionSheet(model, ChatRef(serverId, sheet.chatId), null, onClose)

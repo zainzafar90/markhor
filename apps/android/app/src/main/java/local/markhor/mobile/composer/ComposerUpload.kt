@@ -13,12 +13,14 @@ import java.io.IOException
 
 private var counter = 0L
 
+fun nextLocalId(): Long = ++counter
+
 /* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatActions, scope: CoroutineScope) {
     val resolver = context.contentResolver
     val picked = displayName(context, uri)
     val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
-    val item = Staged(++counter, picked, null)
+    val item = Staged(nextLocalId(), picked, null)
 
     model.stage(item)
     scope.launch {

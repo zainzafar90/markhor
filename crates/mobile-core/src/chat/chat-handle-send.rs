@@ -4,6 +4,7 @@ use crate::chat::chat_demo_ops::{demo_remove_queued, demo_send, demo_send_now, d
 use crate::chat::chat_demo_resolve::demo_resolve;
 use crate::chat::chat_handle::{ChatHandle, unavailable};
 use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records_chat::AttachmentView;
 use crate::ffi::ffi_records_composer::{SendMode, SendReceipt, SendResolution};
 
 #[uniffi::export]
@@ -71,6 +72,11 @@ impl ChatHandle {
             })
         })
         .await
+    }
+
+    /* files of a refused send, staged again for an edit */
+    pub fn held_files(&self, command_id: String) -> Result<Vec<AttachmentView>, CoreError> {
+        self.ctx.take_held_files(&command_id)
     }
 
     pub fn remove_queued(&self, command_id: String) -> Result<(), CoreError> {

@@ -18,6 +18,7 @@ final class ChatViewModel {
     private(set) var models: ModelsView?
     var text = ""
     var staged: [StagedAttachment] = []
+    let thumbnails = ChatThumbnailCache()
     var successor: ChatViewModel?
     var onRows: (ChatRowChange) -> Void = { _ in }
     var onHeader: () -> Void = {}

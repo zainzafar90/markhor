@@ -6,6 +6,7 @@ sealed interface ChatSheet {
     data class Stop(val runId: String) : ChatSheet
     data object Settings : ChatSheet
     data class Tool(val key: String) : ChatSheet
+    data class Image(val id: String, val name: String) : ChatSheet
     data class Copy(val text: String) : ChatSheet
     data class Approval(val chatId: String) : ChatSheet
     data class Question(val chatId: String) : ChatSheet

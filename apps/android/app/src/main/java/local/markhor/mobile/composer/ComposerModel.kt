@@ -14,9 +14,14 @@ import local.markhor.mobile.chat.failureMessage
 import local.markhor.mobile.core.ComposerState
 import local.markhor.mobile.core.QueuedMessage
 import local.markhor.mobile.core.SendMode
+import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.SendResolution
 
 data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
+
+/* files of a refused send return to the composer */
+fun stagedAgain(files: List<AttachmentView>, nextId: () -> Long): List<Staged> =
+    files.map { Staged(nextId(), it.name, it.attachmentId) }
 
 class ComposerModel(
     private var chat: ChatModel,
@@ -102,9 +107,20 @@ class ComposerModel(
         val next = editedText(text, message.text)
 
         error = null
+
+        val files = actions.heldFiles(message.commandId).getOrElse { error = failureMessage(it); return }
+
         actions.saveDraftNow(next)
-            .onSuccess { text = next; resolve(message.commandId, SendResolution.DISCARD) }
+            .onSuccess { text = next; discardKeeping(message.commandId, files) }
             .onFailure { error = failureMessage(it) }
+    }
+
+    private fun discardKeeping(id: String, files: List<AttachmentView>) {
+        appScope.launch {
+            actions.resolve(id, SendResolution.DISCARD)
+                .onSuccess { staged.addAll(stagedAgain(files, ::nextLocalId)) }
+                .onFailure { error = failureMessage(it) }
+        }
     }
 
     fun sendNow(id: String, runId: String?) {
