@@ -147,3 +147,16 @@ fn directory_symlinks_are_not_followed() {
 
     assert_eq!(names(&read_commands(None, project.path())), ["compact"]);
 }
+
+#[cfg(unix)]
+#[test]
+fn a_symlinked_command_root_is_not_followed() {
+    let project = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+
+    write(outside.path(), "secret.md", "x");
+    fs::create_dir_all(project.path().join(".opencode")).unwrap();
+    std::os::unix::fs::symlink(outside.path(), project.path().join(".opencode/command")).unwrap();
+
+    assert_eq!(names(&read_commands(None, project.path())), ["compact"]);
+}

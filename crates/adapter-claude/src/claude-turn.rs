@@ -50,11 +50,12 @@ type Channels = (
 
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
-        input: TurnInput {
-            request,
-            content,
-            steers,
-        },
+        input:
+            TurnInput {
+                mut request,
+                content,
+                steers,
+            },
         mut agent,
         parking,
         events,
@@ -154,11 +155,9 @@ pub async fn run_turn(setup: TurnSetup) {
             return send_end(&events, Some(end)).await;
         }
 
-        let mut replacement = request.clone();
+        request.spawn.mcp = carried_mcp;
 
-        replacement.spawn.mcp = carried_mcp;
-
-        match owned_restart(process_owner.as_ref(), &respawn, &replacement).await {
+        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
             Ok(spawned) => agent = spawned,
             Err(error) => {
                 let end = TurnEnd::new(TurnEndStatus::Failed, Some(error.to_string()));

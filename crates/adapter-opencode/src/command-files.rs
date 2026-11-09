@@ -69,6 +69,10 @@ fn read_folder(folder: &Path, budget: &mut usize, found: &mut Found) {
     for kind in ["command", "commands"] {
         let root = folder.join(kind);
 
+        if fs::symlink_metadata(&root).is_ok_and(|meta| meta.is_symlink()) {
+            continue;
+        }
+
         scan(&root, &root, 0, budget, found);
     }
 }
