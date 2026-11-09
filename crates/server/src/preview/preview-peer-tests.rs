@@ -7,7 +7,7 @@ use crate::preview::listener_check::{ListenerCheck, Verdict, system_reader};
 use crate::preview::sweep_ports::holds;
 use crate::process::marker::read_start_marker;
 
-/* detached so the test process is not its parent */
+/* detached: not our child */
 const SQUATTER: &str = "use IO::Socket::INET; fork and exit; \
     my $l = IO::Socket::INET->new(Listen => 1, LocalAddr => '127.0.0.1', LocalPort => 0, ReuseAddr => 1) or die; \
     $| = 1; print qq{$$\\n}, $l->sockport, qq{\\n}; my $c = $l->accept; close $l; print qq{accepted\\n}; <STDIN>;";

@@ -139,7 +139,7 @@ impl CommandCatalog {
     }
 }
 
-/* the parked list is newer than any probe answer */
+/* parked list beats the probe answer */
 fn finish(mut state: OwnedMutexGuard<State>, slot: &Entry, answer: Listed) -> Listed {
     let mut parked = lock(&slot.parked);
 
@@ -148,7 +148,7 @@ fn finish(mut state: OwnedMutexGuard<State>, slot: &Entry, answer: Listed) -> Li
         None => answer,
     };
 
-    /* unlock before parked frees, or a push is lost */
+    /* unlock before parked frees */
     drop(state);
 
     settled
