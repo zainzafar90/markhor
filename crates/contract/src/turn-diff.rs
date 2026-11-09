@@ -71,7 +71,7 @@ pub enum TurnUntil {
 pub struct TurnFile {
     pub path: String,
     pub old_path: Option<String>,
-    /* exact name bytes in hex; only when not utf-8 */
+    /* hex bytes of a non-utf-8 name */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path_hex: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

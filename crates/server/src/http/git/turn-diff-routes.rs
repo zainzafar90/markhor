@@ -28,7 +28,7 @@ pub struct TurnPatchQuery {
     tree: Option<String>,
     path: String,
     old_path: Option<String>,
-    /* hex bytes of a name that is not utf-8 */
+    /* hex bytes of a non-utf-8 name */
     path_hex: Option<String>,
     old_path_hex: Option<String>,
 }

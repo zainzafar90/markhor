@@ -62,7 +62,7 @@ pub async fn summarize(
     Ok(summary)
 }
 
-/* the names of a -z name-status listing, as bytes */
+/* names of a -z listing, as bytes */
 fn status_names(out: &[u8]) -> Vec<&[u8]> {
     let mut parts = out.split(|byte| *byte == 0);
     let mut names = Vec::new();

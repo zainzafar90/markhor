@@ -107,7 +107,7 @@ pub enum Press {
     Repeat,
 }
 
-/* a held key must not close the next window */
+/* held key must not close more windows */
 pub fn close_target<T>(press: Press, focused: Option<T>) -> Option<T> {
     match press {
         Press::Fresh => focused,

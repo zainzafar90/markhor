@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-/* a name over this is never a real path */
+/* longer names are never real paths */
 pub const MAX_NAME_BYTES: usize = 4096;
 
 pub fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-/* None unless whole bytes of lowercase or upper hex */
+/* none unless whole hex bytes */
 pub fn from_hex(text: &str) -> Option<Vec<u8>> {
     if !text.len().is_multiple_of(2) || text.len() > MAX_NAME_BYTES * 2 {
         return None;

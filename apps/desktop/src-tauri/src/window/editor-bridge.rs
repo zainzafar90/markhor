@@ -90,7 +90,7 @@ fn is_plain_absolute(path: &str) -> bool {
             .all(|part| !matches!(part, "" | "." | ".."))
 }
 
-/* the editor must open a file under the project root */
+/* editor opens only files under the root */
 pub fn check_editor_url(text: &str, root: &str) -> Result<Url, String> {
     let url = Url::parse(text).map_err(|_| "that is not an editor address")?;
     let host = url.host_str();

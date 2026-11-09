@@ -15,7 +15,7 @@ export type TurnFile = {
   deletions: number | null;
   binary: boolean;
   too_large: boolean;
-  /* exact name bytes in hex; only when the name is not utf-8 */
+  /* hex bytes of a non-utf-8 name */
   path_hex?: string;
   old_path_hex?: string;
 };

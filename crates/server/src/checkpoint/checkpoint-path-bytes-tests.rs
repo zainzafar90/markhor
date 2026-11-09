@@ -41,7 +41,7 @@ async fn text_of(rig: &Bare, args: &[&str], input: Vec<u8>) -> String {
     String::from_utf8(out).unwrap().trim().to_owned()
 }
 
-/* a tree whose blobs are named by raw bytes */
+/* tree with raw-byte file names */
 async fn tree_of(rig: &Bare, files: &[(&[u8], &str)]) -> String {
     let mut records = Vec::new();
 

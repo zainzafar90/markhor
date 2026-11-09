@@ -94,7 +94,7 @@ impl Checkpoints {
         self.settle_interrupted(&row.restore_id).await
     }
 
-    /* one write: row state and the journaled notice */
+    /* one write: row state and notice */
     async fn settle_interrupted(&self, id: &str) -> Result<(), OpError> {
         let id = id.to_owned();
         let meta = self.inner.store.meta();

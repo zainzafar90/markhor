@@ -81,7 +81,7 @@ impl GitEnv {
         self.spawn_with(args, &[], piped_stdin)
     }
 
-    /* raw names follow the args as bytes, never through utf-8 */
+    /* raw names follow args as exact bytes */
     pub fn spawn_with(
         &self,
         args: &[&str],

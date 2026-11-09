@@ -10,7 +10,7 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
-/* live and rebuild share it; keyed by journal seq */
+/* live and rebuild share it; seq-keyed */
 pub fn store_interrupted(conn: &Connection, chat: ConversationId, seq: Seq) -> Result<(), OpError> {
     let block_id = BlockId(format!("rewind-interrupted:{seq}"));
 
@@ -30,7 +30,7 @@ pub fn store_interrupted(conn: &Connection, chat: ConversationId, seq: Seq) -> R
     )
 }
 
-/* boot repair of a restore that carried a rewind */
+/* boot repair of a rewinding restore */
 pub fn note_interrupted(
     conn: &Connection,
     meta: EnvironmentMeta,

@@ -30,7 +30,7 @@ export function foldRewindUndone(event: UndoneEvent, lookup: Lookup): Block[] {
   });
 }
 
-/* shown in the chat when boot repair cancels a rewind */
+/* shown when boot repair cancels a rewind */
 export const REWIND_INTERRUPTED_TEXT = "Rewind interrupted. Your files were put back as they were.";
 
 export function foldRewindInterrupted(

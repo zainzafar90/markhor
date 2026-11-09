@@ -22,7 +22,7 @@ pub struct PatchAsk {
     pub tree: Option<String>,
     pub path: String,
     pub old_path: Option<String>,
-    /* exact bytes of a name that is not utf-8 */
+    /* exact bytes of a non-utf-8 name */
     pub path_hex: Option<String>,
     pub old_path_hex: Option<String>,
 }

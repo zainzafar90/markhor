@@ -143,7 +143,7 @@ pub enum Event {
     ConversationRewound(Rewound),
     #[serde(rename = "conversation.rewind_undone")]
     ConversationRewindUndone { rewind_id: uuid::Uuid },
-    /* boot put the files back; the chat was not rewound */
+    /* boot undid the files; chat not rewound */
     #[serde(rename = "conversation.rewind_interrupted")]
     ConversationRewindInterrupted { restore_id: uuid::Uuid },
     #[serde(rename = "conversation.forked")]
