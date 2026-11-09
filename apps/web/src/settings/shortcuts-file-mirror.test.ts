@@ -37,6 +37,23 @@ test("the file wins over web storage at startup", async () => {
   assert.equal(storage.getItem(SHORTCUTS_KEY), '{"new":"y"}');
 });
 
+test("startup hydration takes the cross-window save lock", async () => {
+  const names: string[] = [];
+
+  desktopWith({ read: () => Promise.resolve('{"new":"y"}'), write: () => Promise.resolve() });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      locks: { request: (name: string, work: () => unknown) => (names.push(name), work()) },
+    },
+  });
+
+  await hydrateShortcutFile(memory('{"old":"x"}'), SHORTCUTS_KEY);
+  Reflect.deleteProperty(globalThis, "navigator");
+
+  assert.deepEqual(names, ["markhor.shortcuts.save"]);
+});
+
 test("web shortcuts seed a missing file once", async () => {
   const written: unknown[] = [];
 

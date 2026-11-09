@@ -1,21 +1,10 @@
-import { shortcutFileSettled } from "./shortcuts-file-mirror.ts";
+import { shortcutFileSettled, withSaveLock } from "./shortcuts-file-mirror.ts";
 import { SHORTCUTS_KEY, type ShortcutStorage } from "../shortcuts/shortcut-storage.ts";
 import type { SaveResult } from "../shortcuts/shortcut-store.ts";
-
-const SAVE_LOCK = "markhor.shortcuts.save";
 
 const FILE_FAILED = "The shortcuts file could not be saved";
 
 let queue: Promise<unknown> = Promise.resolve();
-
-/* one save at a time across windows */
-function withSaveLock<T>(work: () => Promise<T>): Promise<T> {
-  if (typeof navigator === "undefined" || navigator.locks === undefined) {
-    return work();
-  }
-
-  return navigator.locks.request(SAVE_LOCK, work);
-}
 
 /* saves run one at a time */
 export function persisted(

@@ -15,11 +15,23 @@ function shortcutsFile(): ShortcutsFile | null {
   return shellPart<ShortcutsFile>("shortcutsFile", ["read", "write"]);
 }
 
+const SAVE_LOCK = "markhor.shortcuts.save";
+
+/* one file touch at a time across windows */
+export function withSaveLock<T>(work: () => Promise<T>): Promise<T> {
+  if (typeof navigator === "undefined" || navigator.locks === undefined) {
+    return work();
+  }
+
+  return navigator.locks.request(SAVE_LOCK, work);
+}
+
 /* the file wins over web storage */
-export async function hydrateShortcutFile(
-  storage: SettingStorage | null,
-  key: string,
-): Promise<void> {
+export function hydrateShortcutFile(storage: SettingStorage | null, key: string): Promise<void> {
+  return withSaveLock(() => hydrate(storage, key));
+}
+
+async function hydrate(storage: SettingStorage | null, key: string): Promise<void> {
   const file = shortcutsFile();
 
   if (file === null || storage === null) {
