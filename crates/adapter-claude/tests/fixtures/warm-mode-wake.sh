@@ -24,7 +24,9 @@ read -r prompt || exit 3
 printf '%s\n' "$prompt" >> "$log/stdin"
 sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES"
 
-if [ "$(wc -l < "$log/spawns")" -eq 1 ]; then
+spawned="$(wc -l < "$log/spawns")"
+
+if [ "$spawned" -eq 1 ] || { [ -n "${FAKE_CLAUDE_WAKE_AGAIN:-}" ] && [ "$spawned" -eq 2 ]; }; then
   printf '{"type":"system","subtype":"init","session_id":"%s","model":"wake-model"}\n' "$session"
 
   if [ -n "${FAKE_CLAUDE_WAKE_APPROVAL_RESULT:-}" ]; then

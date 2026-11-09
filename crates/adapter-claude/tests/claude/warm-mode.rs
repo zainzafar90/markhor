@@ -235,7 +235,7 @@ async fn a_replacement_launches_with_the_parked_process_token() {
     adapter.release_warm(first.conversation_id).await.unwrap();
 }
 
-fn credentialed(mut request: TurnRequest, token: &str) -> TurnRequest {
+pub(crate) fn credentialed(mut request: TurnRequest, token: &str) -> TurnRequest {
     request.spawn.mcp = Some(McpAttach {
         url: "http://127.0.0.1:4455/mcp".to_owned(),
         token: McpToken::new(token.to_owned()),
