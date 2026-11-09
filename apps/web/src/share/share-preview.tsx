@@ -52,7 +52,7 @@ function ReadyPreview(props: {
     <div className="share-preview" aria-busy={props.stale}>
       <p className="share-summary" role="status">
         <strong>{hiddenLine(result.hidden)}</strong>
-        {size !== null && ` · ${size} · ${result.turns} turns`}
+        {size !== null && ` · ${size} · ${result.turns} ${result.turns === 1 ? "turn" : "turns"}`}
       </p>
       {built.kind === "failed" && (
         <p className="form-error" role="alert">
