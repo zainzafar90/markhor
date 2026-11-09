@@ -89,8 +89,9 @@ pub async fn settled_stderr(
 
 pub enum Agent {
     Cold {
-        group: ProcessGroup,
+        /* child drops first, claiming the group kill */
         child: HeldChild,
+        group: ProcessGroup,
         guard: Box<ReferenceGuard>,
     },
     Warm(ParkedClaude),

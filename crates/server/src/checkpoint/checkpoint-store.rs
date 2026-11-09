@@ -21,6 +21,9 @@ const CONFIG: &str = "[core]
 /* info/attributes outranks every user attribute file */
 const RAW_ATTRIBUTES: &str = "* -text -filter -ident -working-tree-encoding\n";
 
+/* marks indexes built with raw-byte hashing */
+const RAW_INDEX_MARK: &str = "info/raw-index";
+
 /* always last, so a user's un-ignore cannot win */
 const WORKTREES_EXCLUDE: &str = ".markhor-worktrees/\n";
 
@@ -77,7 +80,23 @@ impl ProjectStore {
         let exclude = format!("{user}\n{WORKTREES_EXCLUDE}");
 
         write_if_changed(&self.dir.join("info/attributes"), RAW_ATTRIBUTES)?;
+        self.drop_unmarked_indexes()?;
         write_if_changed(&self.dir.join("info/exclude"), &exclude)
+    }
+
+    /* older indexes keep normalized blobs for unchanged files */
+    fn drop_unmarked_indexes(&self) -> io::Result<()> {
+        let mark = self.dir.join(RAW_INDEX_MARK);
+
+        if mark.exists() {
+            return Ok(());
+        }
+
+        for entry in fs::read_dir(self.dir.join("index"))? {
+            fs::remove_file(entry?.path())?;
+        }
+
+        fs::write(mark, "1\n")
     }
 
     pub fn size(&self) -> u64 {

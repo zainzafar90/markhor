@@ -1,4 +1,5 @@
 use std::io;
+use std::sync::atomic::Ordering;
 
 use crate::group_exit::leader_exited;
 use crate::mcp_config::McpConfigFile;
@@ -69,7 +70,7 @@ impl ProcessGroup {
     }
 }
 
-fn signal_group(id: libc::pid_t, signal: libc::c_int) {
+pub(crate) fn signal_group(id: libc::pid_t, signal: libc::c_int) {
     /* SAFETY: signals only our own group */
     let sent = unsafe { libc::killpg(id, signal) };
 
@@ -95,7 +96,7 @@ fn signal_warning(error: &io::Error, exited: bool) -> bool {
 
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
-        if self.armed {
+        if self.armed && !self.refresh.retained.load(Ordering::SeqCst) {
             let id = self.id;
 
             if !self
