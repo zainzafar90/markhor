@@ -6,6 +6,7 @@ use rusqlite::Connection;
 use crate::account::store::find;
 use crate::handoff::brief::{Brief, Built};
 use crate::handoff::build::{Prepared, prepare};
+use crate::handoff::git_note::git_note;
 use crate::handoff::record::{divider_id, journal_handoff, read_brief, store_brief, stored_facts};
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -74,9 +75,10 @@ pub fn with_brief(
     conn: &Connection,
     scope: &RunScope,
     text: &str,
-    home: &str,
+    context: (&str, Option<&str>),
 ) -> Result<String, OpError> {
-    let Some(prepared) = prepare(conn, scope.conversation_id, Some(scope.command_id), home)? else {
+    let Some(prepared) = prepare(conn, scope.conversation_id, Some(scope.command_id), context)?
+    else {
         return Ok(text.to_owned());
     };
 
@@ -111,8 +113,9 @@ pub fn with_brief(
 
 pub async fn prepare_text(store: &Store, scope: RunScope, text: String) -> Result<String, OpError> {
     let home = home_dir()?;
+    let git = git_note(store, scope.conversation_id).await?;
 
     store
-        .write(move |tx| with_brief(tx, &scope, &text, &home))
+        .write(move |tx| with_brief(tx, &scope, &text, (&home, git.as_deref())))
         .await
 }
