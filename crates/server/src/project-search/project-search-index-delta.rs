@@ -6,7 +6,7 @@ use crate::project_search::index_list::list_paths;
 use crate::project_search::index_load::load_all;
 
 /* slower listings keep the old index */
-const LIST_WAIT: Duration = Duration::from_millis(300);
+pub const LIST_WAIT: Duration = Duration::from_millis(300);
 const MAX_NEW: usize = 5_000;
 const NEW_BYTES: usize = 8 * 1024 * 1024;
 const LOAD_WAIT: Duration = Duration::from_secs(2);
@@ -15,8 +15,8 @@ const LOAD_WAIT: Duration = Duration::from_secs(2);
 const CLOCK_SLACK: Duration = Duration::from_secs(2);
 
 /* listed files missing from the index */
-pub async fn added(root: &Path, index: &Index) -> Vec<Entry> {
-    let Ok(Ok(listed)) = tokio::time::timeout(LIST_WAIT, list_paths(root)).await else {
+pub async fn added(root: &Path, index: &Index, list_wait: Duration) -> Vec<Entry> {
+    let Ok(Ok(listed)) = tokio::time::timeout(list_wait, list_paths(root)).await else {
         return Vec::new();
     };
     let since = index.listed_at.checked_sub(CLOCK_SLACK);
@@ -85,11 +85,11 @@ mod tests {
             .await
             .unwrap();
 
-        assert!(added(dir.path(), &index).await.is_empty());
+        assert!(added(dir.path(), &index, LIST_WAIT).await.is_empty());
 
         std::fs::write(dir.path().join("new.txt"), "b\n").unwrap();
 
-        let found = added(dir.path(), &index).await;
+        let found = added(dir.path(), &index, LIST_WAIT).await;
 
         assert_eq!(found.len(), 1);
         assert_eq!(&*found[0].path, "new.txt");

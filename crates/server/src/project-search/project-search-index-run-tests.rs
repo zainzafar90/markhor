@@ -79,7 +79,8 @@ async fn a_big_folder_sees_a_new_file_on_the_very_next_search() {
     done(indexed(&store, dir.path(), &request("needle"), wait).await).await;
     std::fs::write(dir.path().join("fresh.txt"), "needle\n").unwrap();
 
-    let next = done(indexed(&store, dir.path(), &request("needle"), wait).await).await;
+    let next = indexed_with(&store, dir.path(), &request("needle"), wait, wait).await;
+    let next = done(next).await;
 
     assert_eq!(next.files.len(), 1);
     assert_eq!(next.files[0].path, "fresh.txt");

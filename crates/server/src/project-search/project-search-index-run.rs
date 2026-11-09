@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use markhor_contract::project_search::SearchIndexState;
 
 use crate::op_error::OpError;
-use crate::project_search::index_delta::added;
+use crate::project_search::index_delta::{LIST_WAIT, added};
 use crate::project_search::index_entry::Index;
 use crate::project_search::index_match::Matcher;
 use crate::project_search::index_store::{IndexStore, Lookup};
@@ -80,6 +80,17 @@ pub async fn indexed(
     request: &SearchRequest,
     wait: Duration,
 ) -> Result<Answer, OpError> {
+    indexed_with(store, root, request, wait, LIST_WAIT).await
+}
+
+/* `list_wait` caps the big-folder listing; tests lengthen it */
+pub async fn indexed_with(
+    store: &IndexStore,
+    root: &Path,
+    request: &SearchRequest,
+    wait: Duration,
+    list_wait: Duration,
+) -> Result<Answer, OpError> {
     let matcher = Matcher::new(request)?;
     let index = match ready_index(store, root, wait).await {
         Ok(index) => index,
@@ -90,7 +101,7 @@ pub async fn indexed(
     } else {
         refresh_if_stale(store, root, &index);
 
-        let added = added(root, &index).await;
+        let added = added(root, &index, list_wait).await;
 
         (index, added)
     };
