@@ -55,12 +55,6 @@ export const LazyTableTools = guardedLazy(
   }) => null,
 );
 
-export const LazyFootnoteRef = guardedLazy(
-  () => import("./rich-footnotes-view.tsx"),
-  (module) => module.FootnoteRef,
-  (props: { number: number }) => <sup>{props.number}</sup>,
-);
-
 /* props are strings: reparses never redraw */
 export const LazyMathBlock = guardedLazy(
   () => import("../math/rich-math-block.tsx"),
