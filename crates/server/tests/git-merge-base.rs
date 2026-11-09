@@ -138,3 +138,37 @@ async fn a_remote_base_merges_into_its_checked_out_local_branch() {
     assert!(repo.join("feature.txt").exists());
     server.stop();
 }
+
+#[tokio::test]
+async fn a_deleted_slash_base_never_merges_into_a_look_alike_branch() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+
+    git(&repo, &["branch", "release/v1"]);
+
+    let project = open_project(&client, &repo).await;
+    let id = ConversationId::new_v7();
+    let body = json!({
+        "conversation_id": id, "project_id": project, "mode": "worktree", "base": "release/v1",
+    });
+    let created = client.post("/v1/conversations", &body).await;
+
+    assert_eq!(created.status, 201, "{}", created.body);
+
+    let folder = folder_of(&created.value());
+
+    std::fs::write(folder.join("feature.txt"), "feature\n").unwrap();
+    git(&folder, &["add", "-A"]);
+    git(&folder, &["commit", "-q", "-m", "feature"]);
+    git(&repo, &["branch", "-D", "release/v1"]);
+    git(&repo, &["checkout", "-q", "-b", "v1"]);
+
+    let before = git(&repo, &["rev-parse", "HEAD"]);
+    let reply = git_post(&client, id, "merge-base", &json!({ "base": "release/v1" })).await;
+
+    assert_eq!(reply.status, 400, "{}", reply.body);
+    assert_eq!(git(&repo, &["rev-parse", "HEAD"]), before);
+    server.stop();
+}

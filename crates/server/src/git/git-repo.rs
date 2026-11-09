@@ -168,12 +168,18 @@ pub async fn merged_into_base(
 }
 
 pub async fn branch_exists(dir: &Path, branch: &str) -> Result<bool, ToolError> {
-    let reference = format!("refs/heads/{branch}");
+    ref_exists(dir, &format!("refs/heads/{branch}")).await
+}
 
+pub async fn remote_branch_exists(dir: &Path, branch: &str) -> Result<bool, ToolError> {
+    ref_exists(dir, &format!("refs/remotes/{branch}")).await
+}
+
+async fn ref_exists(dir: &Path, reference: &str) -> Result<bool, ToolError> {
     let output = run(
         Tool::Git,
         dir,
-        &["show-ref", "--verify", "-q", &reference],
+        &["show-ref", "--verify", "-q", reference],
         READ_STEP,
     )
     .await?;
