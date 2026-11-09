@@ -1,10 +1,10 @@
 import { useMemo, type ReactElement } from "react";
 
-import { MarkdownBlocks } from "./markdown-block-view.tsx";
 import { withTail } from "../streaming/markdown-tail.ts";
 import { untrustedBlocks } from "../parse/markdown-untrusted.ts";
 import type { MdDocument } from "../parse/markdown-tree.ts";
 import { useParsedMarkdown } from "./use-parsed-markdown.ts";
+import { WindowedBlocks } from "../window/windowed-blocks.tsx";
 import { MarkdownFootnoteContext } from "../rich/rich-footnote-link.ts";
 
 function ParsedBody(props: {
@@ -12,8 +12,9 @@ function ParsedBody(props: {
   parsedLength: number;
   text: string;
   untrusted: boolean;
+  streaming: boolean;
 }): ReactElement {
-  const { doc, parsedLength, text, untrusted } = props;
+  const { doc, parsedLength, text, untrusted, streaming } = props;
   const kept = parsedLength - doc.omitted;
   const tail = doc.omitted > 0 ? "" : text.slice(parsedLength);
   const blocks = useMemo(() => {
@@ -24,7 +25,7 @@ function ParsedBody(props: {
 
   return (
     <>
-      <MarkdownBlocks blocks={blocks} />
+      <WindowedBlocks blocks={blocks} streaming={streaming} />
       {doc.omitted > 0 && (
         <>
           <p className="md-omitted">This reply is long; the rest is shown as plain text.</p>
@@ -58,6 +59,7 @@ export function MarkdownText(props: {
           parsedLength={parsed.text.length}
           text={text}
           untrusted={untrusted}
+          streaming={streaming}
         />
       </div>
     </MarkdownFootnoteContext>
