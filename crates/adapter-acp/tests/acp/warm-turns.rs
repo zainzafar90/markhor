@@ -101,6 +101,37 @@ async fn another_session_never_borrows_the_parked_agent() {
 }
 
 #[tokio::test]
+async fn a_model_the_agent_switched_mid_turn_is_not_taken_for_the_old_one() {
+    let update = json!({
+        "sessionUpdate": "config_option_update",
+        "configOptions": [{
+            "id": "model-option", "category": "model", "type": "select",
+            "currentValue": "deep", "options": []
+        }],
+    });
+    let fake = FakeAcp::new(json!({
+        "model_config": { "id": "model-option", "current": "fast", "available": ["fast", "deep"] },
+        "prompt": [{ "update": update }],
+    }));
+    let adapter = fake.adapter();
+    let chat = ConversationId::new_v7();
+
+    turn(&adapter, first(&fake, chat)).await;
+
+    let request = TurnRequest {
+        model: Some("fast".to_owned()),
+        ..second(&fake, chat)
+    };
+
+    turn(&adapter, request).await;
+
+    assert!(
+        fake.methods()
+            .contains(&"session/set_config_option".to_owned())
+    );
+}
+
+#[tokio::test]
 async fn a_turn_not_asked_to_keep_warm_leaves_nothing_parked() {
     let fake = warm_fake();
     let adapter = fake.adapter();

@@ -73,6 +73,10 @@ impl Watch {
         self.seen_mode = None;
     }
 
+    pub fn note_model(&mut self, model: &str) {
+        self.seen_model = Some(model.to_owned());
+    }
+
     pub fn take_model(&mut self) -> Option<String> {
         self.seen_model.take()
     }
