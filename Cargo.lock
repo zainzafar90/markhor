@@ -1312,6 +1312,7 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "markhor-contract",
+ "markhor-run-cgroup",
  "serde",
  "serde_json",
  "tempfile",
@@ -1420,6 +1421,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "markhor-run-cgroup"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "markhor-server"
 version = "0.1.0"
 dependencies = [
@@ -1441,6 +1451,7 @@ dependencies = [
  "markhor-adapter-opencode",
  "markhor-adapter-pi",
  "markhor-contract",
+ "markhor-run-cgroup",
  "p256",
  "rand_core 0.6.4",
  "regex-automata",

@@ -6,6 +6,8 @@ pub mod bsd_info;
 mod group_live;
 #[path = "process-group-run.rs"]
 pub mod group_run;
+#[path = "process-lease-sweep.rs"]
+mod lease_sweep;
 #[path = "process-leftovers.rs"]
 pub mod leftovers;
 #[path = "process-leftovers-log.rs"]

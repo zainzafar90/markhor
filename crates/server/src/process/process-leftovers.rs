@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::op_error::OpError;
+use crate::process::lease_sweep::sweep_run_leases;
 use crate::process::leftovers_log::log_outcome;
 use crate::process::record::{forget_process, recorded_processes};
 use crate::process::shared::{forget_shared, shared_groups};
@@ -27,6 +28,14 @@ struct Owned {
 
 /* boot step 1: before any run is marked */
 pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
+    /* kernel kill first: no group id to reuse, no leader needed */
+    let leased = sweep_run_leases().await;
+    let stopped = stop_recorded_processes(store).await?;
+
+    Ok(stopped + leased)
+}
+
+async fn stop_recorded_processes(store: &Store) -> Result<usize, OpError> {
     let running = store.read(|conn| recorded_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
