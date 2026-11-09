@@ -8,6 +8,10 @@ pub const PROJECT_SEARCH_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<ProjectSearchResults>,
     ),
     (
+        "project-search-results-reference",
+        assert_round_trip::<ProjectSearchResults>,
+    ),
+    (
         "project-search-warm",
         assert_round_trip::<ProjectSearchWarm>,
     ),

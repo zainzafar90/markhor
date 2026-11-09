@@ -6,12 +6,18 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use markhor_contract::project_search::{ProjectSearchResults, ProjectSearchWarm};
 
+use crate::files::root::pick_root;
 use crate::http::error::ApiError;
 use crate::http::file_routes::chat_root;
+use crate::http::write_routes::parse_id;
+use crate::op_error::OpError;
+use crate::project::chat::chat_references;
 use crate::project_search::index_run::warm;
+use crate::project_search::references::search_references;
 use crate::project_search::request::SearchParams;
 use crate::project_search::run::search;
 use crate::server_app::App;
+use markhor_contract::ids::ConversationId;
 
 /* client abort drops this future, stopping the scan */
 pub async fn get_project_search(
@@ -21,13 +27,19 @@ pub async fn get_project_search(
 ) -> Result<Json<ProjectSearchResults>, ApiError> {
     let env = app.environment_id();
     let Query(params) = params.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let refs = params.refs;
     let request = params
         .validate()
         .map_err(|error| ApiError::from_op(env, error))?;
     let root = chat_root(&app, &conversation_id).await?;
-    let searched = search(&root, &request, &app.search_index)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let searched = if refs {
+        let roots = reference_roots(&app, &conversation_id, &root).await?;
+
+        search_references(roots, &request, &app.search_index).await
+    } else {
+        search(&root, &request, &app.search_index).await
+    }
+    .map_err(|error| ApiError::from_op(env, error))?;
 
     Ok(Json(ProjectSearchResults {
         environment_id: env,
@@ -38,6 +50,32 @@ pub async fn get_project_search(
         partial: searched.partial,
         indexing: searched.indexing,
     }))
+}
+
+type Roots = Vec<(String, Result<std::path::PathBuf, OpError>)>;
+
+/* each listed reference, pinned like a file read */
+async fn reference_roots(
+    app: &App,
+    conversation_id: &str,
+    cwd: &std::path::Path,
+) -> Result<Roots, ApiError> {
+    let env = app.environment_id();
+    let conversation = ConversationId(parse_id(env, conversation_id)?);
+    let references = app
+        .store
+        .read(move |conn| chat_references(conn, conversation))
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok(references
+        .iter()
+        .map(|reference| {
+            let picked = pick_root(cwd, &references, Some(&reference.path));
+
+            (reference.path.clone(), picked)
+        })
+        .collect())
 }
 
 /* never waits for the index to warm */

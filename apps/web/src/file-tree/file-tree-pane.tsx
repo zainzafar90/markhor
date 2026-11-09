@@ -17,11 +17,12 @@ import { treeRoots } from "./file-tree-roots.ts";
 import { FileTreeStates } from "./file-tree-states.tsx";
 import { FileTreeViewer } from "./file-tree-viewer.tsx";
 import { FileTreeToolbar } from "./file-tree-toolbar.tsx";
+import { dotPaths, type SeenFiles } from "./file-tree-changed.ts";
 import { useChangedFiles } from "./use-file-tree-changed.ts";
 import { useFileNaming } from "./use-file-naming.tsx";
 import { useFileTreeState } from "./use-file-tree-state.ts";
 
-const NO_DOTS: ReadonlySet<string> = new Set();
+const NO_SEEN: SeenFiles = { runId: null, paths: new Set() };
 
 const PHONE_ROW = 44;
 
@@ -62,6 +63,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
     applied,
   );
   const changed = useChangedFiles(conversationId, openPath, rootId === null);
+  const referenceDots = useMemo(() => dotPaths(listing.changed, null, NO_SEEN), [listing.changed]);
   const fileNaming = useFileNaming({
     conversationId,
     rootId,
@@ -150,7 +152,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
               rows={state.rows}
               open={state.open}
               selected={openPath}
-              dots={rootId === null ? changed.dots : NO_DOTS}
+              dots={rootId === null ? changed.dots : referenceDots}
               links={listing.links}
               resetKey={`${rootId ?? ""}:${applied}`}
               query={applied}

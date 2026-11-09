@@ -1,4 +1,4 @@
-import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/api-result.ts";
 import { readFileImage } from "../contract/workspace/file-image-contract.ts";
 import {
@@ -21,6 +21,8 @@ export type FilesApi = {
   listFiles(conversationId: string, options?: ListOptions): Promise<ApiResult<FolderFiles>>;
   readFile(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<FileText>>;
   readImage(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<LoadedImage>>;
+  /* rejected path_not_found: the project has no icon */
+  readProjectIcon(projectId: string): Promise<ApiResult<LoadedImage>>;
 };
 
 export function createHttpFilesApi(call: HttpCall): FilesApi {
@@ -46,6 +48,11 @@ export function createHttpFilesApi(call: HttpCall): FilesApi {
         `${chatPath(conversationId, "image")}${queryString({ path, root_id: rootId ?? null })}`,
         json(readFileImage),
       );
+
+      return result.kind === "ok" ? { ...result, value: loadedImage(result.value) } : result;
+    },
+    readProjectIcon: async (projectId) => {
+      const result = await call("GET", projectPath(projectId, "icon"), json(readFileImage));
 
       return result.kind === "ok" ? { ...result, value: loadedImage(result.value) } : result;
     },

@@ -14,12 +14,17 @@ type ProjectSearchHeadProps = {
   onClose(): void;
 };
 
-type Toggle = { field: "caseSensitive" | "wholeWord" | "regex"; label: string; text: string };
+type Toggle = {
+  field: "caseSensitive" | "wholeWord" | "regex" | "refs";
+  label: string;
+  text: string;
+};
 
 const TOGGLES: readonly Toggle[] = [
   { field: "caseSensitive", label: "Match case", text: "Aa" },
   { field: "wholeWord", label: "Whole word", text: "ab" },
   { field: "regex", label: "Regular expression", text: ".*" },
+  { field: "refs", label: "Search reference folders", text: "Refs" },
 ];
 
 export function ProjectSearchHead(props: ProjectSearchHeadProps): ReactElement {
@@ -62,10 +67,12 @@ export function ProjectSearchHead(props: ProjectSearchHeadProps): ReactElement {
             key={toggle.field}
             type="button"
             className="project-search-toggle"
-            aria-pressed={input[toggle.field]}
+            aria-pressed={input[toggle.field] === true}
             aria-label={toggle.label}
             title={toggle.label}
-            onClick={() => props.onInput({ ...input, [toggle.field]: !input[toggle.field] })}
+            onClick={() =>
+              props.onInput({ ...input, [toggle.field]: input[toggle.field] !== true })
+            }
           >
             {toggle.text}
           </button>

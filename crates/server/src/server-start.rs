@@ -81,7 +81,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
-    let file_edits = load_file_edits(&config.data_dir)?;
     let local_only = !config.terminal.public_bind;
 
     let previews = crate::server_start_background::start_previews(
@@ -122,7 +121,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: scripts.clone(),
         files: FileCache::default(),
-        file_edits,
+        file_edits: load_file_edits(&config.data_dir)?,
+        file_writers: Default::default(),
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
         terminals: terminals.clone(),

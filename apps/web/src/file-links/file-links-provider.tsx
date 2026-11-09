@@ -75,17 +75,22 @@ export function FileLinksProvider(props: {
     () => (path: string) => api.readImage(conversationId, path),
     [api, conversationId],
   );
+  const readMedia = useMemo(
+    () => (path: string) => api.readMedia(conversationId, path),
+    [api, conversationId],
+  );
   const links = useMemo<FileLinks>(
     () => ({
       index,
       scope,
       want: () => setWanted(true),
       readImage,
+      readMedia,
       prefetch: (ref) => prefetchFile(ref.path, ref.rootId ?? null),
       openViewer: setViewing,
       openEditor,
     }),
-    [index, scope, readImage, openEditor, prefetchFile],
+    [index, scope, readImage, readMedia, openEditor, prefetchFile],
   );
 
   return (

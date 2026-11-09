@@ -2,14 +2,20 @@
 pub mod budget;
 #[path = "folder-files-cache.rs"]
 pub mod cache;
+#[path = "folder-files-changed.rs"]
+pub mod changed;
 #[path = "folder-file-edit-state.rs"]
 pub mod edit_state;
 #[path = "folder-file-edits-switch.rs"]
 pub mod edits_switch;
 #[path = "folder-file-exact.rs"]
 pub mod exact;
+#[path = "folder-file-media.rs"]
+pub mod media;
 #[path = "folder-files-git.rs"]
 mod git;
+#[path = "folder-file-icon.rs"]
+pub mod icon;
 #[path = "folder-file-image.rs"]
 pub mod image;
 #[path = "folder-file-image-sniff.rs"]
@@ -38,6 +44,8 @@ pub mod root;
 pub mod save;
 #[path = "folder-files-walk.rs"]
 pub mod walk;
+#[path = "folder-file-writers.rs"]
+pub mod writers;
 #[path = "folder-file-write-facts.rs"]
 pub mod write_facts;
 #[path = "folder-file-write-fd.rs"]

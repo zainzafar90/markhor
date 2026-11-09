@@ -18,6 +18,7 @@ fn the_view_serializes_exactly_like_the_contract_shape() {
         root: "/work".to_owned(),
         root_id: Some("ref".to_owned()),
         listing: listing.clone(),
+        changed: vec!["a.rs".to_owned()],
     };
     let contract = FolderFiles {
         environment_id: env,
@@ -26,6 +27,7 @@ fn the_view_serializes_exactly_like_the_contract_shape() {
         source: listing.source,
         files: listing.files.clone(),
         links: listing.links.clone(),
+        changed: vec!["a.rs".to_owned()],
         truncated: listing.truncated,
     };
 

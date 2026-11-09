@@ -1,0 +1,46 @@
+use std::path::Path;
+
+use markhor_contract::reply::ErrorCode;
+
+use crate::files::image::{ReadImage, read_image};
+use crate::files::open::Pin;
+use crate::files::read::relative_file;
+use crate::op_error::OpError;
+
+const CANDIDATES: [&str; 8] = [
+    "favicon.svg",
+    "favicon.png",
+    "public/favicon.svg",
+    "public/favicon.png",
+    "static/favicon.svg",
+    "static/favicon.png",
+    "src/app/icon.svg",
+    "app/icon.svg",
+];
+
+fn skippable(error: &OpError) -> bool {
+    matches!(
+        error.code(),
+        ErrorCode::PathNotFound
+            | ErrorCode::PathOutsideHome
+            | ErrorCode::FileTooLarge
+            | ErrorCode::Unsupported
+            | ErrorCode::Invalid
+    )
+}
+
+pub fn find_icon(root: &Path) -> Result<Option<(String, ReadImage)>, OpError> {
+    for candidate in CANDIDATES {
+        match read_image(root, Pin::Trusted, &relative_file(candidate)?) {
+            Ok(image) => return Ok(Some((candidate.to_owned(), image))),
+            Err(error) if skippable(&error) => {}
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(None)
+}
+
+#[cfg(test)]
+#[path = "folder-file-icon-tests.rs"]
+mod tests;

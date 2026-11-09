@@ -24,6 +24,8 @@ export type FolderListing = {
   files: readonly string[] | null;
   /* paths in files that are symlinks */
   links: ReadonlySet<string>;
+  /* reference roots: files with uncommitted changes */
+  changed: readonly string[];
   root: string | null;
   source: FileSource | null;
   /* arrival time in ms; 0 before any */
@@ -34,6 +36,8 @@ export type FolderListing = {
 };
 
 type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad; retry(): void };
+
+const NO_FILES: readonly string[] = [];
 
 /* the server keeps listings briefly; reopen reuses */
 const FRESH_MS = 20_000;
@@ -75,6 +79,7 @@ export function useFolderListing(
   return {
     files: query.data?.files ?? null,
     links,
+    changed: query.data?.changed ?? NO_FILES,
     root: query.data?.root ?? null,
     source: query.data?.source ?? null,
     updatedAt: query.dataUpdatedAt,

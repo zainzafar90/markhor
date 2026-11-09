@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { SaveBase } from "./file-editor-model.ts";
+import { overwriteWarning, type SaveBase } from "./file-editor-model.ts";
 import { FileEditorCompare } from "./file-editor-compare.tsx";
 
 type Ask = "reload" | "overwrite" | null;
@@ -11,11 +11,7 @@ const COPY = {
   changed: "Changed on disk. Your text is kept.",
 } as const;
 
-const SURE = {
-  reload: "Drop your changes and load the version on disk?",
-  overwrite:
-    "Replace the version on disk with yours? Whatever changed it, maybe the agent, is lost.",
-} as const;
+const RELOAD_SURE = "Drop your changes and load the version on disk?";
 
 export function FileEditorConflict(props: {
   kind: keyof typeof COPY;
@@ -73,7 +69,7 @@ export function FileEditorConflict(props: {
         </div>
       ) : (
         <div className="fe-notice-actions">
-          <span>{SURE[ask]}</span>
+          <span>{ask === "reload" ? RELOAD_SURE : overwriteWarning(props.disk?.writer)}</span>
           <button type="button" className="button primary" onClick={confirm}>
             {ask === "reload" ? "Reload" : "Overwrite"}
           </button>

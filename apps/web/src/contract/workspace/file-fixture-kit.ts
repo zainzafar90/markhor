@@ -46,10 +46,12 @@ function readFileEditsSettings(value: unknown): FileEditsSettings {
 export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
   "file-text.json": readFileText,
   "file-text-editable.json": readFileText,
+  "file-text-last-writer.json": readFileText,
   "file-text-crlf-bom-reference.json": readFileText,
   "folder-files.json": readFolderFiles,
   "folder-files-reference.json": readFolderFiles,
   "folder-files-links.json": readFolderFiles,
+  "folder-files-changed.json": readFolderFiles,
   "reply-file-image.json": readFileImage,
   "file-write-request.json": readFileWriteRequest,
   "file-write-request-overwrite.json": readFileWriteRequest,
@@ -64,7 +66,10 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
 
 /* fields the contract lets a client omit */
 export const FILE_OPTIONAL: Record<string, readonly string[]> = {
+  "file-text-editable.json": ["last_writer"],
+  "file-text-last-writer.json": ["last_writer"],
   "folder-files-links.json": ["links"],
+  "folder-files-changed.json": ["changed"],
   "file-write-request.json": ["overwrite_confirmed"],
   "file-write-request-overwrite.json": ["overwrite_confirmed"],
 };

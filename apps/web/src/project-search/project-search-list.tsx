@@ -132,10 +132,10 @@ export function ProjectSearchList(props: ProjectSearchListProps): ReactElement {
       data-stale={props.stale}
     >
       {props.results.files.map((file, fileAt) => {
-        const titleId = `${props.listId}-${file.path}`;
+        const titleId = `${props.listId}-${file.root_id ?? ""}-${file.path}`;
 
         return (
-          <div key={file.path} role="group" aria-labelledby={titleId}>
+          <div key={`${file.root_id ?? ""}:${file.path}`} role="group" aria-labelledby={titleId}>
             <div className="palette-section project-search-file" id={titleId} role="presentation">
               {file.path}
             </div>

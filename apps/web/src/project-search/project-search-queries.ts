@@ -10,6 +10,8 @@ export type SearchInput = {
   caseSensitive: boolean;
   wholeWord: boolean;
   regex: boolean;
+  /* search the reference folders, not the chat folder */
+  refs?: boolean;
 };
 
 export type ParsedQuery = {
@@ -18,6 +20,7 @@ export type ParsedQuery = {
   caseSensitive: boolean;
   wholeWord: boolean;
   regex: boolean;
+  refs?: boolean;
 };
 
 export const EMPTY_INPUT: SearchInput = {
@@ -80,6 +83,10 @@ export function searchParams(query: ParsedQuery): URLSearchParams {
 
   if (query.within !== null) {
     params.set("in", query.within);
+  }
+
+  if (query.refs === true) {
+    params.set("refs", "true");
   }
 
   return params;

@@ -129,6 +129,7 @@ impl Collector {
                 hits: Vec::new(),
                 more: 0,
                 more_capped: false,
+                root_id: None,
             });
         }
 

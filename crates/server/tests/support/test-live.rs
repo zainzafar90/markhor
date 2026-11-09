@@ -119,7 +119,10 @@ pub fn tool_inputs(blocks: &[Block], tool: &str) -> Vec<String> {
         .collect()
 }
 
-pub async fn start(dir: &std::path::Path, harness: Harness) -> (markhor_server::RunningServer, Client) {
+pub async fn start(
+    dir: &std::path::Path,
+    harness: Harness,
+) -> (markhor_server::RunningServer, Client) {
     let home = dir.join("home");
 
     std::fs::create_dir_all(&home).unwrap();

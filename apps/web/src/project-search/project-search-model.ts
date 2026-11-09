@@ -2,7 +2,14 @@ import type { ProjectSearchResults } from "../contract/workspace/project-search-
 import { refLabel } from "../file-links/file-link-scan.ts";
 import type { SearchView } from "./project-search-store.ts";
 
-export type FlatHit = { key: string; path: string; line: number; text: string };
+export type FlatHit = {
+  key: string;
+  path: string;
+  line: number;
+  text: string;
+  /* reference folder id; absent: the chat folder */
+  rootId?: string;
+};
 
 /* error: refusal fixable by editing the query */
 export type Note = { text: string; retry: boolean; error: boolean };
@@ -11,10 +18,11 @@ export type Note = { text: string; retry: boolean; error: boolean };
 export function flatHits(results: ProjectSearchResults | null): FlatHit[] {
   return (results?.files ?? []).flatMap((file) =>
     file.hits.map((hit) => ({
-      key: `${file.path}:${hit.line}`,
+      key: `${file.root_id ?? ""}:${file.path}:${hit.line}`,
       path: file.path,
       line: hit.line,
       text: hit.text,
+      ...(file.root_id === undefined ? {} : { rootId: file.root_id }),
     })),
   );
 }

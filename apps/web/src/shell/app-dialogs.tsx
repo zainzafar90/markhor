@@ -46,6 +46,7 @@ export type ShellDialog =
       envKey: string;
       conversationId: string;
       path: string;
+      rootId?: string;
       line?: number | null;
       /* closing the viewer returns to the search */
       fromSearch?: boolean;
@@ -101,6 +102,7 @@ export function AppDialogs(props: {
           envKey={dialog.envKey}
           conversationId={dialog.conversationId}
           path={dialog.path}
+          rootId={dialog.rootId}
           line={dialog.line}
           onClose={() =>
             dialog.fromSearch
@@ -117,12 +119,13 @@ export function AppDialogs(props: {
         <ProjectSearchDialog
           envKey={dialog.envKey}
           conversationId={dialog.conversationId}
-          onOpenFile={(path, line) =>
+          onOpenFile={(path, line, rootId) =>
             props.onShow({
               kind: "file",
               envKey: dialog.envKey,
               conversationId: dialog.conversationId,
               path,
+              rootId,
               line,
               fromSearch: true,
             })

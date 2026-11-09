@@ -31,6 +31,7 @@ function useFolderLinks(conversationId: string, path: string, rootId: RootId): F
       index: folderIndex(root, files, folder),
       scope: `${outer.scope}:${rootId ?? ""}`,
       readImage: (image) => api.readImage(conversationId, image, rootId),
+      readMedia: (media) => api.readMedia(conversationId, media, rootId),
       openViewer: (ref) => outer.openViewer(inRoot(ref)),
       openEditor: (ref) =>
         rootId === null ? outer.openEditor(ref) : outer.openViewer(inRoot(ref)),

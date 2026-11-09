@@ -18,6 +18,9 @@ pub struct ProjectSearchFile {
     /* true: the cap stopped the count (N+) */
     #[serde(default)]
     pub more_capped: bool,
+    /* reference folder id; absent: the chat folder */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_id: Option<String>,
 }
 
 /* paths relative to root; git's order */

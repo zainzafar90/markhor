@@ -78,3 +78,11 @@ test("a fresh listing asks the server to skip its cache", async () => {
     "/v1/conversations/c1/files?root_id=%2Frefs%2Fa&fresh=true",
   ]);
 });
+
+test("a project icon is read from the project's icon route as an image", async () => {
+  const { call, paths } = recorder(IMAGE);
+  const result = await createHttpFilesApi(call).readProjectIcon("p 1");
+
+  assert.equal(paths[0], "/v1/projects/p%201/icon");
+  assert.equal(result.kind === "ok" ? result.value.type : null, "image/png");
+});

@@ -2,6 +2,11 @@
 pub mod args;
 #[path = "project-search-bounds.rs"]
 pub mod bounds;
+#[cfg(test)]
+#[path = "project-search-dialect-tests.rs"]
+mod dialect_tests;
+#[path = "project-search-index-attrs.rs"]
+pub mod index_attrs;
 #[path = "project-search-index-build.rs"]
 pub mod index_build;
 #[path = "project-search-index-delta.rs"]
@@ -26,6 +31,8 @@ pub mod index_store;
 pub mod parse;
 #[path = "project-search-record-join.rs"]
 pub mod record_join;
+#[path = "project-search-references.rs"]
+pub mod references;
 #[path = "project-search-request.rs"]
 pub mod request;
 #[path = "project-search-run.rs"]

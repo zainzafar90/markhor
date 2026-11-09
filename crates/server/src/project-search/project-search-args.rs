@@ -23,7 +23,7 @@ pub enum Mode {
 pub fn grep_args(request: &SearchRequest, mode: Mode, oversized: &[String]) -> Vec<String> {
     let mut args: Vec<String> = FIXED.iter().map(|flag| (*flag).to_owned()).collect();
 
-    args.push(if request.regex { "-E" } else { "-F" }.to_owned());
+    args.push(if request.regex { "-P" } else { "-F" }.to_owned());
 
     if !request.case_sensitive {
         args.push("-i".to_owned());
@@ -94,7 +94,7 @@ mod tests {
         let args = grep_args(&request("x"), Mode::Repo, &[]);
 
         assert!(args.contains(&"-F".to_owned()) && args.contains(&"-i".to_owned()));
-        assert!(!args.contains(&"-w".to_owned()) && !args.contains(&"-E".to_owned()));
+        assert!(!args.contains(&"-w".to_owned()) && !args.contains(&"-P".to_owned()));
     }
 
     #[test]
@@ -107,7 +107,7 @@ mod tests {
 
         let args = grep_args(&toggled, Mode::Repo, &[]);
 
-        assert!(args.contains(&"-w".to_owned()) && args.contains(&"-E".to_owned()));
+        assert!(args.contains(&"-w".to_owned()) && args.contains(&"-P".to_owned()));
         assert!(!args.contains(&"-i".to_owned()) && !args.contains(&"-F".to_owned()));
     }
 

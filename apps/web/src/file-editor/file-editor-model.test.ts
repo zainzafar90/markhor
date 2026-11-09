@@ -5,6 +5,7 @@ import {
   canSave,
   editorReducer,
   isDirty,
+  overwriteWarning,
   startEditor,
   type EditorState,
   type SaveBase,
@@ -109,4 +110,17 @@ test("reloading drops the draft and the conflict", () => {
   assert.equal(next.draft, NEWER.text);
   assert.equal(next.phase.kind, "editing");
   assert.equal(isDirty(next), false);
+});
+
+test("the overwrite warning names the device that saved", () => {
+  assert.match(overwriteWarning({ kind: "device", name: "Pixel" }), /What Pixel saved is lost/);
+});
+
+test("an outside change names the agent or another program", () => {
+  assert.match(overwriteWarning({ kind: "other" }), /agent or another program/);
+});
+
+test("an unknown writer never guesses", () => {
+  assert.doesNotMatch(overwriteWarning(null), /agent|maybe/);
+  assert.doesNotMatch(overwriteWarning(undefined), /agent|maybe/);
 });

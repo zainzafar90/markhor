@@ -23,6 +23,9 @@ pub struct FolderFiles {
     /* files that are symlinks; absent: none */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<String>,
+    /* reference roots only: files with uncommitted changes */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub changed: Vec<String>,
     pub truncated: bool,
 }
 
@@ -67,6 +70,15 @@ pub enum FileEdit {
     ReadOnly { reason: ReadOnlyReason },
 }
 
+/* absent: nobody saved from here */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum FileWriter {
+    Device { name: String },
+    /* changed outside a save here */
+    Other,
+}
+
 /* null exact: bytes not vouched for */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileText {
@@ -78,4 +90,6 @@ pub struct FileText {
     pub truncated: bool,
     pub exact: Option<FileExact>,
     pub edit: FileEdit,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_writer: Option<FileWriter>,
 }

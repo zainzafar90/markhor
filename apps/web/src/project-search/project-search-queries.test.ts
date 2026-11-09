@@ -79,3 +79,12 @@ test("two queries with the same meaning share a key and a toggle changes it", ()
   assert.notEqual(base, searchKey(parseInput(input("go", { wholeWord: true }))));
   assert.notEqual(base, searchKey(parseInput(input("in:a go"))));
 });
+
+test("the refs scope is sent only when it is on", () => {
+  const off = parseInput(input("foo"));
+  const on = parseInput(input("foo", { refs: true }));
+
+  assert.equal(searchParams(off).has("refs"), false);
+  assert.equal(searchParams(on).get("refs"), "true");
+  assert.notEqual(searchKey(off), searchKey(on));
+});

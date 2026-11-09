@@ -29,6 +29,7 @@ import { createHttpAgentCommandsApi } from "../composer/slash/agent-commands-api
 import { createHttpStashApi } from "../composer/stash/stash-api.ts";
 import { createHttpChatGroupApi } from "../chat-group/chat-group-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
+import { createHttpMediaApi } from "../media/media-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
 import { createHttpProjectSearchApi } from "../project-search/project-search-api.ts";
 import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
@@ -52,6 +53,7 @@ const plainText: Decode<string> = (text) => ({ ok: true, value: text });
 export function createHttpApi(options: HttpApiOptions): MarkhorApi {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
   const call = createHttpCall(options, fetcher);
+  const blobCall = createBlobCall(options, fetcher);
   const id = encodeURIComponent;
 
   return {
@@ -69,6 +71,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     }),
     ...createHttpPreviewApi(call),
     ...createHttpFilesApi(call),
+    ...createHttpMediaApi(blobCall),
     ...createHttpFindApi(call),
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),
@@ -76,7 +79,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),
     ...createHttpAgentCommandsApi(call),
-    ...createHttpAttachmentApi(call, createBlobCall(options, fetcher)),
+    ...createHttpAttachmentApi(call, blobCall),
     getEnvironment: (signal) =>
       call("GET", "/v1/environment", json(readEnvironmentInfo), undefined, undefined, signal),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),

@@ -38,6 +38,10 @@ mod event_stream_live;
 pub mod favourite_routes;
 #[path = "workspace/file-listing-view.rs"]
 pub mod file_listing_view;
+#[path = "workspace/file-image-routes.rs"]
+pub mod file_image_routes;
+#[path = "workspace/file-media-routes.rs"]
+pub mod file_media_routes;
 #[path = "workspace/file-routes.rs"]
 pub mod file_routes;
 #[path = "workspace/file-name-routes.rs"]
