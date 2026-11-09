@@ -66,7 +66,7 @@ function SteppedPage(props: PageProps): ReactElement {
         </button>
         <button
           type="button"
-          className={skippable ? "button" : "button primary"}
+          className={skippable ? "button" : "button primary setup-start"}
           onClick={(event) => once(event, props.onNext)}
         >
           {skippable ? "Skip for now" : "Continue"}
