@@ -53,7 +53,8 @@ fn row(item: &Value) -> Option<ModelInfo> {
         is_default,
         efforts: efforts(item),
         context_window: None,
-        accepts_images: None,
+        /* the handshake sends no flag; the default may be a pin */
+        accepts_images: (!is_default).then_some(true),
     })
 }
 

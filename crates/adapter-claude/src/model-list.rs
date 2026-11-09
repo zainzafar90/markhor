@@ -27,7 +27,8 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
         is_default: true,
         efforts: Some(efforts()),
         context_window: None,
-        accepts_images: None,
+        /* a pin may name any model */
+        accepts_images: env("ANTHROPIC_MODEL").is_none().then_some(true),
     }];
 
     for [id, label, family] in ALIASES {
@@ -46,7 +47,8 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
             is_default: false,
             efforts: (family != "HAIKU").then(efforts),
             context_window: None,
-            accepts_images: None,
+            /* every Claude alias takes images */
+            accepts_images: Some(true),
         });
     }
 
@@ -110,6 +112,21 @@ mod tests {
         assert_eq!(defaults, 1);
         assert_eq!(&labels(&models)[..3], ["Default", "Fable", "Opus"]);
         assert_eq!(models.models[4].efforts, None);
+    }
+
+    #[test]
+    fn aliases_take_images_and_a_pinned_default_does_not_say() {
+        let plain = claude_models(|_| None);
+        let pinned =
+            claude_models(|key| (key == "ANTHROPIC_MODEL").then(|| "gateway-x".to_owned()));
+
+        assert!(plain.models.iter().all(|m| m.accepts_images == Some(true)));
+        assert_eq!(pinned.models[0].accepts_images, None);
+        assert!(
+            pinned.models[1..]
+                .iter()
+                .all(|m| m.accepts_images == Some(true))
+        );
     }
 
     #[test]
