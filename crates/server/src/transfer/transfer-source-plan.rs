@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use markhor_contract::ids::{ConversationId, TransferId};
 use markhor_contract::transfer::{MoveCounts, Refusal, RefusalReason};
-use markhor_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, SourceFacts};
+use markhor_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, MAX_MOVED_BLOCKS, SourceFacts};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
@@ -19,7 +19,7 @@ fn refusal(reason: RefusalReason, message: &str) -> Refusal {
     }
 }
 
-fn counts(read: &ChatRead) -> MoveCounts {
+pub fn counts(read: &ChatRead) -> MoveCounts {
     MoveCounts {
         blocks: read.window.total,
         turns: read.turns,
@@ -35,7 +35,7 @@ fn counts(read: &ChatRead) -> MoveCounts {
     }
 }
 
-fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
+pub fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
     let mut found = Vec::new();
 
     if read.running {
@@ -49,6 +49,13 @@ fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
         found.push(refusal(
             RefusalReason::AlreadyMoving,
             "This chat is already moving, or has moved",
+        ));
+    }
+
+    if read.window.counted > MAX_MOVED_BLOCKS {
+        found.push(refusal(
+            RefusalReason::ChatTooLong,
+            "This chat has over 10,000 blocks, which a move does not carry",
         ));
     }
 

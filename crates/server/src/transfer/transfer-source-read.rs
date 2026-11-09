@@ -2,7 +2,7 @@
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{ConversationId, TransferId};
-use markhor_contract::transfer_steps::{ChatSettings, MAX_MOVED_BLOCKS};
+use markhor_contract::transfer_steps::ChatSettings;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::conversation::settings_stored::stored_settings;
@@ -11,7 +11,6 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::rewind::fork_copy::shown_blocks;
 use crate::transfer::moves::{has_active_run, read_leaving};
-use crate::transfer::refusal::refused;
 use crate::transfer::source_blocks::{Window, window};
 use crate::transfer::source_folder::Base;
 use crate::transfer::source_manifest::{Manifest, read_manifest};
@@ -76,12 +75,6 @@ pub fn read_chat(
     )?;
 
     let window = window(conn, chat)?;
-
-    if window.counted > MAX_MOVED_BLOCKS {
-        return Err(refused(
-            "This chat has over 10,000 blocks, which a move does not carry",
-        ));
-    }
 
     Ok(ChatRead {
         title,

@@ -24,6 +24,10 @@ pub const TRANSFER_TYPED: &[FixtureCheck] = &[
         "reply-transfer-preview-refused",
         assert_round_trip::<TransferPreview>,
     ),
+    (
+        "reply-transfer-preview-too-long",
+        assert_round_trip::<TransferPreview>,
+    ),
     ("reply-transfer-view", assert_round_trip::<TransferView>),
     ("transfer-source-facts", assert_round_trip::<SourceFacts>),
     ("transfer-target-query", assert_round_trip::<TargetQuery>),

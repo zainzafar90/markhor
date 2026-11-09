@@ -1,9 +1,10 @@
 use markhor_contract::ids::ConversationId;
-use markhor_contract::reply::ErrorCode;
+use markhor_contract::transfer::RefusalReason;
 use rusqlite::{Connection, params};
 
 use super::read_chat;
 use crate::store::open::open_writer;
+use crate::transfer::source_plan::{chat_refusals, counts};
 
 fn chat_with_blocks(blocks: i64) -> (tempfile::TempDir, Connection, ConversationId) {
     let dir = tempfile::tempdir().unwrap();
@@ -38,10 +39,21 @@ fn a_chat_at_the_cap_is_read_whole() {
 }
 
 #[test]
-fn a_chat_over_the_cap_is_refused_not_cut() {
+fn a_chat_over_the_cap_is_read_and_refused_by_the_plan() {
     let (_dir, conn, id) = chat_with_blocks(10_001);
-    let error = read_chat(&conn, id, None).err().unwrap();
+    let read = read_chat(&conn, id, None).unwrap();
+    let moves = counts(&read);
+    let refusals = chat_refusals(&read, &moves);
 
-    assert_eq!(error.code(), ErrorCode::MoveRefused);
-    assert!(error.to_string().contains("10,000"), "{error}");
+    assert_eq!(refusals.len(), 1);
+    assert_eq!(refusals[0].reason, RefusalReason::ChatTooLong);
+    assert!(refusals[0].message.contains("10,000"), "{:?}", refusals[0]);
+}
+
+#[test]
+fn a_chat_at_the_cap_has_no_length_refusal() {
+    let (_dir, conn, id) = chat_with_blocks(10_000);
+    let read = read_chat(&conn, id, None).unwrap();
+
+    assert!(chat_refusals(&read, &counts(&read)).is_empty());
 }

@@ -12,6 +12,7 @@ const REFUSAL_REASONS = [
   "agent_too_old",
   "agent_missing",
   "attachments_too_big",
+  "chat_too_long",
   "patch_too_big",
   "no_remote",
   "detached_head",

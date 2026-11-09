@@ -12,6 +12,7 @@ export const TRANSFER_READERS: Record<string, (value: unknown) => unknown> = {
   "transfer-start-request.json": readStartTransferRequest,
   "reply-transfer-preview.json": readTransferPreview,
   "reply-transfer-preview-refused.json": readTransferPreview,
+  "reply-transfer-preview-too-long.json": readTransferPreview,
   "reply-transfer-view.json": readTransferView,
   "transfer-chat-move.json": (value) => readChatMove(value, "chat_move"),
   "block-agent-switch-moved.json": (value) => readBlock(value, "block"),

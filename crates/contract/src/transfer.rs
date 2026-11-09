@@ -71,6 +71,7 @@ pub enum RefusalReason {
     AgentTooOld,
     AgentMissing,
     AttachmentsTooBig,
+    ChatTooLong,
     PatchTooBig,
     NoRemote,
     DetachedHead,
