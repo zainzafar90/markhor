@@ -72,6 +72,8 @@ pub mod source_blocks;
 pub mod source_files;
 #[path = "transfer-source-folder.rs"]
 pub mod source_folder;
+#[path = "transfer-source-remote.rs"]
+pub mod source_remote;
 #[path = "transfer-source-lock.rs"]
 pub mod source_lock;
 #[path = "transfer-source-manifest.rs"]
