@@ -9,7 +9,7 @@ use crate::session::session_core::{Pinned, Session};
 use crate::wire::wire_api_chat as api;
 
 impl Session {
-    /* the server kept each upload's name; ask for what a relaunch lost */
+    /* server keeps upload names; refetch what relaunch lost */
     pub(crate) async fn name_files(self: &Arc<Self>, record: &StoredSend, pinned: &Pinned) {
         if !record.files.iter().any(StoredFile::is_unnamed) {
             return;
@@ -41,7 +41,7 @@ impl Session {
     }
 }
 
-/* a failed lookup leaves the name unknown, never wrong */
+/* failed lookup leaves name unknown, never wrong */
 async fn named(pinned: &Pinned, id: &str) -> Option<StoredFile> {
     let id = AttachmentId(Uuid::from_str(id).ok()?);
 

@@ -13,7 +13,7 @@ UPDATE conversations SET last_run_end_seq = (
 WHERE last_run_end_seq IS NULL;
 ";
 
-/* v59; safe twice; journal seq of the newest run.ended */
+/* safe twice; journal seq of newest run.ended */
 pub fn add_run_end_seq(conn: &Connection) -> Result<(), OpError> {
     add_missing_column(conn, "conversations", "last_run_end_seq", "INTEGER")?;
 

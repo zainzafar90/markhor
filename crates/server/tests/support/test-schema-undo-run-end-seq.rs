@@ -1,7 +1,7 @@
 use markhor_server::V_RUN_END_SEQ;
 use rusqlite::Connection;
 
-/* back to the version before the run end column */
+/* back to before the run end column */
 pub fn undo_run_end_seq(conn: &Connection) {
     conn.execute_batch(&format!(
         "ALTER TABLE conversations DROP COLUMN last_run_end_seq;
