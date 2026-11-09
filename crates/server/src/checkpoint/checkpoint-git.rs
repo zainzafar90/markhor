@@ -1,3 +1,5 @@
+use std::ffi::OsStr;
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::{Duration, Instant};
@@ -76,8 +78,20 @@ impl GitEnv {
 
     /* aimed at store and user's files; stdout piped */
     pub fn spawn(&self, args: &[&str], piped_stdin: bool) -> Result<Child, ToolError> {
+        self.spawn_with(args, &[], piped_stdin)
+    }
+
+    /* raw names follow the args as bytes, never through utf-8 */
+    pub fn spawn_with(
+        &self,
+        args: &[&str],
+        raw: &[Vec<u8>],
+        piped_stdin: bool,
+    ) -> Result<Child, ToolError> {
         let step = args.first().copied().unwrap_or("git");
         let mut git = isolated(&self.work_tree, args);
+
+        git.args(raw.iter().map(|name| OsStr::from_bytes(name)));
 
         git.env("GIT_DIR", &self.git_dir)
             .env("GIT_WORK_TREE", &self.work_tree)

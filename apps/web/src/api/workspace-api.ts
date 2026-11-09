@@ -35,6 +35,9 @@ export type TurnPatchRequest = {
   path: string;
   oldPath: string | null;
   tree: string | null;
+  /* hex bytes of names that are not utf-8 */
+  pathHex?: string;
+  oldPathHex?: string;
 };
 
 export type WorkspaceApi = {

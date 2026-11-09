@@ -20,6 +20,8 @@ mod git_config_tests;
 mod git_env_tests;
 #[path = "checkpoint-locate.rs"]
 mod locate;
+#[path = "checkpoint-name-bytes.rs"]
+mod name_bytes;
 #[cfg(test)]
 #[path = "checkpoint-path-bytes-tests.rs"]
 mod path_bytes_tests;

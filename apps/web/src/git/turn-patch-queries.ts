@@ -32,6 +32,8 @@ export function turnPatchQuery(
         path: file.path,
         oldPath: file.old_path,
         tree: span.until.kind === "now" ? span.tree : null,
+        ...(file.path_hex !== undefined && { pathHex: file.path_hex }),
+        ...(file.old_path_hex !== undefined && { oldPathHex: file.old_path_hex }),
       };
       const result = await session.api.getTurnPatch(
         conversationId,

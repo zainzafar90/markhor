@@ -28,6 +28,9 @@ pub struct TurnPatchQuery {
     tree: Option<String>,
     path: String,
     old_path: Option<String>,
+    /* hex bytes of a name that is not utf-8 */
+    path_hex: Option<String>,
+    old_path_hex: Option<String>,
 }
 
 fn until_of(env: EnvironmentId, to: Option<&str>) -> Result<TurnUntil, ApiError> {
@@ -91,6 +94,8 @@ pub async fn get_turn_patch(
         tree: query.tree,
         path: query.path,
         old_path: query.old_path,
+        path_hex: query.path_hex,
+        old_path_hex: query.old_path_hex,
     };
 
     app.checkpoints

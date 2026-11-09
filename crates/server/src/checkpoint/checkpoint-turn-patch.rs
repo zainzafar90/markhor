@@ -4,6 +4,7 @@ use markhor_contract::ids::{ConversationId, RunId};
 use markhor_contract::turn_diff::{TurnPatchReply, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::name_bytes::from_hex;
 use crate::checkpoint::scratch::{Pin, kept_objects};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
@@ -21,6 +22,9 @@ pub struct PatchAsk {
     pub tree: Option<String>,
     pub path: String,
     pub old_path: Option<String>,
+    /* exact bytes of a name that is not utf-8 */
+    pub path_hex: Option<String>,
+    pub old_path_hex: Option<String>,
 }
 
 fn clean_path(path: &str) -> Result<(), OpError> {
@@ -42,6 +46,13 @@ fn clean_tree(tree: &str) -> Result<(), OpError> {
     Ok(())
 }
 
+fn clean_hex(hex: &str) -> Result<(), OpError> {
+    match from_hex(hex) {
+        Some(bytes) if !bytes.is_empty() && !bytes.contains(&0) => Ok(()),
+        _ => Err(OpError::invalid("the file name bytes are not valid")),
+    }
+}
+
 impl PatchAsk {
     fn check(&self) -> Result<(), OpError> {
         clean_path(&self.path)?;
@@ -50,7 +61,33 @@ impl PatchAsk {
             clean_path(old)?;
         }
 
+        for hex in [&self.path_hex, &self.old_path_hex].into_iter().flatten() {
+            clean_hex(hex)?;
+        }
+
         self.tree.as_deref().map_or(Ok(()), clean_tree)
+    }
+
+    /* literal pathspecs: names are never globs or magic */
+    fn pathspecs(&self) -> Vec<Vec<u8>> {
+        let literal = |hex: &Option<String>, text: &str| {
+            let mut spec = b":(literal)".to_vec();
+
+            /* check() already vetted the hex */
+            spec.extend(
+                hex.as_deref()
+                    .and_then(from_hex)
+                    .unwrap_or_else(|| text.as_bytes().to_vec()),
+            );
+            spec
+        };
+        let mut specs = vec![literal(&self.path_hex, &self.path)];
+
+        if let Some(old) = &self.old_path {
+            specs.push(literal(&self.old_path_hex, old));
+        }
+
+        specs
     }
 }
 
@@ -85,19 +122,13 @@ async fn end_tree(
     }
 }
 
-/* literal pathspecs: names are never globs or magic */
-async fn file_section(
+pub(super) async fn file_section(
     env: &GitEnv,
     from: &str,
     to: &str,
     ask: &PatchAsk,
 ) -> Result<Option<Section>, ToolError> {
-    let new = format!(":(literal){}", ask.path);
-    let old = ask
-        .old_path
-        .as_ref()
-        .map(|path| format!(":(literal){path}"));
-    let mut args = vec![
+    let args = [
         "diff",
         "-M",
         "--no-color",
@@ -107,14 +138,9 @@ async fn file_section(
         from,
         to,
         "--",
-        &new,
     ];
-
-    if let Some(old) = &old {
-        args.push(old);
-    }
-
-    let sections = collect_patches(env.spawn(&args, false)?, 2).await?;
+    let child = env.spawn_with(&args, &ask.pathspecs(), false)?;
+    let sections = collect_patches(child, 2).await?;
 
     Ok(sections.into_iter().find(|found| found.path == ask.path))
 }

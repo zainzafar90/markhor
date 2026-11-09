@@ -15,6 +15,9 @@ export type TurnFile = {
   deletions: number | null;
   binary: boolean;
   too_large: boolean;
+  /* exact name bytes in hex; only when the name is not utf-8 */
+  path_hex?: string;
+  old_path_hex?: string;
 };
 
 export type TurnPatchReply = {
@@ -25,15 +28,12 @@ export type TurnPatchReply = {
 };
 
 export function readTurnFile(value: unknown, path: string): TurnFile {
-  const file = readExact(value, path, [
-    "path",
-    "old_path",
-    "status",
-    "additions",
-    "deletions",
-    "binary",
-    "too_large",
-  ]);
+  const file = readExact(
+    value,
+    path,
+    ["path", "old_path", "status", "additions", "deletions", "binary", "too_large"],
+    ["path_hex", "old_path_hex"],
+  );
 
   return {
     path: file.str("path"),
@@ -43,6 +43,8 @@ export function readTurnFile(value: unknown, path: string): TurnFile {
     deletions: file.nullableUint("deletions"),
     binary: file.bool("binary"),
     too_large: file.bool("too_large"),
+    ...(file.raw("path_hex") !== undefined && { path_hex: file.str("path_hex") }),
+    ...(file.raw("old_path_hex") !== undefined && { old_path_hex: file.str("old_path_hex") }),
   };
 }
 
