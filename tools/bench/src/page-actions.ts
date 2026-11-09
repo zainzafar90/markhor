@@ -1,4 +1,4 @@
-type OpenChat = { conversationId: string; click: boolean };
+type OpenChat = { conversationId: string; click: boolean; timeoutMs?: number };
 
 export async function openChatInPage(args: OpenChat): Promise<number> {
   const selector = `.transcript[data-conversation-id="${args.conversationId}"][data-phase="ready"]`;
@@ -33,10 +33,15 @@ export async function openChatInPage(args: OpenChat): Promise<number> {
   }
 
   if (!ready()) {
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error(`transcript ${args.conversationId} not ready`));
+      }, args.timeoutMs ?? 30_000);
       const observer = new MutationObserver(() => {
         if (ready()) {
           observer.disconnect();
+          clearTimeout(timer);
           resolve();
         }
       });
