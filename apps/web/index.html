@@ -20,10 +20,10 @@
 
         document.documentElement.setAttribute(
           "data-roundness",
-          shape === "sharp" || shape === "soft" ? shape : "round",
+          shape === "sharp" || shape === "round" || shape === "soft" ? shape : "soft",
         );
       } catch (error) {
-        document.documentElement.setAttribute("data-roundness", "round");
+        document.documentElement.setAttribute("data-roundness", "soft");
       }
     </script>
     <script id="theme-boot">
