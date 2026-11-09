@@ -62,6 +62,7 @@ export function newTask(
     paused_reason: null,
     catch_up_minutes: body.catch_up_minutes,
     limit_guard_percent: body.limit_guard_percent,
+    moved_on_seq: null,
     created_at: new Date(nowMs).toISOString().replace(/\.\d{3}Z$/, "Z"),
     last_run: null,
   };

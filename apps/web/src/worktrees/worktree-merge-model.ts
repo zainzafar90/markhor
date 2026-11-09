@@ -43,3 +43,31 @@ export function worktreeMergeReason(
 
   return status.pr.state === "open" ? null : "The PR must be open.";
 }
+
+/* with no PR the branch merges locally */
+export function worktreeLocalMergeReason(
+  worktree: WorktreeStatus,
+  status?: GitStatusReply | null,
+): string | null {
+  if (worktree.kind !== "folder" || worktree.state !== "active") {
+    return "This worktree has no branch left to merge.";
+  }
+
+  if (status === undefined) {
+    return null;
+  }
+
+  if (status === null) {
+    return "Reading the current branch…";
+  }
+
+  if (status.branch !== worktree.branch || status.detached) {
+    return "The checked-out branch changed; refresh the worktree list.";
+  }
+
+  return status.uncommitted > 0 ? "Commit or discard uncommitted changes first." : null;
+}
+
+export function worktreeMergesLocally(worktree: WorktreeStatus): boolean {
+  return worktree.pr_number === null;
+}

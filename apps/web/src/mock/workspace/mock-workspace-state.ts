@@ -1,4 +1,5 @@
 import type { BrowseEntry } from "../../contract/workspace/browse-contract.ts";
+import type { MergeMethod } from "../../contract/git/git-action-contract.ts";
 import type { DiffFile } from "../../contract/git/git-contract.ts";
 import type { HeadMove, TurnState, TurnSummary } from "../../contract/git/turn-diff-contract.ts";
 import type { Project } from "../../contract/workspace/project-contract.ts";
@@ -57,6 +58,7 @@ export type MockWorkspace = {
   worktreeSettings: WorktreeSettings;
   envCopy: Map<string, string[]>;
   newChats: Map<string, SetProjectNewChats>;
+  mergeMethods: Map<string, MergeMethod>;
   setups: Map<string, WorktreeSetup>;
 };
 
@@ -85,6 +87,7 @@ export function createWorkspace(home: string): MockWorkspace {
     },
     envCopy: new Map(),
     newChats: new Map(),
+    mergeMethods: new Map(),
     setups: new Map(),
   };
 }

@@ -80,6 +80,7 @@ function MergeBody(props: { conversationId: string }): ReactElement | null {
       {open && (
         <MergeSplitButton
           conversationId={conversationId}
+          projectId={scope.projectId}
           reason={block}
           busy={busy}
           onMerge={merge}

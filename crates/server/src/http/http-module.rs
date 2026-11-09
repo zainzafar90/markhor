@@ -153,6 +153,8 @@ pub mod worktree_routes;
 #[path = "conversation/write-routes.rs"]
 pub mod write_routes;
 
+#[path = "git/merge-method-routes.rs"]
+pub mod merge_method_routes;
 #[path = "git/worktree-owner.rs"]
 pub mod worktree_owner;
 #[path = "git/worktree-router.rs"]

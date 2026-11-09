@@ -22,6 +22,7 @@ function task(patch: Partial<ScheduleTaskView>): ScheduleTaskView {
     paused_reason: null,
     catch_up_minutes: 60,
     limit_guard_percent: 90,
+    moved_on_seq: 4,
     created_at: "2026-11-08T00:00:00Z",
     last_run: null,
     ...patch,
@@ -54,6 +55,10 @@ test("only a waiting once-task aimed at a chat holds it", () => {
     ]).size,
     0,
   );
+});
+
+test("a person's own once-task on a chat does not hold it", () => {
+  assert.equal(heldChats([task({ moved_on_seq: null })]).size, 0);
 });
 
 test("a held chat never reads as stale, a free one does", () => {

@@ -60,7 +60,7 @@ function mergePr(scene: Scene, body: GitMergeBody): ApiResult<GitActionReply> {
     return rejection(journal, "pr_head_moved", "the pull request has new commits");
   }
 
-  const method = chooseMockMethod(journal, body.method);
+  const method = chooseMockMethod(journal, body.method, scene.target.conversation.projectId);
 
   if (typeof method !== "string") {
     return method;
@@ -79,6 +79,19 @@ function mergePr(scene: Scene, body: GitMergeBody): ApiResult<GitActionReply> {
   }
 
   return reply(scene, "merge", true, { branch: scene.branch, pr_number: number });
+}
+
+function mergeBase(scene: Scene, base: string): ApiResult<GitActionReply> {
+  const { journal, worktree } = scene;
+
+  if (worktree?.kind !== "folder" || worktree.base_branch !== base) {
+    return rejection(journal, "invalid", "only a worktree chat merges into its base");
+  }
+
+  progress(scene, "merge", "merge");
+  setWorktreeState(journal, worktree, "merged");
+
+  return reply(scene, "merge", true, { branch: scene.branch });
 }
 
 function moveBranch(scene: Scene, make: boolean, raw: string): ApiResult<GitActionReply> {
@@ -147,6 +160,9 @@ export function mockGitAction(
     }
     case "merge": {
       return mergePr(scene, request.body);
+    }
+    case "merge-base": {
+      return mergeBase(scene, request.body.base);
     }
     case "switch":
     case "branch": {

@@ -50,7 +50,7 @@ import { PREVIEW_READERS } from "./workspace/preview-fixture-kit.ts";
 import { DEVICE_OPTIONAL, DEVICE_READERS } from "./workspace/device-fixture-kit.ts";
 import { TERMINAL_READERS } from "./workspace/terminal-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./conversation/timeline-contract.ts";
-import { SCHEDULE_READERS } from "./schedule/schedule-fixture-kit.ts";
+import { SCHEDULE_OPTIONAL, SCHEDULE_READERS } from "./schedule/schedule-fixture-kit.ts";
 import { TOOL_READERS } from "./run/tool-fixture-kit.ts";
 import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer/transfer-fixture-kit.ts";
 import { readLimitsReply } from "./agent/usage-limits-contract.ts";
@@ -195,5 +195,6 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...ACCOUNT_OPTIONAL,
   ...TRANSFER_OPTIONAL,
   ...WORKTREE_OPTIONAL,
+  ...SCHEDULE_OPTIONAL,
   ...GIT_MERGE_OPTIONAL,
 };

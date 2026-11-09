@@ -17,7 +17,7 @@ use crate::git::publish::publish_chat;
 use crate::http::error::ApiError;
 use crate::http::git_action_routes::{
     get_git_branches, get_git_status, post_git_branch, post_git_commit, post_git_merge,
-    post_git_pr, post_git_push, post_git_refresh, post_git_switch,
+    post_git_merge_base, post_git_pr, post_git_push, post_git_refresh, post_git_switch,
 };
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
@@ -89,6 +89,10 @@ pub fn git_router() -> Router<Arc<App>> {
         .route("/conversations/{id}/git/push", post(post_git_push))
         .route("/conversations/{id}/git/pr", post(post_git_pr))
         .route("/conversations/{id}/git/merge", post(post_git_merge))
+        .route(
+            "/conversations/{id}/git/merge-base",
+            post(post_git_merge_base),
+        )
         .route(
             "/conversations/{id}/git/merge-options",
             get(get_git_merge_options),

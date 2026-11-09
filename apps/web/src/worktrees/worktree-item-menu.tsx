@@ -5,7 +5,11 @@ import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import type { WorktreeDialog } from "./actions/worktree-dialogs.tsx";
-import { worktreeMergeReason } from "./worktree-merge-model.ts";
+import {
+  worktreeLocalMergeReason,
+  worktreeMergeReason,
+  worktreeMergesLocally,
+} from "./worktree-merge-model.ts";
 import { OPEN_FOLDER_HINT, canOpenFolder, openFolder } from "./actions/worktree-folder.ts";
 
 function items(
@@ -14,7 +18,9 @@ function items(
   onMerge: () => void,
 ): MenuItem[] {
   const folder = worktree.kind === "folder";
-  const mergeReason = worktreeMergeReason(worktree);
+  const mergeReason = worktreeMergesLocally(worktree)
+    ? worktreeLocalMergeReason(worktree)
+    : worktreeMergeReason(worktree);
 
   return [
     {
