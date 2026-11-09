@@ -48,6 +48,8 @@ fn set_port(app: &AppHandle, port: u16) -> Result<(), String> {
 
 /* opt-in; it keeps running after quit */
 pub async fn start_own(app: AppHandle, port: Option<u16>) {
+    let ticket = app.state::<Shell>().fence.begin();
+
     if let Some(port) = port
         && let Err(message) = set_port(&app, port)
     {
@@ -63,20 +65,24 @@ pub async fn start_own(app: AppHandle, port: Option<u16>) {
     match spawn_server(&app).await {
         Ok(spawned) => {
             app.state::<Shell>().lock().own_failures = 0;
-            adopt(&app, spawned);
+            adopt(&app, ticket, spawned);
         }
-        Err(message) => fail(&app, message),
+        Err(message) => {
+            app.state::<Shell>()
+                .fence
+                .if_current(ticket, || fail(&app, message));
+        }
     }
 }
 
-fn adopt(app: &AppHandle, spawned: Spawned) {
+fn adopt(app: &AppHandle, ticket: u64, spawned: Spawned) {
     let candidate = Candidate {
         name: "Started by Markhor app".to_owned(),
         origin: spawned.origin.clone(),
     };
 
     watch(app, spawned.child, spawned.origin);
-    attach_or_fail(app, candidate, Some(spawned.pair_url));
+    attach_or_fail(app, ticket, candidate, Some(spawned.pair_url));
 }
 
 fn watch(app: &AppHandle, mut child: Child, origin: String) {
@@ -144,7 +150,11 @@ async fn restart(app: AppHandle, origin: String, mut failures: u32) {
 
         match spawn_server(&app).await {
             Ok(spawned) if spawned.origin == origin => return watch(&app, spawned.child, origin),
-            Ok(spawned) if is_selected(&app, &origin) => return adopt(&app, spawned),
+            Ok(spawned) if is_selected(&app, &origin) => {
+                let ticket = app.state::<Shell>().fence.begin();
+
+                return adopt(&app, ticket, spawned);
+            }
             Ok(spawned) => return watch(&app, spawned.child, spawned.origin),
             Err(message) => {
                 log::warn!("restart of own server failed: {message}");

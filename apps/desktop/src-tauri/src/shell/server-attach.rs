@@ -162,9 +162,21 @@ pub fn attach(
     }
 }
 
-pub fn attach_or_fail(app: &AppHandle, candidate: Candidate, pair_url: Option<String>) {
-    if let Err(error) = attach(app, candidate, pair_url) {
-        fail(app, error);
+/* a stale ticket attaches and fails nothing */
+pub fn attach_or_fail(
+    app: &AppHandle,
+    ticket: u64,
+    candidate: Candidate,
+    pair_url: Option<String>,
+) {
+    let fence = &app.state::<Shell>().fence;
+
+    if !fence.if_current(ticket, || {
+        if let Err(error) = attach(app, candidate, pair_url) {
+            fail(app, error);
+        }
+    }) {
+        log::info!("a newer server choice replaced this connection");
     }
 }
 

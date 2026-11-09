@@ -25,10 +25,16 @@ pub fn confirm_pair(app: &AppHandle, pair: PairLink) {
 }
 
 async fn start_pairing(app: AppHandle, pair: PairLink) {
-    let client = app.state::<Shell>().client.clone();
+    let (client, ticket) = {
+        let shell = app.state::<Shell>();
+        (shell.client.clone(), shell.fence.begin())
+    };
 
     match pair_candidate(&client, &pair.link).await {
-        Ok((candidate, link)) => attach_or_fail(&app, candidate, link),
+        Ok((candidate, link)) => attach_or_fail(&app, ticket, candidate, link),
+        Err(error) if !app.state::<Shell>().fence.is_current(ticket) => {
+            log::info!("stale pairing link: {error}");
+        }
         Err(error) => {
             log::warn!("pairing link: {error}");
             app.dialog()

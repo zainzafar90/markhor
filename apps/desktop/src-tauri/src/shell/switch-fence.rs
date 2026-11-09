@@ -13,6 +13,15 @@ impl Fence {
         self.0.load(Ordering::SeqCst) == ticket
     }
 
+    pub fn if_current(&self, ticket: u64, act: impl FnOnce()) -> bool {
+        let current = self.is_current(ticket);
+
+        if current {
+            act();
+        }
+        current
+    }
+
     pub fn check(&self, ticket: u64) -> Result<(), String> {
         if self.is_current(ticket) {
             Ok(())
@@ -34,5 +43,17 @@ mod tests {
 
         assert!(fence.check(slow).is_err());
         assert_eq!(fence.check(newest), Ok(()));
+    }
+
+    #[test]
+    fn a_stale_connection_runs_nothing() {
+        let fence = Fence::default();
+        let stale = fence.begin();
+        let newest = fence.begin();
+        let mut ran = Vec::new();
+
+        assert!(!fence.if_current(stale, || ran.push("stale")));
+        assert!(fence.if_current(newest, || ran.push("newest")));
+        assert_eq!(ran, ["newest"]);
     }
 }
