@@ -10,6 +10,7 @@ import {
 } from "../transcript/store/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
+import { acpStatusMoved } from "./sync-acp-status.ts";
 import { belongsToJournal, routeEvent, type EventHooks } from "./sync-event-route.ts";
 import { touchWarm } from "./warm-chats.ts";
 
@@ -43,10 +44,28 @@ export function createSyncSession(options: SyncOptions) {
   let epoch = 0;
   let attempt = 0;
   let closed = false;
+  const acpChats = new Set<string>();
 
   function setSnapshot(patch: Partial<SyncSnapshot>): void {
     snapshot = { ...snapshot, ...patch };
     listeners.forEach((listener) => listener());
+  }
+
+  /* same journal only */
+  async function refreshEnvironment(): Promise<void> {
+    const started = epoch;
+    const result = await api.getEnvironment();
+    const current = snapshot.environment;
+
+    if (
+      started === epoch &&
+      result.kind === "ok" &&
+      current !== null &&
+      result.value.environment_id === current.environment_id &&
+      result.value.journal_generation === current.journal_generation
+    ) {
+      setSnapshot({ environment: result.value });
+    }
   }
 
   function onEvent(event: MarkhorEvent): void {
@@ -56,6 +75,10 @@ export function createSyncSession(options: SyncOptions) {
     }
 
     routeEvent(event, stores, options);
+
+    if (acpStatusMoved(event, acpChats)) {
+      void refreshEnvironment();
+    }
   }
 
   function batch<T>(apply: () => T): T {
@@ -162,6 +185,7 @@ export function createSyncSession(options: SyncOptions) {
 
   return {
     connect,
+    refreshEnvironment,
     stop: halt,
     close(): void {
       closed = true;
