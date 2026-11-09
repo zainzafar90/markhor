@@ -1,3 +1,5 @@
+#[path = "warm-busy.rs"]
+mod busy;
 #[path = "warm-chats.rs"]
 pub mod chats;
 #[path = "warm-files-stamp.rs"]

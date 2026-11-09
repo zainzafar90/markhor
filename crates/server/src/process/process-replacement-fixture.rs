@@ -148,7 +148,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         .unwrap()
         .unwrap();
 
-    let warm = WarmChats::load(store.clone(), adapters.clone())
+    let warm = WarmChats::load(store.clone(), adapters.clone(), Default::default())
         .await
         .unwrap();
 

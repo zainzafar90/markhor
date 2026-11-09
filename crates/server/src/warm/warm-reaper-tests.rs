@@ -27,7 +27,9 @@ pub(in crate::warm) async fn warm_chats(
     let adapters = Adapters::new(vec![(Harness::Fake, adapter)]).unwrap();
 
     (
-        WarmChats::load(store, Arc::new(adapters)).await.unwrap(),
+        WarmChats::load(store, Arc::new(adapters), Default::default())
+            .await
+            .unwrap(),
         fake,
     )
 }

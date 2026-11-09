@@ -29,7 +29,8 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
     let adapters = Arc::new(Adapters::new(vec![(Harness::Fake, adapter)]).unwrap());
     let scheduler = Arc::new(Notify::new());
 
-    let warm = WarmChats::load(store.clone(), adapters.clone())
+    let mcp = crate::mcp::sessions::McpSessions::default();
+    let warm = WarmChats::load(store.clone(), adapters.clone(), mcp.clone())
         .await
         .unwrap();
 
@@ -60,7 +61,7 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
         attachments: AttachmentDir::open(root.path()).unwrap(),
-        mcp: Default::default(),
+        mcp,
         search_index: Default::default(),
         commands: Default::default(),
     });

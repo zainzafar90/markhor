@@ -5,7 +5,7 @@ use markhor_contract::adapter::{Adapter, AdapterEvent};
 use markhor_contract::chat_settings::Subagents;
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, RunId};
 
 use crate::adapter_select::Adapters;
 use crate::process::own::ProcessIdentity;
@@ -31,7 +31,9 @@ async fn a_launch_change_never_ends_a_parked_agent_with_background_work() {
 
     fake.mark_warm_busy(chat, true);
 
-    let refused = warm.before_turn(chat, &changed_launch(chat)).await;
+    let refused = warm
+        .before_turn(chat, RunId::new_v7(), &changed_launch(chat), None)
+        .await;
 
     assert!(refused.is_err());
     assert_eq!(warm.warm_ids(), vec![chat]);
@@ -44,7 +46,11 @@ async fn a_launch_change_still_ends_an_idle_parked_agent() {
     let (warm, fake) = warm_chats(dir.path()).await;
     let chat = park_one(&warm, &fake).await;
 
-    assert!(warm.before_turn(chat, &changed_launch(chat)).await.is_ok());
+    assert!(
+        warm.before_turn(chat, RunId::new_v7(), &changed_launch(chat), None)
+            .await
+            .is_ok()
+    );
     assert!(fake.warm_chats().is_empty());
 }
 
@@ -62,9 +68,13 @@ async fn switching_harness_never_ends_a_busy_parked_agent() {
         (Harness::Fake, parked.clone()),
         (Harness::Codex, other.clone()),
     ];
-    let warm = WarmChats::load(store, Arc::new(Adapters::new(entries).unwrap()))
-        .await
-        .unwrap();
+    let warm = WarmChats::load(
+        store,
+        Arc::new(Adapters::new(entries).unwrap()),
+        Default::default(),
+    )
+    .await
+    .unwrap();
     let chat = ConversationId::new_v7();
     let request = parked_request(chat);
     let mut handle = parked.start_turn(request.clone()).unwrap();
@@ -92,7 +102,11 @@ async fn switching_harness_never_ends_a_busy_parked_agent() {
 
     let switched = WarmFingerprint::of(Harness::Codex, &request);
 
-    assert!(warm.before_turn(chat, &switched).await.is_err());
+    assert!(
+        warm.before_turn(chat, RunId::new_v7(), &switched, None)
+            .await
+            .is_err()
+    );
     assert_eq!(
         parked.warm_chats(),
         vec![chat],

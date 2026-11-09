@@ -2,7 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 
-use markhor_contract::ids::ConversationId;
+use markhor_contract::agent_mcp::McpToken;
+use markhor_contract::ids::{ConversationId, RunId};
 
 use crate::process::own::ProcessIdentity;
 use crate::sync::poison_lock::lock;
@@ -58,8 +59,23 @@ impl WarmChats {
             return self.release(conversation_id, Some(generation)).await;
         }
 
+        /* its agent keeps calling tools between turns */
+        self.mcp.park_chat(conversation_id);
         tracing::info!(%conversation_id, "agent parked warm");
         self.evict();
+    }
+
+    /* tools off: nothing to carry */
+    pub(super) fn adopt_token(
+        &self,
+        conversation_id: ConversationId,
+        run_id: RunId,
+        minted: Option<&McpToken>,
+    ) -> bool {
+        minted.is_none_or(|token| {
+            self.mcp
+                .adopt_parked(conversation_id, run_id, token.reveal())
+        })
     }
 
     async fn archived(&self, conversation_id: ConversationId) -> bool {

@@ -16,6 +16,8 @@ mod auth;
 mod bus;
 #[path = "command-api.rs"]
 mod command_api;
+#[path = "command-turn-ref.rs"]
+mod command_turn_ref;
 #[path = "context-window.rs"]
 mod context_window;
 #[path = "opencode-dedupe.rs"]

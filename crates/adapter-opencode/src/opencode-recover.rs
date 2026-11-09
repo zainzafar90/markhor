@@ -7,6 +7,7 @@ use tokio::task::JoinError;
 use tokio::time::{sleep, timeout};
 
 use crate::command_api::SlashCommand;
+use crate::command_turn_ref::now_millis;
 use crate::drive::{Driver, Outcome, PromptTask};
 use crate::http::{HttpError, Reply};
 use crate::normalize::Step;
@@ -88,6 +89,7 @@ impl Driver {
             (!request.compacts() && command.is_none()).then(|| prompt_message_id(request.run_id));
         self.command = command.is_some();
         self.command_ref_due = self.command;
+        self.command_since = now_millis();
         /* a lost reply must not lose the anchor */
         self.anchor = self.prompt_id.clone();
     }
@@ -167,15 +169,25 @@ impl Driver {
         /* prompt may be unseen while reply streams */
         self.reconcile_pending = self.prompt.is_some();
 
+        if self.anchor.is_none() && !self.command_ref_due {
+            return Ok(Step::default());
+        }
+
+        let messages = self.api.messages().await?;
+        let turn_ref = self.adopt_command_turn(&messages);
         let Some(anchor) = self.anchor.clone() else {
             return Ok(Step::default());
         };
-
-        let messages = self.api.messages().await?;
-
-        Ok(self
+        let mut step = self
             .normalizer
-            .reconcile(&messages, &anchor, &mut self.steering))
+            .reconcile(&messages, &anchor, &mut self.steering);
+
+        if let Some(event) = turn_ref {
+            step.relevant = true;
+            step.events.insert(0, event);
+        }
+
+        Ok(step)
     }
 }
 
