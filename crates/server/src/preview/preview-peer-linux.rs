@@ -4,6 +4,7 @@ use std::net::SocketAddr;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
+use super::Seen;
 use crate::preview::peer_parse::{accepted_inodes, parent_of_stat};
 use crate::preview::scan_parse::{required_table_text, table_text};
 
@@ -75,22 +76,26 @@ fn children(pid: u32) -> Result<Vec<u32>, String> {
 }
 
 /* held by approved process or its child */
-pub fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Result<bool, String> {
+pub fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Result<Seen, String> {
     let inodes = accepted(ours, upstream)?;
 
     if inodes.is_empty() {
-        return Ok(false);
+        return Ok(Seen::Absent);
     }
 
     if holds_any(pid, &inodes)? {
-        return Ok(true);
+        return Ok(Seen::Held);
     }
 
     for child in children(pid)? {
         if holds_any(child, &inodes)? {
-            return Ok(true);
+            return Ok(Seen::Held);
         }
     }
 
-    Ok(false)
+    /* inode 0: connected, never accepted */
+    match inodes.contains("0") {
+        true => Ok(Seen::Queued),
+        false => Ok(Seen::Absent),
+    }
 }
