@@ -22,7 +22,7 @@ pub async fn added(root: &Path, index: &Index, list_wait: Duration) -> Vec<Entry
     let since = index.listed_at.checked_sub(CLOCK_SLACK);
     let fresh: Vec<String> = listed
         .into_iter()
-        .filter(|path| index_lacks(index, path) && made_since(root, path, since))
+        .filter(|path| is_new(index, root, path, since))
         .take(MAX_NEW)
         .collect();
 
@@ -53,12 +53,23 @@ pub async fn added(root: &Path, index: &Index, list_wait: Duration) -> Vec<Entry
     }
 }
 
-/* entries stay in listing order */
-fn index_lacks(index: &Index, path: &str) -> bool {
+/* listed paths unknown to the index; skipped ones need a newer mtime */
+fn is_new(index: &Index, root: &Path, path: &str, since: Option<SystemTime>) -> bool {
+    let known = |entries: &[Entry]| {
+        entries
+            .binary_search_by(|entry| (*entry.path).cmp(path))
+            .is_ok()
+    };
+
+    if known(&index.entries) {
+        return false;
+    }
+
     index
-        .entries
-        .binary_search_by(|entry| (*entry.path).cmp(path))
+        .skipped
+        .binary_search_by(|kept| (**kept).cmp(path))
         .is_err()
+        || made_since(root, path, since)
 }
 
 fn made_since(root: &Path, path: &str, since: Option<SystemTime>) -> bool {

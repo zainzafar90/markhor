@@ -1,3 +1,5 @@
+use std::time::SystemTime;
+
 use super::*;
 
 fn request(text: &str) -> SearchRequest {
@@ -84,6 +86,31 @@ async fn a_big_folder_sees_a_new_file_on_the_very_next_search() {
 
     assert_eq!(next.files.len(), 1);
     assert_eq!(next.files[0].path, "fresh.txt");
+}
+
+#[tokio::test]
+async fn a_big_folder_sees_a_copy_that_kept_its_old_mtime() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = IndexStore::default();
+    let wait = Duration::from_secs(60);
+
+    for file in 0..5_001 {
+        std::fs::write(dir.path().join(format!("f{file}.txt")), "x\n").unwrap();
+    }
+
+    done(indexed(&store, dir.path(), &request("needle"), wait).await).await;
+
+    let copy = std::fs::File::create(dir.path().join("copied.txt")).unwrap();
+
+    std::io::Write::write_all(&mut &copy, b"needle\n").unwrap();
+    copy.set_modified(SystemTime::now() - Duration::from_secs(86_400))
+        .unwrap();
+
+    let next = indexed_with(&store, dir.path(), &request("needle"), wait, wait).await;
+    let next = done(next).await;
+
+    assert_eq!(next.files.len(), 1);
+    assert_eq!(next.files[0].path, "copied.txt");
 }
 
 #[tokio::test]
