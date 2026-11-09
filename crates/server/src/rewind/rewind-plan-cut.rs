@@ -73,6 +73,9 @@ pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
         drops_run: facts.turn.run_id,
         kept_ref: facts.previous_ref.clone(),
         dropped_ref: facts.turn_ref.clone(),
+        kept_run: None,
+        later_runs: Vec::new(),
+        later_refs: Vec::new(),
         config_dir: facts.config_dir.clone(),
     };
 

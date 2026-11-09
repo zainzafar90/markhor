@@ -149,6 +149,9 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 drops_run,
                 kept_ref: source.kept_ref.clone(),
                 dropped_ref: source.next_ref.clone(),
+                kept_run: Some(facts.turn.run_id),
+                later_runs: source.later_runs.clone(),
+                later_refs: source.later_refs.clone(),
                 config_dir: facts.config_dir.clone(),
             };
             let found = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;

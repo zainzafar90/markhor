@@ -188,6 +188,9 @@ fn a_cut_before_a_command_turn_uses_its_stored_message_id() {
         drops_run: RunId::new_v7(),
         kept_ref: None,
         dropped_ref: dropped_ref.map(str::to_owned),
+        kept_run: None,
+        later_runs: Vec::new(),
+        later_refs: Vec::new(),
         config_dir: None,
     };
     let adapter = fake.adapter(fast_timeouts());

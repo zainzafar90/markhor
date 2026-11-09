@@ -106,6 +106,9 @@ fn a_rewind_cut_is_found_in_the_accounts_history() {
         drops_run: run,
         kept_ref: None,
         dropped_ref: None,
+        kept_run: None,
+        later_runs: Vec::new(),
+        later_refs: Vec::new(),
         config_dir: config_dir.map(|dir| dir.path().to_path_buf()),
     };
 

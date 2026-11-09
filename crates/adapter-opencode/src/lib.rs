@@ -38,6 +38,8 @@ mod ending;
 mod failure;
 #[path = "fork-boundary.rs"]
 mod fork_boundary;
+#[path = "fork-cut.rs"]
+mod fork_cut;
 #[path = "opencode-form.rs"]
 mod form;
 #[path = "form-answer.rs"]
@@ -144,6 +146,8 @@ mod subagents;
 mod turn;
 #[path = "turn-controls.rs"]
 mod turn_controls;
+#[path = "opencode-timeouts.rs"]
+mod timeouts;
 #[path = "turn-lost.rs"]
 mod turn_lost;
 #[path = "opencode-wire.rs"]

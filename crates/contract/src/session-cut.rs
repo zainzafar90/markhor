@@ -39,6 +39,12 @@ pub struct CutQuery {
     pub kept_ref: Option<String>,
     /* stored native ref of the dropped turn */
     pub dropped_ref: Option<String>,
+    /* the last kept turn; none: not asked for */
+    pub kept_run: Option<RunId>,
+    /* every later run, hidden or not */
+    pub later_runs: Vec<RunId>,
+    /* stored native refs of the later runs */
+    pub later_refs: Vec<String>,
     /* the account's config folder; none: the Default account */
     pub config_dir: Option<std::path::PathBuf>,
 }

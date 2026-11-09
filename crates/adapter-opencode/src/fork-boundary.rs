@@ -2,6 +2,7 @@
 use std::time::Duration;
 
 use markhor_contract::adapter::{CutError, SessionCut, TailQuery};
+use markhor_contract::ids::RunId;
 use serde_json::Value;
 
 use crate::prompt_id::prompt_message_id;
@@ -12,7 +13,7 @@ fn id_of(message: &Value) -> Option<&str> {
     message.get("id").and_then(Value::as_str)
 }
 
-fn position(messages: &[Value], id: &str) -> Option<usize> {
+pub fn position(messages: &[Value], id: &str) -> Option<usize> {
     messages
         .iter()
         .position(|message| id_of(message) == Some(id))
@@ -87,17 +88,25 @@ async fn fork_after(source: &SessionApi, pin: &str) -> Result<SessionInfo, Strin
     Ok(forked)
 }
 
-/* read-only; only once the turn has ended */
-pub async fn session_tail(
+/* a run's prompt id, else the ref OpenCode chose */
+pub fn later_ids(runs: &[RunId], refs: &[String]) -> Vec<String> {
+    runs.iter()
+        .map(|run| prompt_message_id(*run))
+        .chain(refs.iter().cloned())
+        .collect()
+}
+
+pub async fn open_session(
     server: Starting,
-    query: &TailQuery,
+    cwd: &str,
+    session: &str,
     limit: Duration,
-) -> Result<String, CutError> {
+) -> Result<SessionApi, CutError> {
     let live = server.live().await.map_err(CutError::Unreadable)?;
     let api = SessionApi {
         endpoint: live.endpoint.clone(),
-        session: query.native_session_id.0.clone(),
-        directory: query.cwd.clone(),
+        session: session.to_owned(),
+        directory: cwd.to_owned(),
         limit,
     };
     let held = api.info().await.map_err(CutError::Unreadable)?;
@@ -108,16 +117,30 @@ pub async fn session_tail(
         ));
     }
 
+    Ok(api)
+}
+
+/* the first message after the turn ends, if any */
+pub fn boundary_after_turn(
+    messages: &[Value],
+    prompt: &str,
+    later: &[String],
+) -> Result<Option<String>, String> {
+    successor(messages, &turn_tail(messages, prompt, later)?)
+}
+
+/* read-only; only once the turn has ended */
+pub async fn session_tail(
+    server: Starting,
+    query: &TailQuery,
+    limit: Duration,
+) -> Result<String, CutError> {
+    let api = open_session(server, &query.cwd, &query.native_session_id.0, limit).await?;
     let prompt = query
         .kept_ref
         .clone()
         .unwrap_or_else(|| prompt_message_id(query.run_id));
-    let later: Vec<String> = query
-        .later_runs
-        .iter()
-        .map(|run| prompt_message_id(*run))
-        .chain(query.later_refs.iter().cloned())
-        .collect();
+    let later = later_ids(&query.later_runs, &query.later_refs);
     let messages = api
         .history_back_to(&prompt)
         .await
