@@ -41,6 +41,7 @@ pub fn request(fake: &FakeCodex, thread: &str, resume: bool) -> ReconcileRequest
         resume,
         shown_text: String::new(),
         config_dir: None,
+        transcript_boundary: None,
     }
 }
 

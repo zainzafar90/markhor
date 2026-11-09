@@ -26,6 +26,7 @@ use crate::store::schema_run_ends::RUN_ENDS_DDL;
 use crate::store::schema_run_retries::{RUN_RETRIES_DDL, V_RUN_RETRIES};
 use crate::store::schema_run_end_seq::{V_RUN_END_SEQ, add_run_end_seq};
 use crate::store::schema_session_owners::{SESSION_OWNERS_DDL, V_SESSION_OWNERS};
+use crate::store::schema_transcript_boundary::{TRANSCRIPT_BOUNDARY_DDL, V_TRANSCRIPT_BOUNDARY};
 use crate::store::schema_run_spawns::{RUN_SPAWNS_DDL, V_RUN_SPAWNS};
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
@@ -113,4 +114,7 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
         Ok(conn.execute_batch(SESSION_OWNERS_DDL)?)
     }),
     (V_TRANSFER_ACCOUNT, |conn, _| add_transfer_account(conn)),
+    (V_TRANSCRIPT_BOUNDARY, |conn, _| {
+        Ok(conn.execute_batch(TRANSCRIPT_BOUNDARY_DDL)?)
+    }),
 ];

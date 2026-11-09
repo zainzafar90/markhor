@@ -57,7 +57,7 @@ mod fake_warm;
 #[path = "fake-work.rs"]
 mod fake_work;
 
-pub use fake_adapter::FakeAdapter;
+pub use fake_adapter::{FAKE_BOUNDARY, FakeAdapter};
 pub use fake_barriers::{Barriers, Point};
 pub use fake_child::CHILD_DIRECTIVE;
 pub use fake_clock::ClockSkew;

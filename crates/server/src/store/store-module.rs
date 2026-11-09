@@ -93,6 +93,8 @@ pub mod schema_run_retries;
 pub mod schema_run_end_seq;
 #[path = "store-schema-session-owners.rs"]
 pub mod schema_session_owners;
+#[path = "store-schema-transcript-boundary.rs"]
+pub mod schema_transcript_boundary;
 #[path = "store-schema-run-spawns.rs"]
 pub mod schema_run_spawns;
 #[path = "store-schema-scripts.rs"]

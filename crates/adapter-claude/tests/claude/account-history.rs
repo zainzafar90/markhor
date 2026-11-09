@@ -43,6 +43,7 @@ fn ask(config_dir: Option<&TempDir>) -> ReconcileRequest {
         resume: true,
         shown_text: String::new(),
         config_dir: config_dir.map(|dir| dir.path().to_path_buf()),
+        transcript_boundary: None,
     }
 }
 

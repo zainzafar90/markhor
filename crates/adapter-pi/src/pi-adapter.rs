@@ -7,10 +7,11 @@ use markhor_contract::adapter::{
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::model_list::ProbedModels;
-use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::reconcile::{BoundaryAsk, ReconcileRequest, Reconciled};
 use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::boundary::session_boundary;
 use crate::command_list::probe_commands;
 use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
@@ -180,6 +181,10 @@ impl Adapter for PiAdapter {
 
     fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
         self.parking.inspect(conversation_id, ParkedPi::activity)
+    }
+
+    fn transcript_boundary(&self, ask: &BoundaryAsk) -> Option<u64> {
+        session_boundary(&self.dirs, ask)
     }
 
     fn reconcile(

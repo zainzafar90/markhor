@@ -23,10 +23,11 @@ pub fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
         resume,
         shown_text: String::new(),
         config_dir: None,
+        transcript_boundary: None,
     }
 }
 
-fn session_file(fake: &FakePi) -> PathBuf {
+pub fn session_file(fake: &FakePi) -> PathBuf {
     let cwd = fake.cwd.display().to_string();
     let folder = format!("--{}--", cwd.trim_start_matches('/').replace('/', "-"));
     let dir = fake.agent.join("sessions").join(folder);

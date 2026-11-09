@@ -73,6 +73,13 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
   clock slack before dispatch (an earlier turn never answers for this one while the clock
   only moves forward; see Known gaps).
+- Transcript boundary: before each dispatch the server asks `Adapter::transcript_boundary`; pi
+  answers with the session file's byte length (0 when the file does not exist yet) and the
+  server stores it per run (`run_transcript_boundaries`). `reconcile` gets it on
+  `ReconcileRequest.transcript_boundary` and reads only entries after it, with timestamps
+  no longer consulted, so a clock rollback cannot match an earlier turn. A file shorter than
+  the boundary, or unreadable entries after it, make the verdict `Unknown`. Runs without a
+  stored boundary (older runs, or a failed length read) fall back to the timestamp rules.
 
 ## Steering
 
@@ -120,10 +127,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   still has its recorded start time, read again before every signal. Members that outlive
   the leader are left running. On macOS that start time is `ps` `lstart` (whole seconds), and
   a short window remains between each check and its signal.
-- `reconcile` correlates by saved timestamps against the dispatch time. If the clock moves
+- Runs with no stored transcript boundary (dispatched before it existed, or the length read
+  failed) still correlate by saved timestamps against the dispatch time. If the clock moves
   back between turns, an earlier identical prompt saved at or after the new dispatch time can
   answer for this turn (`Completed`), and a later prompt saved with an earlier time is not
-  seen as a boundary. A durable marker written before dispatch would close this; there is none.
+  seen as a boundary.
 - A dialog pi times out on its own stays shown in Markhor until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
   It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above
