@@ -27,7 +27,12 @@ pub fn claim_session(
              SELECT 1 FROM conversations c
              WHERE c.conversation_id = native_session_owners.conversation_id
                AND (c.resume_session_id = excluded.native_session_id
-                    OR c.native_session_id = excluded.native_session_id))",
+                    OR c.native_session_id = excluded.native_session_id))
+           AND NOT EXISTS (
+             SELECT 1 FROM chat_sessions k
+             WHERE k.conversation_id = native_session_owners.conversation_id
+               AND k.harness = excluded.harness
+               AND k.native_session_id = excluded.native_session_id)",
         params![harness, native, chat.to_string()],
     )?;
 
@@ -67,7 +72,7 @@ pub fn claim_first_start(
     Ok(())
 }
 
-/* a chat mid first start may own it */
+/* first start or cut start may own it */
 pub fn refuse_while_unresolved(conn: &Connection, harness: Harness) -> Result<(), OpError> {
     if !resolves_identity_late(harness) {
         return Ok(());
@@ -78,7 +83,7 @@ pub fn refuse_while_unresolved(conn: &Connection, harness: Harness) -> Result<()
              SELECT 1 FROM command_states s
              JOIN conversations c ON c.conversation_id = s.conversation_id
              WHERE s.status IN ('dispatching', 'running') AND c.harness = ?1
-               AND c.resume_session_id IS NULL)",
+               AND (c.resume_session_id IS NULL OR c.cut IS NOT NULL))",
         params![harness.as_str()],
         |row| row.get(0),
     )?;

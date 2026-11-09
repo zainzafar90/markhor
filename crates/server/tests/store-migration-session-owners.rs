@@ -54,6 +54,33 @@ async fn an_older_database_gets_its_imports_claimed_and_keeps_its_data() {
 }
 
 #[tokio::test]
+async fn an_older_database_gets_kept_agent_sessions_claimed() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let chat = support::flow::create_conversation(&server.client()).await;
+
+    server.stop();
+
+    let conn = database(dir.path());
+
+    conn.execute(
+        "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, native_session_id)
+         VALUES (?1, 'codex', '', 'kept')",
+        [chat.to_string()],
+    )
+    .unwrap();
+    drop(conn);
+
+    support::schema_undo_session_owners::undo_session_owners(&database(dir.path()));
+    TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();
+
+    assert_eq!(
+        owners(&database(dir.path())),
+        vec![("kept".to_owned(), chat.to_string())]
+    );
+}
+
+#[tokio::test]
 async fn a_migrated_database_has_the_same_owner_columns_as_a_new_one() {
     let fresh = tempfile::tempdir().unwrap();
     let old = tempfile::tempdir().unwrap();
