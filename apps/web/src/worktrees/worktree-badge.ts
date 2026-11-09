@@ -6,9 +6,12 @@ const DAY_MS = 86_400_000;
 
 const DEFAULT_IDLE_DAYS = 14;
 
-/* stale: idle, nothing to lose; idle: has work */
+/* idle when chat and files are both quiet */
 export function worktreeBadge(
-  worktree: Pick<WorktreeStatus, "state" | "uncommitted" | "unpushed" | "created_at">,
+  worktree: Pick<
+    WorktreeStatus,
+    "state" | "uncommitted" | "unpushed" | "created_at" | "last_file_change"
+  >,
   lastActivity: string | null,
   now: number,
   idleDays: number | null,
@@ -18,7 +21,10 @@ export function worktreeBadge(
   }
 
   const days = idleDays ?? DEFAULT_IDLE_DAYS;
-  const since = Date.parse(lastActivity ?? worktree.created_at);
+  const since = Math.max(
+    Date.parse(lastActivity ?? worktree.created_at),
+    Date.parse(worktree.last_file_change ?? "") || 0,
+  );
 
   if (Number.isNaN(since) || now - since < days * DAY_MS) {
     return null;

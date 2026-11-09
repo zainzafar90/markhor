@@ -2,10 +2,11 @@ use std::collections::{HashMap, HashSet};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use tokio::sync::Semaphore;
 
+use crate::worktree::stale::newest_file_change;
 use crate::worktree::walk::walk;
 
 const MEASURE_CAP: Duration = Duration::from_secs(5);
@@ -18,6 +19,7 @@ enum Entry {
     Done {
         bytes: u64,
         approx: bool,
+        changed: Option<i64>,
         at: Instant,
     },
 }
@@ -44,9 +46,19 @@ impl SizeCache {
         let entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
 
         match entries.get(path) {
-            Some(Entry::Done { bytes, approx, at }) if at.elapsed() < FRESH_FOR => {
-                Some((*bytes, *approx))
-            }
+            Some(Entry::Done {
+                bytes, approx, at, ..
+            }) if at.elapsed() < FRESH_FOR => Some((*bytes, *approx)),
+            _ => None,
+        }
+    }
+
+    /* newest file change, unix seconds */
+    pub fn changed(&self, path: &str) -> Option<i64> {
+        let entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+
+        match entries.get(path) {
+            Some(Entry::Done { changed, at, .. }) if at.elapsed() < FRESH_FOR => *changed,
             _ => None,
         }
     }
@@ -82,17 +94,22 @@ impl SizeCache {
             }
 
             let path = owned.clone();
-            let result =
-                tokio::task::spawn_blocking(move || measure(Path::new(&path), MEASURE_CAP)).await;
+            let result = tokio::task::spawn_blocking(move || {
+                let (bytes, approx) = measure(Path::new(&path), MEASURE_CAP);
+
+                (bytes, approx, newest_change_seconds(Path::new(&path)))
+            })
+            .await;
             let mut entries = cache.entries.lock().unwrap_or_else(|e| e.into_inner());
 
             match result {
-                Ok((bytes, approx)) => {
+                Ok((bytes, approx, changed)) => {
                     entries.insert(
                         owned,
                         Entry::Done {
                             bytes,
                             approx,
+                            changed,
                             at: Instant::now(),
                         },
                     );
@@ -104,6 +121,12 @@ impl SizeCache {
             }
         });
     }
+}
+
+fn newest_change_seconds(root: &Path) -> Option<i64> {
+    let since = newest_file_change(root).duration_since(UNIX_EPOCH).ok()?;
+
+    i64::try_from(since.as_secs()).ok()
 }
 
 /* deduplicate hardlinks; capped block counts are approximate */
@@ -149,6 +172,29 @@ mod tests {
         assert!(!approx && single > 0);
         assert_eq!(single, linked);
         assert!(measure(dir.path(), Duration::ZERO).1);
+    }
+
+    #[tokio::test]
+    async fn a_measured_tree_reports_its_newest_file_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = SizeCache::default();
+        let path = dir.path().to_str().unwrap();
+
+        std::fs::write(dir.path().join("a"), "a").unwrap();
+        cache.request(path);
+
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while cache.lookup(path).is_none() {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+
+        let seconds = cache.changed(path).unwrap();
+        let now = UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
+
+        assert!((now - seconds).abs() < 60);
     }
 
     #[tokio::test]

@@ -10,7 +10,7 @@ const WALK_CAP: Duration = Duration::from_secs(2);
 const HEAVY: [&str; 6] = ["node_modules", "target", ".git", "dist", "build", ".next"];
 
 /* 2 s cap; huge trees may read stale */
-fn newest_file_change(root: &Path) -> SystemTime {
+pub fn newest_file_change(root: &Path) -> SystemTime {
     let mut newest = std::fs::metadata(root)
         .and_then(|meta| meta.modified())
         .unwrap_or(UNIX_EPOCH);

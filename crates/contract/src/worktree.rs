@@ -58,6 +58,9 @@ pub struct WorktreeStatus {
     /* the 5 s cap stopped the count early */
     #[serde(default, skip_serializing_if = "is_false")]
     pub size_approx: bool,
+    /* newest file change; absent until measured */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_file_change: Option<String>,
 }
 
 fn is_false(value: &bool) -> bool {

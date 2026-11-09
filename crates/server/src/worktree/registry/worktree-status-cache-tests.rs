@@ -144,3 +144,41 @@ async fn expired_counts_stay_visible_while_refreshing() {
 
     assert_eq!((status.uncommitted, status.unpushed), (Some(0), Some(0)));
 }
+
+#[tokio::test]
+async fn a_measured_folder_reports_when_its_files_last_changed() {
+    let world = world().await;
+    let id = world.id;
+    let record = world
+        .ctx
+        .store
+        .read(move |conn| find_worktree(conn, id))
+        .await
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        world
+            .ctx
+            .statuses
+            .snapshot(vec![record.clone()], &world.ctx.sizes)[0]
+            .last_file_change,
+        None
+    );
+
+    tokio::time::timeout(Duration::from_secs(20), async {
+        while world.ctx.sizes.changed(&record.path).is_none() {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+
+    let status = world
+        .ctx
+        .statuses
+        .snapshot(vec![record], &world.ctx.sizes)
+        .remove(0);
+
+    assert!(status.last_file_change.is_some());
+}

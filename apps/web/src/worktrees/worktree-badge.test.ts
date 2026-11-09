@@ -25,6 +25,13 @@ test("old and clean is stale, old with work is idle", () => {
   assert.equal(worktreeBadge({ ...clean, uncommitted: 2 }, null, NOW, 14)?.kind, "idle");
 });
 
+test("a recent file change keeps an old chat from going stale", () => {
+  const edited = { ...clean, last_file_change: "2026-10-28T00:00:00Z" };
+
+  assert.equal(worktreeBadge(edited, "2026-10-01T00:00:00Z", NOW, 14), null);
+  assert.equal(worktreeBadge(clean, "2026-10-01T00:00:00Z", NOW, 14)?.kind, "stale");
+});
+
 test("unknown counts are never called stale", () => {
   assert.equal(worktreeBadge({ ...clean, unpushed: null }, null, NOW, 14)?.kind, "idle");
 });
