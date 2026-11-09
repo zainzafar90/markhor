@@ -61,3 +61,11 @@ test("a turn after a switch is badged with the new agent", () => {
 test("a switch back badges the original agent again", () => {
   assert.deepEqual(turnAgent(order, get, "u3"), { harness: "claude" });
 });
+
+test("a rewound switch does not badge later turns", () => {
+  const rewound: Block = { ...switched("s1", "codex"), rewound: "r1" };
+  const list = [user("u1"), rewound, user("u2")];
+  const ids = list.map((block) => block.block_id);
+
+  assert.equal(turnAgent(ids, lookup(...list), "u2"), null);
+});

@@ -18,7 +18,7 @@ export function turnAgent(
 
     const block = get(id);
 
-    if (block?.kind === "agent_switch") {
+    if (block?.kind === "agent_switch" && block.rewound === undefined) {
       found = {
         harness: block.agent,
         ...(block.acp_agent === undefined ? {} : { acp_agent: block.acp_agent }),
