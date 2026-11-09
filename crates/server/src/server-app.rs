@@ -62,7 +62,7 @@ pub struct App {
     pub files: FileCache,
     pub file_edits: FileEdits,
     pub search_index: IndexStore,
-    pub commands: CommandCatalog,
+    pub commands: Arc<CommandCatalog>,
     pub uploads: Uploads,
     pub checkpoints: Checkpoints,
     pub rewinds: Rewinds,

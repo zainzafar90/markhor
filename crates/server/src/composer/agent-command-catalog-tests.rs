@@ -83,3 +83,34 @@ async fn the_catalog_never_holds_more_folders_than_its_cap() {
 
     assert_eq!(held, MAX_SLOTS);
 }
+
+#[tokio::test]
+async fn a_pushed_list_replaces_the_cache_and_costs_no_probe() {
+    let catalog = CommandCatalog::default();
+    let fake = FakeAdapter::new(Barriers::new());
+    let key = (Harness::Pi, None, PathBuf::from("/one"));
+
+    fake.probes.push_commands(ProbePlan::Answer(Ok(named("a"))));
+
+    ask(&catalog, &fake, "/one").await;
+    catalog.push(key, named("pushed"));
+
+    let after = ask(&catalog, &fake, "/one").await;
+
+    assert_eq!(after.commands, Some(named("pushed")));
+    assert_eq!(after.problem, None);
+    assert_eq!(fake.probes.commands_asked(), 1);
+}
+
+#[tokio::test]
+async fn a_pushed_list_for_an_unseen_folder_is_served_without_a_probe() {
+    let catalog = CommandCatalog::default();
+    let fake = FakeAdapter::new(Barriers::new());
+
+    catalog.push((Harness::Pi, None, PathBuf::from("/new")), named("x"));
+
+    let listed = ask(&catalog, &fake, "/new").await;
+
+    assert_eq!(listed.commands, Some(named("x")));
+    assert_eq!(fake.probes.commands_asked(), 0);
+}

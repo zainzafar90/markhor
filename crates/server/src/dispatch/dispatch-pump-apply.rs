@@ -2,6 +2,7 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::block::{compaction_block_id, notice_block_id};
 
 use super::Pump;
+use crate::composer::chat_commands::chat_agent;
 use crate::approval::request::record_approval;
 use crate::approval::session_grant::confirm_session_grant;
 use crate::dispatch::outcome::outcome_from_end;
@@ -146,6 +147,12 @@ impl Pump<'_> {
             AdapterEvent::LimitsObserved(seen) => {
                 self.write(move |tx| record_run_limits(tx, &scope, seen))
                     .await?;
+            }
+            AdapterEvent::Commands(commands) => {
+                let chat = scope.conversation_id;
+                let key = self.ctx.store.read(move |conn| chat_agent(conn, chat)).await?;
+
+                self.ctx.commands.push(key, commands);
             }
             AdapterEvent::SteerDelivered { command_id } => {
                 self.break_text().await?;

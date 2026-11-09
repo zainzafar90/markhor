@@ -9,7 +9,6 @@ use crate::agent_cli::state::AgentCli;
 use crate::attachment::{files::AttachmentDir, upload::Uploads};
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
-use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::{active_runs::ActiveRuns, folder_locks::FolderLocks};
 use crate::files::cache::FileCache;
 use crate::mcp::sessions::McpSessions;
@@ -143,7 +142,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         },
         updates: crate::update::service::Updates::open(&config.data_dir)
             .map_err(StartError::Update)?,
-        commands: CommandCatalog::default(),
+        commands: Arc::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
         rewinds: Rewinds {

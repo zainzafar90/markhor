@@ -49,14 +49,18 @@ impl State {
             Err(_) => return self.failed("command list dropped its reply".into()),
         };
 
+        self.set(commands);
+
+        self.listed(None)
+    }
+
+    pub fn set(&mut self, commands: Vec<AgentCommand>) {
         self.cached = Some(Cached {
             commands,
             fetched: Instant::now(),
             fetched_at: wall_clock_now(),
         });
         self.failure = None;
-
-        self.listed(None)
     }
 
     pub fn failed(&mut self, problem: String) -> Listed {
