@@ -119,6 +119,41 @@ async fn an_import_waits_while_a_started_chat_holds_a_pending_cut() {
 }
 
 #[tokio::test]
+async fn a_session_kept_by_an_agent_switch_stays_with_its_chat() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let (project, repo) = project_at(&client, &home(&server), "app").await;
+    let first = create_conversation(&client).await;
+    let conn = database(dir.path());
+
+    adapter.sessions.add(fake_session(&repo, SESSION, 1_000, 2));
+    conn.execute(
+        "UPDATE conversations SET harness = 'fake' WHERE conversation_id = ?1",
+        [first.to_string()],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO native_session_owners (harness, native_session_id, conversation_id)
+         VALUES ('fake', ?2, ?1)",
+        [first.to_string(), SESSION.to_owned()],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, native_session_id)
+         VALUES (?1, 'fake', '', ?2)",
+        [first.to_string(), SESSION.to_owned()],
+    )
+    .unwrap();
+
+    let rival = import(&client, project, "fake", SESSION, ConversationId::new_v7()).await;
+
+    assert_eq!(rival.status, 409, "{}", rival.body);
+    assert_eq!(owner_of(&conn, SESSION), first.to_string());
+}
+
+#[tokio::test]
 async fn a_first_start_on_an_imported_session_leaves_the_importer_owning_it() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());

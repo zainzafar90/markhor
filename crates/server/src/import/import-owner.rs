@@ -27,7 +27,12 @@ pub fn claim_session(
              SELECT 1 FROM conversations c
              WHERE c.conversation_id = native_session_owners.conversation_id
                AND (c.resume_session_id = excluded.native_session_id
-                    OR c.native_session_id = excluded.native_session_id))",
+                    OR c.native_session_id = excluded.native_session_id))
+           AND NOT EXISTS (
+             SELECT 1 FROM chat_sessions k
+             WHERE k.conversation_id = native_session_owners.conversation_id
+               AND k.harness = excluded.harness
+               AND k.native_session_id = excluded.native_session_id)",
         params![harness, native, chat.to_string()],
     )?;
 

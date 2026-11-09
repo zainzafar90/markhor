@@ -14,4 +14,7 @@ INSERT OR IGNORE INTO native_session_owners (harness, native_session_id, convers
 SELECT harness, resume_session_id, conversation_id FROM conversations
 WHERE harness IS NOT NULL AND resume_session_id IS NOT NULL
 ORDER BY conversation_id;
+INSERT OR IGNORE INTO native_session_owners (harness, native_session_id, conversation_id)
+SELECT harness, native_session_id, conversation_id FROM chat_sessions
+ORDER BY conversation_id;
 ";
