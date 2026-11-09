@@ -93,6 +93,8 @@ async fn wake_agent(
 
 /* saved servers; starts only the installed agent */
 pub async fn connect(app: AppHandle) {
+    let ticket = app.state::<Shell>().fence.begin();
+
     set_phase(&app, Phase::Searching, Link::Searching);
 
     if main_windows(&app).is_empty()
@@ -106,7 +108,7 @@ pub async fn connect(app: AppHandle) {
         Err(message) => return fail(&app, message),
     };
     if let Some((candidate, link)) = env_pairing(&app).await {
-        return attach_or_fail(&app, candidate, link);
+        return attach_or_fail(&app, ticket, candidate, link);
     }
 
     let launchd = loaded.use_launchd_agent.then(launchd_origin).flatten();
@@ -120,7 +122,10 @@ pub async fn connect(app: AppHandle) {
     };
 
     match found {
-        Ok(candidate) => attach_or_fail(&app, candidate, None),
+        Ok(candidate) => attach_or_fail(&app, ticket, candidate, None),
+        Err(_) if !app.state::<Shell>().fence.is_current(ticket) => {
+            log::info!("a newer server choice replaced this search");
+        }
         Err(tried) => {
             let phase = Phase::NoServer {
                 tried,
