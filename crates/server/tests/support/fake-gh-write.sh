@@ -34,6 +34,15 @@ for name in "fail-write-$kind" "fail-write"; do
   fi
 done
 
+# auto-merge flips what the next pr view reports
+if [ "$kind" = merge ] && [ -f "$dir/view-$3.json" ]; then
+  case "$*" in
+    *"--disable-auto"*) to='null' ;;
+    *) to='{"enabledAt":"2026-10-26T09:30:00Z"}' ;;
+  esac
+  sed "s/\"autoMergeRequest\":[^,]*,/\"autoMergeRequest\":$to,/" "$dir/view-$3.json" > "$dir/view-$3.tmp" && mv "$dir/view-$3.tmp" "$dir/view-$3.json"
+fi
+
 case "$kind" in
   comment) echo "https://github.com/zain/site/pull/12#issuecomment-1" ;;
   graphql|review|patch) echo '{"id":1}' ;;

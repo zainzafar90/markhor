@@ -87,15 +87,6 @@ button.details-row-main {
   background: var(--tone-amber);
 }
 
-.details-row-detail[data-clip="start"] {
-  flex: 0 100 auto;
-  direction: rtl;
-}
-
-.details-row-detail bdi {
-  direction: ltr;
-}
-
 .details-row[data-status="completed"] .details-row-label {
   color: var(--text-faint);
 }
@@ -160,4 +151,10 @@ button.details-row-main {
   .details-row .copy-button {
     opacity: 1;
   }
+}
+
+/* head clips; the tail stays in view */
+.details-row-detail[data-clip]::before {
+  float: right;
+  content: attr(data-clip);
 }

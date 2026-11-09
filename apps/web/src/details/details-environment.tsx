@@ -42,12 +42,15 @@ function FolderRow(props: {
     );
   }
 
+  const path = parentPath(folder, props.home);
+  const cut = path.lastIndexOf("/");
+
   return (
     <DetailsRow
       icon={<FolderIcon size={16} />}
       label={props.name ?? folderName(folder)}
-      detail={`· ${parentPath(folder, props.home)}`}
-      clipStart
+      detail={path.slice(0, cut)}
+      tail={path.slice(cut)}
       action={<CopyButton text={folder} label="Copy folder path" />}
     />
   );

@@ -84,6 +84,7 @@ pub fn view_json(number: u64, head: &str) -> String {
         "headRefOid": head,
         "reviewDecision": "CHANGES_REQUESTED",
         "mergeable": "MERGEABLE",
+        "autoMergeRequest": null,
         "additions": 12,
         "deletions": 2,
         "changedFiles": 3,

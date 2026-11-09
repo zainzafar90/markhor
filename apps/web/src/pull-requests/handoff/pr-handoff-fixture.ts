@@ -20,6 +20,7 @@ export function header(over: Partial<PrHeader> = {}): PrHeader {
     head_sha: HEAD,
     review: null,
     mergeable: "clean",
+    auto_merge: false,
     additions: 1,
     deletions: 1,
     changed_files: 1,

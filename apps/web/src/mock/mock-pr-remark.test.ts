@@ -49,4 +49,9 @@ test("a reaction and auto merge report the parts the server reports", async () =
   assert.ok(react.kind === "ok" && auto.kind === "ok");
   assert.deepEqual(react.value.changed, ["conversation"]);
   assert.deepEqual(auto.value.changed, ["header"]);
+
+  const read = await api.getPrDetail(PROJECT, BUSY, false);
+
+  assert.ok(read.kind === "ok");
+  assert.equal(read.value.header.auto_merge, true);
 });

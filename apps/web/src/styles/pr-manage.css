@@ -11,6 +11,10 @@
   gap: 8px;
 }
 
+.pr-manage-menu {
+  margin-left: auto;
+}
+
 .pr-manage-confirm {
   display: flex;
   flex-basis: 100%;
@@ -26,6 +30,7 @@
 
 .pr-merge {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;

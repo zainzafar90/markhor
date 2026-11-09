@@ -63,8 +63,8 @@
   }
 }
 
-/* wide enough: the viewer sits beside the tree */
-@media (min-width: 900px) {
+/* pane wide enough: viewer sits beside the tree */
+@container (min-width: 640px) {
   .file-tree-pane .file-tree-side,
   .file-tree-pane[data-viewing="true"] .file-tree-side {
     display: flex;
