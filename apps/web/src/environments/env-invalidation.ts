@@ -32,6 +32,7 @@ const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "checkpoint.captured",
   "file.saved",
   "mcp.tool_called",
+  "project.agent_tools_changed",
   "git.progress",
   "pr.updated",
   "message.bookmarked",

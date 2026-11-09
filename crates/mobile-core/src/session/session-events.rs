@@ -25,6 +25,7 @@ fn leaves_list_alone(event: &Event) -> bool {
         Event::CheckpointCaptured(_)
             | Event::FileSaved(_)
             | Event::McpToolCalled(_)
+            | Event::ProjectAgentToolsChanged(_)
             | Event::GitProgress(_)
             | Event::PrUpdated(_)
             | Event::MessageBookmarked { .. }

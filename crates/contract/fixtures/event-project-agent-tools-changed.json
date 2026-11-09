@@ -1,0 +1,15 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 33,
+  "conversation_id": null,
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-24T03:05:00Z",
+  "type": "project.agent_tools_changed",
+  "data": {
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "enabled": true,
+    "device": "01920000-0000-7000-8000-00000000d00a"
+  }
+}
