@@ -7,6 +7,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::handoff::start::project_run_settled;
 use crate::history::block_facts::set_tool_exit;
 use crate::op_error::OpError;
+use crate::queue::pause_owner::set_last_run_end;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, notice_block, text_block, tool_result_block,
 };
@@ -86,6 +87,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
         } => {
             set_command(conn, row, ended_status(status), None)?;
             end_block(conn, row, status, error, reason)?;
+            set_last_run_end(conn, row.conversation_id, row.seq)?;
 
             project_run_settled(conn, row.conversation_id, row.run()?, row.command()?)
         }

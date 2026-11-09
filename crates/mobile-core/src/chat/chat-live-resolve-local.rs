@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::cache::cache_outbox::StoredSend;
+use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live::reproject;
 use crate::chat::chat_live_apply::state_low;
@@ -135,6 +135,24 @@ impl ChatCtx {
         reproject(&self.id, &mut state, at);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
+    }
+
+    /* a name found after the row showed */
+    pub fn pending_files(&self, command_id: &str, files: Vec<StoredFile>) {
+        let mut state = self.lock();
+        let Some(pending) = state
+            .live
+            .pending
+            .iter_mut()
+            .find(|each| each.command.command_id.to_string() == command_id)
+        else {
+            return;
+        };
+
+        pending.files = files;
+        reproject_pending(&self.id, &mut state);
+        drop(state);
+        self.changed(&[ChatChange::Rows]);
     }
 
     pub fn pending_state(&self, command_id: &str, next: SendState) {

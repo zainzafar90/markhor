@@ -37,6 +37,28 @@ pub fn accepted() -> Result<Reply, String> {
     ok(ACCEPTED)
 }
 
+pub const STORED_NAME: &str = "report.pdf";
+
+/* what the server kept for an upload */
+fn stored_file(id: &str) -> String {
+    serde_json::json!({
+        "environment_id": "01920000-0000-7000-8000-0000000000e1",
+        "attachment": {
+            "attachment_id": id,
+            "name": STORED_NAME,
+            "mime": "application/pdf",
+            "kind": "file",
+            "size": 1234,
+            "width": null,
+            "height": null,
+            "thumbnail": false,
+        },
+        "received": 1234,
+        "state": "ready",
+    })
+    .to_string()
+}
+
 pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
@@ -83,6 +105,10 @@ fn build(
     let posts = AtomicUsize::new(0);
 
     let stub = Stub::new(move |request, _| {
+        if let Some(id) = request.path.strip_prefix("/v1/attachments/") {
+            return ok(&stored_file(id));
+        }
+
         if request.path.ends_with("/commands")
             || request.path.ends_with("/resolve")
             || request.path.ends_with("/abandon")
