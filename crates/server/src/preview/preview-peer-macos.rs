@@ -26,7 +26,7 @@ fn address(ini: &InSockInfo, bytes: [u8; 16]) -> IpAddr {
     }
 }
 
-/* the tcp half of a socket fd, if it is one */
+/* tcp half of a socket fd, if any */
 fn tcp(info: &SocketFdInfo) -> Option<&TcpSockInfo> {
     /* SAFETY: kind says the union holds tcp_sockinfo */
     (info.psi.kind == SOCKINFO_TCP).then(|| unsafe { &*info.psi.proto.tcp })
@@ -83,7 +83,7 @@ fn socket_fds(pid: libc::c_int) -> Result<Vec<libc::c_int>, io::Error> {
 /* a short read means the layout moved */
 fn socket_info(pid: libc::c_int, fd: libc::c_int) -> Result<Option<Box<SocketFdInfo>>, io::Error> {
     let size = libc::c_int::try_from(size_of::<SocketFdInfo>()).map_err(io::Error::other)?;
-    /* SAFETY: all-zero is valid for plain integers and arrays */
+    /* SAFETY: all-zero suits plain integers and arrays */
     let mut info: Box<SocketFdInfo> = Box::new(unsafe { std::mem::zeroed() });
     /* SAFETY: info is live and size_of bytes long */
     let got = unsafe {

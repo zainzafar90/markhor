@@ -33,7 +33,7 @@ pub fn open(language: Option<&str>, sink: Sink) -> Result<Take, Failure> {
     /* SAFETY: new and a getter on AVAudioEngine */
     let engine: Retained<AnyObject> = unsafe { msg_send![class(c"AVAudioEngine")?, new] };
     let input: Retained<AnyObject> = unsafe { msg_send![&*engine, inputNode] };
-    /* before the tap reads the format and the engine starts */
+    /* before the tap reads format, engine starts */
     enable_voice_processing(&input);
     let take = Take {
         engine,
@@ -93,7 +93,7 @@ impl Take {
 mod tests {
     use super::*;
 
-    /* never starts the mic; either outcome keeps dictation going */
+    /* never starts the mic; dictation always continues */
     #[test]
     fn voice_processing_failure_falls_back_without_panicking() {
         let Ok(engines) = class(c"AVAudioEngine") else {

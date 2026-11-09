@@ -5,7 +5,7 @@ const NONE: readonly Notice[] = [];
 const kept = new Map<string, readonly Notice[]>();
 const listeners = new Map<string, Set<() => void>>();
 
-/* words that found no draft wait here for their chat */
+/* undelivered words wait here for their chat */
 export function keepRecovered(conversationId: string, notice: Notice): void {
   kept.set(conversationId, [...(kept.get(conversationId) ?? NONE), notice].slice(-MAX_KEPT));
   notify(conversationId);
