@@ -41,4 +41,14 @@ final class ChatListViewTests: XCTestCase {
         XCTAssertTrue(content[2] is ChatTableBlockView)
         XCTAssertEqual(ChatListView.marker(true, 3, 0, item), "3.")
     }
+
+    func testTheSameItemsWithNewNumberingRedrawTheMarkers() {
+        let list = ChatListView()
+        let item = ListItem(checked: nil, blocks: [.paragraph(spans: spans("step"))])
+
+        list.show(ordered: false, start: nil, items: [item])
+        list.show(ordered: true, start: 5, items: [item])
+
+        XCTAssertEqual(rows(list)[0].marker.text, "5.")
+    }
 }
