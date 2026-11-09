@@ -74,7 +74,7 @@ impl ChatHandle {
         .await
     }
 
-    /* files of a refused send, staged again for an edit */
+    /* refused send files, staged again for edit */
     pub fn held_files(&self, command_id: String) -> Result<Vec<AttachmentView>, CoreError> {
         self.ctx.take_held_files(&command_id)
     }
