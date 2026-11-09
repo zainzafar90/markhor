@@ -1,6 +1,8 @@
 package local.markhor.mobile.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
+import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatRow
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendResolution
@@ -15,6 +17,8 @@ class ChatRowActions(
     val updating: () -> Boolean,
     val reasoningOpen: (String) -> Boolean,
     val toggleReasoning: (String) -> Unit,
+    val thumbnail: suspend (String) -> ImageBitmap?,
+    val openImage: (AttachmentView) -> Unit,
 )
 
 @Composable

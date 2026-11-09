@@ -41,7 +41,7 @@ fun exifTurn(orientation: Int): ExifTurn = when (orientation) {
     else -> ExifTurn(0, false)
 }
 
-private fun upright(decoded: Bitmap, source: File): Bitmap {
+internal fun upright(decoded: Bitmap, source: File): Bitmap {
     val orientation = try {
         ExifInterface(source.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
     } catch (_: IOException) {

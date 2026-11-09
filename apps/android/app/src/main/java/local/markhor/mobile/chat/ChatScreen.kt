@@ -91,7 +91,7 @@ private fun ChatContent(
     val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
     val openHere = { id: String -> onOpenChat(ChatRef(ref.serverId, id)) }
-    val rowActions = remember(chat, composer) { rowActions(composer, chat, { sheet = it }, openHere) }
+    val rowActions = remember(chat, composer) { rowActions(composer, chat, actions, { sheet = it }, openHere) }
 
     DisposableEffect(chat) {
         chat.start()
@@ -129,7 +129,7 @@ private fun ChatContent(
     ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
 }
 
-private fun rowActions(composer: ComposerModel, chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
+private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatActions, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
     tool = { show(ChatSheet.Tool(it)) },
     copy = { show(ChatSheet.Copy(it)) },
     approval = { show(ChatSheet.Approval(it)) },
@@ -139,6 +139,8 @@ private fun rowActions(composer: ComposerModel, chat: ChatModel, show: (ChatShee
     updating = { chat.header?.updating == true },
     reasoningOpen = { chat.reasoningOpen[it] == true },
     toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },
+    thumbnail = actions::thumbnail,
+    openImage = { show(ChatSheet.Image(it.attachmentId, it.name)) },
 )
 
 @Composable
