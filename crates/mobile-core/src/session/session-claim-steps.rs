@@ -70,7 +70,7 @@ impl Session {
 
         Ok(ClaimFence {
             seen,
-            found: self.vault_credential(),
+            found: self.credential_read()?,
             pairing_gen,
         })
     }
