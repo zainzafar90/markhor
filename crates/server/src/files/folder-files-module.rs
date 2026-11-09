@@ -10,6 +10,8 @@ pub mod edit_state;
 pub mod edits_switch;
 #[path = "folder-file-exact.rs"]
 pub mod exact;
+#[path = "folder-file-media.rs"]
+pub mod media;
 #[path = "folder-files-git.rs"]
 mod git;
 #[path = "folder-file-image.rs"]

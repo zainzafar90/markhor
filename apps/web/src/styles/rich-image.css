@@ -33,3 +33,14 @@
   background: var(--bg-hover);
   color: var(--text);
 }
+
+.rich-media-audio {
+  display: block;
+  width: min(100%, 28rem);
+}
+
+.rich-media-video {
+  display: block;
+  max-width: 100%;
+  max-height: 30rem;
+}

@@ -3,6 +3,8 @@ import { memo, useState, type ReactElement } from "react";
 import "../../styles/rich-image.css";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { useLocalImage } from "./rich-image-hooks.ts";
+import { LocalMedia } from "../../media/rich-media-view.tsx";
+import { mediaKind } from "../../media/rich-media-rules.ts";
 import { remoteHost } from "./rich-image-rules.ts";
 
 function Label(props: { text: string }): ReactElement {
@@ -81,7 +83,7 @@ export const RemoteImage = memo(function RemoteImage(props: {
   );
 });
 
-export const LocalImage = memo(function LocalImage(props: {
+const LocalPicture = memo(function LocalPicture(props: {
   path: string;
   alt: string;
 }): ReactElement {
@@ -105,4 +107,17 @@ export const LocalImage = memo(function LocalImage(props: {
       return <Label text={altLabel(props.alt)} />;
     }
   }
+});
+
+export const LocalImage = memo(function LocalImage(props: {
+  path: string;
+  alt: string;
+}): ReactElement {
+  const kind = mediaKind(props.path);
+
+  return kind === null ? (
+    <LocalPicture path={props.path} alt={props.alt} />
+  ) : (
+    <LocalMedia kind={kind} path={props.path} alt={props.alt} />
+  );
 });

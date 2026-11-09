@@ -1,6 +1,7 @@
 import type { ApiResult } from "../api/api-result.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FilesApi } from "../files/files-api.ts";
+import type { MediaApi } from "../media/media-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { FileEdit } from "../contract/workspace/folder-files-contract.ts";
 import { heroPng } from "./mock-demo-images.ts";
@@ -122,7 +123,7 @@ function editState(rootId: string | null, enabled: boolean): FileEdit {
   return enabled ? { kind: "editable" } : { kind: "read_only", reason: "edits_disabled" };
 }
 
-export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
+export function mockFilesApi(journal: MockJournal, read: Run): FilesApi & MediaApi {
   const env = journal.environmentId;
   const missing = (what: string): ApiResult<never> =>
     rejection(journal, "path_not_found", `no ${what} at that path`);
@@ -177,6 +178,12 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
         const image = imageFor(path);
 
         return found?.files.includes(path) && image ? ok(200, image) : missing("image");
+      }),
+    readMedia: (chatId, path, rootId) =>
+      read(() => {
+        const found = rootOf(journal, chatId, rootId ?? null);
+
+        return found?.files.includes(path) ? ok(200, new Blob([])) : missing("media");
       }),
   };
 }

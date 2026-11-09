@@ -3,6 +3,7 @@ import { createContext } from "react";
 import type { ApiResult } from "../api/api-result.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
+import type { MediaRead } from "../media/media-api.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
 /* null outside an open chat: plain text */
@@ -15,6 +16,8 @@ export type FileLinks = {
   scope: string;
   /* null when this server has no image read */
   readImage: ((path: string) => Promise<ApiResult<LoadedImage>>) | null;
+  /* absent: this server cannot stream media */
+  readMedia?: MediaRead;
   prefetch(ref: FileRef): PrefetchHandlers;
   openViewer(ref: FileRef): void;
   openEditor(ref: FileRef): void;
