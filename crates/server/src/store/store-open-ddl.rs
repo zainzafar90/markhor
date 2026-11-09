@@ -11,6 +11,7 @@ use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_create_fetch::CREATE_FETCH_DDL;
 use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::HANDOFF_DDL;
@@ -64,6 +65,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     tx.execute_batch(LIMITS_DDL)?;
     tx.execute_batch(MCP_INDEX_DDL)?;
     tx.execute_batch(AGENT_UPDATES_DDL)?;
+    tx.execute_batch(CREATE_FETCH_DDL)?;
     tx.execute_batch(SETTINGS_REVISION_DDL)?;
     tx.execute_batch(MARKS_DDL)?;
     tx.execute_batch(CONTROLS_DDL)?;

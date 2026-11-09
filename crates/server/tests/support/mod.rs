@@ -120,6 +120,8 @@ pub mod schema_undo_checkpoint_recovery;
 pub mod schema_undo_checkpoint_safety;
 #[path = "test-schema-undo-checkpoints.rs"]
 pub mod schema_undo_checkpoints;
+#[path = "test-schema-undo-create-fetch.rs"]
+pub mod schema_undo_create_fetch;
 #[path = "test-schema-undo-cursor.rs"]
 pub mod schema_undo_cursor;
 #[path = "test-schema-undo-groups.rs"]

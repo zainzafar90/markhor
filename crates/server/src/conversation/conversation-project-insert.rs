@@ -7,6 +7,7 @@ use markhor_contract::worktree::{WorktreeFacts, WorktreeKind};
 use markhor_contract::write::{ConversationCreatedReply, CreateConversation};
 use rusqlite::Connection;
 
+use crate::conversation::base_fetch;
 use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event, reply};
 use crate::conversation::new_chat::{NewChat, insert};
 use crate::conversation::settings::requested_subagents;
@@ -69,6 +70,7 @@ pub fn insert_project_chat(
     };
 
     insert(tx, meta, &NewChat::from(body), &stored, &at)?;
+    base_fetch::save(tx, body.conversation_id, fetch.as_ref())?;
 
     let mut setup = None;
 

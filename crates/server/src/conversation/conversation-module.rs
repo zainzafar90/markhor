@@ -6,6 +6,8 @@ mod admission_path;
 pub mod archive;
 #[path = "conversation-ask-summary.rs"]
 pub mod ask_summary;
+#[path = "conversation-base-fetch.rs"]
+pub mod base_fetch;
 #[path = "agent-controls.rs"]
 pub mod controls;
 #[path = "conversation-create.rs"]

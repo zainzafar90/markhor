@@ -165,3 +165,33 @@ async fn a_remote_base_is_fetched_first_and_a_failed_fetch_is_reported() {
             .contains("local branch")
     );
 }
+
+#[tokio::test]
+async fn a_replayed_create_returns_the_same_fetch_warning() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+
+    with_origin(dir.path(), &repo);
+
+    let project = open_project(&client, &repo).await;
+
+    git(
+        &repo,
+        &["remote", "set-url", "origin", "/nonexistent/origin.git"],
+    );
+
+    let body = json!({
+        "conversation_id": ConversationId::new_v7(),
+        "project_id": project,
+        "mode": "worktree",
+        "base": "origin/feature",
+    });
+    let first = client.post("/v1/conversations", &body).await.value();
+    let again = client.post("/v1/conversations", &body).await.value();
+
+    assert_eq!(first["base_fetch"]["outcome"], "fell_back");
+    assert_eq!(again["replayed"], true);
+    assert_eq!(again["base_fetch"], first["base_fetch"]);
+}

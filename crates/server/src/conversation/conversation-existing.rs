@@ -7,6 +7,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::acp::stored_acp_agent;
+use crate::conversation::base_fetch;
 use crate::conversation::create::{Stored, reply};
 use crate::conversation::settings::{parse_subagents, requested_subagents};
 use crate::handoff::key::AgentKey;
@@ -134,12 +135,11 @@ pub fn replay(
         ));
     }
 
-    Ok(Some(reply(
-        meta,
-        body.conversation_id,
-        true,
-        existing.stored,
-    )))
+    let mut replied = reply(meta, body.conversation_id, true, existing.stored);
+
+    replied.base_fetch = base_fetch::load(conn, body.conversation_id)?;
+
+    Ok(Some(replied))
 }
 
 pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {

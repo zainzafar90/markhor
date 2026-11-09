@@ -61,7 +61,7 @@ pub struct ConversationCreatedReply {
     pub subagents: Subagents,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
-    /* only new worktrees fetch; replays never repeat */
+    /* only new worktrees fetch; replays repeat the outcome */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base_fetch: Option<BaseFetch>,
 }

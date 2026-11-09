@@ -27,6 +27,8 @@ pub mod schema_abandoned;
 pub mod schema_accounts;
 #[path = "store-schema-agent-updates.rs"]
 pub mod schema_agent_updates;
+#[path = "store-schema-create-fetch.rs"]
+pub mod schema_create_fetch;
 #[path = "store-schema-agent-mcp.rs"]
 pub mod schema_agent_mcp;
 #[path = "store-schema-approval-session.rs"]
