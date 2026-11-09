@@ -1,4 +1,4 @@
-import { readExact, readUuid } from "../contract-reader.ts";
+import { readExact, readOptionalStr, readUuid } from "../contract-reader.ts";
 
 const MOVE_DIRECTIONS = ["from", "to"] as const;
 
@@ -16,16 +16,17 @@ export type ChatMove = {
   /* the other machine's display name */
   machine: string;
   other_conversation_id: string | null;
+  /* arrived chat only: branch name was taken */
+  branch_note: string | null;
 };
 
 export function readChatMove(value: unknown, path: string): ChatMove {
-  const link = readExact(value, path, [
-    "transfer_id",
-    "direction",
-    "stage",
-    "machine",
-    "other_conversation_id",
-  ]);
+  const link = readExact(
+    value,
+    path,
+    ["transfer_id", "direction", "stage", "machine", "other_conversation_id"],
+    ["branch_note"],
+  );
 
   return {
     transfer_id: readUuid(link, "transfer_id"),
@@ -34,5 +35,6 @@ export function readChatMove(value: unknown, path: string): ChatMove {
     machine: link.str("machine"),
     other_conversation_id:
       link.raw("other_conversation_id") === null ? null : readUuid(link, "other_conversation_id"),
+    branch_note: readOptionalStr(link, "branch_note"),
   };
 }

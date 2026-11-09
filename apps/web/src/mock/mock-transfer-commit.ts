@@ -112,6 +112,7 @@ function link(transfer: MockTransfer, direction: "from" | "to", other: string): 
     stage: "moved",
     machine: direction === "to" ? transfer.targetName : transfer.sourceName,
     other_conversation_id: other,
+    branch_note: null,
   };
 }
 

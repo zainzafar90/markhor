@@ -67,6 +67,7 @@ function lock(ends: FoundEnds, transfer: MockTransfer): void {
     stage: "moving",
     machine: transfer.targetName,
     other_conversation_id: null,
+    branch_note: null,
   };
   settle(transfer, "locked", null);
 }

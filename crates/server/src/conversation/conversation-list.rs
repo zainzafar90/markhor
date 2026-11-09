@@ -16,7 +16,9 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::store::schema_marks::OUTPUT_SEQ;
-use crate::transfer::moves::{MOVE_COLUMNS, Raw as MoveRaw, parse_move, read_raw as read_move_raw};
+use crate::transfer::moves::{
+    MOVE_COLUMNS, Raw as MoveRaw, parse_move, read_raw as read_move_raw, with_branch_note,
+};
 
 fn move_of(row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Option<MoveRaw>> {
     let transfer: Option<String> = row.get(start)?;
@@ -35,7 +37,9 @@ pub fn list_sql() -> String {
         c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS},
         (SELECT a.parent_conversation_id FROM agent_creations a
          WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
-        c.acp_agent, c.pending_switch, c.account_id, {MOVE_COLUMNS}
+        c.acp_agent, c.pending_switch, c.account_id, {MOVE_COLUMNS},
+        (SELECT w.branch FROM worktrees w WHERE w.conversation_id = c.conversation_id
+         AND w.state <> 'removed')
      FROM conversations c LEFT JOIN chat_moves m ON m.conversation_id = c.conversation_id
         AND m.direction = COALESCE((SELECT 'to' FROM chat_moves x
             WHERE x.conversation_id = c.conversation_id AND x.direction = 'to'), 'from')
@@ -87,6 +91,7 @@ pub async fn list_conversations(
                         row.get::<_, Option<String>>(24)?,
                         row.get::<_, Option<String>>(25)?,
                         move_of(row, 26)?,
+                        row.get::<_, Option<String>>(31)?,
                     ),
                 ))
             })?;
@@ -103,7 +108,7 @@ pub async fn list_conversations(
                     status_columns,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks, started_by, acp_agent, pending, account, chat_move),
+                    (output_seq, marks, started_by, acp_agent, pending, account, chat_move, branch),
                 ) = row?;
 
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
@@ -124,8 +129,10 @@ pub async fn list_conversations(
 
                 let agent = AgentKey::from_columns(&harness, acp_agent, account)?;
 
+                let chat_id = ConversationId(parse_uuid(&id)?);
+
                 conversations.push(ConversationSummary {
-                    conversation_id: ConversationId(parse_uuid(&id)?),
+                    conversation_id: chat_id,
                     title,
                     status,
                     last_activity_at,
@@ -152,7 +159,10 @@ pub async fn list_conversations(
                     started_by: started_by
                         .map(|id| parse_uuid(&id).map(ConversationId))
                         .transpose()?,
-                    chat_move: chat_move.map(parse_move).transpose()?,
+                    chat_move: chat_move
+                        .map(parse_move)
+                        .transpose()?
+                        .map(|link| with_branch_note(link, chat_id, branch.as_deref())),
                     last_run_outcome: outcomes.remove(&id),
                     pending_ask: ask,
                 });

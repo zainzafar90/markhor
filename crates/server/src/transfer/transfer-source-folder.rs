@@ -8,6 +8,7 @@ use crate::git::remote::push_remote;
 use crate::git::repo::{commit_of, current_branch, git, require_repo};
 use crate::op_error::OpError;
 use crate::transfer::patch::{Patch, build_patch};
+use crate::transfer::source_remote::resolve_remote;
 
 pub enum FolderRead {
     Folder(FolderFacts),
@@ -58,6 +59,12 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
     let (patch_bytes, uncommitted_files) =
         match build_patch(cwd, request.scratch, request.patch_out).await? {
             Patch::Built { bytes, files } => (bytes, files),
+            Patch::LfsPointers => {
+                return Ok(refused(
+                    RefusalReason::PatchTooBig,
+                    "The uncommitted changes include Git LFS files; commit and push them first",
+                ));
+            }
             Patch::TooBig => {
                 return Ok(refused(
                     RefusalReason::PatchTooBig,
@@ -92,7 +99,10 @@ async fn remote_url(cwd: &Path, branch: &str) -> Result<Result<String, String>, 
                 "This repo has no remote to find it by on the other machine".to_owned(),
             ));
         }
-        Err(OpError::Rejected { message, .. }) => return Ok(Err(message)),
+        Err(OpError::Rejected { .. }) => match resolve_remote(cwd, branch).await? {
+            Ok(name) => name,
+            Err(why) => return Ok(Err(why)),
+        },
         Err(other) => return Err(other),
     };
 

@@ -37,4 +37,5 @@ pub const TRANSFER_TYPED: &[FixtureCheck] = &[
     ("transfer-finish-move", assert_round_trip::<FinishMove>),
     ("reply-transfer-inbox", assert_round_trip::<InboxStatus>),
     ("transfer-chat-move", assert_round_trip::<ChatMove>),
+    ("transfer-chat-move-noted", assert_round_trip::<ChatMove>),
 ];

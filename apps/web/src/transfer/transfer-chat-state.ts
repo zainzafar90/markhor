@@ -3,7 +3,7 @@ import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
 type ChatMoveNote =
   | { kind: "moving"; machine: string; transferId: string }
   | { kind: "moved-away"; machine: string; otherId: string | null }
-  | { kind: "moved-here"; machine: string };
+  | { kind: "moved-here"; machine: string; branchNote: string | null };
 
 /* null: an ordinary chat */
 export function chatMoveNote(link: ChatMove | undefined): ChatMoveNote | null {
@@ -12,7 +12,7 @@ export function chatMoveNote(link: ChatMove | undefined): ChatMoveNote | null {
   }
 
   if (link.direction === "from") {
-    return { kind: "moved-here", machine: link.machine };
+    return { kind: "moved-here", machine: link.machine, branchNote: link.branch_note };
   }
 
   return link.stage === "moving"

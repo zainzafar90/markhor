@@ -10,6 +10,7 @@ use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
 use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, scan_patch};
+use crate::transfer::patch_sections::split_sections;
 use crate::transfer::refusal::refused;
 
 /* isolated repo: no target config, filters, hooks */
@@ -150,8 +151,19 @@ pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Re
 
     check_targets(worktree, &paths, literals + patch.len() as u64)?;
 
+    let (staged, unstaged) = split_sections(&patch);
+
+    if let Some(staged) = staged {
+        write_files(worktree, scratch, staged).await?;
+        stage_index(worktree, staged).await?;
+    }
+
+    write_files(worktree, scratch, unstaged).await
+}
+
+async fn write_files(worktree: &Path, scratch: &Path, patch: &[u8]) -> Result<(), OpError> {
     let args = ["apply", "--binary", "--whitespace=nowarn", "-"];
-    let done = run_on(isolated(worktree, scratch, &args), &patch).await?;
+    let done = run_on(isolated(worktree, scratch, &args), patch).await?;
 
     match done.success {
         true => Ok(()),
@@ -159,6 +171,21 @@ pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Re
             &done,
             "The uncommitted changes do not apply there",
         )),
+    }
+}
+
+/* staged part also enters the index */
+async fn stage_index(worktree: &Path, patch: &[u8]) -> Result<(), OpError> {
+    let args = ["apply", "--cached", "--binary", "--whitespace=nowarn", "-"];
+    let mut git = command(Tool::Git, worktree, &args);
+
+    git.stdin(Stdio::piped());
+
+    let done = run_on(git, patch).await?;
+
+    match done.success {
+        true => Ok(()),
+        false => Err(rejected(&done, "The staged changes do not apply there")),
     }
 }
 
