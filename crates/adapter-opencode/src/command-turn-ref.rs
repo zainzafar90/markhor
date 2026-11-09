@@ -4,6 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 use serde_json::Value;
 
 use crate::drive::Driver;
+use crate::session_api::SessionApi;
 
 fn ids(messages: &[Value]) -> HashSet<String> {
     messages
@@ -26,19 +27,23 @@ fn command_message<'a>(
         .find(|id| !before.contains(*id) && !known(id))
 }
 
-impl Driver {
-    /* ids already stored; unknown means never adopt */
-    pub(crate) async fn mark_command_floor(&mut self) {
-        if !self.command {
-            return;
-        }
-
-        match self.api.messages().await {
-            Ok(messages) => self.command_before = Some(ids(&messages)),
-            Err(reason) => tracing::warn!(%reason, "no message boundary before command"),
-        }
+/* read before dispatch; unknown means never adopt */
+pub(crate) async fn command_floor(api: &SessionApi, command: bool) -> Option<HashSet<String>> {
+    if !command {
+        return None;
     }
 
+    match api.messages().await {
+        Ok(messages) => Some(ids(&messages)),
+        Err(reason) => {
+            tracing::warn!(%reason, "no message boundary before command");
+
+            None
+        }
+    }
+}
+
+impl Driver {
     /* a drop before delivery lost the id */
     pub(crate) fn adopt_command_turn(&mut self, messages: &[Value]) -> Option<AdapterEvent> {
         if !self.command_ref_due {
