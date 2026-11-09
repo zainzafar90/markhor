@@ -2,14 +2,16 @@
 
 mod support;
 
-use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
-use markhor_contract::adapter::ProbeError;
+use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan, Script, Step};
+use markhor_contract::adapter::{AdapterEvent, ProbeError, TurnEndStatus};
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, AgentCommandsReply};
+use markhor_contract::command::CommandStatus;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use serde_json::json;
 
 use support::client::Client;
+use support::flow::{send_new, wait_status};
 use support::server::TestServer;
 
 async fn chat(client: &Client) -> ConversationId {
@@ -80,4 +82,39 @@ async fn a_failed_read_is_unknown_with_a_reason_never_an_empty_list() {
     assert_eq!(failed.commands, None);
     assert_eq!(failed.problem.as_deref(), Some("agent would not start"));
     assert_eq!(missing.status, 404);
+}
+
+#[tokio::test]
+async fn a_mid_turn_list_from_the_agent_replaces_the_cached_one_without_a_probe() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let named = |name: &str| AgentCommand {
+        name: name.to_owned(),
+        description: None,
+        kind: AgentCommandKind::Command,
+    };
+
+    adapter
+        .probes
+        .push_commands(ProbePlan::Answer(Ok(vec![named("old")])));
+    adapter.push_script(
+        Script::new()
+            .step(Step::Emit(AdapterEvent::Commands(vec![named("fresh")])))
+            .end(TurnEndStatus::Completed, None),
+    );
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let id = chat(&client).await;
+
+    commands(&client, id).await;
+
+    let turn = send_new(&client, id, "go").await;
+
+    wait_status(&client, id, turn, CommandStatus::Completed).await;
+
+    let after = commands(&client, id).await;
+
+    assert_eq!(after.commands, Some(vec![named("fresh")]));
+    assert_eq!(adapter.probes.commands_asked(), 1);
 }

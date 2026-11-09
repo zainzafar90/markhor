@@ -180,6 +180,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         checkpoints,
         mcp: Default::default(),
         search_index: Default::default(),
+        commands: Default::default(),
     });
 
     Fixture {

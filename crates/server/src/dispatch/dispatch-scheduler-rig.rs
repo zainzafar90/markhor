@@ -62,6 +62,7 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
         attachments: AttachmentDir::open(root.path()).unwrap(),
         mcp: Default::default(),
         search_index: Default::default(),
+        commands: Default::default(),
     });
 
     (root, context)
