@@ -4,10 +4,12 @@ use std::time::Duration;
 use markhor_contract::adapter::{AdapterError, TurnHandle, TurnRequest};
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::harness::Harness;
+use markhor_contract::ids::RunId;
 
 use crate::dispatch::outcome::ended;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::process::own::{ProcessIdentity, owned_process};
+use crate::process::spawn_attempt::record_spawn_attempt;
 use crate::run::record::RunOutcome;
 
 const START_TIMEOUT: Duration = Duration::from_secs(30);
@@ -25,6 +27,24 @@ pub(super) fn check_turn(
     adapter
         .validate_turn(request)
         .map_err(|error| ended(RunEndStatus::Failed, start_error_text(&error)))
+}
+
+/* nothing is spawned unless this commits */
+pub(super) async fn note_spawn_attempt(
+    ctx: &Arc<Dispatcher>,
+    run_id: RunId,
+) -> Result<(), RunOutcome> {
+    ctx.store
+        .write(move |tx| record_spawn_attempt(tx, run_id))
+        .await
+        .map_err(|error| {
+            tracing::error!(%run_id, %error, "spawn attempt not recorded; agent not started");
+
+            ended(
+                RunEndStatus::Failed,
+                "The server could not record the start, so the agent was not started.".to_owned(),
+            )
+        })
 }
 
 pub(super) async fn start_turn(

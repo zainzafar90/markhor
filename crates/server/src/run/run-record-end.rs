@@ -13,6 +13,7 @@ use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::process::record::clear_process;
+use crate::process::spawn_attempt::clear_spawn_attempt;
 use crate::question::expire::expire_run_questions;
 use crate::queue::state::pause_queue;
 use crate::run::end_status::end_status_text;
@@ -22,6 +23,7 @@ use crate::run::steer::settle_missed_steers;
 /* dispatch step 4: end, then pause unless completed */
 pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> Result<(), OpError> {
     clear_process(conn, scope.run_id)?;
+    clear_spawn_attempt(conn, scope.run_id)?;
 
     record_end_keeping_process(conn, scope, outcome)
 }
