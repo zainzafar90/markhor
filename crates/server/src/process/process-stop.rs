@@ -135,6 +135,9 @@ pub fn signal_group(pgid: libc::pid_t, signal: libc::c_int) -> Result<bool, Stri
 
     match error.raw_os_error() {
         Some(libc::ESRCH) => Ok(false),
+        /* macOS: a zombie-only group refuses signals */
+        #[cfg(target_os = "macos")]
+        Some(libc::EPERM) => Ok(false),
         _ => Err(format!("signal {signal} to group {pgid} failed: {error}")),
     }
 }

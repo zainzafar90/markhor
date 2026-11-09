@@ -30,6 +30,22 @@ fn an_unreaped_zombie_is_not_a_running_group() {
     assert_eq!(alive, Ok(false));
 }
 
+#[test]
+fn signalling_a_group_whose_leader_already_exited_is_not_an_error() {
+    let mut child = std::process::Command::new("true")
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let group = child.id() as libc::pid_t;
+
+    std::thread::sleep(Duration::from_millis(300));
+
+    let sent = signal_group(group, libc::SIGTERM);
+
+    child.wait().unwrap();
+    assert!(sent.is_ok(), "{sent:?}");
+}
+
 /* a group that ignores SIGTERM */
 fn stubborn_group() -> (std::process::Child, u32, String) {
     let child = std::process::Command::new("sh")
