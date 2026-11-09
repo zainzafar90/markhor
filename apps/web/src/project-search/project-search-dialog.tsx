@@ -11,11 +11,12 @@ import { deviceStorage } from "../settings/device-storage.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import { hasCommand } from "../find/find-keys.ts";
 import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
+import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectSearchHead } from "./project-search-head.tsx";
 import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
-import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
+import { flatHits, searchScope, statusNote, whereLabel } from "./project-search-model.ts";
 import { hitRoot, rootLookup, openLinked, runOpen } from "./project-search-open.ts";
 import { useProjectSearch, useProjectSearchFiles } from "./use-project-search.ts";
 import "../styles/project-search.css";
@@ -23,6 +24,7 @@ import "../styles/project-search.css";
 type ProjectSearchDialogProps = {
   envKey: string;
   conversationId: string;
+  index: WorkspaceIndex;
   onOpenFile(path: string, line: number | null, rootId?: string): void;
   onClose(): void;
 };
@@ -156,7 +158,11 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
         listId={listId}
         activeId={current ? optionId(active) : undefined}
         input={view.input}
-        where={whereLabel(results, session.environment.label)}
+        where={whereLabel(
+          results,
+          session.environment.label,
+          searchScope(props.index, props.envKey, props.conversationId),
+        )}
         onInput={(input) => {
           setOpenNote(null);
           setInput(input);

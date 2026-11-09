@@ -1,6 +1,7 @@
 import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
 import { mentionPath } from "../files/file-actions.ts";
 import { refLabel } from "../file-links/file-link-scan.ts";
+import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import type { SearchView } from "./project-search-store.ts";
 
 export type FlatHit = {
@@ -41,19 +42,36 @@ export function insertSnippet(hit: FlatHit, root: string | null): string | null 
   return `\`${refLabel({ path, line: hit.line, endLine: null, column: null })}\``;
 }
 
-export function folderLabel(root: string, machine: string): string {
-  const name = root.split("/").filter(Boolean).at(-1) ?? "/";
+/* worktree folders are id-named; use project and branch */
+export function searchScope(index: WorkspaceIndex, envKey: string, chatId: string): string | null {
+  const summary = index.chat(chatId)?.summary;
+  const project = summary?.project_id ? index.project(envKey, summary.project_id) : null;
+  const worktree = summary?.worktree_id ? index.worktree(envKey, summary.worktree_id) : null;
+
+  if (project === null) {
+    return null;
+  }
+
+  return worktree === null ? project.name : `${project.name} · ${worktree.branch}`;
+}
+
+export function folderLabel(root: string, machine: string, scope: string | null = null): string {
+  const name = scope ?? root.split("/").filter(Boolean).at(-1) ?? "/";
 
   return `${name} on ${machine}`;
 }
 
 /* atLeast: per-file cap hit; total is a floor */
-export function whereLabel(results: ProjectSearchResults | null, machine: string): string {
+export function whereLabel(
+  results: ProjectSearchResults | null,
+  machine: string,
+  scope: string | null = null,
+): string {
   if (results === null) {
     return machine;
   }
 
-  const where = folderLabel(results.root, machine);
+  const where = folderLabel(results.root, machine, scope);
 
   return results.indexing ? `${where} · indexing` : where;
 }

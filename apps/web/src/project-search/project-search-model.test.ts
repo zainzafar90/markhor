@@ -109,6 +109,7 @@ test("the folder label names the folder and the machine", () => {
 test("the where label quietly adds indexing only while the folder is being indexed", () => {
   assert.equal(whereLabel(null, "vps"), "vps");
   assert.equal(whereLabel(results(), "vps"), "markhor on vps");
+  assert.equal(whereLabel(results(), "vps", "markhor · fix-x"), "markhor · fix-x on vps");
   assert.equal(whereLabel(results({ indexing: true }), "vps"), "markhor on vps · indexing");
 });
 
