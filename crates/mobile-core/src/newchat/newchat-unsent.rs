@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use markhor_contract::harness::Harness;
@@ -78,6 +79,10 @@ impl Session {
 
         note_held(&mut snapshot.cards, &saved);
         note_held(&mut snapshot.shelf, &saved);
+        /* card ids must be unique per list */
+        let mut seen: HashSet<String> = snapshot.cards.iter().map(|card| card.id.clone()).collect();
+
+        unsent.retain(|card| seen.insert(card.id.clone()));
         unsent.append(&mut snapshot.cards);
         snapshot.cards = unsent;
 
