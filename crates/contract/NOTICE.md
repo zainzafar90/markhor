@@ -25,3 +25,4 @@ A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYR
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
+- `src/project.rs` (`default_acp_agent`, `default_account_id`, `absent_or_null`): a per-project default chat agent and account, absent for unchanged and null for cleared on update (from T3 Code `packages/contracts/src/project.ts`, `defaultModelSelection`), Copyright (c) 2026 T3 Tools Inc., MIT License. Ours stores an ACP agent id and an account id, not a model selection.

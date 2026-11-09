@@ -24,20 +24,6 @@ pub fn acp_choice(
     }
 }
 
-pub fn picked_acp_choice(
-    harness: Option<Harness>,
-    requested: Option<&AcpAgentId>,
-    adapters: &Adapters,
-) -> Result<Option<AcpAgentId>, OpError> {
-    match (harness, requested) {
-        (Some(harness), _) => acp_choice(harness, requested, adapters),
-        (None, Some(_)) => Err(OpError::invalid(
-            "acp_agent needs the acp harness to be chosen",
-        )),
-        (None, None) => Ok(None),
-    }
-}
-
 pub fn refuse_bare_acp(harness: Harness, place: &str) -> Result<(), OpError> {
     match harness {
         Harness::Acp => Err(OpError::invalid(format!(

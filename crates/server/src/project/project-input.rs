@@ -35,6 +35,11 @@ pub fn chosen_harness(adapters: &Adapters, harness: Option<Harness>) -> Result<H
 
     refuse_bare_acp(harness, "a project default")?;
 
+    enabled_harness(adapters, harness)
+}
+
+/* update only: acp needs its default agent */
+pub fn enabled_harness(adapters: &Adapters, harness: Harness) -> Result<Harness, OpError> {
     if adapters.get(harness).is_none() {
         return Err(OpError::rejected(
             ErrorCode::Unsupported,

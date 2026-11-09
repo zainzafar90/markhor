@@ -7,7 +7,8 @@ use markhor_contract::project::{ProjectReply, ReferenceDir, UpdateProject};
 use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;
 use crate::project::create::ProjectContext;
-use crate::project::input::{chosen_harness, display_name};
+use crate::project::defaults::{apply, check_fit, checked_acp_default, touches_defaults};
+use crate::project::input::{display_name, enabled_harness};
 use crate::project::paths::{WorkspaceRoots, path_text};
 use crate::project::record::project_reply;
 use crate::project::row::{facts_of, live_project, update_project as store_update};
@@ -21,15 +22,19 @@ pub async fn update_project(
     project_id: ProjectId,
     body: UpdateProject,
 ) -> Result<ProjectReply, OpError> {
-    if body.name.is_none() && body.default_harness.is_none() && body.references.is_none() {
+    let judged = touches_defaults(&body);
+
+    if body.name.is_none() && !judged && body.references.is_none() {
         return Err(OpError::invalid("give at least one field to change"));
     }
 
     let name = body.name.as_deref().map(display_name).transpose()?;
     let harness = body
         .default_harness
-        .map(|harness| chosen_harness(ctx.adapters, Some(harness)))
+        .map(|harness| enabled_harness(ctx.adapters, harness))
         .transpose()?;
+
+    checked_acp_default(ctx.adapters, &body.default_acp_agent)?;
     let current = ctx
         .store
         .read(move |conn| live_project(conn, project_id))
@@ -39,6 +44,7 @@ pub async fn update_project(
         .map(|list| checked_references(ctx.roots, Path::new(&current.path), list))
         .transpose()?;
     let meta = ctx.store.meta();
+    let (agent, account) = (body.default_acp_agent, body.default_account_id);
 
     ctx.store
         .write(move |tx| {
@@ -49,6 +55,11 @@ pub async fn update_project(
             after.name = name.unwrap_or(after.name);
             after.default_harness = harness.unwrap_or(after.default_harness);
             after.references = references.unwrap_or(after.references);
+            apply(&mut after, agent.clone(), account);
+
+            if judged {
+                check_fit(tx, &after)?;
+            }
 
             if after == before {
                 return Ok(project_reply(meta, true, project));

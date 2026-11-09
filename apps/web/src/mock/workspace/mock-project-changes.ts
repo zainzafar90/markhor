@@ -86,8 +86,28 @@ function referenceProblem(
   return null;
 }
 
+function defaultsUnchanged(project: MockProject, body: UpdateProject): boolean {
+  return (
+    (body.default_acp_agent === undefined ||
+      (body.default_acp_agent ?? undefined) === project.default_acp_agent) &&
+    (body.default_account_id === undefined ||
+      (body.default_account_id ?? undefined) === project.default_account_id)
+  );
+}
+
+function applyDefaults(project: MockProject, body: UpdateProject): void {
+  if (body.default_acp_agent !== undefined) {
+    project.default_acp_agent = body.default_acp_agent ?? undefined;
+  }
+
+  if (body.default_account_id !== undefined) {
+    project.default_account_id = body.default_account_id ?? undefined;
+  }
+}
+
 function unchanged(project: MockProject, body: UpdateProject): boolean {
   return (
+    defaultsUnchanged(project, body) &&
     (body.name === null || body.name === project.name) &&
     (body.default_harness === null || body.default_harness === project.default_harness) &&
     (body.references === null ||
@@ -106,7 +126,12 @@ export function updateMockProject(
     return rejection(journal, "not_found", "unknown project");
   }
 
-  if (body.name === null && body.default_harness === null && body.references === null) {
+  if (
+    body.name === null &&
+    body.default_harness === null &&
+    body.references === null &&
+    defaultsUnchanged(project, body)
+  ) {
     return rejection(journal, "invalid", "nothing to update");
   }
 
@@ -138,6 +163,7 @@ export function updateMockProject(
   project.name = body.name ?? project.name;
   project.default_harness = body.default_harness ?? project.default_harness;
   project.references = body.references ?? project.references;
+  applyDefaults(project, body);
   emitWorkspace(journal, null, { type: "project.updated", data: projectOf(project) });
 
   return ok(200, {

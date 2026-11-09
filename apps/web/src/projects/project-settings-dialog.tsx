@@ -12,6 +12,7 @@ import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
+import { ProjectChatDefaults, type ChatDefaults } from "./project-chat-defaults.tsx";
 import { displayNameProblem, hintProblem, keepsReferences } from "./project-rules.ts";
 import { ReferenceEditor } from "./reference-editor.tsx";
 import { RemoveProject } from "./remove-project.tsx";
@@ -22,13 +23,39 @@ function changes(
   name: string,
   harness: Harness,
   references: ReferenceDir[],
+  defaults: ChatDefaults,
 ): UpdateProject {
   return {
+    ...defaultChanges(project, defaults),
     name: name === project.name ? null : name,
     default_harness: harness === project.default_harness ? null : harness,
     references:
       JSON.stringify(references) === JSON.stringify(project.references) ? null : references,
   };
+}
+
+/* absent: unchanged; null: cleared */
+function defaultChanges(
+  project: Project,
+  defaults: ChatDefaults,
+): Pick<UpdateProject, "default_acp_agent" | "default_account_id"> {
+  const agent = project.default_acp_agent ?? null;
+  const account = project.default_account_id ?? null;
+
+  return {
+    ...(defaults.acpAgent === agent ? {} : { default_acp_agent: defaults.acpAgent }),
+    ...(defaults.accountId === account ? {} : { default_account_id: defaults.accountId }),
+  };
+}
+
+function nothingChanged(body: UpdateProject): boolean {
+  return (
+    body.name === null &&
+    body.default_harness === null &&
+    body.references === null &&
+    body.default_acp_agent === undefined &&
+    body.default_account_id === undefined
+  );
 }
 
 export function ProjectSettingsDialog(props: {
@@ -71,6 +98,10 @@ function SettingsForm(props: {
   const { project, session } = props;
   const [name, setName] = useState(project.name);
   const [harness, setHarness] = useState<Harness>(project.default_harness);
+  const [defaults, setDefaults] = useState<ChatDefaults>({
+    acpAgent: project.default_acp_agent ?? null,
+    accountId: project.default_account_id ?? null,
+  });
   const [references, setReferences] = useState<ReferenceDir[]>(project.references);
   const { state, submit } = useProjectSubmit(session, props.onClose);
   const { environment } = useSyncExternalStore(session.sync.subscribe, session.sync.snapshot);
@@ -80,9 +111,9 @@ function SettingsForm(props: {
   function save(event: FormEvent): void {
     event.preventDefault();
 
-    const body = changes(project, name, harness, references);
+    const body = changes(project, name, harness, references, defaults);
 
-    if (body.name === null && body.default_harness === null && body.references === null) {
+    if (nothingChanged(body)) {
       props.onClose();
       return;
     }
@@ -110,6 +141,12 @@ function SettingsForm(props: {
         value={harness}
         allowDefault={false}
         onChange={(next) => next && setHarness(next)}
+      />
+      <ProjectChatDefaults
+        session={session}
+        harness={harness}
+        value={defaults}
+        onChange={setDefaults}
       />
       <details className="project-more">
         <summary>More</summary>

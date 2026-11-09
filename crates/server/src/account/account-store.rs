@@ -60,7 +60,7 @@ pub fn find(conn: &Connection, id: AccountId) -> Result<Option<AccountRow>, OpEr
     raw.map(into_row).transpose()
 }
 
-pub fn require_active(conn: &Connection, id: AccountId) -> Result<AccountRow, OpError> {
+pub fn find_active(conn: &Connection, id: AccountId) -> Result<Option<AccountRow>, OpError> {
     let raw = conn
         .query_row(
             &format!("SELECT {COLUMNS} FROM accounts WHERE account_id = ?1 AND removed_at IS NULL"),
@@ -69,9 +69,11 @@ pub fn require_active(conn: &Connection, id: AccountId) -> Result<AccountRow, Op
         )
         .optional()?;
 
-    raw.map(into_row)
-        .transpose()?
-        .ok_or_else(|| OpError::not_found("no such account"))
+    raw.map(into_row).transpose()
+}
+
+pub fn require_active(conn: &Connection, id: AccountId) -> Result<AccountRow, OpError> {
+    find_active(conn, id)?.ok_or_else(|| OpError::not_found("no such account"))
 }
 
 pub fn list_active(conn: &Connection) -> Result<Vec<AccountRow>, OpError> {

@@ -13,6 +13,7 @@ use crate::conversation::new_chat::{NewChat, insert};
 use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
+use crate::project::defaults::chat_account;
 use crate::scripts::process::ScriptJob;
 use crate::scripts::start::begin_setup;
 use crate::store::open::EnvironmentMeta;
@@ -66,7 +67,7 @@ pub fn insert_project_chat(
         worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
         subagents: requested_subagents(body.subagents, harness),
         acp_agent: acp_agent.clone(),
-        account_id: None,
+        account_id: chat_account(tx, &project, harness)?,
     };
 
     insert(tx, meta, &NewChat::from(body), &stored, &at)?;

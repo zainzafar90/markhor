@@ -9,6 +9,7 @@ use crate::conversation::existing::{replay, require_enabled};
 pub use crate::conversation::project_insert::insert_project_chat;
 use crate::dispatch::folder_locks::FolderGuard;
 use crate::op_error::OpError;
+use crate::project::defaults::chat_acp_agent;
 use crate::project::row::{find_project, live_project};
 use crate::worktree::add::{AddRequest, add_named_worktree};
 use crate::worktree::config::{env_copy_of, load_config};
@@ -66,7 +67,8 @@ pub async fn create_project_chat(
 
     require_enabled(ctx.adapters.get(harness).is_some(), harness)?;
 
-    let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
+    let requested = chat_acp_agent(body.acp_agent.as_ref(), harness, &project);
+    let acp_agent = acp_choice(harness, requested.as_ref(), ctx.adapters)?;
     let body = with_defaults(body, defaults);
 
     let mode = body.mode.unwrap_or(ConversationMode::InFolder);

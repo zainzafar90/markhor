@@ -99,3 +99,35 @@ async fn an_acp_task_without_an_agent_or_an_agent_without_acp_is_refused() {
     );
     assert!(create(None, Some(id("hermes"))).await.is_err());
 }
+
+#[tokio::test]
+async fn a_project_with_an_acp_default_needs_no_agent_on_its_tasks() {
+    let (_dir, store, _, _) = rig().await;
+    let project = ProjectId::new_v7();
+
+    store
+        .write(move |tx| {
+            tx.execute(
+                "INSERT INTO projects (project_id, name, path, default_harness, created_at,
+                     last_active_at, default_acp_agent) VALUES (?1, 'p', '/tmp', 'acp', 'now',
+                     'now', 'hermes')",
+                [project.to_string()],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+
+    for harness in [None, Some(Harness::Acp)] {
+        create_task(
+            &store,
+            std::sync::Arc::new(adapters()),
+            acp_body(project, harness, None),
+            ScheduleCreator::Person,
+            NOW,
+        )
+        .await
+        .unwrap();
+    }
+}

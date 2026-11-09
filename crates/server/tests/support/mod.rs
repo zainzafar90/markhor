@@ -138,6 +138,8 @@ pub mod schema_undo_merge_methods;
 pub mod schema_undo_name_bytes;
 #[path = "test-schema-undo-pr-drafts.rs"]
 pub mod schema_undo_pr_drafts;
+#[path = "test-schema-undo-project-defaults.rs"]
+pub mod schema_undo_project_defaults;
 #[path = "test-schema-undo-push-owners.rs"]
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]

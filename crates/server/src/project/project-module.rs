@@ -4,6 +4,8 @@ pub mod browse;
 pub mod chat;
 #[path = "project-create.rs"]
 pub mod create;
+#[path = "project-defaults.rs"]
+pub mod defaults;
 #[path = "page-cursor.rs"]
 pub mod cursor;
 #[path = "project-input.rs"]

@@ -10,6 +10,7 @@ use markhor_contract::chat_group::CreateChatGroup;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::project::ProjectReply;
 use markhor_contract::reply::EnvironmentInfo;
 use markhor_contract::schedule_plan::ScheduleTarget;
 use markhor_contract::schedule_task::CreateScheduleTask;
@@ -153,4 +154,12 @@ fn an_acp_agent_without_a_status_still_parses() {
     let info: EnvironmentInfo = legacy("environment-before-acp-status");
 
     assert_eq!(info.acp_agents[0].status, None);
+}
+
+#[test]
+fn a_project_without_chat_defaults_still_parses() {
+    let reply: ProjectReply = legacy("reply-project-before-defaults");
+
+    assert_eq!(reply.project.default_acp_agent, None);
+    assert_eq!(reply.project.default_account_id, None);
 }

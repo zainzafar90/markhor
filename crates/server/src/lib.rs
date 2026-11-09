@@ -200,3 +200,5 @@ pub use store::schema::SCHEMA_VERSION;
 pub use store::schema_agent_updates::V_AGENT_UPDATES;
 pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_create_fetch::V_CREATE_FETCH;
+pub use store::schema_project_defaults::V_PROJECT_DEFAULTS;
+pub use store::schema_run_retries::V_RUN_RETRIES;

@@ -11,6 +11,7 @@ import { readEvent } from "./run/event-contract.ts";
 import { readTurnList } from "./git/turn-diff-contract.ts";
 import { readTodoListReply } from "./run/todo-contract.ts";
 import { readBlockPage } from "./run/block-contract.ts";
+import { readProjectReply } from "./workspace/project-contract.ts";
 
 const LEGACY_DIR = new URL("../../../../crates/contract/fixtures/legacy/", import.meta.url);
 
@@ -77,4 +78,11 @@ test("a group without ACP agents reads as none", () => {
   const body = readCreateChatGroup(legacy("chat-group-create-before-acp-agent.json"));
 
   assert.ok(body.targets.every((target) => target.acp_agent === undefined));
+});
+
+test("a project without chat defaults reads as having none", () => {
+  const reply = readProjectReply(legacy("reply-project-before-defaults.json"));
+
+  assert.equal(reply.project.default_acp_agent, undefined);
+  assert.equal(reply.project.default_account_id, undefined);
 });

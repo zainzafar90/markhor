@@ -1,4 +1,11 @@
-import { readExact, readOptionalStr, readUuid, type Reader } from "../contract-reader.ts";
+import {
+  readExact,
+  readNullableUuid,
+  readOptionalStr,
+  readUuid,
+  type Reader,
+} from "../contract-reader.ts";
+import { readAcpAgentId } from "../agent/acp-agent-contract.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
 /* closed to edit tools; path is absolute */
@@ -9,6 +16,10 @@ export type ProjectFacts = {
   name: string;
   path: string;
   default_harness: Harness;
+  /* ported from T3 Code (MIT): packages/contracts/src/project.ts */
+  /* absent: none; the account is the Default one */
+  default_acp_agent?: string;
+  default_account_id?: string;
   references: ReferenceDir[];
 };
 
@@ -30,11 +41,13 @@ export type CloneProject = {
   default_harness: Harness | null;
 };
 
-/* null leaves a field unchanged */
+/* null unchanged; default fields: null clears */
 export type UpdateProject = {
   name: string | null;
   default_harness: Harness | null;
   references: ReferenceDir[] | null;
+  default_acp_agent?: string | null;
+  default_account_id?: string | null;
 };
 
 export type ProjectReply = { environment_id: string; replayed: boolean; project: Project };
@@ -65,7 +78,21 @@ function factsOf(reader: Reader): ProjectFacts {
     name: reader.str("name"),
     path: reader.str("path"),
     default_harness: reader.oneOf("default_harness", HARNESSES),
+    ...readDefaults(reader),
     references: readReferences(reader, "references"),
+  };
+}
+
+function readDefaults(
+  reader: Reader,
+): Pick<ProjectFacts, "default_acp_agent" | "default_account_id"> {
+  return {
+    ...(reader.raw("default_acp_agent") === undefined
+      ? {}
+      : { default_acp_agent: readAcpAgentId(reader, "default_acp_agent") }),
+    ...(reader.raw("default_account_id") === undefined
+      ? {}
+      : { default_account_id: readUuid(reader, "default_account_id") }),
   };
 }
 
@@ -126,14 +153,38 @@ export function readCloneProject(value: unknown): CloneProject {
 }
 
 export function readUpdateProject(value: unknown): UpdateProject {
-  const body = readExact(value, "update_project", [], ["name", "default_harness", "references"]);
+  const body = readExact(
+    value,
+    "update_project",
+    [],
+    ["name", "default_harness", "references", "default_acp_agent", "default_account_id"],
+  );
   const references = body.raw("references");
 
   return {
+    ...readDefaultChanges(body),
     name: readOptionalStr(body, "name"),
     default_harness: body.nullableOneOf("default_harness", HARNESSES),
     references:
       references === undefined || references === null ? null : readReferences(body, "references"),
+  };
+}
+
+function readDefaultChanges(
+  body: Reader,
+): Pick<UpdateProject, "default_acp_agent" | "default_account_id"> {
+  return {
+    ...(body.raw("default_acp_agent") === undefined
+      ? {}
+      : {
+          default_acp_agent:
+            body.raw("default_acp_agent") === null
+              ? null
+              : readAcpAgentId(body, "default_acp_agent"),
+        }),
+    ...(body.raw("default_account_id") === undefined
+      ? {}
+      : { default_account_id: readNullableUuid(body, "default_account_id") }),
   };
 }
 

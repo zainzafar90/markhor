@@ -27,6 +27,12 @@ export function projectOf(project: MockProject): Project {
     name: project.name,
     path: project.path,
     default_harness: project.default_harness,
+    ...(project.default_acp_agent === undefined
+      ? {}
+      : { default_acp_agent: project.default_acp_agent }),
+    ...(project.default_account_id === undefined
+      ? {}
+      : { default_account_id: project.default_account_id }),
     references: project.references,
     created_at: project.created_at,
     last_active_at: project.last_active_at,

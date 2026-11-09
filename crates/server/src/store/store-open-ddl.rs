@@ -24,6 +24,7 @@ use crate::store::schema_marks::MARKS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
+use crate::store::schema_project_defaults::add_project_defaults;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
@@ -113,6 +114,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
 
     add_tool_facts(tx)?;
     add_name_bytes(tx)?;
+    add_project_defaults(tx)?;
 
     Ok(())
 }

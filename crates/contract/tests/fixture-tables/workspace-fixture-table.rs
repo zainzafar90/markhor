@@ -34,7 +34,12 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("project-open", assert_round_trip::<OpenProject>),
     ("project-clone", assert_round_trip::<CloneProject>),
     ("project-update", assert_round_trip::<UpdateProject>),
+    (
+        "project-update-defaults",
+        assert_round_trip::<UpdateProject>,
+    ),
     ("reply-project", assert_round_trip::<ProjectReply>),
+    ("reply-project-defaults", assert_round_trip::<ProjectReply>),
     ("project-list", assert_round_trip::<ProjectList>),
     ("browse-page", assert_round_trip::<BrowsePage>),
     ("worktree-list", assert_round_trip::<WorktreeList>),

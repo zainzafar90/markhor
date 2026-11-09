@@ -111,3 +111,34 @@ test("update replaces references, validates them and replays no-ops", async () =
   assert.equal(errorOf(await update([{ path: "/tmp", hint: null }])), "path_outside_home");
   assert.equal(errorOf(await update([reference, reference])), "invalid");
 });
+
+test("update stores chat defaults and null clears them", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const id = uuidV7();
+  const account = uuidV7();
+
+  value(await api.createProject({ project_id: id, name: "site", default_harness: null }));
+
+  const set = value(
+    await api.updateProject(id, {
+      name: null,
+      default_harness: null,
+      references: null,
+      default_acp_agent: "hermes",
+      default_account_id: account,
+    }),
+  );
+  assert.equal(set.project.default_acp_agent, "hermes");
+  assert.equal(set.project.default_account_id, account);
+
+  const cleared = value(
+    await api.updateProject(id, {
+      name: null,
+      default_harness: null,
+      references: null,
+      default_account_id: null,
+    }),
+  );
+  assert.equal(cleared.project.default_account_id, undefined);
+  assert.equal(cleared.project.default_acp_agent, "hermes");
+});
