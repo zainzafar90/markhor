@@ -4,6 +4,7 @@ import type { SettingStorage } from "./device-storage.ts";
 type ShortcutsFile = {
   read(): Promise<string | null>;
   write(text: string | null): Promise<void>;
+  hydrate?(local: string | null): Promise<string | null>;
 };
 
 /* null in browsers */
@@ -19,7 +20,7 @@ const SAVE_LOCK = "markhor.shortcuts.save";
 
 /* one file touch at a time across windows */
 export function withSaveLock<T>(work: () => Promise<T>): Promise<T> {
-  if (typeof navigator === "undefined" || navigator.locks === undefined) {
+  if (!hasWebLocks()) {
     return work();
   }
 
@@ -28,7 +29,37 @@ export function withSaveLock<T>(work: () => Promise<T>): Promise<T> {
 
 /* the file wins over web storage */
 export function hydrateShortcutFile(storage: SettingStorage | null, key: string): Promise<void> {
-  return withSaveLock(() => hydrate(storage, key));
+  if (hasWebLocks()) {
+    return withSaveLock(() => hydrate(storage, key));
+  }
+
+  return hydrateInShell(storage, key);
+}
+
+function hasWebLocks(): boolean {
+  return typeof navigator !== "undefined" && navigator.locks !== undefined;
+}
+
+/* insecure origins lack Web Locks; the shell serializes */
+async function hydrateInShell(storage: SettingStorage | null, key: string): Promise<void> {
+  const file = shortcutsFile();
+
+  if (file?.hydrate === undefined || storage === null) {
+    return hydrate(storage, key);
+  }
+
+  const local = storage.getItem(key);
+
+  try {
+    const text = await file.hydrate(local);
+
+    /* a save landed meanwhile; it is newer */
+    if (text !== null && storage.getItem(key) === local) {
+      storage.setItem(key, text);
+    }
+  } catch (error) {
+    console.warn("markhor: shortcuts file unavailable", error);
+  }
 }
 
 async function hydrate(storage: SettingStorage | null, key: string): Promise<void> {

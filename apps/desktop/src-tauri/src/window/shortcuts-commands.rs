@@ -30,3 +30,12 @@ pub fn shell_shortcuts_write(
 ) -> Result<(), String> {
     shortcuts_file::write(&file_for(&webview, &shell)?, text.as_deref())
 }
+
+#[tauri::command]
+pub fn shell_shortcuts_hydrate(
+    webview: Webview,
+    shell: State<'_, Shell>,
+    local: Option<String>,
+) -> Result<Option<String>, String> {
+    shortcuts_file::hydrate(&file_for(&webview, &shell)?, local.as_deref())
+}

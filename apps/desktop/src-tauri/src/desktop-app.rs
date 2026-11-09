@@ -165,7 +165,8 @@ pub fn run() -> tauri::Result<()> {
             folder::folder_reveal,
             editor::editor_open,
             shortcuts::shell_shortcuts_read,
-            shortcuts::shell_shortcuts_write
+            shortcuts::shell_shortcuts_write,
+            shortcuts::shell_shortcuts_hydrate
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;
