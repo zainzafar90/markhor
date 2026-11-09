@@ -5,12 +5,13 @@ use markhor_contract::ids::ProjectId;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
-use crate::checkpoint::restore_log::{RestoreRow, chat_place, restores_in};
+use crate::checkpoint::restore_log::{RestoreRow, chat_place, restores_in, settle_restore};
 use crate::checkpoint::restore_scope::validate_scope;
 use crate::checkpoint::restore_steps::PUT_BACK_BUDGET;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
 use crate::op_error::OpError;
+use crate::rewind::interrupted::note_interrupted;
 
 impl Checkpoints {
     /* boot: unfinished restores revert to their prior state */
@@ -86,12 +87,25 @@ impl Checkpoints {
 
         self.put_back(&store, root, row, Some(barriers)).await?;
 
-        let state = if row.state == "undoing" {
-            "undone"
-        } else {
-            "recovered"
-        };
+        if row.state == "undoing" {
+            return self.settle(&row.restore_id, "undone", None).await;
+        }
 
-        self.settle(&row.restore_id, state, None).await
+        self.settle_interrupted(&row.restore_id).await
+    }
+
+    /* one write: row state and the journaled notice */
+    async fn settle_interrupted(&self, id: &str) -> Result<(), OpError> {
+        let id = id.to_owned();
+        let meta = self.inner.store.meta();
+
+        self.inner
+            .store
+            .write(move |tx| {
+                settle_restore(tx, &id, "recovered", None)?;
+
+                note_interrupted(tx, meta, &id)
+            })
+            .await
     }
 }

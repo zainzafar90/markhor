@@ -54,6 +54,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
         event @ (Event::ConversationRewound(_)
         | Event::ConversationRewindUndone { .. }
+        | Event::ConversationRewindInterrupted { .. }
         | Event::ConversationForked(_)
         | Event::RunNativeTurn { .. }) => replay_rewind_event(conn, &row, event),
         Event::ConversationImported(imported) => {

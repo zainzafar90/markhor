@@ -41,12 +41,14 @@ export type Forked = {
 export type RewindEventBody =
   | { type: "conversation.rewound"; data: Rewound }
   | { type: "conversation.rewind_undone"; data: { rewind_id: string } }
+  | { type: "conversation.rewind_interrupted"; data: { restore_id: string } }
   | { type: "conversation.forked"; data: Forked }
   | { type: "run.native_turn"; data: { turn_ref: string } };
 
 const REWIND_EVENT_TYPES = [
   "conversation.rewound",
   "conversation.rewind_undone",
+  "conversation.rewind_interrupted",
   "conversation.forked",
   "run.native_turn",
 ] as const satisfies readonly RewindEventBody["type"][];
@@ -149,6 +151,12 @@ export function readRewindEvent(
       return {
         type,
         data: { rewind_id: readUuid(readExact(value, path, ["rewind_id"]), "rewind_id") },
+      };
+    }
+    case "conversation.rewind_interrupted": {
+      return {
+        type,
+        data: { restore_id: readUuid(readExact(value, path, ["restore_id"]), "restore_id") },
       };
     }
     case "conversation.forked": {

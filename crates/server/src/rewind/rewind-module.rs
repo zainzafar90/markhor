@@ -14,6 +14,8 @@ pub mod fork_replay;
 pub mod fork_tail;
 #[path = "rewind-hide.rs"]
 pub mod hide;
+#[path = "rewind-interrupted.rs"]
+pub mod interrupted;
 #[path = "rewind-native.rs"]
 pub mod native;
 #[path = "rewind-plan.rs"]

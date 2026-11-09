@@ -150,3 +150,21 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
         BlockKind::AssistantText { .. }
     ));
 }
+
+#[test]
+fn an_interrupted_rewind_folds_to_a_notice_once() {
+    let mut index = BlockIndex::default();
+    let event = envelope(
+        3,
+        None,
+        "conversation.rewind_interrupted",
+        json!({"restore_id": "01920000-0000-7000-8000-00000000f001"}),
+    );
+
+    assert_eq!(apply(&mut index, &event).len(), 1);
+    assert!(apply(&mut index, &event).is_empty());
+    assert!(matches!(
+        &index.get("rewind-interrupted:3").unwrap().kind,
+        BlockKind::Notice { text } if text == markhor_contract::rewind::REWIND_INTERRUPTED_TEXT
+    ));
+}

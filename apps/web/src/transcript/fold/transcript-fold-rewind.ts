@@ -29,3 +29,28 @@ export function foldRewindUndone(event: UndoneEvent, lookup: Lookup): Block[] {
     return rest;
   });
 }
+
+/* shown in the chat when boot repair cancels a rewind */
+export const REWIND_INTERRUPTED_TEXT = "Rewind interrupted. Your files were put back as they were.";
+
+export function foldRewindInterrupted(
+  event: Extract<MarkhorEvent, { type: "conversation.rewind_interrupted" }>,
+  lookup: Pick<BlockIndex, "get" | "nextOrdinal">,
+): Block[] {
+  const blockId = `rewind-interrupted:${event.seq}`;
+
+  if (lookup.get(blockId)) {
+    return [];
+  }
+
+  return [
+    {
+      block_id: blockId,
+      ordinal: lookup.nextOrdinal(),
+      command_id: null,
+      run_id: null,
+      kind: "notice",
+      text: REWIND_INTERRUPTED_TEXT,
+    },
+  ];
+}
