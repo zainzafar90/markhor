@@ -44,6 +44,8 @@ pub mod moves;
 pub mod patch;
 #[path = "transfer-patch-apply.rs"]
 pub mod patch_apply;
+#[path = "transfer-patch-marker.rs"]
+pub mod patch_marker;
 #[path = "transfer-patch-check.rs"]
 pub mod patch_check;
 #[path = "transfer-patch-diff.rs"]
@@ -92,6 +94,8 @@ pub mod target_abort;
 pub mod target_agent;
 #[path = "transfer-target-begin.rs"]
 pub mod target_begin;
+#[path = "transfer-target-declared.rs"]
+pub mod target_declared;
 #[path = "transfer-target-plan.rs"]
 pub mod target_plan;
 #[path = "transfer-target-stage.rs"]

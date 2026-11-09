@@ -2,7 +2,7 @@ use std::path::Path;
 
 use markhor_contract::ids::TransferId;
 use markhor_contract::reply::ErrorCode;
-use markhor_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus, StageBlocks};
+use markhor_contract::transfer_inbox::{InboxState, InboxStatus, StageBlocks};
 
 use crate::op_error::OpError;
 const APPLY_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
@@ -16,6 +16,7 @@ use markhor_adapter_fake::Point;
 
 use crate::transfer::patch_apply::apply_sealed;
 use crate::transfer::source_lock::transfer_dir;
+use crate::transfer::target_declared::{declared_patch_hash, declared_size};
 use crate::transfer::validate::validate_page;
 
 /* steps run only while inbox awaits data */
@@ -51,28 +52,6 @@ pub async fn stage_blocks(
         status_of(tx, env, tid)
     })
     .await
-}
-
-/* bytes the manifest promised for this file */
-fn declared_size(begin: &BeginInbox, name: FileName) -> Option<u64> {
-    match name {
-        FileName::Patch => begin.locked.facts.folder.as_ref().map(|f| f.patch_bytes),
-        FileName::Attachment(id) => begin
-            .locked
-            .attachments
-            .iter()
-            .find(|file| file.reference.attachment_id == id)
-            .map(|file| file.reference.size),
-    }
-}
-
-fn folder_hash(begin: &BeginInbox) -> Option<&str> {
-    begin
-        .locked
-        .facts
-        .folder
-        .as_ref()
-        .and_then(|folder| folder.patch_sha256.as_deref())
 }
 
 pub async fn put_file(
@@ -184,7 +163,7 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
             return Err(OpError::invalid("the patch did not arrive whole"));
         }
 
-        let wanted_hash = folder_hash(&begin);
+        let wanted_hash = declared_patch_hash(&begin);
 
         require_hash(&sha256_bytes(&sealed), wanted_hash, "the patch")?;
 
@@ -192,7 +171,9 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
 
         app.barriers.reach(Point::AfterPatchSeal).await;
 
-        apply_sealed(Path::new(&folder.path), &scratch, sealed).await?;
+        let marker = transfer_dir(&app.data_dir, tid).join("applying");
+
+        apply_sealed(Path::new(&folder.path), &scratch, sealed, &marker).await?;
     }
 
     durable_write(app, move |tx| {

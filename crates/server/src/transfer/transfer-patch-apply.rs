@@ -10,6 +10,7 @@ use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
 use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, scan_patch};
+use crate::transfer::patch_marker::{begin_apply, interrupted};
 use crate::transfer::refusal::refused;
 
 /* isolated repo: no target config, filters, hooks */
@@ -137,7 +138,19 @@ fn check_targets(worktree: &Path, paths: &[PathBuf], fixed: u64) -> Result<(), O
 }
 
 /* all or nothing; scan, count, apply same bytes */
-pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Result<(), OpError> {
+pub async fn apply_sealed(
+    worktree: &Path,
+    scratch: &Path,
+    patch: Vec<u8>,
+    marker: &Path,
+) -> Result<(), OpError> {
+    if tokio::fs::try_exists(marker)
+        .await
+        .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?
+    {
+        return Err(interrupted());
+    }
+
     let literals = scan_patch(&patch)?;
 
     clean_git_dir(scratch).await?;
@@ -150,18 +163,29 @@ pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Re
 
     check_targets(worktree, &paths, literals + patch.len() as u64)?;
 
+    begin_apply(marker).await?;
+
     let args = ["apply", "--binary", "--whitespace=nowarn", "-"];
     let done = run_on(isolated(worktree, scratch, &args), &patch).await?;
 
-    match done.success {
-        true => Ok(()),
-        false => Err(rejected(
-            &done,
-            "The uncommitted changes do not apply there",
-        )),
+    if done.success {
+        return Ok(());
     }
+
+    /* a refused apply writes nothing */
+    tokio::fs::remove_file(marker)
+        .await
+        .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?;
+
+    Err(rejected(
+        &done,
+        "The uncommitted changes do not apply there",
+    ))
 }
 
+#[cfg(test)]
+#[path = "transfer-patch-apply-marker-tests.rs"]
+mod marker_tests;
 #[cfg(test)]
 #[path = "transfer-patch-apply-tests.rs"]
 mod tests;
