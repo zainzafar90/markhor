@@ -7,7 +7,7 @@ use crate::wire::wire_stub::Stub;
 use crate::wire::wire_transport::Transport;
 
 fn synced(dest: &str) -> PartFile {
-    let mut part = PartFile::beside(dest).unwrap();
+    let mut part = PartFile::kept_in("", dest).unwrap();
 
     part.write(b"new").unwrap();
     part.sync().unwrap();

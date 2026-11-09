@@ -2,6 +2,7 @@ use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use crate::cache::cache_parts::{PREFIX, SUFFIX};
 use crate::ffi::ffi_error::CoreError;
 
 fn cannot_write() -> CoreError {
@@ -16,17 +17,21 @@ pub struct PartFile {
 }
 
 impl PartFile {
-    pub fn beside(dest: &str) -> Result<Self, CoreError> {
+    /* in the cache folder, where the next open sweeps leftovers */
+    pub fn kept_in(cache_dir: &str, dest: &str) -> Result<Self, CoreError> {
         if dest.is_empty() {
             return Err(CoreError::invalid("no destination"));
         }
 
         /* short name; dest plus suffix may exceed limit */
         let name = format!(
-            ".markhor-{}.part",
+            "{PREFIX}{}{SUFFIX}",
             markhor_contract::ids::AttachmentId::new_v7()
         );
-        let path = Path::new(dest).with_file_name(name);
+        let path = match cache_dir.is_empty() {
+            true => Path::new(dest).with_file_name(name),
+            false => Path::new(cache_dir).join(name),
+        };
         let file = File::create_new(&path).map_err(|_| cannot_write())?;
 
         Ok(Self {
