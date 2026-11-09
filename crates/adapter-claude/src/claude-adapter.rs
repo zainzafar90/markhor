@@ -19,7 +19,6 @@ use crate::command_list::probe_commands;
 use crate::cut::resolve_cut;
 use crate::launch::spawn_agent;
 use crate::parked_agent::ParkedClaude;
-use crate::parked_held::refuse_busy_credentialed;
 use crate::probe_models::probe_claude_models;
 use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
@@ -55,10 +54,8 @@ impl ClaudeAdapter {
     fn warm_process(&self, request: &TurnRequest) -> Option<ParkedClaude> {
         let mut parked = self.parking.take(request.conversation_id)?;
 
-        (parked.alive()
-            && !parked.credentialed()
-            && parked.holds(&request.native_session_id, request.resume))
-        .then_some(parked)
+        (parked.alive() && parked.holds(&request.native_session_id, request.resume))
+            .then_some(parked)
     }
 }
 
@@ -74,14 +71,10 @@ impl Adapter for ClaudeAdapter {
     }
 
     fn validate_turn(&self, request: &TurnRequest) -> Result<(), AdapterError> {
-        refuse_busy_credentialed(&self.parking, request)?;
-
         validate_turn(request)
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
-        refuse_busy_credentialed(&self.parking, &request)?;
-
         let (input, steers) = turn_input(request, self.config_root.as_deref())?;
 
         let runtime = tokio::runtime::Handle::try_current()
