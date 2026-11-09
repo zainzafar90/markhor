@@ -56,9 +56,7 @@ fun ComposerQueued(
     }
 }
 
-/* held files cannot return to the field */
-fun canEdit(message: QueuedMessage): Boolean =
-    message.state == SendState.REJECTED && message.attachments == 0u
+fun canEdit(message: QueuedMessage): Boolean = message.state == SendState.REJECTED
 
 fun editedText(current: String, held: String): String =
     if (current.isEmpty()) held else current + "\n" + held

@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import local.markhor.mobile.app.logFailure
 import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.AgentKind
+import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatHandle
 import local.markhor.mobile.core.ChatSettingsView
 import local.markhor.mobile.core.CoreException
@@ -73,6 +74,10 @@ class ChatActions(private val handle: ChatHandle) {
     }
 
     suspend fun removeAttachment(id: String): Result<Unit> = guard("remove attachment") { handle.removeAttachment(id) }
+
+    /* a refused send's files, staged again in core */
+    fun heldFiles(commandId: String): Result<List<AttachmentView>> =
+        runCatchingCore("held files") { handle.heldFiles(commandId) }
 
     fun saveDraft(text: String): Result<Unit> = runCatchingCore("save draft") { handle.setDraft(text) }
 
