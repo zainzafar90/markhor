@@ -2,6 +2,7 @@ use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::ids::BlockId;
+use markhor_contract::rewind::REWIND_INTERRUPTED_TEXT;
 use markhor_contract::session_import::ImportedRole;
 use uuid::Uuid;
 
@@ -109,6 +110,17 @@ pub fn fold_other(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
         }
         Event::ConversationRewound(done) => rewound(index, done.rewind_id, done.from_ordinal),
         Event::ConversationRewindUndone { rewind_id } => undone(index, *rewind_id),
+        Event::ConversationRewindInterrupted { .. } => {
+            let id = BlockId(format!("rewind-interrupted:{}", env.seq));
+            let text = REWIND_INTERRUPTED_TEXT.to_owned();
+            let mut blocks = once(env, index, &id, BlockKind::Notice { text });
+
+            blocks.iter_mut().for_each(|block| {
+                block.command_id = None;
+                block.run_id = None;
+            });
+            blocks
+        }
         Event::ConversationParkedReply { block_id, text } => once(
             env,
             index,

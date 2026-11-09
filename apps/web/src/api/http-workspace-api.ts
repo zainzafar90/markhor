@@ -55,6 +55,14 @@ function patchQuery(until: TurnUntil, file: TurnPatchRequest): URLSearchParams {
     query.set("tree", file.tree);
   }
 
+  if (file.pathHex !== undefined) {
+    query.set("path_hex", file.pathHex);
+  }
+
+  if (file.oldPathHex !== undefined) {
+    query.set("old_path_hex", file.oldPathHex);
+  }
+
   return query;
 }
 

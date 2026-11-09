@@ -146,6 +146,8 @@ async fn a_turn_patch_waits_for_store_maintenance_before_reading_objects() {
         tree: None,
         path: "file.txt".to_owned(),
         old_path: None,
+        path_hex: None,
+        old_path_hex: None,
     };
     let patch = checkpoints.turn_patch(chat, run, TurnUntil::End, ask);
 

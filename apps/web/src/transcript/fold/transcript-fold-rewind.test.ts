@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
-import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
+import { readEvent, type MarkhorEvent } from "../../contract/run/event-contract.ts";
 import { createBlockIndex, type BlockIndex } from "../store/transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
+import { fixture } from "./transcript-fold-fixture.ts";
+import { REWIND_INTERRUPTED_TEXT } from "./transcript-fold-rewind.ts";
 
 function base(): Omit<MarkhorEvent, "type" | "data"> {
   return {
@@ -158,4 +160,20 @@ test("a rewind for turns that are not loaded changes nothing", () => {
   const index = createBlockIndex();
 
   assert.deepEqual(foldEvent(rewound("r1", 3), index), []);
+});
+
+const interrupted = readEvent(fixture("event-conversation-rewind-interrupted.json"));
+
+test("an interrupted rewind folds into one notice", () => {
+  assert.ok(interrupted.type === "conversation.rewind_interrupted");
+
+  const blocks = createBlockIndex();
+  const [notice] = foldEvent(interrupted, blocks);
+
+  assert.equal(notice?.block_id, `rewind-interrupted:${interrupted.seq}`);
+  assert.equal(notice?.kind === "notice" && notice.text, REWIND_INTERRUPTED_TEXT);
+
+  blocks.upsert([notice!]);
+
+  assert.deepEqual(foldEvent(interrupted, blocks), []);
 });

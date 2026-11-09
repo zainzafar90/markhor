@@ -18,6 +18,9 @@ const CONFIG: &str = "[core]
 \tauto = 0
 ";
 
+/* info/attributes outranks every user attribute file */
+const RAW_ATTRIBUTES: &str = "* -text -filter -ident -working-tree-encoding\n";
+
 /* always last, so a user's un-ignore cannot win */
 const WORKTREES_EXCLUDE: &str = ".markhor-worktrees/\n";
 
@@ -73,6 +76,7 @@ impl ProjectStore {
         let user = read_user_exclude(user_exclude)?;
         let exclude = format!("{user}\n{WORKTREES_EXCLUDE}");
 
+        write_if_changed(&self.dir.join("info/attributes"), RAW_ATTRIBUTES)?;
         write_if_changed(&self.dir.join("info/exclude"), &exclude)
     }
 

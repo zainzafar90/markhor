@@ -9,7 +9,7 @@ import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldFolderChanged } from "./transcript-fold-folder.ts";
 import { foldHandoff } from "./transcript-fold-handoff.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
-import { foldRewindUndone, foldRewound } from "./transcript-fold-rewind.ts";
+import { foldRewindInterrupted, foldRewindUndone, foldRewound } from "./transcript-fold-rewind.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
 import { foldImported } from "./transcript-fold-import.ts";
 import { foldEnded, foldNotice } from "./transcript-fold-run-end.ts";
@@ -153,6 +153,9 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
     }
     case "conversation.rewind_undone": {
       return foldRewindUndone(event, lookup);
+    }
+    case "conversation.rewind_interrupted": {
+      return foldRewindInterrupted(event, lookup);
     }
     case "conversation.parked_reply": {
       const { block_id: blockId, text } = event.data;

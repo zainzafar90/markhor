@@ -1,32 +1,7 @@
 use tauri::Url;
 
-/* scheme and host must both match */
-const EDITOR_HOSTS: [(&str, [&str; 2]); 3] = [
-    ("vscode", ["file", "vscode-remote"]),
-    ("cursor", ["file", "vscode-remote"]),
-    ("zed", ["file", "ssh"]),
-];
-
 pub fn may_open_outside(url: &Url) -> bool {
-    if matches!(url.scheme(), "http" | "https" | "mailto") {
-        return true;
-    }
-
-    let host = url.host_str();
-    let known = EDITOR_HOSTS
-        .iter()
-        .any(|(scheme, hosts)| *scheme == url.scheme() && host.is_some_and(|h| hosts.contains(&h)));
-
-    known && is_plain_editor_path(url, host)
-}
-
-/* no query, fragment or other remote kinds */
-fn is_plain_editor_path(url: &Url, host: Option<&str>) -> bool {
-    if url.query().is_some() || url.fragment().is_some() {
-        return false;
-    }
-
-    host != Some("vscode-remote") || url.path().starts_with("/ssh-remote+")
+    matches!(url.scheme(), "http" | "https" | "mailto")
 }
 
 #[cfg(test)]
@@ -49,7 +24,7 @@ mod tests {
     }
 
     #[test]
-    fn editor_urls_markhor_builds_open() {
+    fn editor_urls_go_through_the_editor_bridge_not_navigation() {
         for text in [
             "vscode://file/Users/me/app/src/a.ts:12:5",
             "cursor://file/Users/me/app/src/a.ts:12",
@@ -58,7 +33,7 @@ mod tests {
             "cursor://vscode-remote/ssh-remote+vps/home/me/app/a.ts:3:1",
             "zed://ssh/vps/home/me/app/a.ts",
         ] {
-            assert!(allowed(text), "{text}");
+            assert!(!allowed(text), "{text}");
         }
     }
 

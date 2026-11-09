@@ -7,6 +7,7 @@ use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, QUIT};
 use crate::window::server_menu::{known_list, switch_submenu};
 
+pub(super) const CLOSE_WINDOW: &str = "close-window";
 pub(super) const SETTINGS: &str = "app-settings";
 pub(super) const ZOOM_IN: &str = "zoom-in";
 pub(super) const ZOOM_OUT: &str = "zoom-out";
@@ -112,7 +113,7 @@ fn build_menu_with<R: Runtime>(
             &PredefinedMenuItem::minimize(app, None)?,
             &PredefinedMenuItem::maximize(app, Some("Zoom"))?,
             &separator()?,
-            &PredefinedMenuItem::close_window(app, None)?,
+            &item(app, CLOSE_WINDOW, "Close Window", "CmdOrCtrl+W")?,
         ],
     )?;
 

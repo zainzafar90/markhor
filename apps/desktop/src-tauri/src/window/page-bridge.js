@@ -121,6 +121,9 @@
   /* paths on this Mac only; Rust re-checks */
   shell.folder = { reveal: (path) => call("folder_reveal", { path }) };
 
+  /* editor links open under chat folder only */
+  shell.editor = { open: (url, root) => call("editor_open", { url, root }) };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

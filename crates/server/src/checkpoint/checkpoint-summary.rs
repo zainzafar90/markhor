@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use markhor_contract::checkpoint::{ChangeKind, FileChange};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::name_bytes::RawNames;
 use crate::git::command::ToolError;
 
 /* restore needs every path; past this, partial */
@@ -43,16 +44,44 @@ pub async fn summarize(
     let numstat = store.ok_capped(&counts, MAX_METADATA_BYTES, deadline);
     let (status, numstat) = tokio::try_join!(status, numstat)?;
 
-    for output in [&status, &numstat] {
-        std::str::from_utf8(output)
-            .map_err(|_| ToolError::Failed("saved file names are not utf-8".to_owned()))?;
+    let mut names = RawNames::default();
+
+    for name in status_names(&status) {
+        names.note(name).map_err(ToolError::Failed)?;
     }
 
     let mut summary = join_counts(parse_status(&status), parse_numstat(&numstat));
 
+    for change in &mut summary.changes {
+        change.path_hex = names.hex_of(&change.path);
+        change.from_hex = change.from.as_deref().and_then(|from| names.hex_of(from));
+    }
+
     summary.binary = binary_paths(&numstat);
 
     Ok(summary)
+}
+
+/* names of a -z listing, as bytes */
+fn status_names(out: &[u8]) -> Vec<&[u8]> {
+    let mut parts = out.split(|byte| *byte == 0);
+    let mut names = Vec::new();
+
+    while let Some(code) = parts.next() {
+        let Some(first) = parts.next() else {
+            break;
+        };
+
+        names.push(first);
+
+        if matches!(code.first(), Some(b'R' | b'C'))
+            && let Some(second) = parts.next()
+        {
+            names.push(second);
+        }
+    }
+
+    names
 }
 
 type Named = (ChangeKind, Option<String>, String);
@@ -135,6 +164,8 @@ fn join_counts(named: Vec<Named>, counts: HashMap<String, (u64, u64)>) -> Summar
                 path,
                 kind,
                 from,
+                path_hex: None,
+                from_hex: None,
                 added,
                 deleted,
             }

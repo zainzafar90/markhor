@@ -78,6 +78,7 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("reply-turn-diff", assert_round_trip::<TurnDiffReply>),
     ("reply-turn-diff-now", assert_round_trip::<TurnDiffReply>),
     ("reply-turn-diff-range", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-diff-raw-name", assert_round_trip::<TurnDiffReply>),
     ("reply-turn-patch", assert_round_trip::<TurnPatchReply>),
     (
         "reply-turn-patch-too-large",

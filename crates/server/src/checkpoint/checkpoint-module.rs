@@ -20,6 +20,8 @@ mod git_config_tests;
 mod git_env_tests;
 #[path = "checkpoint-locate.rs"]
 mod locate;
+#[path = "checkpoint-name-bytes.rs"]
+mod name_bytes;
 #[cfg(test)]
 #[path = "checkpoint-path-bytes-tests.rs"]
 mod path_bytes_tests;
@@ -86,6 +88,9 @@ mod snapshot_refresh;
 mod snapshot_reseed;
 #[path = "checkpoint-snapshot-scope.rs"]
 mod snapshot_scope;
+#[cfg(test)]
+#[path = "checkpoint-snapshot-raw-tests.rs"]
+mod snapshot_raw_tests;
 #[cfg(test)]
 #[path = "checkpoint-snapshot-scope-tests.rs"]
 mod snapshot_scope_tests;

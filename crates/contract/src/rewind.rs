@@ -7,6 +7,10 @@ use crate::ids::{BlockId, CommandId, ConversationId, EnvironmentId, RunId};
 use crate::session_cut::StoredCut;
 use crate::write::ConversationCreatedReply;
 
+/* shown when boot repair cancels a rewind */
+pub const REWIND_INTERRUPTED_TEXT: &str =
+    "Rewind interrupted. Your files were put back as they were.";
+
 /* a turn: a user message starting a run */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

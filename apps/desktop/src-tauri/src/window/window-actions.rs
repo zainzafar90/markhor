@@ -101,6 +101,55 @@ pub fn page_command(app: &AppHandle, name: &str) {
     }
 }
 
+#[derive(Clone, Copy)]
+pub enum Press {
+    Fresh,
+    Repeat,
+}
+
+/* held key must not close more windows */
+pub fn close_target<T>(press: Press, focused: Option<T>) -> Option<T> {
+    match press {
+        Press::Fresh => focused,
+        Press::Repeat => None,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn current_press() -> Press {
+    use objc2_app_kit::{NSApplication, NSEventType};
+    use objc2_foundation::MainThreadMarker;
+
+    let Some(mtm) = MainThreadMarker::new() else {
+        return Press::Fresh;
+    };
+    let repeating = NSApplication::sharedApplication(mtm)
+        .currentEvent()
+        /* isARepeat throws on non-key events */
+        .is_some_and(|event| event.r#type() == NSEventType::KeyDown && event.isARepeat());
+
+    if repeating {
+        Press::Repeat
+    } else {
+        Press::Fresh
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn current_press() -> Press {
+    Press::Fresh
+}
+
+pub fn close_window(app: &AppHandle) {
+    let focused = windows(app)
+        .into_iter()
+        .find(|window| window.is_focused().unwrap_or(false));
+
+    if let Some(window) = close_target(current_press(), focused) {
+        report(&window, "close", window.close());
+    }
+}
+
 pub fn wake_pages(app: &AppHandle) {
     for window in windows(app) {
         report(
@@ -108,5 +157,20 @@ pub fn wake_pages(app: &AppHandle) {
             "wake",
             window.eval("window.__markhorShell?.wake()"),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_press_closes_the_focused_window() {
+        assert_eq!(close_target(Press::Fresh, Some("main-1")), Some("main-1"));
+    }
+
+    #[test]
+    fn a_held_key_closes_nothing_more() {
+        assert_eq!(close_target(Press::Repeat, Some("main-2")), None);
     }
 }

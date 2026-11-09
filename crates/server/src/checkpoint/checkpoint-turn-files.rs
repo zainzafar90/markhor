@@ -3,24 +3,31 @@ use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffFileSt
 use markhor_contract::turn_diff::TurnFile;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::name_bytes::from_hex;
 use crate::checkpoint::summary::Summary;
 use crate::git::command::ToolError;
 
-fn whole_file(change: &FileChange, from: &str, to: &str) -> Option<String> {
+fn whole_file(change: &FileChange, from: &str, to: &str) -> Option<Vec<u8>> {
     let tree = match change.kind {
         ChangeKind::Added => to,
         ChangeKind::Deleted => from,
         ChangeKind::Modified | ChangeKind::Renamed => return None,
     };
+    let mut spec = format!("{tree}:").into_bytes();
+
+    match &change.path_hex {
+        Some(hex) => spec.extend(from_hex(hex)?),
+        None => spec.extend(change.path.as_bytes()),
+    }
 
     /* the batch protocol is one spec per line */
-    (!change.path.contains('\n')).then(|| format!("{tree}:{}", change.path))
+    (!spec.contains(&b'\n')).then_some(spec)
 }
 
 /* sizes in request order; None for missing blob */
 async fn blob_sizes(
     env: &GitEnv,
-    specs: &[String],
+    specs: &[Vec<u8>],
     deadline: Deadline,
 ) -> Result<Vec<Option<u64>>, ToolError> {
     if specs.is_empty() {
@@ -28,9 +35,7 @@ async fn blob_sizes(
     }
 
     let args = ["cat-file", "--batch-check=%(objectsize)"];
-    let out = env
-        .ok(&args, Some(specs.join("\n").into_bytes()), deadline)
-        .await?;
+    let out = env.ok(&args, Some(specs.join(&b'\n')), deadline).await?;
 
     Ok(String::from_utf8_lossy(&out)
         .lines()
@@ -60,7 +65,7 @@ pub async fn turn_files(
     deadline: Deadline,
 ) -> Result<Vec<TurnFile>, ToolError> {
     let shown = &summary.changes[..summary.changes.len().min(DIFF_FILE_CAP)];
-    let asked: Vec<Option<String>> = shown
+    let asked: Vec<Option<Vec<u8>>> = shown
         .iter()
         .map(|change| {
             let text = !summary.binary.contains(&change.path);
@@ -68,7 +73,7 @@ pub async fn turn_files(
             text.then(|| whole_file(change, from, to)).flatten()
         })
         .collect();
-    let specs: Vec<String> = asked.iter().flatten().cloned().collect();
+    let specs: Vec<Vec<u8>> = asked.iter().flatten().cloned().collect();
     let mut sizes = blob_sizes(env, &specs, deadline).await?.into_iter();
 
     Ok(shown
@@ -81,6 +86,8 @@ pub async fn turn_files(
             TurnFile {
                 path: change.path.clone(),
                 old_path: change.from.clone(),
+                path_hex: change.path_hex.clone(),
+                old_path_hex: change.from_hex.clone(),
                 status: status_of(change.kind),
                 additions: (!binary).then(|| lines(change.added)),
                 deletions: (!binary).then(|| lines(change.deleted)),

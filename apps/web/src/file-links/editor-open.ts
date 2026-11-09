@@ -2,6 +2,7 @@ import type { ApiResult } from "../api/api-result.ts";
 import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 import type { CopyResult } from "../markdown/blocks/markdown-copy.ts";
 import type { SettingStorage } from "../settings/device-storage.ts";
+import { shellPart } from "../shell/shell-bridge.ts";
 import { readEditor, siteFor } from "./editor-preferences.ts";
 import { checkInsideFolder } from "./editor-gate.ts";
 import { editorUrl } from "./editor-url.ts";
@@ -59,4 +60,19 @@ export async function openFileInEditor(input: EditorOpenInput): Promise<string |
   input.navigate(built.url);
 
   return null;
+}
+
+type ShellEditor = { open(url: string, root: string): Promise<void> };
+
+/* desktop app checks the path; browsers navigate */
+export function openEditorUrl(url: string, root: string, navigate: (url: string) => void): void {
+  const editor = shellPart<ShellEditor>("editor", ["open"]);
+
+  if (editor === null) {
+    navigate(url);
+
+    return;
+  }
+
+  editor.open(url, root).catch((error: unknown) => console.warn("cannot open the editor", error));
 }

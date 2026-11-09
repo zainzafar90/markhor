@@ -48,6 +48,11 @@ pub struct FileChange {
     pub path: String,
     pub kind: ChangeKind,
     pub from: Option<String>,
+    /* hex bytes of a non-utf-8 name */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path_hex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_hex: Option<String>,
     pub added: u64,
     pub deleted: u64,
 }
