@@ -149,6 +149,14 @@ test("no match, a refusal and an offline answer each have their own words", () =
   assert.match(statusNote(view({ status: { kind: "idle" }, results: null }))?.text ?? "", /Search/);
 });
 
+test("an empty search that stopped early offers a retry instead of no matches", () => {
+  const note = statusNote(view({ results: results({ files: [], partial: true }) }));
+
+  assert.match(note?.text ?? "", /interrupted/);
+  assert.equal(note?.retry, true);
+  assert.equal(note?.error, false);
+});
+
 test("a reference folder's hit carries its root and never clashes with the chat folder's", () => {
   const same = { path: "a.ts", hits: [{ line: 2, text: "go" }], more: 0, more_capped: false };
   const hits = flatHits(
