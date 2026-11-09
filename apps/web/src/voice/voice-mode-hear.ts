@@ -175,15 +175,14 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
 
   ctx.set({ phase: "starting" }, notice);
   /* mic opens only after the tone ends */
-  const toneMs = deps.tone("listening");
-
-  if (toneMs <= 0) {
-    openMic(ctx, s, recognizer);
-    return;
-  }
-
-  s.stopWindow = deps.later(() => {
+  let fired = false;
+  const cancel = deps.tone("listening", () => {
+    fired = true;
     s.stopWindow = null;
     openMic(ctx, s, recognizer);
-  }, toneMs);
+  });
+
+  if (!fired) {
+    s.stopWindow = cancel;
+  }
 }
