@@ -1,13 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { describeServerFailure } from "../api/markhor-api.ts";
-import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { createInputPump } from "../terminal/terminal-input-pump.ts";
+import { createLoginShell, type LoginShell } from "./login-shell.ts";
 
 /* the server's nil sign-in chat id */
 export const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
-const FIRST_SIZE = { cols: 80, rows: 24 };
 
 export type LoginTerminal = {
   /* the server that opened the terminal */
@@ -20,64 +17,73 @@ export type LoginTerminal = {
   fail(message: string): void;
 };
 
-/* onOpened gets the new terminal id */
+type LoginHooks = {
+  /* gets the new terminal id */
+  onOpened?(terminalId: string): void;
+  /* after the shell closed cleanly */
+  onClosed?(): void;
+};
+
+/* leaving the screen closes the shell it opened */
 export function useLoginTerminal(
   session: AppSession,
   command: string | null,
-  onOpened?: (terminalId: string) => void,
+  hooks: LoginHooks = {},
 ): LoginTerminal {
   const [terminalId, setTerminalId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const shellRef = useRef<LoginShell | null>(null);
+
+  useEffect(() => {
+    const shell = createLoginShell(session.api);
+
+    shellRef.current = shell;
+
+    return () => {
+      shellRef.current = null;
+      shell.dispose();
+    };
+  }, [session]);
 
   async function run(): Promise<void> {
-    if (command === null) {
+    const shell = shellRef.current;
+
+    if (command === null || shell === null) {
       return;
     }
 
     setBusy(true);
     setProblem(null);
 
-    const opened = await session.api.openLoginTerminal({ terminal_id: uuidV7(), ...FIRST_SIZE });
+    const started = await shell.start(command);
 
-    if (opened.kind !== "ok") {
-      setBusy(false);
-      setProblem(describeServerFailure(opened));
+    if (started.kind === "abandoned") {
       return;
     }
 
-    const id = opened.value.terminal.terminal_id;
-    let refused: string | null = null;
-    const pump = createInputPump({
-      send: (body) => session.api.sendTerminalInput(id, body),
-      onRefused: (message) => {
-        refused = message;
-      },
-    });
-
-    pump.write(new TextEncoder().encode(`${command}\r`));
-    await pump.idle();
-    pump.dispose();
     setBusy(false);
-    setProblem(refused);
-    setTerminalId(id);
-    onOpened?.(id);
+
+    if (started.kind === "failed") {
+      setProblem(started.problem);
+    } else if (started.kind === "opened") {
+      setProblem(started.refused);
+      setTerminalId(started.id);
+      hooks.onOpened?.(started.id);
+    }
   }
 
   async function close(): Promise<void> {
-    const open = terminalId;
-
     setTerminalId(null);
 
-    if (open === null) {
+    const failed = await shellRef.current?.close();
+
+    if (failed) {
+      setProblem(failed);
       return;
     }
 
-    const closed = await session.api.closeTerminal(open);
-
-    if (closed.kind !== "ok") {
-      setProblem(describeServerFailure(closed));
-    }
+    hooks.onClosed?.();
   }
 
   return {
@@ -88,6 +94,7 @@ export function useLoginTerminal(
     run: () => void run(),
     close: () => void close(),
     fail: (message) => {
+      shellRef.current?.forget();
       setTerminalId(null);
       setProblem(message);
     },
