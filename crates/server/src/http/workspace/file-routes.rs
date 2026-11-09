@@ -6,19 +6,17 @@ use axum::Router;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
-use base64ct::{Base64, Encoding};
-use markhor_contract::file_image::FileImage;
 use markhor_contract::folder_files::FileText;
 use markhor_contract::ids::ConversationId;
 use serde::Deserialize;
 
 use crate::conversation::folder::settled_folder;
 use crate::files::edit_state::file_edit;
-use crate::files::image::read_image;
 use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
+use crate::http::file_image_routes::get_image;
 use crate::http::file_listing_view::FolderFilesView;
 use crate::http::file_name_routes::{post_file_create, post_file_rename};
 use crate::http::file_write_routes::{get_file_edits, post_file, post_file_edits};
@@ -64,7 +62,7 @@ pub async fn chat_root_of(app: &App, conversation: ConversationId) -> Result<Pat
 }
 
 /* chat folder or a listed reference */
-async fn resolve_root(
+pub async fn resolve_root(
     app: &App,
     conversation_id: &str,
     root_id: Option<&str>,
@@ -95,7 +93,7 @@ pub async fn blocking<T: Send + 'static>(
 }
 
 /* reference must still be where listed */
-fn pin_for(root_id: &Option<String>) -> Pin {
+pub fn pin_for(root_id: &Option<String>) -> Pin {
     if root_id.is_some() {
         Pin::Exact
     } else {
@@ -143,8 +141,15 @@ pub async fn get_file(
     let read = blocking(move || read_file(&root, pin, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
+    let last_writer = read.exact.as_ref().and_then(|exact| {
+        let chat = conversation_id.as_str();
+
+        app.file_writers
+            .last(&app.data_dir, chat, &query.path, &exact.hash)
+    });
 
     Ok(Json(FileText {
+        last_writer,
         environment_id: env,
         edit: file_edit(
             query.root_id.is_some(),
@@ -157,31 +162,6 @@ pub async fn get_file(
         text: read.text,
         truncated: read.truncated,
         exact: read.exact,
-    }))
-}
-
-/* bytes ride inside JSON, never as a document */
-pub async fn get_image(
-    State(app): State<Arc<App>>,
-    Path(conversation_id): Path<String>,
-    query: Result<Query<FileQuery>, QueryRejection>,
-) -> Result<Json<FileImage>, ApiError> {
-    let env = app.environment_id();
-    let query = query_params(env, query)?;
-    let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
-    let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let pin = pin_for(&query.root_id);
-    let read = blocking(move || read_image(&root, pin, &relative))
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
-
-    Ok(Json(FileImage {
-        environment_id: env,
-        root_id: query.root_id,
-        path: query.path,
-        size: read.size,
-        media_type: read.media_type,
-        data: Base64::encode_string(&read.bytes),
     }))
 }
 

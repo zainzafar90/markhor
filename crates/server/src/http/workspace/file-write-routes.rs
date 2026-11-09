@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use axum::Extension;
 use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
@@ -10,6 +11,7 @@ use markhor_contract::file_write::{
 };
 use markhor_contract::ids::ConversationId;
 
+use crate::access::auth::DeviceOwner;
 use crate::files::save::{Save, save_file};
 use crate::http::error::ApiError;
 use crate::http::file_write_locked::write_in_chat_folder;
@@ -33,6 +35,7 @@ pub async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
 
 pub async fn post_file(
     State(app): State<Arc<App>>,
+    Extension(owner): Extension<DeviceOwner>,
     Path(conversation_id): Path<String>,
     body: Result<Json<FileWriteRequest>, JsonRejection>,
 ) -> Reply<FileWriteReply> {
@@ -53,6 +56,8 @@ pub async fn post_file(
     .await?;
 
     tracing::info!(conversation_id = %id, size = saved.size, "file saved");
+    app.file_writers
+        .record(&conversation_id, &path, &saved.hash, owner.id.as_deref());
     announce(
         &app,
         id,

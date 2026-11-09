@@ -47,6 +47,8 @@ export type ReadOnlyReason = (typeof READ_ONLY_REASONS)[number];
 
 export type FileEdit = { kind: "editable" } | { kind: "read_only"; reason: ReadOnlyReason };
 
+export type FileWriter = { kind: "device"; name: string } | { kind: "other" };
+
 /* null exact: bytes not vouched for */
 export type FileText = {
   environment_id: string;
@@ -57,6 +59,8 @@ export type FileText = {
   truncated: boolean;
   exact: FileExact | null;
   edit: FileEdit;
+  /* absent: never saved from here */
+  last_writer?: FileWriter;
 };
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -122,17 +126,29 @@ function readEdit(value: unknown, path: string): FileEdit {
   return fail(`${path}.kind`, `unknown edit state "${kind}"`);
 }
 
+function readWriter(value: unknown): FileWriter {
+  const kind = readTag(value, "file.last_writer", "kind");
+
+  if (kind === "device") {
+    return { kind, name: readExact(value, "file.last_writer", ["kind", "name"]).str("name") };
+  }
+
+  if (kind === "other") {
+    readExact(value, "file.last_writer", ["kind"]);
+
+    return { kind };
+  }
+
+  return fail("file.last_writer.kind", `unknown writer "${kind}"`);
+}
+
 export function readFileText(value: unknown): FileText {
-  const reply = readExact(value, "file", [
-    "environment_id",
-    "root_id",
-    "path",
-    "size",
-    "text",
-    "truncated",
-    "exact",
-    "edit",
-  ]);
+  const reply = readExact(
+    value,
+    "file",
+    ["environment_id", "root_id", "path", "size", "text", "truncated", "exact", "edit"],
+    ["last_writer"],
+  );
   const exact = readExactFacts(reply.raw("exact"), "file.exact");
   const edit = readEdit(reply.raw("edit"), "file.edit");
 
@@ -146,6 +162,10 @@ export function readFileText(value: unknown): FileText {
     exact,
     edit,
   };
+
+  if (reply.raw("last_writer") !== undefined) {
+    file.last_writer = readWriter(reply.raw("last_writer"));
+  }
 
   return file.edit.kind === "editable" ? checkEditable(file) : file;
 }

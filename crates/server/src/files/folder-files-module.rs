@@ -38,6 +38,8 @@ pub mod root;
 pub mod save;
 #[path = "folder-files-walk.rs"]
 pub mod walk;
+#[path = "folder-file-writers.rs"]
+pub mod writers;
 #[path = "folder-file-write-facts.rs"]
 pub mod write_facts;
 #[path = "folder-file-write-fd.rs"]

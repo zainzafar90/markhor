@@ -30,7 +30,11 @@ async function readDisk(target: Target): Promise<SaveBase | null> {
     return null;
   }
 
-  return { text: result.value.text, hash: result.value.exact.hash };
+  return {
+    text: result.value.text,
+    hash: result.value.exact.hash,
+    writer: result.value.last_writer,
+  };
 }
 
 export function useFileEditor(target: Target, disk: SaveBase): FileEditorModel {

@@ -11,6 +11,7 @@ use super::{FixtureCheck, assert_round_trip};
 pub const FILE_TYPED: &[FixtureCheck] = &[
     ("file-text", assert_round_trip::<FileText>),
     ("file-text-editable", assert_round_trip::<FileText>),
+    ("file-text-last-writer", assert_round_trip::<FileText>),
     (
         "file-text-crlf-bom-reference",
         assert_round_trip::<FileText>,

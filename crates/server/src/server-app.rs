@@ -19,6 +19,7 @@ use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::files::cache::FileCache;
 use crate::files::edits_switch::FileEdits;
+use crate::files::writers::FileWriters;
 use crate::mcp::sessions::McpSessions;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
@@ -61,6 +62,7 @@ pub struct App {
     pub scripts: ScriptRunner,
     pub files: FileCache,
     pub file_edits: FileEdits,
+    pub file_writers: FileWriters,
     pub search_index: IndexStore,
     pub commands: CommandCatalog,
     pub uploads: Uploads,
