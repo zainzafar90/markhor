@@ -5,6 +5,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { TerminalSurface } from "../terminal/terminal-surface.tsx";
+import { acpFailureLine, acpStatusChip, acpVersionLine } from "./sign-in/acp-status-model.ts";
 import { useAcpSignIn } from "./use-acp-sign-in.ts";
 
 /* the server's nil sign-in chat id */
@@ -16,6 +17,8 @@ function SignInCard(props: { session: AppSession; agent: AcpAgent }): ReactEleme
   const { agent } = props;
   const signIn = useAcpSignIn(props.session, agent.id);
   const [ended, setEnded] = useState(false);
+  const chip = acpStatusChip(agent);
+  const failure = acpFailureLine(agent);
 
   return (
     <li className="agents-card" aria-label={`${agent.label} sign-in`}>
@@ -24,7 +27,20 @@ function SignInCard(props: { session: AppSession; agent: AcpAgent }): ReactEleme
           <HarnessMark harness="acp" acpAgent={agent.id} label="" size={14} />
           {agent.label}
         </h3>
+        {chip !== null && (
+          <span className={`status-chip agents-chip agents-chip-${chip.tone}`}>{chip.label}</span>
+        )}
       </div>
+      {failure !== null && <p className="agents-fix">{failure}</p>}
+      <details className="agents-more">
+        <summary>Details</summary>
+        <dl className="agents-facts">
+          <div>
+            <dt>Version</dt>
+            <dd className="tabular">{acpVersionLine(agent)}</dd>
+          </div>
+        </dl>
+      </details>
       {signIn.terminalId !== null && (
         <div className="agents-sign-in-terminal">
           <TerminalSurface

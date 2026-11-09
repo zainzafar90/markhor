@@ -1,5 +1,5 @@
 use markhor_adapter_acp::AcpDirectory;
-use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::acp_agent::{AcpAgentId, AcpAgentReach};
 use markhor_contract::adapter::Adapter;
 use serde_json::json;
 
@@ -35,8 +35,16 @@ async fn each_agent_reports_what_its_own_initialize_advertised() {
         run_to_end(&mut handle).await;
     }
 
-    assert!(directory.capabilities_for(Some(&id("lists"))).model_in_place);
-    assert!(!directory.capabilities_for(Some(&id("silent"))).model_in_place);
+    assert!(
+        directory
+            .capabilities_for(Some(&id("lists")))
+            .model_in_place
+    );
+    assert!(
+        !directory
+            .capabilities_for(Some(&id("silent")))
+            .model_in_place
+    );
 
     let flags: Vec<_> = directory
         .infos()
@@ -55,4 +63,47 @@ async fn an_agent_not_yet_started_keeps_the_fixed_defaults() {
 
     assert!(!caps.model_in_place && !caps.steer && !caps.fork);
     assert!(fake.methods().is_empty());
+}
+
+#[tokio::test]
+async fn status_goes_from_untried_to_reachable_with_the_agents_version() {
+    let fake = FakeAcp::new(json!({}));
+    let directory = AcpDirectory::new(vec![fake.spec()], fast()).unwrap();
+    let before = directory.infos().remove(0);
+
+    assert_eq!(before.status.unwrap().reach, AcpAgentReach::Untried);
+
+    let mut request = fake.request("hi");
+
+    request.spawn.acp_agent = Some(id("hermes"));
+
+    let mut handle = directory.start_turn(request).unwrap();
+
+    run_to_end(&mut handle).await;
+
+    let after = directory.infos().remove(0);
+    let status = after.status.unwrap();
+
+    assert_eq!(status.reach, AcpAgentReach::Reachable);
+    assert_eq!(status.version.as_deref(), Some("1"));
+}
+
+#[tokio::test]
+async fn an_agent_that_cannot_launch_is_listed_as_failed() {
+    let fake = FakeAcp::new(json!({}));
+    let mut spec = fake.spec();
+
+    spec.command = "/nonexistent/acp-agent".into();
+
+    let directory = AcpDirectory::new(vec![spec], fast()).unwrap();
+    let mut request = fake.request("hi");
+
+    request.spawn.acp_agent = Some(id("hermes"));
+
+    assert!(directory.start_turn(request).is_err());
+
+    let status = directory.infos().remove(0).status.unwrap();
+
+    assert_eq!(status.reach, AcpAgentReach::Failed);
+    assert!(!status.failure.unwrap().contains("nonexistent"));
 }

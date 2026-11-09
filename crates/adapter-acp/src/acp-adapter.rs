@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use markhor_contract::acp_agent::AcpAgentStatus;
 use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
@@ -52,6 +53,10 @@ impl AcpAdapter {
         &self.spec
     }
 
+    pub fn status(&self) -> AcpAgentStatus {
+        self.learned.status()
+    }
+
     /* parked agent of another session is killed */
     fn claim(&self, request: &TurnRequest) -> Result<Agent, AdapterError> {
         let warm = self
@@ -63,10 +68,19 @@ impl AcpAdapter {
             return Ok(Agent::Warm(Box::new(parked)));
         }
 
+        let spawned = spawn_agent(&self.spec, &request.cwd, request.spawn.origin.as_deref());
         let (group, pipes) =
-            spawn_agent(&self.spec, &request.cwd, request.spawn.origin.as_deref())?;
+            spawned.inspect_err(|error| self.learned.record_failure(launch_reason(error)))?;
 
         Ok(Agent::Cold(Box::new(Fresh { group, pipes })))
+    }
+}
+
+/* the error text names the command path */
+fn launch_reason(error: &AdapterError) -> &'static str {
+    match error {
+        AdapterError::BinaryNotFound(_) => "the agent's command is missing or not executable",
+        _ => "the agent's command could not start",
     }
 }
 

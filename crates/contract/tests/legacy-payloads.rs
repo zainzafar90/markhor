@@ -147,3 +147,10 @@ fn a_group_without_acp_agents_still_parses() {
 
     assert!(body.targets.iter().all(|target| target.acp_agent.is_none()));
 }
+
+#[test]
+fn an_acp_agent_without_a_status_still_parses() {
+    let info: EnvironmentInfo = legacy("environment-before-acp-status");
+
+    assert_eq!(info.acp_agents[0].status, None);
+}

@@ -17,6 +17,25 @@
         "steer": false,
         "fork": false,
         "model_in_place": true
+      },
+      "status": {
+        "reach": "reachable",
+        "version": "0.4.2"
+      }
+    },
+    {
+      "id": "grok",
+      "label": "Grok",
+      "status": {
+        "reach": "failed",
+        "failure": "the agent exited during initialize"
+      }
+    },
+    {
+      "id": "devin",
+      "label": "Devin",
+      "status": {
+        "reach": "untried"
       }
     }
   ]
