@@ -10,6 +10,7 @@ use crate::process::record::current_process;
 use crate::question::expire::expire_all_pending_questions;
 use crate::queue::state::pause_queue;
 use crate::run::record::{RunOutcome, RunScope, record_end, record_end_keeping_process};
+use crate::run::recovery_tools::close_open_tools;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
@@ -47,6 +48,8 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
 
             for scope in &scopes {
                 pause_queue(tx, meta, &at, scope.conversation_id, RECOVERED_PAUSE)?;
+
+                close_open_tools(tx, scope)?;
 
                 let outcome = RunOutcome::Unknown {
                     reason: RECOVERY_REASON.to_owned(),
