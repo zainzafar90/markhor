@@ -9,6 +9,7 @@
 
   /* the ridge strip always gets this much */
   --setup-strip: clamp(72px, 14dvh, 120px);
+  --setup-fade: var(--space-6);
   --setup-room: max(var(--setup-strip), calc(50dvh - 320px));
   /* share of the art's height under the column */
   --setup-rise: 0.92;
@@ -70,8 +71,9 @@
   flex-direction: column;
   min-height: 0;
   margin: 0 -4px;
-  padding: 0 4px;
+  padding: 0 4px var(--setup-fade);
   overflow-y: auto;
+  mask-image: linear-gradient(to bottom, var(--bg) calc(100% - var(--setup-fade)), transparent);
   animation: onboarding-drop var(--motion-dialog) var(--ease-pane) both;
 }
 
@@ -88,6 +90,7 @@
 .setup-foot {
   display: flex;
   flex: none;
+  align-items: center;
   justify-content: space-between;
   padding-top: var(--space-5);
 }
