@@ -71,3 +71,14 @@ test("the mention token after the caret is replaced too", () => {
   assert.deepEqual(found, { kind: "mention", query: "src/a", start: 0, end: 11 });
   assert.equal(findTrigger("@src@other", 4, false)?.end, 4);
 });
+
+test("a dollar at a word start opens skills", () => {
+  assert.deepEqual(at("use $pd"), { kind: "skill", query: "pd", start: 4, end: 7 });
+  assert.equal(at("$")?.kind, "skill");
+});
+
+test("prices, shell variables glued to words and code never open skills", () => {
+  for (const text of ["costs $5", "a$b", "echo $HOME/bin", "`$pdf"]) {
+    assert.equal(at(text), null, text);
+  }
+});
