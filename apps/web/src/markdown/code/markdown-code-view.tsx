@@ -5,7 +5,7 @@ import "../../styles/code-run.css";
 import "./rich-code-lines.css";
 import { FilePathLink } from "../../file-links/linked-text.tsx";
 import { browserCopyEnvironment } from "../../ui/browser-copy.ts";
-import { CheckIcon, CopyIcon } from "./code-icons.tsx";
+import { CheckIcon, CopyIcon, LinesIcon, WrapIcon } from "./code-icons.tsx";
 import { CodeRunButton } from "./code-run-button.tsx";
 import { CodeTerminalButton } from "./code-terminal-button.tsx";
 import { OpenInTerminalContext } from "../../terminal/terminal-handoff.ts";
@@ -95,19 +95,23 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
         )}
         <button
           type="button"
-          className="md-code-action"
+          className="md-code-action md-code-toggle"
+          aria-label="Line numbers"
           aria-pressed={numbered}
           onClick={() => setNumbered(!numbered)}
         >
-          Line numbers
+          <LinesIcon />
+          <span className="md-code-action-label">Line numbers</span>
         </button>
         <button
           type="button"
-          className="md-code-action"
+          className="md-code-action md-code-toggle"
+          aria-label="Wrap"
           aria-pressed={wrap}
           onClick={() => wrapStore.set(!wrap)}
         >
-          Wrap
+          <WrapIcon />
+          <span className="md-code-action-label">Wrap</span>
         </button>
         <button type="button" className="md-code-action" onClick={() => void onCopy()}>
           {copied?.kind === "copied" ? <CheckIcon /> : <CopyIcon />}

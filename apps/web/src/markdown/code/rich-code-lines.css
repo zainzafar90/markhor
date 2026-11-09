@@ -7,14 +7,28 @@
   user-select: none;
 }
 
-.md-code .md-code-head {
-  flex-wrap: wrap;
-  height: auto;
-  min-height: var(--control-height-sm);
-}
-
 .md-code .md-code-title {
   min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-code-language,
+.md-code-lines {
+  flex: none;
+}
+
+.md-code-toggle > .code-icon {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .md-code-toggle > .code-icon {
+    display: block;
+  }
+
+  .md-code-toggle > .md-code-action-label {
+    display: none;
+  }
 }
