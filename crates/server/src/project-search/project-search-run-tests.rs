@@ -82,3 +82,19 @@ async fn a_file_name_with_a_newline_is_one_result_not_two_paths() {
 
     assert_eq!(names(&searched), ["actual\nother.txt"]);
 }
+
+#[tokio::test]
+async fn a_regex_is_matched_by_the_bounded_matcher_not_by_git_pcre() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut regex = request("^[a-z&&[^c]]+$");
+
+    git(dir.path(), &["init", "-q"]);
+    std::fs::write(dir.path().join("yes.txt"), "abd\n").unwrap();
+    std::fs::write(dir.path().join("no.txt"), "abc\n").unwrap();
+
+    regex.regex = true;
+
+    let searched = git_search(dir.path(), &regex, Arc::new(())).await.unwrap();
+
+    assert_eq!(names(&searched), ["yes.txt"]);
+}

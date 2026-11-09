@@ -17,6 +17,7 @@ use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
 use crate::project_search::index_store::IndexStore;
 use crate::project_search::parse::{Collector, parse_record};
 use crate::project_search::record_join::NameJoiner;
+use crate::project_search::regex_fallback::regex_search;
 use crate::project_search::request::SearchRequest;
 
 pub const TIMEOUT: Duration = Duration::from_secs(5);
@@ -84,6 +85,10 @@ async fn git_search<H: Send + Sync + 'static>(
     request: &SearchRequest,
     slot: Arc<H>,
 ) -> Result<Searched, OpError> {
+    if request.regex {
+        return regex_search(root, request).await;
+    }
+
     match pass(root, request, Mode::Repo, slot.clone()).await? {
         Pass::Done(searched) => Ok(searched),
         Pass::NotARepo => match pass(root, request, Mode::NoIndex, slot).await? {
@@ -172,10 +177,6 @@ async fn pass<H: Send + Sync + 'static>(
         Ended::Exited { stderr, .. } if mode == Mode::Repo && is_not_a_repo(&stderr) => {
             Ok(Pass::NotARepo)
         }
-        Ended::Exited { stderr, .. } if request.regex => Err(OpError::invalid(format!(
-            "invalid regular expression: {}",
-            stderr.trim_start_matches("fatal: ")
-        ))),
         Ended::Exited { stderr, .. } => Err(OpError::rejected(
             ErrorCode::GitFailed,
             format!("git grep failed: {stderr}"),
