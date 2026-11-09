@@ -57,7 +57,7 @@ export const FOLDER_FILE_CAPS: Readonly<Record<string, number>> = {
   "/settings/sections": 21,
   "/share": 28,
   "/shell": 89,
-  "/shortcuts": 41,
+  "/shortcuts": 42,
   "/steer": 28,
   "/styles": 153,
   "/terminal": 52,

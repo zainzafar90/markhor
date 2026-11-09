@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 
-import { actionById, type ActionId } from "./shortcut-actions.ts";
+import { slotAction, type SlotId } from "./shortcut-actions.ts";
 import { serializeCombo } from "./shortcut-combo.ts";
 import { readRecordedKey } from "./shortcut-record.ts";
 import type { SaveResult } from "./shortcut-store.ts";
@@ -13,9 +13,9 @@ import {
 
 export type Message = { kind: "error" | "warn"; text: string };
 
-type Conflict = { by: ActionId; text: string };
+type Conflict = { by: SlotId; text: string };
 
-type ShortcutRecording = {
+export type Recording = {
   recording: boolean;
   message: Message | null;
   conflict: Conflict | null;
@@ -37,7 +37,7 @@ function messageOf(result: SaveResult): Message | null {
 }
 
 /* Esc cancels, Backspace clears, Tab moves on */
-export function useShortcutRecording(id: ActionId): ShortcutRecording {
+export function useShortcutRecording(id: SlotId): Recording {
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [conflict, setConflict] = useState<Conflict | null>(null);
@@ -54,7 +54,7 @@ export function useShortcutRecording(id: ActionId): ShortcutRecording {
     recording,
     message,
     conflict,
-    conflictLabel: conflict ? (actionById(conflict.by)?.label ?? null) : null,
+    conflictLabel: conflict ? (slotAction(conflict.by)?.label ?? null) : null,
     start() {
       setMessage(null);
       setConflict(null);

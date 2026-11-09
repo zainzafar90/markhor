@@ -1,4 +1,4 @@
-import { actionById, type Bindings } from "../shortcuts/shortcut-actions.ts";
+import { slotAction, type Bindings } from "../shortcuts/shortcut-actions.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { combosOf, matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
@@ -63,11 +63,12 @@ function readChords(bindings: Bindings): Chords {
     flip: combosOf("composer.flip", bindings),
     stash: bindings.get("composer.stash") ?? null,
     claimed: [...bindings].flatMap(([id, combo]) => {
-      const scope = actionById(id)?.scope;
+      const action = slotAction(id);
+      const scope = action?.scope;
 
       return combo &&
-        id !== "composer.flip" &&
-        id !== "composer.stash" &&
+        action?.id !== "composer.flip" &&
+        action?.id !== "composer.stash" &&
         (scope === "global" || scope === "composer")
         ? [combo]
         : [];

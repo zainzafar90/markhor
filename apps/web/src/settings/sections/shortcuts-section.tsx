@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from "react";
 
 import { isTouchOnly } from "../../file-links/touch-device.ts";
-import { actionById } from "../../shortcuts/shortcut-actions.ts";
+import { slotAction } from "../../shortcuts/shortcut-actions.ts";
 import { ShortcutFixedList } from "../../shortcuts/shortcut-fixed-list.tsx";
 import { ShortcutPicker } from "../../shortcuts/shortcut-picker.tsx";
 import { ShortcutResetAll } from "../../shortcuts/shortcut-reset-all.tsx";
@@ -17,7 +17,7 @@ export function ShortcutsSection(): ReactElement {
   const [query, setQuery] = useState("");
   const env = currentShortcutEnv();
   const groups = groupRows(filterRows(shortcutRows(bindings, env), query));
-  const unusable = problems.filter((problem) => !actionById(problem.id));
+  const unusable = problems.filter((problem) => !slotAction(problem.id));
 
   /* iPad with a keyboard still gets the list */
   if (isTouchOnly()) {

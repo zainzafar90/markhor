@@ -172,5 +172,9 @@ test("global shortcuts cannot take Enter aliases used by fixed send boxes", () =
 
 test("composer dictation may still use an otherwise free Enter alias", () => {
   assert.equal(verdict("Alt+Enter", { as: "dictation.hold", platform: "mac" }).kind, "free");
-  assert.equal(verdict("Ctrl+Enter", { as: "dictation.hold", platform: "mac" }).kind, "free");
+  assert.deepEqual(verdict("Ctrl+Enter", { as: "dictation.hold", platform: "mac" }), {
+    kind: "refused",
+    reason: "⌃↵ is used by Flip queue and steer",
+    by: "composer.flip#2",
+  });
 });

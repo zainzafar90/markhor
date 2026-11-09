@@ -1,4 +1,5 @@
-import { parseCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+/* ported from T3 Code (MIT): packages/shared/src/keybindings.ts */
+import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 
 export type Scope = "global" | "composer" | "terminal" | "editor" | "palette";
 
@@ -42,12 +43,15 @@ export type Action = {
   fallback: string;
   /* where the mac key clashes off a mac */
   fallbackOther?: string;
-  /* second combo while the first is default */
-  also?: string;
+  /* second default; dropped if same as first */
+  second?: string;
 };
 
-/* a missing action is unassigned */
-export type Bindings = ReadonlyMap<ActionId, Combo | null>;
+/* up to two combos per action */
+export type SlotId = ActionId | `${ActionId}#2`;
+
+/* a missing slot is unassigned */
+export type Bindings = ReadonlyMap<SlotId, Combo | null>;
 
 const DIGITS: readonly Digit[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
@@ -73,7 +77,7 @@ export const ACTIONS: readonly Action[] = [
   press("search.project", "Search project", "Search", "global", "Mod+Shift+F"),
   {
     ...press("composer.flip", "Flip queue and steer", "Composer", "composer", "Mod+Enter"),
-    also: "Ctrl+Enter",
+    second: "Ctrl+Enter",
   },
   press("composer.stash", "Stash draft", "Composer", "composer", "Mod+S"),
   {
@@ -107,13 +111,71 @@ export function actionById(id: string): Action | undefined {
   return ACTIONS.find((action) => action.id === id);
 }
 
-export function defaultCombo(action: Action, platform: Platform): Combo | null {
-  const text = platform === "other" ? (action.fallbackOther ?? action.fallback) : action.fallback;
+const SECOND = "#2";
+
+const ONE_KEY: ReadonlySet<ActionId> = new Set<ActionId>([
+  "chat.recent.next",
+  "chat.recent.previous",
+  "composer.stash",
+  "dictation.hold",
+  "voice.mode",
+]);
+
+/* these handlers read the first combo only */
+export function pairable(id: ActionId): boolean {
+  return !ONE_KEY.has(id);
+}
+
+export function secondSlot(id: ActionId): SlotId {
+  return `${id}${SECOND}`;
+}
+
+export function isSecond(slot: string): boolean {
+  return slot.endsWith(SECOND);
+}
+
+export function slotAction(slot: string): Action | undefined {
+  return actionById(isSecond(slot) ? slot.slice(0, -SECOND.length) : slot);
+}
+
+/* null when the id names no action */
+export function toSlot(id: string): SlotId | null {
+  return slotAction(id) === undefined ? null : (id as SlotId);
+}
+
+function parsedText(text: string, platform: Platform): Combo | null {
   const parsed = parseCombo(text, platform);
 
   return parsed.ok ? parsed.combo : null;
 }
 
+export function defaultCombo(action: Action, platform: Platform): Combo | null {
+  return parsedText(
+    platform === "other" ? (action.fallbackOther ?? action.fallback) : action.fallback,
+    platform,
+  );
+}
+
+/* null when absent or equal to first */
+export function defaultSecond(action: Action, platform: Platform): Combo | null {
+  const first = defaultCombo(action, platform);
+  const second = action.second === undefined ? null : parsedText(action.second, platform);
+
+  return first !== null && second !== null && sameCombo(first, second) ? null : second;
+}
+
 export function defaultBindings(platform: Platform): Bindings {
-  return new Map(ACTIONS.map((action) => [action.id, defaultCombo(action, platform)]));
+  const entries: [SlotId, Combo | null][] = [];
+
+  for (const action of ACTIONS) {
+    const second = defaultSecond(action, platform);
+
+    entries.push([action.id, defaultCombo(action, platform)]);
+
+    if (second !== null) {
+      entries.push([secondSlot(action.id), second]);
+    }
+  }
+
+  return new Map(entries);
 }
