@@ -53,7 +53,7 @@ pub async fn added(root: &Path, index: &Index, list_wait: Duration) -> Vec<Entry
     }
 }
 
-/* listed paths unknown to the index; skipped ones need a newer mtime */
+/* unindexed paths are new; skipped need newer mtime */
 fn is_new(index: &Index, root: &Path, path: &str, since: Option<SystemTime>) -> bool {
     let known = |entries: &[Entry]| {
         entries

@@ -20,7 +20,7 @@ pub fn reload_once(adapters: &Adapters, data_dir: &Path) -> Result<bool, String>
     Ok(true)
 }
 
-/* the list reads the file, so edits show without a timer */
+/* list reads the file; no timer needed */
 pub async fn list_acp_agents(adapters: &Arc<Adapters>, data_dir: &Path) -> Vec<AcpAgentInfo> {
     log_reload(reload_in_background(adapters, data_dir).await);
 

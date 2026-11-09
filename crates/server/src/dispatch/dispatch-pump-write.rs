@@ -28,7 +28,7 @@ impl Pump<'_> {
         self.flush().await
     }
 
-    /* shown as the chat's model; a failed write never ends the run */
+    /* becomes chat model; write failure keeps run */
     pub(super) async fn agent_switched_model(&mut self, model: String) {
         let (scope, meta) = (self.scope, self.ctx.store.meta());
         let body = ChatSettings {
