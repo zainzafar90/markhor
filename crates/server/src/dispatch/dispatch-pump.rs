@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use markhor_contract::adapter::TurnHandle;
+use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::run_end::EndReason;
 use tokio::sync::watch;
@@ -35,6 +36,8 @@ struct Pump<'a> {
     parked: bool,
     /* exit codes wait here for their tool result */
     exits: HashMap<String, i32>,
+    /* last command list this chat was told of */
+    told_commands: Option<Vec<AgentCommand>>,
 }
 
 /* dispatch step 3: journal each event before SSE */
@@ -56,6 +59,7 @@ pub async fn pump_events(
         reason: None,
         parked: false,
         exits: HashMap::new(),
+        told_commands: None,
     };
     let outcome = pump.run(handle, interrupt).await;
 
