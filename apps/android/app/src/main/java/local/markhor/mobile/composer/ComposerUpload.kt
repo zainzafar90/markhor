@@ -20,7 +20,7 @@ fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatAct
     val resolver = context.contentResolver
     val picked = displayName(context, uri)
     val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
-    val item = Staged(nextLocalId(), picked, null, isImage = isImageMime(pickedMime))
+    val item = Staged(nextLocalId(), picked, null)
 
     model.stage(item)
     scope.launch {
@@ -60,17 +60,11 @@ private fun shrunk(context: Context, file: File, name: String, mime: String): Re
 private const val TEMP_PREFIX = "upload"
 private const val TEMP_SUFFIX = ".bin"
 
-private const val VIEW_TEMP_MAX_AGE_MS = 60L * 60 * 1000
-
-/* a kill mid-upload or mid-view leaves its copy behind */
-fun sweepUploadTemps(dir: File, now: Long = System.currentTimeMillis()) {
-    dir.listFiles { file -> isUploadTemp(file) || isStaleViewTemp(file, now) }?.forEach { it.delete() }
+/* a kill mid-upload leaves its copy behind */
+fun sweepUploadTemps(dir: File) {
+    dir.listFiles { file -> file.name.startsWith(TEMP_PREFIX) && file.name.endsWith(TEMP_SUFFIX) }
+        ?.forEach { it.delete() }
 }
-
-private fun isUploadTemp(file: File) = file.name.startsWith(TEMP_PREFIX) && file.name.endsWith(TEMP_SUFFIX)
-
-private fun isStaleViewTemp(file: File, now: Long) =
-    file.name.startsWith("view") && file.name.endsWith(".img") && now - file.lastModified() > VIEW_TEMP_MAX_AGE_MS
 
 private fun copyToCache(context: Context, uri: Uri): Result<File> = try {
     val file = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)

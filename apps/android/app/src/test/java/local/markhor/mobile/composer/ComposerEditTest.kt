@@ -28,7 +28,7 @@ class ComposerEditTest {
         )
 
         assertEquals(
-            listOf(Staged(11, "one.png", "a", isImage = true), Staged(12, "two.pdf", "b")),
+            listOf(Staged(11, "one.png", "a"), Staged(12, "two.pdf", "b")),
             stagedAgain(files) { ++next },
         )
     }

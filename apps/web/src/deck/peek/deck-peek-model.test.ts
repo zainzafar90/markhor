@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
+import { chat, env, NOW } from "../../conversations/sidebar-groups-fixture.ts";
+import { summaryRows } from "../../conversations/sidebar-chat-rows.ts";
 import {
   lastExchange,
+  peekedRow,
   peekStep,
   peekTop,
   PEEK_CLOSE_MS,
@@ -153,4 +156,31 @@ test("re-entering a retained peek cancels leave before focus and draft are relea
 
   assert.equal(run(events).timer, null);
   assert.equal(run([...events, { type: "timer" }]).state.kind, "open");
+});
+
+const [card, evicted] = summaryRows(
+  env({
+    chats: [
+      chat("a", null, new Date(NOW).toISOString()),
+      chat("b", null, new Date(NOW - 1_000).toISOString()),
+    ],
+  }),
+  NOW,
+);
+
+function peeking(id: string, draft: boolean): PeekState {
+  return { kind: "open", id, via: "hover", leaving: false, focused: false, draft };
+}
+
+test("a peek with a draft survives its card leaving the deck", () => {
+  assert.equal(peekedRow([card!], [evicted!], peeking("b", true), null), evicted);
+});
+
+test("a peek without a draft closes when its card leaves the deck", () => {
+  assert.equal(peekedRow([card!], [evicted!], peeking("b", false), null), undefined);
+});
+
+test("a deck card is peeked and the open chat is not", () => {
+  assert.equal(peekedRow([card!], [], peeking("a", false), null), card);
+  assert.equal(peekedRow([card!], [], peeking("a", false), "a"), undefined);
 });
