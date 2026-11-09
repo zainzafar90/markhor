@@ -10,7 +10,7 @@ use hyper_util::rt::{TokioIo, TokioTimer};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::OwnedSemaphorePermit;
 
-use crate::preview::frame_nav::is_frame_navigation;
+use crate::preview::frame_nav::{is_frame_navigation, is_top_frame_navigation};
 use crate::preview::gateway_enter::{enter, session_of};
 use crate::preview::gateway_forward::forward;
 use crate::preview::gateway_pages as pages;
@@ -127,9 +127,10 @@ async fn route(shared: &Arc<SlotShared>, request: Request<Incoming>) -> Response
     }
 
     if is_frame_navigation(request.method(), request.headers())
+        && is_top_frame_navigation(request.headers())
         && let Some(target) = request.uri().path_and_query()
     {
-        shared.frame.note(target.as_str());
+        shared.frame.note(session.owner.as_deref(), target.as_str());
     }
 
     forward(shared, request, session).await

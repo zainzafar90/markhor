@@ -114,6 +114,7 @@ pub async fn post_ticket(
 
 pub async fn get_location(
     State(app): State<Arc<App>>,
+    Extension(owner): Extension<DeviceOwner>,
     Path((chat, slot)): Path<(String, u8)>,
 ) -> Result<Json<PreviewLocation>, ApiError> {
     let env = app.environment_id();
@@ -123,7 +124,7 @@ pub async fn get_location(
 
     let path = app
         .previews
-        .frame_path(chat, slot)
+        .frame_path(chat, slot, owner.id.as_deref())
         .await
         .map_err(|error| ticket_error(env, error))?;
 
