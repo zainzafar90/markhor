@@ -1,7 +1,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::agent_mcp::{McpAttach, McpToken};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::fake_claude::{FakeClaude, collect, ended, fake, fast_timeouts, fixtures, group_gone};
@@ -193,4 +194,53 @@ async fn idle_mode_drift_joins_retirement_before_owned_replacement_admits_a_prom
     assert_eq!(spawns(&fake), 2);
 
     adapter.release_warm(first.conversation_id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_replacement_launches_with_the_parked_process_token() {
+    let fake = waking(false);
+    let adapter = fake
+        .adapter(fast_timeouts())
+        .with_process_owner(Arc::new(|_, _| {
+            let (sender, receiver) = oneshot::channel();
+
+            sender.send(Ok(())).unwrap();
+
+            receiver
+        }));
+    let first = credentialed(warm_request(&fake), "zmcp_first-run");
+
+    run(&adapter, first.clone()).await;
+    wait_marker(&fake, "wake-started").await;
+    finish_wake(&fake);
+    wait_marker(&fake, "wake-finished").await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+
+    let second = credentialed(next_turn(&first, "Second prompt"), "zmcp_second-run");
+    let (_, events) = run(&adapter, second).await;
+
+    assert!(parked_then_completed(&events), "{events:?}");
+    assert_eq!(spawns(&fake), 2);
+
+    let args = fake.logged("args");
+    let mut lines = args.lines();
+
+    lines.find(|line| *line == "--mcp-config");
+
+    let config = std::fs::read_to_string(lines.next().unwrap()).unwrap();
+
+    assert!(config.contains("zmcp_first-run"), "{config}");
+    assert!(!config.contains("zmcp_second-run"), "{config}");
+
+    adapter.release_warm(first.conversation_id).await.unwrap();
+}
+
+fn credentialed(mut request: TurnRequest, token: &str) -> TurnRequest {
+    request.spawn.mcp = Some(McpAttach {
+        url: "http://127.0.0.1:4455/mcp".to_owned(),
+        token: McpToken::new(token.to_owned()),
+        read_only_tools: Vec::new(),
+    });
+
+    request
 }

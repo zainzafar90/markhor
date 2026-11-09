@@ -139,6 +139,8 @@ pub async fn run_turn(setup: TurnSetup) {
         may_restart = false;
         inbox = driver.steering.inbox;
 
+        let carried_mcp = driver.carry.mcp.clone();
+
         channels = (
             driver.interrupt,
             driver.decisions,
@@ -152,7 +154,11 @@ pub async fn run_turn(setup: TurnSetup) {
             return send_end(&events, Some(end)).await;
         }
 
-        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
+        let mut replacement = request.clone();
+
+        replacement.spawn.mcp = carried_mcp;
+
+        match owned_restart(process_owner.as_ref(), &respawn, &replacement).await {
             Ok(spawned) => agent = spawned,
             Err(error) => {
                 let end = TurnEnd::new(TurnEndStatus::Failed, Some(error.to_string()));

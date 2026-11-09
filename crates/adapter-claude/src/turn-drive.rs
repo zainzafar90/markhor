@@ -61,6 +61,10 @@ pub(super) async fn drive_prompt(
     driver.steering.run_id = request.run_id;
     driver.carry = std::mem::take(&mut process.carry);
 
+    if driver.carry.mcp.is_none() {
+        driver.carry.mcp = request.spawn.mcp.clone();
+    }
+
     if warm && driver.carry.wake_open {
         driver.waiting_wake = true;
         driver.written_known = true;

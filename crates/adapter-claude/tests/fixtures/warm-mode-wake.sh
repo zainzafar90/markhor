@@ -8,6 +8,7 @@
 . ./fake-claude.env
 log="${FAKE_CLAUDE_LOG_DIR:?}"
 . "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"
+printf '%s\n' "$@" > "$log/args"
 session=''
 
 while [ "$#" -gt 0 ]; do
