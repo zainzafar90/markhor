@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState, type ReactElement } from "react";
 
+import { RefreshIcon } from "../art/arrow-icons.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
@@ -115,12 +116,14 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
         <PanelTabStrip />
         <button
           type="button"
-          className="button small"
+          className="icon-button"
+          aria-label="Refresh files"
+          title="Refresh"
           aria-busy={listing.refreshing}
           disabled={listing.refreshing}
           onClick={listing.retry}
         >
-          Refresh
+          <RefreshIcon />
         </button>
       </header>
       <div className="file-tree-body">
