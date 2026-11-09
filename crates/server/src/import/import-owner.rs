@@ -6,12 +6,12 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* codex learns its id only after the first start */
+/* codex learns its id after first start */
 fn resolves_identity_late(harness: Harness) -> bool {
     matches!(harness, Harness::Codex | Harness::Fake)
 }
 
-/* one owner per agent session; a stale owner is replaced */
+/* one owner per session; stale owners replaced */
 pub fn claim_session(
     conn: &Connection,
     chat: ConversationId,
@@ -42,7 +42,7 @@ pub fn claim_session(
     Ok((owner != chat).then_some(owner))
 }
 
-/* the first start owns its id, or says who does */
+/* first start owns its id, or names who does */
 pub fn claim_first_start(
     conn: &Connection,
     chat: ConversationId,
@@ -67,7 +67,7 @@ pub fn claim_first_start(
     Ok(())
 }
 
-/* a chat mid first start may be this session */
+/* a chat mid first start may own it */
 pub fn refuse_while_unresolved(conn: &Connection, harness: Harness) -> Result<(), OpError> {
     if !resolves_identity_late(harness) {
         return Ok(());

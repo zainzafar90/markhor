@@ -89,7 +89,7 @@ pub fn write_import(
     Ok(())
 }
 
-/* a rival owner means the other chat got there first */
+/* rival owner means another chat got there first */
 fn claim_import(conn: &Connection, body: &ImportSession) -> Result<(), OpError> {
     let rival = claim_session(
         conn,
