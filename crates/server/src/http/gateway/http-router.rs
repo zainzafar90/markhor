@@ -30,7 +30,7 @@ use crate::http::marks_routes::post_marks;
 use crate::http::mcp_login_routes::post_mcp_authenticate;
 use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
-    get_browse, get_projects, post_project, post_project_clone, post_project_open,
+    get_browse, get_project_icon, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
 };
 use crate::http::question_routes::post_question_answer;
@@ -124,6 +124,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             post(post_question_answer),
         )
         .route("/projects", get(get_projects).post(post_project))
+        .route("/projects/{project_id}/icon", get(get_project_icon))
         .route("/projects/open", post(post_project_open))
         .route("/projects/clone", post(post_project_clone))
         .route("/projects/{project_id}/update", post(post_project_update))

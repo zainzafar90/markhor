@@ -14,6 +14,8 @@ pub mod exact;
 pub mod media;
 #[path = "folder-files-git.rs"]
 mod git;
+#[path = "folder-file-icon.rs"]
+pub mod icon;
 #[path = "folder-file-image.rs"]
 pub mod image;
 #[path = "folder-file-image-sniff.rs"]

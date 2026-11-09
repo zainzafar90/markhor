@@ -179,6 +179,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi & MediaA
 
         return found?.files.includes(path) && image ? ok(200, image) : missing("image");
       }),
+    readProjectIcon: () => read(() => missing("icon")),
     readMedia: (chatId, path, rootId) =>
       read(() => {
         const found = rootOf(journal, chatId, rootId ?? null);
