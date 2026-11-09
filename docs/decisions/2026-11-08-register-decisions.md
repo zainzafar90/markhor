@@ -187,3 +187,5 @@ Zain took these picks:
 - The four-worktree target is 3.5 s warm, since four plain `git worktree add` runs take 2.95 s.
 - No HEIC decoder dependency; HEIC converts only where the browser decodes it.
 - Running agents as a separate OS user, and one place across the VPS and the Mac, stay open as design work.
+- Buttons default to soft corners, not pills.
+- The max-effort jet animation stays in the effort control.
