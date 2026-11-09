@@ -33,7 +33,7 @@ final class QuestionViewModel: ObservableObject {
 
     func load() async {
         do {
-            phase = .ready(try await model.client(for: serverId, ticket: ticket).questionDetail(conversationId: conversationId))
+            phase = .ready(try await model.client(for: serverId, ticket: ticket).questionDetail(conversationId: conversationId, ticket: ticket))
         } catch {
             CoreLog.failed("question-detail", error)
             phase = .failed(userMessage(for: error))
@@ -77,7 +77,7 @@ final class QuestionViewModel: ObservableObject {
 
     func submit(_ detail: QuestionDetail) async -> Bool {
         await finish("answer-question") { [model, serverId, ticket, answers = answers(detail)] in
-            try await model.client(for: serverId, ticket: ticket).answerQuestion(questionId: detail.questionId, answers: answers)
+            try await model.client(for: serverId, ticket: ticket).answerQuestion(questionId: detail.questionId, answers: answers, ticket: ticket)
         }
     }
 
@@ -100,7 +100,7 @@ final class QuestionViewModel: ObservableObject {
         }
 
         return await finish("skip-question") { [model, serverId, ticket] in
-            try await model.client(for: serverId, ticket: ticket).skipQuestion(questionId: id)
+            try await model.client(for: serverId, ticket: ticket).skipQuestion(questionId: id, ticket: ticket)
         }
     }
 
