@@ -1,4 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::context_window::{Compaction, ContextFill};
 
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
@@ -14,6 +15,10 @@ impl Script {
             used_tokens,
             window_tokens,
         })))
+    }
+
+    pub fn commands(self, commands: Vec<AgentCommand>) -> Self {
+        self.step(Step::Emit(AdapterEvent::Commands(commands)))
     }
 
     pub fn mcp_server(self, name: &str, state: McpConnection) -> Self {

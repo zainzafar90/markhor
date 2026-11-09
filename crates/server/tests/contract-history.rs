@@ -3,6 +3,7 @@
 mod support;
 
 use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use markhor_contract::block::BlockPage;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::{CommandId, ConversationId};
@@ -119,6 +120,11 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     adapter.push_script(
         Script::new()
             .session()
+            .commands(vec![AgentCommand {
+                name: "review".to_owned(),
+                description: None,
+                kind: AgentCommandKind::Command,
+            }])
             .approval_unanswered(["a1", "Bash", "touch markhor-approval-test"])
             .question_unanswered("n1", sample_questions())
             .completed(),
