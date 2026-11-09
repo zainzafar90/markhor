@@ -186,6 +186,7 @@ impl Pump<'_> {
             AdapterEvent::Subagent(update) => {
                 tracing::debug!(task = %update.task_id, status = ?update.status, "sub-agent update");
             }
+            AdapterEvent::ModelChanged(model) => self.agent_switched_model(model).await,
             AdapterEvent::Parked => self.parked = true,
             AdapterEvent::Notice(notice) => {
                 self.break_text().await?;

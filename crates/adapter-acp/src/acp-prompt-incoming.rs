@@ -3,12 +3,20 @@ use serde_json::Value;
 use tokio::time::Instant;
 
 use crate::acp_call::CallError;
+use crate::acp_config_update::config_current;
 use crate::acp_end::{TurnEnd, end_for_stop};
 use crate::acp_io::Recv;
 use crate::acp_prompt::{Prompt, PromptResult};
 use crate::acp_session::describe;
 use crate::acp_update::{Mapped, map_update};
 use crate::acp_wire::{Incoming, RpcError};
+
+fn switched_model(update: &Value) -> Option<&str> {
+    match update.get("sessionUpdate").and_then(Value::as_str) {
+        Some("config_option_update") => config_current(update, "model"),
+        _ => None,
+    }
+}
 
 impl Prompt<'_> {
     pub(crate) async fn on_received(&mut self, received: Recv) -> Option<PromptResult> {
@@ -82,6 +90,12 @@ impl Prompt<'_> {
 
         if let Some(end) = self.drift(update) {
             return Some(PromptResult::End(end));
+        }
+
+        if let Some(model) = switched_model(update) {
+            return self
+                .send(AdapterEvent::ModelChanged(model.to_owned()))
+                .await;
         }
 
         match map_update(update, &mut self.updates) {
