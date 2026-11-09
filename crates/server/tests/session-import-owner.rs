@@ -79,6 +79,46 @@ async fn an_import_racing_a_first_start_makes_one_chat() {
 }
 
 #[tokio::test]
+async fn an_import_waits_while_a_started_chat_holds_a_pending_cut() {
+    let dir = tempfile::tempdir().unwrap();
+    let barriers = Barriers::new();
+    let adapter = FakeAdapter::new(barriers.clone());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let (project, repo) = project_at(&client, &home(&server), "app").await;
+    let chat = create_conversation(&client).await;
+
+    adapter.push_script(
+        Script::new()
+            .barrier(Point::MidStream)
+            .step(started(SESSION))
+            .completed(),
+    );
+    barriers.arm(Point::MidStream);
+    send_new(&client, chat, "start").await;
+    reached(&barriers, Point::MidStream).await;
+
+    database(dir.path())
+        .execute(
+            "UPDATE conversations SET resume_session_id = 'old', cut = '{}'
+             WHERE conversation_id = ?1",
+            [chat.to_string()],
+        )
+        .unwrap();
+    adapter.sessions.add(fake_session(&repo, SESSION, 1_000, 2));
+
+    let early = import(&client, project, "fake", SESSION, ConversationId::new_v7()).await;
+
+    assert_eq!(
+        (early.status, error_code(&early)),
+        (409, "run_active".to_owned()),
+        "{}",
+        early.body
+    );
+    barriers.release(Point::MidStream);
+}
+
+#[tokio::test]
 async fn a_first_start_on_an_imported_session_leaves_the_importer_owning_it() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
