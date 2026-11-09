@@ -41,6 +41,38 @@ async fn a_parked_agent_keeps_its_token_and_the_next_turn_reuses_it_warm() {
     world.server.stop();
 }
 
+#[tokio::test]
+async fn a_call_before_the_reused_agent_starts_already_names_the_new_run() {
+    use markhor_adapter_fake::Point;
+
+    let world = McpWorld::start().await;
+
+    world.set_tools(true).await;
+
+    let caller = world.caller("quick").await;
+
+    wait_status(
+        &world.client,
+        caller.chat,
+        caller.command,
+        CommandStatus::Completed,
+    )
+    .await;
+    world.fake.barriers().arm(Point::AfterCeilingCheck);
+    send_new(&world.client, caller.chat, "[fake:hang] again").await;
+    world
+        .fake
+        .barriers()
+        .wait_reached(Point::AfterCeilingCheck)
+        .await;
+
+    let early = caller.mcp.call("whoami", json!({})).await;
+
+    world.fake.barriers().release(Point::AfterCeilingCheck);
+    assert!(!early.is_error, "{}", early.text);
+    world.server.stop();
+}
+
 async fn wait_for_starts(world: &McpWorld, count: usize) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
 

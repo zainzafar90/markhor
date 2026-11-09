@@ -152,6 +152,18 @@ impl McpSessions {
             .any(|held| self.adoptable(held, conversation_id))
     }
 
+    /* before the prompt: stays parked so a cold start revokes it */
+    pub fn rebind_parked(&self, conversation_id: ConversationId, run_id: RunId) {
+        let mut sessions = lock(&self.inner.sessions);
+
+        for held in sessions
+            .values_mut()
+            .filter(|held| self.adoptable(held, conversation_id))
+        {
+            held.scope.run_id = run_id;
+        }
+    }
+
     /* reused agent keeps its token; same chat only */
     pub fn adopt_parked(
         &self,

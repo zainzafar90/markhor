@@ -134,6 +134,10 @@ impl WarmChats {
             }
         };
 
+        if reused.is_some() && minted.is_some() {
+            self.mcp.rebind_parked(conversation_id, run_id);
+        }
+
         Ok(TurnWarmth {
             keep_warm: self.settings().enabled && !self.closed.load(Ordering::SeqCst),
             reused,
