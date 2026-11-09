@@ -14,7 +14,7 @@ import { gateDecision } from "./onboarding-gate.ts";
 import { isAutomatic } from "./onboarding-record.ts";
 import { readStep, rememberStep } from "./onboarding-step-memory.ts";
 import type { Step } from "./onboarding-steps.ts";
-import { projectsOf, firstChatIds } from "./onboarding-index.ts";
+import { projectsOf } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 import { useOnboardingChats } from "./use-onboarding-chats.ts";
 import "../styles/onboarding-resume.css";
@@ -29,7 +29,6 @@ type OnboardingHostProps = {
   force: boolean;
   creator: ConversationCreator;
   onOpenChat(chatId: string): void;
-  onShowTerminal(chatId: string): void;
   onAddProject(): void;
 };
 
@@ -37,7 +36,6 @@ type OnboardingHostProps = {
 export function OnboardingHost(props: OnboardingHostProps): ReactElement | null {
   const { index, force } = props;
   const record = useOnboardingRecord();
-  const [away, setAway] = useState(false);
   const [step, setStep] = useState<Step>(readStep);
   const unsaved = useSyncExternalStore(onboardingStore.subscribe, onboardingStore.unsaved);
   const chats = useOnboardingChats(index, record.kind === "none" || record.kind === "running");
@@ -46,7 +44,6 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
     chats,
   });
   const projects = useMemo(() => projectsOf(index.envs), [index.envs]);
-  const chatIds = useMemo(() => firstChatIds(index.envs), [index.envs]);
 
   useEffect(() => {
     if (force && onboardingStore.get().kind !== "running") {
@@ -78,18 +75,6 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
     ) : null;
   }
 
-  if (away) {
-    return (
-      <button
-        type="button"
-        className="button primary onboarding-resume"
-        onClick={() => setAway(false)}
-      >
-        Back to setup
-      </button>
-    );
-  }
-
   return (
     <Suspense fallback={null}>
       <OnboardingFlow
@@ -99,11 +84,6 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
           setStep(next);
         }}
         projects={projects}
-        chatIds={chatIds}
-        onShowTerminal={(chatId) => {
-          setAway(true);
-          props.onShowTerminal(chatId);
-        }}
         onStartChat={(project) =>
           props.onOpenChat(
             props.creator.create({

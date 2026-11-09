@@ -37,6 +37,8 @@ export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): Te
       ),
     openTerminal: (chatId, body) =>
       write(() => open(journal, chatId, body.terminal_id, body.cols, body.rows)),
+    openLoginTerminal: (body) =>
+      write(() => open(journal, SIGN_IN_CHAT, body.terminal_id, body.cols, body.rows)),
     openSignInTerminal: (_agent, body) =>
       write(() => open(journal, SIGN_IN_CHAT, body.terminal_id, body.cols, body.rows)),
     resizeTerminal: (terminalId, body) =>

@@ -98,6 +98,7 @@ export type LinePlan =
   | { kind: "none" }
   | { kind: "checking" }
   | { kind: "terminal"; chatId: string; command: string }
+  | { kind: "login"; command: string }
   | { kind: "host"; command: string; why: string };
 
 /* unavailable: no answer, as through the hub */
@@ -139,6 +140,23 @@ export function signInPlan(
   }
 
   return linePlan(view.login_command, permission, chatId);
+}
+
+/* a chat-free terminal runs the login */
+export function loginPlan(view: AgentCliView, permission: TerminalAnswer | null): LinePlan {
+  if (view.binary_path === null || view.status === "too_old" || view.sign_in === "signed_in") {
+    return { kind: "none" };
+  }
+
+  if (permission === null) {
+    return { kind: "checking" };
+  }
+
+  if (permission !== "allowed") {
+    return { kind: "host", command: view.login_command, why: HOST_WHY[permission] };
+  }
+
+  return { kind: "login", command: view.login_command };
 }
 
 /* install is typed, never run */

@@ -59,21 +59,13 @@ export function MachinesPage(props: { infos: readonly MachineInfo[] }): ReactEle
   );
 }
 
-export function AgentsPage(props: {
-  scan: OnboardingScan;
-  chatIds: ReadonlyMap<string, string>;
-  onShowTerminal(chatId: string): void;
-}): ReactElement {
+export function AgentsPage(props: { scan: OnboardingScan }): ReactElement {
   const summary = agentsSummary(props.scan.machines);
 
   return (
     <>
       <PageHead title="Your agents" line={summary.reason ?? summary.value} />
-      <OnboardingAgents
-        scan={props.scan}
-        chatIds={props.chatIds}
-        onShowTerminal={props.onShowTerminal}
-      />
+      <OnboardingAgents scan={props.scan} />
     </>
   );
 }

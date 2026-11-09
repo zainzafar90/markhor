@@ -6,6 +6,7 @@ import {
   accountLine,
   canUpdate,
   installPlan,
+  loginPlan,
   signInPlan,
   updateLine,
   updatesHere,
@@ -170,4 +171,14 @@ test("an agent update starts only on a machine reached directly, never through t
     }),
     false,
   );
+});
+
+test("a signed-out CLI signs in through a chat-free terminal with no chat open", () => {
+  assert.deepEqual(loginPlan(view(), "allowed"), {
+    kind: "login",
+    command: "claude auth login",
+  });
+  assert.equal(loginPlan(view(), "device_off").kind, "host");
+  assert.equal(loginPlan(view(), null).kind, "checking");
+  assert.equal(loginPlan(view({ sign_in: "signed_in" }), "allowed").kind, "none");
 });

@@ -38,6 +38,7 @@ export function createLazyTerminalApi(call: HttpCall, connection: TerminalConnec
     setDeviceTerminal: (deviceId, body) => via((api) => api.setDeviceTerminal(deviceId, body)),
     listTerminals: (conversationId) => via((api) => api.listTerminals(conversationId)),
     openTerminal: (conversationId, body) => via((api) => api.openTerminal(conversationId, body)),
+    openLoginTerminal: (body) => via((api) => api.openLoginTerminal(body)),
     openSignInTerminal: (agentId, body) => via((api) => api.openSignInTerminal(agentId, body)),
     resizeTerminal: (terminalId, body) => via((api) => api.resizeTerminal(terminalId, body)),
     closeTerminal: (terminalId) => via((api) => api.closeTerminal(terminalId)),

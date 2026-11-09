@@ -20,9 +20,7 @@ type PageProps = {
   canNotify: boolean;
   infos: readonly MachineInfo[];
   scan: OnboardingScan;
-  chatIds: ReadonlyMap<string, string>;
   projects: readonly OnboardingProjectItem[];
-  onShowTerminal(chatId: string): void;
   onNext(): void;
   onBack(): void;
   onFinish(): void;
@@ -35,13 +33,7 @@ function StepBody(props: PageProps): ReactElement | null {
     case "machines":
       return <MachinesPage infos={props.infos} />;
     case "agents":
-      return (
-        <AgentsPage
-          scan={props.scan}
-          chatIds={props.chatIds}
-          onShowTerminal={props.onShowTerminal}
-        />
-      );
+      return <AgentsPage scan={props.scan} />;
     case "project":
       return <ProjectPage projects={props.projects} />;
     default:

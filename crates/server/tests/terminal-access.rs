@@ -153,3 +153,29 @@ async fn the_sign_in_terminal_sits_behind_the_same_switch_and_needs_a_known_agen
 
     assert_eq!(unknown.status, 404, "{}", unknown.body);
 }
+
+#[tokio::test]
+async fn the_login_terminal_needs_the_switch_and_then_opens_with_no_chat() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = device(&server, "phone");
+    let body = json!({
+        "terminal_id": TerminalId::new_v7(),
+        "cols": 80,
+        "rows": 24,
+    });
+    let refused = phone.client.post("/v1/terminals/login", &body).await;
+
+    assert_eq!(refused.status, 403, "{}", refused.body);
+    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
+
+    switch(&server, &phone, "on");
+
+    let opened = phone.client.post("/v1/terminals/login", &body).await;
+
+    assert_eq!(opened.status, 201, "{}", opened.body);
+    assert_eq!(
+        opened.json::<serde_json::Value>()["terminal"]["conversation_id"],
+        json!("00000000-0000-0000-0000-000000000000")
+    );
+}

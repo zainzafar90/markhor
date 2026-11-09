@@ -24,8 +24,6 @@ import "@fontsource-variable/outfit/wght.css";
 
 type OnboardingFlowProps = {
   projects: readonly OnboardingProjectItem[];
-  chatIds: ReadonlyMap<string, string>;
-  onShowTerminal(chatId: string): void;
   onStartChat(project: OnboardingProjectItem): void;
   onAddProject(): void;
   /* host keeps it across terminal trips */
@@ -111,9 +109,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         canNotify={canShowNotifications()}
         infos={infos}
         scan={scan}
-        chatIds={props.chatIds}
         projects={props.projects}
-        onShowTerminal={props.onShowTerminal}
         onNext={() => setStep(nextStep(steps, step))}
         onBack={() => setStep(previousStep(steps, step))}
         onFinish={start}

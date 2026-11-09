@@ -12,6 +12,8 @@ pub mod groups;
 pub mod input_limit;
 #[path = "terminal-input-log.rs"]
 pub mod input_log;
+#[path = "terminal-login.rs"]
+pub mod login;
 #[path = "terminal-open.rs"]
 pub mod open;
 #[path = "terminal-paths.rs"]
