@@ -14,14 +14,14 @@ mod approval_reply_slow;
 mod approval_retry;
 #[path = "opencode-busy.rs"]
 mod busy;
+#[path = "opencode-command-recovery.rs"]
+mod command_recovery;
+#[path = "opencode-commands.rs"]
+mod commands;
 #[path = "opencode-compact.rs"]
 mod compact;
 #[path = "opencode-controls.rs"]
 mod controls;
-#[path = "opencode-commands.rs"]
-mod commands;
-#[path = "model-folder.rs"]
-mod model_folder;
 #[path = "opencode-diagnostics.rs"]
 mod diagnostics;
 #[path = "opencode-exit.rs"]
@@ -54,6 +54,8 @@ mod mcp_slow;
 mod model_cli;
 #[path = "model-default-reset.rs"]
 mod model_default_reset;
+#[path = "model-folder.rs"]
+mod model_folder;
 #[path = "nested-children.rs"]
 mod nested_children;
 #[path = "process-gone.rs"]

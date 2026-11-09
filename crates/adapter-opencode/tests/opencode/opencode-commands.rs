@@ -4,11 +4,11 @@ use serde_json::{Value, json};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake_with, fast_timeouts, text_of};
 
-fn listing() -> Value {
+pub(crate) fn listing() -> Value {
     serde_json::from_str(include_str!("../fixtures/t3/command-list.json")).unwrap()
 }
 
-fn rig(scenario: &str) -> FakeOpenCode {
+pub(crate) fn rig(scenario: &str) -> FakeOpenCode {
     fake_with(scenario, json!({ "command_list": listing() }))
 }
 
@@ -23,7 +23,7 @@ async fn names(fake: &FakeOpenCode) -> Vec<String> {
     commands.into_iter().map(|command| command.name).collect()
 }
 
-async fn run(fake: &FakeOpenCode, text: &str) -> Vec<AdapterEvent> {
+pub(crate) async fn run(fake: &FakeOpenCode, text: &str) -> Vec<AdapterEvent> {
     let mut request = fake.request();
 
     request.text = text.to_owned();
@@ -31,6 +31,16 @@ async fn run(fake: &FakeOpenCode, text: &str) -> Vec<AdapterEvent> {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
 
     collect(&mut handle).await
+}
+
+pub(crate) fn turn_refs(events: &[AdapterEvent]) -> Vec<&str> {
+    events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
+            _ => None,
+        })
+        .collect()
 }
 
 #[tokio::test]
@@ -118,65 +128,9 @@ async fn an_unlisted_slash_text_goes_out_as_a_plain_prompt() {
 async fn a_command_turn_records_the_message_id_opencode_chose() {
     let fake = rig("../t3/command-real");
     let events = run(&fake, "/hello WORLD").await;
-    let refs: Vec<&str> = events
-        .iter()
-        .filter_map(|event| match event {
-            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
-            _ => None,
-        })
-        .collect();
+    let refs = turn_refs(&events);
 
     assert_eq!(refs, ["msg_0f0d833f4001DhEyXmiqfz0kcF"]);
-}
-
-#[tokio::test]
-async fn a_drop_before_delivery_still_records_the_command_message_id() {
-    let fake = rig("command-drop");
-    let events = run(&fake, "/hello WORLD").await;
-    let refs: Vec<&str> = events
-        .iter()
-        .filter_map(|event| match event {
-            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
-            _ => None,
-        })
-        .collect();
-
-    assert_eq!(refs, ["msg_command_user"]);
-    assert_eq!(text_of(&events), "HELLO WORLD");
-}
-
-#[tokio::test]
-async fn a_drop_never_adopts_a_message_from_before_dispatch() {
-    let fake = rig("command-drop-after-turn");
-    let events = run(&fake, "/hello WORLD").await;
-    let refs: Vec<&str> = events
-        .iter()
-        .filter_map(|event| match event {
-            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
-            _ => None,
-        })
-        .collect();
-
-    assert_eq!(refs, ["msg_command_user"]);
-    assert_eq!(text_of(&events), "HELLO WORLD");
-}
-
-#[tokio::test]
-async fn the_boundary_is_read_before_the_command_is_dispatched() {
-    let fake = fake_with(
-        "command-drop-after-turn",
-        json!({ "command_list": listing(), "message_delay": 0.5 }),
-    );
-    let events = run(&fake, "/hello WORLD").await;
-    let refs: Vec<&str> = events
-        .iter()
-        .filter_map(|event| match event {
-            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
-            _ => None,
-        })
-        .collect();
-
-    assert_eq!(refs, ["msg_command_user"]);
 }
 
 #[tokio::test]
