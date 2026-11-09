@@ -28,12 +28,6 @@
   opacity: 1;
 }
 
-@media (pointer: coarse) {
-  .diff-comment-add {
-    opacity: 1;
-  }
-}
-
 .diff-line-picked {
   box-shadow: inset 2px 0 0 var(--accent-tint);
 }
