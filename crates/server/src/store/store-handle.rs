@@ -7,6 +7,7 @@ use rusqlite::{Connection, Transaction, TransactionBehavior};
 use tokio::sync::{Semaphore, watch};
 
 use crate::journal::read::journal_head;
+use crate::notes::parked_pending::ParkedPending;
 use crate::op_error::OpError;
 use crate::run::live_output::LiveOutputs;
 use crate::schedule::changes::{journal_schedule_change, watch_schedule};
@@ -29,6 +30,7 @@ pub struct Store {
     head: Arc<watch::Sender<Seq>>,
     turns: Arc<TurnCache>,
     live: Arc<LiveOutputs>,
+    parked: Arc<ParkedPending>,
     path: PathBuf,
     meta: EnvironmentMeta,
 }
@@ -53,6 +55,7 @@ impl Store {
                 head: Arc::new(watch::channel(head).0),
                 turns: Arc::new(TurnCache::default()),
                 live: Arc::new(LiveOutputs::default()),
+                parked: Arc::new(ParkedPending::default()),
                 path,
                 meta,
             })
@@ -70,6 +73,10 @@ impl Store {
 
     pub fn live_outputs(&self) -> &LiveOutputs {
         &self.live
+    }
+
+    pub fn parked_pending(&self) -> Arc<ParkedPending> {
+        self.parked.clone()
     }
 
     pub fn subscribe_head(&self) -> watch::Receiver<Seq> {

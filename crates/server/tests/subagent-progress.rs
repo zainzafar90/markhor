@@ -133,3 +133,34 @@ async fn a_child_ending_while_parked_reads_ended_after_reload() {
 
     panic!("the card stayed running");
 }
+
+#[tokio::test]
+async fn a_completion_before_the_tool_block_still_ends_completed_after_reload() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let launched = agent_call()
+        .subagent(update("Read", 1, SubagentStatus::Running))
+        .tool_result(CALL, false, "launched");
+
+    adapter.push_script(launched.completed());
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let note = AdapterNote::ParkedSubagent {
+        conversation_id: chat,
+        update: update("Grep", 2, SubagentStatus::Completed),
+    };
+
+    assert!(adapter.notes.send(note).await);
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+
+    let command = send_new(&client, chat, "go").await;
+
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+
+    let facts = subagent_of(&page(&client, chat).await);
+
+    assert_eq!(facts.status, SubagentStatus::Completed);
+    assert_eq!(facts.steps, ["Read", "Grep"]);
+}

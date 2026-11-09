@@ -1,11 +1,12 @@
 use markhor_contract::block::tool_block_id;
 use markhor_contract::ids::{CommandId, ConversationId, RunId};
 use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
-use markhor_contract::tool_facts::ToolFacts;
+use markhor_contract::tool_facts::{ToolFacts, ToolKind};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::command::receipt::parse_uuid;
 use crate::history::block_tool_call::read_tool_call;
+use crate::notes::parked_pending::ParkedPending;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::run::subagent::record_subagent;
@@ -17,32 +18,68 @@ pub fn record_parked_subagent(
     meta: EnvironmentMeta,
     conversation_id: ConversationId,
     update: &SubagentUpdate,
+    pending: &ParkedPending,
 ) -> Result<(), OpError> {
-    let Some(scope) = originating_run(conn, meta, conversation_id, &update.tool_id)? else {
-        return Ok(());
-    };
-    let block_id = tool_block_id(scope.run_id, &update.tool_id);
-    let stored = read_tool_call(conn, &block_id)?
-        .and_then(|call| call.tool_facts)
-        .map(|text| serde_json::from_str::<ToolFacts>(&text))
-        .transpose()?
-        .and_then(|facts| facts.subagent);
-
-    /* only running cards; bash tasks have none */
-    let Some(mut facts) = stored.filter(|facts| facts.status == SubagentStatus::Running) else {
-        return Ok(());
-    };
-    let (steps, status) = (facts.steps.clone(), facts.status);
-
-    facts.apply(update);
-
-    if facts.steps == steps && facts.status == status {
-        return Ok(());
+    if apply_parked(conn, meta, conversation_id, update)? {
+        pending.put(conversation_id, update);
     }
 
-    record_subagent(conn, &scope, update.tool_id.clone(), facts)
+    Ok(())
 }
 
+/* at run end, after tool blocks commit */
+pub fn drain_parked_subagents(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    conversation_id: ConversationId,
+    pending: &ParkedPending,
+) -> Result<(), OpError> {
+    for update in pending.take(conversation_id) {
+        apply_parked(conn, meta, conversation_id, &update)?;
+    }
+
+    Ok(())
+}
+
+/* true: its card is not written yet */
+fn apply_parked(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    conversation_id: ConversationId,
+    update: &SubagentUpdate,
+) -> Result<bool, OpError> {
+    let Some(scope) = originating_run(conn, meta, conversation_id, &update.tool_id)? else {
+        return Ok(!update.tool_id.is_empty());
+    };
+    let block_id = tool_block_id(scope.run_id, &update.tool_id);
+    let Some(call) = read_tool_call(conn, &block_id)? else {
+        return Ok(true);
+    };
+    let facts: ToolFacts = match call.tool_facts.as_deref() {
+        Some(text) => serde_json::from_str(text)?,
+        None => ToolFacts::default(),
+    };
+    let Some(mut card) = facts.subagent else {
+        return Ok(facts.kind == ToolKind::Agent);
+    };
+
+    /* only running cards; bash tasks have none */
+    if card.status != SubagentStatus::Running {
+        return Ok(false);
+    }
+
+    let (steps, status) = (card.steps.clone(), card.status);
+
+    card.apply(update);
+
+    if card.steps == steps && card.status == status {
+        return Ok(false);
+    }
+
+    record_subagent(conn, &scope, update.tool_id.clone(), card)?;
+
+    Ok(false)
+}
 fn originating_run(
     conn: &Connection,
     meta: EnvironmentMeta,
