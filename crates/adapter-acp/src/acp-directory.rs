@@ -1,13 +1,14 @@
 use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard};
 
-use markhor_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
+use markhor_contract::acp_agent::{AcpAgentCapabilities, AcpAgentId, AcpAgentInfo};
 use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
 use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::acp_adapter::AcpAdapter;
+use crate::acp_caps::fixed;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
@@ -90,9 +91,18 @@ impl AcpDirectory {
         self.read()
             .agents
             .iter()
-            .map(|(id, adapter)| AcpAgentInfo {
-                id: id.clone(),
-                label: adapter.spec().label.clone(),
+            .map(|(id, adapter)| {
+                let caps = adapter.capabilities();
+
+                AcpAgentInfo {
+                    id: id.clone(),
+                    label: adapter.spec().label.clone(),
+                    capabilities: Some(AcpAgentCapabilities {
+                        steer: caps.steer,
+                        fork: caps.fork,
+                        model_in_place: caps.model_in_place,
+                    }),
+                }
             })
             .collect()
     }
@@ -128,13 +138,13 @@ impl AcpDirectory {
 
 impl Adapter for AcpDirectory {
     fn capabilities(&self) -> Capabilities {
-        Capabilities {
-            steer: false,
-            interrupt: true,
-            model_in_place: false,
-            fork: false,
-            references: false,
-        }
+        fixed()
+    }
+
+    fn capabilities_for(&self, agent: Option<&AcpAgentId>) -> Capabilities {
+        agent
+            .and_then(|id| self.agent(id))
+            .map_or_else(fixed, |adapter| adapter.capabilities())
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {

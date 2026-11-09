@@ -1,5 +1,6 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::acp_agent::AcpAgentId;
 pub use crate::adapter_event::AdapterEvent;
 pub use crate::adapter_notes::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
@@ -107,6 +108,11 @@ impl TurnHandle {
 
 pub trait Adapter: Send + Sync {
     fn capabilities(&self) -> Capabilities;
+
+    /* only the acp directory tells its agents apart */
+    fn capabilities_for(&self, _agent: Option<&AcpAgentId>) -> Capabilities {
+        self.capabilities()
+    }
 
     /* refusals here leave a parked agent untouched */
     fn validate_turn(&self, _request: &TurnRequest) -> Result<(), AdapterError> {

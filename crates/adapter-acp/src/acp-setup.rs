@@ -4,6 +4,7 @@ use tokio::sync::mpsc;
 
 use crate::acp_auth::sign_in_text;
 use crate::acp_call::await_response;
+use crate::acp_caps::Learned;
 use crate::acp_end::TurnEnd;
 use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
@@ -22,7 +23,7 @@ pub async fn prepare(
     spec: &AcpAgentSpec,
     request: &TurnRequest,
     events: &mpsc::Sender<AdapterEvent>,
-    (timeouts, warm): (Timeouts, Option<Session>),
+    (timeouts, warm, learned): (Timeouts, Option<Session>, &Learned),
 ) -> Result<Prepared, TurnEnd> {
     if let Some(Session { mut opened, caps }) = warm {
         refresh_model(conn, &mut opened);
@@ -34,6 +35,8 @@ pub async fn prepare(
         Ok(caps) => caps,
         Err(end) => return Err(end),
     };
+
+    learned.record(&caps);
     let opened = match open_session(conn, &caps, request, &timeouts).await {
         Ok(mut opened) => {
             /* ignore modes replayed by session load */

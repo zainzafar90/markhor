@@ -64,11 +64,16 @@ async fn refuse_while_busy(
         .await?;
     let next = merged(&stored.current, &wanted);
 
-    if next == stored.current || warm.busy_parked(conversation_id).is_none() {
+    let Some(busy) = warm
+        .busy_parked(conversation_id)
+        .filter(|_| next != stored.current)
+    else {
         return Ok(());
-    }
+    };
+    let live =
+        live_change_only(&stored.current, &next) && warm.fingerprint_in_place(&busy.fingerprint);
 
-    match live_change_only(&stored.current, &next) && warm.applies_live(stored.harness) {
+    match live {
         true => Ok(()),
         false => Err(OpError::rejected(ErrorCode::RunActive, BUSY_LAUNCH_CHANGE)),
     }

@@ -10,6 +10,7 @@ use markhor_contract::model_list::ProbedModels;
 use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
 use tokio::sync::{mpsc, watch};
 
+use crate::acp_caps::Learned;
 use crate::acp_commands::probe_commands;
 use crate::acp_launch::spawn_agent;
 use crate::acp_model_list::probe_models;
@@ -31,6 +32,7 @@ pub struct AcpAdapter {
     shutdown: watch::Sender<()>,
     /* dropping a parked agent kills it */
     parking: Arc<Parking<ParkedAcp>>,
+    learned: Arc<Learned>,
 }
 
 impl AcpAdapter {
@@ -42,6 +44,7 @@ impl AcpAdapter {
             timeouts,
             shutdown,
             parking: Arc::default(),
+            learned: Arc::default(),
         })
     }
 
@@ -96,13 +99,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
 
 impl Adapter for AcpAdapter {
     fn capabilities(&self) -> Capabilities {
-        Capabilities {
-            steer: false,
-            interrupt: true,
-            model_in_place: false,
-            fork: false,
-            references: false,
-        }
+        self.learned.get()
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
@@ -131,6 +128,7 @@ impl Adapter for AcpAdapter {
             events: events_tx,
             channels,
             timeouts: self.timeouts,
+            learned: Arc::clone(&self.learned),
         }));
 
         Ok(TurnHandle {

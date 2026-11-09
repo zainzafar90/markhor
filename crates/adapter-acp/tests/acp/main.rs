@@ -1,5 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "agent-capabilities.rs"]
+mod agent_capabilities;
 #[path = "config-update.rs"]
 mod config_update;
 #[path = "fake-acp.rs"]

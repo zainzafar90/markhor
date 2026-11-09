@@ -9,6 +9,7 @@ use markhor_contract::block::BlockPage;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::reply::EnvironmentInfo;
 use markhor_contract::session_import::SessionList;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
@@ -118,4 +119,11 @@ fn an_active_run_without_its_command_still_parses() {
     let run = page.active_run.unwrap();
 
     assert_eq!(run.command_id, None);
+}
+
+#[test]
+fn an_acp_agent_without_capabilities_still_parses() {
+    let info: EnvironmentInfo = legacy("environment-before-acp-capabilities");
+
+    assert_eq!(info.acp_agents[0].capabilities, None);
 }

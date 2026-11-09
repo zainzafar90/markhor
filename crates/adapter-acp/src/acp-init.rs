@@ -38,6 +38,12 @@ pub struct AgentCaps {
     pub idle_load: Value,
 }
 
+impl AgentCaps {
+    pub fn advertises_models(&self) -> bool {
+        self.idle_load.get("models").is_some()
+    }
+}
+
 pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
     let version = result.get("protocolVersion").and_then(Value::as_u64);
 

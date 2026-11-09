@@ -1,4 +1,3 @@
-use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 
 use crate::sync::poison_lock::lock;
@@ -18,10 +17,14 @@ impl WarmChats {
         busy.then_some(entry)
     }
 
-    pub fn applies_live(&self, harness: Harness) -> bool {
+    pub fn fingerprint_in_place(&self, fingerprint: &WarmFingerprint) -> bool {
         self.adapters
-            .get(harness)
-            .is_some_and(|adapter| adapter.capabilities().model_in_place)
+            .get(fingerprint.harness())
+            .is_some_and(|adapter| {
+                adapter
+                    .capabilities_for(fingerprint.acp_agent())
+                    .model_in_place
+            })
     }
 
     pub(super) fn refuse_busy_launch_change(
@@ -29,10 +32,7 @@ impl WarmChats {
         conversation_id: ConversationId,
         fingerprint: &WarmFingerprint,
     ) -> Result<(), &'static str> {
-        let in_place = self
-            .adapters
-            .get(fingerprint.harness())
-            .is_some_and(|adapter| adapter.capabilities().model_in_place);
+        let in_place = self.fingerprint_in_place(fingerprint);
         let incompatible = self
             .busy_parked(conversation_id)
             .is_some_and(|entry| !can_reuse(Some(&entry), fingerprint, in_place));

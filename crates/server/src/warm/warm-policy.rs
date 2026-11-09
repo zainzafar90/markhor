@@ -64,6 +64,10 @@ impl WarmFingerprint {
         self.harness
     }
 
+    pub fn acp_agent(&self) -> Option<&AcpAgentId> {
+        self.acp_agent.as_ref()
+    }
+
     pub fn config_dir(&self) -> Option<&Path> {
         self.config_dir.as_deref()
     }

@@ -2,6 +2,7 @@ use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use serde_json::json;
 use tokio::sync::mpsc;
 
+use crate::acp_caps::Learned;
 use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;
@@ -20,7 +21,7 @@ pub struct Driven {
 
 pub async fn drive(
     conn: &mut Conn,
-    (spec, request): (&AcpAgentSpec, &TurnRequest),
+    (spec, request, learned): (&AcpAgentSpec, &TurnRequest, &Learned),
     (events, channels): (&mpsc::Sender<AdapterEvent>, &mut Channels),
     (timeouts, warm): (Timeouts, Option<Session>),
 ) -> Driven {
@@ -29,7 +30,7 @@ pub async fn drive(
         session: None,
     };
     let (mut opened, held, caps) = tokio::select! {
-        result = prepare(conn, spec, request, events, (timeouts, warm)) => match result {
+        result = prepare(conn, spec, request, events, (timeouts, warm, learned)) => match result {
             Ok(prepared) => prepared,
             Err(end) => return over(end),
         },

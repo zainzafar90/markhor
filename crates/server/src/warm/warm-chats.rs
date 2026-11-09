@@ -111,10 +111,7 @@ impl WarmChats {
         self.refuse_busy_launch_change(conversation_id, fingerprint)?;
 
         let taken = lock(&self.entries).remove(&conversation_id);
-        let in_place = self
-            .adapters
-            .get(harness)
-            .is_some_and(|adapter| adapter.capabilities().model_in_place);
+        let in_place = self.fingerprint_in_place(fingerprint);
         let reused = match taken {
             Some(entry)
                 if can_reuse(Some(&entry), fingerprint, in_place)
