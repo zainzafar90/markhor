@@ -21,8 +21,24 @@ fun sampleSizeFor(width: Int, height: Int, edge: Int): Int {
     return sample
 }
 
-fun decodeThumbnail(bytes: ByteArray): ImageBitmap? =
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+/* thumbnails stay small on screen */
+const val THUMBNAIL_EDGE = 512
+
+fun thumbnailSampleSize(width: Int, height: Int): Int = sampleSizeFor(width, height, THUMBNAIL_EDGE)
+
+fun decodeThumbnail(bytes: ByteArray): ImageBitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        return null
+    }
+
+    val options = BitmapFactory.Options().apply { inSampleSize = thumbnailSampleSize(bounds.outWidth, bounds.outHeight) }
+
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
+}
 
 fun decodeFullImage(file: File): ImageBitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
