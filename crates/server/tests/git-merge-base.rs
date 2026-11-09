@@ -98,3 +98,43 @@ async fn a_base_folder_with_changes_is_refused() {
     assert!(!world.repo.join("feature.txt").exists());
     world.server.stop();
 }
+
+#[tokio::test]
+async fn a_remote_base_merges_into_its_checked_out_local_branch() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+    let origin = dir.path().join("origin.git");
+
+    git(
+        dir.path(),
+        &["init", "-q", "--bare", "-b", "main", "origin.git"],
+    );
+    git(
+        &repo,
+        &["remote", "add", "origin", origin.to_str().unwrap()],
+    );
+    git(&repo, &["push", "-q", "-u", "origin", "main"]);
+
+    let project = open_project(&client, &repo).await;
+    let id = ConversationId::new_v7();
+    let body = json!({
+        "conversation_id": id, "project_id": project, "mode": "worktree", "base": "origin/main",
+    });
+    let created = client.post("/v1/conversations", &body).await;
+
+    assert_eq!(created.status, 201, "{}", created.body);
+
+    let folder = folder_of(&created.value());
+
+    std::fs::write(folder.join("feature.txt"), "feature\n").unwrap();
+    git(&folder, &["add", "-A"]);
+    git(&folder, &["commit", "-q", "-m", "feature"]);
+
+    let reply = git_post(&client, id, "merge-base", &json!({ "base": "origin/main" })).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    assert!(repo.join("feature.txt").exists());
+    server.stop();
+}

@@ -10,7 +10,7 @@ use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::merge::mark_merged;
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, with_commit};
-use crate::git::repo::{commit_of, current_branch, merged_into_base, uncommitted};
+use crate::git::repo::{branch_exists, commit_of, current_branch, merged_into_base, uncommitted};
 use crate::op_error::OpError;
 
 fn merge_target(chat: &Chat) -> Result<Worktree, OpError> {
@@ -18,6 +18,20 @@ fn merge_target(chat: &Chat) -> Result<Worktree, OpError> {
         .clone()
         .filter(|row| row.kind == WorktreeKind::Folder && row.state == WorktreeState::Active)
         .ok_or_else(|| OpError::invalid("only an active worktree chat merges into its base"))
+}
+
+/* remote base lands in its local branch; a commit has none */
+async fn local_target(project: &Path, base: &str) -> Result<String, OpError> {
+    if branch_exists(project, base).await? {
+        return Ok(base.to_owned());
+    }
+
+    match base.split_once('/') {
+        Some((_, short)) if branch_exists(project, short).await? => Ok(short.to_owned()),
+        _ => Err(OpError::invalid(format!(
+            "{base} has no local branch to merge into. Merge it another way."
+        ))),
+    }
 }
 
 /* base must be checked out and clean */
@@ -81,7 +95,8 @@ pub async fn merge_base_action(
 
     let head = commit_of(&dir, &branch).await?;
 
-    let base = worktree.base_branch.as_str();
+    let target = local_target(&chat.project, &worktree.base_branch).await?;
+    let base = target.as_str();
     let landed = merged_into_base(&dir, &branch, base, &worktree.base_commit).await?;
 
     if landed {
