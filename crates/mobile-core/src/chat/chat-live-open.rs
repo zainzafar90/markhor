@@ -15,6 +15,7 @@ pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
     ctx.session.register_chat(ctx);
     ctx.paint_cache();
     seed_pending(ctx);
+    seed_retried(ctx);
 
     let weak = Arc::downgrade(ctx);
 
@@ -61,6 +62,18 @@ pub(crate) fn adopt_summary(ctx: &ChatCtx) {
         ChatChange::Settings,
         ChatChange::Composer,
     ]);
+}
+
+/* retries that went through before a relaunch */
+fn seed_retried(ctx: &ChatCtx) {
+    let Some(pairing_id) = ctx.pairing_id() else {
+        return;
+    };
+
+    match ctx.session.retried.load(&pairing_id) {
+        Ok(ids) => ctx.lock().live.retried.extend(ids),
+        Err(error) => tracing::warn!(class = error.class(), "retried sends could not be read"),
+    }
 }
 
 /* unacknowledged sends: delivering, or held for user */

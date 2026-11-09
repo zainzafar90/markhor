@@ -1,9 +1,10 @@
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use crate::chat::chat_delivery_kit::{ORIGIN, Rig, accepted, command, exhaust, ok, rig};
-use crate::chat::chat_delivery_pages_kit::{row_state, server_has};
-use crate::ffi::ffi_records_chat::SendState;
+use crate::chat::chat_delivery_kit::{CHAT, ORIGIN, Rig, accepted, command, exhaust, ok, rig};
+use crate::chat::chat_delivery_pages_kit::{page_of, row_state, server_has, user_block};
+use crate::chat::chat_open::open;
+use crate::ffi::ffi_records_chat::{RowBody, SendState};
 use crate::ffi::ffi_records_composer::SendResolution;
 use crate::wire::wire_request::{Reply, Request};
 use crate::wire::wire_stub::gone;
@@ -140,4 +141,34 @@ async fn a_retried_failed_message_drops_its_retry_link() {
     server_has(&rig, failed, "build it", CommandStatus::Failed);
 
     assert_eq!(row_state(&rig, &failed), Some(SendState::Sent));
+}
+
+#[tokio::test(start_paused = true)]
+async fn after_a_relaunch_a_retried_message_shows_no_retry_link() {
+    let rig = rig(again);
+    let failed = CommandId::new_v7();
+
+    server_has(&rig, failed, "build it", CommandStatus::Failed);
+    rig.ctx
+        .resolve_real(&failed.to_string(), SendResolution::Retry)
+        .await
+        .unwrap();
+
+    let reopened = open(rig.session.clone(), CHAT).unwrap();
+
+    reopened.install_page(page_of(&[user_block(
+        failed,
+        "build it",
+        CommandStatus::Failed,
+    )]));
+
+    let shown = match reopened.lock().rows.get(&format!("cmd:{failed}")) {
+        Some(row) => match &row.body {
+            RowBody::User { state, .. } => Some(*state),
+            _ => None,
+        },
+        None => None,
+    };
+
+    assert_eq!(shown, Some(SendState::Sent));
 }
