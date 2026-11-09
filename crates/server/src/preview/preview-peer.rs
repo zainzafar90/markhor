@@ -22,20 +22,29 @@ enum Seen {
 
 /* busy accept loop owns no socket; wait */
 pub async fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
+    settle(|| read_peer(pid, ours, upstream)).await
+}
+
+/* a scan can miss an accepting socket */
+async fn settle<Read, Reading>(mut read: Read) -> Option<bool>
+where
+    Read: FnMut() -> Reading,
+    Reading: Future<Output = Option<Seen>>,
+{
     let deadline = tokio::time::Instant::now() + ACCEPT_LIMIT;
 
     loop {
-        match read_peer(pid, ours, upstream).await? {
+        let late = tokio::time::Instant::now() >= deadline;
+
+        match read().await? {
             Seen::Held => return Some(true),
-            Seen::Absent => return Some(false),
-            Seen::Queued if tokio::time::Instant::now() < deadline => {
-                tokio::time::sleep(ACCEPT_STEP).await;
-            }
-            Seen::Queued => {
+            Seen::Absent if late => return Some(false),
+            Seen::Queued if late => {
                 tracing::warn!("the approved server is slow to accept; try again");
 
                 return None;
             }
+            Seen::Absent | Seen::Queued => tokio::time::sleep(ACCEPT_STEP).await,
         }
     }
 }
