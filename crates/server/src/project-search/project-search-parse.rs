@@ -9,7 +9,7 @@ pub const LINE_CHARS: usize = 300;
 pub const MAX_REPLY_BYTES: usize = 240_000;
 
 /* json keys and punctuation around one hit */
-const HIT_OVERHEAD: usize = 24;
+pub const HIT_OVERHEAD: usize = 24;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Record {
