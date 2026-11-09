@@ -12,7 +12,7 @@ use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
-use crate::dispatch::claim::{claim_command, fail_claimed, fail_unidentified};
+use crate::dispatch::claim::{claim_command, fail_unidentified, refuse_or_repair};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
@@ -137,7 +137,7 @@ async fn dispatch_ready(
 
                 match claim.refusal {
                     Some(reason) => {
-                        tokio::spawn(fail_claimed(ctx.clone(), claim, reason.to_owned()));
+                        tokio::spawn(refuse_or_repair(ctx.clone(), claim, reason, interrupt));
                     }
                     None => {
                         tokio::spawn(run_claimed(ctx.clone(), claim, interrupt));

@@ -8,6 +8,8 @@ pub mod fork;
 pub mod fork_copy;
 #[path = "rewind-fork-cut.rs"]
 pub mod fork_cut;
+#[path = "rewind-fork-repair.rs"]
+pub mod fork_repair;
 #[path = "rewind-fork-replay.rs"]
 pub mod fork_replay;
 #[path = "rewind-fork-tail.rs"]
