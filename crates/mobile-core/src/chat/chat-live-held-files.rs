@@ -77,24 +77,12 @@ impl ChatCtx {
 
     /* a removed file must not return after relaunch */
     pub fn drop_draft_file(&self, attachment_id: &str) {
-        let kept = self.session.drafts.files(&self.id);
-        let rest: Vec<StoredFile> = kept
-            .iter()
-            .filter(|file| file.attachment_id != attachment_id)
-            .cloned()
-            .collect();
-
-        if rest.len() == kept.len() {
-            return;
-        }
-
-        let text = self.session.drafts.get(&self.id);
         let generation = self.draft_gen.load(Ordering::SeqCst);
 
         if let Err(error) = self
             .session
             .drafts
-            .set_with_files(&self.id, &text, &rest, generation)
+            .remove_file(&self.id, attachment_id, generation)
         {
             tracing::warn!(class = error.class(), "could not update draft files");
         }
