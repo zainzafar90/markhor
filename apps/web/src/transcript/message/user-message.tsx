@@ -12,6 +12,7 @@ import { UserBubbleText } from "../../reply-comments/reply-comment-list.tsx";
 import { HeldEditNote } from "../../steer/held-edit-note.tsx";
 import { isSteerStatus } from "../../steer/steer-status.ts";
 import { AgentOriginTag } from "./agent-origin-tag.tsx";
+import { AgentTurnTag } from "../turn-agent/agent-turn-tag.tsx";
 import { MessageActionRow } from "./message-action-row.tsx";
 import { MessageEditBox } from "./message-edit-box.tsx";
 import {
@@ -71,6 +72,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       data-status={block.status}
     >
       <AgentOriginTag store={store} blockId={block.block_id} />
+      <AgentTurnTag store={store} blockId={block.block_id} />
       {files.length > 0 && (
         <div
           style={{ display: "contents" }}

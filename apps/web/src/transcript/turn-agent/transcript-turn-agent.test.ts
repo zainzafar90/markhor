@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { Block } from "../../contract/run/block-contract.ts";
+import { turnAgent } from "./transcript-turn-agent.ts";
+
+function user(id: string): Block {
+  return {
+    block_id: id,
+    ordinal: 1,
+    command_id: null,
+    run_id: null,
+    kind: "user_text",
+    status: "completed",
+    text: "hello",
+    recovery: null,
+  };
+}
+
+function switched(id: string, agent: "claude" | "codex"): Block {
+  return {
+    block_id: id,
+    ordinal: 1,
+    command_id: null,
+    run_id: null,
+    kind: "agent_switch",
+    agent,
+    model: "m",
+    switch_kind: "switched",
+    brief_tokens: null,
+    brief_blob_id: null,
+  };
+}
+
+function lookup(...blocks: Block[]): (id: string) => Block | undefined {
+  return (id) => blocks.find((block) => block.block_id === id);
+}
+
+const blocks = [
+  user("u1"),
+  switched("s1", "codex"),
+  user("u2"),
+  switched("s2", "claude"),
+  user("u3"),
+];
+const order = blocks.map((block) => block.block_id);
+const get = lookup(...blocks);
+
+test("a chat that never switched shows no badge", () => {
+  assert.equal(turnAgent(["u1", "u2"], lookup(user("u1"), user("u2")), "u2"), null);
+});
+
+test("a turn before the first switch has no known agent", () => {
+  assert.equal(turnAgent(order, get, "u1"), null);
+});
+
+test("a turn after a switch is badged with the new agent", () => {
+  assert.deepEqual(turnAgent(order, get, "u2"), { harness: "codex" });
+});
+
+test("a switch back badges the original agent again", () => {
+  assert.deepEqual(turnAgent(order, get, "u3"), { harness: "claude" });
+});
