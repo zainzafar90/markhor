@@ -23,6 +23,7 @@ export type ScheduleForm = {
   projectId: string;
   mode: ConversationMode;
   harness: Harness | null;
+  acpAgent: string | null;
   model: string;
   effort: string;
   enabled: boolean;
@@ -49,6 +50,7 @@ export function emptyForm(timeZone: string): ScheduleForm {
     projectId: "",
     mode: "in_folder",
     harness: null,
+    acpAgent: null,
     model: "",
     effort: "",
     enabled: true,
@@ -93,6 +95,7 @@ function targetFields(task: ScheduleTaskView): Partial<ScheduleForm> {
     projectId: target.project_id,
     mode: target.mode,
     harness: target.harness,
+    acpAgent: target.acp_agent ?? null,
     model: target.model ?? "",
     effort: target.effort ?? "",
   };

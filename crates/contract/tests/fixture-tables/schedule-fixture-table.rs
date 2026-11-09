@@ -12,6 +12,10 @@ pub const SCHEDULE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<CreateScheduleTask>,
     ),
     (
+        "schedule-task-create-acp",
+        assert_round_trip::<CreateScheduleTask>,
+    ),
+    (
         "schedule-task-create-once",
         assert_round_trip::<CreateScheduleTask>,
     ),

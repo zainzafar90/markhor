@@ -74,6 +74,7 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
             project_id: scope.project_id,
             mode: ConversationMode::Worktree,
             harness: args.agent,
+            acp_agent: None,
             model: args.model,
             effort: args.effort,
         },

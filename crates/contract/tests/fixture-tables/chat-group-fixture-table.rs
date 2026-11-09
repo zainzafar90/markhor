@@ -7,6 +7,10 @@ use super::{FixtureCheck, assert_round_trip};
 pub const CHAT_GROUP_TYPED: &[FixtureCheck] = &[
     ("chat-group-create", assert_round_trip::<CreateChatGroup>),
     (
+        "chat-group-create-acp",
+        assert_round_trip::<CreateChatGroup>,
+    ),
+    (
         "chat-group-create-minimal",
         assert_round_trip::<CreateChatGroup>,
     ),

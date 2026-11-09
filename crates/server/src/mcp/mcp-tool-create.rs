@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::chat_group::GroupPlacement;
 use markhor_contract::harness::Harness;
 use serde::Deserialize;
@@ -36,6 +37,8 @@ struct Args {
     key: String,
     agent: Harness,
     #[serde(default)]
+    acp_agent: Option<AcpAgentId>,
+    #[serde(default)]
     model: Option<String>,
     #[serde(default)]
     effort: Option<String>,
@@ -66,6 +69,7 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
     };
     let request = Arc::new(Request {
         harness: args.agent,
+        acp_agent: args.acp_agent,
         model: args.model,
         effort: args.effort,
         prompt: args.prompt,

@@ -66,11 +66,11 @@ test("stop returns to a single model", () => {
 });
 
 test("the partner is another enabled agent, so a compare starts across agents", () => {
-  assert.equal(partnerTarget("claude", ["claude", "codex", "pi"]).harness, "codex");
+  assert.equal(partnerTarget("claude", ["claude", "codex", "pi"])?.harness, "codex");
 });
 
 test("with one agent enabled the partner is the same agent, so the same model can run twice", () => {
-  assert.equal(partnerTarget("claude", ["claude"]).harness, "claude");
+  assert.equal(partnerTarget("claude", ["claude"])?.harness, "claude");
 });
 
 function twoOthers(): ChatGroupPlan {

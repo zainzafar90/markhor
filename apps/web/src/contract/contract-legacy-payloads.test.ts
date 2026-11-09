@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 import { readAgentCliList } from "./agent/agent-cli-contract.ts";
 import { readModelsReply } from "./agent/model-list-contract.ts";
+import { readCreateChatGroup } from "./conversation/chat-group-request-contract.ts";
+import { readCreateScheduleTask } from "./schedule/schedule-request-contract.ts";
 import { readCopyAttachment } from "./workspace/attachment-contract.ts";
 import { readEvent } from "./run/event-contract.ts";
 import { readTurnList } from "./git/turn-diff-contract.ts";
@@ -55,4 +57,16 @@ test("a turn list without start facts reads them from the state", () => {
 
 test("a copy request without a destination keeps the owner", () => {
   assert.deepEqual(readCopyAttachment(legacy("attachment-copy-before-destination.json")), {});
+});
+
+test("a scheduled new chat without an ACP agent reads as none", () => {
+  const body = readCreateScheduleTask(legacy("schedule-task-create-before-acp-agent.json"));
+
+  assert.ok(body.target.kind === "new_chat" && body.target.acp_agent === undefined);
+});
+
+test("a group without ACP agents reads as none", () => {
+  const body = readCreateChatGroup(legacy("chat-group-create-before-acp-agent.json"));
+
+  assert.ok(body.targets.every((target) => target.acp_agent === undefined));
 });

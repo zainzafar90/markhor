@@ -10,7 +10,13 @@ import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { checkChatGroup, openSeatRefusal, type ChatGroupCheck } from "./chat-group-rules.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import type { ChatGroupPayload, ChatGroupSender } from "./chat-group-sender.ts";
-import { partnerTarget, targetFromChat, type ChatGroupTarget } from "./chat-group-target.ts";
+import { agentKeys } from "../harness/harness-choice.ts";
+import {
+  partnerTarget,
+  targetFromChat,
+  targetKey,
+  type ChatGroupTarget,
+} from "./chat-group-target.ts";
 import { OFF, planReducer, type OpenSeat } from "./chat-group-targets.ts";
 import { useChatGroupBase, type ChatGroupBase } from "./use-chat-group-base.ts";
 import { useChatGroupSend, type ChatGroupSendControls } from "./use-chat-group-send.ts";
@@ -39,6 +45,7 @@ export type ChatGroup = {
   add(target: ChatGroupTarget): void;
   addPartner(): void;
   change(index: number, patch: Partial<ChatGroupTarget>): void;
+  replace(index: number, target: ChatGroupTarget): void;
   remove(index: number): void;
   leaveOpen(): void;
   joinOpen(): void;
@@ -74,7 +81,16 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
   const phase = useTranscriptPhase(store);
   const send = useChatGroupSend(session, input.conversationId);
   const first =
-    harness === null ? null : targetFromChat(harness, chat.shown, controls.effort.shown);
+    harness === null
+      ? null
+      : targetFromChat(harness, chat.shown, controls.effort.shown, summary?.acp_agent);
+  const partner =
+    first === null
+      ? null
+      : partnerTarget(
+          targetKey(first),
+          agentKeys(environment?.harnesses ?? [], environment?.acp_agents ?? []),
+        );
   const available =
     blocks === 0 &&
     phase.kind === "ready" &&
@@ -142,24 +158,19 @@ export function useChatGroup(input: ChatGroupInput): ChatGroup {
       send: submit,
     },
     start() {
-      if (first !== null) {
-        dispatch({
-          kind: "start",
-          target: partnerTarget(first.harness, environment?.harnesses ?? []),
-        });
+      if (partner !== null) {
+        dispatch({ kind: "start", target: partner });
       }
     },
     addPartner() {
-      if (first !== null) {
-        dispatch({
-          kind: "add",
-          target: partnerTarget(first.harness, environment?.harnesses ?? []),
-        });
+      if (partner !== null) {
+        dispatch({ kind: "add", target: partner });
       }
     },
     stop: () => dispatch({ kind: "stop" }),
     add: (target) => dispatch({ kind: "add", target }),
     change: (index, patch) => dispatch({ kind: "change", index, patch }),
+    replace: (index, target) => dispatch({ kind: "replace", index, target }),
     remove: (index) => dispatch({ kind: "remove", index }),
     leaveOpen: () => dispatch({ kind: "leave-open" }),
     joinOpen: () => dispatch({ kind: "join-open" }),

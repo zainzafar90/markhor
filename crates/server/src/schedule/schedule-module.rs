@@ -46,6 +46,9 @@ pub mod timer;
 pub mod verdict;
 
 #[cfg(test)]
+#[path = "schedule-acp-tests.rs"]
+mod acp_tests;
+#[cfg(test)]
 #[path = "schedule-guard-account-tests.rs"]
 mod guard_account_tests;
 #[cfg(test)]

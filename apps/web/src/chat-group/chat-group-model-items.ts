@@ -12,7 +12,11 @@ export type CompareControls = {
   add(target: ChatGroupTarget): void;
 };
 
-function withCompare(item: MenuItem, harness: Harness, compare: CompareControls): MenuItem {
+function withCompare(
+  item: MenuItem,
+  agent: { harness: Harness; acpAgent: string | null },
+  compare: CompareControls,
+): MenuItem {
   const id = menuItemModel(item);
 
   if (id === null) {
@@ -25,7 +29,13 @@ function withCompare(item: MenuItem, harness: Harness, compare: CompareControls)
       compare.stop();
       item.run();
     },
-    shiftRun: () => compare.add({ harness, model: id === DEFAULT_MODEL ? null : id, effort: null }),
+    shiftRun: () =>
+      compare.add({
+        harness: agent.harness,
+        ...(agent.acpAgent !== null && { acpAgent: agent.acpAgent }),
+        model: id === DEFAULT_MODEL ? null : id,
+        effort: null,
+      }),
   };
 }
 
@@ -33,6 +43,7 @@ export function compareMenuItems(
   items: readonly MenuItem[],
   harness: Harness,
   compare: CompareControls | null,
+  acpAgent: string | null = null,
 ): MenuItem[] {
   if (compare === null || !compare.available) {
     return [...items];
@@ -47,5 +58,5 @@ export function compareMenuItems(
     run: compare.on ? compare.stop : compare.start,
   };
 
-  return [...items.map((item) => withCompare(item, harness, compare)), compareRow];
+  return [...items.map((item) => withCompare(item, { harness, acpAgent }, compare)), compareRow];
 }

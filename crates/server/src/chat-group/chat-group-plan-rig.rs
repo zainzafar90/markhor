@@ -7,6 +7,7 @@ pub fn target(harness: Harness, model: Option<&str>) -> GroupTarget {
         conversation_id: ConversationId::new_v7(),
         command_id: CommandId::new_v7(),
         harness,
+        acp_agent: None,
         model: model.map(str::to_owned),
         effort: None,
         permission_mode: None,

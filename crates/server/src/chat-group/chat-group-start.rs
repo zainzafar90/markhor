@@ -14,6 +14,8 @@ use crate::chat_group::plan::PlannedTarget;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::Wake;
+use crate::conversation::acp::acp_choice;
+use crate::conversation::create::Stored;
 use crate::conversation::existing::find_existing;
 use crate::conversation::new_chat::{NewChat, insert, scratch_stored};
 use crate::conversation::project::insert_project_chat;
@@ -52,7 +54,7 @@ pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateCon
         project_id: body.project_id,
         mode: Some(mode),
         subagents: None,
-        acp_agent: None,
+        acp_agent: planned.target.acp_agent.clone(),
         base: None,
         reuse_worktree: None,
         branch: None,
@@ -110,13 +112,14 @@ fn create_chat(
 ) -> Result<Option<ScriptJob>, OpError> {
     let create = create_body(cx.body, planned);
     let harness = planned.target.harness;
+    let acp_agent = acp_choice(harness, planned.target.acp_agent.as_ref(), cx.adapters)?;
     let title = crate::conversation::input::validate_title(None)?;
 
     if let Some(project) = cx.project {
         let (_, setup) = insert_project_chat(
             tx,
             cx.meta,
-            (&create, harness, None),
+            (&create, harness, acp_agent.clone()),
             title,
             project.clone(),
             added,
@@ -126,6 +129,10 @@ fn create_chat(
     }
 
     let stored = scratch_stored(cx.data_dir, &NewChat::from(&create), title, harness)?;
+    let stored = Stored {
+        acp_agent,
+        ..stored
+    };
 
     insert(tx, cx.meta, &NewChat::from(&create), &stored, &now(tx)?)?;
 

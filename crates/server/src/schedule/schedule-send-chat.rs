@@ -19,6 +19,7 @@ pub(super) async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<Conversat
         project_id,
         mode,
         harness,
+        acp_agent,
         model,
         effort,
     } = &task.target
@@ -48,7 +49,7 @@ pub(super) async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<Conversat
         project_id: Some(*project_id),
         mode: Some(*mode),
         subagents: None,
-        acp_agent: None,
+        acp_agent: acp_agent.clone(),
         base: None,
         reuse_worktree: None,
         branch: None,

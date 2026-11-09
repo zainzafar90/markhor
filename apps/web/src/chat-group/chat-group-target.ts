@@ -1,16 +1,41 @@
 import { DEFAULT_EFFORT } from "../contract/agent/agent-controls-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { acpAgentOfKey, harnessOfKey, keyOfAgent } from "../harness/harness-choice.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 
-export type ChatGroupTarget = { harness: Harness; model: string | null; effort: string | null };
+export type ChatGroupTarget = {
+  harness: Harness;
+  /* acp only: which configured agent */
+  acpAgent?: string;
+  model: string | null;
+  effort: string | null;
+};
 
-function newTarget(harness: Harness): ChatGroupTarget {
-  return { harness, model: null, effort: null };
+function withAgent(acpAgent: string | null | undefined): { acpAgent?: string } {
+  return acpAgent === null || acpAgent === undefined ? {} : { acpAgent };
 }
 
-export function targetFromChat(harness: Harness, model: string, effort: string): ChatGroupTarget {
+export function targetFromKey(key: string): ChatGroupTarget | null {
+  const harness = harnessOfKey(key);
+
+  return harness === null
+    ? null
+    : { harness, ...withAgent(acpAgentOfKey(key)), model: null, effort: null };
+}
+
+export function targetKey(target: Pick<ChatGroupTarget, "harness" | "acpAgent">): string {
+  return keyOfAgent(target.harness, target.acpAgent ?? null);
+}
+
+export function targetFromChat(
+  harness: Harness,
+  model: string,
+  effort: string,
+  acpAgent?: string | null,
+): ChatGroupTarget {
   return {
     harness,
+    ...withAgent(acpAgent),
     model: model === DEFAULT_MODEL ? null : model,
     effort: effort === DEFAULT_EFFORT ? null : effort,
   };
@@ -24,6 +49,7 @@ export function shownEffort(target: ChatGroupTarget): string {
   return target.effort ?? DEFAULT_EFFORT;
 }
 
-export function partnerTarget(chat: Harness, enabled: readonly Harness[]): ChatGroupTarget {
-  return newTarget(enabled.find((harness) => harness !== chat) ?? chat);
+/* keys: harness names, or acp:<id> */
+export function partnerTarget(chat: string, keys: readonly string[]): ChatGroupTarget | null {
+  return targetFromKey(keys.find((key) => key !== chat) ?? chat);
 }

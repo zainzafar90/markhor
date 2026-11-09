@@ -7,6 +7,7 @@ use markhor_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupPlaceme
 
 use crate::chat_group::check::{Checked, Pending, check_group};
 use crate::chat_group::plan::{Plan, plan_group};
+use crate::conversation::acp::acp_choice;
 use crate::conversation::title::auto_title;
 use crate::op_error::OpError;
 use crate::server_app::App;
@@ -95,6 +96,14 @@ async fn prepare_one(
 
     if app.submit.adapters.get(harness).is_none() {
         return Prepared::Failed(format!("{} is not enabled on this server", planned.label));
+    }
+
+    if let Err(error) = acp_choice(
+        harness,
+        planned.target.acp_agent.as_ref(),
+        &app.submit.adapters,
+    ) {
+        return Prepared::Failed(error.to_string());
     }
 
     let Some(project) = checked

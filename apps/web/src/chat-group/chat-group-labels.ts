@@ -1,10 +1,10 @@
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 
-type Labelled = Pick<ChatGroupTarget, "harness" | "model">;
+type Labelled = Pick<ChatGroupTarget, "harness" | "acpAgent" | "model">;
 
 function baseLabel(target: Labelled): string {
-  const name = HARNESS_LABEL[target.harness];
+  const name = target.acpAgent ?? HARNESS_LABEL[target.harness];
 
   return target.model === null ? name : `${name} ${target.model}`;
 }

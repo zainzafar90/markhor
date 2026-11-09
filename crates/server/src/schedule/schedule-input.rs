@@ -3,7 +3,7 @@ use markhor_contract::schedule_task::{CreateScheduleTask, UpdateScheduleTask};
 use rusqlite::{Connection, OptionalExtension};
 
 use crate::adapter_select::Adapters;
-use crate::conversation::acp::refuse_bare_acp;
+use crate::conversation::acp::picked_acp_choice;
 use crate::conversation::controls::valid_effort;
 use crate::conversation::existing::require_enabled;
 use crate::conversation::settings::valid_model_name;
@@ -125,6 +125,7 @@ fn clean_target(
     let ScheduleTarget::NewChat {
         project_id,
         harness,
+        acp_agent,
         model,
         effort,
         ..
@@ -135,8 +136,9 @@ fn clean_target(
 
     live_project(conn, *project_id)?;
 
+    picked_acp_choice(*harness, acp_agent.as_ref(), adapters)?;
+
     if let Some(harness) = harness {
-        refuse_bare_acp(*harness, "a scheduled task")?;
         require_enabled(adapters.get(*harness).is_some(), *harness)?;
     }
 

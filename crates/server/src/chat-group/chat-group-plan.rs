@@ -3,9 +3,9 @@ use markhor_contract::chat_group::{
     CreateChatGroup, GroupPlacement, GroupTarget, MAX_GROUP_TARGETS, MIN_GROUP_TARGETS,
 };
 use markhor_contract::chat_settings::ChatSettings;
+use markhor_contract::harness::Harness;
 use std::collections::HashSet;
 
-use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::{agent_controls, check_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
 use crate::conversation::settings_picks::settings_from_picks;
@@ -42,7 +42,7 @@ pub fn plan_group(body: &CreateChatGroup) -> Result<Plan, OpError> {
     let mut targets = Vec::with_capacity(body.targets.len());
 
     for (target, label) in body.targets.iter().zip(labels) {
-        refuse_bare_acp(target.harness, "a multi-model send")?;
+        check_acp_shape(target)?;
 
         let settings = settings_of(target, body.placement)?;
         let title = format!("{group_title} · {label}")
@@ -112,12 +112,25 @@ fn labels_of(targets: &[GroupTarget]) -> Vec<String> {
         .collect()
 }
 
+fn check_acp_shape(target: &GroupTarget) -> Result<(), OpError> {
+    match (target.harness, &target.acp_agent) {
+        (Harness::Acp, None) => Err(OpError::invalid("an acp target needs acp_agent")),
+        (Harness::Acp, Some(_)) | (_, None) => Ok(()),
+        (_, Some(_)) => Err(OpError::invalid(
+            "acp_agent only applies to the acp harness",
+        )),
+    }
+}
+
 fn base_label(target: &GroupTarget) -> String {
+    let agent = match &target.acp_agent {
+        Some(id) => id.to_string(),
+        None => agent_label(target.harness).to_owned(),
+    };
+
     match target.model.as_deref() {
-        Some(model) if !model.is_empty() && model != "default" => {
-            format!("{} {model}", agent_label(target.harness))
-        }
-        _ => agent_label(target.harness).to_owned(),
+        Some(model) if !model.is_empty() && model != "default" => format!("{agent} {model}"),
+        _ => agent,
     }
 }
 
@@ -158,6 +171,9 @@ fn fingerprint_of(body: &CreateChatGroup) -> Result<String, OpError> {
     Ok(hash_hex(&bytes))
 }
 
+#[cfg(test)]
+#[path = "chat-group-plan-acp-tests.rs"]
+mod acp_tests;
 #[cfg(test)]
 #[path = "chat-group-plan-rig.rs"]
 mod rig;

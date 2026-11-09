@@ -6,6 +6,7 @@ import {
 } from "../contract/conversation/chat-group-request-contract.ts";
 import { ChatGroupBaseField } from "./chat-group-base.tsx";
 import { targetLabels } from "./chat-group-labels.ts";
+import { targetKey } from "./chat-group-target.ts";
 import { runAtOnceText } from "./chat-group-spend.ts";
 import { ChatGroupSpendLine } from "./chat-group-spend-line.tsx";
 import { ChatGroupTargetRow } from "./chat-group-target-row.tsx";
@@ -37,7 +38,7 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
           <ChatGroupTargetRow
             label={`${labels[0]} (this chat)`}
             target={first.target}
-            onHarness={null}
+            onAgent={null}
             onModel={first.chooseModel}
             onEffort={first.chooseEffort}
             onRemove={chatGroup.others.length >= MIN_GROUP_TARGETS ? chatGroup.leaveOpen : null}
@@ -46,9 +47,9 @@ export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement |
         {chatGroup.others.map((target, index) => (
           <ChatGroupTargetRow
             key={index}
-            label={labels[index + offset] ?? target.harness}
+            label={labels[index + offset] ?? targetKey(target)}
             target={target}
-            onHarness={(harness) => chatGroup.change(index, { harness, model: null, effort: null })}
+            onAgent={(next) => chatGroup.replace(index, next)}
             onModel={(model) =>
               chatGroup.change(index, { model: model === "default" ? null : model, effort: null })
             }

@@ -2,21 +2,26 @@ import type { ReactElement, ReactNode } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
-import type { Harness } from "../contract/agent/harness-contract.ts";
 import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
 import { effortLabel } from "../controls/agent-controls.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { agentKeys, optionLabel } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { modelChoices } from "../models/model-choices.ts";
 import { SelectField } from "../ui/select-field.tsx";
 import { useModelList } from "../models/use-model-list.ts";
-import { shownEffort, shownModel, type ChatGroupTarget } from "./chat-group-target.ts";
+import {
+  shownEffort,
+  shownModel,
+  targetFromKey,
+  targetKey,
+  type ChatGroupTarget,
+} from "./chat-group-target.ts";
 
 type RowProps = {
   label: string;
   target: ChatGroupTarget;
   /* null: agent is fixed, as for open chat */
-  onHarness: ((harness: Harness) => void) | null;
+  onAgent: ((target: ChatGroupTarget) => void) | null;
   onModel(model: string): void;
   onEffort(effort: string): void;
   onRemove: (() => void) | null;
@@ -44,37 +49,45 @@ function Select(props: {
 export function ChatGroupTargetRow(props: RowProps): ReactElement {
   const { target } = props;
   const { environment } = useSyncSnapshot();
-  const { list } = useModelList(target.harness, true);
+  const { list } = useModelList(target.harness, true, target.acpAgent ?? null);
   const model = shownModel(target);
   const models = modelChoices(list, model).map((choice) => ({
     id: choice.id,
     label: choice.label,
   }));
   const efforts = effortOptions(effortChoices(list, target.harness, model), shownEffort(target));
-  const harnesses = environment?.harnesses ?? [target.harness];
+  const acpAgents = environment?.acp_agents ?? [];
+  const keys = agentKeys(environment?.harnesses ?? [target.harness], acpAgents);
 
   return (
     <li className="chat-group-row">
-      {props.onHarness === null ? (
+      {props.onAgent === null ? (
         <span className="chat-group-row-name">
-          <HarnessMark harness={target.harness} label="" size={13} />
-          {HARNESS_LABEL[target.harness]}
+          <HarnessMark harness={target.harness} acpAgent={target.acpAgent} label="" size={13} />
+          {optionLabel(targetKey(target), acpAgents)}
           <span className="chat-group-row-note">this chat</span>
         </span>
       ) : (
         <Select
           label={`${props.label} agent`}
-          value={target.harness}
-          options={harnesses.map((harness) => ({
-            id: harness,
-            label: HARNESS_LABEL[harness],
-            icon: <HarnessMark harness={harness} label="" size={13} />,
+          value={targetKey(target)}
+          options={keys.map((key) => ({
+            id: key,
+            label: optionLabel(key, acpAgents),
+            icon: (
+              <HarnessMark
+                harness={targetFromKey(key)?.harness ?? null}
+                acpAgent={targetFromKey(key)?.acpAgent}
+                label=""
+                size={13}
+              />
+            ),
           }))}
           onChange={(value) => {
-            const picked = harnesses.find((harness) => harness === value);
+            const picked = targetFromKey(value);
 
-            if (picked !== undefined) {
-              props.onHarness?.(picked);
+            if (picked !== null) {
+              props.onAgent?.(picked);
             }
           }}
         />

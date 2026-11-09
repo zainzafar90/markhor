@@ -5,9 +5,12 @@ use std::path::PathBuf;
 
 use markhor_contract::agent_cli::AgentCliList;
 use markhor_contract::attachment::CopyAttachment;
+use markhor_contract::chat_group::CreateChatGroup;
 use markhor_contract::device::DeviceList;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::schedule_plan::ScheduleTarget;
+use markhor_contract::schedule_task::CreateScheduleTask;
 use markhor_contract::session_import::SessionList;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
@@ -99,4 +102,21 @@ fn a_session_list_without_accounts_still_parses() {
 
     assert_eq!(list.sessions.len(), 2);
     assert!(list.sessions.iter().all(|row| row.account.is_none()));
+}
+
+#[test]
+fn a_scheduled_new_chat_without_an_acp_agent_still_parses() {
+    let body: CreateScheduleTask = legacy("schedule-task-create-before-acp-agent");
+
+    match body.target {
+        ScheduleTarget::NewChat { acp_agent, .. } => assert_eq!(acp_agent, None),
+        other => panic!("not a new chat: {other:?}"),
+    }
+}
+
+#[test]
+fn a_group_without_acp_agents_still_parses() {
+    let body: CreateChatGroup = legacy("chat-group-create-before-acp-agent");
+
+    assert!(body.targets.iter().all(|target| target.acp_agent.is_none()));
 }
