@@ -52,7 +52,7 @@
   .composer .composer-input {
     min-height: 44px;
     padding: 0;
-    font-size: 14px;
+    font-size: var(--prompt-size, 14px);
     line-height: 22px;
   }
 

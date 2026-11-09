@@ -26,6 +26,64 @@
         document.documentElement.setAttribute("data-roundness", "soft");
       }
     </script>
+    <script id="typography-boot">
+      /* before first paint; typography-store.ts owns the keys */
+      try {
+        var root = document.documentElement;
+        var get = function (key) {
+          return localStorage.getItem("markhor." + key);
+        };
+        var size = function (key, min, max, fallback) {
+          var raw = get("size." + key);
+          var n = raw ? Number(raw) : NaN;
+
+          if (!isFinite(n) || n <= 0) return null;
+          n = Math.min(max, Math.max(min, Math.round(n * 2) / 2));
+
+          return n === fallback ? null : n;
+        };
+        var stack = function (key) {
+          var names = (get("font." + key) || "")
+            .split(",")
+            .map(function (name) {
+              return name
+                .replace(/[^\w .+-]/g, "")
+                .trim()
+                .slice(0, 64)
+                .trim();
+            })
+            .filter(Boolean)
+            .slice(0, 4);
+
+          return names.length
+            ? names
+                .map(function (name) {
+                  return '"' + name + '", ';
+                })
+                .join("")
+            : null;
+        };
+        var prop = function (name, value) {
+          if (value !== null) root.style.setProperty(name, value);
+        };
+        var ui = size("ui", 12, 20, 14);
+        var prompt = size("prompt", 12, 20, 14);
+        var code = size("code", 10, 18, 12.5);
+        var width = get("chat-width");
+
+        prop("--font-sans-user", stack("ui"));
+        prop("--font-mono-user", stack("code"));
+        prop("--font-composer-user", stack("composer"));
+        prop("--ui-scale", ui === null ? null : String(ui / 14));
+        prop("--prompt-size", prompt === null ? null : prompt + "px");
+        prop("--code-size", code === null ? null : code + "px");
+
+        if (get("smoothing") === "auto") root.setAttribute("data-smoothing", "auto");
+        if (width === "wide" || width === "full") root.setAttribute("data-chat-width", width);
+      } catch (error) {
+        /* defaults apply */
+      }
+    </script>
     <script id="theme-boot">
       /* before first paint; theme-choice.ts writes this record */
       /* fresh device: markhor; a test pins it to theme-named.ts */
