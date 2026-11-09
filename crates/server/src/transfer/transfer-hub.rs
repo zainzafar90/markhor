@@ -47,6 +47,7 @@ fn same_move(existing: &Transfer, request: &StartTransfer) -> bool {
     existing.conversation_id == request.conversation_id
         && existing.source == request.source
         && existing.target == request.target
+        && existing.target_account == request.target_account
 }
 
 /* idempotent by transfer id: resend returns first answer */
@@ -69,6 +70,7 @@ pub async fn start_transfer(
         target_conversation_id: target_chat_id(tid),
         source: request.source.clone(),
         target: request.target.clone(),
+        target_account: request.target_account,
         state: TransferState::Preflight,
         reason: None,
         target_touched: false,

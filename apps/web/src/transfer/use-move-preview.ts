@@ -1,8 +1,11 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import type { PreviewTransferRequest } from "../contract/transfer/transfer-contract.ts";
-import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
+import type {
+  TargetAccount,
+  TransferPreview,
+} from "../contract/transfer/transfer-preview-contract.ts";
 import type { TransferApi } from "./transfer-api.ts";
 import { failureText } from "./transfer-start-outcome.ts";
 
@@ -11,6 +14,25 @@ export type PreviewState =
   | { kind: "loading" }
   | { kind: "ready"; preview: TransferPreview }
   | { kind: "failed"; message: string };
+
+type Held = { key: string; accounts: readonly TargetAccount[] };
+
+/* list stays while a new preview loads */
+export function useHeldAccounts(
+  preview: PreviewState,
+  targetKey: string,
+): readonly TargetAccount[] {
+  const [held, setHeld] = useState<Held>({ key: targetKey, accounts: [] });
+
+  if (
+    preview.kind === "ready" &&
+    (held.key !== targetKey || held.accounts !== preview.preview.target_accounts)
+  ) {
+    setHeld({ key: targetKey, accounts: preview.preview.target_accounts });
+  }
+
+  return held.key === targetKey ? held.accounts : [];
+}
 
 /* dry run: re-runs on demand, changes nothing */
 export function useMovePreview(

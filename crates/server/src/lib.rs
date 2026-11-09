@@ -203,3 +203,4 @@ pub use store::schema_create_fetch::V_CREATE_FETCH;
 pub use store::schema_project_defaults::V_PROJECT_DEFAULTS;
 pub use store::schema_run_retries::V_RUN_RETRIES;
 pub use store::schema_run_spawns::V_RUN_SPAWNS;
+pub use store::schema_transfer_account::V_TRANSFER_ACCOUNT;

@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_project_defaults::V_PROJECT_DEFAULTS;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_transfer_account::V_TRANSFER_ACCOUNT;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

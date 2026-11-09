@@ -17,6 +17,9 @@ use markhor_contract::schedule_task::CreateScheduleTask;
 use markhor_contract::session_import::SessionList;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
+use markhor_contract::transfer::{PreviewTransfer, StartTransfer, TransferPreview};
+use markhor_contract::transfer_inbox::BeginInbox;
+use markhor_contract::transfer_steps::TargetFacts;
 use markhor_contract::turn_diff::TurnList;
 use serde::de::DeserializeOwned;
 
@@ -154,6 +157,26 @@ fn an_acp_agent_without_a_status_still_parses() {
     let info: EnvironmentInfo = legacy("environment-before-acp-status");
 
     assert_eq!(info.acp_agents[0].status, None);
+}
+
+#[test]
+fn move_requests_without_an_account_still_parse_as_the_default() {
+    let start: StartTransfer = legacy("transfer-start-before-account");
+    let preview: PreviewTransfer = legacy("transfer-preview-before-account");
+    let begin: BeginInbox = legacy("transfer-begin-before-account");
+
+    assert_eq!(start.target_account, None);
+    assert_eq!(preview.target_account, None);
+    assert_eq!(begin.account, None);
+}
+
+#[test]
+fn move_answers_without_accounts_still_parse_as_none() {
+    let facts: TargetFacts = legacy("transfer-target-facts-before-accounts");
+    let shown: TransferPreview = legacy("reply-transfer-preview-before-accounts");
+
+    assert!(facts.accounts.is_empty());
+    assert!(shown.target_accounts.is_empty());
 }
 
 #[test]

@@ -62,6 +62,7 @@ fn begin(tid: TransferId, model: &str, effort: &str) -> BeginInbox {
             queued: Vec::new(),
             attachments: Vec::new(),
         },
+        account: None,
     }
 }
 

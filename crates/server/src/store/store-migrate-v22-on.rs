@@ -33,6 +33,7 @@ use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_tool_facts::add_tool_facts;
+use crate::store::schema_transfer_account::{V_TRANSFER_ACCOUNT, add_transfer_account};
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::TURNS_COVERING_DDL;
 use crate::store::schema_worktree_moves::WORKTREE_MOVES_DDL;
@@ -105,4 +106,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_NAME_BYTES, |conn, _| add_name_bytes(conn)),
     (V_RUN_SPAWNS, |conn, _| Ok(conn.execute_batch(RUN_SPAWNS_DDL)?)),
     (V_PROJECT_DEFAULTS, |conn, _| add_project_defaults(conn)),
+    (V_TRANSFER_ACCOUNT, |conn, _| add_transfer_account(conn)),
 ];

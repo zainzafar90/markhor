@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ids::{ConversationId, EnvironmentId, TransferId};
+use crate::ids::{AccountId, ConversationId, EnvironmentId, TransferId};
 use crate::transfer_manifest::{Locked, MovedBlock};
 
 /* target begin: creates worktree and hidden inbox; resend-safe */
@@ -11,6 +11,9 @@ pub struct BeginInbox {
     pub source_name: String,
     pub source_conversation_id: ConversationId,
     pub locked: Locked,
+    /* the target's own account; absent: its Default */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AccountId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

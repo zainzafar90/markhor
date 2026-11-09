@@ -6,7 +6,7 @@ import { parseWith } from "../contract-reader.ts";
 import { readConversationList } from "../conversation/conversation-contract.ts";
 import { readEvent } from "../run/event-contract.ts";
 import { readImportCandidates } from "./session-import-contract.ts";
-import { readTransferView } from "./transfer-contract.ts";
+import { readStartTransferRequest, readTransferView } from "./transfer-contract.ts";
 import { readTransferPreview } from "./transfer-preview-contract.ts";
 import { TRANSFER_SERVER_ONLY } from "./transfer-fixture-kit.ts";
 import { readChatMove } from "./transfer-link-contract.ts";
@@ -78,6 +78,26 @@ test("a move view rejects a state outside the contract", () => {
 
   assert.equal(parseWith(readTransferView, { ...view, state: "paused" }).ok, false);
   assert.equal(parseWith(readTransferView, { ...view, state: "committed", reason: null }).ok, true);
+});
+
+test("a move request, view and preview carry the target account", () => {
+  const start = readStartTransferRequest(fixture("transfer-start-request-account.json"));
+  const view = readTransferView(fixture("reply-transfer-view-account.json"));
+  const preview = readTransferPreview(fixture("reply-transfer-preview-accounts.json"));
+
+  assert.equal(start.target_account, "01920000-0000-7000-8000-00000000ac01");
+  assert.equal(view.target_account, "01920000-0000-7000-8000-00000000ac01");
+  assert.equal(preview.target_accounts[0]?.label, "Work");
+});
+
+test("a move without an account reads as the Default one", () => {
+  const start = readStartTransferRequest(fixture("transfer-start-request.json"));
+  const view = readTransferView(fixture("reply-transfer-view.json"));
+  const preview = readTransferPreview(fixture("reply-transfer-preview.json"));
+
+  assert.equal(start.target_account, undefined);
+  assert.equal(view.target_account, undefined);
+  assert.deepEqual(preview.target_accounts, []);
 });
 
 test("the moved events carry their data through the event reader", () => {

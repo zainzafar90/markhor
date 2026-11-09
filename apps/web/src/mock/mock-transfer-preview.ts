@@ -97,6 +97,7 @@ export function previewMockMove(
       enabled: target.harnesses.includes(chat.harness),
       status: target.harnesses.includes(chat.harness) ? "ready" : null,
     },
+    target_accounts: [],
     refusals: plan.refusals,
   });
 }

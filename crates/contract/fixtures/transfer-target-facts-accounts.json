@@ -1,0 +1,18 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "enabled": true,
+  "status": "ready",
+  "project": null,
+  "accounts": [
+    {
+      "account_id": "01920000-0000-7000-8000-00000000ac01",
+      "label": "Work"
+    }
+  ],
+  "refusals": [
+    {
+      "reason": "account_missing",
+      "message": "That account is not there"
+    }
+  ]
+}

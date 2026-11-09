@@ -9,6 +9,7 @@ use markhor_contract::transfer_link::MovedIn;
 use markhor_contract::worktree::{WorktreeFacts, WorktreeKind};
 use rusqlite::Connection;
 
+use crate::account::store::require_active;
 use crate::conversation::controls::agent_controls;
 use crate::conversation::create::{Stored, chat_event};
 use crate::conversation::input::validate_title;
@@ -65,9 +66,14 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
         }
         None => base,
     };
+    if let Some(account) = ctx.begin.account {
+        require_active(tx, account)?;
+    }
+
     let stored = Stored {
         default_model: settings.model.clone(),
         acp_agent: facts.acp_agent.clone(),
+        account_id: ctx.begin.account,
         ..stored
     };
 
@@ -126,8 +132,7 @@ pub fn moved_pending(begin: &BeginInbox) -> PendingSwitch {
         from: AgentRef {
             harness: facts.harness,
             acp_agent: facts.acp_agent.clone(),
-            /* a moved chat uses the Default account */
-            account: None,
+            account: begin.account,
             model: facts.settings.model.clone(),
         },
         from_controls: ControlSet {

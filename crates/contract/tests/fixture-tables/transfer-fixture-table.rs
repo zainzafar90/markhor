@@ -17,6 +17,34 @@ pub const TRANSFER_TYPED: &[FixtureCheck] = &[
     ),
     ("transfer-start-request", assert_round_trip::<StartTransfer>),
     (
+        "transfer-preview-request-account",
+        assert_round_trip::<PreviewTransfer>,
+    ),
+    (
+        "transfer-start-request-account",
+        assert_round_trip::<StartTransfer>,
+    ),
+    (
+        "reply-transfer-preview-accounts",
+        assert_round_trip::<TransferPreview>,
+    ),
+    (
+        "reply-transfer-view-account",
+        assert_round_trip::<TransferView>,
+    ),
+    (
+        "transfer-target-query-account",
+        assert_round_trip::<TargetQuery>,
+    ),
+    (
+        "transfer-target-facts-accounts",
+        assert_round_trip::<TargetFacts>,
+    ),
+    (
+        "transfer-begin-inbox-account",
+        assert_round_trip::<BeginInbox>,
+    ),
+    (
         "reply-transfer-preview",
         assert_round_trip::<TransferPreview>,
     ),
@@ -41,7 +69,10 @@ pub const TRANSFER_TYPED: &[FixtureCheck] = &[
     ("transfer-commit-inbox", assert_round_trip::<CommitInbox>),
     ("transfer-finish-move", assert_round_trip::<FinishMove>),
     ("reply-transfer-inbox", assert_round_trip::<InboxStatus>),
-    ("reply-transfer-inbox-files", assert_round_trip::<InboxStatus>),
+    (
+        "reply-transfer-inbox-files",
+        assert_round_trip::<InboxStatus>,
+    ),
     ("transfer-chat-move", assert_round_trip::<ChatMove>),
     ("transfer-chat-move-noted", assert_round_trip::<ChatMove>),
 ];

@@ -5,8 +5,8 @@ use crate::agent_cli::AgentCliStatus;
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::harness::Harness;
-use crate::ids::{ConversationId, EnvironmentId, ProjectId};
-use crate::transfer::{MoveCounts, Refusal};
+use crate::ids::{AccountId, ConversationId, EnvironmentId, ProjectId};
+use crate::transfer::{MoveCounts, Refusal, TargetAccount};
 
 pub const BLOCK_PAGE: u64 = 250;
 pub const BLOCK_PAGE_BYTES: usize = 512 * 1024;
@@ -65,6 +65,9 @@ pub struct TargetQuery {
     pub harness: Harness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
+    /* judged instead of the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AccountId>,
     pub folder: Option<FolderFacts>,
 }
 
@@ -80,6 +83,9 @@ pub struct TargetFacts {
     pub enabled: bool,
     pub status: Option<AgentCliStatus>,
     pub project: Option<TargetProject>,
+    /* none from an older target */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accounts: Vec<TargetAccount>,
     pub refusals: Vec<Refusal>,
 }
 

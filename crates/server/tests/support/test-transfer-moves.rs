@@ -40,6 +40,41 @@ pub async fn start_move(
     (transfer, reply.value())
 }
 
+/* target machine's account id */
+pub async fn preview_account(
+    client: &Client,
+    chat: ConversationId,
+    target: Value,
+    account: &str,
+) -> Value {
+    let body = json!({
+        "conversation_id": chat, "source": local(), "target": target, "target_account": account
+    });
+    let reply = client.post("/v1/transfers/preview", &body).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+
+    reply.value()
+}
+
+pub async fn start_move_account(
+    client: &Client,
+    chat: ConversationId,
+    target: Value,
+    account: &str,
+) -> TransferId {
+    let transfer = TransferId::new_v7();
+    let body = json!({
+        "transfer_id": transfer, "conversation_id": chat, "source": local(), "target": target,
+        "target_account": account
+    });
+    let reply = client.post("/v1/transfers", &body).await;
+
+    assert!(reply.status == 200 || reply.status == 202, "{}", reply.body);
+
+    transfer
+}
+
 pub async fn wait_move(client: &Client, transfer: TransferId, states: &[&str]) -> Value {
     let started = Instant::now();
 
