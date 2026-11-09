@@ -65,6 +65,8 @@ mod null_default;
 mod parked_agent;
 #[path = "parked-held.rs"]
 mod parked_held;
+#[path = "parked-tool-text.rs"]
+mod parked_tool_text;
 #[path = "parked-observe.rs"]
 mod parked_observe;
 #[path = "permission-args.rs"]

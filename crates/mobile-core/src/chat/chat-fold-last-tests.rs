@@ -150,3 +150,22 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
         BlockKind::AssistantText { .. }
     ));
 }
+
+#[test]
+fn a_parked_tool_call_is_a_notice_block() {
+    let mut index = BlockIndex::default();
+
+    apply(
+        &mut index,
+        &envelope(
+            3,
+            None,
+            "conversation.parked_tool",
+            json!({"block_id": "wake:2", "text": "Used Bash: ls"}),
+        ),
+    );
+
+    let block = index.get("wake:2").unwrap();
+
+    assert!(matches!(&block.kind, BlockKind::Notice { text } if text == "Used Bash: ls"));
+}

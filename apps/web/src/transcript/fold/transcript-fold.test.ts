@@ -55,6 +55,7 @@ const SKIPPED = new Set<string>([
   "conversation.message_imported",
   "command.promoted",
   "conversation.parked_reply",
+  "conversation.parked_tool",
 ]);
 const ended = events.filter((event) => !SKIPPED.has(event.type) && event.conversation_id !== null);
 const lastSeq = Math.max(...ended.map((event) => event.seq));

@@ -21,17 +21,29 @@ async fn a_parked_agents_own_reply_is_sent_as_a_note_for_the_chat() {
     adapter.attach_notes(notes);
     run(&adapter, request).await;
 
-    let note = tokio::time::timeout(Duration::from_secs(5), received.recv())
-        .await
-        .expect("no parked reply arrived");
+    let mut notes = Vec::new();
+
+    for _ in 0..2 {
+        notes.push(
+            tokio::time::timeout(Duration::from_secs(5), received.recv())
+                .await
+                .expect("no parked note arrived"),
+        );
+    }
 
     assert_eq!(
-        note,
-        Some(AdapterNote::ParkedReply {
-            conversation_id: chat,
-            text: "The task is done.".to_owned(),
-        })
+        notes,
+        [
+            Some(AdapterNote::ParkedToolCall {
+                conversation_id: chat,
+                text: "Used Read: output".to_owned(),
+            }),
+            Some(AdapterNote::ParkedReply {
+                conversation_id: chat,
+                text: "The task is done.".to_owned(),
+            }),
+        ]
     );
     tokio::time::sleep(Duration::from_millis(200)).await;
-    assert!(received.try_recv().is_err(), "a tool frame became a reply");
+    assert!(received.try_recv().is_err(), "a tool result became a note");
 }

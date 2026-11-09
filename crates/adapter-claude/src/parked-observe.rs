@@ -3,6 +3,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::agent_process::Carry;
 use crate::drive::is_plan_tool;
+use crate::parked_tool_text::parked_tool_text;
 use crate::wire::{Frame, parse_frame};
 
 /* where a parked agent's own replies go */
@@ -11,18 +12,38 @@ pub struct WakeReplies {
     pub notes: Option<AdapterNotes>,
 }
 
+/* what one parked frame showed */
+#[derive(Debug, Default)]
+pub struct Observed {
+    pub reply: Option<String>,
+    pub tools: Vec<String>,
+}
+
 impl WakeReplies {
-    pub async fn send(&self, text: Option<String>) {
-        let (Some(text), Some(notes)) = (text, &self.notes) else {
+    pub async fn send(&self, observed: Observed) {
+        let Some(notes) = &self.notes else {
             return;
         };
-        let note = AdapterNote::ParkedReply {
-            conversation_id: self.conversation_id,
-            text,
-        };
+        let conversation_id = self.conversation_id;
+        let replies = observed
+            .reply
+            .into_iter()
+            .map(|text| AdapterNote::ParkedReply {
+                conversation_id,
+                text,
+            });
+        let calls = observed
+            .tools
+            .into_iter()
+            .map(|text| AdapterNote::ParkedToolCall {
+                conversation_id,
+                text,
+            });
 
-        if notes.send(note).await.is_err() {
-            tracing::warn!(conversation_id = %self.conversation_id, "parked reply had no listener");
+        for note in replies.chain(calls) {
+            if notes.send(note).await.is_err() {
+                tracing::warn!(%conversation_id, "parked note had no listener");
+            }
         }
     }
 }
@@ -45,10 +66,10 @@ pub fn track(carry: &mut Carry, frame: &Frame) {
     }
 }
 
-/* remembers turns and asks; Some: reply text */
-pub fn observe_parked(carry: &mut Carry, line: &str) -> Option<String> {
+/* remembers turns and asks; returns shown text */
+pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
     let Ok(frame) = parse_frame(line) else {
-        return None;
+        return Observed::default();
     };
 
     track(carry, &frame);
@@ -77,7 +98,16 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Option<String> {
                 ?tools, "claude output while parked");
             carry.wake_open = true;
 
-            return (!text.trim().is_empty()).then_some(text);
+            let tools = blocks
+                .iter()
+                .filter(|block| block.kind == "tool_use")
+                .map(|block| parked_tool_text(&block.name, &block.input))
+                .collect();
+
+            return Observed {
+                reply: (!text.trim().is_empty()).then_some(text),
+                tools,
+            };
         }
         Frame::User(message) => {
             let results: Vec<String> = message
@@ -95,7 +125,7 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Option<String> {
         _ => {}
     }
 
-    None
+    Observed::default()
 }
 
 #[cfg(test)]

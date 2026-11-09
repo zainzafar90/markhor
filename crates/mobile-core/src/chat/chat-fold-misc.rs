@@ -115,6 +115,12 @@ pub fn fold_other(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
             block_id,
             BlockKind::AssistantText { text: text.clone() },
         ),
+        Event::ConversationParkedTool { block_id, text } => once(
+            env,
+            index,
+            block_id,
+            BlockKind::Notice { text: text.clone() },
+        ),
         _ => Vec::new(),
     }
 }

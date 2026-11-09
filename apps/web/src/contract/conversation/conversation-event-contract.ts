@@ -32,7 +32,9 @@ export type ConversationEventBody =
     }
   | { type: "conversation.marked"; data: ConversationMarks }
   /* a parked agent's own turn, its own block */
-  | { type: "conversation.parked_reply"; data: { block_id: string; text: string } };
+  | { type: "conversation.parked_reply"; data: { block_id: string; text: string } }
+  /* a parked agent's tool call, one notice line */
+  | { type: "conversation.parked_tool"; data: { block_id: string; text: string } };
 
 export function readConversationEvent(
   type: ConversationEventBody["type"],
@@ -48,7 +50,7 @@ export function readConversationEvent(
     };
   }
 
-  if (type === "conversation.parked_reply") {
+  if (type === "conversation.parked_reply" || type === "conversation.parked_tool") {
     const data = readExact(value, path, ["block_id", "text"]);
 
     return { type, data: { block_id: data.str("block_id"), text: data.str("text") } };

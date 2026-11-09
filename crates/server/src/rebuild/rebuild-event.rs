@@ -137,6 +137,9 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::ConversationParkedReply { block_id, text } => {
             text_block(conn, &row, block_id, "assistant_text", &text)
         }
+        Event::ConversationParkedTool { block_id, text } => {
+            text_block(conn, &row, block_id, "notice", &text)
+        }
         Event::CommandResolved { action } => {
             let (status, resolution) = match action {
                 ResolveAction::Cancel => (CommandStatus::Cancelled, "cancel"),

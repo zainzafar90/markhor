@@ -17,6 +17,11 @@ pub enum AdapterNote {
         conversation_id: ConversationId,
         text: String,
     },
+    /* a parked agent's own tool call, one line */
+    ParkedToolCall {
+        conversation_id: ConversationId,
+        text: String,
+    },
 }
 
 pub type AdapterNotes = mpsc::Sender<AdapterNote>;
