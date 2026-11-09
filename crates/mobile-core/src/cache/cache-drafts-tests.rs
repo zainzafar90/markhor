@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use super::*;
+use crate::cache::cache_outbox::StoredFile;
 
 fn on_disk() -> (tempfile::TempDir, String) {
     let dir = tempfile::tempdir().unwrap();
