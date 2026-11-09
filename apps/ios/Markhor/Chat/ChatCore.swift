@@ -6,8 +6,8 @@ final class ChatCore: @unchecked Sendable {
     private let events = ChatEvents()
     private var subscription: ChatSubscription?
 
-    init(client: MarkhorClient, conversationId: String) throws {
-        handle = try client.openChat(conversationId: conversationId)
+    init(client: MarkhorClient, conversationId: String, ticket: String?) throws {
+        handle = try client.openChat(conversationId: conversationId, ticket: ticket)
     }
 
     func listen(_ onChange: @escaping @Sendable (ChatPulls) -> Void) throws {
