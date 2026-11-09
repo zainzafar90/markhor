@@ -1,12 +1,50 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 
-import { defaultClientConditions, defineConfig } from "vite";
+import { defaultClientConditions, defineConfig, type Plugin } from "vite";
 
 const { version }: { version: string } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 );
 
+const COMPRESSIBLE = /\.(js|css|html|svg|json|webmanifest)$/;
+const MIN_BYTES = 1024;
+/* the push worker must stay standalone */
+const WORKER_MODULE = /src[\\/]push[\\/]push-(worker|click-route|notice-read)\.ts/;
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+
+    return statSync(path).isDirectory() ? listFiles(path) : [path];
+  });
+}
+
+/* the Rust static handler serves these siblings */
+function precompress(): Plugin {
+  let outDir = "";
+
+  return {
+    name: "markhor-precompress",
+    apply: "build",
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      for (const path of listFiles(outDir).filter((file) => COMPRESSIBLE.test(file))) {
+        const bytes = readFileSync(path);
+
+        if (bytes.length < MIN_BYTES) continue;
+        writeFileSync(`${path}.gz`, gzipSync(bytes, { level: 9 }));
+        writeFileSync(`${path}.br`, brotliCompressSync(bytes));
+      }
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [precompress()],
   define: { MARKHOR_VERSION: JSON.stringify(version) },
   resolve: {
     /* markdown parsing runs in a worker without document */
@@ -16,6 +54,18 @@ export default defineConfig({
     rolldownOptions: {
       input: { index: "index.html", "push-worker": "src/push/push-worker.ts" },
       output: {
+        /* startup graph in two chunks, not 110 */
+        codeSplitting: {
+          groups: [
+            { name: "vendor", tags: ["$initial"], test: /node_modules/, priority: 2 },
+            {
+              name: "startup",
+              tags: ["$initial"],
+              test: (id) => !WORKER_MODULE.test(id),
+              priority: 1,
+            },
+          ],
+        },
         /* service workers need a fixed root URL */
         entryFileNames: (chunk) =>
           chunk.name === "push-worker" ? "push-worker.js" : "assets/[name]-[hash].js",
