@@ -1,6 +1,6 @@
 import { describeServerFailure } from "../../api/markhor-api.ts";
 import { uuidV7 } from "../../api/uuid-v7.ts";
-import { createInputPump } from "../../terminal/terminal-input-pump.ts";
+import { createInputPump, type InputPump } from "../../terminal/terminal-input-pump.ts";
 import type { TerminalApi } from "../../terminal/terminal-api.ts";
 
 const FIRST_SIZE = { cols: 80, rows: 24 };
@@ -27,11 +27,14 @@ export function createLoginShell(api: LoginApi): LoginShell {
   let active: string | null = null;
   let opening = false;
   let disposed = false;
+  let pump: InputPump | null = null;
 
   async function close(): Promise<string | null> {
     const open = active;
 
     active = null;
+    pump?.dispose();
+    pump = null;
 
     if (open === null) {
       return null;
@@ -44,16 +47,17 @@ export function createLoginShell(api: LoginApi): LoginShell {
 
   async function type(id: string, command: string): Promise<string | null> {
     let refused: string | null = null;
-    const pump = createInputPump({
+    const typing = createInputPump({
       send: (body) => api.sendTerminalInput(id, body),
       onRefused: (message) => {
         refused = message;
       },
     });
 
-    pump.write(new TextEncoder().encode(`${command}\r`));
-    await pump.idle();
-    pump.dispose();
+    pump = typing;
+    typing.write(new TextEncoder().encode(`${command}\r`));
+    await typing.idle();
+    typing.dispose();
 
     return refused;
   }
@@ -65,7 +69,10 @@ export function createLoginShell(api: LoginApi): LoginShell {
 
     opening = true;
 
-    const opened = await api.openLoginTerminal({ terminal_id: uuidV7(), ...FIRST_SIZE });
+    const opened = await api.openLoginTerminal({
+      terminal_id: uuidV7(),
+      ...FIRST_SIZE,
+    });
 
     opening = false;
 
