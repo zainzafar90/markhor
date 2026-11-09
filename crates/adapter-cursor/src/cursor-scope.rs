@@ -3,6 +3,8 @@ use std::path::Path;
 
 use markhor_contract::ids::RunId;
 
+use crate::scope_run::{BOUND, judged, run};
+
 /* Linux only: a systemd scope holds every process of a run */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeManager {
@@ -76,24 +78,10 @@ impl Scope {
     }
 
     /* a tool that left the group still ends with the scope */
-    pub async fn stop(&self) {
-        let argv = self.stop_argv();
-        let ended = tokio::process::Command::new(&argv[0])
-            .args(&argv[1..])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .await;
+    pub async fn stop(&self) -> Result<(), String> {
+        let output = run(&self.stop_argv(), BOUND).await?;
 
-        /* a finished scope is already gone: not an error */
-        if let Ok(status) = ended
-            && !status.success()
-        {
-            tracing::debug!(unit = %self.unit, %status, "cursor scope already gone");
-        } else if let Err(error) = ended {
-            tracing::warn!(unit = %self.unit, %error, "could not stop the cursor scope");
-        }
+        judged(&output.status).map_err(|error| format!("{error} ({})", self.unit))
     }
 
     fn manager_flag(&self) -> Option<OsString> {

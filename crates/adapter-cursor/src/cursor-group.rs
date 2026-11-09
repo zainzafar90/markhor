@@ -8,6 +8,7 @@ use tokio::time::timeout;
 
 use crate::leader_exit::{exited_unreaped, peek_exit};
 use crate::scope::Scope;
+use crate::scope_run::scoped_cleanup;
 use crate::timeouts::Timeouts;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,11 +126,12 @@ impl ProcessGroup {
         /* the unreaped leader still pins the group id */
         self.kill();
 
-        if let Some(scope) = &self.scope {
-            scope.stop().await;
-        }
+        let scope = match &self.scope {
+            Some(scope) => scope.stop().await,
+            None => Ok(()),
+        };
 
-        self.reap(timeouts.kill_grace).await
+        scoped_cleanup(self.reap(timeouts.kill_grace).await, scope)
     }
 
     pub async fn reap(&mut self, bound: Duration) -> Cleanup {
