@@ -23,7 +23,10 @@ pub const BUSY_LAUNCH_CHANGE: &str =
 pub struct TurnWarmth {
     pub keep_warm: bool,
     /* the parked agent this turn reuses */
-    reused: Option<WarmEntry>,
+    pub(super) reused: Option<WarmEntry>,
+    pub(super) conversation_id: ConversationId,
+    pub(super) run_id: RunId,
+    pub(super) minted: Option<McpToken>,
 }
 
 /* the server's side of every parked agent */
@@ -115,7 +118,7 @@ impl WarmChats {
         let reused = match taken {
             Some(entry)
                 if can_reuse(Some(&entry), fingerprint, in_place)
-                    && self.adopt_token(conversation_id, run_id, minted) =>
+                    && self.can_adopt(conversation_id, minted) =>
             {
                 Some(entry)
             }
@@ -134,11 +137,16 @@ impl WarmChats {
         Ok(TurnWarmth {
             keep_warm: self.settings().enabled && !self.closed.load(Ordering::SeqCst),
             reused,
+            conversation_id,
+            run_id,
+            minted: minted.cloned(),
         })
     }
 
     /* the run's record takes over the warm row */
     pub async fn started(&self, warmth: &TurnWarmth, identity: &ProcessIdentity) {
+        self.settle_token(warmth, identity);
+
         let reused = warmth
             .reused
             .as_ref()
