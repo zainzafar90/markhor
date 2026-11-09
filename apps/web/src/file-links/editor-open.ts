@@ -57,7 +57,7 @@ export async function openFileInEditor(input: EditorOpenInput): Promise<string |
     return `Cannot open in the editor: ${built.reason}.`;
   }
 
-  input.navigate(built.url);
+  openEditorUrl(built.url, root, input.navigate);
 
   return null;
 }

@@ -39,6 +39,7 @@ function rejected(code: ErrorCode): ApiResult<FileText> {
 }
 
 function setup(over: Partial<EditorOpenInput> = {}) {
+  Reflect.set(globalThis, "window", {});
   const opened: string[] = [];
   const copied: string[] = [];
   const reads: string[] = [];
@@ -169,4 +170,26 @@ test("a browser navigates to the editor url", () => {
   openEditorUrl("vscode://file/a/b.ts", "/a", (url) => navigated.push(url));
 
   assert.deepEqual(navigated, ["vscode://file/a/b.ts"]);
+});
+
+test("openFileInEditor sends the desktop app the url, so every caller works", async () => {
+  const calls: string[][] = [];
+  const { input, opened } = setup();
+
+  Reflect.set(globalThis, "window", {
+    __markhorShell: {
+      editor: {
+        open: (url: string, root: string) => {
+          calls.push([url, root]);
+
+          return Promise.resolve();
+        },
+      },
+    },
+  });
+
+  assert.equal(await openFileInEditor(input), null);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.[1], "/Users/me/app");
+  assert.deepEqual(opened, []);
 });
