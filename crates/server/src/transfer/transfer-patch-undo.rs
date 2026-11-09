@@ -35,6 +35,10 @@ pub(super) async fn undo(
     marker: &Path,
     cause: OpError,
 ) -> Result<(), OpError> {
+    if !matches!(cause, OpError::Rejected { .. }) {
+        return Err(cause);
+    }
+
     if !staged.is_empty() {
         let back = ["--reverse"];
 
@@ -42,9 +46,22 @@ pub(super) async fn undo(
         write_files(worktree, scratch, staged, &back).await?;
     }
 
-    tokio::fs::remove_file(marker)
-        .await
-        .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?;
+    remove_marker(marker).await?;
 
     Err(cause)
+}
+
+/* a refusal wrote nothing; other errors are unknown */
+pub(super) async fn clear_if_rejected(marker: &Path, cause: OpError) -> Result<(), OpError> {
+    if matches!(cause, OpError::Rejected { .. }) {
+        remove_marker(marker).await?;
+    }
+
+    Err(cause)
+}
+
+async fn remove_marker(marker: &Path) -> Result<(), OpError> {
+    tokio::fs::remove_file(marker)
+        .await
+        .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))
 }
