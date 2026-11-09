@@ -49,10 +49,15 @@ final class ChatBlockStackView: UIStackView {
         let view: UIView
 
         switch block {
-        case .paragraph, .heading, .list:
+        case .paragraph, .heading:
             let text = ChatTextBlockView()
             text.onLink = { [weak self] in self?.onLink?($0) }
             view = text
+        case .list:
+            let list = ChatListView()
+            list.style = style
+            list.onLink = { [weak self] in self?.onLink?($0) }
+            view = list
         case .code: view = ChatCodeBlockView()
         case .table: view = ChatTableBlockView()
         case .quote: view = ChatQuoteView(style: style, onLink: { [weak self] in self?.onLink?($0) })
@@ -65,7 +70,8 @@ final class ChatBlockStackView: UIStackView {
 
     private func fits(_ view: UIView, _ block: RichBlock) -> Bool {
         switch block {
-        case .paragraph, .heading, .list: view is ChatTextBlockView
+        case .paragraph, .heading: view is ChatTextBlockView
+        case .list: view is ChatListView
         case .code: view is ChatCodeBlockView
         case .table: view is ChatTableBlockView
         case .quote: view is ChatQuoteView
@@ -79,8 +85,8 @@ final class ChatBlockStackView: UIStackView {
             text.show(ChatRichText.inline(spans, style: style))
         case (let text as ChatTextBlockView, .heading(let level, let spans)):
             text.show(ChatRichText.inline(spans, style: .heading(level: level)))
-        case (let text as ChatTextBlockView, .list(let ordered, let start, let items)):
-            text.show(ChatRichText.list(ordered, start: start, items: items, style: style))
+        case (let list as ChatListView, .list(let ordered, let start, let items)):
+            list.show(ordered: ordered, start: start, items: items)
         case (let code as ChatCodeBlockView, .code(_, let text)):
             code.show(text)
         case (let table as ChatTableBlockView, .table):

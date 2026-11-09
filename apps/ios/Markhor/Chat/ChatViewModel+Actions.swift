@@ -86,14 +86,18 @@ extension ChatViewModel {
         run("send") { [core] in
             _ = try await core.send(text: body, ids: attachments.map(\.id), mode: mode, runId: runId)
         } restore: { [weak self] in
-            guard let self else {
-                return
-            }
-
-            text = restoredText(current: text, sent: body)
-            staged = attachments + staged
-            refreshComposer()
+            self?.restoreRejected(text: body, staged: attachments)
         }
+    }
+
+    /* the rebuilt chat owns the composer; the draft survives a kill */
+    func restoreRejected(text sent: String, staged files: [StagedAttachment]) {
+        let target = current
+
+        target.text = restoredText(current: target.text, sent: sent)
+        target.staged = files + target.staged
+        target.refreshComposer()
+        target.flushDraft()
     }
 
     func stop() {
