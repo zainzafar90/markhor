@@ -88,14 +88,6 @@
   border-radius: var(--radius-button);
 }
 
-.composer-stop-round {
-  flex: none;
-  width: var(--bar-chip-height);
-  height: var(--bar-chip-height);
-  padding: 0;
-  border-radius: 50%;
-}
-
 .stop-square {
   width: 8px;
   height: 8px;
@@ -107,6 +99,15 @@
   height: var(--bar-chip-height);
   padding: 0 var(--space-3);
   font-size: 12.5px;
+}
+
+/* after the .button rule, same weight */
+.composer-bar-desk > .composer-stop-round {
+  flex: none;
+  width: var(--bar-chip-height);
+  height: var(--bar-chip-height);
+  padding: 0;
+  border-radius: 50%;
 }
 
 .composer-bar-desk > .composer-send-round {
@@ -130,7 +131,7 @@
   }
 
   .composer-bar-desk > .composer-send-round,
-  .composer-stop-round {
+  .composer-bar-desk > .composer-stop-round {
     width: var(--tap-height);
     height: var(--tap-height);
   }
