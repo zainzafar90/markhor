@@ -30,6 +30,7 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .permission("allow-speech-stop")
         .permission("allow-preview-pop-out")
         .permission("allow-folder-reveal")
+        .permission("allow-editor-open")
         .permission("core:window:allow-start-dragging")
         .permission("core:window:allow-internal-toggle-maximize")
 }

@@ -18,6 +18,7 @@ fn main() {
         "speech_stop",
         "preview_pop_out",
         "folder_reveal",
+        "editor_open",
         "mobile_pair",
         "mobile_page_token",
         "mobile_store_token",

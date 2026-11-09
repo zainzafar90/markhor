@@ -140,6 +140,8 @@ mod window {
     pub mod actions;
     #[path = "page-commands.rs"]
     pub mod commands;
+    #[path = "editor-bridge.rs"]
+    pub mod editor;
     #[path = "external-links.rs"]
     pub mod external;
     #[path = "folder-reveal.rs"]
