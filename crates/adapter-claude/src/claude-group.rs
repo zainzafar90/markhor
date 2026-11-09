@@ -95,17 +95,15 @@ fn signal_warning(error: &io::Error, exited: bool) -> bool {
 
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
-        if !self.armed {
-            return;
-        }
+        if self.armed {
+            let id = self.id;
 
-        let id = self.id;
-
-        if !self
-            .refresh
-            .defer_while_held(move || signal_group(id, libc::SIGKILL))
-        {
-            self.kill();
+            if !self
+                .refresh
+                .defer_while_held(move || signal_group(id, libc::SIGKILL))
+            {
+                self.kill();
+            }
         }
 
         /* fails while members remain; boot sweeps it */
@@ -119,8 +117,29 @@ impl Drop for ProcessGroup {
 
 #[cfg(test)]
 mod tests {
-    use super::signal_warning;
+    use super::{ProcessGroup, signal_warning};
+    use markhor_run_cgroup::RunCgroup;
     use std::io;
+
+    #[test]
+    fn a_released_group_removes_its_empty_lease() {
+        let base = tempfile::tempdir().unwrap();
+
+        std::fs::write(base.path().join("cgroup.procs"), "").unwrap();
+
+        let lease = RunCgroup::create_in(base.path(), "r1").unwrap();
+        let dir = base.path().join(format!(
+            "markhor-run-{}-r1",
+            markhor_run_cgroup::namespace()
+        ));
+
+        ProcessGroup::from_leader(std::process::id())
+            .unwrap()
+            .with_lease(Some(lease))
+            .release();
+
+        assert!(!dir.exists());
+    }
 
     #[test]
     fn zombie_permission_noise_is_debug_but_live_signal_failures_still_warn() {

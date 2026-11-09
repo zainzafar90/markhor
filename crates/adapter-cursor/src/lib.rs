@@ -26,6 +26,10 @@ mod leader_exit;
 mod normalize;
 #[path = "cursor-scope.rs"]
 mod scope;
+#[path = "cursor-scope-run.rs"]
+mod scope_run;
+#[path = "cursor-scope-sweep.rs"]
+mod scope_sweep;
 #[path = "stderr-drain.rs"]
 mod stderr_drain;
 #[path = "cursor-timeouts.rs"]
@@ -44,6 +48,7 @@ mod wire;
 pub use adapter::{CursorAdapter, Timeouts};
 pub use cursor_version::{MIN_CURSOR as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use launch::BINARY_ENV;
+pub use scope_sweep::sweep_scopes;
 #[cfg(test)]
 #[path = "test-request.rs"]
 mod test_request;

@@ -3,6 +3,8 @@ use std::path::Path;
 
 use markhor_contract::ids::RunId;
 
+use crate::scope_run::{BOUND, judged, run};
+
 /* Linux only: a systemd scope holds every process of a run */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeManager {
@@ -25,16 +27,22 @@ pub fn pick_manager(root: bool, user_bus: bool, system_bus: bool) -> Option<Scop
     }
 }
 
+/* one server's units; boot finds them by this prefix */
+pub fn unit_prefix() -> String {
+    format!("markhor-cursor-{}-", markhor_run_cgroup::namespace())
+}
+
 impl Scope {
     pub fn new(manager: ScopeManager, run_id: RunId) -> Self {
-        Self {
-            manager,
-            unit: format!("markhor-cursor-{run_id}"),
-        }
+        Self::named(manager, format!("{}{run_id}", unit_prefix()))
+    }
+
+    pub fn named(manager: ScopeManager, unit: String) -> Self {
+        Self { manager, unit }
     }
 
     /* none off Linux, without systemd-run, or without a manager */
-    pub fn detect(run_id: RunId) -> Option<Self> {
+    pub fn detect_manager() -> Option<ScopeManager> {
         if !cfg!(target_os = "linux") {
             return None;
         }
@@ -48,7 +56,10 @@ impl Scope {
         on_path("systemd-run", std::env::var_os("PATH"))
             .then(|| pick_manager(root, user_bus, system_bus))
             .flatten()
-            .map(|manager| Self::new(manager, run_id))
+    }
+
+    pub fn detect(run_id: RunId) -> Option<Self> {
+        Self::detect_manager().map(|manager| Self::new(manager, run_id))
     }
 
     /* exec in place: the scope adds no process */
@@ -76,28 +87,20 @@ impl Scope {
     }
 
     /* a tool that left the group still ends with the scope */
-    pub async fn stop(&self) {
-        let argv = self.stop_argv();
-        let ended = tokio::process::Command::new(&argv[0])
-            .args(&argv[1..])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .await;
+    pub async fn stop(&self) -> Result<(), String> {
+        let output = run(&self.stop_argv(), BOUND).await?;
 
-        /* a finished scope is already gone: not an error */
-        if let Ok(status) = ended
-            && !status.success()
-        {
-            tracing::debug!(unit = %self.unit, %status, "cursor scope already gone");
-        } else if let Err(error) = ended {
-            tracing::warn!(unit = %self.unit, %error, "could not stop the cursor scope");
-        }
+        judged(&output.status).map_err(|error| format!("{error} ({})", self.unit))
     }
 
     fn manager_flag(&self) -> Option<OsString> {
-        (self.manager == ScopeManager::User).then(|| "--user".into())
+        self.manager.flag()
+    }
+}
+
+impl ScopeManager {
+    pub fn flag(self) -> Option<OsString> {
+        (self == Self::User).then(|| "--user".into())
     }
 }
 
@@ -170,6 +173,14 @@ mod tests {
         assert!(on_path("systemd-run", Some(dir.path().into())));
         assert!(!on_path("systemd-run", Some("/nonexistent".into())));
         assert!(!on_path("systemd-run", None));
+    }
+
+    #[test]
+    fn a_units_name_carries_its_servers_namespace() {
+        let unit = Scope::new(ScopeManager::User, RunId::new_v7()).unit;
+
+        assert!(unit.starts_with(&unit_prefix()), "{unit}");
+        assert!(unit_prefix().contains(markhor_run_cgroup::namespace()));
     }
 
     #[test]

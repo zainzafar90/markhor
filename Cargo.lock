@@ -1341,6 +1341,7 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "markhor-contract",
+ "markhor-run-cgroup",
  "serde_json",
  "tempfile",
  "tokio",

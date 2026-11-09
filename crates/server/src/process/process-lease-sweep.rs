@@ -4,7 +4,18 @@ use markhor_run_cgroup::{own_base, sweep_leases};
 
 /* Linux only; elsewhere the identity walk is all there is */
 pub async fn sweep_run_leases() -> usize {
-    sweep_in(own_base()).await
+    sweep_in(own_base()).await + sweep_cursor_scopes().await
+}
+
+async fn sweep_cursor_scopes() -> usize {
+    match markhor_adapter_cursor::sweep_scopes().await {
+        Ok(killed) => killed,
+        Err(error) => {
+            tracing::error!(%error, "cursor scope sweep failed");
+
+            0
+        }
+    }
 }
 
 async fn sweep_in(base: Option<PathBuf>) -> usize {
@@ -42,7 +53,10 @@ mod tests {
     #[tokio::test]
     async fn a_dead_servers_populated_lease_is_killed_at_boot() {
         let base = tempfile::tempdir().unwrap();
-        let lease = base.path().join("markhor-run-r1");
+        let lease = base.path().join(format!(
+            "markhor-run-{}-r1",
+            markhor_run_cgroup::namespace()
+        ));
 
         std::fs::create_dir(&lease).unwrap();
         std::fs::write(lease.join("cgroup.events"), "populated 1\n").unwrap();

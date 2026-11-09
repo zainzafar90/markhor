@@ -10,6 +10,7 @@ use tokio::time::timeout;
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
 use crate::group::ProcessGroup;
+use crate::held_child::HeldChild;
 use crate::parked_agent::ParkedClaude;
 use crate::reference::ReferenceGuard;
 use crate::stdin::{StdinLink, spawn_writer};
@@ -55,8 +56,9 @@ impl Carry {
 
 /* dropping it kills the group */
 pub struct ClaudeProcess {
-    pub child: Child,
+    /* group first: its kill must precede the child's drop */
     pub group: ProcessGroup,
+    pub child: HeldChild,
     pub stdin: StdinLink,
     /* never rebuild: holds buffered frames */
     pub stdout: AgentLines<ChildStdout>,
@@ -87,8 +89,8 @@ pub async fn settled_stderr(
 
 pub enum Agent {
     Cold {
-        child: Child,
         group: ProcessGroup,
+        child: HeldChild,
         guard: Box<ReferenceGuard>,
     },
     Warm(ParkedClaude),
