@@ -68,14 +68,14 @@ impl ParkedAcp {
         (self.live, self.session)
     }
 
-    /* same session, same place, nothing unread from the agent */
+    /* same session and place, nothing unread */
     pub fn reusable(&mut self, request: &TurnRequest) -> bool {
         let same = request.resume
             && request.cut.is_none()
             && request.native_session_id.0 == self.session.opened.session_id
             && Place::of(request) == self.place;
 
-        /* unread frames could be a request the agent awaits */
+        /* unread frames may be an awaited request */
         self.live.conn.drain_notes();
 
         same && self.alive() && !self.live.conn.watch.has_ahead()

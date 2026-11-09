@@ -16,7 +16,7 @@ use crate::acp_timeouts::Timeouts;
 
 pub type Prepared = (Opened, Option<String>, AgentCaps);
 
-/* warm: the session is open and the handshake is done */
+/* warm: session open, handshake done */
 pub async fn prepare(
     conn: &mut Conn,
     spec: &AcpAgentSpec,

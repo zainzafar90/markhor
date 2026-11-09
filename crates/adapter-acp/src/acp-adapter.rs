@@ -49,7 +49,7 @@ impl AcpAdapter {
         &self.spec
     }
 
-    /* a parked agent for another session is dropped, killed */
+    /* parked agent of another session is killed */
     fn claim(&self, request: &TurnRequest) -> Result<Agent, AdapterError> {
         let warm = self
             .parking

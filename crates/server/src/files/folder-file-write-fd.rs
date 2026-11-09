@@ -153,7 +153,7 @@ impl Dir {
         open_at(self.fd.as_fd(), name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(File::from)
     }
 
-    /* the entry itself, never what a link points at */
+    /* the entry itself, never its link target */
     pub fn lstat(&self, name: &OsStr) -> io::Result<libc::stat> {
         let name = name_bytes(name)?;
         /* SAFETY: stat is plain data; zero is valid */

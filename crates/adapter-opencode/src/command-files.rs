@@ -88,7 +88,7 @@ fn read_capped(path: &Path) -> Option<String> {
     Some(text)
 }
 
-/* jsonc with comments does not parse and is skipped */
+/* jsonc with comments is skipped */
 fn read_json(path: &Path, found: &mut Found) {
     let Some(text) = read_capped(path) else {
         return;

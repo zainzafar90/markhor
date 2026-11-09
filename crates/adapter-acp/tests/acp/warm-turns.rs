@@ -120,7 +120,7 @@ async fn a_parked_agent_that_died_is_not_listed_and_the_next_turn_starts_cold() 
 
     let pid = fake.info()["pid"].as_i64().unwrap();
 
-    /* SAFETY: the fake agent's own pid, from its info file */
+    /* SAFETY: fake agent's pid from its info file */
     unsafe { libc::kill(i32::try_from(pid).unwrap(), libc::SIGKILL) };
 
     for _ in 0..100 {

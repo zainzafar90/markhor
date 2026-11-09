@@ -62,7 +62,7 @@ impl Safe {
         })
     }
 
-    /* paths arrive sorted, so the last parent is reused */
+    /* sorted paths let the last parent be reused */
     fn locate<'a>(&mut self, rel: &'a str) -> Option<(&Dir, &'a str)> {
         let (parent, name) = rel.rsplit_once('/').unwrap_or(("", rel));
 
