@@ -34,6 +34,8 @@ pub mod restart;
 pub mod rewind;
 #[path = "handoff-rewind-apply.rs"]
 pub mod rewind_apply;
+#[path = "handoff-rewind-floor.rs"]
+pub mod rewind_floor;
 #[path = "handoff-rewind-fork.rs"]
 pub mod rewind_fork;
 #[path = "handoff-run-session.rs"]

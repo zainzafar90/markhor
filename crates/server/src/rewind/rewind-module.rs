@@ -20,6 +20,8 @@ pub mod hide;
 pub mod native;
 #[path = "rewind-plan.rs"]
 pub mod plan;
+#[path = "rewind-plan-cut.rs"]
+pub mod plan_cut;
 #[path = "rewind-preview.rs"]
 pub mod preview;
 #[path = "rewind-replay.rs"]
