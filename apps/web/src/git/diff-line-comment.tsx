@@ -36,14 +36,14 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
     setError(null);
   }
 
-  function save(comment: string, send: boolean): void {
+  async function save(comment: string, send: boolean): Promise<void> {
     const range = picked && rangeComment(lines, picked.anchor, picked.head);
 
     if (conversationId === null || !range) {
       return;
     }
 
-    const result = replyTray.add(conversationId, {
+    const result = await replyTray.add(conversationId, {
       id: uuidV7(),
       quote: capQuote(range.quote),
       comment: comment.trim(),

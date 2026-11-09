@@ -12,6 +12,13 @@ export const replyTray = createTrayStore({
 
 window.addEventListener("storage", (event) => replyTray.changed(event.key));
 
+/* a failed removal leaves the comment shown */
+export function dropComments(conversationId: string, ids: readonly string[]): void {
+  replyTray.remove(conversationId, ...ids).catch((failure: unknown) => {
+    console.error("markhor: could not remove reply comments", failure);
+  });
+}
+
 export function useReplyComments(conversationId: string): readonly ReplyComment[] {
   return useSyncExternalStore(
     (listener) => replyTray.subscribe(conversationId, listener),

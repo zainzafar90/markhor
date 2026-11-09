@@ -8,6 +8,7 @@ import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
 import { foldComments } from "../reply-comments/reply-comment-format.ts";
 import {
   registerCommentSender,
+  dropComments,
   replyTray,
   useReplyComments,
 } from "../reply-comments/use-reply-comments.ts";
@@ -68,7 +69,7 @@ export function useComposerSubmit(input: {
         draft.set("");
       }
 
-      done.commentIds.forEach((id) => replyTray.remove(conversationId, id));
+      dropComments(conversationId, done.commentIds);
     },
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
@@ -134,7 +135,10 @@ export function useComposerSubmit(input: {
   }
 
   function finishSend(sent: Submitted): void {
-    consumeSubmitted({ conversationId, draft, staging: session.staging, tray: replyTray }, sent);
+    consumeSubmitted(
+      { conversationId, draft, staging: session.staging, tray: { remove: dropComments } },
+      sent,
+    );
     setError(null);
     steer.clear();
   }

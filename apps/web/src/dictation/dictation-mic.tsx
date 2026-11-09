@@ -1,4 +1,4 @@
-import type { PointerEvent, ReactElement } from "react";
+import { useSyncExternalStore, type PointerEvent, type ReactElement } from "react";
 
 import { MicIcon } from "../art/icon.tsx";
 import type { ComposerText } from "../composer/use-composer-text.ts";
@@ -8,6 +8,11 @@ import { comboLabel } from "../shortcuts/shortcut-label.ts";
 import { shellDictation } from "./dictation-shell.ts";
 import { mirrorParts } from "./dictation-mirror.ts";
 import { DictationMirror } from "./dictation-mirror.tsx";
+import {
+  dismissRecovered,
+  recoveredFor,
+  subscribeRecovered,
+} from "./recovery/dictation-recovery.ts";
 import { DictationStrip } from "./dictation-strip.tsx";
 import type { TakeController, TakeView } from "./dictation-take-types.ts";
 import { useDictation } from "./use-dictation.ts";
@@ -77,7 +82,13 @@ export function DictationMic(props: {
     props.conversationId,
   );
 
-  if (recognizer === null && state.view.phase === "idle" && state.notice === null) {
+  const recovered = useSyncExternalStore(
+    (listener) => subscribeRecovered(props.conversationId, listener),
+    () => recoveredFor(props.conversationId),
+  );
+  const notice = state.notice ?? recovered[0] ?? null;
+
+  if (recognizer === null && state.view.phase === "idle" && notice === null) {
     return null;
   }
 
@@ -94,10 +105,16 @@ export function DictationMic(props: {
         <MicButton controller={controller} view={state.view} combo={combo} />
       )}
       <DictationStrip
-        state={state}
+        state={{ ...state, notice }}
         levels={recognizer?.levels ?? false}
         onOpenSettings={openSystemSettings}
-        onDismiss={controller.dismiss}
+        onDismiss={() => {
+          if (state.notice === null) {
+            dismissRecovered(props.conversationId);
+          } else {
+            controller.dismiss();
+          }
+        }}
       />
     </>
   );

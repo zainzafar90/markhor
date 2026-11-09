@@ -9,6 +9,7 @@ import {
   type TakeContext,
 } from "./dictation-deliver.ts";
 import { ADDED_AT_END, notSavedNotice } from "./dictation-notice.ts";
+import { dismissRecovered, recoveredFor } from "./recovery/dictation-recovery.ts";
 
 function target(draft: string): DraftTarget & { writes: [string, number][]; focused: number } {
   const writes: [string, number][] = [];
@@ -105,6 +106,15 @@ test("speech that cannot be saved is handed back in a notice, never dropped", ()
   const note = deliverSpeech({ text: " keep me ", context: context("", 0) }, null);
 
   assert.deepEqual(note, notSavedNotice("keep me"));
+  dismissRecovered("chat-a");
+});
+
+test("words that cannot be saved wait for their chat's composer", () => {
+  savedDrafts({}, true);
+  deliverSpeech({ text: "keep me", context: context("", 0) }, null);
+
+  assert.deepEqual(recoveredFor("chat-a"), [notSavedNotice("keep me")]);
+  dismissRecovered("chat-a");
 });
 
 test("focus returns only when nothing else holds it", () => {
