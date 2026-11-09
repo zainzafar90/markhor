@@ -16,7 +16,8 @@ function target(draft: string) {
       take: (_id, ids) => void (state.tiles = state.tiles.filter((id) => !ids.includes(id))),
     },
     tray: {
-      remove: (_id, id) => void (state.comments = state.comments.filter((each) => each !== id)),
+      remove: (_id, ids) =>
+        void (state.comments = state.comments.filter((each) => !ids.includes(each))),
     },
   };
 

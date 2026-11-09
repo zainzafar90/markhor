@@ -10,7 +10,7 @@ export type ConsumeParts = {
   conversationId: string;
   draft: { read(): string; revision(): number; set(next: string): void };
   staging: { take(conversationId: string, ids: readonly string[]): unknown };
-  tray: { remove(conversationId: string, id: string): void };
+  tray: { remove(conversationId: string, ids: readonly string[]): void };
 };
 
 export function submittedOf(
@@ -36,5 +36,5 @@ export function consumeSubmitted(parts: ConsumeParts, sent: Submitted): void {
   }
 
   parts.staging.take(conversationId, sent.tileIds);
-  sent.commentIds.forEach((id) => parts.tray.remove(conversationId, id));
+  parts.tray.remove(conversationId, sent.commentIds);
 }

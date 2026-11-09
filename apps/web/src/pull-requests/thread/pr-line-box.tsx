@@ -63,7 +63,7 @@ export function PrLineBox(props: LineBoxInput): ReactElement {
     setError(result.message);
   }
 
-  function toAgent(): void {
+  async function toAgent(): Promise<void> {
     const item = agentComment({
       id: uuidV7(),
       lines: props.lines,
@@ -79,7 +79,7 @@ export function PrLineBox(props: LineBoxInput): ReactElement {
       return;
     }
 
-    const result = replyTray.add(chat, item);
+    const result = await replyTray.add(chat, item);
 
     if (result.kind === "added") {
       props.close();

@@ -7,12 +7,12 @@ type TrayAdd =
   | { kind: "full"; message: string }
   | { kind: "unsaved"; message: string };
 
-export type TerminalTray = { add(conversationId: string, item: ReplyComment): TrayAdd };
+export type TerminalTray = { add(conversationId: string, item: ReplyComment): Promise<TrayAdd> };
 
 export type AddOutcome = { kind: "added" } | { kind: "refused"; message: string };
 
 /* text stays in the tray until Send */
-export function addTerminalSelection(
+export async function addTerminalSelection(
   deps: { tray: TerminalTray; newId(): string },
   input: {
     conversationId: string;
@@ -21,7 +21,7 @@ export function addTerminalSelection(
     rows: { from: number; to: number } | null;
     raw: string;
   },
-): AddOutcome {
+): Promise<AddOutcome> {
   const item =
     input.rows === null
       ? null
@@ -37,7 +37,7 @@ export function addTerminalSelection(
     return { kind: "refused", message: "Select some terminal output first." };
   }
 
-  const added = deps.tray.add(input.conversationId, item);
+  const added = await deps.tray.add(input.conversationId, item);
 
   return added.kind === "added" ? added : { kind: "refused", message: added.message };
 }

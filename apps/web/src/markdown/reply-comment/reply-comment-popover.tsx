@@ -60,12 +60,12 @@ export function ReplyCommentPopover(props: { store: TranscriptStore }): ReactEle
   }
 
   /* keep the quote if the selection drops */
-  function save(comment: string, send: boolean): void {
+  async function save(comment: string, send: boolean): Promise<void> {
     if (!target) {
       return;
     }
 
-    const result = replyTray.add(conversationId, {
+    const result = await replyTray.add(conversationId, {
       id: uuidV7(),
       quote: target.quote,
       comment: comment.trim(),

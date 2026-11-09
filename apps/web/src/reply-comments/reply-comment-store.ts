@@ -94,7 +94,18 @@ export function parseStored(raw: string | null): readonly ReplyComment[] {
   }
 }
 
-export function createTrayStore(storage: TrayStorage) {
+export type TrayLock = <T>(name: string, work: () => T) => Promise<T>;
+
+/* no locks: still re-read before write */
+export const browserLock: TrayLock = (name, work) => {
+  if (typeof navigator === "undefined" || navigator.locks === undefined) {
+    return new Promise((resolve) => resolve(work()));
+  }
+
+  return navigator.locks.request(name, work);
+};
+
+export function createTrayStore(storage: TrayStorage, lock: TrayLock = browserLock) {
   const cache = new Map<string, { raw: string | null; list: readonly ReplyComment[] }>();
   const listeners = new Map<string, Set<() => void>>();
 
@@ -137,30 +148,34 @@ export function createTrayStore(storage: TrayStorage) {
 
   return {
     read,
-    add(conversationId: string, next: ReplyComment): TrayAdd {
-      const result = addComment(read(conversationId), next);
+    add(conversationId: string, next: ReplyComment): Promise<TrayAdd> {
+      return lock(REPLY_COMMENTS_PREFIX + conversationId, () => {
+        const result = addComment(read(conversationId), next);
 
-      if (result.kind === "full") {
-        return result;
-      }
+        if (result.kind === "full") {
+          return result;
+        }
 
-      try {
-        write(conversationId, result.list);
-      } catch (failure) {
-        console.error("markhor: could not save a reply comment", failure);
-        return { kind: "unsaved", message: "This browser could not save the comment." };
-      }
+        try {
+          write(conversationId, result.list);
+        } catch (failure) {
+          console.error("markhor: could not save a reply comment", failure);
+          return { kind: "unsaved", message: "This browser could not save the comment." } as const;
+        }
 
-      return { kind: "added" };
+        return { kind: "added" } as const;
+      });
     },
-    remove(conversationId: string, id: string): void {
-      write(
-        conversationId,
-        read(conversationId).filter((item) => item.id !== id),
-      );
+    remove(conversationId: string, ...ids: string[]): Promise<void> {
+      return lock(REPLY_COMMENTS_PREFIX + conversationId, () => {
+        write(
+          conversationId,
+          read(conversationId).filter((item) => !ids.includes(item.id)),
+        );
+      });
     },
-    clear(conversationId: string): void {
-      write(conversationId, NONE);
+    clear(conversationId: string): Promise<void> {
+      return lock(REPLY_COMMENTS_PREFIX + conversationId, () => write(conversationId, NONE));
     },
     subscribe(conversationId: string, listener: () => void): () => void {
       const set = listeners.get(conversationId) ?? new Set();

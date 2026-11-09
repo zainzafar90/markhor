@@ -110,14 +110,14 @@ export function TerminalSurface(props: {
     pasteInto(event.clipboardData.getData("text"));
   }
 
-  function addToChat(): void {
+  async function addToChat(): Promise<void> {
     const screen = screenRef.current;
 
     if (screen === null || props.label === undefined) {
       return;
     }
 
-    const outcome = addTerminalSelection(
+    const outcome = await addTerminalSelection(
       { tray: replyTray, newId: uuidV7 },
       {
         conversationId: props.conversationId,

@@ -1,6 +1,6 @@
 import { persistDraft, readSavedDraft, withDraftLock } from "../../composer/composer-draft.ts";
 import type { ComposerText } from "../../composer/use-composer-text.ts";
-import { replyTray } from "../../reply-comments/use-reply-comments.ts";
+import { dropComments, replyTray } from "../../reply-comments/use-reply-comments.ts";
 import { restoreEarlierSteer } from "../steer-restore.ts";
 
 /* shown and saved drafts: either may be newer */
@@ -28,9 +28,7 @@ function restoreSteer(draft: ComposerText, conversationId: string, steer: string
       },
       tray: () => replyTray.read(conversationId),
       removeComments: (ids) => {
-        for (const id of ids) {
-          replyTray.remove(conversationId, id);
-        }
+        dropComments(conversationId, ids);
       },
       show: (text) => draft.showSaved(text),
     },

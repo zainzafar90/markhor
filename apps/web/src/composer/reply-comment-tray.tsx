@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
 import type { ReplyComment } from "../reply-comments/reply-comment-format.ts";
-import { replyTray, useReplyComments } from "../reply-comments/use-reply-comments.ts";
+import { dropComments, useReplyComments } from "../reply-comments/use-reply-comments.ts";
 import "../styles/reply-comments.css";
 
 const OPENING_CHARS = 80;
@@ -78,7 +78,7 @@ export function ReplyCommentTray(props: { conversationId: string }): ReactElemen
           <TrayItem
             key={item.id}
             item={item}
-            onRemove={() => replyTray.remove(conversationId, item.id)}
+            onRemove={() => dropComments(conversationId, [item.id])}
           />
         ))}
       </ul>
