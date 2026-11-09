@@ -8,7 +8,15 @@ import kotlinx.coroutines.launch
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.servers.ChatRef
 
-data class StartInput(val serverId: String, val projectId: String?, val agent: AgentKind, val text: String)
+data class StartInput(
+    val serverId: String,
+    val projectId: String?,
+    val agent: AgentKind,
+    val text: String,
+    val model: String? = null,
+    val base: String? = null,
+    val acpAgent: String? = null,
+)
 
 sealed interface StartPhase {
     data object Idle : StartPhase

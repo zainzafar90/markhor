@@ -4,9 +4,12 @@ import local.markhor.mobile.app.call
 import local.markhor.mobile.app.client
 import local.markhor.mobile.app.fleetCall
 import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.core.AcpAgentOption
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AgentOption
+import local.markhor.mobile.core.BranchList
 import local.markhor.mobile.core.FolderPage
+import local.markhor.mobile.core.ModelOption
 import local.markhor.mobile.core.NewChatChoices
 import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.core.ResumedNewChat
@@ -15,13 +18,36 @@ import local.markhor.mobile.servers.ServerBinding
 
 suspend fun MarkhorModel.projects(): Result<List<ServerProjects>> = fleetCall("projects") { it.projects() }
 
-/* agents belong to the chosen server */
-suspend fun MarkhorModel.agents(server: ServerBinding): Result<List<AgentOption>> = call("agents", server) { it.agents() }
+data class ServerAgents(val native: List<AgentOption>, val acp: List<AcpAgentOption>) {
+    val none: Boolean get() = native.isEmpty() && acp.isEmpty()
+}
 
-suspend fun MarkhorModel.createChat(server: ServerBinding, projectId: String?, agent: AgentKind, text: String): Result<String> =
+/* agents belong to the chosen server */
+suspend fun MarkhorModel.agents(server: ServerBinding): Result<ServerAgents> = call("agents", server) { ServerAgents(it.agents(), it.acpAgents()) }
+
+suspend fun MarkhorModel.createChat(server: ServerBinding, input: StartInput): Result<String> =
     call("create chat", server) {
-        it.createChatWith(projectId, agent, text, emptyList(), NewChatChoices(null, null, server.ticket))
+        val choices = NewChatChoices(input.model, input.base, server.ticket)
+
+        when (input.acpAgent) {
+            null -> it.createChatWith(input.projectId, input.agent, input.text, emptyList(), choices)
+            else -> it.createAcpChatWith(input.projectId, input.acpAgent, input.text, emptyList(), choices)
+        }
     }
+
+/* shown at once; the fetch replaces it */
+suspend fun MarkhorModel.savedModels(server: ServerBinding, agent: AgentKind): Result<List<ModelOption>> =
+    call("saved models", server) { it.savedNewChatModels(agent)?.models.orEmpty() }
+
+suspend fun MarkhorModel.chatModels(server: ServerBinding, agent: AgentKind, projectId: String?): Result<List<ModelOption>> =
+    call("new chat models", server) { it.newChatModels(agent, projectId).models }
+
+suspend fun MarkhorModel.acpModels(server: ServerBinding, acpAgent: String): Result<List<ModelOption>> =
+    call("acp models", server) { it.newChatAcpModels(acpAgent).models }
+
+/* null: no repo, or the server cannot list */
+suspend fun MarkhorModel.chatBranches(server: ServerBinding, projectId: String): Result<BranchList?> =
+    call("new chat branches", server) { it.newChatBranches(projectId) }
 
 suspend fun MarkhorModel.awaitNewChat(server: ServerBinding, chatId: String): Result<String> =
     call("await new chat", server) { it.awaitNewChat(chatId) }

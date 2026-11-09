@@ -30,16 +30,19 @@ enum NewChatSelfTest {
         var project = first
         var server = first
         var ticket = first
+        var acp = first
 
         agent.agent = .codex
         project.projectId = "q"
         server.serverId = "b"
         ticket.ticket = "u"
+        acp.acpAgent = "devin"
 
         return first.keepsBranches(in: agent) && !first.keepsModels(in: agent)
             && first.keepsModels(in: project) && !first.keepsBranches(in: project)
             && !first.keepsModels(in: server) && !first.keepsBranches(in: server)
             && !first.keepsModels(in: ticket) && !first.keepsBranches(in: ticket)
+            && !first.keepsModels(in: acp) && first.keepsBranches(in: acp)
     }
 
     private static func choiceMenus() -> Bool {

@@ -83,20 +83,3 @@ private fun AddFolderRow(onClick: () -> Unit) {
         ZText("Add a folder", TextKind.BodyStrong, colors.text, maxLines = 1)
     }
 }
-
-@Composable
-fun NewChatProjectRow(state: NewChatState) {
-    val colors = Design.colors
-    val project = state.project
-
-    Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).flatPanel().clickable(role = Role.Button) { state.page = NewChatPage.Projects }.padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        ProjectMark(project?.id, project?.name ?: "No project")
-        ZText(state.chip, TextKind.BodyStrong, colors.text, maxLines = 1)
-        ZText(project?.pathLabel.orEmpty(), TextKind.MonoMeta, colors.faint, Modifier.weight(1f), maxLines = 1)
-        ZIcon(Icon.ChevronRight, colors.muted, size = 16.dp)
-    }
-}

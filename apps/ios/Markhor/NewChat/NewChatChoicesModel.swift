@@ -5,11 +5,12 @@ struct NewChatScope: Equatable {
     var serverId: String
     var ticket: String?
     var agent: AgentKind?
+    var acpAgent: String?
     var projectId: String?
 
     func keepsModels(in next: NewChatScope) -> Bool {
         serverId == next.serverId && ticket == next.ticket && agent == next.agent
-            && projectId == next.projectId
+            && acpAgent == next.acpAgent && projectId == next.projectId
     }
 
     func keepsBranches(in next: NewChatScope) -> Bool {
@@ -103,7 +104,7 @@ final class NewChatChoicesModel: ObservableObject {
             return
         }
 
-        models = savedModels(next, agent: agent)
+        models = agent == .acp ? [] : savedModels(next, agent: agent)
         modelTask = Task { [weak self] in
             let found = await self?.fetchModels(next, agent: agent)
 
@@ -157,6 +158,14 @@ final class NewChatChoicesModel: ObservableObject {
     private func fetchModels(_ next: NewChatScope, agent: AgentKind) async -> [ModelOption]? {
         do {
             let client = try model.client(for: next.serverId, ticket: next.ticket)
+
+            if agent == .acp {
+                guard let acp = next.acpAgent else {
+                    return nil
+                }
+
+                return try await client.newChatAcpModels(acpAgent: acp).models
+            }
 
             return try await client.newChatModels(agent: agent, projectId: next.projectId).models
         } catch {

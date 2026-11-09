@@ -23,11 +23,20 @@ extension NewChatViewModel {
         if case .ready = load { true } else { false }
     }
 
+    /* what the agent pill shows */
+    var agentTitle: String {
+        guard agent == .acp else {
+            return agent?.displayName ?? ""
+        }
+
+        return acpAgents.first { $0.id == acpAgent }?.label ?? "ACP agent"
+    }
+
     var canStart: Bool {
         guard ready else {
             return false
         }
 
-        return !starting && agent != nil && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return !starting && agent != nil && (agent != .acp || acpAgent != nil) && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }

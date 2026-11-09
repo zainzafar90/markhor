@@ -4,11 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.app.userText
+import local.markhor.mobile.core.AcpAgentOption
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AgentOption
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.core.ServerProjects
+import local.markhor.mobile.design.agentLabel
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.servers.ServerBinding
 import local.markhor.mobile.servers.chipTitle
@@ -33,14 +35,21 @@ class NewChatState {
     var groups by mutableStateOf<List<ServerProjects>>(emptyList())
     var server by mutableStateOf(ServerBinding("", null))
     var agents by mutableStateOf<List<AgentOption>>(emptyList())
+    var acpAgents by mutableStateOf<List<AcpAgentOption>>(emptyList())
     var projectId by mutableStateOf<String?>(null)
     var agent by mutableStateOf<AgentKind?>(null)
+        private set
+
+    /* set only while the agent is ACP */
+    var acpAgent by mutableStateOf<String?>(null)
+        private set
     var text by mutableStateOf("")
     var error by mutableStateOf<String?>(null)
     var starting by mutableStateOf(false)
     var page by mutableStateOf<NewChatPage>(NewChatPage.Form)
     var lostServer by mutableStateOf<String?>(null)
     var baseNote by mutableStateOf<BaseNote?>(null)
+    val picks = NewChatPicks()
 
     val several: Boolean get() = groups.size > 1
 
@@ -50,11 +59,27 @@ class NewChatState {
 
     val chip: String get() = chipTitle(project?.name, group?.name, several)
 
-    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank() && lostServer == null
+    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && (agent != AgentKind.ACP || acpAgent != null) && text.isNotBlank() && lostServer == null
+
+    val agentChoices: Int get() = agents.size + acpAgents.size
+
+    val agentTitle: String
+        get() = acpAgents.firstOrNull { it.id == acpAgent }?.label ?: agent?.let(::agentLabel).orEmpty()
+
+    fun pickAgent(kind: AgentKind) {
+        agent = kind
+        acpAgent = null
+    }
+
+    fun pickAcp(id: String) {
+        agent = AgentKind.ACP
+        acpAgent = id
+    }
 
     fun restore(input: StartInput) {
         projectId = input.projectId
         agent = input.agent
+        acpAgent = input.acpAgent
         text = input.text
     }
 
@@ -85,25 +110,29 @@ class NewChatState {
         return held
     }
 
-    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text) }
+    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text, picks.modelId, picks.branch, acpAgent) }
 
     /* the first online server opens the sheet */
-    fun loaded(found: List<ServerProjects>, first: ServerBinding, offered: List<AgentOption>) {
+    fun loaded(found: List<ServerProjects>, first: ServerBinding, offered: List<AgentOption>, acp: List<AcpAgentOption> = emptyList()) {
         groups = found
-        selectServer(first, offered)
+        selectServer(first, offered, acp)
         projectId = group?.projects?.firstOrNull()?.id
         load = NewChatLoad.Ready
         followProjectDefault()
     }
 
-    fun selectServer(next: ServerBinding, offered: List<AgentOption>) {
+    fun selectServer(next: ServerBinding, offered: List<AgentOption>, acp: List<AcpAgentOption> = emptyList()) {
         server = next
-        offerAgents(offered)
+        offerAgents(offered, acp)
     }
 
-    fun offerAgents(offered: List<AgentOption>) {
+    /* native default first; an ACP-only server starts on its first */
+    fun offerAgents(offered: List<AgentOption>, acp: List<AcpAgentOption> = emptyList()) {
         agents = offered
+        acpAgents = acp
         agent = offered.firstOrNull { it.isDefault }?.agent
+        acpAgent = null
+        acp.firstOrNull()?.takeIf { agent == null }?.let { pickAcp(it.id) }
         followProjectDefault()
     }
 
@@ -130,7 +159,7 @@ class NewChatState {
         val wanted = project?.defaultAgent ?: return
 
         if (agents.any { it.agent == wanted }) {
-            agent = wanted
+            pickAgent(wanted)
         }
     }
 }
