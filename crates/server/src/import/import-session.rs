@@ -4,6 +4,7 @@ use markhor_contract::session_import::{ImportSession, SessionImportedReply};
 use markhor_contract::session_store::is_uuid;
 
 use crate::import::accounts::{account_folders, account_stores, read_any};
+use crate::import::owner::refuse_while_unresolved;
 use crate::import::source::{project_folders, session_adapter, with_sessions};
 use crate::import::write::{earlier_import, write_import};
 use crate::op_error::OpError;
@@ -57,6 +58,7 @@ pub async fn import_session(
                 return Ok(reply);
             }
 
+            refuse_while_unresolved(tx, body.harness)?;
             write_import(tx, meta, project_id, &body, tail)?;
 
             Ok(SessionImportedReply {

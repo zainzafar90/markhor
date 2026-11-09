@@ -4,6 +4,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::handoff::key::AgentKey;
 use crate::handoff::sessions::{record_seen, record_seen_through, record_started};
 use crate::handoff::state::read_agent;
+use crate::import::owner::claim_first_start;
 use crate::op_error::OpError;
 use crate::rewind::cut::settle_on_start;
 
@@ -171,6 +172,7 @@ pub fn project_run_started(
         "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
         params![chat.to_string(), session.0],
     )?;
+    claim_first_start(conn, chat, &session.0)?;
     /* before settle_on_start clears the cut */
     on_run_started(conn, chat, session)?;
 

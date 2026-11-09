@@ -160,6 +160,8 @@ pub mod schema_undo_run_spawns;
 pub mod schema_undo_schedule;
 #[path = "test-schema-undo-schedule-operation.rs"]
 pub mod schema_undo_schedule_operation;
+#[path = "test-schema-undo-session-owners.rs"]
+pub mod schema_undo_session_owners;
 #[path = "test-schema-undo-shared.rs"]
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-shared-owner.rs"]

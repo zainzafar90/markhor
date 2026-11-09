@@ -1,5 +1,6 @@
 use markhor_contract::event::Event;
 use markhor_contract::ids::{ConversationId, NativeSessionId, ProjectId};
+use markhor_contract::reply::ErrorCode;
 use markhor_contract::session_import::{
     ImportSession, ImportedBlock, ImportedRole, SessionImported, imported_block_id,
 };
@@ -14,6 +15,8 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::project::row::live_project;
 use crate::store::open::EnvironmentMeta;
+
+use crate::import::owner::claim_session;
 
 pub use crate::import::replay::earlier_import;
 
@@ -44,6 +47,7 @@ pub fn write_import(
 
     insert(conn, meta, &create, &stored, &at)?;
     adopt_native_id(conn, body.conversation_id, &body.native_session_id)?;
+    claim_import(conn, body)?;
 
     let imported = SessionImported {
         harness: body.harness,
@@ -83,6 +87,24 @@ pub fn write_import(
     }
 
     Ok(())
+}
+
+/* a rival owner means the other chat got there first */
+fn claim_import(conn: &Connection, body: &ImportSession) -> Result<(), OpError> {
+    let rival = claim_session(
+        conn,
+        body.conversation_id,
+        body.harness.as_str(),
+        &body.native_session_id.0,
+    )?;
+
+    match rival {
+        Some(_) => Err(OpError::rejected(
+            ErrorCode::ConversationIdConflict,
+            "session already belongs to another chat",
+        )),
+        None => Ok(()),
+    }
 }
 
 /* first send resumes this id, never a new */
