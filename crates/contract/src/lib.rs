@@ -125,6 +125,8 @@ pub mod resync;
 pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
+#[path = "subagent-facts.rs"]
+pub mod subagent_facts;
 #[path = "subagent-update.rs"]
 pub mod subagent_update;
 #[path = "schedule-plan.rs"]

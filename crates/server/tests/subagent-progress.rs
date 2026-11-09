@@ -1,0 +1,90 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod support;
+
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::block::{BlockKind, BlockPage};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::subagent_facts::{STEPS_LIMIT, SubagentFacts};
+use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
+use support::flow::{create_conversation, page, send_new, wait_status};
+use support::server::TestServer;
+
+const CALL: &str = "toolu_018KtoDGi7PryvcFdRWgFPzm";
+
+fn update(tool: &str, uses: u32, status: SubagentStatus) -> SubagentUpdate {
+    SubagentUpdate {
+        tool_id: CALL.into(),
+        task_id: "a412f30077dfd84dd".into(),
+        status,
+        description: "Child".into(),
+        summary: (status == SubagentStatus::Completed).then(|| "CHILD_DONE".to_owned()),
+        last_tool: Some(tool.into()),
+        tool_uses: uses,
+        total_tokens: 22278,
+    }
+}
+
+fn subagent_of(page: &BlockPage) -> SubagentFacts {
+    page.blocks
+        .iter()
+        .find_map(|block| match &block.kind {
+            BlockKind::Tool { facts, .. } => facts.subagent.clone(),
+            _ => None,
+        })
+        .unwrap()
+}
+
+async fn run(script: Script) -> BlockPage {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(script.completed());
+
+    let server = TestServer::start(dir.path(), adapter);
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "go").await;
+
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+
+    page(&client, chat).await
+}
+
+fn agent_call() -> Script {
+    Script::new()
+        .session()
+        .tool_call(CALL, "Agent", r#"{"description":"Child","prompt":"p"}"#)
+}
+
+#[tokio::test]
+async fn progress_lands_on_the_agent_call_and_the_end_keeps_its_summary() {
+    let script = agent_call()
+        .subagent(update("Read", 1, SubagentStatus::Running))
+        .subagent(update("Grep", 2, SubagentStatus::Running))
+        .subagent(update("Grep", 2, SubagentStatus::Completed))
+        .tool_result(CALL, false, "done");
+    let facts = subagent_of(&run(script).await);
+
+    assert_eq!(facts.status, SubagentStatus::Completed);
+    assert_eq!(facts.steps, ["Read", "Grep"]);
+    assert_eq!(facts.summary.as_deref(), Some("CHILD_DONE"));
+    assert_eq!((facts.tool_uses, facts.total_tokens), (2, 22278));
+}
+
+#[tokio::test]
+async fn a_long_run_keeps_the_newest_fifty_steps() {
+    let script = (0..70).fold(agent_call(), |script, index| {
+        script.subagent(update(
+            &format!("Tool{index}"),
+            index,
+            SubagentStatus::Running,
+        ))
+    });
+    let last = update("Last", 70, SubagentStatus::Stopped);
+    let facts = subagent_of(&run(script.subagent(last)).await);
+
+    assert_eq!(facts.steps.len(), STEPS_LIMIT);
+    assert_eq!(facts.steps.last().map(String::as_str), Some("Last"));
+    assert_eq!(facts.steps[0], "Tool21");
+}

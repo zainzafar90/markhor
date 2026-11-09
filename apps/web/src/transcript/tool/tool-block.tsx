@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
 import { CloseIcon } from "../../art/icon.tsx";
 import { useFindStepsOnto } from "../../find/find-context.ts";
+import { SubagentProgress } from "../subagent/subagent-progress.tsx";
 import { ToolDetail } from "./tool-detail.tsx";
 import type { ToolBlockData } from "./tool-detail-output.tsx";
 import { ToolElapsed } from "./tool-elapsed.tsx";
@@ -38,6 +39,7 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
   const stepped = useFindStepsOnto(block.ordinal);
   const [open, toggleOpen] = useToolFindExpansion(stepped);
   const failed = block.is_error === true;
+  const subagent = toolFactsOf(block).subagent;
 
   return (
     <div className="tool" data-failed={failed || undefined}>
@@ -54,6 +56,7 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
         )}
         <span className="tool-chevron" aria-hidden="true" />
       </button>
+      {subagent !== undefined && <SubagentProgress facts={subagent} />}
       {live && <ToolLiveTail runId={block.run_id} toolId={block.tool_id} />}
       {open && <ToolDetail block={block} />}
     </div>

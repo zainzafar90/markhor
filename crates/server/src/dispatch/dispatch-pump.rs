@@ -14,6 +14,7 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::run::coalesce::{BlockCursor, Coalescer};
 use crate::run::record::{RunOutcome, RunScope};
+use crate::run::subagent_hold::SubagentHold;
 
 #[path = "dispatch-pump-apply.rs"]
 mod apply;
@@ -40,6 +41,7 @@ struct Pump<'a> {
     exits: HashMap<String, i32>,
     /* last command list this chat was told of */
     told_commands: Option<Vec<AgentCommand>>,
+    subagents: SubagentHold,
 }
 
 pub enum Pumped {
@@ -69,6 +71,7 @@ pub async fn pump_events(
         lost_resume: false,
         exits: HashMap::new(),
         told_commands: None,
+        subagents: SubagentHold::default(),
     };
     let outcome = pump.run(handle, interrupt).await;
 

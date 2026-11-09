@@ -182,10 +182,7 @@ impl Pump<'_> {
                 self.write(move |tx| record_native_turn(tx, &scope, turn_ref))
                     .await?;
             }
-            /* no row to store it in yet */
-            AdapterEvent::Subagent(update) => {
-                tracing::debug!(task = %update.task_id, status = ?update.status, "sub-agent update");
-            }
+            AdapterEvent::Subagent(update) => self.subagent_progress(&update).await?,
             AdapterEvent::ModelChanged(model) => self.agent_switched_model(model).await,
             AdapterEvent::Parked => self.parked = true,
             AdapterEvent::Notice(notice) => {

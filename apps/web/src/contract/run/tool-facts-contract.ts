@@ -1,4 +1,5 @@
 import { fail, readExact, type Reader } from "../contract-reader.ts";
+import { readSubagentFacts, type SubagentFacts } from "../subagent/subagent-facts-contract.ts";
 
 const TOOL_KINDS = [
   "read",
@@ -24,6 +25,8 @@ export type ToolFacts = {
   paths?: readonly string[];
   /* absent unless the agent reported one */
   exit_code?: number;
+  /* only an Agent call that ran a sub-agent */
+  subagent?: SubagentFacts;
 };
 
 export const DEFAULT_TOOL_FACTS: ToolFacts = {
@@ -70,10 +73,11 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     raw,
     `${owner.path}.facts`,
     ["kind", "target", "added", "removed"],
-    ["paths", "exit_code"],
+    ["paths", "exit_code", "subagent"],
   );
   const paths = facts.raw("paths") === undefined ? undefined : readPaths(facts);
   const exit = readExitCode(facts);
+  const subagent = facts.raw("subagent");
 
   return {
     kind: facts.oneOf("kind", TOOL_KINDS),
@@ -82,6 +86,9 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     removed: facts.nullableUint("removed"),
     ...(paths === undefined ? {} : { paths }),
     ...(exit === undefined ? {} : { exit_code: exit }),
+    ...(subagent === undefined
+      ? {}
+      : { subagent: readSubagentFacts(subagent, `${facts.path}.subagent`) }),
   };
 }
 

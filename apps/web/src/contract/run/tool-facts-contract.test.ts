@@ -56,3 +56,17 @@ test("facts carry every changed path, and one file falls back to the target", ()
   assert.deepEqual(editPathsOf(DEFAULT_TOOL_FACTS), []);
   assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...FACTS, paths: [1] } }, "b"));
 });
+
+test("facts carry a sub-agent's progress, and a bad status is refused", () => {
+  const subagent = { status: "running", tool_uses: 2, total_tokens: 90, steps: ["Read", "Grep"] };
+  const block = readBlock({ ...OLD_BLOCK, facts: { ...FACTS, kind: "agent", subagent } }, "b");
+  const facts = block.kind === "tool" ? toolFactsOf(block) : DEFAULT_TOOL_FACTS;
+
+  assert.deepEqual(facts.subagent, subagent);
+  assert.throws(() =>
+    readBlock(
+      { ...OLD_BLOCK, facts: { ...FACTS, subagent: { ...subagent, status: "lost" } } },
+      "b",
+    ),
+  );
+});

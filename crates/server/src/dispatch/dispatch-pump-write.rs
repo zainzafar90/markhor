@@ -7,6 +7,9 @@ use crate::conversation::settings::apply_settings;
 use crate::op_error::OpError;
 use crate::run::coalesce::Chunk;
 use crate::run::record::{DeltaKind, record_delta};
+use crate::run::subagent::record_subagent;
+use crate::run::subagent_hold::Ready;
+use markhor_contract::subagent_update::SubagentUpdate;
 
 impl Pump<'_> {
     pub(super) async fn delta(&mut self, kind: DeltaKind, text: &str) -> Result<(), OpError> {
@@ -46,6 +49,23 @@ impl Pump<'_> {
         if let Err(error) = saved {
             tracing::warn!(run_id = %scope.run_id, %error, "agent model change not shown");
         }
+    }
+
+    pub(super) async fn subagent_progress(
+        &mut self,
+        update: &SubagentUpdate,
+    ) -> Result<(), OpError> {
+        match self.subagents.push(update) {
+            Some(ready) => self.write_subagent(ready).await,
+            None => Ok(()),
+        }
+    }
+
+    async fn write_subagent(&self, (tool_id, facts): Ready) -> Result<(), OpError> {
+        let scope = self.scope;
+
+        self.write(move |tx| record_subagent(tx, &scope, tool_id, facts))
+            .await
     }
 
     pub(super) async fn flush(&mut self) -> Result<(), OpError> {

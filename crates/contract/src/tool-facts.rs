@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::subagent_facts::SubagentFacts;
 use crate::tool_facts_lines::edit_counts;
 use crate::tool_facts_paths::edit_paths;
 
@@ -40,6 +41,9 @@ pub struct ToolFacts {
     /* only when the agent reported it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exit_code: Option<i32>,
+    /* only an Agent call that ran a sub-agent */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subagent: Option<SubagentFacts>,
 }
 
 impl ToolFacts {
@@ -102,6 +106,7 @@ pub fn tool_facts(name: &str, input: &str) -> ToolFacts {
         removed,
         paths: if paths.len() > 1 { paths } else { Vec::new() },
         exit_code: None,
+        subagent: None,
     }
 }
 
