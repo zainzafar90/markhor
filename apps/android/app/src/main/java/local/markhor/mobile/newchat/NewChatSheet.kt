@@ -81,7 +81,7 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         }
     }
 
-    LaunchedEffect(state.server, state.agent, state.projectId, state.load) {
+    LaunchedEffect(state.server, state.agent, state.acpAgent, state.projectId, state.load) {
         if (state.load is NewChatLoad.Ready) {
             followModels(model, state)
         }

@@ -25,19 +25,22 @@ fun NewChatAgentPill(state: NewChatState) {
         current == null -> if (state.load is NewChatLoad.Ready) {
             ZText("Waiting for agents…", TextKind.MetaStrong, colors.muted, Modifier.defaultMinSize(minHeight = 44.dp).padding(top = 12.dp))
         }
-        state.agents.size > 1 -> {
-            val rows = state.agents.map { MenuRow(agentLabel(it.agent), it.agent == current) { state.agent = it.agent } }
-
-            ChoiceMenu("Agent", listOf(MenuSection(null, rows))) { AgentLabel(current) }
-        }
-        else -> Row(Modifier.defaultMinSize(minHeight = 44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { AgentLabel(current) }
+        state.agentChoices > 1 -> ChoiceMenu("Agent", listOf(MenuSection(null, agentRows(state)))) { AgentLabel(current, state.agentTitle) }
+        else -> Row(Modifier.defaultMinSize(minHeight = 44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { AgentLabel(current, state.agentTitle) }
     }
 }
 
+private fun agentRows(state: NewChatState): List<MenuRow> {
+    val native = state.agents.map { MenuRow(agentLabel(it.agent), state.agent == it.agent) { state.pickAgent(it.agent) } }
+    val acp = state.acpAgents.map { MenuRow(it.label, state.acpAgent == it.id) { state.pickAcp(it.id) } }
+
+    return native + acp
+}
+
 @Composable
-private fun AgentLabel(agent: AgentKind) {
+private fun AgentLabel(agent: AgentKind, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AgentMark(agent)
-        ZText(agentLabel(agent), TextKind.MetaStrong, Design.colors.text, maxLines = 1)
+        ZText(title, TextKind.MetaStrong, Design.colors.text, maxLines = 1)
     }
 }

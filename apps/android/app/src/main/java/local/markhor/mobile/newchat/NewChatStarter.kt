@@ -15,6 +15,7 @@ data class StartInput(
     val text: String,
     val model: String? = null,
     val base: String? = null,
+    val acpAgent: String? = null,
 )
 
 sealed interface StartPhase {

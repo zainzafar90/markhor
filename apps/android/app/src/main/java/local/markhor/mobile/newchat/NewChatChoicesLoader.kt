@@ -1,6 +1,7 @@
 package local.markhor.mobile.newchat
 
 import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.core.AgentKind
 
 /* a failed list only leaves its menu out */
 suspend fun followModels(model: MarkhorModel, state: NewChatState) {
@@ -8,8 +9,13 @@ suspend fun followModels(model: MarkhorModel, state: NewChatState) {
     val server = state.server
     val picks = state.picks
 
-    picks.resetModels(model.savedModels(server, agent).getOrDefault(emptyList()))
-    model.chatModels(server, agent, state.projectId).fold(picks::modelsFound) { picks.modelsFailed() }
+    val acp = state.acpAgent.takeIf { agent == AgentKind.ACP }
+
+    picks.resetModels(if (acp == null) model.savedModels(server, agent).getOrDefault(emptyList()) else emptyList())
+
+    val found = acp?.let { model.acpModels(server, it) } ?: model.chatModels(server, agent, state.projectId)
+
+    found.fold(picks::modelsFound) { picks.modelsFailed() }
 }
 
 suspend fun followBranches(model: MarkhorModel, state: NewChatState) {
