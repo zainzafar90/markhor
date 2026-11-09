@@ -10,7 +10,9 @@ use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::merge::mark_merged;
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, with_commit};
-use crate::git::repo::{branch_exists, commit_of, current_branch, merged_into_base, uncommitted};
+use crate::git::repo::{
+    branch_exists, commit_of, current_branch, merged_into_base, remote_branch_exists, uncommitted,
+};
 use crate::op_error::OpError;
 
 fn merge_target(chat: &Chat) -> Result<Worktree, OpError> {
@@ -27,7 +29,12 @@ async fn local_target(project: &Path, base: &str) -> Result<String, OpError> {
     }
 
     match base.split_once('/') {
-        Some((_, short)) if branch_exists(project, short).await? => Ok(short.to_owned()),
+        Some((_, short))
+            if remote_branch_exists(project, base).await?
+                && branch_exists(project, short).await? =>
+        {
+            Ok(short.to_owned())
+        }
         _ => Err(OpError::invalid(format!(
             "{base} has no local branch to merge into. Merge it another way."
         ))),

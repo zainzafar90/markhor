@@ -157,7 +157,12 @@ impl Pump<'_> {
                     .read(move |conn| chat_agent(conn, chat))
                     .await?;
 
-                if self.ctx.commands.push(key, commands) {
+                let changed = self.ctx.commands.push(key, commands.clone());
+                let unheard = self.told_commands.as_ref() != Some(&commands);
+
+                self.told_commands = Some(commands);
+
+                if changed || unheard {
                     self.write(move |tx| record_commands_changed(tx, &scope))
                         .await?;
                 }
