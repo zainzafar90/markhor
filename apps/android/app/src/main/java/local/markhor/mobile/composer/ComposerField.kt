@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
@@ -16,17 +17,17 @@ import local.markhor.mobile.design.styleOf
 
 /* bare field; surface owns the box */
 @Composable
-fun ComposerField(text: String, hint: String, onText: (String) -> Unit, onFocus: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun ComposerField(value: TextFieldValue, hint: String, onValue: (TextFieldValue) -> Unit, onFocus: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val colors = Design.colors
 
     Box(modifier) {
-        if (text.isEmpty()) {
+        if (value.text.isEmpty()) {
             ZText(hint, TextKind.Body, colors.faint, maxLines = 1)
         }
 
         BasicTextField(
-            value = text,
-            onValueChange = onText,
+            value = value,
+            onValueChange = onValue,
             modifier = Modifier.fillMaxWidth().onFocusChanged { onFocus(it.isFocused) },
             textStyle = styleOf(TextKind.Body, colors.text),
             cursorBrush = SolidColor(colors.text),

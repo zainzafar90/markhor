@@ -82,7 +82,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
             },
             leading = { ComposerAttachButton(model, actions) },
             field = { modifier ->
-                ComposerField(model.text, hintFor(running, picked, state?.steer), { model.text = it; model.error = null }, { focused = it }, modifier)
+                ComposerField(model.value, hintFor(running, picked, state?.steer), { model.change(it); model.error = null }, { focused = it }, modifier)
             },
             controls = {
                 ComposerModelChip(settings.agent, chipLabel(settings.modelLabel, settings.agent), settings.canChange, { onSheet(ChatSheet.Settings) })

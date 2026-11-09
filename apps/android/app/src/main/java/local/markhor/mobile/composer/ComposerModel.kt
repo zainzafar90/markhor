@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.chat.ChatActions
@@ -29,14 +31,17 @@ class ComposerModel(
     private val appScope: CoroutineScope,
     private val context: Context,
 ) {
-    private var typed by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
+    var value by mutableStateOf(TextFieldValue(runCatching { chat.handle.draft() }.getOrDefault("")))
+        private set
     private var inFlight: SubmittedSpan? = null
     var text: String
-        get() = typed
-        set(next) {
-            inFlight?.note(next)
-            typed = next
-        }
+        get() = value.text
+        set(next) = change(TextFieldValue(next, TextRange(next.length)))
+
+    fun change(next: TextFieldValue) {
+        inFlight?.note(value, next)
+        value = next
+    }
     /* layout switch shares one composer */
     fun rebind(next: ChatModel, nextActions: ChatActions) {
         chat = next
