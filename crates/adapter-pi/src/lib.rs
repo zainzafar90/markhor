@@ -48,6 +48,8 @@ mod model_list;
 #[path = "pi-normalize.rs"]
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-clamp-tests.rs"]
+mod normalize_clamp_tests;
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 #[path = "pi-outbox.rs"]

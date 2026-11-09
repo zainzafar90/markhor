@@ -4,8 +4,9 @@ use std::time::Duration;
 
 use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, compact_command};
+use markhor_contract::agent_stdout_lines::AgentLines;
 use serde_json::Value;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncRead, AsyncWriteExt};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
@@ -46,9 +47,8 @@ pub fn listed(data: &Value) -> Result<Vec<AgentCommand>, String> {
     Ok(commands)
 }
 
-async fn read_answer(
-    lines: &mut tokio::io::Lines<impl tokio::io::AsyncBufRead + Unpin>,
-) -> Result<Value, String> {
+/* AgentLines caps line length */
+async fn read_answer(lines: &mut AgentLines<impl AsyncRead + Unpin>) -> Result<Value, String> {
     while let Some(line) = lines
         .next_line()
         .await
@@ -77,7 +77,7 @@ async fn ask(
         return Err(ProbeError::Failed("pi has no pipes".to_owned()));
     };
     let line = format!("{}\n", command_line(COMMANDS_ID, "get_commands"));
-    let mut lines = BufReader::new(stdout).lines();
+    let mut lines = AgentLines::new(stdout);
     let answer = match stdin.write_all(line.as_bytes()).await {
         Ok(()) => timeout(PROBE_LIMIT, read_answer(&mut lines))
             .await
@@ -155,3 +155,7 @@ mod tests {
         assert_eq!(commands[2].kind, AgentCommandKind::Command);
     }
 }
+
+#[cfg(test)]
+#[path = "command-list-cap-tests.rs"]
+mod cap_tests;

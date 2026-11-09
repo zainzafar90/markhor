@@ -9,6 +9,9 @@ use crate::retry::retry_notice;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
+/* reasoning is display only; one block keeps this much */
+pub(crate) const THINKING_CAP: usize = 64 * 1024;
+
 /* streamed text per content block, current message */
 #[derive(Debug, Default)]
 pub struct Normalizer {
@@ -92,9 +95,16 @@ impl Normalizer {
                 vec![AdapterEvent::TextDelta(delta.to_owned())]
             }
             "thinking_delta" => {
-                self.thinking.entry(index).or_default().push_str(delta);
+                let seen = self.thinking.entry(index).or_default();
+                let kept = clamped(delta, THINKING_CAP - seen.len());
 
-                vec![AdapterEvent::ReasoningDelta(delta.to_owned())]
+                if kept.is_empty() {
+                    return Vec::new();
+                }
+
+                seen.push_str(kept);
+
+                vec![AdapterEvent::ReasoningDelta(kept.to_owned())]
             }
             _ => Vec::new(),
         }
@@ -124,7 +134,11 @@ impl Normalizer {
         for (index, block) in (0u64..).zip(blocks) {
             let (streamed, full, reasoning) = match text_at(block, "/type") {
                 "text" => (&mut self.text, text_at(block, "/text"), false),
-                "thinking" => (&mut self.thinking, text_at(block, "/thinking"), true),
+                "thinking" => (
+                    &mut self.thinking,
+                    clamped(text_at(block, "/thinking"), THINKING_CAP),
+                    true,
+                ),
                 _ => continue,
             };
 
@@ -145,4 +159,15 @@ impl Normalizer {
 
         events
     }
+}
+
+/* cut on a character boundary */
+fn clamped(text: &str, cap: usize) -> &str {
+    let mut end = cap.min(text.len());
+
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+
+    &text[..end]
 }
