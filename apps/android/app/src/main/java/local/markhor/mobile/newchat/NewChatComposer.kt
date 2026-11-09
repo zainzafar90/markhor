@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,9 +36,11 @@ fun NewChatComposer(state: NewChatState, start: () -> Unit) {
             NewChatField(state)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                NewChatAgentPill(state)
-                NewChatModelMenu(state.picks)
-                Spacer(Modifier.weight(1f))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    NewChatAgentPill(state, Modifier.weight(1f, fill = false))
+                    NewChatModelMenu(state.picks, Modifier.weight(1f, fill = false))
+                }
+
                 ComposerActionButton(ActionKind.Send, state.canStart, start)
             }
         }

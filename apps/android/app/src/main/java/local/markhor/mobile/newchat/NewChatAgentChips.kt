@@ -17,7 +17,7 @@ import local.markhor.mobile.design.agentLabel
 
 /* a menu with several agents, a plain label with one */
 @Composable
-fun NewChatAgentPill(state: NewChatState) {
+fun NewChatAgentPill(state: NewChatState, modifier: Modifier = Modifier) {
     val colors = Design.colors
     val current = state.agent
 
@@ -25,8 +25,8 @@ fun NewChatAgentPill(state: NewChatState) {
         current == null -> if (state.load is NewChatLoad.Ready) {
             ZText("Waiting for agents…", TextKind.MetaStrong, colors.muted, Modifier.defaultMinSize(minHeight = 44.dp).padding(top = 12.dp))
         }
-        state.agentChoices > 1 -> ChoiceMenu("Agent", listOf(MenuSection(null, agentRows(state)))) { AgentLabel(current, state.agentTitle) }
-        else -> Row(Modifier.defaultMinSize(minHeight = 44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { AgentLabel(current, state.agentTitle) }
+        state.agentChoices > 1 -> ChoiceMenu("Agent", listOf(MenuSection(null, agentRows(state))), modifier) { AgentLabel(current, state.agentTitle, Modifier.weight(1f, fill = false)) }
+        else -> Row(modifier.defaultMinSize(minHeight = 44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { AgentLabel(current, state.agentTitle) }
     }
 }
 
@@ -38,9 +38,9 @@ private fun agentRows(state: NewChatState): List<MenuRow> {
 }
 
 @Composable
-private fun AgentLabel(agent: AgentKind, title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun AgentLabel(agent: AgentKind, title: String, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AgentMark(agent)
-        ZText(title, TextKind.MetaStrong, Design.colors.text, maxLines = 1)
+        ZText(title, TextKind.MetaStrong, Design.colors.text, Modifier.weight(1f, fill = false), maxLines = 1)
     }
 }
