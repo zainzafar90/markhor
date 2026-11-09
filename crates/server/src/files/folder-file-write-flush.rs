@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io;
 use std::os::fd::AsRawFd;
@@ -15,12 +16,14 @@ pub fn fsync(file: &File) -> io::Result<()> {
 }
 
 /* the first path seen in each folder */
-fn one_per_folder<'a>(paths: &[&'a str]) -> Vec<&'a str> {
-    let mut seen: Vec<&str> = Vec::new();
+fn one_per_folder<'a, P: AsRef<OsStr> + ?Sized>(paths: &[&'a P]) -> Vec<&'a P> {
+    let mut seen: Vec<&Path> = Vec::new();
     let mut firsts = Vec::new();
 
     for path in paths {
-        let folder = path.rsplit_once('/').map_or("", |(folder, _)| folder);
+        let folder = Path::new((*path).as_ref())
+            .parent()
+            .unwrap_or(Path::new(""));
 
         if !seen.contains(&folder) {
             seen.push(folder);
@@ -32,7 +35,7 @@ fn one_per_folder<'a>(paths: &[&'a str]) -> Vec<&'a str> {
 }
 
 /* one full flush per folder makes batch durable */
-pub fn sync_folders(root: &Path, paths: &[&str]) -> io::Result<()> {
+pub fn sync_folders<P: AsRef<OsStr> + ?Sized>(root: &Path, paths: &[&P]) -> io::Result<()> {
     for path in one_per_folder(paths) {
         locate(root, path, false)?.dir.sync()?;
     }

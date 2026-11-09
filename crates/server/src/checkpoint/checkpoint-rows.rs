@@ -4,6 +4,7 @@ use markhor_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::checkpoint::enum_text::enum_text;
+use crate::checkpoint::name_bytes::from_hex;
 use crate::checkpoint::prune_rows::{KEEP_TURNS, drop_old_turns};
 use crate::checkpoint::untracked::Skipped;
 use crate::command::receipt::parse_uuid;
@@ -73,8 +74,9 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
     )?;
 
     let mut file = conn.prepare_cached(
-        "INSERT INTO checkpoint_files (run_id, conversation_id, path, kind, from_path, added, deleted)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO checkpoint_files
+            (run_id, conversation_id, path, kind, from_path, added, deleted, path_bytes, from_path_bytes)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
     )?;
 
     for change in &new.files {
@@ -85,7 +87,9 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
             enum_text(&change.kind)?,
             change.from,
             change.added,
-            change.deleted
+            change.deleted,
+            change.path_hex.as_deref().and_then(from_hex),
+            change.from_hex.as_deref().and_then(from_hex)
         ])?;
     }
 

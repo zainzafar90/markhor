@@ -4,6 +4,7 @@ use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::checkpoint::error::checkpoint_unavailable;
+use crate::checkpoint::restore_names::Names;
 use crate::checkpoint::restore_rows::chat_cwd;
 use crate::checkpoint::rows::chat_project;
 use crate::journal::append::now;
@@ -26,6 +27,7 @@ pub struct RestoreRow {
     pub safety_modes: HashMap<String, u32>,
     pub after_checkpoint: i64,
     pub paths: Vec<String>,
+    pub names: Names,
 }
 
 pub fn latest_checkpoint(conn: &Connection, chat: ConversationId) -> Result<i64, OpError> {
@@ -54,11 +56,11 @@ pub fn insert_restore(conn: &Connection, row: &RestoreRow, run: RunId) -> Result
     )?;
 
     let mut path = conn.prepare_cached(
-        "INSERT INTO checkpoint_restore_paths (restore_id, path) VALUES (?1, ?2)",
+        "INSERT INTO checkpoint_restore_paths (restore_id, path, path_bytes) VALUES (?1, ?2, ?3)",
     )?;
 
     for each in &row.paths {
-        path.execute(params![row.restore_id, each])?;
+        path.execute(params![row.restore_id, each, row.names.raw_of(each)])?;
     }
 
     Ok(())
@@ -104,6 +106,8 @@ pub fn restores_in(
     let mut rows = Vec::new();
 
     for (restore_id, chat, state, safety_tree, after_checkpoint) in heads {
+        let paths = restore_paths(conn, &restore_id)?;
+
         rows.push(RestoreRow {
             root_cwd: conn.query_row(
                 "SELECT root_cwd FROM checkpoint_restores WHERE restore_id = ?1",
@@ -115,7 +119,8 @@ pub fn restores_in(
                 [&restore_id],
                 |row| row.get::<_, String>(0),
             )?)?,
-            paths: restore_paths(conn, &restore_id)?,
+            paths: paths.0,
+            names: paths.1,
             conversation_id: ConversationId(crate::command::receipt::parse_uuid(&chat)?),
             restore_id,
             state,
@@ -143,12 +148,23 @@ pub fn find_restore(conn: &Connection, restore_id: &str) -> Result<Option<Restor
     }
 }
 
-fn restore_paths(conn: &Connection, restore_id: &str) -> Result<Vec<String>, OpError> {
+fn restore_paths(conn: &Connection, restore_id: &str) -> Result<(Vec<String>, Names), OpError> {
     let mut statement = conn.prepare_cached(
-        "SELECT path FROM checkpoint_restore_paths WHERE restore_id = ?1 ORDER BY path",
+        "SELECT path, path_bytes FROM checkpoint_restore_paths WHERE restore_id = ?1 ORDER BY path",
     )?;
+    let rows = statement.query_map([restore_id], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, Option<Vec<u8>>>(1)?))
+    })?;
+    let (mut paths, mut names) = (Vec::new(), Names::default());
 
-    Ok(statement
-        .query_map([restore_id], |row| row.get(0))?
-        .collect::<Result<_, _>>()?)
+    for row in rows {
+        let (path, bytes) = row?;
+
+        names
+            .note(&path, bytes)
+            .map_err(|why| checkpoint_unavailable(&why))?;
+        paths.push(path);
+    }
+
+    Ok((paths, names))
 }

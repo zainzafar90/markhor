@@ -41,6 +41,11 @@ mod restore_guard;
 mod restore_identity;
 #[path = "checkpoint-restore-log.rs"]
 mod restore_log;
+#[path = "checkpoint-restore-names.rs"]
+mod restore_names;
+#[cfg(test)]
+#[path = "checkpoint-restore-names-rows-tests.rs"]
+mod restore_names_rows_tests;
 #[path = "checkpoint-restore-place.rs"]
 mod restore_place;
 #[path = "checkpoint-restore-plan.rs"]

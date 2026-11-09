@@ -13,12 +13,12 @@ use crate::files::write_facts::Kind;
 use crate::git::command::ToolError;
 
 fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, ToolError> {
-    let found = existing(root, path).map_err(failed)?;
+    let found = existing(root, range.names.os(path)).map_err(failed)?;
     let mut hash = Sha256::new();
 
     for part in [
         root.as_os_str().as_bytes(),
-        path.as_bytes(),
+        range.names.bytes(path),
         range.target_tree.as_bytes(),
         range.last_end_tree.as_bytes(),
     ] {

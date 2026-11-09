@@ -134,6 +134,8 @@ pub mod schema_undo_import;
 pub mod schema_undo_inputs;
 #[path = "test-schema-undo-merge-methods.rs"]
 pub mod schema_undo_merge_methods;
+#[path = "test-schema-undo-name-bytes.rs"]
+pub mod schema_undo_name_bytes;
 #[path = "test-schema-undo-pr-drafts.rs"]
 pub mod schema_undo_pr_drafts;
 #[path = "test-schema-undo-push-owners.rs"]

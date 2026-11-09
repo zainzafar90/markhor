@@ -113,9 +113,20 @@ impl GitEnv {
         input: Option<Vec<u8>>,
         deadline: Deadline,
     ) -> Result<GitOut, ToolError> {
+        self.run_raw(args, &[], input, deadline).await
+    }
+
+    /* raw names follow args as exact bytes */
+    pub async fn run_raw(
+        &self,
+        args: &[&str],
+        raw: &[Vec<u8>],
+        input: Option<Vec<u8>>,
+        deadline: Deadline,
+    ) -> Result<GitOut, ToolError> {
         let step = args.first().copied().unwrap_or("git");
         let left = deadline.left(step)?;
-        let mut child = self.spawn(args, input.is_some())?;
+        let mut child = self.spawn_with(args, raw, input.is_some())?;
 
         if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {
             tokio::spawn(async move { stdin.write_all(&bytes).await });
@@ -137,7 +148,17 @@ impl GitEnv {
         input: Option<Vec<u8>>,
         deadline: Deadline,
     ) -> Result<Vec<u8>, ToolError> {
-        let out = self.run(args, input, deadline).await?;
+        self.ok_raw(args, &[], input, deadline).await
+    }
+
+    pub async fn ok_raw(
+        &self,
+        args: &[&str],
+        raw: &[Vec<u8>],
+        input: Option<Vec<u8>>,
+        deadline: Deadline,
+    ) -> Result<Vec<u8>, ToolError> {
+        let out = self.run_raw(args, raw, input, deadline).await?;
 
         if !out.success {
             let step = args.first().copied().unwrap_or("git");

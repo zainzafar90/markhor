@@ -2,6 +2,7 @@ use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::checkpoint::error::checkpoint_unavailable;
+use crate::checkpoint::restore_names::Names;
 use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
 
@@ -12,6 +13,7 @@ pub struct TurnRange {
     pub target_tree: String,
     pub last_end_tree: String,
     pub paths: Vec<String>,
+    pub names: Names,
     pub skipped: Vec<String>,
     pub legacy: bool,
 }
@@ -58,11 +60,12 @@ pub fn load_range(
         .collect::<Result<_, _>>()?;
 
     let mut paths = Vec::new();
+    let mut names = Names::default();
     let mut skipped = Vec::new();
     let mut last_end_tree = String::new();
 
     for run in &runs {
-        last_end_tree = turn_files(conn, run, &mut paths, &mut skipped)?;
+        last_end_tree = turn_files(conn, run, (&mut paths, &mut names), &mut skipped)?;
     }
 
     paths.sort();
@@ -95,6 +98,7 @@ pub fn load_range(
         target_tree,
         last_end_tree,
         paths,
+        names,
         skipped,
     })
 }
@@ -102,7 +106,7 @@ pub fn load_range(
 fn turn_files(
     conn: &Connection,
     run: &str,
-    paths: &mut Vec<String>,
+    (paths, names): (&mut Vec<String>, &mut Names),
     skipped: &mut Vec<String>,
 ) -> Result<String, OpError> {
     let sides: Vec<(String, Option<String>, String, i64)> = conn
@@ -152,12 +156,20 @@ fn turn_files(
     }
 
     let mut touched = conn.prepare_cached(
-        "SELECT path FROM checkpoint_files WHERE run_id = ?1
-         UNION SELECT from_path FROM checkpoint_files WHERE run_id = ?1 AND from_path IS NOT NULL",
+        "SELECT path, path_bytes FROM checkpoint_files WHERE run_id = ?1
+         UNION SELECT from_path, from_path_bytes FROM checkpoint_files
+             WHERE run_id = ?1 AND from_path IS NOT NULL",
     )?;
 
-    for path in touched.query_map([run], |row| row.get::<_, String>(0))? {
-        paths.push(path?);
+    for row in touched.query_map([run], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, Option<Vec<u8>>>(1)?))
+    })? {
+        let (path, bytes) = row?;
+
+        names
+            .note(&path, bytes)
+            .map_err(|why| checkpoint_unavailable(&why))?;
+        paths.push(path);
     }
 
     let mut left = conn.prepare_cached("SELECT path FROM checkpoint_skips WHERE run_id = ?1")?;

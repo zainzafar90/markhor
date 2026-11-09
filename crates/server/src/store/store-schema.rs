@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_create_fetch::V_CREATE_FETCH;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_checkpoint_names::V_NAME_BYTES;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

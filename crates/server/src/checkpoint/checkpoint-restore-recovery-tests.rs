@@ -21,6 +21,7 @@ async fn open_restore(checkpoints: &Checkpoints, project: ProjectId, cwd: &Path)
         safety_modes: std::collections::HashMap::new(),
         after_checkpoint: 0,
         paths: vec!["file.txt".to_owned()],
+        names: Default::default(),
     };
 
     checkpoints

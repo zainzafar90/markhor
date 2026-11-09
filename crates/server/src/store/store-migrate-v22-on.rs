@@ -5,6 +5,7 @@ use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_name_bytes};
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -99,4 +100,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_CREATE_FETCH, |conn, _| {
         Ok(conn.execute_batch(CREATE_FETCH_DDL)?)
     }),
+    (V_NAME_BYTES, |conn, _| add_name_bytes(conn)),
 ];

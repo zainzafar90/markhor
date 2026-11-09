@@ -14,6 +14,7 @@ use crate::checkpoint::restore_guard::{Wanted, refuse_if_busy};
 use crate::checkpoint::restore_log::{
     RestoreRow, chat_place, find_restore, latest_checkpoint, settle_restore,
 };
+use crate::checkpoint::restore_names::Names;
 use crate::checkpoint::restore_tree::{Entry, entries};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
@@ -27,14 +28,14 @@ pub(super) const PUT_BACK_BUDGET: Duration = Duration::from_secs(30);
 pub async fn apply(
     store: &ProjectStore,
     root: &Path,
-    wanted: Wanted,
+    (wanted, names): (Wanted, &Names),
     barriers: Option<&Barriers>,
 ) -> std::io::Result<()> {
     let (writes, deletes): (Wanted, Wanted) =
         wanted.into_iter().partition(|(_, source)| source.is_some());
 
     for (path, _) in &deletes {
-        remove_file(root, path)?;
+        remove_file(root, names.os(path))?;
     }
 
     if let Some(barriers) = barriers {
@@ -47,7 +48,7 @@ pub async fn apply(
         .collect();
     let env = GitEnv::bare(store.dir());
 
-    write_blobs(&env, root, &blobs).await
+    write_blobs(&env, root, (&blobs, names)).await
 }
 
 impl Checkpoints {
@@ -134,7 +135,7 @@ impl Checkpoints {
     ) -> Result<(), OpError> {
         let bare = GitEnv::bare(store.dir());
         let deadline = Deadline::after(PUT_BACK_BUDGET);
-        let mut found = entries(&bare, &row.safety_tree, &row.paths, deadline)
+        let mut found = entries(&bare, &row.safety_tree, (&row.paths, &row.names), deadline)
             .await
             .map_err(|error| {
                 checkpoint_unavailable(&format!("the safety snapshot is unreadable: {error}"))
@@ -149,7 +150,7 @@ impl Checkpoints {
             .map(|path| (path.clone(), found.get(path).cloned()))
             .collect();
 
-        apply(store, root, wanted, barriers)
+        apply(store, root, (wanted, &row.names), barriers)
             .await
             .map_err(|error| checkpoint_unavailable(&format!("could not put files back: {error}")))
     }

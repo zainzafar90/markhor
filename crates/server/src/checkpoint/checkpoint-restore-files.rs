@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
 use std::time::Duration;
@@ -5,6 +6,7 @@ use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 use crate::checkpoint::git::GitEnv;
+use crate::checkpoint::restore_names::Names;
 use crate::checkpoint::restore_place::place;
 use crate::checkpoint::restore_tree::Entry;
 use crate::files::write_facts::Facts;
@@ -16,7 +18,10 @@ const WRITE_BUDGET: Duration = Duration::from_secs(60);
 /* a lying header cannot make us allocate more */
 const FIRST_ALLOCATION: usize = 1024 * 1024;
 
-pub fn existing(root: &Path, relative: &str) -> io::Result<Option<(Located, Facts)>> {
+pub fn existing<R: AsRef<OsStr> + ?Sized>(
+    root: &Path,
+    relative: &R,
+) -> io::Result<Option<(Located, Facts)>> {
     let located = match locate(root, relative, false) {
         Ok(located) => located,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -30,7 +35,11 @@ pub fn existing(root: &Path, relative: &str) -> io::Result<Option<(Located, Fact
 }
 
 /* blobs streamed from one git process, then moved */
-pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)]) -> io::Result<()> {
+pub async fn write_blobs(
+    store: &GitEnv,
+    root: &Path,
+    (items, names): (&[(String, Entry)], &Names),
+) -> io::Result<()> {
     if items.is_empty() {
         return Ok(());
     }
@@ -52,7 +61,7 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
     let mut reader = BufReader::new(stdout);
     let copied = tokio::time::timeout(WRITE_BUDGET, async {
         for (path, entry) in items {
-            copy_one(&mut reader, root, path, entry).await?;
+            copy_one(&mut reader, root, (path, names), entry).await?;
         }
 
         Ok::<(), io::Error>(())
@@ -66,7 +75,7 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
     copied
         .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "writing saved files timed out"))??;
 
-    let placed: Vec<&str> = items.iter().map(|(path, _)| path.as_str()).collect();
+    let placed: Vec<&OsStr> = items.iter().map(|(path, _)| names.os(path)).collect();
 
     sync_folders(root, &placed)
 }
@@ -74,7 +83,7 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
 async fn copy_one(
     reader: &mut BufReader<tokio::process::ChildStdout>,
     root: &Path,
-    path: &str,
+    (path, names): (&str, &Names),
     entry: &Entry,
 ) -> io::Result<()> {
     let mut header = String::new();
@@ -96,7 +105,7 @@ async fn copy_one(
         .await?;
     reader.read_u8().await?;
 
-    place(&locate(root, path, true)?, &content, entry)
+    place(&locate(root, names.os(path), true)?, &content, entry)
 }
 
 #[cfg(test)]
