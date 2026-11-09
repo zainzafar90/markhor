@@ -65,6 +65,7 @@ extension ChatViewModel {
 
             target.staged += stagedAgain(files)
             target.refreshComposer()
+            target.loadStagedThumbnails()
         }
     }
 

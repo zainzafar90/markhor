@@ -53,6 +53,7 @@ final class ChatViewModel {
         relay = ChatFrameRelay { [weak self] pulls in self?.deliver(pulls) }
         pullRows()
         loadModels()
+        loadStagedThumbnails()
         do {
             try core.listen { [weak self] pulls in
                 DispatchQueue.main.async { MainActor.assumeIsolated { self?.relay?.request(pulls) } }
