@@ -22,7 +22,14 @@ pub const COMMANDS_TTL: Duration = Duration::from_secs(300);
 const MAX_SLOTS: usize = 32;
 const MAX_PROBES: usize = 4;
 
-type Slot = Arc<Mutex<State>>;
+/* parked: a live list that arrived mid-probe */
+#[derive(Default)]
+struct Entry {
+    state: Arc<Mutex<State>>,
+    parked: std::sync::Mutex<Option<Vec<AgentCommand>>>,
+}
+
+type Slot = Arc<Entry>;
 type Key = (Harness, Option<AcpAgentId>, PathBuf);
 
 /* commands null: unknown, never an empty guess */
@@ -66,7 +73,7 @@ impl CommandCatalog {
         let Some(slot) = self.slot((harness, agent, cwd.to_path_buf())) else {
             return State::default().failed("command catalog is busy".into());
         };
-        let Ok(mut state) = timeout(PROBE_DEADLINE, slot.lock_owned()).await else {
+        let Ok(mut state) = timeout(PROBE_DEADLINE, slot.state.clone().lock_owned()).await else {
             return State::default().failed("command list probe is still running".into());
         };
 
@@ -80,7 +87,7 @@ impl CommandCatalog {
         let probe = adapter.probe_commands(cwd);
         let (sender, receiver) = oneshot::channel();
 
-        tokio::spawn(probe_owned(state, permit, probe, sender, adapter));
+        tokio::spawn(probe_owned(state, slot, permit, probe, sender, adapter));
 
         receiver.await.unwrap_or_else(|_| {
             State::default().failed("command list worker dropped its reply".into())
@@ -95,12 +102,18 @@ impl CommandCatalog {
             return false;
         };
 
-        match slot.try_lock() {
-            Ok(mut state) => state.replace(commands),
-            Err(_) => {
-                tracing::debug!("command probe is running; a pushed list was dropped");
+        let mut parked = lock(&slot.parked);
 
-                false
+        match slot.state.try_lock() {
+            Ok(mut state) => {
+                parked.take();
+
+                state.replace(commands)
+            }
+            Err(_) => {
+                *parked = Some(commands);
+
+                true
             }
         }
     }
@@ -126,8 +139,24 @@ impl CommandCatalog {
     }
 }
 
+/* the parked list is newer than any probe answer */
+fn finish(mut state: OwnedMutexGuard<State>, slot: &Entry, answer: Listed) -> Listed {
+    let mut parked = lock(&slot.parked);
+
+    let settled = match parked.take() {
+        Some(live) => state.adopt(live),
+        None => answer,
+    };
+
+    /* unlock before parked frees, or a push is lost */
+    drop(state);
+
+    settled
+}
+
 async fn probe_owned(
     mut state: OwnedMutexGuard<State>,
+    slot: Slot,
     _permit: OwnedSemaphorePermit,
     mut probe: ProbeReply<Vec<AgentCommand>>,
     sender: oneshot::Sender<Listed>,
@@ -135,7 +164,11 @@ async fn probe_owned(
     _adapter: Arc<dyn Adapter>,
 ) {
     let answer = match timeout(PROBE_DEADLINE, &mut probe).await {
-        Ok(answer) => state.answer(answer),
+        Ok(answer) => {
+            let answer = state.answer(answer);
+
+            finish(state, &slot, answer)
+        }
         Err(_) => {
             let failed = state.failed(format!(
                 "command list timed out after {}s",
@@ -145,7 +178,9 @@ async fn probe_owned(
             let _ = sender.send(failed);
 
             /* retain admission until native cleanup settles */
-            state.answer(probe.await);
+            let late = state.answer(probe.await);
+
+            finish(state, &slot, late);
 
             return;
         }

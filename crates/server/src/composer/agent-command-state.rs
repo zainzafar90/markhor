@@ -66,6 +66,12 @@ impl State {
         changed
     }
 
+    pub fn adopt(&mut self, commands: Vec<AgentCommand>) -> Listed {
+        self.set(commands);
+
+        self.listed(None)
+    }
+
     pub fn set(&mut self, commands: Vec<AgentCommand>) {
         self.cached = Some(Cached {
             commands,
