@@ -168,6 +168,7 @@ class Handler(JsonHandler):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
         if tail == ["message"]:
+            time.sleep(conf.get("message_delay", 0))
             extra = {**conf.get("fill", {}), **({"user": prompted[session]} if session in prompted else {})}
             shown = scenario.get("messages", []) if session in prompted else scenario.get("messages_before", scenario.get("messages", []))
             listed = page(fill(shown, session, extra), self.path)

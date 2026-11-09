@@ -162,6 +162,24 @@ async fn a_drop_never_adopts_a_message_from_before_dispatch() {
 }
 
 #[tokio::test]
+async fn the_boundary_is_read_before_the_command_is_dispatched() {
+    let fake = fake_with(
+        "command-drop-after-turn",
+        json!({ "command_list": listing(), "message_delay": 0.5 }),
+    );
+    let events = run(&fake, "/hello WORLD").await;
+    let refs: Vec<&str> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(refs, ["msg_command_user"]);
+}
+
+#[tokio::test]
 async fn a_failed_command_lookup_stops_the_turn_before_any_prompt() {
     let fake = fake_with("text-turn", json!({ "command_list": { "data": "broken" } }));
     let events = run(&fake, "/hello WORLD").await;
