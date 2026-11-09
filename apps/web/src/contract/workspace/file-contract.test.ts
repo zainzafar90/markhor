@@ -76,6 +76,11 @@ test("a listing without links reads as having none", () => {
   assert.deepEqual(readFolderFiles(fixture("folder-files-links")).links, ["docs"]);
 });
 
+test("a reference listing carries its changed files", () => {
+  assert.deepEqual(readFolderFiles(fixture("folder-files-changed")).changed, ["notes.md"]);
+  assert.deepEqual(readFolderFiles(fixture("folder-files")).changed, []);
+});
+
 test("a listing with a link that is not a string is refused", () => {
   const listing = { ...fixture("folder-files-links"), links: [4] };
 

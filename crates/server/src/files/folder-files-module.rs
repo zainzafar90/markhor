@@ -2,6 +2,8 @@
 pub mod budget;
 #[path = "folder-files-cache.rs"]
 pub mod cache;
+#[path = "folder-files-changed.rs"]
+pub mod changed;
 #[path = "folder-file-edit-state.rs"]
 pub mod edit_state;
 #[path = "folder-file-edits-switch.rs"]

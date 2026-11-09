@@ -143,6 +143,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
           source: "git",
           files: [...found.files],
           links: [],
+          changed: [],
           truncated: false,
         });
       }),

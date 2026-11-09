@@ -16,6 +16,8 @@ export type FolderFiles = {
   files: string[];
   /* files that are symlinks */
   links: string[];
+  /* reference roots: files with uncommitted changes */
+  changed: string[];
   truncated: boolean;
 };
 
@@ -80,7 +82,7 @@ export function readFolderFiles(value: unknown): FolderFiles {
     value,
     "files",
     ["environment_id", "root", "root_id", "source", "files", "truncated"],
-    ["links"],
+    ["links", "changed"],
   );
 
   return {
@@ -90,6 +92,8 @@ export function readFolderFiles(value: unknown): FolderFiles {
     source: reply.oneOf("source", FILE_SOURCES),
     files: readNames(reply.list("files"), "files.files"),
     links: reply.raw("links") === undefined ? [] : readNames(reply.list("links"), "files.links"),
+    changed:
+      reply.raw("changed") === undefined ? [] : readNames(reply.list("changed"), "files.changed"),
     truncated: reply.bool("truncated"),
   };
 }

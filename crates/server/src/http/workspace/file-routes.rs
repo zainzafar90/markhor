@@ -11,6 +11,7 @@ use markhor_contract::ids::ConversationId;
 use serde::Deserialize;
 
 use crate::conversation::folder::settled_folder;
+use crate::files::changed::reference_changed;
 use crate::files::edit_state::file_edit;
 use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
@@ -119,8 +120,13 @@ pub async fn get_files(
         app.files.listing(&root).await
     }
     .map_err(|error| ApiError::from_op(env, error))?;
+    let changed = match query.root_id {
+        Some(_) => reference_changed(&root, &listing).await,
+        None => Vec::new(),
+    };
 
     Ok(Json(FolderFilesView {
+        changed,
         environment_id: env,
         root: root.to_string_lossy().into_owned(),
         root_id: query.root_id,

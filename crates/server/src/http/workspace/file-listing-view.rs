@@ -12,11 +12,12 @@ pub struct FolderFilesView {
     pub root: String,
     pub root_id: RootId,
     pub listing: Arc<Listing>,
+    pub changed: Vec<String>,
 }
 
 impl Serialize for FolderFilesView {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut out = serializer.serialize_struct("FolderFiles", 7)?;
+        let mut out = serializer.serialize_struct("FolderFiles", 8)?;
 
         out.serialize_field("environment_id", &self.environment_id)?;
         out.serialize_field("root", &self.root)?;
@@ -26,6 +27,10 @@ impl Serialize for FolderFilesView {
 
         if !self.listing.links.is_empty() {
             out.serialize_field("links", &self.listing.links)?;
+        }
+
+        if !self.changed.is_empty() {
+            out.serialize_field("changed", &self.changed)?;
         }
 
         out.serialize_field("truncated", &self.listing.truncated)?;

@@ -23,6 +23,9 @@ pub struct FolderFiles {
     /* files that are symlinks; absent: none */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<String>,
+    /* reference roots only: files with uncommitted changes */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub changed: Vec<String>,
     pub truncated: bool,
 }
 
