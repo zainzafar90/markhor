@@ -6,7 +6,7 @@ use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2_foundation::NSError;
 
-use crate::speech::capture::install_tap;
+use crate::speech::capture::{enable_voice_processing, install_tap};
 use crate::speech::event::{Event, Failure, Reason};
 use crate::speech::objc::class;
 use crate::speech::recognition::{
@@ -33,6 +33,8 @@ pub fn open(language: Option<&str>, sink: Sink) -> Result<Take, Failure> {
     /* SAFETY: new and a getter on AVAudioEngine */
     let engine: Retained<AnyObject> = unsafe { msg_send![class(c"AVAudioEngine")?, new] };
     let input: Retained<AnyObject> = unsafe { msg_send![&*engine, inputNode] };
+    /* before the tap reads the format and the engine starts */
+    enable_voice_processing(&input);
     let take = Take {
         engine,
         request,
@@ -90,6 +92,20 @@ impl Take {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /* never starts the mic; either outcome keeps dictation going */
+    #[test]
+    fn voice_processing_failure_falls_back_without_panicking() {
+        let Ok(engines) = class(c"AVAudioEngine") else {
+            return;
+        };
+        /* SAFETY: engines is a live class object */
+        let engine: Retained<AnyObject> = unsafe { msg_send![engines, new] };
+        let input: Retained<AnyObject> = unsafe { msg_send![&*engine, inputNode] };
+        let first = enable_voice_processing(&input);
+
+        assert_eq!(first, enable_voice_processing(&input));
+    }
 
     /* builds engine and taps; never starts the mic */
     #[test]
