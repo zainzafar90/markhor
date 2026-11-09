@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ImportCandidate } from "../../contract/transfer/session-import-contract.ts";
-import { importCopy, importable } from "./onboarding-import-model.ts";
+import { accountsLine, importCopy, importable } from "./onboarding-import-model.ts";
 
 function candidate(
   title: string,
   projectId: string | null,
   harnesses: ImportCandidate["harnesses"],
+  accounts: string[] = [],
 ) {
   return {
     path: `/home/zain/${title}`,
@@ -16,7 +17,7 @@ function candidate(
     sessions: 2,
     last_active_ms: 1,
     project_id: projectId,
-    accounts: [],
+    accounts,
   } satisfies ImportCandidate;
 }
 
@@ -50,4 +51,31 @@ test("the button counts the folders and names their agents", () => {
   assert.equal(one.note, "From Claude Code history.");
   assert.equal(many.action, "Import 2 projects");
   assert.equal(many.note, "From Claude Code and Codex history. Newest 2 shown.");
+});
+
+test("accounts show only when the folders span more than one", () => {
+  const same = [
+    candidate("a", null, ["claude"], ["Default"]),
+    candidate("b", null, [], ["Default"]),
+  ];
+  const split = [
+    candidate("a", null, ["claude"], ["Default", "Work"]),
+    candidate("b", null, ["codex"], ["Work"]),
+  ];
+
+  assert.equal(accountsLine([]), null);
+  assert.equal(accountsLine(same), null);
+  assert.equal(accountsLine(split), "Accounts: Default, Work.");
+});
+
+test("the ready note carries the accounts line when there is one", () => {
+  const rows = [
+    candidate("a", null, ["claude"], ["Default"]),
+    candidate("b", null, ["claude"], ["Work"]),
+  ];
+
+  assert.equal(
+    importCopy({ kind: "ready", rows, more: false }).note,
+    "From Claude Code history. Accounts: Default, Work.",
+  );
 });

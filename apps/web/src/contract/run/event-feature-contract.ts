@@ -1,3 +1,4 @@
+import { readAccountEvent, type AccountEventBody } from "../agent/account-contract.ts";
 import { readHandoffEvent, type HandoffEventBody } from "../transfer/handoff-event-contract.ts";
 import {
   importEventType,
@@ -27,6 +28,7 @@ import {
 
 type FeatureEventBody =
   | ScheduleEventBody
+  | AccountEventBody
   | ImportEventBody
   | RewindEventBody
   | HandoffEventBody
@@ -64,6 +66,10 @@ export function readFeatureEvent(
 
   if (schedule !== undefined) {
     return readScheduleEvent(schedule, value, path);
+  }
+
+  if (type === "accounts.changed") {
+    return readAccountEvent(type, value, path);
   }
 
   const waveFour = waveFourEventType(type);

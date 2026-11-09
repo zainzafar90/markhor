@@ -4,6 +4,7 @@ use std::sync::Arc;
 use futures::future::join_all;
 use markhor_contract::account::{AccountList, AccountView};
 use markhor_contract::agent_cli::SignInState;
+use markhor_contract::event::Event;
 
 use crate::account::chat_counts::chat_counts;
 use crate::account::folder::found_folders;
@@ -13,7 +14,7 @@ use crate::account::store::{AccountRow, all_ids, list_active};
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::spec::spec_of;
-use crate::journal::append::now;
+use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
@@ -97,8 +98,24 @@ impl Accounts {
 
         tokio::spawn(async move {
             service.check(&row).await;
-            service.probing.release(row.account_id);
+
+            if service.probing.release(row.account_id) {
+                service.announce_probes().await;
+            }
         });
+    }
+
+    /* other clients learn the sign-in answers landed */
+    async fn announce_probes(&self) {
+        let meta = self.store.meta();
+        let written = self
+            .store
+            .write(move |tx| append_project(tx, meta, &now(tx)?, Event::AccountsChanged {}))
+            .await;
+
+        if let Err(error) = written {
+            tracing::warn!(%error, "accounts change not journaled");
+        }
     }
 
     pub(super) fn view(&self, row: &AccountRow, chats: u64) -> Result<AccountView, OpError> {

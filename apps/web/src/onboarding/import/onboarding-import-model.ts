@@ -21,9 +21,18 @@ function agentNames(rows: readonly ImportCandidate[]): string {
   return names.join(" and ");
 }
 
+/* null below two accounts */
+export function accountsLine(rows: readonly ImportCandidate[]): string | null {
+  const labels = [...new Set(rows.flatMap((row) => row.accounts))];
+
+  return labels.length > 1 ? `Accounts: ${labels.join(", ")}.` : null;
+}
+
 function readyCopy(rows: readonly ImportCandidate[], more: boolean): ImportCopy {
   const count = rows.length;
-  const names = `From ${agentNames(rows)} history.`;
+  const names = [`From ${agentNames(rows)} history.`, accountsLine(rows)]
+    .filter((part) => part !== null)
+    .join(" ");
 
   return {
     label: count === 1 ? "A folder your agents used" : "Folders your agents used",

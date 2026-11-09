@@ -40,6 +40,7 @@ const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.native_turn",
   "run.commands_changed",
   "schedule.changed",
+  "accounts.changed",
 ]);
 
 /* dispatch_unknown runs never emit run.ended */
@@ -124,6 +125,11 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
 
   if (event.type === "schedule.changed") {
     keys.push(familyKey(envKey, "schedule"));
+  }
+
+  /* probes finished on a request another client made */
+  if (event.type === "accounts.changed") {
+    keys.push(familyKey(envKey, "accounts"));
   }
 
   /* saves on any device refresh readers */
