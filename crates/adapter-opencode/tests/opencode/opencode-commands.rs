@@ -130,6 +130,22 @@ async fn a_command_turn_records_the_message_id_opencode_chose() {
 }
 
 #[tokio::test]
+async fn a_drop_before_delivery_still_records_the_command_message_id() {
+    let fake = rig("command-drop");
+    let events = run(&fake, "/hello WORLD").await;
+    let refs: Vec<&str> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::NativeTurn { turn_ref } => Some(turn_ref.as_str()),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(refs, ["msg_command_user"]);
+    assert_eq!(text_of(&events), "HELLO WORLD");
+}
+
+#[tokio::test]
 async fn a_failed_command_lookup_stops_the_turn_before_any_prompt() {
     let fake = fake_with("text-turn", json!({ "command_list": { "data": "broken" } }));
     let events = run(&fake, "/hello WORLD").await;
