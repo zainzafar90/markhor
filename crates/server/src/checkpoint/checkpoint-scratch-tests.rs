@@ -188,3 +188,14 @@ fn a_removal_cut_short_by_a_crash_is_finished_by_the_next_trim() {
 
     assert!(!doomed.exists());
 }
+
+#[tokio::test]
+async fn a_snapshot_over_the_live_budget_is_reported_not_kept() {
+    let root = tempfile::tempdir().unwrap();
+    let store = store(root.path());
+    let live = Scratch::create(&store, ConversationId::new_v7()).unwrap();
+    let blob = File::create(live.objects().join("blob")).unwrap();
+
+    blob.set_len(LIVE_BUDGET + 1).unwrap();
+    assert!(!keep_if_within_budget(live, &store).await);
+}

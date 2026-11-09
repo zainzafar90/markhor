@@ -42,8 +42,8 @@ pub(super) fn watch(store: &ProjectStore, every: Duration, grace: Duration) {
     });
 }
 
-/* over-budget snapshot dropped; off the async workers */
-pub async fn keep_if_within_budget(live: Scratch, store: &ProjectStore) {
+/* false: over budget, snapshot dropped */
+pub async fn keep_if_within_budget(live: Scratch, store: &ProjectStore) -> bool {
     let held = store.clone();
     let kept = tokio::task::spawn_blocking(move || {
         let fits = live.admit(&held, LIVE_BUDGET);
@@ -57,8 +57,16 @@ pub async fn keep_if_within_budget(live: Scratch, store: &ProjectStore) {
     .await;
 
     match kept {
-        Ok(true) => expire_later(store),
-        Ok(false) => {}
-        Err(error) => tracing::warn!(%error, "the scratch admission stopped"),
+        Ok(true) => {
+            expire_later(store);
+
+            true
+        }
+        Ok(false) => false,
+        Err(error) => {
+            tracing::warn!(%error, "the scratch admission stopped");
+
+            false
+        }
     }
 }
