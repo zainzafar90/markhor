@@ -1,9 +1,9 @@
-use markhor_contract::agent_mcp::{McpOutcome, McpToolCall};
+use markhor_contract::agent_mcp::{McpOutcome, McpToolCall, ProjectAgentToolsChanged};
 use markhor_contract::event::Event;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, ProjectId};
 use rusqlite::Connection;
 
-use crate::journal::append::{append_run_quiet, now};
+use crate::journal::append::{append_project, append_run_quiet, now};
 use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -51,6 +51,25 @@ pub fn record_ok_in(
     target: Option<ConversationId>,
 ) -> Result<(), OpError> {
     record_in(tx, meta, scope, call_of(tool, McpOutcome::Ok, None, target))
+}
+
+/* project-level: no chat or run to name */
+pub fn record_flip(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    project: ProjectId,
+    enabled: bool,
+    device: String,
+) -> Result<(), OpError> {
+    let change = ProjectAgentToolsChanged {
+        project_id: project,
+        enabled,
+        device,
+    };
+
+    append_project(tx, meta, &now(tx)?, Event::ProjectAgentToolsChanged(change))?;
+
+    Ok(())
 }
 
 pub async fn record(store: &Store, scope: McpScope, call: McpToolCall) -> Result<(), OpError> {

@@ -4,11 +4,13 @@ use std::sync::{Arc, Mutex};
 use markhor_contract::ids::TransferId;
 
 use crate::sync::poison_lock::lock;
+use crate::transfer::source_windows::Windows;
 
 /* one driver per transfer: resends never double-run */
 #[derive(Default, Clone)]
 pub struct Running {
     ids: Arc<Mutex<HashSet<TransferId>>>,
+    pub windows: Windows,
 }
 
 pub struct RunGuard {

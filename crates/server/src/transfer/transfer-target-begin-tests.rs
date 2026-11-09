@@ -106,6 +106,7 @@ fn with_patch(tid: TransferId, bytes: u64, files: u64) -> BeginInbox {
         base_commit: "a".repeat(40),
         uncommitted_files: files,
         patch_bytes: bytes,
+        patch_sha256: None,
     });
 
     moved
@@ -124,4 +125,18 @@ fn a_patch_over_the_size_or_file_limit_is_refused_by_the_receiver() {
     ] {
         assert!(validate_begin(&adapters(), tid, &big).is_err());
     }
+}
+
+#[test]
+fn a_hash_that_is_not_a_sha256_is_refused_by_the_receiver() {
+    let tid = TransferId::new_v7();
+    let mut sealed = with_patch(tid, 10, 1);
+
+    sealed.locked.facts.folder.as_mut().unwrap().patch_sha256 = Some("a".repeat(64));
+
+    assert!(validate_begin(&adapters(), tid, &sealed).is_ok());
+
+    sealed.locked.facts.folder.as_mut().unwrap().patch_sha256 = Some("../x".to_owned());
+
+    assert!(validate_begin(&adapters(), tid, &sealed).is_err());
 }

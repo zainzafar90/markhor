@@ -55,6 +55,8 @@ pub async fn lock_source(
 ) -> Result<Locked, OpError> {
     let machine = target_name.to_owned();
 
+    app.transfers.windows.forget(transfer);
+
     durable_write(app, move |tx| lock_chat(tx, chat, transfer, &machine)).await?;
 
     match plan_and_manifest(app, transfer, chat).await {
@@ -106,6 +108,7 @@ pub async fn unlock_source(
     chat: ConversationId,
 ) -> Result<(), OpError> {
     durable_write(app, move |tx| unlock_chat(tx, chat, transfer).map(|_| ())).await?;
+    app.transfers.windows.forget(transfer);
 
     remove_transfer_dir(&app.data_dir, transfer).await
 }
@@ -179,6 +182,7 @@ pub async fn finish_source(
         }
     })
     .await?;
+    app.transfers.windows.forget(transfer);
 
     remove_transfer_dir(&app.data_dir, transfer).await
 }

@@ -12,6 +12,9 @@ pub struct MovedAttachment {
     pub thumbnail: Option<String>,
     /* the source command that sent it */
     pub source_command: String,
+    /* lowercase hex sha-256; absent from an older sender */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

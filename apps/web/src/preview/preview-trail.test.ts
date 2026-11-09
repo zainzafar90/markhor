@@ -33,3 +33,18 @@ test("the same stop twice is one stop", () => {
 
   assert.equal(trail.stops.length, 1);
 });
+
+test("pages the frame reaches by itself join the trail and back returns to the opened page", () => {
+  const opened = visitStop(EMPTY_TRAIL, HOME);
+  const clicked = visitStop(opened, ABOUT);
+  const back = stepTrail(clicked, -1);
+
+  assert.deepEqual(clicked.stops, [HOME, ABOUT]);
+  assert.deepEqual(back?.stops[back.at], HOME);
+});
+
+test("the load that follows a back step reports the current stop and changes nothing", () => {
+  const trail = stepTrail(visitStop(visitStop(EMPTY_TRAIL, HOME), ABOUT), -1) ?? EMPTY_TRAIL;
+
+  assert.equal(visitStop(trail, HOME), trail);
+});

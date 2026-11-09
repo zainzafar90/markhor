@@ -29,6 +29,9 @@ pub struct FolderFacts {
     pub base_commit: String,
     pub uncommitted_files: u64,
     pub patch_bytes: u64,
+    /* lowercase hex sha-256; absent from an older sender */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,4 +81,19 @@ pub struct TargetFacts {
     pub status: Option<AgentCliStatus>,
     pub project: Option<TargetProject>,
     pub refusals: Vec<Refusal>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_from_an_older_sender_parses_without_a_hash() {
+        let old = r#"{"project_name":"p","remote_url":"u","branch":"b","head_commit":"c",
+            "base_branch":"b","base_commit":"c","uncommitted_files":1,"patch_bytes":2}"#;
+        let folder: FolderFacts = serde_json::from_str(old).unwrap();
+
+        assert_eq!(folder.patch_sha256, None);
+        assert!(!serde_json::to_string(&folder).unwrap().contains("sha256"));
+    }
 }

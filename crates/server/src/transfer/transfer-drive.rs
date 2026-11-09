@@ -4,7 +4,7 @@ use markhor_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
-use crate::transfer::copy::{copy_blocks, copy_files};
+use crate::transfer::copy::copy_all;
 use crate::transfer::endpoint::Endpoint;
 use crate::transfer::hub_state::{begin_release, set_transfer_state, touch_lock, touch_target};
 use crate::transfer::hub_store::{Transfer, find_transfer};
@@ -110,13 +110,10 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .await
         .map_err(|error| halt(error, true))?;
 
-    let blocks = copy_blocks(source, target, tid, chat, locked.facts.moves.blocks)
+    let blocks = copy_all(source, target, tid, chat, &locked, &settled)
         .await
         .map_err(|error| halt(error, true))?;
 
-    copy_files(source, target, tid, &locked)
-        .await
-        .map_err(|error| halt(error, true))?;
     target.apply(tid).await.map_err(|error| halt(error, true))?;
     commit_applied(app, transfer, target, blocks).await
 }

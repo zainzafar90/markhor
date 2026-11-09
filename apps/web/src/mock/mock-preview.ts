@@ -120,5 +120,15 @@ export function mockPreviewApi(journal: MockJournal, read: Run, write: Run): Pre
           expires_in_secs: 60,
         });
       }),
+    previewLocation: (chatId, slot) =>
+      write(() => {
+        const found = slots(journal).get(slot);
+
+        if (found?.slot.conversation_id !== chatId) {
+          return rejection(journal, "not_found", "no such preview in this chat");
+        }
+
+        return ok(200, { environment_id: env, slot, path: null });
+      }),
   };
 }

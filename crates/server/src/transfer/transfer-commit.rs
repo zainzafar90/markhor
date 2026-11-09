@@ -11,6 +11,7 @@ use crate::server_app::App;
 use crate::transfer::commit_blocks::{insert_attachment_rows, move_blocks};
 use crate::transfer::commit_chat::{Ctx, create_chat, mark_moved_in};
 use crate::transfer::commit_extras::{move_bookmarks, move_marks, move_queue};
+use crate::transfer::file_hash::{require_hash, sha256_file};
 use crate::transfer::files::{FileName, staged_path};
 use crate::transfer::hub_guard::durable_write;
 use crate::transfer::ids::moved_attachment_id;
@@ -44,6 +45,9 @@ async fn place_attachments(
             )));
         }
 
+        let actual = sha256_file(staged.clone()).await?;
+
+        require_hash(&actual, file.sha256.as_deref(), &file.reference.name)?;
         move_file(staged, stored).await?;
     }
 

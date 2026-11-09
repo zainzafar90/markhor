@@ -1,6 +1,7 @@
 use markhor_contract::ids::ProjectId;
 use rusqlite::{Connection, OptionalExtension, params};
 
+use crate::mcp::journal::record_flip;
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
@@ -26,18 +27,26 @@ pub async fn set_enabled(
     sessions: &McpSessions,
     project: ProjectId,
     enabled: bool,
+    device: &str,
 ) -> Result<(), OpError> {
     let sessions = sessions.clone();
+    let meta = store.meta();
+    let device = device.to_owned();
 
     store
         .write_then(
             move |tx| {
-                live_project(tx, project)?;
+                let before = is_enabled(tx, project)?;
+
                 tx.execute(
                     "INSERT INTO project_agent_tools (project_id, enabled) VALUES (?1, ?2)
                  ON CONFLICT (project_id) DO UPDATE SET enabled = excluded.enabled",
                     params![project.to_string(), enabled],
                 )?;
+
+                if before != enabled {
+                    record_flip(tx, meta, project, enabled, device)?;
+                }
 
                 Ok(())
             },

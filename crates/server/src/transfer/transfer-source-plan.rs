@@ -2,10 +2,11 @@ use std::path::{Path, PathBuf};
 
 use markhor_contract::ids::{ConversationId, TransferId};
 use markhor_contract::transfer::{MoveCounts, Refusal, RefusalReason};
-use markhor_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, SourceFacts};
+use markhor_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, MAX_MOVED_BLOCKS, SourceFacts};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::file_hash::seal_attachments;
 use crate::transfer::patch::clear_scratch;
 use crate::transfer::refusal::FOLDER_WAIT;
 use crate::transfer::source_folder::{FolderRead, FolderRequest, read_folder};
@@ -19,7 +20,7 @@ fn refusal(reason: RefusalReason, message: &str) -> Refusal {
     }
 }
 
-fn counts(read: &ChatRead) -> MoveCounts {
+pub fn counts(read: &ChatRead) -> MoveCounts {
     MoveCounts {
         blocks: read.window.total,
         turns: read.turns,
@@ -35,7 +36,7 @@ fn counts(read: &ChatRead) -> MoveCounts {
     }
 }
 
-fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
+pub fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
     let mut found = Vec::new();
 
     if read.running {
@@ -49,6 +50,13 @@ fn chat_refusals(read: &ChatRead, moves: &MoveCounts) -> Vec<Refusal> {
         found.push(refusal(
             RefusalReason::AlreadyMoving,
             "This chat is already moving, or has moved",
+        ));
+    }
+
+    if read.window.counted > MAX_MOVED_BLOCKS {
+        found.push(refusal(
+            RefusalReason::ChatTooLong,
+            "This chat has over 10,000 blocks, which a move does not carry",
         ));
     }
 
@@ -95,7 +103,7 @@ pub async fn plan_source(
     };
 
     /* reread under lock: an earlier undo has finished */
-    let read = match held {
+    let mut read = match held {
         Some(_) => {
             app.store
                 .read(move |conn| read_chat(conn, chat, own))
@@ -103,6 +111,10 @@ pub async fn plan_source(
         }
         None => first,
     };
+
+    if own.is_some() {
+        seal_attachments(app, &mut read.manifest.attachments).await?;
+    }
 
     let moves = counts(&read);
     let mut refusals = chat_refusals(&read, &moves);

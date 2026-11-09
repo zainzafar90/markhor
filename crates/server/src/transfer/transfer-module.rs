@@ -18,6 +18,8 @@ pub mod drive;
 pub mod endpoint;
 #[path = "transfer-endpoint-target.rs"]
 pub mod endpoint_target;
+#[path = "transfer-file-hash.rs"]
+pub mod file_hash;
 #[path = "transfer-files.rs"]
 pub mod files;
 #[path = "transfer-hub.rs"]
@@ -32,6 +34,8 @@ pub mod hub_store;
 pub mod ids;
 #[path = "transfer-inbox.rs"]
 pub mod inbox;
+#[path = "transfer-inbox-files.rs"]
+pub mod inbox_files;
 #[path = "transfer-inbox-blocks.rs"]
 pub mod inbox_blocks;
 #[path = "transfer-machines.rs"]
@@ -42,6 +46,8 @@ pub mod moves;
 pub mod patch;
 #[path = "transfer-patch-apply.rs"]
 pub mod patch_apply;
+#[path = "transfer-patch-marker.rs"]
+pub mod patch_marker;
 #[path = "transfer-patch-check.rs"]
 pub mod patch_check;
 #[path = "transfer-patch-diff.rs"]
@@ -80,6 +86,8 @@ pub mod source_manifest;
 pub mod source_plan;
 #[path = "transfer-source-read.rs"]
 pub mod source_read;
+#[path = "transfer-source-windows.rs"]
+pub mod source_windows;
 #[path = "transfer-step-error.rs"]
 pub mod step_error;
 #[path = "transfer-target-abort.rs"]
@@ -88,6 +96,8 @@ pub mod target_abort;
 pub mod target_agent;
 #[path = "transfer-target-begin.rs"]
 pub mod target_begin;
+#[path = "transfer-target-declared.rs"]
+pub mod target_declared;
 #[path = "transfer-target-plan.rs"]
 pub mod target_plan;
 #[path = "transfer-target-stage.rs"]

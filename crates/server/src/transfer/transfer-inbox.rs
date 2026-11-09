@@ -151,5 +151,6 @@ pub fn status_of(
             .map_or(InboxState::Absent, |inbox| inbox.state),
         staged_blocks: staged_count(conn, transfer)?,
         conversation_id: inbox.map(|inbox| inbox.conversation_id),
+        staged_files: Vec::new(),
     })
 }

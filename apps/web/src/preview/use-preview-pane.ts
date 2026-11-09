@@ -21,6 +21,7 @@ export type PreviewPaneState = {
   canForward: boolean;
   back(): void;
   forward(): void;
+  frameLoaded(): void;
   go(address: string): string | null;
   openServer(port: number): void;
   confirmPending(): void;
@@ -79,7 +80,31 @@ export function usePreviewPane(
   }, []);
   const gone = goneSlot(scan.data?.slots.slots, scan.dataUpdatedAt, controls.view);
   const nav = usePreviewNav(gone === null ? openPort : null, undismiss, open, reopen);
-  const { visit, forget } = nav;
+  const { visit, follow, forget } = nav;
+  const { noteLocation } = controls;
+  const current = useRef(view);
+
+  useEffect(() => {
+    current.current = view;
+  }, [view]);
+
+  /* a load happened: ask once where, no polling */
+  const frameLoaded = useCallback(() => {
+    const asked = current.current;
+
+    if (asked.kind !== "open") {
+      return;
+    }
+
+    void session.api.previewLocation(conversationId, asked.slot.slot).then((located) => {
+      if (located.kind !== "ok" || located.value.path === null || current.current !== asked) {
+        return;
+      }
+
+      noteLocation(located.value.path);
+      follow({ port: asked.slot.upstream_port, path: located.value.path });
+    });
+  }, [conversationId, session, follow, noteLocation]);
 
   const openServer = useCallback((port: number) => visit({ port, path: "/" }, false), [visit]);
 
@@ -137,6 +162,7 @@ export function usePreviewPane(
     canForward: nav.canForward,
     back: nav.back,
     forward: nav.forward,
+    frameLoaded,
     go,
     openServer,
     confirmPending() {

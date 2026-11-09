@@ -186,6 +186,7 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
     case "project.created":
     case "project.updated":
     case "project.removed":
+    case "project.agent_tools_changed":
     case "worktree.created":
     case "worktree.state_changed":
     case "worktree.published":

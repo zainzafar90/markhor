@@ -120,3 +120,20 @@ export function readPreviewTicket(value: unknown): PreviewTicket {
     expires_in_secs: reply.uint("expires_in_secs"),
   };
 }
+
+export type PreviewLocation = {
+  environment_id: string;
+  slot: number;
+  /* null: the frame has loaded nothing yet */
+  path: string | null;
+};
+
+export function readPreviewLocation(value: unknown): PreviewLocation {
+  const reply = readExact(value, "preview_location", ["environment_id", "slot", "path"]);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    slot: reply.uint("slot"),
+    path: reply.nullableStr("path"),
+  };
+}

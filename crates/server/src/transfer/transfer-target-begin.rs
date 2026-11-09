@@ -13,6 +13,7 @@ use crate::conversation::controls::valid_effort;
 use crate::conversation::settings::valid_model_name;
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::file_hash::validate_sha256;
 use crate::transfer::hub_guard::durable_write;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
@@ -60,6 +61,7 @@ pub fn validate_begin(
 
     for file in &begin.locked.attachments {
         validate_new(&moved_as_new(file))?;
+        file.sha256.as_deref().map(validate_sha256).transpose()?;
         bytes += file.reference.size;
     }
 
@@ -68,6 +70,12 @@ pub fn validate_begin(
     }
 
     facts.folder.as_ref().map(validate_patch).transpose()?;
+    facts
+        .folder
+        .as_ref()
+        .and_then(|folder| folder.patch_sha256.as_deref())
+        .map(validate_sha256)
+        .transpose()?;
 
     if !agent_available(adapters, facts.harness, facts.acp_agent.as_ref()) {
         return Err(refused("The agent is not enabled there"));

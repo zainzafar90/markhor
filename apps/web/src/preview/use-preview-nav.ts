@@ -9,6 +9,8 @@ type PreviewNav = {
   back(): void;
   forward(): void;
   visit(stop: TrailStop, confirmed: boolean): void;
+  /* frame-reached pages: recorded, never reloaded */
+  follow(stop: TrailStop): void;
   forget(): void;
 };
 
@@ -58,6 +60,7 @@ export function usePreviewNav(
     back: () => step(-1),
     forward: () => step(1),
     visit,
+    follow: useCallback((stop: TrailStop) => setTrail((current) => visitStop(current, stop)), []),
     forget: useCallback(() => setTrail(EMPTY_TRAIL), []),
   };
 }

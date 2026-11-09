@@ -1,11 +1,13 @@
 import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/api-result.ts";
 import {
+  readPreviewLocation,
   readPreviewServers,
   readPreviewSlotReply,
   readPreviewSlots,
   readPreviewTicket,
   type OpenPreview,
+  type PreviewLocation,
   type PreviewServers,
   type PreviewSlotReply,
   type PreviewSlots,
@@ -24,6 +26,8 @@ export type PreviewApi = {
     slot: number,
     body: PreviewTicketRequest,
   ): Promise<ApiResult<PreviewTicket>>;
+  /* the page the frame last loaded */
+  previewLocation(conversationId: string, slot: number): Promise<ApiResult<PreviewLocation>>;
 };
 
 function slotPath(conversationId: string, slot: number, tail: string): string {
@@ -42,5 +46,7 @@ export function createHttpPreviewApi(call: HttpCall): PreviewApi {
       call("POST", slotPath(conversationId, slot, "close"), json(readOkReply), {}),
     previewTicket: (conversationId, slot, body) =>
       call("POST", slotPath(conversationId, slot, "ticket"), json(readPreviewTicket), body),
+    previewLocation: (conversationId, slot) =>
+      call("GET", slotPath(conversationId, slot, "location"), json(readPreviewLocation)),
   };
 }

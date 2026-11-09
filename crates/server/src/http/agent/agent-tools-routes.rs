@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use axum::Extension;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
@@ -8,6 +9,7 @@ use axum::{Json, Router};
 use markhor_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
 use markhor_contract::ids::ProjectId;
 
+use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::mcp::project_setting::{is_enabled, set_enabled};
@@ -38,6 +40,7 @@ async fn get_agent_tools(
 
 async fn post_agent_tools(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<ProjectAgentTools>, JsonRejection>,
 ) -> Reply<ProjectAgentToolsReply> {
@@ -45,9 +48,15 @@ async fn post_agent_tools(
     let project_id = ProjectId(parse_id(env, &id)?);
     let Json(setting) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    set_enabled(&app.store, &app.mcp, project_id, setting.enabled)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    set_enabled(
+        &app.store,
+        &app.mcp,
+        project_id,
+        setting.enabled,
+        asker.label(),
+    )
+    .await
+    .map_err(|error| ApiError::from_op(env, error))?;
     tracing::info!(%project_id, enabled = setting.enabled, "agent tools setting changed");
 
     Ok((

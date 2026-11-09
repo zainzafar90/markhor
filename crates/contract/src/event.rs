@@ -187,6 +187,9 @@ pub enum Event {
     /* conversation_id names the calling chat */
     #[serde(rename = "mcp.tool_called")]
     McpToolCalled(crate::agent_mcp::McpToolCall),
+    /* null conversation_id: the switch belongs to the project */
+    #[serde(rename = "project.agent_tools_changed")]
+    ProjectAgentToolsChanged(crate::agent_mcp::ProjectAgentToolsChanged),
     #[serde(rename = "conversation.agent_switched")]
     ConversationAgentSwitched(AgentSwitched),
     #[serde(rename = "run.handoff")]

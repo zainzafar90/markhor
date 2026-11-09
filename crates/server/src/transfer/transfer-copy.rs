@@ -1,11 +1,13 @@
 use markhor_contract::ids::{ConversationId, TransferId};
 use markhor_contract::reply::ErrorCode;
-use markhor_contract::transfer_inbox::StageBlocks;
+use markhor_contract::transfer_inbox::{InboxStatus, StageBlocks, StagedFile};
 use markhor_contract::transfer_manifest::Locked;
+use tokio::try_join;
 
 use crate::transfer::copy_cancel::require_copy;
 use crate::transfer::endpoint::Endpoint;
 use crate::transfer::files::FileName;
+use crate::transfer::resume::{held_size, resume_offset};
 use crate::transfer::step_error::StepError;
 
 /* None once the manifest count is met */
@@ -34,12 +36,13 @@ fn after_page(
 }
 
 /* paged: the hub never holds a whole chat */
-pub async fn copy_blocks(
+async fn copy_blocks(
     source: &Endpoint<'_>,
     target: &Endpoint<'_>,
     tid: TransferId,
     chat: ConversationId,
     expected: u64,
+    held: u64,
 ) -> Result<u64, StepError> {
     let mut after = 0;
     let mut staged = 0_u64;
@@ -52,7 +55,7 @@ pub async fn copy_blocks(
         let count = page.blocks.len() as u64;
         let next = after_page(after, page.next_after, staged + count, expected)?;
 
-        if count > 0 {
+        if count > 0 && staged + count > held {
             require_copy(source, tid).await?;
 
             let stage = StageBlocks {
@@ -61,8 +64,9 @@ pub async fn copy_blocks(
             };
 
             target.stage(tid, stage).await?;
-            staged += count;
         }
+
+        staged += count;
 
         match next {
             Some(next) => after = next,
@@ -78,8 +82,9 @@ async fn copy_file(
     tid: TransferId,
     name: FileName,
     size: u64,
+    held: &[StagedFile],
 ) -> Result<(), StepError> {
-    let mut offset = 0;
+    let mut offset = resume_offset(held_size(held, name), size);
 
     while offset < size {
         require_copy(source, tid).await?;
@@ -104,25 +109,52 @@ async fn copy_file(
     Ok(())
 }
 
-pub async fn copy_files(
+async fn copy_files(
     source: &Endpoint<'_>,
     target: &Endpoint<'_>,
     tid: TransferId,
     locked: &Locked,
+    held: &[StagedFile],
 ) -> Result<(), StepError> {
     if let Some(folder) = locked.facts.folder.as_ref().filter(|f| f.patch_bytes > 0) {
-        copy_file(source, target, tid, FileName::Patch, folder.patch_bytes).await?;
+        copy_file(
+            source,
+            target,
+            tid,
+            FileName::Patch,
+            folder.patch_bytes,
+            held,
+        )
+        .await?;
     }
 
     for file in &locked.attachments {
         let name = FileName::Attachment(file.reference.attachment_id);
 
-        copy_file(source, target, tid, name, file.reference.size).await?;
+        copy_file(source, target, tid, name, file.reference.size, held).await?;
     }
 
     require_copy(source, tid).await?;
 
     Ok(())
+}
+
+/* blocks and files overlap; skips held bytes */
+pub async fn copy_all(
+    source: &Endpoint<'_>,
+    target: &Endpoint<'_>,
+    tid: TransferId,
+    chat: ConversationId,
+    locked: &Locked,
+    settled: &InboxStatus,
+) -> Result<u64, StepError> {
+    let expected = locked.facts.moves.blocks;
+    let (blocks, ()) = try_join!(
+        copy_blocks(source, target, tid, chat, expected, settled.staged_blocks),
+        copy_files(source, target, tid, locked, &settled.staged_files)
+    )?;
+
+    Ok(blocks)
 }
 
 #[cfg(test)]

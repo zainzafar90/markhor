@@ -12,6 +12,7 @@ export const TRANSFER_READERS: Record<string, (value: unknown) => unknown> = {
   "transfer-start-request.json": readStartTransferRequest,
   "reply-transfer-preview.json": readTransferPreview,
   "reply-transfer-preview-refused.json": readTransferPreview,
+  "reply-transfer-preview-too-long.json": readTransferPreview,
   "reply-transfer-view.json": readTransferView,
   "transfer-chat-move.json": (value) => readChatMove(value, "chat_move"),
   "block-agent-switch-moved.json": (value) => readBlock(value, "block"),
@@ -23,6 +24,7 @@ export const TRANSFER_SERVER_ONLY: readonly string[] = [
   "transfer-target-query.json",
   "transfer-target-facts.json",
   "transfer-locked.json",
+  "transfer-locked-sealed.json",
   "transfer-blocks-page.json",
   "transfer-begin-inbox.json",
   "transfer-stage-blocks.json",
@@ -30,6 +32,7 @@ export const TRANSFER_SERVER_ONLY: readonly string[] = [
   "transfer-finish-move.json",
   "transfer-lock-request.json",
   "reply-transfer-inbox.json",
+  "reply-transfer-inbox-files.json",
 ];
 
 export const TRANSFER_OPTIONAL: Record<string, readonly string[]> = {

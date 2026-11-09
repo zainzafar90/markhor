@@ -11,7 +11,7 @@ use crate::peer::store::Peer;
 use crate::server_app::App;
 use crate::transfer::files::FileName;
 use crate::transfer::peer_call::{Payload, PeerCall};
-use crate::transfer::source_blocks::{read_page, window};
+use crate::transfer::source_blocks::read_page;
 use crate::transfer::source_files::read_chunk;
 use crate::transfer::source_lock::{finish_source, lock_source, preview_source, unlock_source};
 use crate::transfer::step_error::StepError;
@@ -111,11 +111,15 @@ impl<'a> Endpoint<'a> {
         after: u64,
     ) -> Result<BlocksPage, StepError> {
         match self.call() {
-            None => Ok(self
-                .app()
-                .store
-                .read(move |conn| read_page(conn, &window(conn, chat)?, after))
-                .await?),
+            None => {
+                let windows = self.app().transfers.windows.clone();
+
+                Ok(self
+                    .app()
+                    .store
+                    .read(move |conn| read_page(conn, &windows.of(conn, tid, chat)?, after))
+                    .await?)
+            }
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/blocks?after={after}");
 

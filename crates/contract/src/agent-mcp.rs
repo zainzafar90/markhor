@@ -66,6 +66,14 @@ pub struct ProjectAgentToolsReply {
     pub enabled: bool,
 }
 
+/* device id, or host */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectAgentToolsChanged {
+    pub project_id: ProjectId,
+    pub enabled: bool,
+    pub device: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum McpOutcome {

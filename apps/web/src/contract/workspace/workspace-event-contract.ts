@@ -16,11 +16,14 @@ type WorktreePublished = {
   pr_number: number | null;
 };
 
+type ProjectAgentToolsChanged = { project_id: string; enabled: boolean; device: string };
+
 /* project.* events carry a null conversation_id */
 export type WorkspaceEventBody =
   | { type: "conversation.archived" | "conversation.unarchived"; data: Record<string, never> }
   | { type: "project.created" | "project.updated"; data: ProjectFacts }
   | { type: "project.removed"; data: { project_id: string } }
+  | { type: "project.agent_tools_changed"; data: ProjectAgentToolsChanged }
   | { type: "worktree.created"; data: WorktreeFacts }
   | { type: "worktree.state_changed"; data: { worktree_id: string; state: WorktreeState } }
   | { type: "worktree.published"; data: WorktreePublished }
@@ -33,6 +36,7 @@ const WORKSPACE_EVENT_TYPES = [
   "project.created",
   "project.updated",
   "project.removed",
+  "project.agent_tools_changed",
   "worktree.created",
   "worktree.state_changed",
   "worktree.published",
@@ -74,6 +78,18 @@ export function readWorkspaceEvent(
       return {
         type,
         data: { project_id: readUuid(readExact(value, path, ["project_id"]), "project_id") },
+      };
+    }
+    case "project.agent_tools_changed": {
+      const data = readExact(value, path, ["project_id", "enabled", "device"]);
+
+      return {
+        type,
+        data: {
+          project_id: readUuid(data, "project_id"),
+          enabled: data.bool("enabled"),
+          device: data.str("device"),
+        },
       };
     }
     case "worktree.created": {

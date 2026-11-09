@@ -6,7 +6,7 @@ use markhor_contract::transfer_steps::{TRANSFER_JSON_BYTES, TargetFacts, TargetQ
 use crate::transfer::commit::commit_inbox;
 use crate::transfer::endpoint::{Endpoint, LONG, MID, json_of};
 use crate::transfer::files::FileName;
-use crate::transfer::inbox::status_of;
+use crate::transfer::inbox_files::inbox_status;
 use crate::transfer::peer_call::Payload;
 use crate::transfer::step_error::StepError;
 use crate::transfer::target_abort::abort_inbox;
@@ -157,15 +157,7 @@ impl Endpoint<'_> {
     /* target's state for this id settles an unknown */
     pub async fn inbox(&self, tid: TransferId) -> Result<InboxStatus, StepError> {
         match self.call() {
-            None => {
-                let env = self.app().environment_id();
-
-                Ok(self
-                    .app()
-                    .store
-                    .read(move |conn| status_of(conn, env, tid))
-                    .await?)
-            }
+            None => Ok(inbox_status(self.app(), tid).await?),
             Some(call) => {
                 let path = format!("transfers/{tid}/target/status");
 

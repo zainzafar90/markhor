@@ -6,14 +6,14 @@ use std::process::Command;
 
 use super::apply_sealed;
 
-fn new_file(path: &str) -> String {
+pub(super) fn new_file(path: &str) -> String {
     format!(
         "diff --git a/{path} b/{path}\nnew file mode 100644\nindex 0000000..e69de29\n\
          --- /dev/null\n+++ b/{path}\n@@ -0,0 +1 @@\n+x\n"
     )
 }
 
-fn git(dir: &Path, args: &[&str]) {
+pub(super) fn git(dir: &Path, args: &[&str]) {
     let done = Command::new("git")
         .args(args)
         .current_dir(dir)
@@ -27,7 +27,7 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(done.success(), "{args:?}");
 }
 
-fn repo() -> tempfile::TempDir {
+pub(super) fn repo() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
 
     git(dir.path(), &["init", "-q"]);
@@ -35,10 +35,14 @@ fn repo() -> tempfile::TempDir {
     dir
 }
 
-async fn apply(repo: &Path, text: &str) -> Result<(), crate::op_error::OpError> {
+pub(super) fn marker(repo: &Path) -> std::path::PathBuf {
+    repo.join(".git").join("markhor-applying")
+}
+
+pub(super) async fn apply(repo: &Path, text: &str) -> Result<(), crate::op_error::OpError> {
     let scratch = repo.join(".git").join("markhor-apply");
 
-    apply_sealed(repo, &scratch, text.as_bytes().to_vec()).await
+    apply_sealed(repo, &scratch, text.as_bytes().to_vec(), &marker(repo)).await
 }
 
 #[tokio::test]

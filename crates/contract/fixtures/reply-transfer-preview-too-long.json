@@ -1,0 +1,31 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "title": "Fix the parser",
+  "source_name": "vps",
+  "target_name": "mac",
+  "harness": "codex",
+  "model": "default",
+  "permission_mode": "ask",
+  "moves": {
+    "blocks": 10000,
+    "turns": 6,
+    "bookmarks": 1,
+    "queued": 1,
+    "attachments": 1,
+    "attachment_bytes": 2048
+  },
+  "folder": {
+    "state": "none"
+  },
+  "target_agent": {
+    "enabled": true,
+    "status": "ready"
+  },
+  "refusals": [
+    {
+      "reason": "chat_too_long",
+      "message": "This chat has over 10,000 blocks, which a move does not carry"
+    }
+  ]
+}

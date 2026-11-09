@@ -7,6 +7,7 @@ use crate::git::redact::redact;
 use crate::git::remote::push_remote;
 use crate::git::repo::{commit_of, current_branch, git, require_repo};
 use crate::op_error::OpError;
+use crate::transfer::file_hash::sha256_file;
 use crate::transfer::patch::{Patch, build_patch};
 
 pub enum FolderRead {
@@ -66,6 +67,11 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
             }
         };
 
+    let patch_sha256 = match patch_bytes {
+        0 => None,
+        _ => Some(sha256_file(request.patch_out.to_path_buf()).await?),
+    };
+
     let base = request.base.unwrap_or_else(|| Base {
         branch: branch.clone(),
         commit: head_commit.clone(),
@@ -80,6 +86,7 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
         base_commit: base.commit,
         uncommitted_files,
         patch_bytes,
+        patch_sha256,
     }))
 }
 

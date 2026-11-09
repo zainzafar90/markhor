@@ -1,0 +1,37 @@
+use std::net::SocketAddr;
+use std::time::Duration;
+
+#[cfg(target_os = "macos")]
+#[path = "preview-peer-macos.rs"]
+mod platform;
+
+#[cfg(target_os = "linux")]
+#[path = "preview-peer-linux.rs"]
+mod platform;
+
+const READ_LIMIT: Duration = Duration::from_secs(2);
+
+/* None: unreadable, so the caller refuses to forward */
+pub async fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
+    let read = tokio::task::spawn_blocking(move || platform::peer_held(pid, ours, upstream));
+
+    match tokio::time::timeout(READ_LIMIT, read).await {
+        Ok(Ok(Ok(held))) => Some(held),
+        Ok(Ok(Err(error))) => {
+            tracing::warn!(%error, "cannot read the connection's peer; previews are not forwarded");
+            None
+        }
+        Ok(Err(error)) => {
+            tracing::warn!(%error, "the peer read stopped; previews are not forwarded");
+            None
+        }
+        Err(_) => {
+            tracing::warn!("the peer read was slow; previews are not forwarded");
+            None
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "preview-peer-tests.rs"]
+mod tests;
