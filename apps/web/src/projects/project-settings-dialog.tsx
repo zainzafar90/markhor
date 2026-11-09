@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactElement } from "react";
+import { useId, useState, useSyncExternalStore, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
@@ -12,7 +12,7 @@ import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
-import { displayNameProblem, hintProblem } from "./project-rules.ts";
+import { displayNameProblem, hintProblem, keepsReferences } from "./project-rules.ts";
 import { ReferenceEditor } from "./reference-editor.tsx";
 import { RemoveProject } from "./remove-project.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
@@ -73,6 +73,7 @@ function SettingsForm(props: {
   const [harness, setHarness] = useState<Harness>(project.default_harness);
   const [references, setReferences] = useState<ReferenceDir[]>(project.references);
   const { state, submit } = useProjectSubmit(session, props.onClose);
+  const { environment } = useSyncExternalStore(session.sync.subscribe, session.sync.snapshot);
   const nameProblem = displayNameProblem(name);
   const hintsOk = references.every((each) => each.hint === null || hintProblem(each.hint) === null);
 
@@ -112,12 +113,14 @@ function SettingsForm(props: {
       />
       <details className="project-more">
         <summary>More</summary>
-        <ReferenceEditor
-          session={session}
-          projectPath={project.path}
-          references={references}
-          onChange={setReferences}
-        />
+        {keepsReferences(environment, harness) && (
+          <ReferenceEditor
+            session={session}
+            projectPath={project.path}
+            references={references}
+            onChange={setReferences}
+          />
+        )}
         <AgentToolsSetting session={session} projectId={project.project_id} />
         <ScriptEditor session={session} projectId={project.project_id} />
       </details>

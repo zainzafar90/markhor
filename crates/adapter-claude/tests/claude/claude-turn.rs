@@ -125,6 +125,21 @@ async fn a_usage_limit_error_result_fails_with_its_reason_and_old_style_reset() 
 }
 
 #[tokio::test]
+async fn a_cli_error_message_is_not_stored_as_a_reply() {
+    let fake = fake("replay", "error-result.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AdapterEvent::TextDelta(_))),
+        "{events:?}"
+    );
+}
+
+#[tokio::test]
 async fn session_id_mismatch_fails_before_any_output() {
     let fake = fake("replay", "session-mismatch.jsonl");
     let request = fake.request(false, None);

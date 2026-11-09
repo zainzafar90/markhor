@@ -53,7 +53,8 @@ fn row(item: &Value) -> Option<ModelInfo> {
         is_default,
         efforts: efforts(item),
         context_window: None,
-        accepts_images: None,
+        /* no flag sent; a pinned default may differ */
+        accepts_images: (!is_default).then_some(true),
     })
 }
 

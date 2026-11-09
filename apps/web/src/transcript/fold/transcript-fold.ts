@@ -164,6 +164,11 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
         ? []
         : [created(event, lookup, blockId, { kind: "assistant_text", text })];
     }
+    case "conversation.parked_tool": {
+      const { block_id: blockId, text } = event.data;
+
+      return lookup.get(blockId) ? [] : [created(event, lookup, blockId, { kind: "notice", text })];
+    }
     case "conversation.created":
     case "conversation.imported":
     case "run.todos":

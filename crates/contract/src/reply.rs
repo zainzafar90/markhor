@@ -173,6 +173,9 @@ pub struct EnvironmentInfo {
     /* harnesses whose agent can steer a live turn */
     #[serde(default)]
     pub steer_harnesses: Vec<Harness>,
+    /* keep references read-only; absent: older server */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference_harnesses: Option<Vec<Harness>>,
     /* configured ACP agents; absent: none */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub acp_agents: Vec<AcpAgentInfo>,

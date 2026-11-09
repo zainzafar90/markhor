@@ -50,7 +50,7 @@ fn thinking_shown(roots: &SettingsRoots) -> bool {
         .unwrap_or(true)
 }
 
-/* managed first, user last */
+/* server-managed cache, managed files, user last */
 pub fn native_settings_files(cwd: &Path, config_root: Option<&Path>) -> Vec<PathBuf> {
     settings_files(&native_roots(cwd, config_root))
 }
@@ -87,7 +87,13 @@ fn configured_model(env_model: Option<OsString>, roots: &SettingsRoots) -> Optio
 
 fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     let project = roots.cwd.join(".claude");
-    let mut files = managed_files(roots.managed);
+    let mut files: Vec<PathBuf> = roots
+        .user
+        .map(|user| user.join("remote-settings.json"))
+        .into_iter()
+        .collect();
+
+    files.extend(managed_files(roots.managed));
 
     files.push(project.join("settings.local.json"));
     files.extend(main_checkout(roots.cwd).map(|main| main.join(".claude/settings.local.json")));

@@ -88,6 +88,14 @@ pub fn interrupt_request_line(request_id: &str) -> String {
     control_line(request_id, json!({ "subtype": "interrupt" }))
 }
 
+/* Ctrl+B for one foreground task */
+pub fn background_request_line(request_id: &str, tool_use_id: &str) -> String {
+    control_line(
+        request_id,
+        json!({ "subtype": "background_tasks", "tool_use_id": tool_use_id }),
+    )
+}
+
 /* None: the user's default model */
 pub fn set_model_line(request_id: &str, model: Option<&str>) -> String {
     control_line(

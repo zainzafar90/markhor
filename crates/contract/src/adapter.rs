@@ -29,6 +29,8 @@ pub struct Capabilities {
     pub interrupt: bool,
     pub model_in_place: bool,
     pub fork: bool,
+    /* keeps project reference folders read-only */
+    pub references: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

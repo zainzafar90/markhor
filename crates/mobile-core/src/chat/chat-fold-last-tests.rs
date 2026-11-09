@@ -168,3 +168,22 @@ fn an_interrupted_rewind_folds_to_a_notice_once() {
         BlockKind::Notice { text } if text == markhor_contract::rewind::REWIND_INTERRUPTED_TEXT
     ));
 }
+
+#[test]
+fn a_parked_tool_call_is_a_notice_block() {
+    let mut index = BlockIndex::default();
+
+    apply(
+        &mut index,
+        &envelope(
+            3,
+            None,
+            "conversation.parked_tool",
+            json!({"block_id": "wake:2", "text": "Used Bash: ls"}),
+        ),
+    );
+
+    let block = index.get("wake:2").unwrap();
+
+    assert!(matches!(&block.kind, BlockKind::Notice { text } if text == "Used Bash: ls"));
+}

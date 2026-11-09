@@ -130,6 +130,36 @@ pub async fn steer_flow(client: &Client, adapter: &FakeAdapter) {
     wait_status(client, chat, missed, CommandStatus::Completed).await;
     adapter.hold_steers(false);
     parked_reply(client, adapter, chat).await;
+    parked_tool(client, adapter, chat).await;
+}
+
+/* a parked agent's tool call, a notice block */
+pub async fn parked_tool(client: &Client, adapter: &FakeAdapter, chat: ConversationId) {
+    let note = AdapterNote::ParkedToolCall {
+        conversation_id: chat,
+        text: "Used Bash: ls".to_owned(),
+    };
+
+    assert!(adapter.notes.send(note).await);
+
+    let deadline = Instant::now() + WAIT;
+
+    loop {
+        let events = journal(client).await;
+        let recorded = of_type(&events, "conversation.parked_tool");
+
+        if let Some(event) = recorded.first() {
+            let body = serde_json::to_value(event).unwrap();
+
+            assert_eq!(body["data"]["text"], "Used Bash: ls");
+            assert!(body["run_id"].is_null());
+
+            return;
+        }
+
+        assert!(Instant::now() < deadline, "no parked tool call recorded");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
 }
 
 /* a parked agent's own turn, its own block */

@@ -24,6 +24,10 @@ impl Normalizer {
             return Normalized::events(self.context.compacted(&system));
         }
 
+        if system.subtype.starts_with("task_") {
+            return Normalized::events(self.subagent_tasks.lifecycle(&system));
+        }
+
         if system.subtype != "init" || self.saw_init {
             return Normalized::default();
         }

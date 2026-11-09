@@ -156,6 +156,9 @@ pub enum Event {
     /* a parked agent's own turn, its own block */
     #[serde(rename = "conversation.parked_reply")]
     ConversationParkedReply { block_id: BlockId, text: String },
+    /* a parked agent's tool call, a notice */
+    #[serde(rename = "conversation.parked_tool")]
+    ConversationParkedTool { block_id: BlockId, text: String },
     #[serde(rename = "conversation.message_imported")]
     ConversationMessageImported(ImportedBlock),
     #[serde(rename = "run.todos")]

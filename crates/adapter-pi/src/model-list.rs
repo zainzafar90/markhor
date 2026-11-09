@@ -24,13 +24,30 @@ pub fn parse_models(text: &str) -> Vec<ModelInfo> {
         accepts_images: None,
     }];
 
-    models.extend(text.lines().skip(1).filter_map(parse_line));
+    let mut lines = text.lines();
+    let images = lines.next().and_then(images_column);
+
+    models.extend(lines.filter_map(|line| parse_line(line, images)));
     models
 }
 
-fn parse_line(line: &str) -> Option<ModelInfo> {
-    let mut columns = line.split_whitespace();
-    let (provider, model) = (columns.next()?, columns.next()?);
+/* where the header puts its images column */
+fn images_column(header: &str) -> Option<usize> {
+    header.split_whitespace().position(|name| name == "images")
+}
+
+/* yes or no; anything else is not said */
+fn accepts_images(columns: &[&str], at: Option<usize>) -> Option<bool> {
+    match columns.get(at?).copied()? {
+        "yes" => Some(true),
+        "no" => Some(false),
+        _ => None,
+    }
+}
+
+fn parse_line(line: &str, images: Option<usize>) -> Option<ModelInfo> {
+    let columns: Vec<&str> = line.split_whitespace().collect();
+    let (provider, model) = (*columns.first()?, *columns.get(1)?);
     let id = format!("{provider}/{model}");
 
     valid_id(&id).then(|| ModelInfo {
@@ -39,7 +56,7 @@ fn parse_line(line: &str) -> Option<ModelInfo> {
         is_default: false,
         efforts: None,
         context_window: None,
-        accepts_images: None,
+        accepts_images: accepts_images(&columns, images),
     })
 }
 
@@ -111,6 +128,22 @@ radius      balanced   1.0M     131.1K   yes       yes
         assert_eq!(ids, ["default", "moonshotai/kimi-k3", "radius/balanced"]);
         assert_eq!(models[1].label, "kimi-k3 (moonshotai)");
         assert!(models[0].is_default);
+    }
+
+    #[test]
+    fn each_row_reports_its_own_images_column() {
+        let table = "provider  model  context  images\na  one  1M  yes\nb  two  1M  no\nc  three  1M  ?\nd  four\n";
+        let models = parse_models(table);
+        let images: Vec<Option<bool>> = models.iter().map(|model| model.accepts_images).collect();
+
+        assert_eq!(images, [None, Some(true), Some(false), None, None]);
+    }
+
+    #[test]
+    fn a_table_without_an_images_column_says_nothing() {
+        let models = parse_models("provider model\na one\n");
+
+        assert_eq!(models[1].accepts_images, None);
     }
 
     #[test]

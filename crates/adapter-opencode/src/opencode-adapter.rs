@@ -102,6 +102,7 @@ impl Adapter for OpenCodeAdapter {
             interrupt: true,
             model_in_place: false,
             fork: true,
+            references: true,
         }
     }
 

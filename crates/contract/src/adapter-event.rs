@@ -4,6 +4,7 @@ use crate::ids::{CommandId, NativeSessionId};
 use crate::mcp_server_state::McpServerState;
 use crate::question::AgentQuestion;
 use crate::run_end::{EndReason, RunNotice};
+use crate::subagent_update::SubagentUpdate;
 use crate::usage::Usage;
 use crate::usage_limits::ObservedLimits;
 
@@ -79,6 +80,8 @@ pub enum AdapterEvent {
     NativeTurn {
         turn_ref: String,
     },
+    /* a sub-agent started, progressed or ended */
+    Subagent(SubagentUpdate),
     /* sent just before a Completed end */
     Parked,
     /* shown in the chat as its own line */

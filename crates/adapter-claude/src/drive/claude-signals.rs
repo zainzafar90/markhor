@@ -112,7 +112,8 @@ impl Driver {
             return;
         }
 
-        let line = self.steering.write(steer, self.open_tools.is_empty());
+        let tools_idle = self.background_agents_for_steer();
+        let line = self.steering.write(steer, tools_idle);
 
         self.stdin.send(line);
     }

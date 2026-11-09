@@ -125,6 +125,7 @@ impl Adapter for AcpDirectory {
             interrupt: true,
             model_in_place: false,
             fork: false,
+            references: false,
         }
     }
 

@@ -93,7 +93,8 @@ function readBody(type: string, value: unknown): EventBody {
     case "conversation.titled":
     case "conversation.marked":
     case "conversation.settings_changed":
-    case "conversation.parked_reply": {
+    case "conversation.parked_reply":
+    case "conversation.parked_tool": {
       return readConversationEvent(type, value, path);
     }
     case "message.bookmarked": {

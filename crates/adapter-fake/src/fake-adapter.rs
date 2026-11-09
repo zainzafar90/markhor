@@ -58,6 +58,7 @@ impl Adapter for FakeAdapter {
             interrupt: true,
             model_in_place: false,
             fork: true,
+            references: true,
         }
     }
 

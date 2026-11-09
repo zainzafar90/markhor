@@ -130,6 +130,24 @@ async fn a_steer_while_a_tool_runs_waits_for_it_with_next_priority() {
 }
 
 #[tokio::test]
+async fn a_steer_while_a_sub_agent_runs_moves_it_to_the_background_first() {
+    let fake = steer_fake("steer-subagent.jsonl", "take", 1);
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    wait_for(&mut handle, is_tool).await;
+    steer(&handle, "Change course").await;
+
+    let events = collect(&mut handle).await;
+    let lines = stdin_lines(&fake);
+
+    assert_eq!(*ended(&events), completed());
+    assert_eq!(lines[1]["type"], "control_request");
+    assert_eq!(lines[1]["request"]["subtype"], "background_tasks");
+    assert_eq!(lines[1]["request"]["tool_use_id"], "toolu_01");
+    assert_eq!(lines[2]["priority"], "now", "the move came first");
+}
+
+#[tokio::test]
 async fn three_steers_are_delivered_once_each_in_the_order_sent() {
     let fake = steer_fake("steer-turn.jsonl", "take", 3);
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));

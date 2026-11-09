@@ -28,6 +28,12 @@ Parts are ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.), r
 - `src/configured-model.rs`, `src/claude-launch.rs`: requesting summarized thinking unless settings turn
   thinking off (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`).
 
+- `src/subagent-tasks.rs`, `tests/fixtures/t3/nested-subagents.jsonl`: sub-agent `task_started`,
+  `task_progress` and `task_notification` handling and the recorded nested sub-agent transcript (from
+  `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts` and
+  `testkit/fixtures/claude_nested_background_subagent_wake/claude_transcript.ndjson`).
+- `src/drive/drive-background.rs`: moving foreground sub-agents to the background before a now steer (from
+  `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`, `backgroundForegroundSubagents`).
 - `src/session-scan.rs`: the 32 KB prefix read that finds each session's recorded folder (from T3 Code `apps/server/src/project/AgentSessionScanner.ts`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy

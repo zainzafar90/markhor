@@ -58,6 +58,7 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
         seq,
         harnesses: app.submit.adapters.harnesses(),
         steer_harnesses: app.submit.adapters.steer_harnesses(),
+        reference_harnesses: Some(app.submit.adapters.reference_harnesses()),
         acp_agents: app.submit.adapters.acp_agents(),
         machine_name: machine_name(),
         home_dir: app.roots.home.to_str().map(str::to_owned),

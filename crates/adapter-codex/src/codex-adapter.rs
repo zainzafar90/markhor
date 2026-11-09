@@ -82,6 +82,7 @@ impl Adapter for CodexAdapter {
             interrupt: true,
             model_in_place: true,
             fork: true,
+            references: true,
         }
     }
 

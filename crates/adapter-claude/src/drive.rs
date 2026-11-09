@@ -15,6 +15,8 @@ use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
 use crate::stdin::StdinLink;
 
+#[path = "drive/drive-background.rs"]
+mod background;
 #[path = "drive/drive-fence.rs"]
 mod fence;
 #[path = "drive/drive-line.rs"]
@@ -61,6 +63,7 @@ pub struct Driver {
     last_output: Instant,
     /* top-level tool_use ids awaiting results */
     open_tools: std::collections::HashSet<String>,
+    agent_calls: background::AgentCalls,
     interrupt_open: bool,
     decisions_open: bool,
     answers_open: bool,
@@ -109,6 +112,7 @@ impl Driver {
             steering: Default::default(),
             last_output: now,
             open_tools: Default::default(),
+            agent_calls: Default::default(),
             interrupt_open: true,
             decisions_open: true,
             answers_open: true,

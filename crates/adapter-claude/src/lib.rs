@@ -67,6 +67,8 @@ mod null_default;
 mod parked_agent;
 #[path = "parked-held.rs"]
 mod parked_held;
+#[path = "parked-tool-text.rs"]
+mod parked_tool_text;
 #[path = "parked-observe.rs"]
 mod parked_observe;
 #[path = "permission-args.rs"]
@@ -122,6 +124,8 @@ mod skill_dispatch;
 mod skill_dispatch_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
+#[path = "task-frame.rs"]
+mod task_frame;
 #[path = "task-list-fill.rs"]
 mod task_list_fill;
 #[cfg(test)]

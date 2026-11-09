@@ -44,3 +44,24 @@ test("a replayed parked reply is ignored, never appended twice", () => {
   assert.deepEqual(foldEvent(parked("done"), blocks), []);
   assert.equal(blocks.order().length, 1);
 });
+
+test("a parked agent's tool call is a notice block, outside any run", () => {
+  const blocks = createBlockIndex();
+  const event: MarkhorEvent = {
+    ...parked(""),
+    type: "conversation.parked_tool",
+    data: { block_id: BLOCK, text: "Used Bash: ls" },
+  };
+
+  blocks.upsert(foldEvent(event, blocks));
+
+  assert.deepEqual(blocks.get(BLOCK), {
+    block_id: BLOCK,
+    ordinal: 1,
+    command_id: null,
+    run_id: null,
+    kind: "notice",
+    text: "Used Bash: ls",
+  });
+  assert.deepEqual(foldEvent(event, blocks), []);
+});

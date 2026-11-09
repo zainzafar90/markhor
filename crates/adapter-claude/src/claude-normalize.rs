@@ -130,6 +130,8 @@ impl Normalizer {
 
         self.context.called(message.message.usage.as_ref());
 
+        let errored = message.error.is_some();
+
         if let Some(code) = &message.error {
             self.assistant_error = Some(code.clone());
         }
@@ -145,6 +147,8 @@ impl Normalizer {
             .blocks()
             .into_iter()
             .filter_map(|block| assistant_block(block, streamed))
+            /* the end notice carries the error text */
+            .filter(|event| !(errored && matches!(event, AdapterEvent::TextDelta(_))))
             .collect();
 
         self.spawned |= events.iter().any(spawns_subagent);

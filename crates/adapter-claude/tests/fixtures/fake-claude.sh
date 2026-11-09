@@ -144,6 +144,7 @@ case "${FAKE_CLAUDE_MODE:-replay}" in
     while [ "$n" -lt "${FAKE_CLAUDE_STEERS:-1}" ] && read -r line; do
       printf '%s\n' "$line" >> "$log/stdin"
       case "$line" in *'"subtype":"interrupt"'*) each started; interrupted; exit 0 ;; esac
+      case "$line" in *'"subtype":"background_tasks"'*) continue ;; esac
       id=$(uuid_of "$line")
       ids="$ids $id"
       n=$((n + 1))
