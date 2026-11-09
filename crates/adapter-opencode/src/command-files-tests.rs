@@ -3,7 +3,8 @@ use std::path::Path;
 
 use markhor_contract::agent_commands::{AgentCommand, compact_command};
 
-use super::{MAX_FILE_BYTES, read_commands};
+use super::read_commands;
+use crate::command_files_read::MAX_FILE_BYTES;
 
 fn write(root: &Path, relative: &str, text: &str) {
     let path = root.join(relative);
@@ -116,4 +117,33 @@ fn a_fifo_named_like_a_command_does_not_block_discovery() {
 
     assert_eq!(names(&commands), ["compact", "hang"]);
     assert_eq!(commands[1].description, None);
+}
+
+#[test]
+fn one_entry_budget_bounds_the_whole_walk() {
+    let project = tempfile::tempdir().unwrap();
+
+    for index in 0..3000 {
+        write(
+            project.path(),
+            &format!(".opencode/command/a{index:05}.md"),
+            "x",
+        );
+    }
+
+    assert!(read_commands(None, project.path()).len() <= 1001);
+}
+
+#[cfg(unix)]
+#[test]
+fn directory_symlinks_are_not_followed() {
+    let project = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let root = project.path().join(".opencode/command");
+
+    write(outside.path(), "secret.md", "x");
+    fs::create_dir_all(&root).unwrap();
+    std::os::unix::fs::symlink(outside.path(), root.join("linked")).unwrap();
+
+    assert_eq!(names(&read_commands(None, project.path())), ["compact"]);
 }
