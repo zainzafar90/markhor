@@ -27,16 +27,22 @@ pub fn pick_manager(root: bool, user_bus: bool, system_bus: bool) -> Option<Scop
     }
 }
 
+/* one server's units; boot finds them by this prefix */
+pub fn unit_prefix() -> String {
+    format!("markhor-cursor-{}-", markhor_run_cgroup::namespace())
+}
+
 impl Scope {
     pub fn new(manager: ScopeManager, run_id: RunId) -> Self {
-        Self {
-            manager,
-            unit: format!("markhor-cursor-{run_id}"),
-        }
+        Self::named(manager, format!("{}{run_id}", unit_prefix()))
+    }
+
+    pub fn named(manager: ScopeManager, unit: String) -> Self {
+        Self { manager, unit }
     }
 
     /* none off Linux, without systemd-run, or without a manager */
-    pub fn detect(run_id: RunId) -> Option<Self> {
+    pub fn detect_manager() -> Option<ScopeManager> {
         if !cfg!(target_os = "linux") {
             return None;
         }
@@ -50,7 +56,10 @@ impl Scope {
         on_path("systemd-run", std::env::var_os("PATH"))
             .then(|| pick_manager(root, user_bus, system_bus))
             .flatten()
-            .map(|manager| Self::new(manager, run_id))
+    }
+
+    pub fn detect(run_id: RunId) -> Option<Self> {
+        Self::detect_manager().map(|manager| Self::new(manager, run_id))
     }
 
     /* exec in place: the scope adds no process */
@@ -85,7 +94,13 @@ impl Scope {
     }
 
     fn manager_flag(&self) -> Option<OsString> {
-        (self.manager == ScopeManager::User).then(|| "--user".into())
+        self.manager.flag()
+    }
+}
+
+impl ScopeManager {
+    pub fn flag(self) -> Option<OsString> {
+        (self == Self::User).then(|| "--user".into())
     }
 }
 
@@ -158,6 +173,14 @@ mod tests {
         assert!(on_path("systemd-run", Some(dir.path().into())));
         assert!(!on_path("systemd-run", Some("/nonexistent".into())));
         assert!(!on_path("systemd-run", None));
+    }
+
+    #[test]
+    fn a_units_name_carries_its_servers_namespace() {
+        let unit = Scope::new(ScopeManager::User, RunId::new_v7()).unit;
+
+        assert!(unit.starts_with(&unit_prefix()), "{unit}");
+        assert!(unit_prefix().contains(markhor_run_cgroup::namespace()));
     }
 
     #[test]

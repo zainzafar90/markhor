@@ -12,6 +12,7 @@ serde_json.workspace = true
 tokio = { workspace = true, features = ["rt", "process", "io-util", "sync", "time", "macros"] }
 tracing.workspace = true
 markhor-contract = { path = "../contract" }
+markhor-run-cgroup = { path = "../run-cgroup" }
 
 [dev-dependencies]
 tempfile.workspace = true
