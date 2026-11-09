@@ -1,13 +1,14 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::agent_mcp::McpToken;
 use markhor_contract::event::RunEndStatus;
-use markhor_contract::harness::Harness;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, RunId};
 use markhor_contract::warm::WarmChatsSettings;
 use tokio::task::JoinSet;
 
 use crate::adapter_select::Adapters;
+use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::process::own::{ProcessIdentity, remember_process};
 use crate::run::record::RunOutcome;
@@ -29,6 +30,7 @@ pub struct TurnWarmth {
 pub struct WarmChats {
     pub(super) store: Store,
     pub(super) adapters: Arc<Adapters>,
+    pub(super) mcp: McpSessions,
     pub(super) entries: Mutex<WarmEntries>,
     settings: Arc<Mutex<WarmChatsSettings>>,
     generations: AtomicU64,
@@ -38,12 +40,17 @@ pub struct WarmChats {
 }
 
 impl WarmChats {
-    pub async fn load(store: Store, adapters: Arc<Adapters>) -> Result<Arc<Self>, OpError> {
+    pub async fn load(
+        store: Store,
+        adapters: Arc<Adapters>,
+        mcp: McpSessions,
+    ) -> Result<Arc<Self>, OpError> {
         let settings = store.read(|conn| read_settings(conn)).await?;
 
         Ok(Arc::new(Self {
             store,
             adapters,
+            mcp,
             entries: Mutex::default(),
             settings: Arc::new(Mutex::new(settings)),
             generations: AtomicU64::new(1),
@@ -92,7 +99,9 @@ impl WarmChats {
     pub async fn before_turn(
         &self,
         conversation_id: ConversationId,
+        run_id: RunId,
         fingerprint: &WarmFingerprint,
+        minted: Option<&McpToken>,
     ) -> Result<TurnWarmth, &'static str> {
         let harness = fingerprint.harness();
 
@@ -104,7 +113,12 @@ impl WarmChats {
             .get(harness)
             .is_some_and(|adapter| adapter.capabilities().model_in_place);
         let reused = match taken {
-            Some(entry) if can_reuse(Some(&entry), fingerprint, in_place) => Some(entry),
+            Some(entry)
+                if can_reuse(Some(&entry), fingerprint, in_place)
+                    && self.adopt_token(conversation_id, run_id, minted) =>
+            {
+                Some(entry)
+            }
             Some(entry) => {
                 self.stop_agent(conversation_id, entry).await;
 
@@ -121,43 +135,6 @@ impl WarmChats {
             keep_warm: self.settings().enabled && !self.closed.load(Ordering::SeqCst),
             reused,
         })
-    }
-
-    /* the parked agent's adapter knows its work */
-    pub fn busy_parked(&self, conversation_id: ConversationId) -> Option<WarmEntry> {
-        let entry = lock(&self.entries).get(&conversation_id).cloned()?;
-        let busy = self
-            .adapters
-            .get(entry.fingerprint.harness())
-            .and_then(|adapter| adapter.warm_activity(conversation_id))
-            .is_some_and(|activity| activity.busy);
-
-        busy.then_some(entry)
-    }
-
-    pub fn applies_live(&self, harness: Harness) -> bool {
-        self.adapters
-            .get(harness)
-            .is_some_and(|adapter| adapter.capabilities().model_in_place)
-    }
-
-    fn refuse_busy_launch_change(
-        &self,
-        conversation_id: ConversationId,
-        fingerprint: &WarmFingerprint,
-    ) -> Result<(), &'static str> {
-        let in_place = self
-            .adapters
-            .get(fingerprint.harness())
-            .is_some_and(|adapter| adapter.capabilities().model_in_place);
-        let incompatible = self
-            .busy_parked(conversation_id)
-            .is_some_and(|entry| !can_reuse(Some(&entry), fingerprint, in_place));
-
-        match incompatible {
-            true => Err(BUSY_LAUNCH_CHANGE),
-            false => Ok(()),
-        }
     }
 
     /* the run's record takes over the warm row */

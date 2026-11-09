@@ -37,6 +37,8 @@ impl WarmChats {
     }
 
     pub(super) async fn stop_agent(&self, conversation_id: ConversationId, entry: WarmEntry) {
+        self.mcp.revoke_parked(conversation_id);
+
         let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
 
         settle_stop(self.store.clone(), conversation_id, entry.process, stopping).await;
@@ -51,6 +53,9 @@ impl WarmChats {
         let Some(entry) = self.take_entry(conversation_id, Some(generation)) else {
             return;
         };
+
+        self.mcp.revoke_parked(conversation_id);
+
         let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
         let stop = settle_stop(self.store.clone(), conversation_id, entry.process, stopping);
         let mut releasing = lock(&self.releasing);
@@ -62,6 +67,8 @@ impl WarmChats {
 
     /* parked by the adapter, never recorded here */
     pub async fn release_unrecorded(&self, conversation_id: ConversationId, harness: Harness) {
+        self.mcp.revoke_parked(conversation_id);
+
         if let Err(error) = self.adapter_release(conversation_id, harness).await {
             tracing::error!(%conversation_id, %error, "unrecorded warm agent may still run");
         }

@@ -59,6 +59,13 @@ async fn a_token_is_dead_once_its_run_has_ended() {
     let world = McpWorld::start().await;
 
     world.set_tools(true).await;
+    world
+        .client
+        .post(
+            "/v1/settings/warm-chats",
+            &json!({ "enabled": false, "cap": "two" }),
+        )
+        .await;
 
     let caller = world.caller("quick").await;
 

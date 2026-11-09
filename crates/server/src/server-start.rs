@@ -60,7 +60,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     listen_notes(&store, &adapters);
 
-    let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
+    let mcp = McpSessions::default();
+    let warm = WarmChats::load(store.clone(), adapters.clone(), mcp.clone()).await?;
 
     let agent_cli = AgentCli::new(
         config.agent_cli.clone(),
@@ -132,7 +133,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         accounts: accounts.clone(),
         previews: previews.clone(),
         local_only,
-        mcp: McpSessions::default(),
+        mcp,
         transfers: Default::default(),
         worktrees: worktree_ctx(&store, &config.barriers, &folder_locks, &terminals),
         updates: crate::update::service::Updates::open(&config.data_dir)

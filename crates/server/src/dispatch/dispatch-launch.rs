@@ -76,15 +76,23 @@ pub(super) async fn launch(
         return settled(ctx, scope, outcome).await;
     }
 
-    let warmth = match ctx.warm.before_turn(conversation_id, &fingerprint).await {
+    let warmth = match ctx
+        .warm
+        .before_turn(
+            conversation_id,
+            scope.run_id,
+            &fingerprint,
+            request.spawn.mcp.as_ref().map(|attach| &attach.token),
+        )
+        .await
+    {
         Ok(warmth) => warmth,
         Err(reason) => {
             return settled(ctx, scope, ended(RunEndStatus::Failed, reason.to_owned())).await;
         }
     };
 
-    /* a parked agent would outlive its token */
-    request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
+    request.keep_warm = warmth.keep_warm;
 
     /* one gate: mode read, agent start; lowering waits */
     let gate = ctx.mcp.launching().await;

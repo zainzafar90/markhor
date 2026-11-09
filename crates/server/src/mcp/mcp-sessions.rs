@@ -24,10 +24,17 @@ pub struct McpScope {
     pub generation: u64,
 }
 
+/* parked: its agent is warm; kept until released */
+#[derive(Clone, Copy)]
+struct Held {
+    scope: McpScope,
+    parked: bool,
+}
+
 #[derive(Default)]
 struct Inner {
     /* sha256 of the token; token itself never kept */
-    sessions: Mutex<HashMap<String, McpScope>>,
+    sessions: Mutex<HashMap<String, Held>>,
     generations: Mutex<HashMap<ProjectId, u64>>,
     switched_off: watch::Sender<()>,
     address: OnceLock<SocketAddr>,
@@ -98,7 +105,13 @@ impl McpSessions {
             return Ok(None);
         }
 
-        sessions.insert(sha256_hex(&token), scope);
+        sessions.insert(
+            sha256_hex(&token),
+            Held {
+                scope,
+                parked: false,
+            },
+        );
         drop(sessions);
 
         Ok(Some(McpAttach {
@@ -111,12 +124,49 @@ impl McpSessions {
     pub fn resolve(&self, presented: &str) -> Option<McpScope> {
         lock(&self.inner.sessions)
             .get(&sha256_hex(presented))
-            .copied()
+            .map(|held| held.scope)
     }
 
     /* run ended: its agent can call nothing more */
     pub fn revoke_run(&self, run_id: RunId) {
-        lock(&self.inner.sessions).retain(|_, scope| scope.run_id != run_id);
+        lock(&self.inner.sessions).retain(|_, held| held.parked || held.scope.run_id != run_id);
+    }
+
+    /* agent stays warm; token outlives the run */
+    pub fn park_chat(&self, conversation_id: ConversationId) {
+        for held in lock(&self.inner.sessions).values_mut() {
+            held.parked |= held.scope.conversation_id == conversation_id;
+        }
+    }
+
+    /* warm agent gone; its token goes too */
+    pub fn revoke_parked(&self, conversation_id: ConversationId) {
+        lock(&self.inner.sessions)
+            .retain(|_, held| !(held.parked && held.scope.conversation_id == conversation_id));
+    }
+
+    /* reused agent keeps its token; same chat only */
+    pub fn adopt_parked(
+        &self,
+        conversation_id: ConversationId,
+        run_id: RunId,
+        minted: &str,
+    ) -> bool {
+        let mut sessions = lock(&self.inner.sessions);
+        let found = sessions.iter_mut().find(|(_, held)| {
+            held.parked
+                && held.scope.conversation_id == conversation_id
+                && self.is_current(held.scope)
+        });
+        let Some((_, held)) = found else {
+            return false;
+        };
+
+        held.scope.run_id = run_id;
+        held.parked = false;
+        sessions.remove(&sha256_hex(minted));
+
+        true
     }
 
     /* bumped under token lock; no mint slips between */
@@ -124,13 +174,13 @@ impl McpSessions {
         let mut sessions = lock(&self.inner.sessions);
 
         *lock(&self.inner.generations).entry(project_id).or_insert(0) += 1;
-        sessions.retain(|_, scope| scope.project_id != project_id);
+        sessions.retain(|_, held| held.scope.project_id != project_id);
         drop(sessions);
         self.inner.switched_off.send_replace(());
     }
 
     pub fn revoke_chat(&self, conversation_id: ConversationId) {
-        lock(&self.inner.sessions).retain(|_, scope| scope.conversation_id != conversation_id);
+        lock(&self.inner.sessions).retain(|_, held| held.scope.conversation_id != conversation_id);
     }
 
     #[cfg(test)]
@@ -139,6 +189,9 @@ impl McpSessions {
     }
 }
 
+#[cfg(test)]
+#[path = "mcp-sessions-park-tests.rs"]
+mod park_tests;
 #[cfg(test)]
 #[path = "mcp-sessions-tests.rs"]
 mod tests;
