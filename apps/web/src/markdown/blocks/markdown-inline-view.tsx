@@ -5,9 +5,9 @@ import { previewTarget } from "../../preview/preview-address.ts";
 import { usePreviewOpener } from "../../preview/preview-opener.ts";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
+import { FootnoteRef } from "../rich/rich-footnotes-view.tsx";
 import {
   LazyDataImage,
-  LazyFootnoteRef,
   LazyLocalImage,
   LazyMathInline,
   LazyRemoteImage,
@@ -112,7 +112,7 @@ function InlineNode(props: { node: MdInline }): ReactNode {
       );
     }
     case "footnote_ref": {
-      return <LazyFootnoteRef number={node.number} />;
+      return <FootnoteRef number={node.number} />;
     }
     case "math": {
       return <LazyMathInline tex={node.tex} display={node.display} />;
