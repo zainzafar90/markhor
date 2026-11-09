@@ -43,10 +43,18 @@ final class ChatUserCell: UICollectionViewCell {
         text.text = body
         text.isHidden = body.isEmpty
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        attachments.forEach { chips.addArrangedSubview(ChatAttachmentChip(name: $0.name, isImage: $0.isImage)) }
+        attachments.forEach { chips.addArrangedSubview(chip($0, actions: actions)) }
         chips.isHidden = attachments.isEmpty
         configureState(sendState)
         configureNotes(recovery)
+    }
+
+    private func chip(_ file: AttachmentView, actions: ChatRowActions) -> UIView {
+        guard file.isImage else {
+            return ChatAttachmentChip(name: file.name, isImage: false)
+        }
+
+        return ChatAttachmentThumb(file: file, actions: actions)
     }
 
     private func configureNotes(_ lines: [String]) {

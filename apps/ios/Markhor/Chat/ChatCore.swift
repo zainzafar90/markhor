@@ -63,6 +63,12 @@ final class ChatCore: @unchecked Sendable {
     func upload(path: String, name: String, mime: String) async throws -> String {
         try await handle.uploadAttachmentFile(filePath: path, name: name, mime: mime)
     }
+    func thumbnail(_ id: String) async throws -> Data {
+        try await handle.attachmentBytes(attachmentId: id, thumbnail: true)
+    }
+    func saveAttachment(_ id: String, to path: String) async throws {
+        try await handle.attachmentToFile(attachmentId: id, destPath: path)
+    }
     func removeAttachment(_ id: String) async throws { try await handle.removeAttachment(attachmentId: id) }
     func models(_ agent: AgentKind) async throws -> ModelsView { try await handle.models(agent: agent) }
     func switchAgent(_ agent: AgentKind, model: String?) async throws -> SwitchedAgent {

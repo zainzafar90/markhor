@@ -11,7 +11,9 @@ extension ChatViewController {
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             fork: { [weak self] in self?.openChat($0) },
             toggleReasoning: { [weak self] in self?.transcript.toggleReasoning($0) },
-            updating: { [weak self] in self?.viewModel.header.updating ?? false }
+            updating: { [weak self] in self?.viewModel.header.updating ?? false },
+            thumbnail: { [weak self] in await self?.viewModel.thumbnail($0) },
+            openImage: { [weak self] in self?.openImage($0) }
         )
     }
 
@@ -85,6 +87,13 @@ extension ChatViewController {
         }
 
         openChat(id)
+    }
+
+    private func openImage(_ file: AttachmentView) {
+        let model = viewModel
+        let viewer = ChatImageViewController(name: file.name) { try await model.fullImage(file.attachmentId) }
+
+        SheetPresenter.top(of: self).present(viewer, animated: true)
     }
 
     private func showTool(_ tool: ToolLine) {
