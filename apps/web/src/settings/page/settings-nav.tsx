@@ -2,13 +2,14 @@ import type { ReactElement } from "react";
 
 import { useSettingsSaveFailed } from "../../worktrees/settings/worktree-saves.ts";
 import { BackIcon, CaretIcon } from "../../art/icon.tsx";
-import { SETTINGS_SECTIONS, type SettingsSectionId } from "./settings-sections.ts";
+import { SETTINGS_GROUPS, sectionOf, type SettingsSectionId } from "./settings-sections.ts";
 
 /* on a phone it is the first screen */
 export function SettingsNav(props: {
   current: SettingsSectionId | null;
   onPick(id: SettingsSectionId): void;
   onClose(): void;
+  onRestoreAll(): void;
 }): ReactElement {
   const saveFailed = useSettingsSaveFailed();
 
@@ -19,26 +20,38 @@ export function SettingsNav(props: {
         <span>Back to chats</span>
       </button>
       <h1 className="settings-nav-title">Settings</h1>
-      <ul className="settings-nav-list">
-        {SETTINGS_SECTIONS.map((section) => (
-          <li key={section.id}>
-            <button
-              type="button"
-              className="settings-nav-item"
-              aria-current={section.id === props.current ? "page" : undefined}
-              onClick={() => props.onPick(section.id)}
-            >
-              <span>{section.label}</span>
-              {section.id === "worktrees" && saveFailed && (
-                <span className="settings-nav-flag">Not saved</span>
-              )}
-              <span className="settings-nav-caret" aria-hidden="true">
-                <CaretIcon size={12} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {SETTINGS_GROUPS.map((group) => (
+        <div key={group.heading} role="group" aria-label={group.heading}>
+          <h2 className="settings-nav-group">{group.heading}</h2>
+          <ul className="settings-nav-list">
+            {group.sections.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="settings-nav-item"
+                  aria-current={id === props.current ? "page" : undefined}
+                  onClick={() => props.onPick(id)}
+                >
+                  <span>{sectionOf(id).label}</span>
+                  {id === "worktrees" && saveFailed && (
+                    <span className="settings-nav-flag">Not saved</span>
+                  )}
+                  <span className="settings-nav-caret" aria-hidden="true">
+                    <CaretIcon size={12} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="button small settings-nav-restore"
+        onClick={props.onRestoreAll}
+      >
+        Restore all defaults
+      </button>
     </nav>
   );
 }

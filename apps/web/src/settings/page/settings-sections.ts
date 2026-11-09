@@ -14,6 +14,27 @@ export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
 type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
+/* nav order; every section sits in exactly one group */
+export const SETTINGS_GROUPS: readonly {
+  heading: string;
+  sections: readonly SettingsSectionId[];
+}[] = [
+  {
+    heading: "Preferences",
+    sections: ["general", "appearance", "notifications", "voice", "shortcuts"],
+  },
+  { heading: "Code", sections: ["worktrees", "agents"] },
+  { heading: "Connections", sections: ["servers"] },
+  { heading: "Markhor", sections: ["about"] },
+];
+
+/* sections that show how a change will look */
+const PREVIEW_SECTIONS: readonly SettingsSectionId[] = ["appearance"];
+
+export function hasPreview(id: SettingsSectionId): boolean {
+  return PREVIEW_SECTIONS.includes(id);
+}
+
 /* empty or unknown: none chosen; phone lists */
 export function parseSection(value: string): SettingsSectionId | null {
   return SETTINGS_SECTIONS.find((section) => section.id === value)?.id ?? null;
