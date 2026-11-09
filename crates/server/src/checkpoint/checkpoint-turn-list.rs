@@ -157,6 +157,7 @@ pub fn list_turns(
             prompt: first_line(raw.prompt),
             state,
             reason,
+            start_saved: raw.start.has_tree,
             files: to_u64(counts.files)?,
             added: to_u64(counts.added)?,
             deleted: to_u64(counts.deleted)?,

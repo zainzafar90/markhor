@@ -11,6 +11,7 @@ function turn(patch: Partial<TurnSummary>): TurnSummary {
     prompt: "go",
     state: "ready",
     reason: null,
+    start_saved: true,
     files: 3,
     added: 40,
     deleted: 7,

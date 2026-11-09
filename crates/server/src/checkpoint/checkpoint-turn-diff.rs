@@ -6,6 +6,7 @@ use markhor_contract::ids::{ConversationId, RunId};
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::scratch::{Scratch, keep_if_within_budget};
 use crate::checkpoint::service::Checkpoints;
@@ -73,8 +74,12 @@ impl Checkpoints {
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
 
         /* keep only after list completes; patches read it */
-        if let Some(live) = live {
-            keep_if_within_budget(live, &store).await;
+        if let Some(live) = live
+            && !keep_if_within_budget(live, &store).await
+        {
+            return Err(checkpoint_unavailable(
+                "these changes are too large to show now",
+            ));
         }
 
         Ok(TurnDiffReply {

@@ -9,6 +9,7 @@ use markhor_contract::device::DeviceList;
 use markhor_contract::model_list::ModelsReply;
 use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
+use markhor_contract::turn_diff::TurnList;
 use serde::de::DeserializeOwned;
 
 fn legacy<T: DeserializeOwned>(name: &str) -> T {
@@ -57,6 +58,14 @@ fn a_device_list_without_a_preview_switch_reads_as_preview_on() {
     let list: DeviceList = legacy("device-list-before-preview");
 
     assert!(list.devices.iter().all(|device| device.preview));
+}
+
+#[test]
+fn a_turn_list_without_start_facts_still_parses() {
+    let list: TurnList = legacy("reply-turn-list-before-start-saved");
+
+    assert_eq!(list.turns.len(), 4);
+    assert!(list.turns.iter().all(|turn| !turn.start_saved));
 }
 
 #[test]

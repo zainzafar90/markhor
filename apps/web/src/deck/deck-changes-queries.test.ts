@@ -14,6 +14,7 @@ const turn: TurnSummary = {
   prompt: "change",
   state: "ready",
   reason: null,
+  start_saved: true,
   files: 2,
   added: 84,
   deleted: 21,
