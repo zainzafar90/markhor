@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 use tokio::sync::{mpsc, watch};
@@ -67,7 +67,7 @@ pub struct Driver {
     pub(crate) prompt_id: Option<String>,
     pub(crate) command: bool,
     pub(crate) command_ref_due: bool,
-    pub(crate) command_since: f64,
+    pub(crate) command_before: Option<HashSet<String>>,
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
@@ -116,7 +116,7 @@ impl Driver {
             prompt_id: None,
             command: false,
             command_ref_due: false,
-            command_since: 0.0,
+            command_before: None,
             reconcile_pending: false,
             interrupt_open: true,
             interrupt_sent: false,

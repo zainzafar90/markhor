@@ -120,6 +120,7 @@ pub async fn run_turn(setup: TurnSetup) {
         model,
     });
     driver.expect(&request, command.as_ref());
+    driver.mark_command_floor().await;
     driver.trigger_mcp();
 
     let outcome = driver.drive(stream).await;

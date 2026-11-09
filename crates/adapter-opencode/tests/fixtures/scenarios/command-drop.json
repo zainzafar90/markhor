@@ -6,6 +6,11 @@
   {"sleep": 0.2},
   {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
  ],
+ "messages_before": [
+  {"type": "user", "id": "msg_earlier", "time": {"created": 1}, "text": "earlier turn"},
+  {"type": "assistant", "id": "msg_earlier_reply", "time": {"created": 2, "completed": 3}, "content": [{"type": "text", "text": "old"}]},
+  {"type": "idle", "id": "msg_idle_old", "time": {"created": 4}, "outcome": "succeeded"}
+ ],
  "messages": [
   {"type": "user", "id": "msg_earlier", "time": {"created": 1}, "text": "earlier turn"},
   {"type": "assistant", "id": "msg_earlier_reply", "time": {"created": 2, "completed": 3}, "content": [{"type": "text", "text": "old"}]},
