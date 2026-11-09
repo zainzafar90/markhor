@@ -29,6 +29,24 @@ pub(crate) fn note_held(cards: &mut [InboxCard], saved: &[StoredSend]) {
     }
 }
 
+/* unsent cards lead; a listed twin takes the notice */
+pub(crate) fn merge_unsent(cards: &mut Vec<InboxCard>, unsent: Vec<InboxCard>) {
+    let mut merged = Vec::with_capacity(unsent.len() + cards.len());
+
+    for card in unsent {
+        let twin = cards.iter_mut().find(|each| each.id == card.id);
+
+        match twin {
+            Some(listed) => listed.unsent_note = card.fail_reason,
+            None if merged.iter().all(|each: &InboxCard| each.id != card.id) => merged.push(card),
+            None => {}
+        }
+    }
+
+    merged.append(cards);
+    *cards = merged;
+}
+
 pub(crate) fn card_of(
     record: &StoredSend,
     harness: markhor_contract::harness::Harness,
