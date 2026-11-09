@@ -48,7 +48,7 @@ export function parseSnoozeInput(input: string): SnoozeParse {
     minutes.push(value);
   }
 
-  const unique = [...new Set(minutes)].sort((a, b) => a - b);
+  const unique = [...new Set(minutes)].toSorted((a, b) => a - b);
 
   if (unique.length > MAX_SNOOZE_PRESETS) {
     return { kind: "invalid", message: `Use at most ${MAX_SNOOZE_PRESETS} durations.` };
