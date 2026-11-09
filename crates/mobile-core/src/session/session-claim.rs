@@ -4,6 +4,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::pair::pair_record::{Pairing, encode};
 use crate::session::session_core::{Session, stale_pairing};
 use crate::session::session_pairing::storage;
+use crate::session::session_pairing_fence::Held;
 use crate::wire::wire_http::HttpTransport;
 use crate::wire::wire_scrub::scrub;
 use crate::wire::wire_transport::Transport;
@@ -71,6 +72,13 @@ impl Session {
             .as_ref()
             .map(|each| each.pairing_id.clone());
         let pairing = &kept_id(pairing, earlier.as_deref().filter(|_| keep));
+
+        if matches!(self.held(), Some(Held::Busy)) {
+            return Err(CoreError::Storage {
+                transient: true,
+                reason: "The saved pairing could not be read.".to_owned(),
+            });
+        }
 
         if !self.generation_is(seen) || self.vault_credential().as_deref() != found {
             tracing::info!(class = "stale_generation", "a stale claim was ignored");
@@ -142,6 +150,9 @@ impl Session {
 #[cfg(test)]
 #[path = "session-adopt-tests.rs"]
 mod adopt_tests;
+#[cfg(test)]
+#[path = "session-claim-busy-tests.rs"]
+mod busy_tests;
 #[cfg(test)]
 #[path = "session-claim-failed-tests.rs"]
 mod failed_tests;
