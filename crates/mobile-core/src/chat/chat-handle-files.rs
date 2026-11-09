@@ -20,6 +20,7 @@ impl ChatHandle {
         bytes: Vec<u8>,
         name: String,
         mime: String,
+        thumbnail: Option<Vec<u8>>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
@@ -28,7 +29,8 @@ impl ChatHandle {
                 return demo_upload(bytes.len() as u64, &name, &mime);
             }
 
-            ctx.upload_real(Source::Bytes(bytes), &name, &mime).await
+            ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail)
+                .await
         })
         .await
     }
@@ -38,13 +40,14 @@ impl ChatHandle {
         file_path: String,
         name: String,
         mime: String,
+        thumbnail: Option<Vec<u8>>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
         self.run(async move {
             if !ctx.session.demo {
                 return ctx
-                    .upload_real(Source::File(file_path.into()), &name, &mime)
+                    .upload_real(Source::File(file_path.into()), &name, &mime, thumbnail)
                     .await;
             }
 

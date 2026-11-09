@@ -6,21 +6,40 @@ extension ChatViewModel {
             return hit
         }
 
+        let image: UIImage?
+
         do {
-            let data = try await core.thumbnail(id)
-
-            guard let image = UIImage(data: data) else {
-                return nil
-            }
-
-            thumbnails.store(image, for: id)
-
-            return image
+            image = UIImage(data: try await core.thumbnail(id))
+        } catch CoreError.Rejected(404, _, _, _) {
+            image = await boundedImage(id)
         } catch {
             CoreLog.failed("thumbnail", error)
 
             return nil
         }
+
+        if let image {
+            thumbnails.store(image, for: id)
+        }
+
+        return image
+    }
+
+    /* images uploaded before thumbnails existed have none */
+    private func boundedImage(_ id: String) async -> UIImage? {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("view-\(UUID().uuidString)").path
+
+        defer { removeTemporary(path) }
+
+        do {
+            try await core.saveAttachment(id, to: path)
+        } catch {
+            CoreLog.failed("thumbnail-fallback", error)
+
+            return nil
+        }
+
+        return ChatImageDecode.image(atPath: path, maxEdge: ComposerThumbnail.maxEdge)
     }
 
     func fullImage(_ id: String) async throws -> UIImage {

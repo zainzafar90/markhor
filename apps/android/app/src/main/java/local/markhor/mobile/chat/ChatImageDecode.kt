@@ -24,7 +24,7 @@ fun sampleSizeFor(width: Int, height: Int, edge: Int): Int {
 fun decodeThumbnail(bytes: ByteArray): ImageBitmap? =
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
 
-fun decodeFullImage(file: File): ImageBitmap? {
+fun decodeFullImage(file: File, edge: Int = FULL_IMAGE_EDGE): ImageBitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
 
     BitmapFactory.decodeFile(file.path, bounds)
@@ -34,7 +34,7 @@ fun decodeFullImage(file: File): ImageBitmap? {
     }
 
     val options = BitmapFactory.Options().apply {
-        inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, FULL_IMAGE_EDGE)
+        inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, edge)
     }
 
     return BitmapFactory.decodeFile(file.path, options)?.let { upright(it, file).asImageBitmap() }

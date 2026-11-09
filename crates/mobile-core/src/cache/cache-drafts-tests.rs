@@ -165,3 +165,22 @@ fn a_save_failure_and_its_recovery_are_announced_once_each() {
     assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 2);
     assert!(store.problem().is_none());
 }
+
+#[test]
+fn files_ride_with_the_text_in_one_write() {
+    let (_guard, path) = on_disk();
+    let store = DraftStore::new(path.clone());
+    let file = StoredFile::unnamed("a1".to_owned());
+
+    store
+        .set_with_files("c1", "edit me", std::slice::from_ref(&file), 0)
+        .unwrap();
+    store.flush().unwrap();
+
+    let again = DraftStore::new(path);
+
+    assert_eq!(again.get("c1"), "edit me");
+    assert_eq!(again.files("c1"), vec![file]);
+    again.clear_files("c1", 0).unwrap();
+    assert!(again.files("c1").is_empty());
+}

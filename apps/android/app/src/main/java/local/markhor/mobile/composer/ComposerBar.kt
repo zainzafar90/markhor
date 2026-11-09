@@ -97,7 +97,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 if (showsStop(running, hasContent, stopId)) {
                     ComposerActionButton(ActionKind.Stop, true) { stopId?.let { onSheet(ChatSheet.Stop(it)) } }
                 } else {
-                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading) { model.send(picked, onSent) }
+                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading && !model.recovering) { model.send(picked, onSent) }
                 }
             },
         )

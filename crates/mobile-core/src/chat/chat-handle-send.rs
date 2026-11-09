@@ -75,8 +75,17 @@ impl ChatHandle {
     }
 
     /* refused send files, staged again for edit */
-    pub fn held_files(&self, command_id: String) -> Result<Vec<AttachmentView>, CoreError> {
-        self.ctx.take_held_files(&command_id)
+    pub fn held_files(
+        &self,
+        command_id: String,
+        text: String,
+    ) -> Result<Vec<AttachmentView>, CoreError> {
+        self.ctx.take_held_files(&command_id, &text)
+    }
+
+    /* files kept with the draft across a relaunch */
+    pub fn draft_files(&self) -> Vec<AttachmentView> {
+        self.ctx.draft_files()
     }
 
     pub fn remove_queued(&self, command_id: String) -> Result<(), CoreError> {

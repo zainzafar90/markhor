@@ -27,6 +27,8 @@ final class ChatViewModel {
     var onProblem: (String) -> Void = { _ in }
     var draftTask: Task<Void, Never>?
     var loadingOlder = false
+    /* an Edit is still discarding its held send */
+    var recovering = false
     private var relay: ChatFrameRelay?
     private var closed = false
 
@@ -43,7 +45,8 @@ final class ChatViewModel {
         status = header.status
         settings = core.settings()
         text = draft
-        composer = try core.composerState(text: draft, staged: 0)
+        staged = stagedAgain(core.draftFiles())
+        composer = try core.composerState(text: draft, staged: staged.count)
     }
 
     func start() {
@@ -135,6 +138,7 @@ final class ChatViewModel {
     func refreshComposer() {
         do {
             composer = try core.composerState(text: text, staged: staged.count)
+            composer.canSend = composer.canSend && !recovering
             onComposer()
         } catch {
             CoreLog.failed("chat-composer", error)

@@ -52,7 +52,13 @@ class ComposerModel(
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
         private set
-    val staged = mutableStateListOf<Staged>()
+    val staged = mutableStateListOf<Staged>().apply {
+        addAll(stagedAgain(runCatching { chat.handle.draftFiles() }.getOrDefault(emptyList()), ::nextLocalId))
+    }
+
+    /* an Edit is still discarding its held send */
+    var recovering by mutableStateOf(false)
+        private set
 
     val readyIds: List<String> get() = staged.mapNotNull { it.id }
     val uploading: Boolean get() = staged.any { it.id == null && !it.failed }
@@ -74,7 +80,7 @@ class ComposerModel(
         val body = submitted.trim()
         val ids = readyIds
 
-        if (busy || (body.isEmpty() && ids.isEmpty())) {
+        if (busy || recovering || (body.isEmpty() && ids.isEmpty())) {
             return
         }
 
@@ -102,17 +108,17 @@ class ComposerModel(
         appScope.launch { actions.resolve(id, action).onFailure { error = failureMessage(it) } }
     }
 
-    /* the draft is saved before the held send goes */
+    /* text and files are saved before the held send goes */
     fun edit(message: QueuedMessage) {
         val next = editedText(text, message.text)
 
         error = null
 
-        val files = actions.heldFiles(message.commandId).getOrElse { error = failureMessage(it); return }
+        val files = actions.heldFiles(message.commandId, next).getOrElse { error = failureMessage(it); return }
 
-        actions.saveDraftNow(next)
-            .onSuccess { text = next; discardKeeping(message.commandId, files) }
-            .onFailure { error = failureMessage(it) }
+        text = next
+        recovering = true
+        discardKeeping(message.commandId, files)
     }
 
     private fun discardKeeping(id: String, files: List<AttachmentView>) {
@@ -120,6 +126,7 @@ class ComposerModel(
             actions.resolve(id, SendResolution.DISCARD)
                 .onSuccess { staged.addAll(stagedAgain(files, ::nextLocalId)) }
                 .onFailure { error = failureMessage(it) }
+            recovering = false
         }
     }
 
