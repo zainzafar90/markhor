@@ -88,7 +88,7 @@ pub fn render(source: &str, streaming: bool) -> Vec<RichBlock> {
     blocks
 }
 
-/* settled blocks stay in the caller's body; only the last reparses */
+/* settled blocks stay put; only the last reparses */
 #[derive(Default)]
 pub struct RichStream {
     settled: usize,
@@ -117,7 +117,7 @@ impl RichStream {
             .is_some_and(|head| guard_of(head) == self.guard)
     }
 
-    /* held: the blocks the last call returned, settled ones first */
+    /* held: last returned blocks, settled ones first */
     pub fn render_onto(
         &mut self,
         text: &str,

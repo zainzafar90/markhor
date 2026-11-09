@@ -91,7 +91,7 @@ impl RowStore {
         true
     }
 
-    /* moves an assistant row's blocks out; the caller puts them back */
+    /* takes an assistant row's blocks; caller returns them */
     pub fn take_blocks(&mut self, key: &str) -> Vec<RichBlock> {
         let at = self.index.get(key).copied();
 

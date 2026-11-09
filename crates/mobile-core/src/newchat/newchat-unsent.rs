@@ -28,7 +28,7 @@ pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
     })
 }
 
-/* sends saved before the harness was kept show as generic */
+/* older sends without a harness show as generic */
 fn recovery_harness(record: &StoredSend) -> Harness {
     record
         .create

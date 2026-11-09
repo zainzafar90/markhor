@@ -62,7 +62,7 @@ impl BlockIndex {
         low
     }
 
-    /* grows a streaming text block in place; None when it is not one */
+    /* grows a streaming text block in place */
     pub fn append_text(&mut self, id: &str, delta: &str, reasoning: bool) -> Option<u64> {
         let block = self.by_id.get_mut(id)?;
 

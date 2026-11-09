@@ -76,7 +76,7 @@ function alsoCombo(id: ActionId, bindings: Bindings): Combo | null {
   return taken ? null : parsed.combo;
 }
 
-/* the second combo only while the first is default */
+/* second combo only while the first is default */
 export function combosOf(id: ActionId, bindings: Bindings): Combo[] {
   const own = bindings.get(id) ?? null;
   const also = alsoCombo(id, bindings);

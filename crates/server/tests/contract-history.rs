@@ -62,7 +62,7 @@ async fn block_page_and_run_events_match_golden_fixtures() {
     );
     page_value["seq"] = expected["seq"].clone();
 
-    /* the chat-open list is pinned by its own fixture */
+    /* chat-open list has its own fixture */
     let todos = page_value.as_object_mut().unwrap().remove("todos").unwrap();
 
     assert_eq!(todos["items"], json!([]));

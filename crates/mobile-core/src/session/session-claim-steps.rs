@@ -30,7 +30,7 @@ impl Session {
         }
     }
 
-    /* a resume of the same saved pairing moves only the epoch */
+    /* resuming the saved pairing moves only the epoch */
     fn resume_attached(&self, fence: &ClaimFence, seen: u64) -> bool {
         let (epoch, pairing_gen) = {
             let state = self.lock();

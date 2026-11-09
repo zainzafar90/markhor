@@ -34,7 +34,7 @@ pub struct AgentCaps {
     pub auth_methods: Vec<AuthMethod>,
     /* agentInfo.name, as the agent reports itself */
     pub agent_name: Option<String>,
-    /* initialize's modes and models, kept when a load ends idle */
+    /* initialize modes and models, kept on idle load */
     pub idle_load: Value,
 }
 

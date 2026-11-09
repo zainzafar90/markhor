@@ -85,7 +85,7 @@ pub fn merge_found(found: &mut Vec<AwayEntry>, fresh: Vec<AwayEntry>) {
     sort_entries(found);
 }
 
-/* no sighting: it happened while the app was killed */
+/* no sighting: it happened while killed */
 pub fn missed_returns(
     before: &[ConversationSummary],
     after: &[ConversationSummary],

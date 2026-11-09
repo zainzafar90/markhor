@@ -22,7 +22,7 @@ pub struct Adapters {
     entries: Vec<(Harness, Arc<dyn Adapter>)>,
     replacement_store: Option<Arc<OnceLock<Store>>>,
     acp: Option<Arc<AcpDirectory>>,
-    /* acp joins the list once its first agent is added */
+    /* acp joins once its first agent exists */
     late_acp: Option<Arc<dyn Adapter>>,
     /* wakes the idle config watcher */
     acp_wake: Arc<Notify>,

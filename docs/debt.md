@@ -4,6 +4,7 @@ What is still open, one line per item, newest first. Closed items are removed; g
 Format: date opened, priority, area, then what is open. P1 means fix before deploy.
 A tag in parentheses at the end of a part says why it is still open: a decision for Zain with the recommended answer, a missing real device, emulator, live agent or VPS, a bench run, a contract change or a schema change. A part with no tag is plain work nobody has done yet. `(borrow from T3 Code: <file>)` marks open work that T3 Code (MIT) already solves; port it with a credit line in the matching NOTICE.md.
 
+- 2026-11-09 · P2 · **Phone new chat**: Neither phone offers ACP agents in New chat (core `agents()` filters them out); on a server with only ACP agents a phone cannot start a chat. Wire `acp_agent_options` and `new_chat_acp_models` into both screens.
 - 2026-11-09 · P3 · **Project search index**: The index skips files over 4 MiB while the git fallback does not, so a matching 5 MiB text file is invisible once a folder is indexed.
 - 2026-11-09 · P3 · **Phone chat**: After an app relaunch, a retried message shows its Retry link again (the server dedupes a second tap).
 - 2026-11-09 · P3 · **Project search index**: In a folder over 5,000 files, new files show on the next search only when the git listing finishes within 300 ms and the file's mtime is newer than the index (a `cp -p` copy waits for the 5 s refresh); at most 5,000 new files and 8 MiB per search.

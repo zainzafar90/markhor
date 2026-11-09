@@ -9,7 +9,7 @@ use crate::ffi::ffi_records_chat::SendState;
 use crate::wire::wire_api_writes as writes;
 
 impl ChatCtx {
-    /* a create that timed out may still have landed */
+    /* a timed-out create may still have landed */
     pub(crate) async fn discard_uncreated(
         self: &Arc<Self>,
         id: &str,

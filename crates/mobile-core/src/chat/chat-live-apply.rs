@@ -48,7 +48,7 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     low
 }
 
-/* a token appends to its block without copying the message */
+/* a token appends without copying the message */
 fn grown(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     let (id, text, reasoning) = match &env.event {
         Event::RunText { block_id, text } => (block_id, text, false),
