@@ -79,7 +79,7 @@ impl Checkpoints {
         let safety = save_selected(
             &plan.store,
             &plan.root,
-            &paths,
+            (&paths, &plan.range.names),
             Deadline::after(SAFETY_BUDGET),
         )
         .await
@@ -97,6 +97,7 @@ impl Checkpoints {
             safety_modes: safety.modes,
             after_checkpoint: 0,
             paths: paths.clone(),
+            names: plan.range.names.clone(),
         };
 
         let saving = row.clone();
@@ -110,9 +111,14 @@ impl Checkpoints {
             })
             .await?;
         let applied = async {
-            apply(&plan.store, &plan.root, wanted, Some(barriers))
-                .await
-                .map_err(|error| checkpoint_unavailable(&format!("restore failed: {error}")))?;
+            apply(
+                &plan.store,
+                &plan.root,
+                (wanted, &plan.range.names),
+                Some(barriers),
+            )
+            .await
+            .map_err(|error| checkpoint_unavailable(&format!("restore failed: {error}")))?;
 
             let latest = self
                 .inner

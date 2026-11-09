@@ -7,7 +7,33 @@ use std::os::unix::ffi::OsStringExt;
 use std::os::unix::fs::symlink;
 
 use support::checkpoint::{restore, rig, turn};
+use support::workspace::git;
 use uuid::Uuid;
+
+/* macOS refuses non-utf-8 names; Linux keeps them */
+#[tokio::test]
+async fn restoring_a_file_with_a_non_utf_8_name_puts_back_its_exact_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let rig = rig(dir.path()).await;
+    let name = OsString::from_vec(b"bad-\xff.txt".to_vec());
+
+    if std::fs::write(rig.repo.join(&name), "before\n").is_err() {
+        return;
+    }
+
+    git(&rig.repo, &["add", "-A"]);
+    git(&rig.repo, &["commit", "-q", "-m", "bad name"]);
+
+    let run = turn(&rig, |repo| {
+        std::fs::write(repo.join(&name), "agent\n").unwrap();
+    })
+    .await;
+    let reply = restore(&rig, run, Uuid::now_v7(), &["bad-\u{fffd}.txt"]).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    assert_eq!(std::fs::read(rig.repo.join(&name)).unwrap(), b"before\n");
+    assert!(!rig.repo.join("bad-\u{fffd}.txt").exists());
+}
 
 #[tokio::test]
 async fn restoring_a_symlink_preserves_every_target_byte() {

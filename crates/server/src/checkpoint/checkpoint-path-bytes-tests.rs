@@ -111,6 +111,26 @@ async fn the_patch_of_a_non_utf_8_name_reads_by_its_exact_bytes() {
     assert!(section.text.unwrap().contains("+agent"));
 }
 
+#[tokio::test]
+async fn a_saved_non_utf_8_name_is_read_back_by_its_exact_bytes() {
+    let rig = bare();
+    let tree = tree_of(&rig, &[(BAD, "agent"), (ALSO_BAD, "other")]).await;
+    let shown = "bad-\u{fffd}.txt".to_owned();
+    let mut names = crate::checkpoint::restore_names::Names::default();
+
+    names.note(&shown, Some(BAD.to_vec())).unwrap();
+
+    let paths = [shown.clone()];
+    let found =
+        crate::checkpoint::restore_tree::entries(&rig.env, &tree, (&paths, &names), rig.deadline)
+            .await
+            .unwrap();
+    let oid = text_of(&rig, &["hash-object", "--stdin"], b"agent".to_vec()).await;
+
+    assert_eq!(found.len(), 1, "the other name must not match");
+    assert_eq!(found[&shown].oid, oid);
+}
+
 #[test]
 fn a_shown_non_utf8_name_is_not_restorable() {
     assert!(!crate::checkpoint::name_bytes::restorable(

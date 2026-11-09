@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::restore_files::existing;
+use crate::checkpoint::restore_names::Names;
 use crate::checkpoint::store::ProjectStore;
 use crate::files::write_facts::Kind;
 use crate::git::command::ToolError;
@@ -30,7 +31,7 @@ struct Entry {
 pub async fn save_selected(
     store: &ProjectStore,
     root: &Path,
-    paths: &[String],
+    named: (&[String], &Names),
     deadline: Deadline,
 ) -> Result<Safety, ToolError> {
     let index = store
@@ -38,7 +39,7 @@ pub async fn save_selected(
         .join("tmp")
         .join(format!("safety-{}", Uuid::now_v7()));
     let env = GitEnv::new(store.dir(), root, &index);
-    let saved = save_tree(&env, root, paths, deadline).await;
+    let saved = save_tree(&env, root, named, deadline).await;
 
     match std::fs::remove_file(index) {
         Ok(()) => saved,
@@ -52,7 +53,7 @@ pub async fn save_selected(
 async fn save_tree(
     env: &GitEnv,
     root: &Path,
-    paths: &[String],
+    (paths, names): (&[String], &Names),
     deadline: Deadline,
 ) -> Result<Safety, ToolError> {
     env.ok(&["read-tree", "--empty"], None, deadline).await?;
@@ -64,7 +65,7 @@ async fn save_tree(
         let mut entries = Vec::new();
 
         for path in chunk {
-            entries.extend(read_entry(root, path, &mut modes)?);
+            entries.extend(read_entry(root, (path, names), &mut modes)?);
         }
 
         let hashes = entries
@@ -72,7 +73,9 @@ async fn save_tree(
             .map(|entry| hash(env, &entry.bytes, deadline));
 
         for (entry, oid) in entries.iter().zip(try_join_all(hashes).await?) {
-            records.extend_from_slice(format!("{} {oid}\t{}\0", entry.mode, entry.path).as_bytes());
+            records.extend_from_slice(format!("{} {oid}\t", entry.mode).as_bytes());
+            records.extend_from_slice(names.bytes(&entry.path));
+            records.push(0);
         }
     }
 
@@ -106,10 +109,10 @@ async fn hash(env: &GitEnv, bytes: &[u8], deadline: Deadline) -> Result<String, 
 /* none when the path is gone */
 fn read_entry(
     root: &Path,
-    path: &str,
+    (path, names): (&str, &Names),
     modes: &mut HashMap<String, u32>,
 ) -> Result<Option<Entry>, ToolError> {
-    let Some((at, facts)) = existing(root, path).map_err(failed)? else {
+    let Some((at, facts)) = existing(root, names.os(path)).map_err(failed)? else {
         return Ok(None);
     };
     let (mode, bytes) = if facts.kind == Kind::Symlink {

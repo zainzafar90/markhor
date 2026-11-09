@@ -8,7 +8,6 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::name_bytes::restorable;
 use crate::checkpoint::restore_identity::identify_all;
 use crate::checkpoint::restore_rows::{TurnRange, load_range};
 use crate::checkpoint::restore_scope::validate_scope;
@@ -84,11 +83,12 @@ impl Checkpoints {
             .paths
             .iter()
             .cloned()
-            .partition(|path| restorable(path));
+            .partition(|path| range.names.restorable(path));
+        let named = (paths.as_slice(), &range.names);
         let (start, last, now) = tokio::try_join!(
-            entries(&bare, &range.target_tree, &paths, deadline),
-            entries(&bare, &range.last_end_tree, &paths, deadline),
-            current_oids(&work, root, &paths, deadline),
+            entries(&bare, &range.target_tree, named, deadline),
+            entries(&bare, &range.last_end_tree, named, deadline),
+            current_oids(&work, root, named, deadline),
         )?;
         let wanted: HashSet<String> = start.values().map(|entry| entry.oid.clone()).collect();
         let gone = missing_objects(&bare, &wanted, deadline).await?;

@@ -8,6 +8,7 @@ use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoint_names::add_name_bytes;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
 use crate::store::schema_fence::FENCE_DDL;
@@ -105,6 +106,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     }
 
     add_tool_facts(tx)?;
+    add_name_bytes(tx)?;
 
     Ok(())
 }

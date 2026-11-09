@@ -4,6 +4,7 @@ use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_name_bytes};
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -89,4 +90,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (51, |conn, _| add_tool_facts(conn)),
     (52, |conn, _| add_session_grant(conn)),
     (53, |conn, _| Ok(conn.execute_batch(MCP_INDEX_DDL)?)),
+    (V_NAME_BYTES, |conn, _| add_name_bytes(conn)),
 ];

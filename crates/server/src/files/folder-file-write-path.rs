@@ -26,8 +26,11 @@ pub fn fs_error(error: io::Error, words: &FsWords) -> OpError {
     }
 }
 
-fn refused(path: &str, why: &str) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, format!("{path} {why}"))
+fn refused(path: &OsStr, why: &str) -> io::Error {
+    io::Error::new(
+        io::ErrorKind::InvalidInput,
+        format!("{} {why}", path.to_string_lossy()),
+    )
 }
 
 /* .git in any letter case */
@@ -36,7 +39,8 @@ pub fn is_git_name(name: &OsStr) -> bool {
 }
 
 /* plain parts only; no .git in any case */
-pub fn plain_parts(relative: &str) -> io::Result<Vec<&OsStr>> {
+pub fn plain_parts<R: AsRef<OsStr> + ?Sized>(relative: &R) -> io::Result<Vec<&OsStr>> {
+    let relative = relative.as_ref();
     let mut parts = Vec::new();
 
     for part in Path::new(relative).components() {
@@ -77,7 +81,11 @@ pub fn duplicate(dir: &Dir) -> io::Result<Dir> {
 }
 
 /* persisted roots are canonical; links are refused */
-pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<Located> {
+pub fn locate<R: AsRef<OsStr> + ?Sized>(
+    root: &Path,
+    relative: &R,
+    create_parents: bool,
+) -> io::Result<Located> {
     locate_in(&Dir::open_pinned(root)?, relative, create_parents)
 }
 
@@ -87,7 +95,13 @@ fn is_inside_dot_git(root: &Dir) -> bool {
         .any(|part| matches!(part, Component::Normal(name) if is_git_name(name)))
 }
 
-pub fn locate_in(root: &Dir, relative: &str, create_parents: bool) -> io::Result<Located> {
+pub fn locate_in<R: AsRef<OsStr> + ?Sized>(
+    root: &Dir,
+    relative: &R,
+    create_parents: bool,
+) -> io::Result<Located> {
+    let relative = relative.as_ref();
+
     if is_inside_dot_git(root) {
         return Err(refused(relative, "is under a root inside .git"));
     }

@@ -43,7 +43,10 @@ async fn many_files_keep_their_order_modes_and_content_through_the_batched_hashi
 
     let env = GitEnv::new(&root.join(".git"), root, &root.join("safety-index"));
     let deadline = Deadline::after(Duration::from_secs(30));
-    let saved = save_tree(&env, root, &asked, deadline).await.unwrap();
+    let plain = Names::default();
+    let saved = save_tree(&env, root, (&asked, &plain), deadline)
+        .await
+        .unwrap();
     let listed = git(root, &["ls-tree", "-r", &saved.tree]);
     let lines: Vec<&str> = listed.lines().collect();
 

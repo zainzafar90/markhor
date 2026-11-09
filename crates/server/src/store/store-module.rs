@@ -33,6 +33,8 @@ pub mod schema_approval_session;
 pub mod schema_attachments;
 #[path = "store-schema-bookmarks.rs"]
 pub mod schema_bookmarks;
+#[path = "store-schema-checkpoint-names.rs"]
+pub mod schema_checkpoint_names;
 #[path = "store-schema-checkpoint-recovery.rs"]
 pub mod schema_checkpoint_recovery;
 #[path = "store-schema-checkpoint-safety.rs"]

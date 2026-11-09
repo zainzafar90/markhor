@@ -20,7 +20,7 @@ pub fn is_scratch_path(path: &str) -> bool {
 }
 
 /* already-pruned folder means deletion already done */
-pub fn remove_file(root: &Path, relative: &str) -> io::Result<()> {
+pub fn remove_file<R: AsRef<OsStr> + ?Sized>(root: &Path, relative: &R) -> io::Result<()> {
     let root = Dir::open_pinned(root)?;
     let target = match locate_in(&root, relative, false) {
         Ok(target) => target,
