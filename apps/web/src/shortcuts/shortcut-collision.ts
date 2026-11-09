@@ -1,4 +1,4 @@
-import { actionById, scopesOverlap, type ActionId, type Bindings } from "./shortcut-actions.ts";
+import { scopesOverlap, slotAction, type Bindings, type SlotId } from "./shortcut-actions.ts";
 import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 import { reservedKey } from "./shortcut-reserved.ts";
@@ -8,7 +8,7 @@ export type CollisionEnv = { platform: Platform; desktopApp: boolean };
 export type Verdict =
   | { kind: "free" }
   | { kind: "warn"; reason: string }
-  | { kind: "refused"; reason: string; by?: ActionId };
+  | { kind: "refused"; reason: string; by?: SlotId };
 
 const FUNCTION_KEY = /^F([1-9]|1[0-9])$/;
 
@@ -23,10 +23,10 @@ function shapeReason(platform: Platform): string {
 }
 
 /* composer owns it; other boxes send with it */
-function sendKeyReason(combo: Combo, id: ActionId, platform: Platform): string | null {
+function sendKeyReason(combo: Combo, id: SlotId, platform: Platform): string | null {
   const parsed = parseCombo("Mod+Enter", platform);
   const taken = parsed.ok && sameCombo(parsed.combo, combo);
-  const scope = actionById(id)?.scope;
+  const scope = slotAction(id)?.scope;
 
   if (taken && scope !== "composer") {
     return `${comboLabel(combo, platform)} sends in comment and edit boxes`;
@@ -39,15 +39,15 @@ function sendKeyReason(combo: Combo, id: ActionId, platform: Platform): string |
   return null;
 }
 
-function ownerOf(combo: Combo, id: ActionId, bindings: Bindings): ActionId | null {
-  const own = actionById(id);
+function ownerOf(combo: Combo, id: SlotId, bindings: Bindings): SlotId | null {
+  const own = slotAction(id);
 
   if (!own) {
     return null;
   }
 
   for (const [other, bound] of bindings) {
-    const action = actionById(other);
+    const action = slotAction(other);
 
     if (
       other !== id &&
@@ -66,7 +66,7 @@ function ownerOf(combo: Combo, id: ActionId, bindings: Bindings): ActionId | nul
 /* every shortcut picker asks this first */
 export function checkCollision(
   combo: Combo,
-  id: ActionId,
+  id: SlotId,
   bindings: Bindings,
   env: CollisionEnv,
 ): Verdict {
@@ -87,7 +87,7 @@ export function checkCollision(
   }
 
   const owner = ownerOf(combo, id, bindings);
-  const action = owner === null ? undefined : actionById(owner);
+  const action = owner === null ? undefined : slotAction(owner);
 
   if (owner !== null && action) {
     return {

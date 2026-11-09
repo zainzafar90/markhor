@@ -1,25 +1,31 @@
 import { useId, type ReactElement } from "react";
 
-import { actionById, defaultCombo, type Action, type ActionId } from "./shortcut-actions.ts";
+import {
+  actionById,
+  defaultCombo,
+  defaultSecond,
+  pairable,
+  secondSlot,
+  slotAction,
+  type ActionId,
+} from "./shortcut-actions.ts";
 import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 import { BROWSER_NOTE } from "./shortcut-reserved.ts";
 import { isAppOnly } from "./shortcut-rows.ts";
 import { currentShortcutEnv, useShortcutBindings } from "./use-shortcut-bindings.ts";
-import { useShortcutRecording } from "./use-shortcut-recording.ts";
+import { useShortcutRecording, type Recording } from "./use-shortcut-recording.ts";
 import "../styles/shortcut-picker.css";
 
-function chipText(recording: boolean, combo: Combo | null, platform: Platform): string {
+function chipText(recording: boolean, combo: Combo | null, empty: string, platform: Platform) {
   if (recording) {
     return "Press keys…";
   }
 
-  return combo ? comboLabel(combo, platform) : "Unassigned";
+  return combo ? comboLabel(combo, platform) : empty;
 }
 
-function isChanged(combo: Combo | null, action: Action, platform: Platform): boolean {
-  const fallback = defaultCombo(action, platform);
-
+function isChanged(combo: Combo | null, fallback: Combo | null): boolean {
   if (combo === null || fallback === null) {
     return combo !== fallback;
   }
@@ -27,10 +33,54 @@ function isChanged(combo: Combo | null, action: Action, platform: Platform): boo
   return !sameCombo(combo, fallback);
 }
 
+type ChipProps = {
+  recorder: Recording;
+  combo: Combo | null;
+  empty: string;
+  platform: Platform;
+  label: { id?: string; text?: string };
+};
+
+function SlotChip(props: ChipProps): ReactElement {
+  const { recorder, label } = props;
+
+  return (
+    <button
+      type="button"
+      className="shortcut-chip"
+      aria-labelledby={label.id}
+      aria-label={label.text}
+      aria-pressed={recorder.recording}
+      onClick={recorder.start}
+      onKeyDown={recorder.onKeyDown}
+      onBlur={recorder.cancel}
+    >
+      {chipText(recorder.recording, props.combo, props.empty, props.platform)}
+    </button>
+  );
+}
+
+function SlotNote(props: { recorder: Recording }): ReactElement {
+  const { message, recording, conflict } = props.recorder;
+  const hint = recording && !message ? "Esc cancels. Backspace clears." : (message?.text ?? "");
+
+  return (
+    <p className="shortcut-note" data-kind={message?.kind} role={message ? "alert" : undefined}>
+      {hint}
+      {conflict && (
+        <button type="button" className="shortcut-swap" onClick={props.recorder.swap}>
+          Swap with {props.recorder.conflictLabel}
+        </button>
+      )}
+    </p>
+  );
+}
+
 export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
   const labelId = useId();
   const { bindings, problems } = useShortcutBindings();
-  const recorder = useShortcutRecording(props.id);
+  const first = useShortcutRecording(props.id);
+  const second = useShortcutRecording(secondSlot(props.id));
   const action = actionById(props.id);
 
   if (!action) {
@@ -39,47 +89,50 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
 
   const env = currentShortcutEnv();
   const combo = bindings.get(props.id) ?? null;
-  const problem = problems.find((each) => each.id === props.id);
-  const { message, recording } = recorder;
-  const hint = recording && !message ? "Esc cancels. Backspace clears." : (message?.text ?? "");
+  const other = bindings.get(secondSlot(props.id)) ?? null;
+  const changed =
+    isChanged(combo, defaultCombo(action, env.platform)) ||
+    isChanged(other, defaultSecond(action, env.platform));
+  const slotProblems = problems.filter((each) => slotAction(each.id)?.id === props.id);
 
   return (
     <div className="shortcut-picker" data-testid={`shortcut-${props.id}`}>
       <span id={labelId} className="shortcut-label">
         {action.label}
         {action.hold && <span className="shortcut-tag">Hold</span>}
-        {isAppOnly(combo, env) && <span className="visually-hidden">, {BROWSER_NOTE}</span>}
+        {(isAppOnly(combo, env) || isAppOnly(other, env)) && (
+          <span className="visually-hidden">, {BROWSER_NOTE}</span>
+        )}
       </span>
-      <button
-        type="button"
-        className="shortcut-chip"
-        aria-labelledby={labelId}
-        aria-pressed={recording}
-        onClick={recorder.start}
-        onKeyDown={recorder.onKeyDown}
-        onBlur={recorder.cancel}
-      >
-        {chipText(recording, combo, env.platform)}
-      </button>
-      {isChanged(combo, action, env.platform) && (
-        <button type="button" className="shortcut-reset" onClick={recorder.reset}>
+      <SlotChip
+        recorder={first}
+        combo={combo}
+        empty="Unassigned"
+        platform={env.platform}
+        label={{ id: labelId }}
+      />
+      {pairable(props.id) && (
+        <SlotChip
+          recorder={second}
+          combo={other}
+          empty="Add key"
+          platform={env.platform}
+          label={{ text: `${action.label}, second key` }}
+        />
+      )}
+      {changed && (
+        <button type="button" className="shortcut-reset" onClick={first.reset}>
           Reset
         </button>
       )}
-      <p className="shortcut-note" data-kind={message?.kind} role={message ? "alert" : undefined}>
-        {hint}
-        {recorder.conflict && (
-          <button type="button" className="shortcut-swap" onClick={recorder.swap}>
-            Swap with {recorder.conflictLabel}
-          </button>
-        )}
-      </p>
-      {problem && (
-        <p className="shortcut-note" data-kind="error" role="alert">
+      <SlotNote recorder={first} />
+      <SlotNote recorder={second} />
+      {slotProblems.map((problem) => (
+        <p key={problem.id} className="shortcut-note" data-kind="error" role="alert">
           {problem.reason}
-          {combo !== null && "; using the default."}
+          {problem.id === props.id && combo !== null && "; using the default."}
         </p>
-      )}
+      ))}
     </div>
   );
 }

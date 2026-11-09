@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { deviceStorage } from "../settings/device-storage.ts";
 import { createDeviceStore } from "../settings/device-setting-store.ts";
-import type { ActionId } from "./shortcut-actions.ts";
+import type { SlotId } from "./shortcut-actions.ts";
 import type { CollisionEnv } from "./shortcut-collision.ts";
 import { IS_MAC } from "./shortcut-platform.ts";
 import {
@@ -31,7 +31,7 @@ export function useShortcutBindings(): Loaded {
   return useSyncExternalStore(store.subscribe, store.get);
 }
 
-export async function resetShortcut(id: ActionId): Promise<SaveResult> {
+export async function resetShortcut(id: SlotId): Promise<SaveResult> {
   const result = await persisted(deviceStorage(), () =>
     resetBinding(deviceStorage(), id, currentShortcutEnv()),
   );
@@ -53,7 +53,7 @@ export async function resetAllShortcuts(): Promise<SaveResult> {
   return result;
 }
 
-export async function swapShortcut(id: ActionId, text: string): Promise<SaveResult> {
+export async function swapShortcut(id: SlotId, text: string): Promise<SaveResult> {
   const result = await persisted(deviceStorage(), () =>
     swapBinding(deviceStorage(), id, text, currentShortcutEnv()),
   );
@@ -66,7 +66,7 @@ export async function swapShortcut(id: ActionId, text: string): Promise<SaveResu
 }
 
 /* text null clears the binding to Unassigned */
-export async function saveShortcut(id: ActionId, text: string | null): Promise<SaveResult> {
+export async function saveShortcut(id: SlotId, text: string | null): Promise<SaveResult> {
   const result = await persisted(deviceStorage(), () =>
     saveBinding(deviceStorage(), id, text, currentShortcutEnv()),
   );

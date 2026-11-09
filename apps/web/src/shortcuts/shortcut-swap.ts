@@ -1,4 +1,4 @@
-import { actionById, type ActionId } from "./shortcut-actions.ts";
+import { slotAction, type SlotId } from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { readSaved, writeSaved, type ShortcutStorage } from "./shortcut-storage.ts";
@@ -8,13 +8,13 @@ import { carryUnassigned } from "./shortcut-new-defaults.ts";
 /* owner moves to this action's previous key, atomically */
 export function swapBinding(
   storage: ShortcutStorage | null,
-  id: ActionId,
+  id: SlotId,
   text: string,
   env: CollisionEnv,
 ): SaveResult {
   const parsed = parseCombo(text, env.platform);
 
-  if (!parsed.ok || storage === null || !actionById(id)) {
+  if (!parsed.ok || storage === null || !slotAction(id)) {
     return {
       ok: false,
       reason: parsed.ok ? "Shortcuts cannot be saved here" : parsed.reason,

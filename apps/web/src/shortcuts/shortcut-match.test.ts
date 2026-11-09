@@ -160,11 +160,8 @@ test("ctrl enter and cmd enter both flip on a mac, only ctrl elsewhere", () => {
   assert.equal(matchesAction(cmd, "composer.flip", defaultBindings("other")), false);
 });
 
-test("a rebound flip drops the second combo", () => {
+test("a rebound flip keeps its own second combo", () => {
   const moved = rebound("mac", "composer.flip", "Mod+Shift+Enter");
 
-  assert.equal(
-    matchesAction(event({ key: "Enter", ctrlKey: true }), "composer.flip", moved),
-    false,
-  );
+  assert.equal(matchesAction(event({ key: "Enter", ctrlKey: true }), "composer.flip", moved), true);
 });

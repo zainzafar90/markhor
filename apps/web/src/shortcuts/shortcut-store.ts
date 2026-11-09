@@ -1,4 +1,13 @@
-import { actionById, defaultBindings, type ActionId, type Bindings } from "./shortcut-actions.ts";
+import {
+  defaultBindings,
+  isSecond,
+  pairable,
+  secondSlot,
+  slotAction,
+  toSlot,
+  type Bindings,
+  type SlotId,
+} from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { settleBindings, type Candidate } from "./shortcut-settle.ts";
@@ -21,28 +30,28 @@ export type Loaded = { bindings: Bindings; problems: Problem[] };
 /* by names the action holding the key */
 export type SaveResult =
   | { ok: true; warning?: string }
-  | { ok: false; reason: string; by?: ActionId };
+  | { ok: false; reason: string; by?: SlotId };
 
 function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candidate[] {
   const out: Candidate[] = [];
 
   for (const [id, text] of Object.entries(saved)) {
-    const action = actionById(id);
+    const slot = toSlot(id);
 
-    if (!action) {
+    if (slot === null) {
       problems.push({ id, reason: "Not a Markhor shortcut" });
       continue;
     }
 
     if (text === null) {
-      out.push({ id: action.id, combo: null });
+      out.push({ id: slot, combo: null });
       continue;
     }
 
     const parsed = parseCombo(text, env.platform);
 
     if (parsed.ok) {
-      out.push({ id: action.id, combo: parsed.combo });
+      out.push({ id: slot, combo: parsed.combo });
     } else {
       problems.push({ id, reason: parsed.reason });
     }
@@ -88,24 +97,26 @@ export function brokenBy(before: Saved, after: Saved, env: CollisionEnv): Proble
 
 export function resetBinding(
   storage: ShortcutStorage | null,
-  id: ActionId,
+  slot: SlotId,
   env: CollisionEnv,
 ): SaveResult {
   const read = readSaved(storage);
+  const id = slotAction(slot)?.id;
 
-  if (storage === null || read.kind === "bad") {
+  if (storage === null || read.kind === "bad" || id === undefined) {
     return { ok: false, reason: UNREADABLE };
   }
 
   const before = carryUnassigned(read.saved, loadBindings(storage, env).bindings);
 
-  if (!(id in before)) {
+  if (!(id in before) && !(secondSlot(id) in before)) {
     return { ok: true };
   }
 
   const saved = { ...before };
 
   delete saved[id];
+  delete saved[secondSlot(id)];
 
   const broken = brokenBy(before, saved, env);
 
@@ -128,12 +139,16 @@ export function resetAllBindings(storage: ShortcutStorage | null): SaveResult {
 /* text null clears to unassigned */
 export function saveBinding(
   storage: ShortcutStorage | null,
-  id: ActionId,
+  id: SlotId,
   text: string | null,
   env: CollisionEnv,
 ): SaveResult {
-  const action = actionById(id);
+  const action = slotAction(id);
   const parsed = text === null ? null : parseCombo(text, env.platform);
+
+  if (action && isSecond(id) && !pairable(action.id)) {
+    return { ok: false, reason: "This shortcut takes one key" };
+  }
 
   if (!action || storage === null || (parsed && !parsed.ok)) {
     return {

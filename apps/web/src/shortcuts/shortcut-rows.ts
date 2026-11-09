@@ -1,6 +1,8 @@
 import {
   ACTIONS,
   defaultCombo,
+  defaultSecond,
+  secondSlot,
   type Action,
   type Bindings,
   type Group,
@@ -13,8 +15,10 @@ import { reservedKey } from "./shortcut-reserved.ts";
 type ShortcutRow = {
   action: Action;
   combo: Combo | null;
+  second: Combo | null;
   /* empty when unassigned */
   keys: string;
+  secondKeys: string;
   changed: boolean;
   appOnly: boolean;
 };
@@ -44,13 +48,18 @@ export function isAppOnly(combo: Combo | null, env: CollisionEnv): boolean {
 export function shortcutRows(bindings: Bindings, env: CollisionEnv): ShortcutRow[] {
   return ACTIONS.map((action) => {
     const combo = bindings.get(action.id) ?? null;
+    const second = bindings.get(secondSlot(action.id)) ?? null;
 
     return {
       action,
       combo,
+      second,
       keys: combo ? comboLabel(combo, env.platform) : "",
-      changed: isChanged(combo, defaultCombo(action, env.platform)),
-      appOnly: isAppOnly(combo, env),
+      secondKeys: second ? comboLabel(second, env.platform) : "",
+      changed:
+        isChanged(combo, defaultCombo(action, env.platform)) ||
+        isChanged(second, defaultSecond(action, env.platform)),
+      appOnly: isAppOnly(combo, env) || isAppOnly(second, env),
     };
   });
 }
@@ -83,12 +92,20 @@ function matchesToken(row: ShortcutRow, token: string): boolean {
   if (symbols.length > 0) {
     const rest = [...token].filter((char) => !SYMBOLS.includes(char)).join("");
 
-    return (
-      symbols.every((symbol) => row.keys.includes(symbol)) && row.keys.toLowerCase().endsWith(rest)
+    return [row.keys, row.secondKeys].some(
+      (keys) =>
+        symbols.every((symbol) => keys.includes(symbol)) && keys.toLowerCase().endsWith(rest),
     );
   }
 
-  const haystack = [row.action.label, row.action.group, row.keys, modifierWords(row.combo)];
+  const haystack = [
+    row.action.label,
+    row.action.group,
+    row.keys,
+    row.secondKeys,
+    modifierWords(row.combo),
+    modifierWords(row.second),
+  ];
 
   return haystack.join(" ").toLowerCase().includes(token);
 }

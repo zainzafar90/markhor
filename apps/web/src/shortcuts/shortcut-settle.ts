@@ -1,13 +1,13 @@
-import { defaultBindings, type ActionId, type Bindings } from "./shortcut-actions.ts";
+import { defaultBindings, isSecond, type Bindings, type SlotId } from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
-import type { Combo } from "./shortcut-combo.ts";
+import { sameCombo, type Combo } from "./shortcut-combo.ts";
 
-export type Candidate = { id: ActionId; combo: Combo | null };
+export type Candidate = { id: SlotId; combo: Combo | null };
 
-type Refused = { id: ActionId; reason: string };
+type Refused = { id: SlotId; reason: string };
 
 function firstRefusal(
-  kept: ReadonlyMap<ActionId, Combo | null>,
+  kept: ReadonlyMap<SlotId, Combo | null>,
   bindings: Bindings,
   env: CollisionEnv,
 ): Refused | null {
@@ -22,13 +22,27 @@ function firstRefusal(
   return null;
 }
 
+/* a saved key outranks an unsaved second default */
+export function yielding(defaults: Bindings, kept: ReadonlyMap<SlotId, Combo | null>): Bindings {
+  const saved = [...kept.values()];
+
+  return new Map(
+    [...defaults].filter(
+      ([slot, combo]) =>
+        kept.has(slot) ||
+        !isSecond(slot) ||
+        !saved.some((each) => each !== null && combo !== null && sameCombo(each, combo)),
+    ),
+  );
+}
+
 /* bad keys revert to default; repeat until stable */
 export function settleBindings(
   candidates: Candidate[],
   env: CollisionEnv,
 ): { bindings: Bindings; refused: Refused[] } {
-  const defaults = defaultBindings(env.platform);
   const kept = new Map(candidates.map((each) => [each.id, each.combo]));
+  const defaults = yielding(defaultBindings(env.platform), kept);
   const refused: Refused[] = [];
 
   for (let round = 0; round <= candidates.length; round += 1) {
