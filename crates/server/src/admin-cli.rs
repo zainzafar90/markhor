@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use clap::{Args, Subcommand};
 
 use crate::access::device_cli::{DeviceCommand, run_device};
+use crate::access::pair_terminal_choice::{ask_on_terminal, choice_of, grant_for};
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
 use crate::acp::cli::{AcpCommand, run_acp};
 use crate::peer::cli::{PeerCommand, run_peer};
@@ -66,20 +67,33 @@ pub struct PairArgs {
         help = "Shown by markhor device list"
     )]
     pub name: String,
+    #[arg(
+        long,
+        conflicts_with = "no_terminal",
+        help = "turn the terminal on for it"
+    )]
+    pub terminal: bool,
+    #[arg(long, help = "leave the terminal off without asking")]
+    pub no_terminal: bool,
 }
 
 pub fn run_admin(command: AdminCommand) -> Result<String, String> {
     match command {
         AdminCommand::Backup(args) => backup(args),
         AdminCommand::Restore(args) => restore(args),
-        AdminCommand::Pair(args) => {
-            resolve_data_dir(args.data_dir).and_then(|dir| pair_url(&dir, &args.host, &args.name))
-        }
+        AdminCommand::Pair(args) => pair(args),
         AdminCommand::Device(command) => run_device(command),
         AdminCommand::Peer(command) => run_peer(command),
         AdminCommand::Acp(command) => run_acp(command),
         AdminCommand::Rebuild(args) => rebuild(args),
     }
+}
+
+fn pair(args: PairArgs) -> Result<String, String> {
+    let data_dir = resolve_data_dir(args.data_dir)?;
+    let grant = grant_for(choice_of(args.terminal, args.no_terminal), ask_on_terminal)?;
+
+    pair_url(&data_dir, &args.host, &args.name, grant)
 }
 
 fn rebuild(args: RebuildArgs) -> Result<String, String> {
