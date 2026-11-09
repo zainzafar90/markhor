@@ -5,7 +5,7 @@ use markhor_contract::subagent_update::SubagentUpdate;
 
 pub type Ready = (String, SubagentFacts);
 
-/* writes only on a new step or a status change */
+/* writes on new step or status change */
 #[derive(Default)]
 pub struct SubagentHold {
     known: HashMap<String, SubagentFacts>,

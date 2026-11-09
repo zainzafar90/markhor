@@ -11,7 +11,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 
-/* rides the Agent call's own event; readers need no new type */
+/* rides Agent call event; no new type */
 pub fn record_subagent(
     conn: &Connection,
     scope: &RunScope,
