@@ -1,9 +1,11 @@
 use markhor_contract::adapter::{AdapterNote, AdapterNotes};
 use markhor_contract::ids::ConversationId;
+use markhor_contract::subagent_update::SubagentUpdate;
 
 use crate::agent_process::Carry;
 use crate::drive::is_plan_tool;
 use crate::parked_tool_text::parked_tool_text;
+use crate::subagent_tasks::SubagentTasks;
 use crate::wire::{Frame, parse_frame};
 
 /* where a parked agent's own replies go */
@@ -17,6 +19,7 @@ pub struct WakeReplies {
 pub struct Observed {
     pub reply: Option<String>,
     pub tools: Vec<String>,
+    pub subagents: Vec<SubagentUpdate>,
 }
 
 impl WakeReplies {
@@ -40,7 +43,15 @@ impl WakeReplies {
                 text,
             });
 
-        for note in replies.chain(calls) {
+        let children = observed
+            .subagents
+            .into_iter()
+            .map(|update| AdapterNote::ParkedSubagent {
+                conversation_id,
+                update,
+            });
+
+        for note in replies.chain(calls).chain(children) {
             if notes.send(note).await.is_err() {
                 tracing::warn!(%conversation_id, "parked note had no listener");
             }
@@ -107,6 +118,7 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
             return Observed {
                 reply: (!text.trim().is_empty()).then_some(text),
                 tools,
+                ..Observed::default()
             };
         }
         Frame::User(message) => {
@@ -122,6 +134,12 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
             carry.wake_open = true;
         }
         Frame::StreamEvent(_) => carry.wake_open = true,
+        Frame::System(system) => {
+            return Observed {
+                subagents: SubagentTasks::parked(&system).into_iter().collect(),
+                ..Observed::default()
+            };
+        }
         _ => {}
     }
 

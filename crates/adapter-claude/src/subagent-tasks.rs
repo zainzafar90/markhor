@@ -36,6 +36,18 @@ impl SubagentTasks {
         vec![AdapterEvent::Subagent(update(task, status))]
     }
 
+    /* parked: no turn state; the server drops non-agents */
+    pub fn parked(system: &SystemFrame) -> Option<SubagentUpdate> {
+        let task = &system.task;
+        let status = match system.subtype.as_str() {
+            "task_progress" => SubagentStatus::Running,
+            "task_notification" => ended_status(&task.status),
+            _ => return None,
+        };
+
+        Some(update(task, status))
+    }
+
     pub fn calls(&mut self, message: &MessageFrame) -> Vec<AdapterEvent> {
         message
             .message

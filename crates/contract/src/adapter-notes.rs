@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::ids::ConversationId;
+use crate::subagent_update::SubagentUpdate;
 
 /* told outside any turn */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +22,11 @@ pub enum AdapterNote {
     ParkedToolCall {
         conversation_id: ConversationId,
         text: String,
+    },
+    /* a background child moved after its turn ended */
+    ParkedSubagent {
+        conversation_id: ConversationId,
+        update: SubagentUpdate,
     },
 }
 

@@ -1,6 +1,7 @@
 use std::fmt::Debug;
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::subagent_update::SubagentStatus;
 use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Metadata, Subscriber};
@@ -76,4 +77,18 @@ fn parked_output_is_logged_by_id_without_its_content() {
     }
 
     assert!(!carry.wake_open);
+}
+
+#[test]
+fn a_parked_task_frame_is_told_as_a_child_update() {
+    let mut carry = Carry::default();
+    let frame = r#"{"type":"system","subtype":"task_notification","task_id":"a1","tool_use_id":"toolu_1","status":"completed","summary":"CHILD_DONE"}"#;
+    let seen = observe_parked(&mut carry, frame);
+    let [update] = seen.subagents.as_slice() else {
+        panic!("no update: {seen:?}");
+    };
+
+    assert_eq!(update.tool_id, "toolu_1");
+    assert_eq!(update.status, SubagentStatus::Completed);
+    assert_eq!(update.summary.as_deref(), Some("CHILD_DONE"));
 }
