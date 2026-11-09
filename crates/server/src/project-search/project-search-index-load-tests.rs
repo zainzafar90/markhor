@@ -101,6 +101,30 @@ fn an_unchanged_file_is_reused_and_a_changed_one_is_read_again() {
 }
 
 #[test]
+fn a_folder_swapped_for_an_outside_link_after_a_read_is_never_followed() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    std::fs::create_dir(root.join("real")).unwrap();
+    std::fs::write(root.join("real/a.txt"), "in\n").unwrap();
+    std::fs::write(root.join("real/b.txt"), "in\n").unwrap();
+    std::fs::write(outside.path().join("b.txt"), "secret\n").unwrap();
+
+    let mut safe = Safe::open(root).unwrap();
+
+    assert!(read_rel(&mut safe, "real/a.txt").is_some());
+
+    std::fs::rename(root.join("real"), root.join("moved")).unwrap();
+    symlink(outside.path(), root.join("real")).unwrap();
+
+    assert_ne!(
+        read_rel(&mut safe, "real/b.txt").as_deref(),
+        Some(&b"secret\n"[..])
+    );
+}
+
+#[test]
 fn a_missing_folder_is_an_error_not_an_empty_index() {
     let dir = tempfile::tempdir().unwrap();
     let gone = dir.path().join("gone");

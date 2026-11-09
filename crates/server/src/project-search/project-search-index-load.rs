@@ -1,11 +1,11 @@
 use std::collections::HashMap;
-use std::fs::OpenOptions;
+use std::fs::File;
 use std::io::Read;
-use std::os::unix::fs::OpenOptionsExt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 use crate::project_search::index_entry::{Budget, Entry, Index, MAX_FILE_BYTES};
+use crate::project_search::index_safe::Safe;
 
 /* git's own test for a binary file */
 const BINARY_PROBE: usize = 8000;
@@ -21,58 +21,12 @@ pub enum LoadFailed {
     TimedOut,
 }
 
-/* symlinked folders may not lead outside root */
-pub struct Safe {
-    root: PathBuf,
-    seen: HashMap<String, bool>,
-}
-
-impl Safe {
-    pub fn open(root: &Path) -> Result<Self, LoadFailed> {
-        let root = std::fs::canonicalize(root).map_err(|_| LoadFailed::RootGone)?;
-
-        Ok(Self {
-            root,
-            seen: HashMap::new(),
-        })
-    }
-
-    pub fn fork(&self) -> Self {
-        Self {
-            root: self.root.clone(),
-            seen: HashMap::new(),
-        }
-    }
-
-    pub fn allows(&mut self, rel: &str) -> bool {
-        let Some((parent, _)) = rel.rsplit_once('/') else {
-            return true;
-        };
-
-        if let Some(known) = self.seen.get(parent) {
-            return *known;
-        }
-
-        let inside = std::fs::canonicalize(self.root.join(parent))
-            .is_ok_and(|real| real.starts_with(&self.root));
-
-        self.seen.insert(parent.to_owned(), inside);
-
-        inside
-    }
-}
-
 pub fn is_binary(bytes: &[u8]) -> bool {
     bytes[..bytes.len().min(BINARY_PROBE)].contains(&0)
 }
 
 /* regular, non-symlink, text-only, under the cap */
-pub fn read_text(path: &Path) -> Option<Vec<u8>> {
-    let file = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(path)
-        .ok()?;
+pub fn read_text(file: File) -> Option<Vec<u8>> {
     let meta = file.metadata().ok()?;
 
     if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
@@ -93,31 +47,20 @@ pub fn unchanged(root: &Path, entry: &Entry) -> bool {
     })
 }
 
-pub fn read_rel(root: &Path, safe: &mut Safe, rel: &str) -> Option<Vec<u8>> {
-    safe.allows(rel).then(|| read_text(&root.join(rel)))?
+pub fn read_rel(safe: &mut Safe, rel: &str) -> Option<Vec<u8>> {
+    read_text(safe.open_file(rel)?)
 }
 
-fn load_one(
-    root: &Path,
-    safe: &mut Safe,
-    rel: &str,
-    budget: &Budget,
-    old: Option<&Entry>,
-) -> Option<Entry> {
-    if !safe.allows(rel) {
+fn load_one(safe: &mut Safe, rel: &str, budget: &Budget, old: Option<&Entry>) -> Option<Entry> {
+    let meta = safe.stat(rel)?;
+
+    if !meta.is_file || meta.len > MAX_FILE_BYTES {
         return None;
     }
 
-    let path = root.join(rel);
-    let meta = std::fs::symlink_metadata(&path).ok()?;
+    let modified = meta.modified;
 
-    if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
-        return None;
-    }
-
-    let modified = meta.modified().ok();
-
-    if let Some(old) = old.filter(|old| old.size == meta.len() && old.modified == modified) {
+    if let Some(old) = old.filter(|old| old.size == meta.len && old.modified == modified) {
         let mut kept = old.clone();
 
         if kept
@@ -131,16 +74,16 @@ fn load_one(
         return Some(kept);
     }
 
-    if !usize::try_from(meta.len()).is_ok_and(|len| budget.has(len)) {
+    if !usize::try_from(meta.len).is_ok_and(|len| budget.has(len)) {
         return Some(Entry {
             path: rel.into(),
-            size: meta.len(),
+            size: meta.len,
             modified,
             text: None,
         });
     }
 
-    let bytes = read_text(&path)?;
+    let bytes = read_text(safe.open_file(rel)?)?;
     let size = bytes.len() as u64;
     let text = budget.take(bytes.len()).then(|| Arc::from(bytes));
 
@@ -167,25 +110,25 @@ pub fn load_all(
     let size = paths.len().div_ceil(threads.min(MAX_THREADS)).max(1);
 
     std::thread::scope(|scope| {
-        let workers: Vec<_> = paths
+        let workers = paths
             .chunks(size)
             .map(|chunk| {
                 let previous = &previous;
-                let mut safe = base.fork();
+                let mut safe = base.fork()?;
 
-                scope.spawn(move || {
+                Ok(scope.spawn(move || {
                     chunk
                         .iter()
                         .take_while(|_| !budget.expired())
                         .filter_map(|rel| {
                             let old = previous.get(rel.as_str()).copied();
 
-                            load_one(root, &mut safe, rel, budget, old)
+                            load_one(&mut safe, rel, budget, old)
                         })
                         .collect::<Vec<_>>()
-                })
+                }))
             })
-            .collect();
+            .collect::<Result<Vec<_>, LoadFailed>>()?;
         let mut entries = Vec::with_capacity(paths.len());
 
         for worker in workers {

@@ -153,6 +153,25 @@ impl Dir {
         open_at(self.fd.as_fd(), name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(File::from)
     }
 
+    /* the entry itself, never what a link points at */
+    pub fn lstat(&self, name: &OsStr) -> io::Result<libc::stat> {
+        let name = name_bytes(name)?;
+        /* SAFETY: stat is plain data; zero is valid */
+        let mut found: libc::stat = unsafe { std::mem::zeroed() };
+
+        /* SAFETY: name is NUL-terminated; found is writable */
+        checked(unsafe {
+            libc::fstatat(
+                self.fd.as_raw_fd(),
+                name.as_ptr(),
+                &mut found,
+                libc::AT_SYMLINK_NOFOLLOW,
+            )
+        })?;
+
+        Ok(found)
+    }
+
     /* a planted link or file makes this fail */
     pub fn create_new(&self, name: &OsStr, mode: u32) -> io::Result<File> {
         let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL;

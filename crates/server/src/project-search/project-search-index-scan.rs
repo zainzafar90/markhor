@@ -6,8 +6,9 @@ use regex_automata::meta::Cache;
 
 use crate::git::capped::Flow;
 use crate::project_search::index_entry::{Entry, Index};
-use crate::project_search::index_load::{Safe, read_rel, unchanged};
+use crate::project_search::index_load::{read_rel, unchanged};
 use crate::project_search::index_match::Matcher;
+use crate::project_search::index_safe::Safe;
 use crate::project_search::parse::{MAX_COUNT, Record};
 
 /* clock and cancel flag checked per this many */
@@ -86,7 +87,7 @@ fn file_records(entry: &Entry, ctx: &Scan, safe: &mut Safe, cache: &mut Cache) -
             text
         }
         _ => {
-            let Some(bytes) = read_rel(ctx.root, safe, &entry.path) else {
+            let Some(bytes) = read_rel(safe, &entry.path) else {
                 return Vec::new();
             };
 

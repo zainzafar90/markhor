@@ -3,6 +3,7 @@ use std::time::Duration;
 use super::*;
 use crate::project_search::index_entry::Budget;
 use crate::project_search::index_load::load_all;
+use crate::project_search::index_safe::Safe;
 use crate::project_search::request::SearchRequest;
 
 fn request(text: &str) -> SearchRequest {
