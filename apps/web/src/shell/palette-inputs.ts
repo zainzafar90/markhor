@@ -20,5 +20,7 @@ export type PaletteInputs = {
   showView(view: MainView): void;
   setDialog(dialog: ShellDialog): void;
   togglePanel(): void;
+  canReopen: boolean;
+  reopenClosed(): void;
   closeDrawer(): void;
 };

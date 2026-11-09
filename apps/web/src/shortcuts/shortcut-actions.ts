@@ -25,6 +25,7 @@ export type ActionId =
   | "dictation.hold"
   | "voice.mode"
   | "panel.details"
+  | "panel.reopen"
   | "settings.open"
   | "usage.island"
   | "deck.wall"
@@ -91,6 +92,7 @@ export const ACTIONS: readonly Action[] = [
   },
   press("voice.mode", "Voice mode", "Voice", "global", "Mod+Shift+U"),
   press("panel.details", "Details panel", "Panels", "global", "Mod+I"),
+  press("panel.reopen", "Reopen closed panel", "Panels", "global", "Mod+Alt+R"),
   press("settings.open", "Settings", "Panels", "global", "Mod+Comma"),
   press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
   press("deck.wall", "Deck wall", "Panels", "global", "Mod+Shift+D"),

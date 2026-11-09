@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useSyncExternalStore, type ReactElement } from "react";
 
 import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
@@ -13,6 +13,7 @@ import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts
 import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
+import { snoozeAfter, snoozeDurationLabel, snoozePresetStore } from "./snooze-presets.ts";
 
 /* a live worktree is normal; stay quiet */
 const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
@@ -23,13 +24,16 @@ const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
   unknown: null,
 };
 
-const SNOOZE_LABEL: Record<SnoozePreset, string> = {
-  hour: "Snooze for 1 hour",
+const SNOOZE_LABEL: Record<Exclude<SnoozePreset, "hour">, string> = {
   tomorrow: "Snooze until tomorrow",
   activity: "Snooze until new output",
 };
 
-function markItems(row: ChatRow, mark: (change: MarkChange) => void): MenuItem[] {
+function markItems(
+  row: ChatRow,
+  durations: readonly number[],
+  mark: (change: MarkChange) => void,
+): MenuItem[] {
   if (!row.known) {
     return [];
   }
@@ -45,10 +49,15 @@ function markItems(row: ChatRow, mark: (change: MarkChange) => void): MenuItem[]
     return [pin, { id: "wake", label: "Unsnooze", run: () => mark({ mark: "wake" }) }];
   }
 
-  const presets: SnoozePreset[] = ["hour", "tomorrow", "activity"];
+  const presets = ["tomorrow", "activity"] as const;
 
   return [
     pin,
+    ...durations.map((minutes) => ({
+      id: `snooze-${minutes}m`,
+      label: `Snooze for ${snoozeDurationLabel(minutes)}`,
+      run: () => mark({ mark: "snooze", until: snoozeAfter(minutes, Date.now()) }),
+    })),
     ...presets.map((preset) => ({
       id: `snooze-${preset}`,
       label: SNOOZE_LABEL[preset],
@@ -105,6 +114,7 @@ export function ChatRowLine(props: {
   agentChild?: AgentChild;
 }): ReactElement {
   const actions = useSidebarActions();
+  const durations = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
   const { row } = props;
   const current = row.id === actions.selected;
   const { environment } = useSyncSnapshot();
@@ -118,7 +128,7 @@ export function ChatRowLine(props: {
       current={current}
       onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
       onArchive={row.known ? () => actions.archive(row) : null}
-      marks={markItems(row, (change) => actions.mark(row, change))}
+      marks={markItems(row, durations, (change) => actions.mark(row, change))}
       onSelect={() => actions.select(row.id)}
       onPreload={() => actions.preload(row)}
       onLeave={() => actions.leave(row)}

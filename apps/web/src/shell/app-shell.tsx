@@ -167,6 +167,8 @@ export function AppShell(props: {
           showView,
           setDialog,
           togglePanel: panel.togglePanel,
+          canReopen: panel.canReopen,
+          reopenClosed: panel.reopenClosed,
           closeDrawer,
         }}
         onClose={() => setPaletteOpen(false)}
