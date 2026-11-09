@@ -13,9 +13,9 @@ pub const UNREADABLE: &str = "Saved messages could not be read. Sending is pause
 
 pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
     ctx.session.register_chat(ctx);
+    seed_retried(ctx);
     ctx.paint_cache();
     seed_pending(ctx);
-    seed_retried(ctx);
 
     let weak = Arc::downgrade(ctx);
 

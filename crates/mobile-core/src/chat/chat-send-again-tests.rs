@@ -172,3 +172,37 @@ async fn after_a_relaunch_a_retried_message_shows_no_retry_link() {
 
     assert_eq!(shown, Some(SendState::Sent));
 }
+
+#[tokio::test(start_paused = true)]
+async fn cached_rows_show_no_retry_link_for_an_already_retried_message() {
+    let rig = rig(again);
+    let failed = CommandId::new_v7();
+
+    server_has(&rig, failed, "build it", CommandStatus::Failed);
+    rig.ctx
+        .resolve_real(&failed.to_string(), SendResolution::Retry)
+        .await
+        .unwrap();
+
+    let epoch = rig.session.lock().epoch;
+
+    rig.session.chat_cache.begin(epoch);
+    rig.ctx.save_cache();
+
+    let file = rig.dir.path().join("chat-blocks.json");
+
+    while !file.exists() {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+
+    let reopened = open(rig.session.clone(), CHAT).unwrap();
+    let shown = match reopened.lock().rows.get(&format!("cmd:{failed}")) {
+        Some(row) => match &row.body {
+            RowBody::User { state, .. } => Some(*state),
+            _ => None,
+        },
+        None => None,
+    };
+
+    assert_eq!(shown, Some(SendState::Sent), "before any page fetch");
+}
