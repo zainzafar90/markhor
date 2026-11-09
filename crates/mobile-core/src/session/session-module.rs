@@ -135,3 +135,6 @@ mod session_gate_race_tests;
 #[cfg(test)]
 #[path = "session-stale-callback-tests.rs"]
 mod session_stale_callback_tests;
+#[cfg(test)]
+#[path = "session-ticket-tests.rs"]
+mod session_ticket_tests;

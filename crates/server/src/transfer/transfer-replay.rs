@@ -33,6 +33,7 @@ pub fn apply_moved_in(
             stage: MoveStage::Moved,
             machine: moved.source_name.clone(),
             other_conversation_id: Some(moved.source_conversation_id),
+            branch_note: None,
         },
     )
 }
@@ -51,6 +52,7 @@ pub fn apply_moved_out(
             stage: MoveStage::Moved,
             machine: moved.target_name.clone(),
             other_conversation_id: Some(moved.target_conversation_id),
+            branch_note: None,
         },
     )
 }

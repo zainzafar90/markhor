@@ -1,6 +1,8 @@
 use markhor_contract::attachment::{AttachmentKind, AttachmentStatus, NewAttachment, UploadState};
 use markhor_contract::ids::{AttachmentId, ConversationId};
+use std::sync::Arc;
 
+use crate::access::rate_limit::RateLimiter;
 use crate::attachment::budget::UploadBudget;
 use crate::attachment::files::{AttachmentDir, blocking};
 use crate::attachment::input::{same_file, validate_new};
@@ -15,6 +17,7 @@ pub struct Uploads {
     pub store: Store,
     pub dir: AttachmentDir,
     pub budget: UploadBudget,
+    pub chunk_limiter: Arc<RateLimiter>,
 }
 
 impl Uploads {
@@ -23,6 +26,7 @@ impl Uploads {
             store,
             dir,
             budget: UploadBudget::new(),
+            chunk_limiter: Arc::new(RateLimiter::for_chunk_puts()),
         }
     }
 

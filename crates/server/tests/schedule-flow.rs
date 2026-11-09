@@ -159,4 +159,5 @@ async fn run_now_sends_the_prompt_once_and_reports_done_after_the_turn() {
         "a retry after the run ended resent"
     );
     assert!(task(&client, TASK).await["last_run"]["state"] == "done");
+    assert!(task(&client, TASK).await["moved_on_seq"].is_null());
 }

@@ -5,8 +5,9 @@ use std::time::Duration;
 
 use markhor_contract::ids::ConversationId;
 
+use crate::cache::cache_outbox::Phase;
 use crate::cache::cache_outbox::StoredSend;
-use crate::chat::chat_delivery_kit::{ORIGIN, command};
+use crate::chat::chat_delivery_kit::{ORIGIN, command, down, exhaust, rig};
 use crate::session::session_core::Session;
 use crate::session::session_pairing_kit::{Gate, old_pairing, session_with};
 
@@ -93,4 +94,28 @@ fn the_delivery_worker_and_the_claim_fence_never_deadlock() {
 
         stop.store(true, Ordering::SeqCst);
     });
+}
+
+#[tokio::test(start_paused = true)]
+async fn wake_and_hold_take_deliveries_before_the_outbox() {
+    let rig = rig(|_, _| down());
+
+    rig.ctx.queue_pending(command("one")).unwrap();
+    exhaust().await;
+
+    assert!(rig.posts() > 0);
+    assert_eq!(
+        rig.session.outbox.pending(ORIGIN).unwrap()[0].phase,
+        Phase::Held
+    );
+}
+
+#[tokio::test]
+#[should_panic(expected = "deliveries taken while the outbox lock is held")]
+async fn taking_deliveries_under_the_outbox_lock_is_caught() {
+    let dir = tempfile::tempdir().unwrap();
+    let session = session_with(&Gate::holding(&old_pairing()), &dir, None);
+    let _outbox = session.outbox.lock();
+
+    drop(session.deliveries());
 }

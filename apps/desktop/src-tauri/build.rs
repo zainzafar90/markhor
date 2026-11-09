@@ -19,6 +19,8 @@ fn main() {
         "preview_pop_out",
         "folder_reveal",
         "editor_open",
+        "shell_shortcuts_read",
+        "shell_shortcuts_write",
         "mobile_pair",
         "mobile_page_token",
         "mobile_store_token",

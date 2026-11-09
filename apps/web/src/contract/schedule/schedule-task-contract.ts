@@ -28,6 +28,8 @@ export type ScheduleTaskView = {
   paused_reason: string | null;
   catch_up_minutes: number;
   limit_guard_percent: number;
+  /* set only on a limit-recovery resume */
+  moved_on_seq: number | null;
   created_at: string;
   last_run: ScheduleRunView | null;
 };
@@ -80,6 +82,7 @@ function readTask(value: unknown, path: string): ScheduleTaskView {
     paused_reason: task.nullableStr("paused_reason"),
     catch_up_minutes: task.uint("catch_up_minutes"),
     limit_guard_percent: task.uint("limit_guard_percent"),
+    moved_on_seq: task.nullableUint("moved_on_seq"),
     created_at: task.str("created_at"),
     last_run: lastRun === null ? null : readScheduleRun(lastRun, `${path}.last_run`),
   };

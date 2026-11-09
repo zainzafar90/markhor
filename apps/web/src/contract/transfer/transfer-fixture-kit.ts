@@ -15,6 +15,7 @@ export const TRANSFER_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-transfer-preview-too-long.json": readTransferPreview,
   "reply-transfer-view.json": readTransferView,
   "transfer-chat-move.json": (value) => readChatMove(value, "chat_move"),
+  "transfer-chat-move-noted.json": (value) => readChatMove(value, "chat_move"),
   "block-agent-switch-moved.json": (value) => readBlock(value, "block"),
 };
 
@@ -36,6 +37,8 @@ export const TRANSFER_SERVER_ONLY: readonly string[] = [
 ];
 
 export const TRANSFER_OPTIONAL: Record<string, readonly string[]> = {
+  "transfer-chat-move-noted.json": ["branch_note"],
+  "transfer-chat-move.json": ["branch_note"],
   "block-agent-switch-moved.json": ["acp_agent", "mode_note", "moved_from"],
   "event-conversation-moved-in.json": ["acp_agent", "mode_note", "moved_from"],
 };

@@ -4,11 +4,11 @@ mod support;
 
 use markhor_contract::ids::TerminalId;
 use markhor_contract::reply::{ErrorCode, ErrorReply};
-use markhor_contract::terminal::{TerminalAccess, TerminalPermission};
+use markhor_contract::terminal::{TerminalAccess, TerminalPermission, TerminalSettings};
 use serde_json::json;
 
 use support::terminal::{Shell, chat, open};
-use support::terminal_world::{device, server, switch};
+use support::terminal_world::{device, server, switch, terminal_client};
 
 #[tokio::test]
 async fn a_new_device_is_refused_a_terminal_until_the_host_turns_it_on() {
@@ -152,4 +152,53 @@ async fn the_sign_in_terminal_sits_behind_the_same_switch_and_needs_a_known_agen
         .await;
 
     assert_eq!(unknown.status, 404, "{}", unknown.body);
+}
+
+#[tokio::test]
+async fn the_login_terminal_needs_the_switch_and_then_opens_with_no_chat() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = device(&server, "phone");
+    let body = json!({
+        "terminal_id": TerminalId::new_v7(),
+        "cols": 80,
+        "rows": 24,
+    });
+    let refused = phone.client.post("/v1/terminals/login", &body).await;
+
+    assert_eq!(refused.status, 403, "{}", refused.body);
+    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
+
+    switch(&server, &phone, "on");
+
+    let opened = phone.client.post("/v1/terminals/login", &body).await;
+
+    assert_eq!(opened.status, 201, "{}", opened.body);
+    assert_eq!(
+        opened.json::<serde_json::Value>()["terminal"]["conversation_id"],
+        json!("00000000-0000-0000-0000-000000000000")
+    );
+}
+
+#[tokio::test]
+async fn the_idle_timeout_defaults_to_twelve_hours_and_a_change_is_kept() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = terminal_client(&server);
+    let first = phone.get("/v1/terminals/settings").await;
+
+    assert_eq!(first.status, 200, "{}", first.body);
+    assert_eq!(first.json::<TerminalSettings>().idle_hours, 12);
+
+    let set = phone
+        .post("/v1/terminals/settings", &json!({ "idle_hours": 48 }))
+        .await;
+    let again = phone.get("/v1/terminals/settings").await;
+    let refused = phone
+        .post("/v1/terminals/settings", &json!({ "idle_hours": 0 }))
+        .await;
+
+    assert_eq!(set.status, 200, "{}", set.body);
+    assert_eq!(again.json::<TerminalSettings>().idle_hours, 48);
+    assert_eq!(refused.status, 400, "{}", refused.body);
 }

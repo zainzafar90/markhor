@@ -1,5 +1,6 @@
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import {
+  agentCommandsKey,
   archivedKey,
   bookmarksKey,
   chatUsageKey,
@@ -37,6 +38,7 @@ const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "pr.updated",
   "message.bookmarked",
   "run.native_turn",
+  "run.commands_changed",
   "schedule.changed",
 ]);
 
@@ -114,6 +116,10 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
     if (event.conversation_id !== null) {
       keys.push(turnDiffsKey(envKey, event.conversation_id));
     }
+  }
+
+  if (event.type === "run.commands_changed" && event.conversation_id !== null) {
+    keys.push(agentCommandsKey(envKey, event.conversation_id));
   }
 
   if (event.type === "schedule.changed") {

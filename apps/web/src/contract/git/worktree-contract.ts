@@ -45,6 +45,8 @@ export type WorktreeStatus = Worktree & {
   size_bytes: number | null;
   /* true when the five-second cap truncates counting */
   size_approx?: boolean;
+  /* newest file change; absent until measured */
+  last_file_change?: string;
 };
 
 export type UntrackedWorktree = { project_id: string; path: string; branch: string | null };
@@ -100,7 +102,7 @@ export function readWorktreeFacts(value: unknown, path: string): WorktreeFacts {
 }
 
 function readStatus(value: unknown, path: string): WorktreeStatus {
-  const status = readExact(value, path, STATUS_KEYS, ["size_approx"]);
+  const status = readExact(value, path, STATUS_KEYS, ["size_approx", "last_file_change"]);
 
   return {
     ...factsOf(status),
@@ -113,6 +115,9 @@ function readStatus(value: unknown, path: string): WorktreeStatus {
     unpushed: status.nullableUint("unpushed"),
     size_bytes: status.nullableUint("size_bytes"),
     ...(status.raw("size_approx") === true && { size_approx: true }),
+    ...(status.raw("last_file_change") !== undefined && {
+      last_file_change: status.str("last_file_change"),
+    }),
   };
 }
 

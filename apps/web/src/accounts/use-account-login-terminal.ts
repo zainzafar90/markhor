@@ -1,53 +1,51 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import {
-  useAgentTerminal,
-  type AgentTerminal,
-  type TerminalLine,
-} from "../agents/use-agent-terminal.ts";
+  SIGN_IN_CHAT,
+  useLoginTerminal,
+  type LoginTerminal,
+} from "../agents/use-login-terminal.ts";
 import { watchAccountLogin } from "./accounts-login-refresh.ts";
 import { refreshAccounts } from "./accounts-queries.ts";
 
 export function useAccountLoginTerminal(
   session: AppSession,
-  line: TerminalLine | null,
-  onShowTerminal: (chatId: string) => void,
-): AgentTerminal {
+  command: string | null,
+): LoginTerminal {
   const client = useQueryClient();
-  const login = useRef<string | null>(null);
-  const api = {
-    ...session.api,
-    async openTerminal(...args: Parameters<typeof session.api.openTerminal>) {
-      const opened = await session.api.openTerminal(...args);
+  const stopWatching = useRef<(() => void) | null>(null);
 
-      if (opened.kind === "ok") {
-        login.current = opened.value.terminal.terminal_id;
-      }
+  function refresh(): void {
+    void refreshAccounts(session, client).catch((error: unknown) => {
+      console.warn("markhor: could not refresh accounts after sign in", error);
+    });
+  }
 
-      return opened;
-    },
-  };
+  function stop(): void {
+    stopWatching.current?.();
+    stopWatching.current = null;
+  }
 
-  return useAgentTerminal({ ...session, api }, line, true, (chatId) => {
-    const loginId = login.current;
+  useEffect(() => () => stopWatching.current?.(), []);
 
-    if (loginId !== null) {
-      watchAccountLogin(
+  return useLoginTerminal(session, command, {
+    onOpened(terminalId) {
+      stop();
+      stopWatching.current = watchAccountLogin(
         client,
         session.environment.key,
-        chatId,
-        loginId,
-        () => {
-          void refreshAccounts(session, client).catch((error: unknown) => {
-            console.warn("markhor: could not refresh accounts after sign in", error);
-          });
-        },
+        SIGN_IN_CHAT,
+        terminalId,
+        refresh,
         { ...session.api, reportUnauthorized: session.reportUnauthorized },
       );
-    }
-
-    onShowTerminal(chatId);
+    },
+    /* close ends the watcher; refresh here */
+    onClosed() {
+      stop();
+      refresh();
+    },
   });
 }

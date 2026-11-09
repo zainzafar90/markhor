@@ -57,11 +57,11 @@ pub fn assistant_texts(chat: &markhor_mobile::ChatHandle) -> Vec<String> {
 
 pub async fn open(client: &MarkhorClient, id: &str) -> Arc<ChatHandle> {
     until("the chat in the list", || {
-        client.open_chat(id.to_owned()).ok().map(|_| ())
+        client.open_chat(id.to_owned(), None).ok().map(|_| ())
     })
     .await;
 
-    client.open_chat(id.to_owned()).unwrap()
+    client.open_chat(id.to_owned(), None).unwrap()
 }
 
 /* scripts go to runs in start order */

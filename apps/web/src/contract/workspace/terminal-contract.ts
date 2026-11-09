@@ -18,6 +18,8 @@ export type TerminalInfo = {
   busy: boolean;
   started_at: string;
   ended: TerminalEnd | null;
+  /* clients watching now; 0 from older servers */
+  viewers: number;
 };
 
 export type OpenTerminal = { terminal_id: string; cols: number; rows: number };
@@ -49,6 +51,10 @@ export type TerminalAccess = {
 
 export type SetDeviceTerminal = { enabled: boolean };
 
+export type TerminalSettings = { environment_id: string; idle_hours: number };
+
+export type SetTerminalSettings = { idle_hours: number };
+
 type OutputChunk = { offset: number; data: string };
 
 type OutputSnapshot = { offset: number; dropped: boolean; data: string };
@@ -69,8 +75,10 @@ const INFO_KEYS = [
   "ended",
 ] as const;
 
+const INFO_OPTIONAL = ["viewers"] as const;
+
 function readInfo(value: unknown, path: string): TerminalInfo {
-  const info = readExact(value, path, INFO_KEYS);
+  const info = readExact(value, path, INFO_KEYS, INFO_OPTIONAL);
   const ended = info.raw("ended");
 
   return {
@@ -81,6 +89,7 @@ function readInfo(value: unknown, path: string): TerminalInfo {
     busy: info.bool("busy"),
     started_at: info.str("started_at"),
     ended: ended === null ? null : readEnd(ended, `${path}.ended`),
+    viewers: info.raw("viewers") === undefined ? 0 : info.uint("viewers"),
   };
 }
 
@@ -152,5 +161,14 @@ export function readOutputSnapshot(value: unknown): OutputSnapshot {
     offset: snapshot.uint("offset"),
     dropped: snapshot.bool("dropped"),
     data: snapshot.str("data"),
+  };
+}
+
+export function readTerminalSettings(value: unknown): TerminalSettings {
+  const settings = readExact(value, "terminal_settings", ["environment_id", "idle_hours"]);
+
+  return {
+    environment_id: readUuid(settings, "environment_id"),
+    idle_hours: settings.uint("idle_hours"),
   };
 }

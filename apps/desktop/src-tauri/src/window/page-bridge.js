@@ -124,6 +124,12 @@
   /* editor links open under chat folder only */
   shell.editor = { open: (url, root) => call("editor_open", { url, root }) };
 
+  /* shortcuts file on this Mac; Rust re-checks */
+  shell.shortcutsFile = {
+    read: () => call("shell_shortcuts_read"),
+    write: (text) => call("shell_shortcuts_write", { text }),
+  };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

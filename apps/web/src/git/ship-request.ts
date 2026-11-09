@@ -41,6 +41,11 @@ export function mergeRequest(pr: PrSummary, method: MergeMethod): ShipRequest | 
   };
 }
 
+/* a worktree branch lands on the base shown */
+export function mergeBaseRequest(base: string): ShipRequest {
+  return { action: "merge-base", body: { base } };
+}
+
 export function canBranchOff(request: ShipRequest): boolean {
   return request.action === "commit" || request.action === "push";
 }
@@ -58,6 +63,9 @@ export function runningLabel(request: ShipRequest): string {
     }
     case "merge": {
       return "Merging…";
+    }
+    case "merge-base": {
+      return "Merging into base…";
     }
     case "publish": {
       return "Publishing…";
@@ -97,6 +105,9 @@ export function doneLabel(action: ShipRequest["action"], facts: DoneFacts): stri
       }
 
       return facts.done ? `Merged ${pr}.` : `${pr} is already merged.`;
+    }
+    case "merge-base": {
+      return facts.done ? "Merged into the base." : "Nothing left to merge.";
     }
     case "publish": {
       return "Published.";

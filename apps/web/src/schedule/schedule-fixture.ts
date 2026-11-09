@@ -28,6 +28,7 @@ export function taskFixture(patch: Partial<ScheduleTaskView> = {}): ScheduleTask
     paused_reason: null,
     catch_up_minutes: 60,
     limit_guard_percent: 95,
+    moved_on_seq: null,
     created_at: "2026-10-20T08:00:00Z",
     last_run: null,
     ...patch,

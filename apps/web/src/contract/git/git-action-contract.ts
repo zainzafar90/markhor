@@ -67,6 +67,8 @@ export type GitActionRequest =
   | { action: "push"; body: GitPushBody }
   | { action: "pr"; body: GitPrBody }
   | { action: "merge"; body: GitMergeBody }
+  /* local merge; base is the one shown */
+  | { action: "merge-base"; body: { base: string } }
   | { action: "switch" | "branch"; body: GitBranchBody };
 
 /* done false means there was nothing to do */

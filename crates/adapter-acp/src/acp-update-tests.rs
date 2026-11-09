@@ -1,5 +1,6 @@
 use std::time::Instant;
 
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use serde_json::json;
 
 use super::*;
@@ -162,17 +163,29 @@ fn usage_becomes_the_context_meter_and_zero_size_means_unknown_window() {
 
 #[test]
 fn other_updates_are_ignored_by_kind_only() {
-    for kind in [
-        "current_mode_update",
-        "available_commands_update",
-        "user_message_chunk",
-        "mystery",
-    ] {
+    for kind in ["current_mode_update", "user_message_chunk", "mystery"] {
         assert_eq!(
             map(json!({ "sessionUpdate": kind })),
             Mapped::Ignored(kind.to_owned())
         );
     }
+}
+
+#[test]
+fn a_command_list_update_becomes_a_commands_event() {
+    let mapped = map(json!({
+        "sessionUpdate": "available_commands_update",
+        "availableCommands": [{ "name": "/plan", "description": "Plan it" }],
+    }));
+
+    assert_eq!(
+        mapped,
+        Mapped::Events(vec![AdapterEvent::Commands(vec![AgentCommand {
+            name: "plan".to_owned(),
+            description: Some("Plan it".to_owned()),
+            kind: AgentCommandKind::Command,
+        }])])
+    );
 }
 
 #[test]

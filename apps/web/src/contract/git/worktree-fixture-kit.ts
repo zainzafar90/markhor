@@ -74,7 +74,7 @@ export const WORKTREE_OPTIONAL: Record<string, readonly string[]> = {
     "images_as_files",
     "base",
   ],
-  "worktree-list-sized.json": ["size_approx"],
+  "worktree-list-sized.json": ["size_approx", "last_file_change"],
   "worktree-settings-set.json": [
     "worktree_branch_prefix",
     "worktrees_root",

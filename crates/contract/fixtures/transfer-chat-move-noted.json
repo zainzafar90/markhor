@@ -1,0 +1,8 @@
+{
+  "transfer_id": "01920000-0000-7000-8000-00000000f001",
+  "direction": "from",
+  "stage": "moved",
+  "machine": "mac",
+  "other_conversation_id": "01920000-0000-7000-8000-00000000c002",
+  "branch_note": "The branch name was taken here, so this chat uses a markhor branch"
+}

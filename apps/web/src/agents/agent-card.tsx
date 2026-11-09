@@ -8,7 +8,7 @@ import {
   type TerminalAnswer,
   accountLine,
   installPlan,
-  signInPlan,
+  loginPlan,
   statusFacts,
   versionLine,
 } from "./agent-card-model.ts";
@@ -81,7 +81,7 @@ export function AgentCard(props: {
         session={props.session}
         view={view}
         control={control}
-        signIn={signInPlan(view, props.permission, props.chatId)}
+        signIn={loginPlan(view, props.permission)}
         install={installPlan(view, props.permission, props.chatId)}
         onShowTerminal={props.onShowTerminal}
       />

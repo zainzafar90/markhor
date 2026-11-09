@@ -24,6 +24,9 @@ pub(crate) mod chat_delivery_pages_kit;
 #[path = "chat-delivery-probe.rs"]
 pub(crate) mod chat_delivery_probe;
 #[cfg(test)]
+#[path = "chat-delivery-lanes-tests.rs"]
+mod chat_delivery_lanes_tests;
+#[cfg(test)]
 #[path = "chat-delivery-retry-tests.rs"]
 mod chat_delivery_retry_tests;
 #[path = "chat-delivery-settle.rs"]
@@ -104,6 +107,8 @@ pub mod chat_live_discard_create;
 pub mod chat_live_download;
 #[path = "chat-live-files.rs"]
 pub mod chat_live_files;
+#[path = "chat-live-resume.rs"]
+pub mod chat_live_resume;
 #[path = "chat-live-load.rs"]
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]

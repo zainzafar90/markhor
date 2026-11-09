@@ -160,6 +160,7 @@ pub async fn finish_source(
                 stage: MoveStage::Moved,
                 machine: finish.target_name.clone(),
                 other_conversation_id: Some(finish.target_conversation_id),
+                branch_note: None,
             },
         )?;
         append(

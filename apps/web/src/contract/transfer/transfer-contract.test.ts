@@ -48,6 +48,15 @@ test("a move link rejects a direction or stage the contract does not have", () =
   );
 });
 
+test("a move link reads the branch note and an old link has none", () => {
+  const link = fixture("transfer-chat-move.json");
+  const noted = parseWith((v) => readChatMove(v, "link"), { ...link, branch_note: "taken" });
+  const old = parseWith((v) => readChatMove(v, "link"), link);
+
+  assert.equal(noted.ok && noted.value.branch_note, "taken");
+  assert.equal(old.ok && old.value.branch_note, null);
+});
+
 test("a preview rejects a refusal reason, folder state or machine kind it does not know", () => {
   const preview = fixture("reply-transfer-preview-refused.json");
   const refusals = [{ reason: "tired", message: "x" }];

@@ -9,7 +9,6 @@ use crate::agent_cli::state::AgentCli;
 use crate::attachment::{files::AttachmentDir, upload::Uploads};
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
-use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::{active_runs::ActiveRuns, folder_locks::FolderLocks};
 use crate::files::cache::FileCache;
 use crate::mcp::sessions::McpSessions;
@@ -56,7 +55,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let recovered = checkpoints.recover(&config.barriers).await?;
 
     config.adapters.attach_store(store.clone())?;
-
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
 
@@ -93,6 +91,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     );
 
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
+    crate::terminal::idle_setting::restore(&terminals, &config.data_dir)?;
 
     let app = Arc::new(App {
         store: store.clone(),
@@ -138,7 +137,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         worktrees: worktree_ctx(&store, &config.barriers, &folder_locks, &terminals),
         updates: crate::update::service::Updates::open(&config.data_dir)
             .map_err(StartError::Update)?,
-        commands: CommandCatalog::default(),
+        commands: Arc::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
         rewinds: Rewinds {

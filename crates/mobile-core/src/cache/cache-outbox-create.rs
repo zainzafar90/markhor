@@ -11,6 +11,26 @@ impl OutboxStore {
             .is_ok_and(|items| items.iter().any(|each| createable(each) && fits(each)))
     }
 
+    /* chats with a deliverable record; nothing is marked */
+    pub fn chats_with_work(&self, mut fits: impl FnMut(&StoredSend) -> bool) -> Vec<String> {
+        let mut state = self.lock();
+        let mut chats: Vec<String> = Vec::new();
+
+        let Ok(items) = self.items(&mut state) else {
+            return chats;
+        };
+
+        for each in items.iter() {
+            /* in-flight creates too: their worker may be ending */
+            if each.phase == Phase::Deliver && fits(each) && !chats.contains(&each.conversation_id)
+            {
+                chats.push(each.conversation_id.clone());
+            }
+        }
+
+        chats
+    }
+
     /* this caller alone runs it until end_attempt */
     pub fn claim_create(
         &self,

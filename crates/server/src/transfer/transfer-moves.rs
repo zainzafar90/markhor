@@ -6,6 +6,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::command::active::active_run;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
+use crate::worktree::add::branch_for;
 
 pub const MOVE_COLUMNS: &str =
     "m.transfer_id, m.direction, m.stage, m.machine, m.other_conversation_id";
@@ -47,7 +48,22 @@ pub fn parse_move(raw: Raw) -> Result<ChatMove, OpError> {
         other_conversation_id: other
             .map(|id| parse_uuid(&id).map(ConversationId))
             .transpose()?,
+        branch_note: None,
     })
+}
+
+/* markhor's branch means the name was taken */
+pub fn with_branch_note(
+    mut link: ChatMove,
+    chat: ConversationId,
+    branch: Option<&str>,
+) -> ChatMove {
+    if link.direction == MoveDirection::From && branch == Some(branch_for(chat).as_str()) {
+        link.branch_note =
+            Some("The branch name was taken here, so this chat uses a markhor branch".to_owned());
+    }
+
+    link
 }
 
 /* arrived-then-left chats show leaving, which wins */
@@ -170,3 +186,7 @@ pub fn record_moved(
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "transfer-moves-tests.rs"]
+mod tests;

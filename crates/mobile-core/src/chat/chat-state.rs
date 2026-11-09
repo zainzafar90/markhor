@@ -6,6 +6,7 @@ use markhor_contract::event::EventEnvelope;
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::Rows;
+use crate::chat::chat_live_resume::Resumes;
 use crate::chat::chat_rows::RowStore;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendMode;
@@ -47,6 +48,7 @@ pub struct Live {
     pub streaming: Option<String>,
     pub failure: Option<String>,
     pub staged: HashMap<String, StoredFile>,
+    pub resumes: Resumes,
     /* set when saved sends are unreadable: sending waits */
     pub outbox_error: Option<String>,
 }

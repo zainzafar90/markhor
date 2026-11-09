@@ -30,7 +30,7 @@ final class ChatViewModel {
     private var closed = false
 
     init(model: AppModel, serverId: String, conversationId: String) throws {
-        let core = try ChatCore(client: try model.client(for: serverId), conversationId: conversationId)
+        let core = try ChatCore(client: try model.client(for: serverId), conversationId: conversationId, ticket: model.ticket(for: serverId))
         let header = try core.header()
         let draft = core.draft()
 

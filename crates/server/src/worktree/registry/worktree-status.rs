@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use markhor_contract::usage_limits::rfc3339_from_unix;
 use markhor_contract::worktree::{Worktree, WorktreeKind, WorktreeStatus};
 
 use crate::git::command::ToolError;
@@ -39,6 +40,7 @@ pub fn status_of(
     unpushed: Option<u32>,
 ) -> WorktreeStatus {
     let size = sizes.lookup(&worktree.path);
+    let changed = sizes.changed(&worktree.path).and_then(rfc3339_from_unix);
 
     if size.is_none() && worktree.kind == WorktreeKind::Folder {
         sizes.request(&worktree.path);
@@ -50,5 +52,6 @@ pub fn status_of(
         unpushed,
         size_bytes: size.map(|(bytes, _)| bytes),
         size_approx: size.is_some_and(|(_, approx)| approx),
+        last_file_change: changed,
     }
 }

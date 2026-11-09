@@ -183,11 +183,6 @@ export function AppShell(props: {
       <OnboardingHost
         index={sidebar.index}
         force={props.forceOnboarding}
-        onShowTerminal={(chatId) => {
-          showView({ kind: "chat" });
-          open(chatId);
-          panel.openTab("terminal");
-        }}
         creator={creator}
         onOpenChat={open}
         onAddProject={() => setDialog({ kind: "new-project" })}

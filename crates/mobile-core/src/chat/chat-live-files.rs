@@ -5,7 +5,7 @@ use std::time::Duration;
 use markhor_contract::attachment::{
     AttachmentKind, MAX_FILE_BYTES, MAX_IMAGE_BYTES, NewAttachment, UploadState,
 };
-use markhor_contract::ids::AttachmentId;
+use markhor_contract::ids::{AttachmentId, ConversationId};
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;
@@ -48,7 +48,11 @@ impl ChatCtx {
             ));
         }
 
-        let id = AttachmentId::new_v7();
+        let key = source.resume_key(size, &name, mime);
+        let id = match &key {
+            Some(key) => self.lock().live.resumes.id_for(key),
+            None => AttachmentId::new_v7(),
+        };
         let body = NewAttachment {
             attachment_id: id,
             name,
@@ -63,27 +67,18 @@ impl ChatCtx {
             height: None,
             thumbnail: None,
         };
-        let created = retry(|| api::create_attachment(&transport, chat, &body)).await;
-        let mut status = self.finish(&transport, created)?;
+        let sent = self.push(&transport, chat, id, &body, &source).await;
 
-        while status.state == UploadState::Uploading {
-            let offset = status.received;
-            let bytes = source.chunk(offset)?;
+        if let (Err(error), Some(key)) = (&sent, &key)
+            && !matches!(error, CoreError::Offline { .. })
+        {
+            self.lock().live.resumes.forget(key);
+        }
 
-            if bytes.is_empty() {
-                return Err(CoreError::invalid("the file changed while uploading"));
-            }
+        sent?;
 
-            let put = retry(|| api::put_chunk(&transport, id, offset, bytes.clone())).await;
-            let next = self.finish(&transport, put)?;
-
-            if next.received <= offset {
-                return Err(CoreError::invalid(
-                    "the server stopped accepting the upload",
-                ));
-            }
-
-            status = next;
+        if let Some(key) = &key {
+            self.lock().live.resumes.forget(key);
         }
 
         let key = id.to_string();
@@ -97,6 +92,41 @@ impl ChatCtx {
         );
 
         Ok(key)
+    }
+
+    /* create answers with the offset already held */
+    async fn push(
+        &self,
+        transport: &Pinned,
+        chat: ConversationId,
+        id: AttachmentId,
+        body: &NewAttachment,
+        source: &Source,
+    ) -> Result<(), CoreError> {
+        let created = retry(|| api::create_attachment(transport, chat, body)).await;
+        let mut status = self.finish(transport, created)?;
+
+        while status.state == UploadState::Uploading {
+            let offset = status.received;
+            let bytes = source.chunk(offset)?;
+
+            if bytes.is_empty() {
+                return Err(CoreError::invalid("the file changed while uploading"));
+            }
+
+            let put = retry(|| api::put_chunk(transport, id, offset, bytes.clone())).await;
+            let next = self.finish(transport, put)?;
+
+            if next.received <= offset {
+                return Err(CoreError::invalid(
+                    "the server stopped accepting the upload",
+                ));
+            }
+
+            status = next;
+        }
+
+        Ok(())
     }
 
     fn finish<T>(&self, transport: &Pinned, outcome: RetryOutcome<T>) -> Result<T, CoreError> {

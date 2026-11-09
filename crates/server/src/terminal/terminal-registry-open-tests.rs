@@ -122,3 +122,22 @@ async fn archiving_waits_until_the_shell_no_longer_blocks_worktree_cleanup() {
         markhor_contract::terminal::EndReason::ChatArchived
     );
 }
+
+#[tokio::test]
+async fn a_shell_opened_after_a_change_gets_the_new_idle_limit() {
+    let world = world().await;
+    let id = TerminalId::new_v7();
+
+    assert_eq!(world.terminals.idle_limit().as_secs(), 12 * 3600);
+
+    world
+        .terminals
+        .set_idle_limit(std::time::Duration::from_secs(3600));
+    world
+        .terminals
+        .open(spec(id, world.dir.path()))
+        .await
+        .unwrap();
+
+    assert_eq!(world.terminals.get(id).unwrap().idle_limit.as_secs(), 3600);
+}

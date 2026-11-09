@@ -207,4 +207,7 @@ pub enum Event {
     /* a task or run changed; clients refetch */
     #[serde(rename = "schedule.changed")]
     ScheduleChanged {},
+    /* the chat agent's command list moved; clients refetch */
+    #[serde(rename = "run.commands_changed")]
+    RunCommandsChanged {},
 }

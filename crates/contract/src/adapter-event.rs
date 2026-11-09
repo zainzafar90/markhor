@@ -1,4 +1,5 @@
 use crate::adapter::TurnEndStatus;
+use crate::agent_commands::AgentCommand;
 use crate::context_window::{Compaction, ContextFill};
 use crate::ids::{CommandId, NativeSessionId};
 use crate::mcp_server_state::McpServerState;
@@ -53,6 +54,8 @@ pub enum AdapterEvent {
     /* full list; absent servers are gone */
     McpSnapshot(Vec<McpServerState>),
     LimitsObserved(ObservedLimits),
+    /* a mid-turn list; replaces the cached one */
+    Commands(Vec<AgentCommand>),
     ApprovalRequested {
         native_id: String,
         tool_name: String,

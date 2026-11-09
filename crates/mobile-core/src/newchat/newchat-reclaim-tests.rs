@@ -140,3 +140,20 @@ async fn a_stale_result_for_a_retried_in_flight_create_wakes_delivery() {
 
     assert!(rig.creates().len() > before, "the retry was delivered");
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_create_in_flight_still_counts_as_work_for_a_returning_connection() {
+    let rig = held_intent().await;
+    let facts = rig.session.pairing_facts().unwrap();
+    let held = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
+
+    rig.session
+        .outbox
+        .reclaim_create(&held.id(), facts.generation)
+        .unwrap()
+        .unwrap();
+
+    let chats = rig.session.outbox.chats_with_work(|_| true);
+
+    assert_eq!(chats, vec![held.conversation_id]);
+}

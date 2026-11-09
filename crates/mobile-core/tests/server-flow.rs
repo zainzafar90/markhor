@@ -66,12 +66,12 @@ async fn pair_list_stream_resume_approve_and_get_unpaired() {
     .await;
     assert_eq!(client.connection_state(), ConnectionState::Connected);
 
-    let detail = client.approval_detail(waiting.clone()).await.unwrap();
+    let detail = client.approval_detail(waiting.clone(), None).await.unwrap();
 
     assert_eq!(detail.summary, "touch markhor-approval-test");
     assert!(detail.can_allow);
     client
-        .decide_approval(detail.approval_id.clone(), true)
+        .decide_approval(detail.approval_id.clone(), true, None)
         .await
         .unwrap();
     until("the approved run to finish", || {
@@ -79,7 +79,7 @@ async fn pair_list_stream_resume_approve_and_get_unpaired() {
     })
     .await;
     assert!(matches!(
-        client.decide_approval(detail.approval_id, true).await,
+        client.decide_approval(detail.approval_id, true, None).await,
         Err(CoreError::Invalid { .. } | CoreError::NotPending)
     ));
 

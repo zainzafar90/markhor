@@ -11,6 +11,7 @@ import {
   setMockEnvCopy,
   setMockWorktreeSettings,
 } from "./mock-worktree-config.ts";
+import { getMockMergeMethod, setMockMergeMethod } from "./mock-git-merge.ts";
 import { getMockNewChats, setMockNewChats } from "./mock-new-chats.ts";
 import { cleanupMock, forceRemoveMock, renameMockBranch } from "./mock-worktree-edit.ts";
 import {
@@ -46,6 +47,9 @@ export function mockWorktreeApi(
     getNewChats: (projectId) => read(() => getMockNewChats(journal, projectId)),
     setNewChats: (projectId, body) =>
       write(ownerWrite(() => setMockNewChats(journal, projectId, body))),
+    getMergeMethod: (projectId) => read(() => getMockMergeMethod(journal, projectId)),
+    setMergeMethod: (projectId, body) =>
+      write(ownerWrite(() => setMockMergeMethod(journal, projectId, body))),
     renameBranch: (worktreeId, branch) =>
       write(() => renameMockBranch(journal, worktreeId, branch)),
     forceRemoveWorktree: (worktreeId, body) =>

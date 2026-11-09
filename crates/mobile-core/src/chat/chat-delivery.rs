@@ -12,34 +12,49 @@ use crate::wire::wire_retry::{RetryOutcome, retry_while};
 const STORE_BACKOFF: Duration = Duration::from_secs(5);
 
 impl Session {
+    /* lock order: deliveries, then outbox */
     pub fn deliveries(&self) -> MutexGuard<'_, Deliveries> {
+        #[cfg(test)]
+        crate::cache::cache_outbox_trace::assert_outbox_free();
+
         self.deliveries
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /* the pairing's one worker looks again */
+    /* each chat's one worker looks again */
     pub fn wake_delivery(self: &Arc<Self>) {
         let pairing_gen = self.lock().pairing_gen;
+        let view = self.view(pairing_gen);
+        let chats = self
+            .outbox
+            .chats_with_work(|record| view.pin(record).is_some());
 
-        if !self.deliveries().claim(pairing_gen) {
-            self.deliveries().remember_wake();
+        for chat in chats {
+            let mut deliveries = self.deliveries();
 
-            return;
+            if !deliveries.claim(pairing_gen, &chat) {
+                deliveries.remember_wake(&chat);
+
+                continue;
+            }
+
+            drop(deliveries);
+
+            let session = Arc::clone(self);
+
+            self.handle.spawn(async move {
+                session.deliver_all(pairing_gen, chat).await;
+            });
         }
-
-        let session = Arc::clone(self);
-
-        self.handle.spawn(async move {
-            session.deliver_all(pairing_gen).await;
-        });
     }
 
-    async fn deliver_all(self: Arc<Self>, pairing_gen: u64) {
+    async fn deliver_all(self: Arc<Self>, pairing_gen: u64, chat: String) {
         loop {
             /* read the view before the outbox lock */
             let view = self.view(pairing_gen);
-            let fits = |record: &StoredSend| view.pin(record).is_some();
+            let fits =
+                |record: &StoredSend| record.conversation_id == chat && view.pin(record).is_some();
 
             if let Some(record) = self.outbox.claim_create(None, fits) {
                 if !self.view_is_current(&view) {
@@ -66,7 +81,7 @@ impl Session {
                         self.outbox.next_deliver(fits).is_none() && !self.outbox.wants_create(fits)
                     };
 
-                    if self.deliveries().release_if(pairing_gen, idle) {
+                    if self.deliveries().release_if(pairing_gen, &chat, idle) {
                         return;
                     }
                 }

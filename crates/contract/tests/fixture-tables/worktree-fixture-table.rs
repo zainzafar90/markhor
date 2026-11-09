@@ -1,4 +1,5 @@
 use markhor_contract::chat_group::CreateChatGroup;
+use markhor_contract::project_merge_method::{ProjectMergeMethod, SetProjectMergeMethod};
 use markhor_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use markhor_contract::worktree_base::BaseList;
 use markhor_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
@@ -37,6 +38,14 @@ pub const WORKTREE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<RemoveWorktreeReply>,
     ),
     ("worktree-list-sized", assert_round_trip::<WorktreeList>),
+    (
+        "project-merge-method",
+        assert_round_trip::<ProjectMergeMethod>,
+    ),
+    (
+        "project-merge-method-set",
+        assert_round_trip::<SetProjectMergeMethod>,
+    ),
     ("worktree-bases", assert_round_trip::<BaseList>),
     ("worktree-reusable", assert_round_trip::<ReusableList>),
     ("worktree-settings", assert_round_trip::<WorktreeSettings>),

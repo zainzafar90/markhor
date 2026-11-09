@@ -1,12 +1,14 @@
 /* ported from T3 Code (MIT): apps/server/src/storageCleanup.ts */
 import type { ScheduleTaskView } from "../../contract/schedule/schedule-task-contract.ts";
 
-/* a waiting once-task is how a resume shows */
+/* only a limit-recovery resume carries moved_on_seq */
 export function heldChats(tasks: readonly ScheduleTaskView[]): Set<string> {
   const held = new Set<string>();
 
   for (const task of tasks) {
-    if (task.enabled && task.schedule.kind === "once" && task.target.kind === "chat") {
+    const resumes = task.moved_on_seq !== null && task.schedule.kind === "once";
+
+    if (task.enabled && resumes && task.target.kind === "chat") {
       held.add(task.target.conversation_id);
     }
   }

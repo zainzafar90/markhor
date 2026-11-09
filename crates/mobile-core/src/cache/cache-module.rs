@@ -30,6 +30,9 @@ pub mod cache_outbox_ops;
 #[cfg(test)]
 #[path = "cache-outbox-pairing-tests.rs"]
 mod cache_outbox_pairing_tests;
+#[cfg(test)]
+#[path = "cache-outbox-trace.rs"]
+pub(crate) mod cache_outbox_trace;
 #[path = "cache-outbox-record.rs"]
 pub mod cache_outbox_record;
 #[path = "cache-snapshot.rs"]

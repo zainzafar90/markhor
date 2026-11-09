@@ -3,6 +3,7 @@ use tauri::{AppHandle, Manager, WebviewUrl};
 
 use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
+use crate::window::chat_delivery::is_loading;
 use crate::window::main::{
     focus, focus_or_open, local_page, open_window, report, shows_server, windows,
 };
@@ -25,6 +26,10 @@ pub fn open_chat(app: &AppHandle, id: ConversationId) {
     });
 
     match on_server {
+        Some(window) if is_loading(app, window.label()) => {
+            shell.lock().pending_chat = Some(id);
+            focus(&window);
+        }
         Some(window) => {
             focus(&window);
             let opened = window.eval(format!("window.__markhorShell?.openChat({id:?})"));

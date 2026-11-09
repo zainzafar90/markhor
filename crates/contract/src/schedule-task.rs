@@ -79,6 +79,9 @@ pub struct ScheduleTaskView {
     pub paused_reason: Option<String>,
     pub catch_up_minutes: u32,
     pub limit_guard_percent: u32,
+    /* set only on a limit-recovery resume */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved_on_seq: Option<i64>,
     pub created_at: String,
     pub last_run: Option<ScheduleRunView>,
 }

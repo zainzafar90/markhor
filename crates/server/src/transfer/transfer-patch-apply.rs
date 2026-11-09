@@ -1,5 +1,5 @@
 use std::os::unix::ffi::OsStringExt;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use markhor_contract::transfer_steps::MAX_PATCH_FILES;
@@ -9,8 +9,10 @@ use crate::git::command::{PUBLISH_STEP, Tool, command, spawn_command};
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
-use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, scan_patch};
+use crate::transfer::patch_check::scan_patch;
 use crate::transfer::patch_marker::{begin_apply, interrupted};
+use crate::transfer::patch_sections::split_sections;
+use crate::transfer::patch_targets::check_targets;
 use crate::transfer::refusal::refused;
 
 /* isolated repo: no target config, filters, hooks */
@@ -101,42 +103,6 @@ async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<Pa
         .collect())
 }
 
-/* git grows existing files and follows links; check */
-fn check_targets(worktree: &Path, paths: &[PathBuf], fixed: u64) -> Result<(), OpError> {
-    let mut total = fixed;
-
-    for path in paths {
-        let relative = Path::new(path);
-
-        if relative.is_absolute()
-            || relative
-                .components()
-                .any(|part| part == Component::ParentDir)
-        {
-            return Err(refused("The patch path is outside the worktree"));
-        }
-
-        let found = match std::fs::symlink_metadata(worktree.join(relative)) {
-            Ok(found) => found,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
-            Err(error) => return Err(refused(&format!("Cannot check a patch target: {error}"))),
-        };
-
-        if found.file_type().is_symlink() {
-            return Err(refused(
-                "The uncommitted changes edit a link, which a move does not carry",
-            ));
-        }
-
-        total = total.saturating_add(found.len());
-    }
-
-    match total > MAX_OUTPUT_BYTES {
-        true => Err(refused("The uncommitted changes would write over 200 MiB")),
-        false => Ok(()),
-    }
-}
-
 /* all or nothing; scan, count, apply same bytes */
 pub async fn apply_sealed(
     worktree: &Path,
@@ -165,22 +131,61 @@ pub async fn apply_sealed(
 
     begin_apply(marker).await?;
 
+    let (staged, unstaged) = split_sections(&patch);
+    let mut wrote = false;
+
+    if let Some(staged) = staged {
+        write_files(worktree, scratch, staged, marker, wrote).await?;
+        wrote = true;
+        stage_index(worktree, staged).await?;
+    }
+
+    match unstaged.is_empty() {
+        true => Ok(()),
+        false => write_files(worktree, scratch, unstaged, marker, wrote).await,
+    }
+}
+
+/* only a first refused apply is clean */
+async fn write_files(
+    worktree: &Path,
+    scratch: &Path,
+    patch: &[u8],
+    marker: &Path,
+    wrote: bool,
+) -> Result<(), OpError> {
     let args = ["apply", "--binary", "--whitespace=nowarn", "-"];
-    let done = run_on(isolated(worktree, scratch, &args), &patch).await?;
+    let done = run_on(isolated(worktree, scratch, &args), patch).await?;
 
     if done.success {
         return Ok(());
     }
 
-    /* a refused apply writes nothing */
-    tokio::fs::remove_file(marker)
-        .await
-        .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?;
+    if !wrote {
+        tokio::fs::remove_file(marker)
+            .await
+            .map_err(|error| OpError::Persistence(format!("apply marker: {error}")))?;
+    }
 
     Err(rejected(
         &done,
         "The uncommitted changes do not apply there",
     ))
+}
+
+/* staged part also enters the index */
+async fn stage_index(worktree: &Path, patch: &[u8]) -> Result<(), OpError> {
+    let args = ["apply", "--cached", "--binary", "--whitespace=nowarn", "-"];
+    let mut git = command(Tool::Git, worktree, &args);
+
+    git.stdin(Stdio::piped());
+
+    let done = run_on(git, patch).await?;
+
+    match done.success {
+        true => Ok(()),
+        false => Err(rejected(&done, "The staged changes do not apply there")),
+    }
 }
 
 #[cfg(test)]

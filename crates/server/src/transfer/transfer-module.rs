@@ -42,10 +42,14 @@ pub mod inbox_blocks;
 pub mod machines;
 #[path = "transfer-moves.rs"]
 pub mod moves;
+#[path = "transfer-patch-sections.rs"]
+pub mod patch_sections;
 #[path = "transfer-patch.rs"]
 pub mod patch;
 #[path = "transfer-patch-apply.rs"]
 pub mod patch_apply;
+#[path = "transfer-patch-targets.rs"]
+pub mod patch_targets;
 #[path = "transfer-patch-marker.rs"]
 pub mod patch_marker;
 #[path = "transfer-patch-check.rs"]
@@ -78,6 +82,8 @@ pub mod source_blocks;
 pub mod source_files;
 #[path = "transfer-source-folder.rs"]
 pub mod source_folder;
+#[path = "transfer-source-remote.rs"]
+pub mod source_remote;
 #[path = "transfer-source-lock.rs"]
 pub mod source_lock;
 #[path = "transfer-source-manifest.rs"]

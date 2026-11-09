@@ -78,6 +78,8 @@ pub mod folder_files;
 pub mod git;
 #[path = "git-action.rs"]
 pub mod git_action;
+#[path = "project-merge-method.rs"]
+pub mod project_merge_method;
 #[path = "git-status.rs"]
 pub mod git_status;
 pub mod handoff;

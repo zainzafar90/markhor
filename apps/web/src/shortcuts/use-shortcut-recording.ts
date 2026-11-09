@@ -23,8 +23,8 @@ type ShortcutRecording = {
   conflictLabel: string | null;
   start(): void;
   cancel(): void;
-  reset(): void;
-  swap(): void;
+  reset(): Promise<void>;
+  swap(): Promise<void>;
   onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void;
 };
 
@@ -61,13 +61,13 @@ export function useShortcutRecording(id: ActionId): ShortcutRecording {
       setRecording(true);
     },
     cancel: () => setRecording(false),
-    reset() {
-      settle(resetShortcut(id), null);
+    async reset() {
+      settle(await resetShortcut(id), null);
       setRecording(false);
     },
-    swap() {
+    async swap() {
       if (conflict) {
-        settle(swapShortcut(id, conflict.text), null);
+        settle(await swapShortcut(id, conflict.text), null);
       }
     },
     onKeyDown(event) {
@@ -89,11 +89,11 @@ export function useShortcutRecording(id: ActionId): ShortcutRecording {
         setConflict(null);
         setRecording(false);
       } else if (key.kind === "clear") {
-        settle(saveShortcut(id, null), null);
+        void saveShortcut(id, null).then((result) => settle(result, null));
       } else if (key.kind === "combo") {
         const text = serializeCombo(key.combo, currentShortcutEnv().platform);
 
-        settle(saveShortcut(id, text), text);
+        void saveShortcut(id, text).then((result) => settle(result, text));
       }
     },
   };

@@ -23,3 +23,7 @@ export const SCHEDULE_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-schedule-runs.json": readScheduleRunList,
   "reply-schedule-resume-offer.json": readResumeOfferReply,
 };
+
+export const SCHEDULE_OPTIONAL: Record<string, readonly string[]> = {
+  "reply-schedule-tasks.json": ["moved_on_seq"],
+};

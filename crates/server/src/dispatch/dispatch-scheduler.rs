@@ -6,6 +6,7 @@ use markhor_contract::ids::RunId;
 use tokio::sync::{Notify, watch};
 use tokio::time::Instant;
 
+use crate::composer::catalog::CommandCatalog;
 use crate::account::service::Accounts;
 use crate::adapter_select::Adapters;
 use crate::agent_cli::state::AgentCli;
@@ -41,6 +42,7 @@ pub struct Dispatcher {
     pub checkpoints: Checkpoints,
     pub mcp: McpSessions,
     pub search_index: IndexStore,
+    pub commands: Arc<CommandCatalog>,
 }
 
 /* the claim enforces one run per conversation */

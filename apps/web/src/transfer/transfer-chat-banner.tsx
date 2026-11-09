@@ -75,7 +75,12 @@ export function TransferChatBanner(props: {
       );
     }
     case "moved-here": {
-      return <p className="transfer-note">Moved from {note.machine}</p>;
+      return (
+        <p className="transfer-note">
+          Moved from {note.machine}
+          {note.branchNote === null ? "" : `. ${note.branchNote}`}
+        </p>
+      );
     }
     default: {
       return null;

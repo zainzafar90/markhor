@@ -93,6 +93,14 @@ pub struct GitMergeBody {
     pub checks: Option<ChecksSummary>,
 }
 
+/* local merge of a worktree branch */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GitMergeBaseBody {
+    /* the base seen; a moved base is refused */
+    pub base: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MergeMethod {

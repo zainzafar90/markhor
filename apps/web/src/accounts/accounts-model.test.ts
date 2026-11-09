@@ -60,23 +60,18 @@ test("accounts are listed per agent so one agent's picker never offers another's
 });
 
 test("sign in types the account's own command, with its folder variable, into the terminal", () => {
-  const plan = accountSignInPlan(
-    account({ sign_in: "signed_out", signed_in_as: null }),
-    "allowed",
-    "chat-1",
-  );
+  const plan = accountSignInPlan(account({ sign_in: "signed_out", signed_in_as: null }), "allowed");
 
   assert.deepEqual(plan, {
-    kind: "terminal",
-    chatId: "chat-1",
+    kind: "login",
     command: "CLAUDE_CONFIG_DIR='/data/accounts/claude/a001' claude auth login",
   });
 });
 
 test("a signed-in account offers no sign in, and an off terminal says why", () => {
-  assert.deepEqual(accountSignInPlan(account({}), "allowed", "chat-1"), { kind: "none" });
+  assert.deepEqual(accountSignInPlan(account({}), "allowed"), { kind: "none" });
 
-  const off = accountSignInPlan(account({ sign_in: "signed_out" }), "device_off", "chat-1");
+  const off = accountSignInPlan(account({ sign_in: "signed_out" }), "device_off");
 
   assert.equal(off.kind, "host");
 });

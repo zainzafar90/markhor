@@ -72,7 +72,7 @@ final class ApprovalViewModel: ObservableObject {
 
     private func fetch() async {
         do {
-            phase = .ready(try await model.client(for: serverId, ticket: ticket).approvalDetail(conversationId: conversationId))
+            phase = .ready(try await model.client(for: serverId, ticket: ticket).approvalDetail(conversationId: conversationId, ticket: ticket))
         } catch {
             CoreLog.failed("approval-detail", error)
             phase = .failed(userMessage(for: error))
@@ -93,7 +93,7 @@ final class ApprovalViewModel: ObservableObject {
         defer { busy = false }
 
         let message = await model.perform("decide-approval") { [model, serverId, ticket] in
-            try await model.client(for: serverId, ticket: ticket).decideApproval(approvalId: approvalId, allow: allow)
+            try await model.client(for: serverId, ticket: ticket).decideApproval(approvalId: approvalId, allow: allow, ticket: ticket)
         }
 
         guard let message else {

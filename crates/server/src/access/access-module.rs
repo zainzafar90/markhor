@@ -6,6 +6,8 @@ pub mod bind_guard;
 pub mod cors;
 #[path = "device-admin.rs"]
 pub mod device_admin;
+#[path = "device-cache.rs"]
+pub mod device_cache;
 #[path = "device-capability.rs"]
 pub mod device_capability;
 #[path = "device-cli.rs"]
@@ -32,6 +34,8 @@ pub mod device_token;
 pub mod device_view;
 #[path = "local-only.rs"]
 pub mod local_only;
+#[path = "pair-terminal-choice.rs"]
+pub mod pair_terminal_choice;
 #[path = "pair-url.rs"]
 pub mod pair_url;
 #[path = "private-file.rs"]

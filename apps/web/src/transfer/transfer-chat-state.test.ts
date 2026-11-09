@@ -10,6 +10,7 @@ const LINK: ChatMove = {
   stage: "moving",
   machine: "mac",
   other_conversation_id: null,
+  branch_note: null,
 };
 
 function summaryWith(link: ChatMove | undefined): { chat_move?: ChatMove } {
@@ -47,6 +48,25 @@ test("a chat that moved away is read-only and links forward", () => {
 test("a chat that arrived by a move only carries a note and can be used", () => {
   const arrived: ChatMove = { ...LINK, direction: "from", stage: "moved", machine: "vps" };
 
-  assert.deepEqual(chatMoveNote(arrived), { kind: "moved-here", machine: "vps" });
+  assert.deepEqual(chatMoveNote(arrived), {
+    kind: "moved-here",
+    machine: "vps",
+    branchNote: null,
+  });
   assert.equal(moveSendRefusal(summaryWith(arrived)), null);
+});
+
+test("an arrived chat carries the note that its branch name was taken", () => {
+  const arrived: ChatMove = {
+    ...LINK,
+    direction: "from",
+    stage: "moved",
+    branch_note: "The branch name was taken here",
+  };
+
+  assert.deepEqual(chatMoveNote(arrived), {
+    kind: "moved-here",
+    machine: "mac",
+    branchNote: "The branch name was taken here",
+  });
 });

@@ -173,8 +173,10 @@ pub fn task_view(conn: &Connection, row: &TaskRow) -> Result<ScheduleTaskView, O
         paused_reason: row.paused_reason.clone(),
         catch_up_minutes: row.catch_up_minutes,
         limit_guard_percent: row.limit_guard_percent,
+        moved_on_seq: row.moved_on_seq,
         created_at: row.created_at.clone(),
-        last_run: last.as_ref()
+        last_run: last
+            .as_ref()
             .map(|run| live_run_view(conn, run))
             .transpose()?,
     })

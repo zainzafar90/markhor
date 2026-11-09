@@ -39,6 +39,7 @@ fun ServersGroup(model: MarkhorModel, onServer: (String) -> Unit, onAdd: () -> U
 
     SettingsGroup("Servers") {
         servers.forEach { ServerRow(it) { onServer(it.id) } }
+        UnreadableRow(model)
         LinkRow("Add server", onAdd)
         ValueRow("This phone", Build.MODEL)
     }

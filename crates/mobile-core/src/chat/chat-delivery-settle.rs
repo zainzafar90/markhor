@@ -83,7 +83,7 @@ impl Session {
     pub(crate) fn give_up_unless_woken(&self, record: &StoredSend) -> bool {
         let mut deliveries = self.deliveries();
 
-        if deliveries.take_rewake() {
+        if deliveries.take_rewake(&record.conversation_id) {
             return true;
         }
 

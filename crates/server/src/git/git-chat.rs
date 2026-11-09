@@ -76,7 +76,31 @@ pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, O
         })
         .await?;
 
-    ctx.warm.quiesce_folder(&guard).await?;
+    require_idle(ctx, &guard).await?;
+
+    Ok(guard)
+}
+
+/* project and worktree overlap, so they lock together */
+pub async fn lock_with_project(ctx: &GitCtx<'_>, chat: &Chat) -> Result<Vec<FolderGuard>, OpError> {
+    let (project, worktree) = (
+        chat.project.to_string_lossy().into_owned(),
+        chat.folder().to_string_lossy().into_owned(),
+    );
+    let guards = ctx
+        .locks
+        .acquire_many_or_busy(&[&project, &worktree], LOCK_WAIT)
+        .await?;
+
+    for guard in &guards {
+        require_idle(ctx, guard).await?;
+    }
+
+    Ok(guards)
+}
+
+async fn require_idle(ctx: &GitCtx<'_>, guard: &FolderGuard) -> Result<(), OpError> {
+    ctx.warm.quiesce_folder(guard).await?;
 
     let identity = guard.folder().to_path_buf();
 
@@ -91,7 +115,7 @@ pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, O
         ));
     }
 
-    Ok(guard)
+    Ok(())
 }
 
 fn read_chat(conn: &Connection, id: ConversationId) -> Result<Chat, OpError> {

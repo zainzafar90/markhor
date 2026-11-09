@@ -54,22 +54,24 @@ fn live(saved: &str, allow_loopback_http: bool) -> (Arc<Session>, Arc<Vault>) {
 async fn a_detail_then_a_reconnect_refuses_allow_at_the_session_level() {
     let session = demo().await;
     let card = card_titled(&session, "Dark mode toggle");
-    let detail = session.approval_detail(&card.id).await.unwrap();
+    let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     assert!(detail.can_allow);
     session.set_connection(ConnectionState::Reconnecting);
     session.set_connection(ConnectionState::Connected);
     session.settle_now().await;
 
-    let refused = session.decide_approval(&detail.approval_id, true).await;
+    let refused = session
+        .decide_approval(&detail.approval_id, true, None)
+        .await;
 
     assert!(matches!(refused, Err(CoreError::Invalid { .. })));
 
-    let again = session.approval_detail(&card.id).await.unwrap();
+    let again = session.approval_detail(&card.id, None).await.unwrap();
 
     assert!(
         session
-            .decide_approval(&again.approval_id, true)
+            .decide_approval(&again.approval_id, true, None)
             .await
             .is_ok()
     );

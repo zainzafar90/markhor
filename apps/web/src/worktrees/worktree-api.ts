@@ -16,11 +16,14 @@ import {
 } from "../contract/git/worktree-edit-contract.ts";
 import {
   readProjectEnvCopy,
+  readProjectMergeMethod,
   readProjectNewChats,
   readWorktreeSettings,
   type ProjectEnvCopy,
+  type ProjectMergeMethod,
   type ProjectNewChats,
   type SetProjectEnvCopy,
+  type SetProjectMergeMethod,
   type SetProjectNewChats,
   type SetWorktreeSettings,
   type WorktreeSettings,
@@ -43,6 +46,11 @@ export type WorktreeApi = {
   setEnvCopy(projectId: string, body: SetProjectEnvCopy): Promise<ApiResult<ProjectEnvCopy>>;
   getNewChats(projectId: string): Promise<ApiResult<ProjectNewChats>>;
   setNewChats(projectId: string, body: SetProjectNewChats): Promise<ApiResult<ProjectNewChats>>;
+  getMergeMethod(projectId: string): Promise<ApiResult<ProjectMergeMethod>>;
+  setMergeMethod(
+    projectId: string,
+    body: SetProjectMergeMethod,
+  ): Promise<ApiResult<ProjectMergeMethod>>;
   renameBranch(worktreeId: string, branch: string): Promise<ApiResult<BranchRenamedReply>>;
   forceRemoveWorktree(worktreeId: string, body: ForceRemove): Promise<ApiResult<ForceRemoveReply>>;
   cleanupWorktrees(body: CleanupRequest): Promise<ApiResult<CleanupReport>>;
@@ -76,6 +84,10 @@ export function createHttpWorktreeApi(call: HttpCall): WorktreeApi {
       call("GET", projectPath(projectId, "new-chats"), json(readProjectNewChats)),
     setNewChats: (projectId, body) =>
       call("POST", projectPath(projectId, "new-chats"), json(readProjectNewChats), body),
+    getMergeMethod: (projectId) =>
+      call("GET", projectPath(projectId, "merge-method"), json(readProjectMergeMethod)),
+    setMergeMethod: (projectId, body) =>
+      call("POST", projectPath(projectId, "merge-method"), json(readProjectMergeMethod), body),
     renameBranch: (worktreeId, branch) =>
       call(
         "POST",

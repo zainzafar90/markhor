@@ -6,6 +6,7 @@ use tauri::{LogicalPosition, TitleBarStyle};
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
 use crate::speech::lifecycle::{end_for_window, end_when_destroyed};
+use crate::window::chat_delivery::{page_finished, page_started};
 use crate::window::external::may_open_outside;
 use crate::window::nav::main_windows;
 
@@ -89,10 +90,12 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
 
             allow
         })
-        .on_page_load(move |window, payload| {
-            if payload.event() == PageLoadEvent::Started {
+        .on_page_load(move |window, payload| match payload.event() {
+            PageLoadEvent::Started => {
                 end_for_window(&page_app, window.label());
+                page_started(&page_app, window.label());
             }
+            PageLoadEvent::Finished => page_finished(&page_app, &window),
         })
         .on_new_window(|url, _features| {
             open_outside(&url);

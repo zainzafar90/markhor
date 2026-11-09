@@ -30,7 +30,7 @@ extension DeckViewController: UICollectionViewDelegate {
         }
 
         return UISwipeActionsConfiguration(actions: [action("Mark seen", .eye) { [weak self] in
-            await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id) }
+            await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id, ticket: self?.model.ticket(for: card.serverId)) }
         }])
     }
 
@@ -53,9 +53,9 @@ extension DeckViewController: UICollectionViewDelegate {
         action(isShelved ? "Unshelve" : "Shelve", .archive) { [weak self] in
             await self?.model.perform("shelve") {
                 if isShelved {
-                    try await self?.model.client(for: card.serverId).unshelve(conversationId: card.id)
+                    try await self?.model.client(for: card.serverId).unshelve(conversationId: card.id, ticket: self?.model.ticket(for: card.serverId))
                 } else {
-                    try await self?.model.client(for: card.serverId).shelve(conversationId: card.id)
+                    try await self?.model.client(for: card.serverId).shelve(conversationId: card.id, ticket: self?.model.ticket(for: card.serverId))
                 }
             }
         }
@@ -103,7 +103,7 @@ extension DeckViewController: UICollectionViewDelegate {
 
         if card.unread {
             items.append(UIAction(title: "Mark seen", image: LucideIcon.eye.image) { [weak self] _ in
-                Task { await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id) } }
+                Task { await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id, ticket: self?.model.ticket(for: card.serverId)) } }
             })
         }
 

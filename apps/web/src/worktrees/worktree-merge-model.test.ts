@@ -4,7 +4,11 @@ import { test } from "node:test";
 
 import { readGitStatusReply } from "../contract/git/git-status-contract.ts";
 import { readWorktreeList } from "../contract/git/worktree-contract.ts";
-import { worktreeMergeReason } from "./worktree-merge-model.ts";
+import {
+  worktreeLocalMergeReason,
+  worktreeMergeReason,
+  worktreeMergesLocally,
+} from "./worktree-merge-model.ts";
 
 const fixtures = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 const status = readGitStatusReply(
@@ -61,4 +65,25 @@ test("worktree merge blocks missing, changed, draft and closed PR data", () => {
     worktreeMergeReason(row, { ...ready, pr: { ...ready.pr, state: "closed" } }) ?? "",
     /open/,
   );
+});
+
+const local = { ...worktree, pr_number: null, state: "active" as const, kind: "folder" as const };
+const clean = { ...ready, detached: false, uncommitted: 0 };
+
+test("only a worktree without a PR merges locally", () => {
+  assert.equal(worktreeMergesLocally(local), true);
+  assert.equal(worktreeMergesLocally({ ...local, pr_number: 7 }), false);
+});
+
+test("a local merge needs an active folder worktree on a clean branch", () => {
+  assert.equal(worktreeLocalMergeReason(local), null);
+  assert.equal(worktreeLocalMergeReason(local, { ...clean, branch: local.branch }), null);
+  assert.match(worktreeLocalMergeReason({ ...local, state: "merged" }) ?? "", /no branch/);
+  assert.match(worktreeLocalMergeReason({ ...local, kind: "branch" }) ?? "", /no branch/);
+  assert.match(worktreeLocalMergeReason(local, null) ?? "", /Reading/);
+  assert.match(
+    worktreeLocalMergeReason(local, { ...clean, branch: local.branch, uncommitted: 2 }) ?? "",
+    /uncommitted/,
+  );
+  assert.match(worktreeLocalMergeReason(local, { ...clean, branch: "other" }) ?? "", /branch/);
 });

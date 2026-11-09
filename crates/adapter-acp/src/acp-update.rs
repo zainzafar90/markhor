@@ -4,6 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::context_window::ContextFill;
 use serde_json::{Value, json};
 
+use crate::acp_commands::parse_commands;
 use crate::acp_tool::content_block_text;
 use crate::acp_update_tool::{Tool, tool_events};
 
@@ -36,6 +37,9 @@ pub fn map_update(update: &Value, state: &mut UpdateState) -> Mapped {
         "tool_call" | "tool_call_update" => tool_events(update, state),
         "plan" => plan_events(update, state),
         "usage_update" => usage_event(update),
+        "available_commands_update" => Mapped::Events(vec![AdapterEvent::Commands(
+            parse_commands(update.get("availableCommands")),
+        )]),
         other => Mapped::Ignored(other.to_owned()),
     }
 }

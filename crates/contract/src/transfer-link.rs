@@ -51,4 +51,7 @@ pub struct ChatMove {
     pub stage: MoveStage,
     pub machine: String,
     pub other_conversation_id: Option<ConversationId>,
+    /* arrived chat only: branch name was taken */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub branch_note: Option<String>,
 }

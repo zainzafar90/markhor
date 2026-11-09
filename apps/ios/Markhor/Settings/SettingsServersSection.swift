@@ -13,6 +13,7 @@ struct SettingsServersSection: View {
             }
             RowDivider()
         }
+        SettingsUnreadableRow(model: model)
         Button(action: add) {
             HStack {
                 Text("Add server").font(.r4(16))

@@ -12,6 +12,7 @@ use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
 use crate::git::merge_pin::{no_pr_for_branch, require_checks_not_worse, require_seen_number};
+use crate::git::merge_setting::{preferred, project_method};
 use crate::git::merge_verify::host_merged;
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
@@ -25,13 +26,15 @@ use crate::worktree::row::{change_state, find_worktree};
 
 /* read-only: menu methods and default, no folder lock */
 pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMergeOptions, OpError> {
-    let dir = load_chat(store, id).await?.folder();
+    let chat = load_chat(store, id).await?;
+    let dir = chat.folder();
 
     require_gh(&dir).await?;
 
     let repo = resolve_repo(&dir).await?;
+    let project = project_method(store, chat.project_id).await?;
 
-    options_for(store, &dir, &repo).await
+    options_for(store, &dir, &repo, project).await
 }
 
 /* uses a method the repo allows right now */
@@ -78,7 +81,12 @@ pub async fn merge_action(
 
     let methods = read_repo(&dir, &repo).await?;
     let last = last_used(ctx.store, &methods.repo).await?;
-    let method = choose(&methods.allowed, body.method, last)?;
+    let project = project_method(ctx.store, chat.project_id).await?;
+    let method = choose(
+        &methods.allowed,
+        body.method,
+        preferred(&methods.allowed, project, last),
+    )?;
 
     if let Some(question) = checks_question(pr.checks) {
         require_confirmed(body.confirmed, question)?;
@@ -145,7 +153,7 @@ async fn open_branch(chat: &Chat, dir: &std::path::Path) -> Result<Option<String
 }
 
 /* the chat's worktree record follows its PR */
-async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), OpError> {
+pub async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), OpError> {
     let Some(worktree) = chat.worktree.clone().filter(|row| row.branch == branch) else {
         return Ok(());
     };
