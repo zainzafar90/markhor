@@ -1,12 +1,13 @@
 /* stable slot, content to end: no label shifts */
 .model-picker-trigger {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
+  width: 188px;
   min-width: 0;
-  max-width: min(232px, 100%);
+  max-width: 100%;
   height: var(--bar-chip-height, 28px);
   padding: 0 8px;
   border: 0;
@@ -66,9 +67,8 @@ path.effort-gauge-lit {
 }
 
 .model-picker-name {
-  /* room for the resolved name */
   flex: 1;
-  min-width: var(--model-name-min, 8ch);
+  min-width: 0;
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -77,15 +77,13 @@ path.effort-gauge-lit {
 
 @media (width < 1024px) {
   .model-picker-trigger {
-    width: auto;
-    max-width: 180px;
+    width: 160px;
   }
 }
 
 @media (max-width: 640px) {
   .model-picker-trigger {
-    flex: none;
-    max-width: 150px;
+    width: 132px;
     padding: 0 4px;
   }
 

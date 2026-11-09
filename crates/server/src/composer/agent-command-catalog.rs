@@ -78,11 +78,13 @@ impl CommandCatalog {
         };
 
         if let Some(fresh) = state.fresh(self.ttl) {
-            return fresh;
+            return finish(state, &slot, fresh);
         }
 
         let Ok(permit) = self.admission.clone().try_acquire_owned() else {
-            return state.failed("command probe capacity reached; try again shortly".into());
+            let busy = state.failed("command probe capacity reached; try again shortly".into());
+
+            return finish(state, &slot, busy);
         };
         let probe = adapter.probe_commands(cwd);
         let (sender, receiver) = oneshot::channel();
