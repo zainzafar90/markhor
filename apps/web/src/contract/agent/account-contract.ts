@@ -130,3 +130,16 @@ export function readRenameAccountRequest(value: unknown): RenameAccountRequest {
 export function readOptionalAccountId(reader: Reader, key: string): { account?: string } {
   return reader.raw(key) === undefined ? {} : { account: readUuid(reader, key) };
 }
+
+/* conversation_id is null; clients refetch accounts */
+export type AccountEventBody = { type: "accounts.changed"; data: Record<string, never> };
+
+export function readAccountEvent(
+  type: AccountEventBody["type"],
+  value: unknown,
+  path: string,
+): AccountEventBody {
+  readExact(value, path, []);
+
+  return { type, data: {} };
+}

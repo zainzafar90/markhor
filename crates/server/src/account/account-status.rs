@@ -53,9 +53,18 @@ impl InFlight {
         lock(&self.ids).insert(id)
     }
 
-    pub fn release(&self, id: AccountId) {
-        lock(&self.ids).remove(&id);
+    /* true when that was the last probe */
+    pub fn release(&self, id: AccountId) -> bool {
+        let idle = {
+            let mut ids = lock(&self.ids);
+
+            ids.remove(&id);
+            ids.is_empty()
+        };
+
         self.done.notify_waiters();
+
+        idle
     }
 
     /* returns when no probe runs */
@@ -117,7 +126,7 @@ mod tests {
         assert!(flight.claim(id));
         assert!(!flight.claim(id));
 
-        flight.release(id);
+        assert!(flight.release(id));
         assert!(flight.claim(id));
     }
 }

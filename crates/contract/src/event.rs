@@ -210,4 +210,7 @@ pub enum Event {
     /* the chat agent's command list moved; clients refetch */
     #[serde(rename = "run.commands_changed")]
     RunCommandsChanged {},
+    /* background sign-in probes finished; clients refetch */
+    #[serde(rename = "accounts.changed")]
+    AccountsChanged {},
 }

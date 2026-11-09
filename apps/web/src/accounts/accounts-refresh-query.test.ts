@@ -6,6 +6,8 @@ import { QueryClient } from "@tanstack/react-query";
 import type { ApiResult } from "../api/api-result.ts";
 import { createAppSession } from "../app/app-session.ts";
 import type { AccountList, AccountView } from "../contract/agent/account-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
+import { staleKeys } from "../environments/env-invalidation.ts";
 import type { SignInState } from "../contract/agent/agent-cli-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { manualClock, memoryStorage } from "../send/send-test-kit.ts";
@@ -150,4 +152,23 @@ test("a settled answer lands after a refetch over an equal cached list", async (
     client.clear();
     session.dispose();
   }
+});
+
+test("an accounts.changed event re-reads only the accounts list", () => {
+  const event = readEvent({
+    environment_id: "01920000-0000-7000-8000-00000000e001",
+    journal_generation: 1,
+    seq: 61,
+    conversation_id: null,
+    run_id: null,
+    command_id: null,
+    at: "2026-10-24T03:00:00Z",
+    type: "accounts.changed",
+    data: {},
+  });
+
+  assert.deepEqual(
+    staleKeys("vps", event).map((key) => key.join("/")),
+    ["env/vps/accounts"],
+  );
 });

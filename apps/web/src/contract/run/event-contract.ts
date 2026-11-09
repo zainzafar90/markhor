@@ -20,6 +20,7 @@ import { readFeatureEvent } from "./event-feature-contract.ts";
 import type { ImportEventBody } from "../transfer/import-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
 import type { RewindEventBody } from "../transfer/rewind-event-contract.ts";
+import type { AccountEventBody } from "../agent/account-contract.ts";
 import type { ScheduleEventBody } from "../schedule/schedule-event-contract.ts";
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import type { TransferEventBody } from "../transfer/transfer-event-contract.ts";
@@ -62,13 +63,14 @@ export type EventBody =
   | TransferEventBody
   | WaveFourEventBody
   | ScheduleEventBody
+  | AccountEventBody
   | WorkspaceEventBody;
 
 export type MarkhorEvent = {
   environment_id: string;
   journal_generation: number;
   seq: number;
-  /* null for project.*, schedule.* and usage.limits_observed */
+  /* null for project.*, schedule.*, accounts.* and usage.limits_observed */
   conversation_id: string | null;
   run_id: string | null;
   command_id: string | null;
