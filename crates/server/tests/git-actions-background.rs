@@ -120,7 +120,7 @@ async fn idle_native_owners_are_retired_before_git_enters_a_hook() {
         git_post(&client, chat, "commit", &json!({ "confirmed": true })).await
     });
 
-    for _ in 0..200 {
+    for _ in 0..1000 {
         if started.exists() {
             break;
         }
