@@ -46,6 +46,7 @@ function turn(number: number, state: TurnSummary["state"]): TurnSummary {
     prompt: "p",
     state,
     reason: null,
+    start_saved: true,
     files: 1,
     added: 1,
     deleted: 0,

@@ -15,13 +15,18 @@ import {
   visibleScope,
 } from "./diff-scope.ts";
 
-function turn(number: number, state: TurnSummary["state"] = "ready"): TurnSummary {
+function turn(
+  number: number,
+  state: TurnSummary["state"] = "ready",
+  startSaved = state !== "not_saved" && state !== "dropped",
+): TurnSummary {
   return {
     run_id: `01920000-0000-7000-8000-00000000a00${number}`,
     number,
     prompt: `turn ${number}`,
     state,
     reason: null,
+    start_saved: startSaved,
     files: 1,
     added: 1,
     deleted: 0,
@@ -127,6 +132,12 @@ test("an idle chat whose newest turn has no end reads to now instead", () => {
   const crashed = resolveScope({ kind: "chat" }, [turn(1), turn(2, "unfinished")]);
 
   assert.deepEqual(crashed.kind === "turn" && crashed.until, { kind: "now" });
+});
+
+test("a turn whose end failed after its start saved still anchors this chat", () => {
+  const failed = resolveScope({ kind: "chat" }, [turn(1, "not_saved", true), turn(2)]);
+
+  assert.equal(failed.kind === "turn" && failed.turn.number, 1);
 });
 
 test("this chat is not offered when no turn kept a start", () => {

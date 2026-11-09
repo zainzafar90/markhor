@@ -54,6 +54,7 @@ mod tests {
             prompt: String::new(),
             state,
             reason: None,
+            start_saved: true,
             files: 1,
             added,
             deleted,

@@ -38,6 +38,9 @@ pub struct TurnSummary {
     pub prompt: String,
     pub state: TurnState,
     pub reason: Option<CheckpointReason>,
+    /* a start tree exists, whatever state says */
+    #[serde(default)]
+    pub start_saved: bool,
     pub files: u64,
     pub added: u64,
     pub deleted: u64,

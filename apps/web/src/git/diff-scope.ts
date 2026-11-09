@@ -58,14 +58,13 @@ export function visibleScope(scope: DiffScope, turns: readonly TurnSummary[]): D
   return start && end ? scope : { kind: "latest" };
 }
 
-const NO_START: readonly TurnState[] = ["not_saved", "dropped"];
 const HAS_END: readonly TurnState[] = ["ready", "stand_in"];
 
 /* running reads to now; idle uses stored tree */
 export function chatSpan(
   turns: readonly TurnSummary[],
 ): { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat: ChatSpan } | null {
-  const first = turns.find((turn) => !NO_START.includes(turn.state));
+  const first = turns.find((turn) => turn.start_saved);
   const newest = turns.at(-1);
 
   if (first === undefined || newest === undefined) {

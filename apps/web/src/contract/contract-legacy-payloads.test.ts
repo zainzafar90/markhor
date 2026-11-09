@@ -6,6 +6,7 @@ import { readAgentCliList } from "./agent/agent-cli-contract.ts";
 import { readModelsReply } from "./agent/model-list-contract.ts";
 import { readCopyAttachment } from "./workspace/attachment-contract.ts";
 import { readEvent } from "./run/event-contract.ts";
+import { readTurnList } from "./git/turn-diff-contract.ts";
 import { readTodoListReply } from "./run/todo-contract.ts";
 
 const LEGACY_DIR = new URL("../../../../crates/contract/fixtures/legacy/", import.meta.url);
@@ -41,6 +42,15 @@ test("an agent list without update facts reads as not looked up", () => {
 
   assert.ok(list.agents.every((agent) => agent.latest_version === null));
   assert.ok(list.agents.every((agent) => agent.update_available === null));
+});
+
+test("a turn list without start facts reads them from the state", () => {
+  const list = readTurnList(legacy("reply-turn-list-before-start-saved.json"));
+
+  assert.deepEqual(
+    list.turns.map((turn) => turn.start_saved),
+    [true, true, false, true],
+  );
 });
 
 test("a copy request without a destination keeps the owner", () => {

@@ -29,12 +29,15 @@ function summaryOf(
   const files = seeded?.files ?? [];
   const totals = diffTotals(files);
 
+  const state = run.running ? "running" : (seeded?.state ?? "ready");
+
   return {
     run_id: run.runId,
     number: index + 1,
     prompt: promptOf(conversation, run.commandId),
-    state: run.running ? "running" : (seeded?.state ?? "ready"),
+    state,
     reason: seeded?.reason ?? null,
+    start_saved: state !== "not_saved" && state !== "dropped",
     files: totals.files,
     added: totals.additions,
     deleted: totals.deletions,

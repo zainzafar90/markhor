@@ -14,6 +14,8 @@ export type TurnSummary = {
   prompt: string;
   state: TurnState;
   reason: (typeof REASONS)[number] | null;
+  /* a start tree exists, whatever state says */
+  start_saved: boolean;
   files: number;
   added: number;
   deleted: number;
@@ -59,6 +61,17 @@ function readHeadMove(reader: Reader, path: string): HeadMove | null {
   return { from: move.str("from"), to: move.str("to") };
 }
 
+/* older servers omit it; state decides then */
+function readStartSaved(turn: Reader): boolean {
+  if (turn.raw("start_saved") !== undefined) {
+    return turn.bool("start_saved");
+  }
+
+  const state = turn.oneOf("state", STATES);
+
+  return state !== "not_saved" && state !== "dropped";
+}
+
 function readSummary(value: unknown, path: string): TurnSummary {
   const turn = readExact(value, path, [
     "run_id",
@@ -79,6 +92,7 @@ function readSummary(value: unknown, path: string): TurnSummary {
     prompt: turn.str("prompt"),
     state: turn.oneOf("state", STATES),
     reason: turn.nullableOneOf("reason", REASONS),
+    start_saved: readStartSaved(turn),
     files: turn.uint("files"),
     added: turn.uint("added"),
     deleted: turn.uint("deleted"),
