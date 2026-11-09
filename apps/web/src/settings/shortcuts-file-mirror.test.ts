@@ -119,7 +119,7 @@ test("a browser tab has no file and is untouched", async () => {
   assert.doesNotThrow(() => mirrorToFile("{}"));
 });
 
-test("saving shortcuts writes the file, clearing removes it", () => {
+test("saving shortcuts writes the file, clearing empties it", () => {
   const written: unknown[] = [];
 
   desktopWith({
@@ -133,5 +133,26 @@ test("saving shortcuts writes the file, clearing removes it", () => {
   assert.deepEqual(writeSaved(memory(), {}), { ok: true });
   assert.equal(written.length, 2);
   assert.match(String(written[0]), /Mod\+j/);
-  assert.equal(written[1], null);
+  assert.equal(written[1], "{}");
+});
+
+test("a storage read error during shell hydrate does not reject", async () => {
+  Reflect.set(globalThis, "window", {
+    __markhorShell: {
+      shortcutsFile: {
+        read: () => Promise.resolve(null),
+        write: () => Promise.resolve(),
+        hydrate: () => Promise.resolve(null),
+      },
+    },
+  });
+  const broken = {
+    getItem: () => {
+      throw new Error("denied");
+    },
+    setItem: () => {},
+    removeItem: () => {},
+  };
+
+  await assert.doesNotReject(hydrateShortcutFile(broken, SHORTCUTS_KEY));
 });

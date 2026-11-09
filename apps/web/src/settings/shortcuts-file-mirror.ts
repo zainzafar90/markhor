@@ -48,9 +48,8 @@ async function hydrateInShell(storage: SettingStorage | null, key: string): Prom
     return hydrate(storage, key);
   }
 
-  const local = storage.getItem(key);
-
   try {
+    const local = storage.getItem(key);
     const text = await file.hydrate(local);
 
     /* a save landed meanwhile; it is newer */

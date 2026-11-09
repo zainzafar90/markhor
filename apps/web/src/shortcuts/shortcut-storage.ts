@@ -87,6 +87,7 @@ export function writeSaved(storage: ShortcutStorage, saved: Saved): Written {
     return { ok: false, reason: NOT_SAVED };
   }
 
-  mirrorToFile(value);
+  /* a kept empty file stops stale reseeding */
+  mirrorToFile(value ?? "{}");
   return { ok: true };
 }
