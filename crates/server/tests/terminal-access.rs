@@ -4,11 +4,11 @@ mod support;
 
 use markhor_contract::ids::TerminalId;
 use markhor_contract::reply::{ErrorCode, ErrorReply};
-use markhor_contract::terminal::{TerminalAccess, TerminalPermission};
+use markhor_contract::terminal::{TerminalAccess, TerminalPermission, TerminalSettings};
 use serde_json::json;
 
 use support::terminal::{Shell, chat, open};
-use support::terminal_world::{device, server, switch};
+use support::terminal_world::{device, server, switch, terminal_client};
 
 #[tokio::test]
 async fn a_new_device_is_refused_a_terminal_until_the_host_turns_it_on() {
@@ -178,4 +178,27 @@ async fn the_login_terminal_needs_the_switch_and_then_opens_with_no_chat() {
         opened.json::<serde_json::Value>()["terminal"]["conversation_id"],
         json!("00000000-0000-0000-0000-000000000000")
     );
+}
+
+#[tokio::test]
+async fn the_idle_timeout_defaults_to_twelve_hours_and_a_change_is_kept() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = terminal_client(&server);
+    let first = phone.get("/v1/terminals/settings").await;
+
+    assert_eq!(first.status, 200, "{}", first.body);
+    assert_eq!(first.json::<TerminalSettings>().idle_hours, 12);
+
+    let set = phone
+        .post("/v1/terminals/settings", &json!({ "idle_hours": 48 }))
+        .await;
+    let again = phone.get("/v1/terminals/settings").await;
+    let refused = phone
+        .post("/v1/terminals/settings", &json!({ "idle_hours": 0 }))
+        .await;
+
+    assert_eq!(set.status, 200, "{}", set.body);
+    assert_eq!(again.json::<TerminalSettings>().idle_hours, 48);
+    assert_eq!(refused.status, 400, "{}", refused.body);
 }

@@ -15,7 +15,15 @@ export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): Te
     devices: state(journal).devices.map((device) => ({ ...device })),
   });
 
+  let idleHours = 12;
+
   return {
+    getTerminalSettings: () => read(() => ok(200, { environment_id: env, idle_hours: idleHours })),
+    setTerminalSettings: (body) =>
+      write(() => {
+        idleHours = body.idle_hours;
+        return ok(200, { environment_id: env, idle_hours: idleHours });
+      }),
     getTerminalAccess: () => read(() => ok(200, access())),
     setDeviceTerminal: (deviceId, body) =>
       write(() => {

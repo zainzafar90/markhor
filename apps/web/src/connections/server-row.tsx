@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { FileEditsSetting } from "../file-editor/file-edits-setting.tsx";
 import { SettingsItem } from "../settings/page/settings-item.tsx";
 import type { MainView } from "../shell/use-main-view.ts";
+import { TerminalIdleSetting } from "../terminal/idle/terminal-idle-setting.tsx";
 import { WarmChatsSetting } from "../warm/warm-chats-setting.tsx";
 import { ServerActions } from "./server-actions.tsx";
 import type { ProbeState } from "./server-probe.ts";
@@ -83,6 +84,7 @@ export function ServerRow(props: {
               <summary>Server settings</summary>
               <WarmChatsSetting session={session} />
               <FileEditsSetting session={session} />
+              <TerminalIdleSetting session={session} />
             </details>
           )}
         </>

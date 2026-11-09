@@ -22,6 +22,7 @@ use crate::http::device_guard::{admit_owner, outcome_ok};
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::terminal_io_routes::{get_output, post_input, post_resize};
+use crate::http::terminal_settings_routes::{get_settings, post_settings};
 use crate::http::terminal_sign_in_routes::{post_login_terminal, post_sign_in_terminal};
 use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::server_app::App;
@@ -35,6 +36,7 @@ pub fn terminal_router(app: Arc<App>) -> Router<Arc<App>> {
     };
     let gated = Router::new()
         .route("/terminals/devices/{device_id}", post(post_device))
+        .route("/terminals/settings", get(get_settings).post(post_settings))
         .route("/terminals/login", post(post_login_terminal))
         .route("/terminals/sign-in/{agent}", post(post_sign_in_terminal))
         .route(

@@ -8,6 +8,8 @@ pub const MAX_PER_CHAT: usize = 4;
 pub const MAX_PER_SERVER: usize = 12;
 pub const MAX_COLS: u16 = 500;
 pub const MAX_ROWS: u16 = 200;
+pub const DEFAULT_IDLE_HOURS: u32 = 12;
+pub const MAX_IDLE_HOURS: u32 = 168;
 
 /* the id makes a retried open replay */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -146,4 +148,17 @@ pub struct OutputSnapshot {
     /* earlier output no longer exists */
     pub dropped: bool,
     pub data: String,
+}
+
+/* hours unattended before a terminal ends */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalSettings {
+    pub environment_id: EnvironmentId,
+    pub idle_hours: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetTerminalSettings {
+    pub idle_hours: u32,
 }

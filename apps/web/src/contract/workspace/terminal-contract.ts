@@ -49,6 +49,10 @@ export type TerminalAccess = {
 
 export type SetDeviceTerminal = { enabled: boolean };
 
+export type TerminalSettings = { environment_id: string; idle_hours: number };
+
+export type SetTerminalSettings = { idle_hours: number };
+
 type OutputChunk = { offset: number; data: string };
 
 type OutputSnapshot = { offset: number; dropped: boolean; data: string };
@@ -152,5 +156,14 @@ export function readOutputSnapshot(value: unknown): OutputSnapshot {
     offset: snapshot.uint("offset"),
     dropped: snapshot.bool("dropped"),
     data: snapshot.str("data"),
+  };
+}
+
+export function readTerminalSettings(value: unknown): TerminalSettings {
+  const settings = readExact(value, "terminal_settings", ["environment_id", "idle_hours"]);
+
+  return {
+    environment_id: readUuid(settings, "environment_id"),
+    idle_hours: settings.uint("idle_hours"),
   };
 }

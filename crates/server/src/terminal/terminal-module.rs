@@ -8,6 +8,8 @@ pub mod end;
 pub mod env;
 #[path = "terminal-groups.rs"]
 pub mod groups;
+#[path = "terminal-idle-setting.rs"]
+pub mod idle_setting;
 #[path = "terminal-input-limit.rs"]
 pub mod input_limit;
 #[path = "terminal-input-log.rs"]
