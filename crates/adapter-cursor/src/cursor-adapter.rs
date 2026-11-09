@@ -47,6 +47,7 @@ impl Adapter for CursorAdapter {
             interrupt: true,
             model_in_place: false,
             fork: false,
+            references: false,
         }
     }
 
@@ -94,5 +95,15 @@ impl Adapter for CursorAdapter {
             Ok(binary) => probe_cursor_models(&binary, cwd),
             Err(error) => probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cursor_cannot_keep_reference_folders_read_only() {
+        assert!(!CursorAdapter::from_env().capabilities().references);
     }
 }

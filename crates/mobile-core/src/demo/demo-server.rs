@@ -73,6 +73,7 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
             seq: state.seq,
             harnesses: vec![Harness::Claude, Harness::Codex, Harness::Opencode],
             steer_harnesses: Vec::new(),
+            reference_harnesses: None,
             acp_agents: Vec::new(),
             machine_name: None,
             home_dir: None,

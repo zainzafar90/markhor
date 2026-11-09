@@ -68,6 +68,7 @@ impl Adapter for ClaudeAdapter {
             interrupt: true,
             model_in_place: true,
             fork: true,
+            references: true,
         }
     }
 

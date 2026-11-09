@@ -25,6 +25,6 @@ export const ATTACHMENT_OPTIONAL: Record<string, readonly string[]> = {
   "attachment-event-accepted.json": ["attachments"],
   "block-user-attachments.json": ["attachments", "as_file"],
   "command-submit-attachments.json": ["attachments", "images_as_files"],
-  "environment.json": ["steer_harnesses", "machine_name", "home_dir"],
+  "environment.json": ["steer_harnesses", "reference_harnesses", "machine_name", "home_dir"],
   "fingerprint-vector-attachments.json": ["attachments", "images_as_files"],
 };

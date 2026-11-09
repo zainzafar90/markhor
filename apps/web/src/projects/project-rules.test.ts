@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readEnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
 import {
   cloneFolderName,
   cloneUrlProblem,
   displayNameProblem,
   folderNameProblem,
   hintProblem,
+  keepsReferences,
 } from "./project-rules.ts";
 
 test("folder names follow the route table pattern", () => {
@@ -42,4 +44,29 @@ test("hints stay on one line and under the cap", () => {
   assert.equal(hintProblem("cards live in src/components"), null);
   assert.notEqual(hintProblem("two\nlines"), null);
   assert.notEqual(hintProblem("x".repeat(201)), null);
+});
+
+function environment(extra: Record<string, unknown>): ReturnType<typeof readEnvironmentInfo> {
+  return readEnvironmentInfo({
+    environment_id: "01920000-0000-7000-8000-00000000e001",
+    journal_generation: 1,
+    seq: 9,
+    harnesses: ["claude", "cursor"],
+    ...extra,
+  });
+}
+
+test("a harness the server leaves out of the list gets no reference editor", () => {
+  const listed = environment({ reference_harnesses: ["claude"] });
+
+  assert.equal(keepsReferences(listed, "claude"), true);
+  assert.equal(keepsReferences(listed, "cursor"), false);
+});
+
+test("an older server that does not say keeps the editor for every harness", () => {
+  const older = environment({});
+
+  assert.equal(older.reference_harnesses, undefined);
+  assert.equal(keepsReferences(older, "cursor"), true);
+  assert.equal(keepsReferences(null, "cursor"), true);
 });

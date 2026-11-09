@@ -99,6 +99,13 @@ impl Adapters {
             .collect()
     }
 
+    pub fn reference_harnesses(&self) -> Vec<Harness> {
+        self.live()
+            .filter(|(_, adapter)| adapter.capabilities().references)
+            .map(|(harness, _)| harness)
+            .collect()
+    }
+
     pub fn get(&self, harness: Harness) -> Option<&Arc<dyn Adapter>> {
         self.live()
             .find(|(enabled, _)| *enabled == harness)

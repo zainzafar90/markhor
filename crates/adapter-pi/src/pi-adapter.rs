@@ -94,6 +94,7 @@ impl Adapter for PiAdapter {
             model_in_place: false,
             /* ponytail: pi forks by entry id once captured */
             fork: false,
+            references: true,
         }
     }
 

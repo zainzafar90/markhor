@@ -9,6 +9,8 @@ export type EnvironmentInfo = {
   harnesses: Harness[];
   /* harnesses whose agent can steer a live turn */
   steer_harnesses: Harness[];
+  /* keep references read-only; absent from older servers */
+  reference_harnesses?: Harness[];
   /* configured ACP agents; empty when there are none */
   acp_agents: AcpAgent[];
   /* the machine's display name; absent from older servers */
@@ -31,11 +33,13 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     value,
     "environment",
     ["environment_id", "journal_generation", "seq", "harnesses"],
-    ["steer_harnesses", "acp_agents", "machine_name", "home_dir"],
+    ["steer_harnesses", "reference_harnesses", "acp_agents", "machine_name", "home_dir"],
   );
   const machine = readOptionalStr(info, "machine_name");
   const home = readOptionalStr(info, "home_dir");
   const steer = info.raw("steer_harnesses") === undefined ? [] : info.list("steer_harnesses");
+  const references =
+    info.raw("reference_harnesses") === undefined ? null : info.list("reference_harnesses");
   const acp = info.raw("acp_agents") === undefined ? [] : info.list("acp_agents");
 
   return {
@@ -46,6 +50,13 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     steer_harnesses: steer.map((item, index) =>
       readHarness(item, `environment.steer_harnesses[${index}]`),
     ),
+    ...(references === null
+      ? {}
+      : {
+          reference_harnesses: references.map((item, index) =>
+            readHarness(item, `environment.reference_harnesses[${index}]`),
+          ),
+        }),
     acp_agents: readAcpAgents(acp, "environment.acp_agents"),
     ...(machine === null ? {} : { machine_name: machine }),
     ...(home === null ? {} : { home_dir: home }),

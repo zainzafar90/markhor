@@ -1,3 +1,6 @@
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { EnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
+
 /* mirrors the route table; the server still decides */
 const FOLDER_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const CONTROL_CHARS = /\p{Cc}/u;
@@ -59,4 +62,11 @@ export function hintProblem(hint: string): string | null {
 
 export function baseName(path: string): string {
   return path.replace(/\/+$/, "").split("/").at(-1) ?? path;
+}
+
+/* older servers stay silent: keep the editor */
+export function keepsReferences(environment: EnvironmentInfo | null, harness: Harness): boolean {
+  const listed = environment?.reference_harnesses;
+
+  return listed === undefined || listed.includes(harness);
 }
