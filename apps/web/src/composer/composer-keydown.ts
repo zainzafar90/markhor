@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from "react";
 
+import { sendKeySetting } from "../feel/feel-send-key.ts";
 import type { Bindings } from "../shortcuts/shortcut-actions.ts";
 import { composerChords, keyIntent } from "./composer-keys.ts";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
@@ -46,6 +47,7 @@ export function composerKeyDown(
         menuOpen: deps.menu.open,
         menuShown: deps.menu.visible,
         running: deps.running,
+        sendKey: sendKeySetting.get(),
         canRecall: (direction) => deps.history.canRecall(direction, box),
         ...composerChords(deps.bindings),
       },
