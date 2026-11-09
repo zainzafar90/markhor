@@ -3,6 +3,7 @@ use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
 
 use crate::handoff::pending::{StoredPending, encode};
+use crate::import::owner::claim_first_start;
 use crate::op_error::OpError;
 
 /* one write shared by pick, rewind, undo, rebuild */
@@ -44,6 +45,10 @@ pub fn apply_switched(
         return Err(OpError::Persistence(format!(
             "switch names conversation {chat}, which has no row"
         )));
+    }
+
+    if let Some(resume) = &switched.session.resume_session_id {
+        claim_first_start(conn, chat, &resume.0)?;
     }
 
     Ok(())
