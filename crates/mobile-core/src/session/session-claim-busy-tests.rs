@@ -26,7 +26,7 @@ impl CredentialVault for Flaky {
         let spent = self.limited.load(Ordering::SeqCst)
             && self
                 .allowed
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
                 .is_err();
 
         if spent || self.busy.load(Ordering::SeqCst) {
