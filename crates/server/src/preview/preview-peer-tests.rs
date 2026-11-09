@@ -7,12 +7,12 @@ use crate::preview::listener_check::{ListenerCheck, Verdict, system_reader};
 use crate::preview::sweep_ports::holds;
 use crate::process::marker::read_start_marker;
 
-/* accepts once, drops its listener, keeps connection */
-const SQUATTER: &str = "use IO::Socket::INET; \
+/* detached so the test process is not its parent */
+const SQUATTER: &str = "use IO::Socket::INET; fork and exit; \
     my $l = IO::Socket::INET->new(Listen => 1, LocalAddr => '127.0.0.1', LocalPort => 0, ReuseAddr => 1) or die; \
-    $| = 1; print $l->sockport, qq{\\n}; my $c = $l->accept; close $l; print qq{accepted\\n}; <STDIN>;";
+    $| = 1; print qq{$$\\n}, $l->sockport, qq{\\n}; my $c = $l->accept; close $l; print qq{accepted\\n}; <STDIN>;";
 
-fn squatter() -> (Child, BufReader<ChildStdout>, u16) {
+fn squatter() -> (Child, BufReader<ChildStdout>, u32, u16) {
     let mut child = Command::new("perl")
         .args(["-e", SQUATTER])
         .stdin(Stdio::piped())
@@ -20,16 +20,23 @@ fn squatter() -> (Child, BufReader<ChildStdout>, u16) {
         .spawn()
         .unwrap();
     let mut lines = BufReader::new(child.stdout.take().unwrap());
+    let mut pid = String::new();
     let mut port = String::new();
 
+    lines.read_line(&mut pid).unwrap();
     lines.read_line(&mut port).unwrap();
 
-    (child, lines, port.trim().parse().unwrap())
+    (
+        child,
+        lines,
+        pid.trim().parse().unwrap(),
+        port.trim().parse().unwrap(),
+    )
 }
 
 #[tokio::test]
 async fn a_connection_to_a_process_that_gave_up_the_port_is_not_the_approved_one() {
-    let (mut child, mut lines, port) = squatter();
+    let (mut launcher, mut lines, squatter_pid, port) = squatter();
     let upstream: SocketAddr = ([127, 0, 0, 1], port).into();
     let client = TcpStream::connect(upstream).unwrap();
     let ours = client.local_addr().unwrap();
@@ -42,7 +49,7 @@ async fn a_connection_to_a_process_that_gave_up_the_port_is_not_the_approved_one
     let me = std::process::id();
 
     assert_eq!(peer_held(me, ours, upstream).await, Some(false));
-    assert_eq!(peer_held(child.id(), ours, upstream).await, Some(true));
+    assert_eq!(peer_held(squatter_pid, ours, upstream).await, Some(true));
 
     /* table alone is fooled; full check is not */
     let started = read_start_marker(me).unwrap().unwrap();
@@ -52,8 +59,9 @@ async fn a_connection_to_a_process_that_gave_up_the_port_is_not_the_approved_one
     assert!(holds(&rows, me, upstream));
     assert_eq!(check.verify(upstream, ours).await, Verdict::Lost);
 
-    child.kill().unwrap();
-    child.wait().unwrap();
+    /* closing stdin ends the squatter */
+    drop(launcher.stdin.take());
+    launcher.wait().unwrap();
 }
 
 #[tokio::test]
