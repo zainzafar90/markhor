@@ -13,6 +13,8 @@ impl Driver {
 
     /* a running tool may be silent for long */
     pub(super) fn track_tools(&mut self, events: &[AdapterEvent]) {
+        self.agent_calls.track(events);
+
         for event in events {
             match event {
                 AdapterEvent::ToolCall { tool_id, .. } => {
