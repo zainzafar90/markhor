@@ -10,6 +10,9 @@ const RESOLVE: &str =
 const UNRESOLVE: &str =
     "mutation($thread:ID!){unresolveReviewThread(input:{threadId:$thread}){thread{id}}}";
 
+const ADD_REACTION: &str = "mutation($subject:ID!,$content:ReactionContent!){addReaction(input:{subjectId:$subject,content:$content}){reaction{content}}}";
+const REMOVE_REACTION: &str = "mutation($subject:ID!,$content:ReactionContent!){removeReaction(input:{subjectId:$subject,content:$content}){reaction{content}}}";
+
 /* user text goes in JSON values, not query */
 fn bytes(value: &Value) -> Result<Vec<u8>, OpError> {
     serde_json::to_vec(value).map_err(|error| OpError::invalid(format!("cannot encode: {error}")))
@@ -23,6 +26,18 @@ pub fn resolve(thread_id: &str, resolved: bool) -> Result<Vec<u8>, OpError> {
     let query = if resolved { RESOLVE } else { UNRESOLVE };
 
     bytes(&json!({ "query": query, "variables": { "thread": thread_id } }))
+}
+
+pub fn add_reaction(subject: &str, content: &str) -> Result<Vec<u8>, OpError> {
+    bytes(
+        &json!({ "query": ADD_REACTION, "variables": { "subject": subject, "content": content } }),
+    )
+}
+
+pub fn remove_reaction(subject: &str, content: &str) -> Result<Vec<u8>, OpError> {
+    bytes(
+        &json!({ "query": REMOVE_REACTION, "variables": { "subject": subject, "content": content } }),
+    )
 }
 
 fn side(side: PrSide) -> &'static str {
@@ -125,6 +140,17 @@ mod tests {
                 .unwrap()
                 .contains("unresolveReviewThread")
         );
+    }
+
+    #[test]
+    fn a_reaction_names_its_subject_and_kind_as_values() {
+        let on = parsed(add_reaction("PRR_1", "EYES").unwrap());
+        let off = parsed(remove_reaction("PRR_1", "EYES").unwrap());
+
+        assert!(on["query"].as_str().unwrap().contains("addReaction("));
+        assert!(off["query"].as_str().unwrap().contains("removeReaction("));
+        assert_eq!(off["variables"]["subject"], json!("PRR_1"));
+        assert_eq!(off["variables"]["content"], json!("EYES"));
     }
 
     #[test]

@@ -16,6 +16,7 @@ function comment(id: string, author: string, body: string, bot = false): PrComme
     created_at: AT,
     url: null,
     can_edit: author === "zain",
+    reactions: id === "c1" ? [{ content: "eyes", count: 2, mine: false }] : [],
   };
 }
 
@@ -52,6 +53,7 @@ export function busyConversation(): PrConversation {
   ];
 
   return {
+    body_reactions: [{ content: "rocket", count: 1, mine: true }],
     comments,
     comments_cut: { shown: 3, total: 3 },
     reviews: [
@@ -63,6 +65,7 @@ export function busyConversation(): PrConversation {
         body: "One question inline.",
         body_cut: false,
         submitted_at: AT,
+        reactions: [],
       },
     ],
     reviews_cut: { shown: 1, total: 1 },
@@ -73,6 +76,7 @@ export function busyConversation(): PrConversation {
 
 export function quietConversation(): PrConversation {
   return {
+    body_reactions: [],
     comments: [comment("c1", "zain", "Ready when you are.")],
     comments_cut: { shown: 1, total: 1 },
     reviews: [],

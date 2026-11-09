@@ -20,6 +20,8 @@ pub struct Repository {
 
 #[derive(Deserialize)]
 pub struct Pull {
+    #[serde(rename = "reactionGroups", default)]
+    pub reactions: Vec<RawReactionGroup>,
     pub comments: Connection<RawComment>,
     pub reviews: Connection<RawReview>,
     #[serde(rename = "reviewThreads")]
@@ -46,6 +48,8 @@ pub struct RawComment {
     pub url: Option<String>,
     #[serde(rename = "viewerCanUpdate", default)]
     pub can_edit: bool,
+    #[serde(rename = "reactionGroups", default)]
+    pub reactions: Vec<RawReactionGroup>,
 }
 
 #[derive(Deserialize)]
@@ -57,6 +61,8 @@ pub struct RawReview {
     pub body: String,
     #[serde(rename = "submittedAt")]
     pub submitted: Option<String>,
+    #[serde(rename = "reactionGroups", default)]
+    pub reactions: Vec<RawReactionGroup>,
 }
 
 #[derive(Deserialize)]
@@ -75,4 +81,18 @@ pub struct RawThread {
     #[serde(rename = "diffSide")]
     pub side: String,
     pub comments: Connection<RawComment>,
+}
+
+#[derive(Deserialize)]
+pub struct RawReactionGroup {
+    pub content: String,
+    #[serde(rename = "viewerHasReacted", default)]
+    pub mine: bool,
+    pub reactors: RawReactors,
+}
+
+#[derive(Deserialize)]
+pub struct RawReactors {
+    #[serde(rename = "totalCount")]
+    pub total: u32,
 }

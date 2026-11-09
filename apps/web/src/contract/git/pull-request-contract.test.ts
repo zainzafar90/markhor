@@ -97,6 +97,19 @@ test("a thread reports how many of its replies were cut", () => {
   assert.deepEqual(detail.conversation.data.threads[0]?.comments_cut, { shown: 2, total: 2 });
 });
 
+test("reactions read on the body, comments and reviews; old payloads read as none", () => {
+  const detail = readPrDetail(fixture("reply-pr-detail"));
+
+  assert.ok(detail.conversation.state === "ready");
+
+  const { data } = detail.conversation;
+
+  assert.deepEqual(data.body_reactions, [{ content: "rocket", count: 3, mine: true }]);
+  assert.deepEqual(data.comments[0]?.reactions, [{ content: "eyes", count: 2, mine: false }]);
+  assert.deepEqual(data.reviews[0]?.reactions, [{ content: "heart", count: 1, mine: true }]);
+  assert.deepEqual(data.comments[1]?.reactions, []);
+});
+
 test("reviews report their own cut", () => {
   const detail = readPrDetail(fixture("reply-pr-detail"));
 

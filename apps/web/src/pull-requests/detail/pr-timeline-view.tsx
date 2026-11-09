@@ -6,6 +6,7 @@ import type {
 } from "../../contract/git/pull-request-conversation-contract.ts";
 import { PrCommentTools } from "../thread/pr-comment-tools.tsx";
 import { PrAuthorLine, PrBody } from "../thread/pr-comment-view.tsx";
+import { PrReactionBar } from "../reaction/pr-reaction-bar.tsx";
 import { CutNote } from "./pr-notices.tsx";
 import { PrThreadCard } from "../thread/pr-thread-card.tsx";
 import { buildTimeline, type TimelineItem } from "./pr-timeline.ts";
@@ -54,6 +55,7 @@ function Item(props: { item: TimelineItem; now: number }): ReactElement {
         {review.body !== "" && (
           <PrBody slot={`pr-review-${review.id}`} text={review.body} cut={review.body_cut} />
         )}
+        <PrReactionBar subject={{ kind: "review", id: review.id }} reactions={review.reactions} />
       </li>
     );
   }

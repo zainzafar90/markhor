@@ -7,7 +7,6 @@ import {
   canEditComment,
   commentEditWrite,
   editText,
-  likeWrite,
 } from "./pr-comment-edit-model.ts";
 
 function comment(over: Partial<PrComment>): PrComment {
@@ -20,6 +19,7 @@ function comment(over: Partial<PrComment>): PrComment {
     created_at: "2026-10-26T08:30:00Z",
     url: null,
     can_edit: true,
+    reactions: [],
     ...over,
   };
 }
@@ -45,12 +45,7 @@ test("an unchanged, empty or forbidden edit writes nothing", () => {
   assert.equal(commentEditWrite(comment({ can_edit: false }), "second"), null);
 });
 
-test("a like is a thumbs up and auto merge leaves the method to the server", () => {
-  assert.deepEqual(likeWrite(comment({})), {
-    kind: "react",
-    comment_id: "5001",
-    content: "thumbs_up",
-  });
+test("auto merge leaves the method to the server", () => {
   assert.deepEqual(autoMergeWrite(true), { kind: "auto_merge", enabled: true, method: null });
   assert.deepEqual(autoMergeWrite(false), { kind: "auto_merge", enabled: false, method: null });
 });

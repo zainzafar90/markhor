@@ -1,6 +1,7 @@
 import type { PrComment, PrThread } from "../contract/git/pull-request-conversation-contract.ts";
 import type { PrPart } from "../contract/git/pull-request-facts-contract.ts";
 import type { PrLineComment, PrWrite } from "../contract/git/pull-request-write-contract.ts";
+import { subjectKey } from "../pull-requests/reaction/pr-reaction-model.ts";
 import { nowIso } from "./mock-journal.ts";
 import type { PrOverlay } from "./mock-pr-write-state.ts";
 
@@ -18,6 +19,7 @@ function commentOf(body: string): PrComment {
     created_at: nowIso(),
     url: null,
     can_edit: true,
+    reactions: [],
   };
 }
 
@@ -89,6 +91,7 @@ export function apply(write: PrWrite, overlay: PrOverlay, revision?: number): Pr
         body: write.summary ?? "",
         body_cut: false,
         submitted_at: nowIso(),
+        reactions: [],
       });
       overlay.threads.push(...write.comments.map(threadOf));
       dropDraft(overlay, "review", null, revision);
@@ -117,6 +120,16 @@ export function apply(write: PrWrite, overlay: PrOverlay, revision?: number): Pr
       return ["header"];
     }
     case "react": {
+      return ["conversation"];
+    }
+    case "reaction": {
+      const key = subjectKey(write.subject);
+
+      overlay.reactions.set(key, [
+        ...(overlay.reactions.get(key) ?? []),
+        [write.content, write.on],
+      ]);
+
       return ["conversation"];
     }
     case "edit_comment": {

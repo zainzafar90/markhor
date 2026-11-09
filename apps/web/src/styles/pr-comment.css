@@ -65,3 +65,26 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+.pr-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pr-reaction[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.pr-reaction-picker > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.pr-reaction-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}

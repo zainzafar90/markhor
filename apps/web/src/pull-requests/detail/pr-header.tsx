@@ -35,6 +35,7 @@ export function PrHeaderView(props: { header: PrHeader; now: number }): ReactEle
         <span>{header.author}</span>
         <span>{decisionText(header.review)}</span>
         <span>{mergeableText(header.mergeable)}</span>
+        {header.auto_merge && <span className="pr-tag">Auto-merge on</span>}
         <span className="tabular">
           {countsText(header.additions, header.deletions, header.changed_files)}
         </span>

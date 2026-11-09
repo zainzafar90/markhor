@@ -2,12 +2,8 @@ import { useState, type ReactElement } from "react";
 
 import type { PrComment } from "../../contract/git/pull-request-conversation-contract.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
-import {
-  canEditComment,
-  commentEditWrite,
-  editText,
-  likeWrite,
-} from "../write/pr-comment-edit-model.ts";
+import { canEditComment, commentEditWrite, editText } from "../write/pr-comment-edit-model.ts";
+import { PrReactionBar } from "../reaction/pr-reaction-bar.tsx";
 import { usePrWriter } from "../write/pr-write-state.ts";
 import "../../styles/pr-comment.css";
 
@@ -16,17 +12,12 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
   const { comment } = props;
   const scope = usePrScope();
   const writer = usePrWriter();
-  const [liked, setLiked] = useState(false);
   const [editing, setEditing] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
   const text = editText(typed, comment);
   const sending = writer.state.kind === "sending";
   const locked = sending || !scope.online;
   const change = commentEditWrite(comment, text);
-
-  async function like(): Promise<void> {
-    setLiked(await writer.send(likeWrite(comment), scope.head));
-  }
 
   async function save(): Promise<void> {
     if (change === null || !(await writer.send(change, scope.head))) {
@@ -39,16 +30,8 @@ export function PrCommentTools(props: { comment: PrComment }): ReactElement {
 
   return (
     <div className="pr-comment-tools">
+      <PrReactionBar subject={{ kind: "comment", id: comment.id }} reactions={comment.reactions} />
       <div className="pr-thread-buttons">
-        <button
-          type="button"
-          className="button small"
-          aria-pressed={liked}
-          disabled={locked || liked}
-          onClick={() => void like()}
-        >
-          {liked ? "Liked" : "Like"}
-        </button>
         {canEditComment(comment) && !editing && (
           <button
             type="button"

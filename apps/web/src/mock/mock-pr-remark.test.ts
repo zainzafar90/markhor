@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { PrReactionSubject } from "../contract/git/pull-request-write-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 
 const PROJECT = "01920000-0000-7000-8000-000000001001";
@@ -54,4 +55,32 @@ test("a reaction and auto merge report the parts the server reports", async () =
 
   assert.ok(read.kind === "ok");
   assert.equal(read.value.header.auto_merge, true);
+});
+
+test("a reaction is added and then removed from the body and a comment", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const react = (subject: PrReactionSubject, on: boolean) =>
+    api.writePr(PROJECT, {
+      number: BUSY,
+      head: HEAD,
+      write: { kind: "reaction", subject, content: "rocket", on },
+    });
+  const read = async () => {
+    const detail = await api.getPrDetail(PROJECT, BUSY, false);
+
+    assert.ok(detail.kind === "ok" && detail.value.conversation.state === "ready");
+
+    return detail.value.conversation.data;
+  };
+  const rockets = async () =>
+    (await read()).comments[0]?.reactions.filter((each) => each.content === "rocket");
+
+  await react({ kind: "body" }, false);
+  assert.deepEqual((await read()).body_reactions, []);
+
+  await react({ kind: "comment", id: "c1" }, true);
+  assert.deepEqual(await rockets(), [{ content: "rocket", count: 1, mine: true }]);
+
+  await react({ kind: "comment", id: "c1" }, false);
+  assert.deepEqual(await rockets(), []);
 });

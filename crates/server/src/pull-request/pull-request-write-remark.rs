@@ -12,7 +12,7 @@ use crate::pull_request::write_stop::WriteStop;
 
 /* each kind has its own host call */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Kind {
+pub enum Kind {
     Issue,
     Review,
 }
@@ -26,7 +26,7 @@ fn comment_id(write: &PrWrite) -> Option<&str> {
     }
 }
 
-fn kind_in(conversation: &PrConversation, id: &str) -> Option<Kind> {
+pub fn kind_in(conversation: &PrConversation, id: &str) -> Option<Kind> {
     if conversation.comments.iter().any(|comment| comment.id == id) {
         return Some(Kind::Issue);
     }

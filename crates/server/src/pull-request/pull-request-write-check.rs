@@ -1,4 +1,4 @@
-use markhor_contract::pull_request_write::{PrLineComment, PrVerdict, PrWrite};
+use markhor_contract::pull_request_write::{PrLineComment, PrReactionSubject, PrVerdict, PrWrite};
 
 use crate::op_error::OpError;
 
@@ -118,6 +118,15 @@ fn check_comment_id(id: &str) -> Result<(), OpError> {
     Err(OpError::invalid("the comment id is not a valid id"))
 }
 
+fn check_subject(subject: &PrReactionSubject) -> Result<(), OpError> {
+    match subject {
+        PrReactionSubject::Comment { id } | PrReactionSubject::Review { id } => {
+            check_comment_id(id)
+        }
+        PrReactionSubject::Body => Ok(()),
+    }
+}
+
 fn check_thread(id: &str) -> Result<(), OpError> {
     if thread_id_ok(id) {
         return Ok(());
@@ -142,6 +151,7 @@ pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
         } => check_review(*verdict, summary.as_deref(), comments),
         PrWrite::Edit { title, body } => check_edit(title.as_deref(), body.as_deref()),
         PrWrite::React { comment_id, .. } => check_comment_id(comment_id),
+        PrWrite::Reaction { subject, .. } => check_subject(subject),
         PrWrite::EditComment { comment_id, body } => {
             check_comment_id(comment_id)?;
             required("the comment", body)

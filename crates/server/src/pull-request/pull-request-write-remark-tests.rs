@@ -13,6 +13,7 @@ fn comment(id: &str) -> PrComment {
         created_at: "t".to_owned(),
         url: None,
         can_edit: false,
+        reactions: Vec::new(),
     }
 }
 
@@ -20,6 +21,7 @@ fn conversation() -> PrConversation {
     let cut = PrCut { shown: 1, total: 1 };
 
     PrConversation {
+        body_reactions: Vec::new(),
         comments: vec![comment("11")],
         comments_cut: cut,
         reviews: Vec::new(),

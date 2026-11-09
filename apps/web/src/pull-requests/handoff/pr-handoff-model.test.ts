@@ -11,6 +11,7 @@ const CUT = { shown: 0, total: 0 };
 
 function conversation(threads: PrConversation["threads"]): PrConversation {
   return {
+    body_reactions: [],
     comments: [],
     comments_cut: CUT,
     reviews: [],
