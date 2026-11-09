@@ -1,5 +1,7 @@
 import { chatActionItems } from "./palette-chat-actions.ts";
+import { SETTINGS_ROWS } from "../settings/registry/settings-registry.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
+import { settingRowItems } from "./palette-settings-rows.ts";
 
 /* read at each render, never cached */
 export type ActionState = {
@@ -183,18 +185,4 @@ export function actionItems(state: ActionState): PaletteItem[] {
   ];
 }
 
-export const SETTING_ITEMS: readonly PaletteItem[] = [
-  paletteItem(
-    "setting:theme",
-    "Theme",
-    ["Settings"],
-    { kind: "setting", setting: "theme" },
-    {
-      keywords: "appearance import vs code",
-    },
-  ),
-  paletteItem("setting:agent", "Default agent", ["Settings"], {
-    kind: "setting",
-    setting: "agent",
-  }),
-];
+export const SETTING_ITEMS: readonly PaletteItem[] = settingRowItems(SETTINGS_ROWS);

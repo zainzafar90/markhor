@@ -108,3 +108,17 @@
     max-width: 55%;
   }
 }
+
+.settings-row[data-aimed="true"] {
+  animation: settings-row-aim 1600ms ease-out;
+}
+
+@keyframes settings-row-aim {
+  from {
+    background: var(--bg-active);
+  }
+
+  to {
+    background: transparent;
+  }
+}

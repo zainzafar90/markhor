@@ -26,7 +26,7 @@ export function runTarget(
       return;
     }
     case "setting": {
-      commands.openSetting(target.setting);
+      commands.openSetting(target.section, target.anchor);
       return;
     }
     case "hit": {

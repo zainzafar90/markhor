@@ -18,7 +18,7 @@ export type PaletteSources = {
 };
 
 const RECENT_CHATS = 8;
-const TYPED_LIMITS = { chats: 12, projects: 6, themes: 6 } as const;
+const TYPED_LIMITS = { chats: 12, projects: 6, themes: 6, settings: 8 } as const;
 
 const ACTIONS_PREFIX = ">";
 
@@ -66,7 +66,7 @@ function rootSections(
     ),
     ...section("actions", "Actions", rankItems(sources.actions, query, context)),
     ...section("settings", "Settings", [
-      ...rankItems(sources.settings, query, context),
+      ...rankItems(sources.settings, query, context, TYPED_LIMITS.settings),
       ...rankItems(sources.themes, query, context, TYPED_LIMITS.themes),
     ]),
     /* last, so arriving hits never move rows above */
