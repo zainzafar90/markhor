@@ -16,15 +16,20 @@ export function useResendCopies(
 ) {
   const session = useAppSession();
   const copies = useRef<string[]>([]);
-  const keepingFiles: ResendRewind = (...args) =>
-    keepingFilesRewind({
+  const keepingFiles: ResendRewind = (...args) => {
+    const mine = attempt.current;
+
+    return keepingFilesRewind({
       api: session.api,
       unsent: resendUnsent,
       chat,
       copies,
       newFiles,
+      cancelled: () => attempt.current !== mine,
+      discard: (ids) => discardCopies(session.api, ids),
       imagesAsFiles: block.attachments?.some((file) => file.as_file === true) ?? false,
     })(...args);
+  };
 
   async function keepFiles(mine: number): Promise<string | null> {
     const files = block.attachments ?? [];
