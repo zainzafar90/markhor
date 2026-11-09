@@ -17,7 +17,7 @@ pub struct PartFile {
 }
 
 impl PartFile {
-    /* in the cache folder, where the next open sweeps leftovers */
+    /* in cache folder; next open sweeps leftovers */
     pub fn kept_in(cache_dir: &str, dest: &str) -> Result<Self, CoreError> {
         if dest.is_empty() {
             return Err(CoreError::invalid("no destination"));

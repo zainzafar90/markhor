@@ -145,14 +145,14 @@ impl McpSessions {
             .retain(|_, held| !(held.parked && held.scope.conversation_id == conversation_id));
     }
 
-    /* tools-on turn may only reuse an agent holding a token */
+    /* tools-on turn reuses only token-holding agents */
     pub fn has_parked(&self, conversation_id: ConversationId) -> bool {
         lock(&self.inner.sessions)
             .values()
             .any(|held| self.adoptable(held, conversation_id))
     }
 
-    /* before the prompt: stays parked so a cold start revokes it */
+    /* before prompt; stays parked so cold start revokes */
     pub fn rebind_parked(&self, conversation_id: ConversationId, run_id: RunId) {
         let mut sessions = lock(&self.inner.sessions);
 

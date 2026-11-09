@@ -40,7 +40,7 @@ impl Session {
         }
     }
 
-    /* ticket and chat epoch are read under one lock */
+    /* ticket and chat epoch read together */
     pub(crate) fn epoch_with_ticket(&self, ticket: Option<&str>) -> Result<u64, CoreError> {
         self.check_ticket(ticket)?;
 

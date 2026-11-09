@@ -28,7 +28,7 @@ pub fn record_parked_subagent(
         .transpose()?
         .and_then(|facts| facts.subagent);
 
-    /* only a running card; a bash task has none */
+    /* only running cards; bash tasks have none */
     let Some(mut facts) = stored.filter(|facts| facts.status == SubagentStatus::Running) else {
         return Ok(());
     };

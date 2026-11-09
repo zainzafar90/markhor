@@ -63,7 +63,7 @@ impl WarmChats {
         self.evict();
     }
 
-    /* token parks under the lock: a release must find it */
+    /* parks under lock so release finds it */
     pub(super) fn publish(&self, conversation_id: ConversationId, entry: WarmEntry) {
         let mut entries = lock(&self.entries);
 
@@ -80,7 +80,7 @@ impl WarmChats {
         minted.is_none_or(|_| self.mcp.has_parked(conversation_id))
     }
 
-    /* the fresh token dies only once reuse is proven */
+    /* fresh token dies only after proven reuse */
     pub(super) fn settle_token(&self, warmth: &TurnWarmth, identity: &ProcessIdentity) {
         let Some(minted) = &warmth.minted else {
             return;
@@ -150,7 +150,7 @@ impl WarmChats {
     }
 }
 
-/* no recorded process on either side: nothing to compare */
+/* no recorded process either side: nothing compared */
 fn same_process(entry: &WarmEntry, identity: &ProcessIdentity) -> bool {
     match (&entry.process, identity) {
         (None, ProcessIdentity::NoProcess) => true,
