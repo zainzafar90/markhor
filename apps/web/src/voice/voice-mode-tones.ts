@@ -20,7 +20,8 @@ export type ToneContext = {
   close(): Promise<void>;
 };
 
-export type Tones = { play(kind: ToneKind): void; close(): void };
+/* play returns milliseconds the tone sounds */
+export type Tones = { play(kind: ToneKind): number; close(): void };
 
 type Note = { hz: number; at: number };
 
@@ -85,11 +86,13 @@ export function openTones(enabled: () => boolean, make: () => ToneContext | null
   return {
     play(kind) {
       if (!open || context === null || !enabled()) {
-        return;
+        return 0;
       }
 
       context.resume().catch((error: unknown) => console.warn("markhor: tones blocked", error));
       NOTES[kind].forEach((note) => beep(context, note));
+
+      return Math.max(...NOTES[kind].map((note) => note.at + NOTE_SECONDS)) * 1000;
     },
     close() {
       if (!open || context === null) {

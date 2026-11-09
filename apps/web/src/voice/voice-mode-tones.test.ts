@@ -138,3 +138,19 @@ test("playing after close does nothing", () => {
 
   assert.equal(env.beeps.length, 0);
 });
+
+test("play reports how long the tone sounds, zero when off", () => {
+  const env = fakeContext();
+  const on = openTones(
+    () => true,
+    () => env.context,
+  );
+  const off = openTones(
+    () => false,
+    () => env.context,
+  );
+
+  assert.equal(Math.round(on.play("listening")), 120);
+  assert.equal(Math.round(on.play("sent")), 210);
+  assert.equal(off.play("sent"), 0);
+});

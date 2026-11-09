@@ -59,7 +59,7 @@ function realVoiceDeps(
     online: () => live().online,
     reply: (runId) => replySegments(store, runId, source),
     say: (lines, done) => speakerOn(reader)(store.conversationId, lines, done),
-    tone: (kind) => tones?.play(kind),
+    tone: (kind) => tones?.play(kind) ?? 0,
     claim: () => micClaims.claim("voice"),
     hold() {
       const open = openTones(() => live().tones, browserToneContext);

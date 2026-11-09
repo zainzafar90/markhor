@@ -125,3 +125,29 @@ test("the listening tone plays before the microphone starts", () => {
 
   assert.deepEqual(heardBeforeStart, [["listening"]]);
 });
+
+test("the microphone starts only after the listening tone has finished", () => {
+  const env = voiceEnv();
+
+  env.options.toneMs = 120;
+  env.voice.start();
+
+  assert.deepEqual(env.tones, ["listening"]);
+  assert.equal(env.mic.counts.starts, 0);
+  assert.equal(env.view(), "starting");
+  env.clock.advance(119);
+  assert.equal(env.mic.counts.starts, 0);
+  env.clock.advance(1);
+  assert.equal(env.mic.counts.starts, 1);
+});
+
+test("ending during the tone never opens the microphone", () => {
+  const env = voiceEnv();
+
+  env.options.toneMs = 120;
+  env.voice.start();
+  env.voice.end("user");
+  env.clock.advance(500);
+
+  assert.equal(env.mic.counts.starts, 0);
+});
