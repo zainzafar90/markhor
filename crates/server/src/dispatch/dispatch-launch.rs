@@ -22,7 +22,7 @@ use crate::warm::policy::WarmFingerprint;
 
 pub(super) enum Launch {
     Done,
-    /* the adapter proved the resume target gone; nothing was sent */
+    /* adapter proved resume target gone; nothing sent */
     ResumeLost,
 }
 
@@ -34,7 +34,7 @@ async fn settled(
     finish(ctx, scope, outcome).await.map(|()| Launch::Done)
 }
 
-/* dispatch step 2: start the turn, pump it, record its end */
+/* dispatch step 2: start, pump, record end */
 pub(super) async fn launch(
     ctx: &Arc<Dispatcher>,
     claim: Claim,

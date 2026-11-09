@@ -28,7 +28,7 @@ struct Owned {
 
 /* boot step 1: before any run is marked */
 pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
-    /* kernel kill first: no group id to reuse, no leader needed */
+    /* kernel kill first: no group id, no leader */
     let leased = sweep_run_leases().await;
     let stopped = stop_recorded_processes(store).await?;
 

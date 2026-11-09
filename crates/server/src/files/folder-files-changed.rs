@@ -35,7 +35,7 @@ pub async fn reference_changed(root: &Path, listing: &Listing) -> Vec<String> {
     only_listed(rebased, listing)
 }
 
-/* status paths start at the repo top, listings at the folder */
+/* status paths start at repo, listings at folder */
 async fn repo_prefix(root: &Path) -> Result<String, crate::git::command::ToolError> {
     let shown = run(Tool::Git, root, &["rev-parse", "--show-prefix"], READ_STEP).await?;
 

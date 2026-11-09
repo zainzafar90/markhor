@@ -8,7 +8,7 @@ use crate::support::flow::{journal, page};
 use crate::support::rewind::{rewind, shown};
 use crate::support::server::TestServer;
 
-/* journal of a boot that repaired a rewind cut off mid-restore */
+/* journal of boot repairing mid-restore rewind */
 pub async fn interrupted_rewind_journal() -> Vec<Value> {
     let dir = tempfile::tempdir().unwrap();
     let rig = rig(dir.path()).await;

@@ -17,7 +17,7 @@ pub struct RunCgroup {
     dir: PathBuf,
 }
 
-/* the service's own cgroup; none off Linux or without v2 */
+/* service's own cgroup; none off Linux or v2 */
 pub fn own_base() -> Option<PathBuf> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -49,7 +49,7 @@ impl RunCgroup {
         }
     }
 
-    /* none unless this process may move a child in */
+    /* none unless process may move a child */
     pub fn create_in(base: &Path, run_id: &str) -> Option<Self> {
         let lease = Self::named(base, run_id);
 
@@ -126,7 +126,7 @@ fn lease_prefix() -> String {
     format!("{PREFIX}{}-", namespace())
 }
 
-/* boot: this data folder's leases left by a dead server */
+/* boot: leases left by a dead server */
 pub fn sweep_leases(base: &Path) -> io::Result<usize> {
     let prefix = lease_prefix();
     let mut killed = 0;

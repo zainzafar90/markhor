@@ -15,7 +15,7 @@ use crate::op_error::OpError;
 use crate::queue::claim::Claim;
 use crate::run::record::RunScope;
 
-/* a cut or a compaction has nothing to rebuild from a brief */
+/* cut or compaction has nothing to rebuild */
 fn refuse_fresh_start(claim: &Claim) -> Result<(), OpError> {
     let why = match (&claim.cut, is_compact_command(&claim.text)) {
         (Some(_), _) => "The agent's session is gone, so this fork or rewind cannot continue.",
@@ -26,7 +26,7 @@ fn refuse_fresh_start(claim: &Claim) -> Result<(), OpError> {
     Err(OpError::rejected(ErrorCode::Unsupported, why))
 }
 
-/* the original claim again, on a fresh session with the history brief */
+/* original claim again, fresh session, history brief */
 pub(super) async fn retry_fresh(
     ctx: &Arc<Dispatcher>,
     mut claim: Claim,

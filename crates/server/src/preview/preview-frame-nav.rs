@@ -22,12 +22,12 @@ fn sent(headers: &HeaderMap, name: &str, wanted: &str) -> bool {
         .is_some_and(|value| value == wanted)
 }
 
-/* a page's own nested frame is same-origin without a click */
+/* page's nested frame is same-origin unclicked */
 pub fn is_top_frame_navigation(headers: &HeaderMap) -> bool {
     !sent(headers, "sec-fetch-site", "same-origin") || sent(headers, "sec-fetch-user", "?1")
 }
 
-/* memory only; one location per owner, read by the signed-in app */
+/* memory only; one location per owner */
 #[derive(Default)]
 pub struct FramePath {
     held: Mutex<HashMap<Option<String>, String>>,

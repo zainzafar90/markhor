@@ -46,7 +46,7 @@ pub async fn owned_restart(
     Ok(agent)
 }
 
-/* a cold start's prompt waits for the same acknowledgment */
+/* cold start prompt waits for acknowledgment */
 pub async fn owned_start(
     owner: &ProcessOwner,
     run_id: RunId,

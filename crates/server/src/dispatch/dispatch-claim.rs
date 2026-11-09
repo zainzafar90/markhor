@@ -69,7 +69,7 @@ pub async fn fail_unidentified(
     Ok(())
 }
 
-/* an old fork is pinned and run; any other refusal ends the command */
+/* old fork pinned and run; other refusals end */
 pub async fn refuse_or_repair(
     ctx: Arc<Dispatcher>,
     mut claim: Claim,

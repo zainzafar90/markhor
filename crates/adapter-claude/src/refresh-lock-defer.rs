@@ -26,7 +26,7 @@ impl RefreshLock {
 }
 
 impl RefreshLock {
-    /* while held, the child, stdin and pid outlive the drop */
+    /* held: child, stdin, pid outlive the drop */
     pub(crate) fn retain_while_held(&self, mut child: tokio::process::Child) {
         let Ok(runtime) = tokio::runtime::Handle::try_current() else {
             return;

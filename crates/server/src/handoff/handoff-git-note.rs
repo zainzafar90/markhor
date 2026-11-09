@@ -8,7 +8,7 @@ use crate::handoff::changes::git_text;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* none: not a repo or git failed; the brief goes without it */
+/* none: not a repo or git failed */
 pub async fn git_note(store: &Store, chat: ConversationId) -> Result<Option<String>, OpError> {
     let cwd: String = store
         .read(move |conn| {

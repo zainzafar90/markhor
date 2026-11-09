@@ -17,7 +17,7 @@ pub type ProcessOwner =
 
 const OWNERSHIP_DEADLINE: Duration = Duration::from_secs(10);
 
-/* only a cold agent has a new group to record */
+/* only cold agents have a group to record */
 pub async fn recorded(
     agent: &Agent,
     owner: &Option<ProcessOwner>,
@@ -40,7 +40,7 @@ async fn owned_start(owner: &ProcessOwner, run_id: RunId, group: u32) -> Result<
     }
 }
 
-/* the agent is stopped and the turn fails unprompted */
+/* agent stopped; turn fails unprompted */
 pub async fn refuse_start(
     agent: Agent,
     error: String,

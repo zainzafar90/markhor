@@ -12,7 +12,7 @@ use crate::project_search::request::SearchRequest;
 use crate::project_search::run::{Searched, TIMEOUT, unfinished};
 use crate::project_search::scan_run::scan_indexes;
 
-/* files are read from disk one by one, never held */
+/* files read from disk one by one */
 fn unloaded(path: String) -> Entry {
     Entry {
         path: path.into(),
@@ -31,7 +31,7 @@ fn list_error(error: ListFailed) -> OpError {
     }
 }
 
-/* git grep -P needs a PCRE build; the index matcher does not */
+/* git grep -P needs PCRE; index matcher doesn't */
 pub async fn regex_search(root: &Path, request: &SearchRequest) -> Result<Searched, OpError> {
     let matcher = Matcher::new(request)?;
     let deadline = Instant::now() + TIMEOUT;

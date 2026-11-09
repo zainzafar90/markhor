@@ -20,7 +20,7 @@ enum Seen {
     Queued,
 }
 
-/* a busy accept loop owns no socket yet, so wait */
+/* busy accept loop owns no socket; wait */
 pub async fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Option<bool> {
     let deadline = tokio::time::Instant::now() + ACCEPT_LIMIT;
 

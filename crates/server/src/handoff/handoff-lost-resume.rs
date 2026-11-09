@@ -14,7 +14,7 @@ use crate::store::open::EnvironmentMeta;
 const SHARED_TEXT: &str =
     "The agent's session is also used by another chat, so Markhor will not replace it.";
 
-/* another chat holds the thread: its loss is not ours to settle */
+/* another chat holds thread; loss not ours */
 fn refuse_if_shared(
     conn: &Connection,
     chat: ConversationId,
@@ -35,8 +35,7 @@ fn refuse_if_shared(
     }
 }
 
-/* the adapter proved the resume gone before the prompt: a fresh
-session, and the next send carries the whole history brief */
+/* resume proven gone: fresh session, next send briefs */
 pub fn restart_after_lost_resume(
     conn: &Connection,
     meta: EnvironmentMeta,
@@ -67,7 +66,7 @@ pub fn restart_after_lost_resume(
     };
 
     apply_switched(conn, chat, &switched)?;
-    /* the first attempt's process is gone; the retry records its own */
+    /* first attempt's process gone; retry records own */
     clear_process(conn, run)?;
 
     let event = NewEvent {

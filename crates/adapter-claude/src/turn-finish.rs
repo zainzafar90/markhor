@@ -165,7 +165,7 @@ pub async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>)
     }
 }
 
-/* proven lost before init; the server restarts it with a brief */
+/* lost before init: server restarts with brief */
 pub async fn report_lost(events: &mpsc::Sender<AdapterEvent>) {
     if events.send(AdapterEvent::ResumeLost).await.is_err() {
         return;

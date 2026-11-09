@@ -4,7 +4,7 @@ use std::path::Path;
 use markhor_run_cgroup::{RunCgroup, own_base};
 use tokio::process::{Child, Command};
 
-/* Linux joins its run's cgroup before exec; else plain */
+/* Linux joins run cgroup before exec */
 pub fn spawn_leased(
     build: impl Fn() -> Command,
     run_id: &str,
@@ -24,7 +24,7 @@ fn spawn_leased_in(
     };
     let mut command = build();
 
-    /* SAFETY: the joiner only calls open, write and close */
+    /* SAFETY: joiner only calls open, write, close */
     unsafe {
         command.pre_exec(join);
     }
@@ -83,7 +83,7 @@ mod tests {
 
         std::fs::write(base.path().join("cgroup.procs"), "").unwrap();
 
-        /* the lease has no procs file to join through */
+        /* lease has no procs file to join */
         let (mut child, kept) = spawn_leased_in(Some(base.path()), quick, "r2").unwrap();
 
         child.wait().await.unwrap();

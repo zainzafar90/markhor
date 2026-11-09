@@ -48,7 +48,7 @@ impl ClaudeAdapter {
         self
     }
 
-    /* a cold agent's prompt waits for its group's record */
+    /* cold prompt waits for group record */
     pub fn with_start_owner(mut self, owner: ProcessOwner) -> Self {
         self.start_owner = Some(owner);
 

@@ -69,7 +69,7 @@ async fn drive(
         return finish(ctx, scope, outcome).await;
     }
 
-    /* a lost resume restarts from the claim as it was */
+    /* lost resume restarts from the original claim */
     let original = claim.clone();
     let input = match prepare_input(ctx, scope, &mut claim).await? {
         Input::Ready(input) => input,

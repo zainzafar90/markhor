@@ -5,7 +5,7 @@ use tokio::process::Child;
 
 use crate::refresh_lock::RefreshLock;
 
-/* dropped mid-refresh, it lives on until its group dies */
+/* dropped mid-refresh: lives until group dies */
 pub struct HeldChild {
     child: ManuallyDrop<Child>,
     refresh: RefreshLock,

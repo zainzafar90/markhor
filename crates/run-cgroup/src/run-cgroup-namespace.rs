@@ -17,7 +17,7 @@ pub fn namespace_of(data_dir: &Path) -> String {
     format!("{hash:016x}")
 }
 
-/* first call wins; call once the data folder is locked */
+/* first call wins; call after folder lock */
 pub fn use_data_dir(data_dir: &Path) {
     CURRENT.get_or_init(|| namespace_of(data_dir));
 }

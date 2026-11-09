@@ -28,7 +28,7 @@ export function flatHits(results: ProjectSearchResults | null): FlatHit[] {
   );
 }
 
-/* code ticks stop the colon reading as markup; null: folder unknown */
+/* code ticks stop colon reading as markup */
 export function insertSnippet(hit: FlatHit, root: string | null): string | null {
   const rootId = hit.rootId ?? null;
 

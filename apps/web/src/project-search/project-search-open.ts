@@ -7,7 +7,7 @@ import type { OpenHow } from "./project-search-keys.ts";
 import { insertSnippet, type FlatHit } from "./project-search-model.ts";
 
 export type OpenContext = {
-  /* the hit's folder path; null until its listing loads */
+  /* hit's folder path; null until listing loads */
   root: string | null;
   openFile(path: string, line: number | null, rootId?: string): void;
   insert(snippet: string): void;

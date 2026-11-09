@@ -10,7 +10,7 @@ use crate::group::Cleanup;
 /* a stalled manager must not stall the stop */
 pub const BOUND: Duration = Duration::from_secs(5);
 
-/* systemctl kill exits 5 for a unit that is not loaded */
+/* systemctl kill exits 5 for unloaded unit */
 const NOT_LOADED: i32 = 5;
 
 pub async fn run(argv: &[OsString], bound: Duration) -> Result<Output, String> {
@@ -32,7 +32,7 @@ pub async fn run(argv: &[OsString], bound: Duration) -> Result<Output, String> {
     }
 }
 
-/* only success or an unloaded unit leaves nothing running */
+/* only success or unloaded unit leaves nothing */
 pub fn judged(status: &ExitStatus) -> Result<(), String> {
     match status.code() {
         Some(0 | NOT_LOADED) => Ok(()),
@@ -40,7 +40,7 @@ pub fn judged(status: &ExitStatus) -> Result<(), String> {
     }
 }
 
-/* a scope we could not stop may still hold tools */
+/* unstopped scope may still hold tools */
 pub fn scoped_cleanup(cleanup: Cleanup, scope: Result<(), String>) -> Cleanup {
     match (cleanup, scope) {
         (Cleanup::Reaped, Err(error)) => {

@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use markhor_run_cgroup::{own_base, sweep_leases};
 
-/* Linux only; elsewhere the identity walk is all there is */
+/* Linux only; elsewhere identity walk only */
 pub async fn sweep_run_leases() -> usize {
     sweep_in(own_base()).await + sweep_cursor_scopes().await
 }

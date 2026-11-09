@@ -13,7 +13,7 @@ pub type ProcessOwner =
 
 const OWNERSHIP_DEADLINE: Duration = Duration::from_secs(10);
 
-/* only a cold agent has a new group to record */
+/* only cold agents have a group to record */
 pub async fn recorded(
     agent: &Agent,
     owner: &Option<ProcessOwner>,

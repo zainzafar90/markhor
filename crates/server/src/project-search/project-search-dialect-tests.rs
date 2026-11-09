@@ -85,7 +85,7 @@ fn write_line(dir: &std::path::Path, case: &Case) {
     std::fs::write(dir.join("f.txt"), format!("{}\n", case.line)).unwrap();
 }
 
-/* regex rows run the shipped fallback; git may lack PCRE */
+/* regex rows run fallback; git may lack PCRE */
 async fn production_says(case: &Case) -> bool {
     let dir = tempfile::tempdir().unwrap();
 

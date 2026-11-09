@@ -96,7 +96,7 @@ pub fn agent_of_run(
 enum Landing {
     /* unseen: the session never saw the rewound turns */
     Resumed { unseen: bool },
-    /* its session is stale or gone; a brief carries the history */
+    /* session stale or gone; brief carries history */
     Fresh,
 }
 

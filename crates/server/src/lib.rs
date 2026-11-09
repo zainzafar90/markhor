@@ -186,6 +186,8 @@ mod server_start_dispatcher;
 mod server_start_error;
 #[path = "server-start-types.rs"]
 mod server_start_types;
+#[path = "server-start-worktree.rs"]
+mod server_start_worktree;
 
 pub use adapter_select::{Adapters, select_adapters, select_adapters_with};
 pub use admin_cli::{AdminCommand, run_admin};

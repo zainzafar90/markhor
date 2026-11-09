@@ -47,7 +47,7 @@ const UNREADABLE: [&str; 5] = [
 ];
 
 impl Session {
-    /* archived: unarchive once; lost: report it, no prompt sent */
+    /* archived: unarchive once; lost: report, no prompt */
     pub(super) fn resume_failed(&mut self, error: String) -> Advance {
         /* cuts never fall back to a fresh thread */
         if self.request.cut.is_some() {

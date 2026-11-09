@@ -30,7 +30,7 @@ fn parse_units(listing: &str, prefix: &str) -> Vec<String> {
         .collect()
 }
 
-/* boot: kill this data folder's scopes a dead server left */
+/* boot: kill scopes a dead server left */
 pub async fn sweep_scopes() -> Result<usize, String> {
     let Some(manager) = Scope::detect_manager() else {
         return Ok(0);

@@ -56,7 +56,7 @@ fn account_label(conn: &Connection, prepared: &Prepared) -> Result<Option<String
     Ok(find(conn, id)?.map(|row| row.label))
 }
 
-/* a restart after a lost resume writes a second divider */
+/* restart after lost resume writes second divider */
 fn free_divider_id(conn: &Connection, scope: &RunScope) -> Result<BlockId, OpError> {
     let first = divider_id(scope);
 

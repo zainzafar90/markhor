@@ -12,7 +12,7 @@ use crate::rewind::cut::write_cut;
 use crate::rewind::fork_cut::{fork_cut, read_source};
 use crate::rewind::service::Rewinds;
 
-/* the source chat and the turn the fork kept */
+/* source chat and the turn fork kept */
 fn fork_origin(
     conn: &Connection,
     chat: ConversationId,
@@ -51,7 +51,7 @@ fn rewinds_of(ctx: &Dispatcher) -> Rewinds {
     }
 }
 
-/* a fork stored before the tail pin: pin it as fork would now */
+/* fork stored before tail pin: pin it now */
 pub async fn repair_old_fork(ctx: &Dispatcher, claim: &mut Claim) -> Result<(), OpError> {
     let chat = claim.conversation_id;
     let (source_chat, request) = ctx.store.read(move |conn| fork_origin(conn, chat)).await?;

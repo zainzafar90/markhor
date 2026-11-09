@@ -21,7 +21,7 @@ impl Drop for CancelOnDrop {
     }
 }
 
-/* both indexes scanned in order; dropping stops the scan */
+/* both indexes scanned in order; drop stops */
 pub async fn scan_indexes(
     root: &Path,
     within: Option<String>,

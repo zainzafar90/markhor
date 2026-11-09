@@ -10,7 +10,7 @@ use crate::warm_mode::{finish_wake, wait_marker, waking};
 
 type Ack = oneshot::Sender<Result<(), String>>;
 
-/* an idle mode drift starts an owned replacement and asks its owner */
+/* idle mode drift starts owned replacement, asks owner */
 async fn drift_until_owner_is_asked(fake: &FakeClaude) -> (TurnHandle, Ack) {
     let (asked, mut requests) = mpsc::unbounded_channel();
     let adapter = fake

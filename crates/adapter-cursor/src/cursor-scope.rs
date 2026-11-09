@@ -5,7 +5,7 @@ use markhor_contract::ids::RunId;
 
 use crate::scope_run::{BOUND, judged, run};
 
-/* Linux only: a systemd scope holds every process of a run */
+/* Linux only: systemd scope holds a run */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeManager {
     User,
@@ -18,7 +18,7 @@ pub struct Scope {
     unit: String,
 }
 
-/* user manager for a user server, system for root */
+/* user manager for users, system for root */
 pub fn pick_manager(root: bool, user_bus: bool, system_bus: bool) -> Option<ScopeManager> {
     match (root, user_bus, system_bus) {
         (true, _, true) => Some(ScopeManager::System),
@@ -27,7 +27,7 @@ pub fn pick_manager(root: bool, user_bus: bool, system_bus: bool) -> Option<Scop
     }
 }
 
-/* one server's units; boot finds them by this prefix */
+/* one server's units; boot finds by prefix */
 pub fn unit_prefix() -> String {
     format!("markhor-cursor-{}-", markhor_run_cgroup::namespace())
 }
@@ -41,7 +41,7 @@ impl Scope {
         Self { manager, unit }
     }
 
-    /* none off Linux, without systemd-run, or without a manager */
+    /* none off Linux, systemd-run, or manager */
     pub fn detect_manager() -> Option<ScopeManager> {
         if !cfg!(target_os = "linux") {
             return None;
@@ -86,7 +86,7 @@ impl Scope {
         argv
     }
 
-    /* a tool that left the group still ends with the scope */
+    /* tool leaving the group still ends with scope */
     pub async fn stop(&self) -> Result<(), String> {
         let output = run(&self.stop_argv(), BOUND).await?;
 

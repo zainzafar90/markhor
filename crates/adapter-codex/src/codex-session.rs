@@ -36,7 +36,7 @@ pub enum Advance {
     },
     TurnAccepted,
     Reject(TurnEnd),
-    /* proven: the resumed thread is gone, nothing was sent */
+    /* proven: resumed thread gone, nothing sent */
     ResumeLost,
 }
 

@@ -28,11 +28,11 @@ use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 use crate::server_start_dispatcher::dispatcher_for;
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
+use crate::server_start_worktree::worktree_ctx;
 use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
 pub use crate::terminal::config::TerminalConfig;
 use crate::terminal::registry::Terminals;
 use crate::warm::chats::WarmChats;
-use crate::worktree::ctx::WorktreeCtx;
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
     config.data_dir = prepare_data_dir(&config.data_dir)?;
@@ -135,14 +135,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         local_only,
         mcp: McpSessions::default(),
         transfers: Default::default(),
-        worktrees: WorktreeCtx {
-            store: store.clone(),
-            barriers: config.barriers.clone(),
-            folders: folder_locks.clone(),
-            terminals: terminals.clone(),
-            sizes: Default::default(),
-            statuses: Default::default(),
-        },
+        worktrees: worktree_ctx(&store, &config.barriers, &folder_locks, &terminals),
         updates: crate::update::service::Updates::open(&config.data_dir)
             .map_err(StartError::Update)?,
         commands: CommandCatalog::default(),

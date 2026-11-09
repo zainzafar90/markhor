@@ -17,7 +17,7 @@ struct Budget {
 }
 
 impl Budget {
-    /* keeps the hits that fit; None when the file adds nothing */
+    /* keeps fitting hits; None when file adds nothing */
     fn admit(&mut self, mut file: ProjectSearchFile) -> Option<(ProjectSearchFile, bool)> {
         let mut cost = file.path.len();
         let mut fits = 0;

@@ -100,7 +100,7 @@ fn scrubbed(built: Built, home: &str) -> Built {
     }
 }
 
-/* the to-do list, changed files and git state, as one block */
+/* to-do list, changed files, git state: one block */
 fn extras_text(todos: Option<String>, changes: &Changes, git: Option<&str>) -> Option<String> {
     let parts: Vec<String> = [todos, changes_text(changes), git.map(str::to_owned)]
         .into_iter()

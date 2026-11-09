@@ -56,7 +56,7 @@ impl Carry {
 
 /* dropping it kills the group */
 pub struct ClaudeProcess {
-    /* group first: its kill must precede the child's drop */
+    /* group first: kill precedes child drop */
     pub group: ProcessGroup,
     pub child: HeldChild,
     pub stdin: StdinLink,

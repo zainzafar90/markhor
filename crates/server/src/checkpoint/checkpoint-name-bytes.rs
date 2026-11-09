@@ -19,7 +19,7 @@ pub fn from_hex(text: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
-/* U+FFFD marks a non-utf-8 name; bytes are not kept */
+/* U+FFFD marks non-utf-8 name; bytes dropped */
 pub fn restorable(path: &str) -> bool {
     !path.contains(['\n', '\u{fffd}'])
 }

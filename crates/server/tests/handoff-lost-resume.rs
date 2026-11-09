@@ -154,7 +154,7 @@ fn run_error(blocks: &[markhor_contract::block::Block]) -> String {
         .unwrap_or_default()
 }
 
-/* proves rebuild derives the restart; keeps none of it */
+/* proves rebuild derives restart; keeps none */
 const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;

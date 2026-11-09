@@ -25,7 +25,7 @@ pub async fn refresh(
     rehash: &[&str],
     deadline: Deadline,
 ) -> Refreshed {
-    /* renormalize aborts on a deleted file; stage those first */
+    /* renormalize aborts on deleted file; stage first */
     if !rehash.is_empty() {
         let plain = add_args(&[], prefix);
         let swept = env.run(&plain, None, deadline).await;

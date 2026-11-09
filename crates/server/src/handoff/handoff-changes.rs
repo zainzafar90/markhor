@@ -18,7 +18,7 @@ pub struct Changes {
     pub total: usize,
 }
 
-/* the shown turns' end diffs after the session's last seen turn */
+/* shown turns' end diffs after last seen turn */
 pub fn changed_files(
     conn: &Connection,
     chat: ConversationId,

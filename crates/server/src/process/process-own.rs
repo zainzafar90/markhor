@@ -52,7 +52,7 @@ pub async fn remember_process(
     let process_group = owned.process_group;
     let moved = store
         .write(move |tx| {
-            /* the adapter may have recorded it before its prompt */
+            /* adapter may have recorded it before prompt */
             let recorded = record_process(tx, &owned)?
                 || current_process(tx, owned.run_id)?.as_ref() == Some(&owned);
 
