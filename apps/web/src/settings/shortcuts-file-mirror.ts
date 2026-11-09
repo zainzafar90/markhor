@@ -44,6 +44,13 @@ export async function hydrateShortcutFile(
   }
 }
 
+/* resolves to the last write's error, never rejects */
+let pending: Promise<unknown> = Promise.resolve(null);
+
+export function shortcutFileSettled(): Promise<unknown> {
+  return pending;
+}
+
 /* null removes the file */
 export function mirrorToFile(text: string | null): void {
   const file = shortcutsFile();
@@ -52,7 +59,11 @@ export function mirrorToFile(text: string | null): void {
     return;
   }
 
-  file.write(text).catch((error: unknown) => {
-    console.warn("markhor: shortcuts file not saved", error);
-  });
+  pending = file.write(text).then(
+    () => null,
+    (error: unknown) => {
+      console.warn("markhor: shortcuts file not saved", error);
+      return error;
+    },
+  );
 }
