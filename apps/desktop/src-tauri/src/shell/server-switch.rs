@@ -75,11 +75,13 @@ pub async fn connect_address(
         }
     }
 
-    if kind != Offer::Current {
-        shell.lock().pending_chat = None;
-    }
+    shell.fence.with_current(ticket, || {
+        if kind != Offer::Current {
+            shell.lock().pending_chat = None;
+        }
 
-    attach(app, candidate, pair_url)
+        attach(app, candidate, pair_url)
+    })?
 }
 
 async fn switch_known_server(app: &AppHandle, origin: &str, ticket: u64) -> Result<(), String> {
@@ -96,9 +98,10 @@ async fn switch_known_server(app: &AppHandle, origin: &str, ticket: u64) -> Resu
         .ok_or_else(|| format!("{origin} is not a saved server"))?;
 
     pair_candidate(&shell.client, origin).await?;
-    shell.fence.check(ticket)?;
-    shell.lock().pending_chat = None;
-    attach(app, saved, None)
+    shell.fence.with_current(ticket, || {
+        shell.lock().pending_chat = None;
+        attach(app, saved, None)
+    })?
 }
 
 /* failure keeps the old server checked */
