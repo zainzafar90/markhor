@@ -2,19 +2,16 @@ import { useEffect, useState } from "react";
 
 import type { ShareItem } from "../contract/transfer/share-contract.ts";
 import type { HtmlRenderer } from "./share-file.ts";
-import { loadShareImages, type ImageFetch } from "./image/share-images.ts";
 import { parseShareReplies, parseShareReply } from "./share-markdown.ts";
 
 export async function loadHtmlRenderer(
   items: readonly ShareItem[],
-  fetchImage: ImageFetch | null,
   signal?: AbortSignal,
 ): Promise<HtmlRenderer> {
   const module = await import("./share-html.ts");
   const replies = await parseShareReplies(items, (text) => parseShareReply(text, signal), signal);
-  const images = fetchImage === null ? new Map() : await loadShareImages(items, fetchImage, signal);
 
-  return (input) => module.renderShareHtml(input, replies, images);
+  return (input) => module.renderShareHtml(input, replies);
 }
 
 export type RendererState =
@@ -25,7 +22,6 @@ export type RendererState =
 export function useHtmlRenderer(
   wanted: boolean,
   items: readonly ShareItem[] | null,
-  fetchImage: ImageFetch | null,
 ): RendererState {
   const [settled, setSettled] = useState<{
     items: readonly ShareItem[];
@@ -39,7 +35,7 @@ export function useHtmlRenderer(
 
     const controller = new AbortController();
 
-    void loadHtmlRenderer(items, fetchImage, controller.signal).then(
+    void loadHtmlRenderer(items, controller.signal).then(
       (render) => {
         if (!controller.signal.aborted) {
           setSettled({ items, state: { kind: "ready", render } });
@@ -59,7 +55,7 @@ export function useHtmlRenderer(
     );
 
     return () => controller.abort();
-  }, [wanted, items, fetchImage]);
+  }, [wanted, items]);
 
   return settled?.items === items ? settled.state : { kind: "idle" };
 }

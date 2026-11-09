@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use markhor_contract::terminal::{DEFAULT_IDLE_HOURS, MAX_IDLE_HOURS};
@@ -9,6 +10,9 @@ use crate::op_error::OpError;
 use crate::terminal::registry::Terminals;
 
 const FILE: &str = "terminal-settings.json";
+
+/* one save and publish at a time */
+static SAVING: Mutex<()> = Mutex::new(());
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -39,7 +43,7 @@ pub fn read_idle_hours(data_dir: &Path) -> Result<u32, OpError> {
     })
 }
 
-pub fn write_idle_hours(data_dir: &Path, hours: u32) -> Result<(), OpError> {
+fn write_idle_hours(data_dir: &Path, hours: u32) -> Result<(), OpError> {
     let idle_hours = check_hours(hours)?;
 
     write_private_json(&data_dir.join(FILE), &Saved { idle_hours }).map_err(|error| {
@@ -49,7 +53,18 @@ pub fn write_idle_hours(data_dir: &Path, hours: u32) -> Result<(), OpError> {
     })
 }
 
-pub fn idle_limit(hours: u32) -> Duration {
+pub fn apply_idle_hours(terminals: &Terminals, data_dir: &Path, hours: u32) -> Result<(), OpError> {
+    let _saving = SAVING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+
+    write_idle_hours(data_dir, hours)?;
+    terminals.set_idle_limit(idle_limit(hours));
+
+    Ok(())
+}
+
+fn idle_limit(hours: u32) -> Duration {
     Duration::from_secs(u64::from(hours) * 3600)
 }
 
@@ -99,5 +114,37 @@ mod tests {
         std::fs::write(dir.path().join(FILE), "{").unwrap();
 
         assert!(read_idle_hours(dir.path()).is_err());
+    }
+
+    #[tokio::test]
+    async fn racing_saves_leave_disk_and_live_limit_equal() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = crate::store::handle::Store::open(&dir.path().join("m.db"))
+            .await
+            .unwrap();
+        let (_stop, shutdown) = tokio::sync::watch::channel(false);
+        let config = crate::terminal::config::TerminalConfig {
+            shell: "/bin/sh".into(),
+            env: vec![],
+            public_bind: false,
+        };
+        let terminals = Terminals::new(store, shutdown, config);
+
+        let racers: Vec<_> = (0..200u32)
+            .map(|n| {
+                let hours = n % 48 + 1;
+                let (terminals, path) = (terminals.clone(), dir.path().to_path_buf());
+
+                std::thread::spawn(move || apply_idle_hours(&terminals, &path, hours))
+            })
+            .collect();
+
+        for racer in racers {
+            racer.join().unwrap().unwrap();
+        }
+
+        let saved = read_idle_hours(dir.path()).unwrap();
+
+        assert_eq!(terminals.idle_limit(), idle_limit(saved));
     }
 }

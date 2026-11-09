@@ -25,7 +25,7 @@ const html: HtmlRenderer = (input) => {
       .map((item) => [item.text, parseMarkdown(item.text, false)]),
   );
 
-  return renderShareHtml(input, replies, new Map());
+  return renderShareHtml(input, replies);
 };
 
 function exported(body: ShareExport["body"]): ShareExport {

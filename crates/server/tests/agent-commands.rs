@@ -6,12 +6,13 @@ use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan, Script, Step};
 use markhor_contract::adapter::{AdapterEvent, ProbeError, TurnEndStatus};
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, AgentCommandsReply};
 use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use serde_json::json;
 
 use support::client::Client;
-use support::flow::{send_new, wait_status};
+use support::flow::{journal, send_new, wait_status};
 use support::server::TestServer;
 
 async fn chat(client: &Client) -> ConversationId {
@@ -117,4 +118,44 @@ async fn a_mid_turn_list_from_the_agent_replaces_the_cached_one_without_a_probe(
 
     assert_eq!(after.commands, Some(vec![named("fresh")]));
     assert_eq!(adapter.probes.commands_asked(), 1);
+}
+
+#[tokio::test]
+async fn a_changed_mid_turn_list_journals_one_event_and_an_unchanged_one_none() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let named = |name: &str| AgentCommand {
+        name: name.to_owned(),
+        description: None,
+        kind: AgentCommandKind::Command,
+    };
+
+    adapter
+        .probes
+        .push_commands(ProbePlan::Answer(Ok(vec![named("old")])));
+    adapter.push_script(
+        Script::new()
+            .step(Step::Emit(AdapterEvent::Commands(vec![named("fresh")])))
+            .step(Step::Emit(AdapterEvent::Commands(vec![named("fresh")])))
+            .end(TurnEndStatus::Completed, None),
+    );
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let id = chat(&client).await;
+
+    commands(&client, id).await;
+
+    let turn = send_new(&client, id, "go").await;
+
+    wait_status(&client, id, turn, CommandStatus::Completed).await;
+
+    let changed: Vec<_> = journal(&client)
+        .await
+        .into_iter()
+        .filter(|envelope| matches!(envelope.event, Event::RunCommandsChanged {}))
+        .collect();
+
+    assert_eq!(changed.len(), 1);
+    assert_eq!(changed[0].conversation_id, Some(id));
 }

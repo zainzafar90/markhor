@@ -11,7 +11,7 @@ use crate::http::input::json_body;
 use crate::http::write_routes::Reply;
 use crate::op_error::OpError;
 use crate::server_app::App;
-use crate::terminal::idle_setting::{idle_limit, read_idle_hours, write_idle_hours};
+use crate::terminal::idle_setting::{apply_idle_hours, read_idle_hours};
 
 pub async fn get_settings(State(app): State<Arc<App>>) -> Reply<TerminalSettings> {
     let env = app.environment_id();
@@ -47,7 +47,8 @@ pub async fn post_settings(
 
     let data_dir = app.data_dir.clone();
     let hours = body.idle_hours;
-    let saved = tokio::task::spawn_blocking(move || write_idle_hours(&data_dir, hours))
+    let terminals = app.terminals.clone();
+    let saved = tokio::task::spawn_blocking(move || apply_idle_hours(&terminals, &data_dir, hours))
         .await
         .map_err(|error| {
             tracing::error!(%error, "terminal settings task failed");
@@ -56,7 +57,6 @@ pub async fn post_settings(
         })?;
 
     saved.map_err(|error| ApiError::from_op(env, error))?;
-    app.terminals.set_idle_limit(idle_limit(hours));
     tracing::info!(hours, "terminal idle timeout changed");
 
     Ok((

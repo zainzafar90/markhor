@@ -13,7 +13,7 @@ import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { ShareApi } from "../share/share-api.ts";
 import type { TransferApi } from "../transfer/transfer-api.ts";
 import type { WorktreeApi } from "../worktrees/worktree-api.ts";
-import type { BlobCall, HttpCall } from "./http-call.ts";
+import type { HttpCall } from "./http-call.ts";
 import { createLazyApi } from "./lazy-api.ts";
 
 type LazyClients = AccountsApi &
@@ -32,7 +32,7 @@ type LazyClients = AccountsApi &
   TransferApi &
   WorktreeApi;
 
-export function createLazyClients(call: HttpCall, blob: BlobCall): LazyClients {
+export function createLazyClients(call: HttpCall): LazyClients {
   return {
     ...createLazyApi<AccountsApi>(
       {
@@ -137,8 +137,8 @@ export function createLazyClients(call: HttpCall, blob: BlobCall): LazyClients {
       },
       () => import("../scripts/scripts-api.ts").then((m) => m.createHttpScriptsApi(call)),
     ),
-    ...createLazyApi<ShareApi>({ exportChat: true, shareImage: true }, () =>
-      import("../share/share-api.ts").then((m) => m.createHttpShareApi(call, blob)),
+    ...createLazyApi<ShareApi>({ exportChat: true }, () =>
+      import("../share/share-api.ts").then((m) => m.createHttpShareApi(call)),
     ),
     ...createLazyApi<TransferApi>(
       {

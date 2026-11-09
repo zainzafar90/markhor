@@ -133,7 +133,7 @@ pub async fn get_attachment_thumbnail(
 }
 
 /* bytes never change; never sniffed, never scripted */
-pub fn respond(served: Served) -> Response {
+fn respond(served: Served) -> Response {
     let header_value =
         |text: &str| HeaderValue::from_str(text).unwrap_or(HeaderValue::from_static("attachment"));
     let (body, length) = match served.content {

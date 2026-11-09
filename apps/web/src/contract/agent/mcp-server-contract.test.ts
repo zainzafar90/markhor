@@ -54,3 +54,13 @@ test("the chat usage reply carries servers, and an older server means none", () 
 
   assert.deepEqual(readChatUsageReply(older).mcp_servers, []);
 });
+
+test("a run.commands_changed event adds no block and refreshes that chat's commands", () => {
+  const event = readEvent(fixture("event-run-commands-changed"));
+  const names = staleKeys("vps", event).map((key) => key.join("/"));
+
+  assert.equal(event.type, "run.commands_changed");
+  assert.deepEqual(foldEvent(event, LOOKUP), []);
+  assert.ok(names.includes(`env/vps/agent-commands/${event.conversation_id}`));
+  assert.ok(!names.includes("env/vps/conversations"));
+});

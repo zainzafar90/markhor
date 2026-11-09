@@ -43,6 +43,8 @@ export function worktreesKey(key: string, projectId: string | null): readonly un
 
 export const chatUsageKey = chatKey("chat-usage");
 
+export const agentCommandsKey = chatKey("agent-commands");
+
 export const diffKey = chatKey("diff");
 
 /* turn diffs sit under the same prefix */

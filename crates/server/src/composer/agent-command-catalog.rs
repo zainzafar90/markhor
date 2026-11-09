@@ -87,17 +87,21 @@ impl CommandCatalog {
         })
     }
 
-    /* an agent's mid-turn list; never starts a probe */
-    pub fn push(&self, key: Key, commands: Vec<AgentCommand>) {
+    /* mid-turn list, never a probe; true if changed */
+    pub fn push(&self, key: Key, commands: Vec<AgentCommand>) -> bool {
         let Some(slot) = self.slot(key) else {
             tracing::debug!("command catalog is busy; a pushed list was dropped");
 
-            return;
+            return false;
         };
 
         match slot.try_lock() {
-            Ok(mut state) => state.set(commands),
-            Err(_) => tracing::debug!("command probe is running; a pushed list was dropped"),
+            Ok(mut state) => state.replace(commands),
+            Err(_) => {
+                tracing::debug!("command probe is running; a pushed list was dropped");
+
+                false
+            }
         }
     }
 

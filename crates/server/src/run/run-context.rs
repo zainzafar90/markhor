@@ -27,6 +27,10 @@ pub fn record_mcp_server(
     scope.journal(conn, &now(conn)?, Event::RunMcpServer(server))
 }
 
+pub fn record_commands_changed(conn: &Connection, scope: &RunScope) -> Result<(), OpError> {
+    scope.journal(conn, &now(conn)?, Event::RunCommandsChanged {})
+}
+
 pub fn record_mcp_snapshot(
     conn: &Connection,
     scope: &RunScope,
