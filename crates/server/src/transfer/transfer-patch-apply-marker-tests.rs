@@ -2,6 +2,29 @@
 
 use super::tests::{apply, git, marker, new_file, repo};
 
+fn stale_edit() -> &'static str {
+    "diff --git a/log b/log\n--- a/log\n+++ b/log\n@@ -1 +1 @@\n-y\n+z\n"
+}
+
+fn commit_log(repo: &std::path::Path) {
+    std::fs::write(repo.join("log"), "x\n").unwrap();
+    git(repo, &["add", "log"]);
+    git(repo, &["commit", "-qm", "c"]);
+}
+
+#[tokio::test]
+async fn a_staged_section_git_refuses_clears_the_marker_for_a_retry() {
+    let repo = repo();
+
+    commit_log(repo.path());
+
+    let sealed = format!("{}\nmarkhor-unstaged\n", stale_edit());
+
+    assert!(apply(repo.path(), &sealed).await.is_err());
+    assert!(!marker(repo.path()).exists());
+    assert!(apply(repo.path(), &new_file("fine")).await.is_ok());
+}
+
 #[tokio::test]
 async fn a_crash_between_the_apply_and_the_applied_row_never_applies_twice() {
     let repo = repo();

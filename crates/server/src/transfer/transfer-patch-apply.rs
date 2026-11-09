@@ -136,7 +136,9 @@ pub async fn apply_sealed(
     let (staged, unstaged) = split_sections(&patch);
 
     if let Some(staged) = staged {
-        write_files(worktree, scratch, staged, &[]).await?;
+        if let Err(error) = write_files(worktree, scratch, staged, &[]).await {
+            return undo::clear_if_rejected(marker, error).await;
+        }
 
         if let Err(error) = stage_index(worktree, staged, &[]).await {
             return undo::undo(worktree, scratch, staged, marker, error).await;
