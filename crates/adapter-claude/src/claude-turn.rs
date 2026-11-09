@@ -12,7 +12,7 @@ use crate::agent_process::Agent;
 use crate::drive::Outcome;
 use crate::ending::TurnEnd;
 use crate::parked_agent::ParkedClaude;
-use crate::process_owner::{ProcessOwner, Replacement, owned_restart};
+use crate::process_owner::{ProcessOwner, Replacement, owned_restart, owned_start};
 use crate::session_lost::{Respawn, lost_session};
 use crate::steer_inbox::SteerInbox;
 use crate::turn_input::TurnInput;
@@ -38,6 +38,7 @@ pub struct TurnSetup {
     pub timeouts: Timeouts,
     pub respawn: Respawn,
     pub process_owner: Option<ProcessOwner>,
+    pub start_owner: Option<ProcessOwner>,
     pub notes: Option<AdapterNotes>,
 }
 
@@ -66,6 +67,7 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
         respawn,
         process_owner,
+        start_owner,
         notes,
     } = setup;
 
@@ -76,6 +78,16 @@ pub async fn run_turn(setup: TurnSetup) {
     let mut inbox = SteerInbox::default();
 
     inbox.listen(steers);
+
+    if let (Agent::Cold { .. }, Some(owner)) = (&agent, &start_owner)
+        && let Err(error) = owned_start(owner, request.run_id, &agent).await
+    {
+        drop(agent);
+
+        let end = TurnEnd::new(TurnEndStatus::Failed, Some(error.to_string()));
+
+        return send_end(&events, Some(end)).await;
+    }
 
     loop {
         if events.is_closed() {

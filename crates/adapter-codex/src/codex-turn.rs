@@ -5,7 +5,6 @@ use markhor_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
 };
 use markhor_contract::warm::Parking;
-use tokio::process::Child;
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
 
@@ -14,7 +13,8 @@ use crate::codex_live::{Agent, LiveCodex, attach, parkable};
 use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::ending::{TurnEnd, end_without_result, explained, send_end};
-use crate::group::ProcessGroup;
+use crate::group::stop_process;
+use crate::owner::{ProcessOwner, recorded, refuse_start};
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
 
@@ -32,6 +32,7 @@ pub struct TurnSetup {
     pub steers: mpsc::Receiver<SteerInput>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
+    pub start_owner: Option<ProcessOwner>,
 }
 
 pub async fn run_turn(setup: TurnSetup) {
@@ -47,7 +48,12 @@ pub async fn run_turn(setup: TurnSetup) {
         steers,
         shutdown,
         timeouts,
+        start_owner,
     } = setup;
+
+    if let Err(error) = recorded(&agent, &start_owner, request.run_id).await {
+        return refuse_start(agent, error, &events, &timeouts).await;
+    }
 
     let (live, thread, held) = match agent {
         Agent::Parked(parked) => {
@@ -174,22 +180,3 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 }
 
 /* stdin EOF asks app-server to exit */
-pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    if timeout(timeouts.interrupt_grace, child.wait())
-        .await
-        .is_err()
-    {
-        group.terminate();
-
-        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
-            tracing::warn!("codex ignored SIGTERM; killing its group");
-        }
-    }
-
-    group.kill();
-
-    match child.wait().await {
-        Ok(_) => group.release(),
-        Err(error) => tracing::warn!(%error, "could not reap codex process"),
-    }
-}

@@ -26,6 +26,7 @@ impl ClaudeAdapter {
             shutdown,
             parking: Arc::default(),
             process_owner: None,
+            start_owner: None,
             notes: Arc::default(),
         }
     }
@@ -43,6 +44,13 @@ impl ClaudeAdapter {
 
     pub fn with_process_owner(mut self, owner: ProcessOwner) -> Self {
         self.process_owner = Some(owner);
+
+        self
+    }
+
+    /* a cold agent's prompt waits for its group's record */
+    pub fn with_start_owner(mut self, owner: ProcessOwner) -> Self {
+        self.start_owner = Some(owner);
 
         self
     }

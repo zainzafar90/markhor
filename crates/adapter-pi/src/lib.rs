@@ -52,6 +52,8 @@ mod normalize;
 mod normalize_tests;
 #[path = "pi-outbox.rs"]
 mod outbox;
+#[path = "pi-owner.rs"]
+mod owner;
 #[path = "parked-pi.rs"]
 mod parked_pi;
 #[path = "pi-tool-normalize.rs"]
@@ -107,5 +109,6 @@ mod wire;
 
 pub use adapter::{PiAdapter, Timeouts};
 pub use launch::BINARY_ENV;
+pub use owner::ProcessOwner;
 pub use pi_version::{MIN_PI as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use session_file::{AGENT_DIR_ENV, PiDirs, SESSION_DIR_ENV};

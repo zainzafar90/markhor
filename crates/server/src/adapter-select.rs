@@ -205,12 +205,20 @@ fn build_adapter(
 ) -> Result<Arc<dyn Adapter>, String> {
     Ok(match harness {
         Harness::Claude => {
-            Arc::new(ClaudeAdapter::from_env().with_process_owner(replacement_owner(store)))
+            let owner = replacement_owner(store);
+
+            Arc::new(
+                ClaudeAdapter::from_env()
+                    .with_process_owner(owner.clone())
+                    .with_start_owner(owner),
+            )
         }
-        Harness::Codex => Arc::new(CodexAdapter::from_env()),
+        Harness::Codex => {
+            Arc::new(CodexAdapter::from_env().with_start_owner(replacement_owner(store)))
+        }
         Harness::Fake => FakeAdapter::from_env(barriers)?,
         Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
-        Harness::Pi => Arc::new(PiAdapter::from_env()),
+        Harness::Pi => Arc::new(PiAdapter::from_env().with_start_owner(replacement_owner(store))),
         Harness::Cursor => Arc::new(CursorAdapter::from_env()),
         Harness::Acp => match acp {
             Some(directory) => Arc::clone(directory) as Arc<dyn Adapter>,

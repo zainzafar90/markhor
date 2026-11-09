@@ -60,6 +60,8 @@ mod session;
 mod session_ownership;
 #[path = "claude-startup.rs"]
 mod startup;
+#[path = "start-ownership.rs"]
+mod start_ownership;
 #[path = "claude-steer.rs"]
 mod steer;
 #[path = "steer-boundary.rs"]

@@ -1,5 +1,10 @@
 use std::io;
 
+use tokio::process::Child;
+use tokio::time::timeout;
+
+use crate::timeouts::Timeouts;
+
 pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
@@ -52,6 +57,26 @@ impl Drop for ProcessGroup {
         if self.armed {
             self.kill();
         }
+    }
+}
+
+pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
+    if timeout(timeouts.interrupt_grace, child.wait())
+        .await
+        .is_err()
+    {
+        group.terminate();
+
+        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
+            tracing::warn!("codex ignored SIGTERM; killing its group");
+        }
+    }
+
+    group.kill();
+
+    match child.wait().await {
+        Ok(_) => group.release(),
+        Err(error) => tracing::warn!(%error, "could not reap codex process"),
     }
 }
 

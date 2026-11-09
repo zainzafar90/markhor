@@ -52,7 +52,9 @@ pub async fn remember_process(
     let process_group = owned.process_group;
     let moved = store
         .write(move |tx| {
-            let recorded = record_process(tx, &owned)?;
+            /* the adapter may have recorded it before its prompt */
+            let recorded = record_process(tx, &owned)?
+                || current_process(tx, owned.run_id)?.as_ref() == Some(&owned);
 
             if let (true, Some(parked)) = (recorded, &reused) {
                 forget_warm(tx, parked)?;

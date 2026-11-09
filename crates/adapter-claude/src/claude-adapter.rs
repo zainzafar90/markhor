@@ -46,6 +46,7 @@ pub struct ClaudeAdapter {
     /* dropping this ends every parked process */
     parking: Arc<Parking<ParkedClaude>>,
     process_owner: Option<ProcessOwner>,
+    start_owner: Option<ProcessOwner>,
     notes: Arc<OnceLock<AdapterNotes>>,
 }
 
@@ -117,6 +118,7 @@ impl Adapter for ClaudeAdapter {
                 config_root: self.config_root.clone(),
             },
             process_owner: self.process_owner.clone(),
+            start_owner: self.start_owner.clone(),
             notes: self.notes.get().cloned(),
         };
 

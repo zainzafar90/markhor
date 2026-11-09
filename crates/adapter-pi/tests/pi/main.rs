@@ -44,6 +44,8 @@ mod turn;
 mod warm;
 #[path = "t3-compaction.rs"]
 mod t3_compaction;
+#[path = "start-ownership.rs"]
+mod start_ownership;
 #[path = "t3-wire.rs"]
 mod t3_wire;
 #[path = "warm-barrier.rs"]

@@ -22,6 +22,7 @@ use crate::cut::resolve_cut;
 use crate::cut_tail::resolve_tail;
 use crate::launch::{BINARY_ENV, configured_binary, validate_request};
 use crate::model_list::list_models;
+use crate::owner::ProcessOwner;
 use crate::reconcile::start_reconcile;
 use crate::reference::ReferenceGuard;
 use crate::session_store::CodexSessions;
@@ -39,6 +40,7 @@ pub struct CodexAdapter {
     shutdown: watch::Sender<()>,
     parking: Arc<Parking<ParkedCodex>>,
     sessions: CodexSessions,
+    start_owner: Option<ProcessOwner>,
 }
 
 impl CodexAdapter {
@@ -51,7 +53,15 @@ impl CodexAdapter {
             shutdown,
             parking: Arc::default(),
             sessions: CodexSessions::from_env(),
+            start_owner: None,
         }
+    }
+
+    /* a cold agent's prompt waits for its group's record */
+    pub fn with_start_owner(mut self, owner: ProcessOwner) -> Self {
+        self.start_owner = Some(owner);
+
+        self
     }
 
     pub fn from_env() -> Self {
@@ -111,6 +121,7 @@ impl Adapter for CodexAdapter {
             steers: steers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
+            start_owner: self.start_owner.clone(),
         };
 
         runtime.spawn(run_turn(setup));
