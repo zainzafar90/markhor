@@ -6,7 +6,7 @@ use markhor_contract::ids::AttachmentId;
 
 const MAX_HELD: usize = 8;
 
-/* a changed file or name starts a new upload */
+/* a changed file or name restarts upload */
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct ResumeKey {
     path: PathBuf,

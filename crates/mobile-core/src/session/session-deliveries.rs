@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-/* at most one worker per chat and pairing generation */
+/* one worker per chat and pairing generation */
 #[derive(Default)]
 pub struct Deliveries {
     generation: Option<u64>,

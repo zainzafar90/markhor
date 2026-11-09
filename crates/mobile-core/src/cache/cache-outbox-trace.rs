@@ -8,7 +8,7 @@ thread_local! {
     static HELD: Cell<usize> = const { Cell::new(0) };
 }
 
-/* outbox lock guard that counts holds on this thread */
+/* outbox lock guard counting holds per thread */
 pub(crate) struct TracedGuard<'a>(pub(crate) MutexGuard<'a, State>);
 
 impl<'a> TracedGuard<'a> {

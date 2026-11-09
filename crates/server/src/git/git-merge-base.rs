@@ -22,7 +22,7 @@ fn merge_target(chat: &Chat) -> Result<Worktree, OpError> {
         .ok_or_else(|| OpError::invalid("only an active worktree chat merges into its base"))
 }
 
-/* remote base lands in its local branch; a commit has none */
+/* remote base lands in its local branch */
 async fn local_target(project: &Path, base: &str) -> Result<String, OpError> {
     if branch_exists(project, base).await? {
         return Ok(base.to_owned());

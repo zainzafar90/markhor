@@ -94,7 +94,7 @@ impl ChatCtx {
         Ok(key)
     }
 
-    /* create answers with the offset the server already holds */
+    /* create answers with the offset already held */
     async fn push(
         &self,
         transport: &Pinned,
