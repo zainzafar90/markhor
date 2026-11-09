@@ -4,6 +4,7 @@ use std::process::Command;
 
 use crate::project_search::args::{Mode, grep_args};
 use crate::project_search::index_match::Matcher;
+use crate::project_search::regex_fallback::regex_search;
 use crate::project_search::request::SearchRequest;
 
 struct Case {
@@ -80,10 +81,25 @@ fn index_says(case: &Case) -> bool {
     matcher.is_match(&mut matcher.cache(), case.line.as_bytes())
 }
 
+fn write_line(dir: &std::path::Path, case: &Case) {
+    std::fs::write(dir.join("f.txt"), format!("{}\n", case.line)).unwrap();
+}
+
+/* regex rows run the shipped fallback; git may lack PCRE */
+async fn production_says(case: &Case) -> bool {
+    let dir = tempfile::tempdir().unwrap();
+
+    write_line(dir.path(), case);
+
+    let searched = regex_search(dir.path(), &request(case)).await.unwrap();
+
+    !searched.files.is_empty()
+}
+
 fn git_says(case: &Case) -> bool {
     let dir = tempfile::tempdir().unwrap();
 
-    std::fs::write(dir.path().join("f.txt"), format!("{}\n", case.line)).unwrap();
+    write_line(dir.path(), case);
 
     let args = grep_args(&request(case), Mode::NoIndex, &[]);
     let status = Command::new("git")
@@ -114,15 +130,15 @@ fn the_index_matcher_gives_each_table_answer() {
     }
 }
 
-#[test]
-fn git_grep_gives_each_table_answer() {
+#[tokio::test]
+async fn git_grep_or_the_fallback_gives_each_table_answer() {
     for case in TABLE {
-        assert_eq!(
-            git_says(case),
-            case.matches,
-            "{} on {:?}",
-            case.pattern,
-            case.line
-        );
+        let answer = if case.regex {
+            production_says(case).await
+        } else {
+            git_says(case)
+        };
+
+        assert_eq!(answer, case.matches, "{} on {:?}", case.pattern, case.line);
     }
 }

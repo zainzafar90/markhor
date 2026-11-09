@@ -69,7 +69,12 @@ pub async fn list_repo_bytes(
 }
 
 pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
-    if let Some(listed) = list_repo_bytes(root, None).await? {
+    list_scoped(root, None).await
+}
+
+/* scope applies before the path cap */
+pub async fn list_scoped(root: &Path, scope: Option<&str>) -> Result<Vec<String>, ListFailed> {
+    if let Some(listed) = list_repo_bytes(root, scope).await? {
         return Ok(utf8_sorted(listed));
     }
 
@@ -80,7 +85,7 @@ pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
         return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
     }
 
-    paths(&listed.stdout)
+    raw_paths(&listed.stdout, scope).map(utf8_sorted)
 }
 
 async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
@@ -124,10 +129,6 @@ async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
             Err(ListFailed::TimedOut)
         }
     }
-}
-
-fn paths(stdout: &[u8]) -> Result<Vec<String>, ListFailed> {
-    raw_paths(stdout, None).map(utf8_sorted)
 }
 
 fn utf8_sorted(raw: Vec<Vec<u8>>) -> Vec<String> {

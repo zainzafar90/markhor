@@ -1,6 +1,6 @@
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use markhor_contract::project_search::SearchIndexState;
 
@@ -10,7 +10,7 @@ use crate::project_search::index_entry::Index;
 use crate::project_search::index_match::Matcher;
 use crate::project_search::index_store::{IndexStore, Lookup};
 use crate::project_search::request::SearchRequest;
-use crate::project_search::run::Searched;
+use crate::project_search::run::{Searched, TIMEOUT};
 use crate::project_search::scan_run::scan_indexes;
 
 /* first search waits this long for small build */
@@ -104,6 +104,7 @@ pub async fn indexed(
         matcher,
         index,
         Index::new(added, Duration::ZERO),
+        Instant::now() + TIMEOUT,
     )
     .await?;
 

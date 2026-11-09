@@ -107,3 +107,20 @@ fn a_scope_decides_the_path_limit_not_the_whole_listing() {
 
     assert_eq!(scoped, [b"src/a.txt".to_vec(), b"src/b/c.txt".to_vec()]);
 }
+
+#[tokio::test]
+async fn a_scope_limits_the_listing_in_and_out_of_a_repo() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    std::fs::create_dir(root.join("a")).unwrap();
+    std::fs::create_dir(root.join("b")).unwrap();
+    std::fs::write(root.join("a/x.txt"), "x\n").unwrap();
+    std::fs::write(root.join("b/y.txt"), "y\n").unwrap();
+
+    assert_eq!(list_scoped(root, Some("a")).await.unwrap(), ["a/x.txt"]);
+
+    git(root, &["init", "-q"]);
+
+    assert_eq!(list_scoped(root, Some("b")).await.unwrap(), ["b/y.txt"]);
+}

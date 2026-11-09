@@ -123,7 +123,7 @@ async fn inside_root(root: &Path, request: &SearchRequest) -> Result<(), OpError
 }
 
 /* listing itself timed out: nothing was searched */
-fn unfinished() -> Searched {
+pub fn unfinished() -> Searched {
     Searched {
         files: Vec::new(),
         capped: false,
