@@ -75,7 +75,7 @@ impl Checkpoints {
         refuse_if_busy(self, &plan.root).await?;
 
         let _held = self.chat_lock(chat).lock_owned().await;
-        let _store = self.store_lock(&plan.store).read_owned().await;
+        let _store = self.read_store(&plan.store).await;
         let safety = save_selected(
             &plan.store,
             &plan.root,

@@ -84,13 +84,20 @@ impl ProjectStore {
         write_if_changed(&self.dir.join("info/exclude"), &exclude)
     }
 
+    pub fn has_raw_mark(&self) -> bool {
+        self.dir.join(RAW_INDEX_MARK).exists()
+    }
+
     /* older indexes keep normalized blobs for unchanged files */
-    fn drop_unmarked_indexes(&self) -> io::Result<()> {
+    pub fn drop_unmarked_indexes(&self) -> io::Result<()> {
         let mark = self.dir.join(RAW_INDEX_MARK);
 
         if mark.exists() {
             return Ok(());
         }
+
+        fs::create_dir_all(self.dir.join("index"))?;
+        fs::create_dir_all(self.dir.join("info"))?;
 
         for entry in fs::read_dir(self.dir.join("index"))? {
             fs::remove_file(entry?.path())?;

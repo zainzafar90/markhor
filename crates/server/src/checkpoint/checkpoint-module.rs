@@ -105,6 +105,9 @@ mod store_exclude_tests;
 #[path = "checkpoint-store-lock.rs"]
 mod store_lock;
 #[cfg(test)]
+#[path = "checkpoint-store-migrate-tests.rs"]
+mod store_migrate_tests;
+#[cfg(test)]
 #[path = "checkpoint-store-lock-tests.rs"]
 mod store_lock_tests;
 #[path = "checkpoint-summary.rs"]

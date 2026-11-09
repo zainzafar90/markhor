@@ -57,7 +57,7 @@ impl Checkpoints {
             .await?;
 
         let store = ProjectStore::new(&self.inner.root, span.project);
-        let _store = self.store_lock(&store).read_owned().await;
+        let _store = self.read_store(&store).await;
         let deadline = Deadline::after(TURN_DIFF_BUDGET);
         let mut stop = self.stop_of(chat, &span, &store, deadline).await?;
         let live = stop.live.take();
