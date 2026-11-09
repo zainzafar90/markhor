@@ -14,6 +14,7 @@ import {
   type ConversationEventBody,
 } from "../conversation/conversation-event-contract.ts";
 import type { HandoffEventBody } from "../transfer/handoff-event-contract.ts";
+import type { CommandsChangedEventBody } from "../agent/agent-commands-contract.ts";
 import { readMcpServer, type McpEventBody } from "../agent/mcp-server-contract.ts";
 import { readFeatureEvent } from "./event-feature-contract.ts";
 import type { ImportEventBody } from "../transfer/import-event-contract.ts";
@@ -48,6 +49,7 @@ export type EventBody =
   | { type: "run.usage"; data: Usage }
   | ContextEventBody
   | McpEventBody
+  | CommandsChangedEventBody
   | { type: "usage.limits_observed"; data: UsageLimits }
   | RunEndEventBody
   | { type: "run.reconciled"; data: Reconciled }
@@ -132,6 +134,11 @@ function readBody(type: string, value: unknown): EventBody {
     }
     case "run.mcp_server": {
       return { type, data: readMcpServer(value, path) };
+    }
+    case "run.commands_changed": {
+      readExact(value, path, []);
+
+      return { type, data: {} };
     }
     case "usage.limits_observed": {
       return { type, data: readUsageLimits(value, path) };

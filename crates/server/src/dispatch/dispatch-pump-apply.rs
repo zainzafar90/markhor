@@ -2,16 +2,17 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::block::{compaction_block_id, notice_block_id};
 
 use super::Pump;
-use crate::composer::chat_commands::chat_agent;
 use crate::approval::request::record_approval;
 use crate::approval::session_grant::confirm_session_grant;
+use crate::composer::chat_commands::chat_agent;
 use crate::dispatch::outcome::outcome_from_end;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::rewind::native::record_native_turn;
 use crate::run::context::{
-    record_compacted, record_context, record_mcp_server, record_mcp_snapshot,
+    record_commands_changed, record_compacted, record_context, record_mcp_server,
+    record_mcp_snapshot,
 };
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
@@ -150,9 +151,16 @@ impl Pump<'_> {
             }
             AdapterEvent::Commands(commands) => {
                 let chat = scope.conversation_id;
-                let key = self.ctx.store.read(move |conn| chat_agent(conn, chat)).await?;
+                let key = self
+                    .ctx
+                    .store
+                    .read(move |conn| chat_agent(conn, chat))
+                    .await?;
 
-                self.ctx.commands.push(key, commands);
+                if self.ctx.commands.push(key, commands) {
+                    self.write(move |tx| record_commands_changed(tx, &scope))
+                        .await?;
+                }
             }
             AdapterEvent::SteerDelivered { command_id } => {
                 self.break_text().await?;

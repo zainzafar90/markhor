@@ -54,6 +54,18 @@ impl State {
         self.listed(None)
     }
 
+    /* true if the list changed */
+    pub fn replace(&mut self, commands: Vec<AgentCommand>) -> bool {
+        let changed = self
+            .cached
+            .as_ref()
+            .is_none_or(|cached| cached.commands != commands);
+
+        self.set(commands);
+
+        changed
+    }
+
     pub fn set(&mut self, commands: Vec<AgentCommand>) {
         self.cached = Some(Cached {
             commands,

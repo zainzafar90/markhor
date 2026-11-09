@@ -29,6 +29,7 @@ fn leaves_list_alone(event: &Event) -> bool {
             | Event::PrUpdated(_)
             | Event::MessageBookmarked { .. }
             | Event::RunNativeTurn { .. }
+            | Event::RunCommandsChanged {}
     )
 }
 

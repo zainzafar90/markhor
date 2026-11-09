@@ -9,6 +9,12 @@ type AgentCommandKind = (typeof AGENT_COMMAND_KINDS)[number];
 /* name without the leading slash */
 export type AgentCommand = { name: string; description: string | null; kind: AgentCommandKind };
 
+/* conversation_id names the chat; clients refetch */
+export type CommandsChangedEventBody = {
+  type: "run.commands_changed";
+  data: Record<string, never>;
+};
+
 /* commands null: unknown, never an empty guess */
 export type AgentCommandsReply = {
   environment_id: string;

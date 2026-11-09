@@ -72,6 +72,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::PrUpdated(_)
         | Event::FileSaved(_)
         | Event::ScheduleChanged {}
+        | Event::RunCommandsChanged {}
         | Event::McpToolCalled(_) => Ok(()),
         Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),
         event @ (Event::ConversationArchived {}
