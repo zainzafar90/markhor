@@ -6,7 +6,7 @@ import { TransferProgressView, TransferRecoveryView } from "./transfer-progress-
 import { recoveryNote } from "./transfer-progress.ts";
 import { TransferPlanPhase } from "./transfer-plan-phase.tsx";
 import { machineLabel, type MoveEnv } from "./transfer-machines.ts";
-import { useMovePreview } from "./use-move-preview.ts";
+import { useHeldAccounts, useMovePreview } from "./use-move-preview.ts";
 import { useMoveRefresh } from "./use-move-refresh.ts";
 import { useMoveRun } from "./use-move-run.ts";
 
@@ -32,6 +32,7 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
   const { sessions } = useEnvironments();
   const { source, targets, conversationId } = props;
   const [targetKey, setTargetKey] = useState(props.fixedTargetKey ?? targets[0]?.key ?? "");
+  const [accountId, setAccountId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const target = targets.find((each) => each.key === targetKey) ?? targets[0];
   const envKeys = useMemo(() => sessions.map((s) => s.environment.key), [sessions]);
@@ -47,11 +48,21 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
   const request = useMemo(
     () =>
       planning && target
-        ? { conversation_id: conversationId, source: source.machine, target: target.machine }
+        ? {
+            conversation_id: conversationId,
+            source: source.machine,
+            target: target.machine,
+            target_account: accountId ?? undefined,
+          }
         : null,
-    [planning, target, conversationId, source],
+    [planning, target, conversationId, source, accountId],
   );
   const { state: preview, reload } = useMovePreview(props.hub.api, request);
+  const accounts = useHeldAccounts(preview, target?.key ?? "");
+  const pickTarget = useCallback((key: string) => {
+    setTargetKey(key);
+    setAccountId(null);
+  }, []);
   const refs = useMemo(() => sessions.map((s) => s.environment), [sessions]);
   const closeAdd = useCallback(() => {
     setAdding(false);
@@ -104,7 +115,10 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
         preview={preview}
         startProblem={run.kind === "failed" ? run.message : null}
         sourceSession={props.sourceSession}
-        onTarget={setTargetKey}
+        accounts={accounts}
+        accountId={accountId}
+        onAccount={setAccountId}
+        onTarget={pickTarget}
         onReload={reload}
         onAddProject={() => setAdding(true)}
         onMove={() => request && start(request)}

@@ -1,6 +1,6 @@
 import { PERMISSION_MODES, type PermissionMode } from "../agent/agent-controls-contract.ts";
 import { AGENT_CLI_STATUSES, type AgentCliStatus } from "../agent/agent-cli-contract.ts";
-import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
+import { fail, readExact, readTag, readUuid, readUuidItem } from "../contract-reader.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
 const REFUSAL_REASONS = [
@@ -9,6 +9,7 @@ const REFUSAL_REASONS = [
   "already_moving",
   "agent_off",
   "agent_signed_out",
+  "account_missing",
   "agent_too_old",
   "agent_missing",
   "attachments_too_big",
@@ -52,6 +53,9 @@ type TargetAgent = {
   status: AgentCliStatus | null;
 };
 
+/* ids are the target machine's own */
+export type TargetAccount = { account_id: string; label: string };
+
 export type TransferPreview = {
   environment_id: string;
   conversation_id: string;
@@ -64,6 +68,8 @@ export type TransferPreview = {
   moves: MoveCounts;
   folder: FolderPlan;
   target_agent: TargetAgent;
+  /* the target's accounts for this agent, besides Default */
+  target_accounts: TargetAccount[];
   /* empty: the move may start */
   refusals: Refusal[];
 };
@@ -128,6 +134,15 @@ function readRefusal(value: unknown, path: string): Refusal {
   return { reason: refusal.oneOf("reason", REFUSAL_REASONS), message: refusal.str("message") };
 }
 
+function readTargetAccount(value: unknown, path: string): TargetAccount {
+  const account = readExact(value, path, ["account_id", "label"]);
+
+  return {
+    account_id: readUuidItem(account.raw("account_id"), `${path}.account_id`),
+    label: account.str("label"),
+  };
+}
+
 function readTargetAgent(value: unknown, path: string): TargetAgent {
   const agent = readExact(value, path, ["enabled", "status"]);
 
@@ -165,6 +180,14 @@ export function readTransferPreview(value: unknown): TransferPreview {
     moves: readCounts(preview.raw("moves"), "transfer_preview.moves"),
     folder: readFolder(preview.raw("folder"), "transfer_preview.folder"),
     target_agent: readTargetAgent(preview.raw("target_agent"), "transfer_preview.target_agent"),
+    target_accounts:
+      preview.raw("target_accounts") === undefined
+        ? []
+        : preview
+            .list("target_accounts")
+            .map((item, index) =>
+              readTargetAccount(item, `transfer_preview.target_accounts[${index}]`),
+            ),
     refusals: preview
       .list("refusals")
       .map((item, index) => readRefusal(item, `transfer_preview.refusals[${index}]`)),

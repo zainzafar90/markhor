@@ -103,6 +103,7 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         source_name: source.name().to_owned(),
         source_conversation_id: chat,
         locked: locked.clone(),
+        account: transfer.target_account,
     };
 
     target

@@ -16,6 +16,7 @@ pub async fn preflight(pair: &Machines<'_>, transfer: &Transfer) -> Result<(), H
     let query = TargetQuery {
         harness: facts.harness,
         acp_agent: facts.acp_agent.clone(),
+        account: transfer.target_account,
         folder: facts.folder.clone(),
     };
     let target = pair

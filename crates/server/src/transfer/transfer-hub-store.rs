@@ -1,4 +1,4 @@
-use markhor_contract::ids::{ConversationId, EnvironmentId, TransferId};
+use markhor_contract::ids::{AccountId, ConversationId, EnvironmentId, TransferId};
 use markhor_contract::transfer::{Machine, TransferState, TransferView};
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -14,6 +14,8 @@ pub struct Transfer {
     pub target_conversation_id: ConversationId,
     pub source: Machine,
     pub target: Machine,
+    /* the target machine's own account; none: its Default */
+    pub target_account: Option<AccountId>,
     pub state: TransferState,
     pub reason: Option<String>,
     /* target may hold staged copy; cancel clears it */
@@ -26,7 +28,7 @@ pub struct Transfer {
 }
 
 const COLUMNS: &str = "transfer_id, conversation_id, target_conversation_id, source, target, state,
-    reason, target_touched, lock_sent, releasing, updated_at";
+    reason, target_touched, lock_sent, releasing, updated_at, target_account";
 
 fn parse_state(text: &str) -> Result<TransferState, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
@@ -45,6 +47,7 @@ type Raw = (
     bool,
     bool,
     String,
+    Option<String>,
 );
 
 fn parse(raw: Raw) -> Result<Transfer, OpError> {
@@ -60,6 +63,7 @@ fn parse(raw: Raw) -> Result<Transfer, OpError> {
         lock_sent,
         releasing,
         updated_at,
+        account,
     ) = raw;
 
     Ok(Transfer {
@@ -68,6 +72,11 @@ fn parse(raw: Raw) -> Result<Transfer, OpError> {
         target_conversation_id: ConversationId(parse_uuid(&target_chat)?),
         source: serde_json::from_str(&source)?,
         target: serde_json::from_str(&target)?,
+        target_account: account
+            .as_deref()
+            .map(parse_uuid)
+            .transpose()?
+            .map(AccountId),
         state: parse_state(&state)?,
         reason,
         target_touched: touched,
@@ -95,6 +104,7 @@ pub fn find_transfer(conn: &Connection, id: TransferId) -> Result<Option<Transfe
                     row.get(8)?,
                     row.get(9)?,
                     row.get(10)?,
+                    row.get(11)?,
                 ))
             },
         )
@@ -122,6 +132,7 @@ pub fn open_transfers(conn: &Connection) -> Result<Vec<Transfer>, OpError> {
             row.get(8)?,
             row.get(9)?,
             row.get(10)?,
+            row.get(11)?,
         ))
     })?;
 
@@ -133,15 +144,16 @@ pub fn insert_transfer(conn: &Connection, transfer: &Transfer) -> Result<(), OpE
 
     conn.execute(
         "INSERT INTO transfers (transfer_id, conversation_id, target_conversation_id, source,
-             target, state, reason, target_touched, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, 'preflight', NULL, 0, ?6, ?6)",
+             target, state, reason, target_touched, created_at, updated_at, target_account)
+         VALUES (?1, ?2, ?3, ?4, ?5, 'preflight', NULL, 0, ?6, ?6, ?7)",
         params![
             transfer.transfer_id.to_string(),
             transfer.conversation_id.to_string(),
             transfer.target_conversation_id.to_string(),
             serde_json::to_string(&transfer.source)?,
             serde_json::to_string(&transfer.target)?,
-            at
+            at,
+            transfer.target_account.map(|id| id.to_string())
         ],
     )?;
 
@@ -156,6 +168,7 @@ pub fn view_of(env: EnvironmentId, transfer: Transfer, replayed: bool) -> Transf
         target_conversation_id: transfer.target_conversation_id,
         source: transfer.source,
         target: transfer.target,
+        target_account: transfer.target_account,
         state: transfer.state,
         reason: transfer.reason,
         replayed,

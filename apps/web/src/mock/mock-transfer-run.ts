@@ -87,7 +87,8 @@ function replay(transfer: MockTransfer, body: StartTransferRequest): TransferVie
   const same =
     view.conversation_id === body.conversation_id &&
     sameMachine(view.source, body.source) &&
-    sameMachine(view.target, body.target);
+    sameMachine(view.target, body.target) &&
+    view.target_account === body.target_account;
 
   return same ? { ...view, replayed: true } : null;
 }
@@ -126,6 +127,7 @@ export function startMockMove(
     target_conversation_id: uuidV7(),
     source: body.source,
     target: body.target,
+    target_account: body.target_account,
     state: "preflight",
     reason: null,
     replayed: false,

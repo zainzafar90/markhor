@@ -18,6 +18,7 @@ use crate::transfer::hub_guard::durable_write;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
 use crate::transfer::refusal::{FOLDER_WAIT, refused};
+use crate::transfer::target_account::require_account;
 use crate::transfer::target_agent::agent_available;
 use crate::transfer::target_plan::{Matched, plan_target};
 use crate::transfer::target_worktree::make_worktree;
@@ -107,6 +108,7 @@ async fn prepare_folder(app: &App, begin: &BeginInbox) -> Result<Option<InboxFol
     let query = TargetQuery {
         harness: facts.harness,
         acp_agent: facts.acp_agent.clone(),
+        account: begin.account,
         folder: Some(folder.clone()),
     };
     let (target, matched) = plan_target(app, &query).await?;
@@ -173,6 +175,8 @@ pub async fn begin_inbox(
             "the new chat id is already a chat",
         ));
     }
+
+    require_account(app, begin.locked.facts.harness, begin.account).await?;
 
     let folder = prepare_folder(app, &begin).await?;
 

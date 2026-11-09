@@ -12,6 +12,8 @@ import { readTurnList } from "./git/turn-diff-contract.ts";
 import { readTodoListReply } from "./run/todo-contract.ts";
 import { readBlockPage } from "./run/block-contract.ts";
 import { readProjectReply } from "./workspace/project-contract.ts";
+import { readStartTransferRequest } from "./transfer/transfer-contract.ts";
+import { readTransferPreview } from "./transfer/transfer-preview-contract.ts";
 
 const LEGACY_DIR = new URL("../../../../crates/contract/fixtures/legacy/", import.meta.url);
 
@@ -85,4 +87,12 @@ test("a project without chat defaults reads as having none", () => {
 
   assert.equal(reply.project.default_acp_agent, undefined);
   assert.equal(reply.project.default_account_id, undefined);
+});
+
+test("a move without an account reads as the Default account", () => {
+  const start = readStartTransferRequest(legacy("transfer-start-before-account.json"));
+  const shown = readTransferPreview(legacy("reply-transfer-preview-before-accounts.json"));
+
+  assert.equal(start.target_account, undefined);
+  assert.deepEqual(shown.target_accounts, []);
 });

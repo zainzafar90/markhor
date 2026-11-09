@@ -1,11 +1,12 @@
 import { useId, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
+import type { TargetAccount } from "../contract/transfer/transfer-preview-contract.ts";
 import { TransferPlanView } from "./transfer-plan-view.tsx";
 import { TransferRefusals } from "./transfer-refusals.tsx";
 import type { MoveEnv } from "./transfer-machines.ts";
 import { moveButton, whyIsRepeated } from "./transfer-rules.ts";
-import { TransferTargetSelect } from "./transfer-target-select.tsx";
+import { TransferAccountSelect, TransferTargetSelect } from "./transfer-target-select.tsx";
 import type { PreviewState } from "./use-move-preview.ts";
 
 type PlanPhaseProps = {
@@ -17,6 +18,10 @@ type PlanPhaseProps = {
   /* why the last Move did not start */
   startProblem: string | null;
   sourceSession: AppSession;
+  accounts: readonly TargetAccount[];
+  /* null: the target's Default account */
+  accountId: string | null;
+  onAccount(accountId: string | null): void;
   onTarget(key: string): void;
   onReload(): void;
   onAddProject(): void;
@@ -74,6 +79,11 @@ export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
         value={props.target.key}
         locked={props.targetLocked}
         onChange={props.onTarget}
+      />
+      <TransferAccountSelect
+        accounts={props.accounts}
+        value={props.accountId}
+        onChange={props.onAccount}
       />
       <PreviewBody {...props} />
       {props.startProblem !== null && (

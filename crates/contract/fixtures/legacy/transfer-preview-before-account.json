@@ -1,0 +1,10 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "source": {
+    "kind": "local"
+  },
+  "target": {
+    "kind": "peer",
+    "peer_id": "mac"
+  }
+}

@@ -1,10 +1,12 @@
-import { readExact, readUuid } from "../contract-reader.ts";
+import { readExact, readOptionalUuid, readUuid, type Reader } from "../contract-reader.ts";
 import { readMachine, type Machine } from "./transfer-machine-contract.ts";
 
 export type PreviewTransferRequest = {
   conversation_id: string;
   source: Machine;
   target: Machine;
+  /* the target's own account; absent: its Default */
+  target_account?: string;
 };
 
 /* transfer id is request key; resend returns first */
@@ -29,12 +31,19 @@ export type TransferView = {
   target_conversation_id: string;
   source: Machine;
   target: Machine;
+  target_account?: string;
   state: TransferState;
   /* failed and unknown only */
   reason: string | null;
   replayed: boolean;
   updated_at: string;
 };
+
+function readTargetAccount(reader: Reader): { target_account?: string } {
+  const account = readOptionalUuid(reader, "target_account");
+
+  return account === null ? {} : { target_account: account };
+}
 
 export function readPreviewTransferRequest(value: unknown): PreviewTransferRequest {
   const request = readExact(value, "transfer_preview_request", [
@@ -47,6 +56,7 @@ export function readPreviewTransferRequest(value: unknown): PreviewTransferReque
     conversation_id: readUuid(request, "conversation_id"),
     source: readMachine(request.raw("source"), "transfer_preview_request.source"),
     target: readMachine(request.raw("target"), "transfer_preview_request.target"),
+    ...readTargetAccount(request),
   };
 }
 
@@ -63,6 +73,7 @@ export function readStartTransferRequest(value: unknown): StartTransferRequest {
     conversation_id: readUuid(request, "conversation_id"),
     source: readMachine(request.raw("source"), "transfer_start_request.source"),
     target: readMachine(request.raw("target"), "transfer_start_request.target"),
+    ...readTargetAccount(request),
   };
 }
 
@@ -87,6 +98,7 @@ export function readTransferView(value: unknown): TransferView {
     target_conversation_id: readUuid(view, "target_conversation_id"),
     source: readMachine(view.raw("source"), "transfer.source"),
     target: readMachine(view.raw("target"), "transfer.target"),
+    ...readTargetAccount(view),
     state: view.oneOf("state", TRANSFER_STATES),
     reason: view.nullableStr("reason"),
     replayed: view.bool("replayed"),

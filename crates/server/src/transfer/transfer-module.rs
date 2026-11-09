@@ -104,6 +104,8 @@ pub mod target_agent;
 pub mod target_begin;
 #[path = "transfer-target-declared.rs"]
 pub mod target_declared;
+#[path = "transfer-target-account.rs"]
+pub mod target_account;
 #[path = "transfer-target-plan.rs"]
 pub mod target_plan;
 #[path = "transfer-target-stage.rs"]

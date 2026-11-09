@@ -45,6 +45,7 @@ use crate::store::schema_run_retries::RUN_RETRIES_DDL;
 use crate::store::schema_run_end_seq::add_run_end_seq;
 use crate::store::schema_run_spawns::RUN_SPAWNS_DDL;
 use crate::store::schema_session_owners::SESSION_OWNERS_DDL;
+use crate::store::schema_transfer_account::add_transfer_account;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
@@ -121,6 +122,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_name_bytes(tx)?;
     add_project_defaults(tx)?;
     add_run_end_seq(tx)?;
+    add_transfer_account(tx)?;
 
     Ok(())
 }

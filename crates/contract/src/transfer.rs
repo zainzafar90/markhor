@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::agent_cli::AgentCliStatus;
 use crate::agent_controls::PermissionMode;
 use crate::harness::Harness;
-use crate::ids::{ConversationId, EnvironmentId, TransferId};
+use crate::ids::{AccountId, ConversationId, EnvironmentId, TransferId};
 
 /* local is the hub itself */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,6 +48,9 @@ pub struct PreviewTransfer {
     pub conversation_id: ConversationId,
     pub source: Machine,
     pub target: Machine,
+    /* the target's account; absent: its Default */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_account: Option<AccountId>,
 }
 
 /* the transfer id is the request key */
@@ -58,6 +61,9 @@ pub struct StartTransfer {
     pub conversation_id: ConversationId,
     pub source: Machine,
     pub target: Machine,
+    /* the target's account; absent: its Default */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_account: Option<AccountId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -68,6 +74,7 @@ pub enum RefusalReason {
     AlreadyMoving,
     AgentOff,
     AgentSignedOut,
+    AccountMissing,
     AgentTooOld,
     AgentMissing,
     AttachmentsTooBig,
@@ -121,6 +128,13 @@ pub struct TargetAgent {
     pub status: Option<AgentCliStatus>,
 }
 
+/* ids are the target machine's own */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TargetAccount {
+    pub account_id: AccountId,
+    pub label: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TransferPreview {
     pub environment_id: EnvironmentId,
@@ -135,6 +149,9 @@ pub struct TransferPreview {
     pub moves: MoveCounts,
     pub folder: FolderPlan,
     pub target_agent: TargetAgent,
+    /* the target's accounts for this agent, besides Default */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub target_accounts: Vec<TargetAccount>,
     /* empty: the move may start */
     pub refusals: Vec<Refusal>,
 }
@@ -148,6 +165,8 @@ pub struct TransferView {
     pub target_conversation_id: ConversationId,
     pub source: Machine,
     pub target: Machine,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_account: Option<AccountId>,
     pub state: TransferState,
     /* failed and unknown only */
     pub reason: Option<String>,

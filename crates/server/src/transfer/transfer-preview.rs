@@ -14,6 +14,7 @@ fn message(refusal: &Refusal, agent: &str, target: &str) -> String {
     match refusal.reason {
         RefusalReason::AgentOff => format!("{agent} is not enabled on {target}"),
         RefusalReason::AgentSignedOut => format!("{agent} is signed out on {target}"),
+        RefusalReason::AccountMissing => format!("That account is not on {target}"),
         RefusalReason::AgentTooOld => format!("{agent} is too old on {target}. Update it there"),
         RefusalReason::AgentMissing => format!("{agent} is not installed on {target}"),
         RefusalReason::ProjectMissing => format!("Add this repo on {target} first"),
@@ -79,6 +80,7 @@ pub async fn preview(app: &App, request: PreviewTransfer) -> Result<TransferPrev
     let query = TargetQuery {
         harness: facts.harness,
         acp_agent: facts.acp_agent.clone(),
+        account: request.target_account,
         folder: facts.folder.clone(),
     };
     let answer = target.target_plan(&query).await?;
@@ -109,6 +111,7 @@ pub async fn preview(app: &App, request: PreviewTransfer) -> Result<TransferPrev
             enabled: answer.enabled,
             status: answer.status,
         },
+        target_accounts: answer.accounts,
         refusals,
     })
 }

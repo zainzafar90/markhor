@@ -85,6 +85,8 @@ pub mod schema_runs;
 pub mod schema_schedule;
 #[path = "store-schema-schedule-operation.rs"]
 pub mod schema_schedule_operation;
+#[path = "store-schema-transfer-account.rs"]
+pub mod schema_transfer_account;
 #[path = "store-schema-run-retries.rs"]
 pub mod schema_run_retries;
 #[path = "store-schema-run-end-seq.rs"]

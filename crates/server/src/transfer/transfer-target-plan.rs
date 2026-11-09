@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use markhor_contract::agent_cli::AgentCliStatus;
 use markhor_contract::ids::ProjectId;
 use markhor_contract::transfer::{Refusal, RefusalReason};
 use markhor_contract::transfer_steps::{FolderFacts, TargetFacts, TargetProject, TargetQuery};
@@ -11,6 +12,7 @@ use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::remote::remote_key;
+use crate::transfer::target_account::{account_refusal, target_accounts};
 use crate::transfer::target_agent::{agent_available, agent_refusal, agent_status};
 use crate::transfer::validate::{validate_branch, validate_commit};
 
@@ -156,8 +158,17 @@ pub async fn plan_target(
         query.acp_agent.as_ref(),
     );
     let status = agent_status(app, query.harness).await?;
-    let mut refusals: Vec<Refusal> = agent_refusal(enabled, status).into_iter().collect();
+    /* named account has its own sign-in */
+    let judged = match query.account {
+        Some(_) => status.filter(|status| *status != AgentCliStatus::SignedOut),
+        None => status,
+    };
+    let mut refusals: Vec<Refusal> = agent_refusal(enabled, judged).into_iter().collect();
     let mut matched = None;
+
+    if let Some(account) = query.account {
+        refusals.extend(account_refusal(app, query.harness, account).await?);
+    }
 
     if let Some(folder) = &query.folder {
         match find_project(app, folder).await? {
@@ -173,6 +184,7 @@ pub async fn plan_target(
     }
 
     let project = matched.as_ref().map(|found| found.project.clone());
+    let accounts = target_accounts(app, query.harness).await?;
 
     Ok((
         TargetFacts {
@@ -180,6 +192,7 @@ pub async fn plan_target(
             enabled,
             status,
             project,
+            accounts,
             refusals,
         },
         matched,
