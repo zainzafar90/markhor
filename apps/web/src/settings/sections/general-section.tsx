@@ -10,6 +10,7 @@ import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { saveTimelineShown, useTimelineShown } from "../../timeline/timeline-setting.ts";
 import { saveWorkMode, useWorkMode } from "../../transcript/fold/turn-fold-setting.ts";
 import { EditorRows } from "./editor-rows.tsx";
+import { SnoozePresetsRow } from "./snooze-presets-row.tsx";
 
 function AgentRow(): ReactElement {
   const { picker, acpAgents, choose } = useHarnessPicker();
@@ -122,6 +123,7 @@ export function GeneralSection(): ReactElement {
         <TimelineRow />
         <WorkRow />
         <MathRow />
+        <SnoozePresetsRow />
       </SettingsGroup>
     </>
   );
