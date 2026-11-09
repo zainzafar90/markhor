@@ -1,5 +1,6 @@
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::attachment::{AttachmentStatus, NewAttachment};
+use markhor_contract::block::user_block_id;
 use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use markhor_contract::event::ResolveAction;
 use markhor_contract::handoff::{HandoffPreview, SwitchAgentReply, SwitchAgentRequest};
@@ -29,6 +30,21 @@ pub async fn blocks_before(
     call(
         transport,
         Request::get(chat_path(id, &format!("blocks{query}"))),
+    )
+    .await
+}
+
+/* one request; the prompt may be older than any loaded page */
+pub async fn prompt_block(
+    transport: &Transport,
+    id: ConversationId,
+    command: CommandId,
+) -> ApiResult<markhor_contract::block::Block> {
+    let block = user_block_id(command);
+
+    call(
+        transport,
+        Request::get(chat_path(id, &format!("blocks/{}", block.0))),
     )
     .await
 }

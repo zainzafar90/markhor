@@ -114,6 +114,8 @@ pub mod chat_live_files;
 pub mod chat_live_held_files;
 #[path = "chat-live-resume.rs"]
 pub mod chat_live_resume;
+#[path = "chat-live-prompt.rs"]
+pub mod chat_live_prompt;
 #[path = "chat-live-load.rs"]
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
@@ -173,6 +175,9 @@ pub mod chat_project_rows;
 #[cfg(test)]
 #[path = "chat-prompt-composer-tests.rs"]
 mod chat_prompt_composer_tests;
+#[cfg(test)]
+#[path = "chat-prompt-lookup-tests.rs"]
+mod chat_prompt_lookup_tests;
 #[cfg(test)]
 #[path = "chat-prompt-tests.rs"]
 mod chat_prompt_tests;

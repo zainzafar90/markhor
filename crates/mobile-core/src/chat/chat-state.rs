@@ -46,6 +46,8 @@ pub struct Live {
     /* server-sent commands held until the outbox lets go */
     pub held_by_server: Vec<String>,
     pub streaming: Option<String>,
+    /* the running turn's prompt; absent from older servers */
+    pub prompt_command: Option<markhor_contract::ids::CommandId>,
     pub failure: Option<String>,
     pub staged: HashMap<String, StoredFile>,
     pub resumes: Resumes,

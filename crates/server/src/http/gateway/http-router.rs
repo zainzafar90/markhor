@@ -30,13 +30,13 @@ use crate::http::marks_routes::post_marks;
 use crate::http::mcp_login_routes::post_mcp_authenticate;
 use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
-    get_browse, get_project_icon, get_projects, post_project, post_project_clone, post_project_open,
-    post_project_remove, post_project_update,
+    get_browse, get_project_icon, get_projects, post_project, post_project_clone,
+    post_project_open, post_project_remove, post_project_update,
 };
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
-    get_blob, get_blocks, get_conversations, get_environment, get_search,
+    get_blob, get_block, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::recovery_routes::{post_abandon, post_send_again};
 use crate::http::router_features::feature_router;
@@ -84,6 +84,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             get(get_bookmarks).post(post_bookmark),
         )
         .route("/conversations/{id}/blocks", get(get_blocks))
+        .route("/conversations/{id}/blocks/{block_id}", get(get_block))
         .route("/conversations/{id}/find", get(get_find))
         .route("/conversations/{id}/turns", get(get_turns))
         .route("/conversations/{id}/import", get(get_import))
