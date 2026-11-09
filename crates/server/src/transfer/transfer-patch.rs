@@ -7,7 +7,7 @@ use tokio::process::Command;
 use crate::git::command::{Tool, ToolError, command, run_command};
 use crate::git::redact::redact;
 use crate::op_error::OpError;
-use crate::transfer::patch_diff::diff_into;
+use crate::transfer::patch_diff::{Diffed, diff_into};
 
 pub const STEP: Duration = Duration::from_secs(60);
 
@@ -15,6 +15,7 @@ pub const STEP: Duration = Duration::from_secs(60);
 pub enum Patch {
     Built { bytes: u64, files: u64 },
     TooBig,
+    LfsPointers,
 }
 
 /* throwaway index leaves folder's index and objects untouched */
@@ -97,12 +98,14 @@ pub async fn build_patch(dir: &Path, scratch: &Path, out: &Path) -> Result<Patch
     )
     .await?;
 
-    let built = match track_untracked(dir, &index, &list).await? {
-        None => None,
+    let diffed = match track_untracked(dir, &index, &list).await? {
+        None => Diffed::TooBig,
         Some(_) => diff_into(dir, &index, out).await?,
     };
-    let Some(bytes) = built else {
-        return Ok(Patch::TooBig);
+    let bytes = match diffed {
+        Diffed::Bytes(bytes) => bytes,
+        Diffed::TooBig => return Ok(Patch::TooBig),
+        Diffed::LfsPointers => return Ok(Patch::LfsPointers),
     };
     let names = output(
         on_index(dir, &index, &["diff", "--name-only", "-z", "HEAD"]),
@@ -125,3 +128,7 @@ pub async fn clear_scratch(scratch: &Path) -> Result<(), OpError> {
         Err(error) => Err(OpError::Persistence(format!("patch scratch: {error}"))),
     }
 }
+
+#[cfg(test)]
+#[path = "transfer-patch-tests.rs"]
+mod tests;

@@ -14,8 +14,20 @@ const LIMITS: Limits = Limits {
     timeout: STEP,
 };
 
+pub enum Diffed {
+    Bytes(u64),
+    TooBig,
+    LfsPointers,
+}
+
+/* a pointer line, added or kept as context */
+fn is_pointer_line(line: &[u8]) -> bool {
+    matches!(line.first(), Some(b'+' | b' '))
+        && line[1..].starts_with(b"version https://git-lfs.github.com/spec/v1")
+}
+
 /* stops past the cap and kills git */
-pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u64>, OpError> {
+pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Diffed, OpError> {
     let args = [
         "diff",
         "--binary",
@@ -33,8 +45,10 @@ pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u6
     let mut writer = BufWriter::new(file);
     let mut written = Ok(());
     let mut bytes = 0_u64;
+    let mut pointers = false;
     let mut sink = |line: &[u8]| {
         bytes += line.len() as u64 + 1;
+        pointers |= is_pointer_line(line);
 
         /* lines arrive newline-split; git ends each with one */
         written = writer
@@ -52,11 +66,12 @@ pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u6
     writer.flush().map_err(|error| patch_file(&error))?;
 
     match ended {
-        Ended::Exited { success: true, .. } => Ok(Some(bytes)),
+        Ended::Exited { success: true, .. } if pointers => Ok(Diffed::LfsPointers),
+        Ended::Exited { success: true, .. } => Ok(Diffed::Bytes(bytes)),
         Ended::Exited { stderr, .. } => {
             Err(ToolError::Failed(format!("git diff failed: {stderr}")).into())
         }
-        Ended::ByteCap => Ok(None),
+        Ended::ByteCap => Ok(Diffed::TooBig),
         Ended::TimedOut => Err(ToolError::Timeout("git diff".to_owned()).into()),
         Ended::Stopped => Err(OpError::Persistence("patch file: write stopped".to_owned())),
     }

@@ -59,6 +59,12 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
     let (patch_bytes, uncommitted_files) =
         match build_patch(cwd, request.scratch, request.patch_out).await? {
             Patch::Built { bytes, files } => (bytes, files),
+            Patch::LfsPointers => {
+                return Ok(refused(
+                    RefusalReason::PatchTooBig,
+                    "The uncommitted changes include Git LFS files; commit and push them first",
+                ));
+            }
             Patch::TooBig => {
                 return Ok(refused(
                     RefusalReason::PatchTooBig,
