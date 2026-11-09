@@ -44,7 +44,31 @@ extension ChatViewModel {
             return
         }
 
-        resolve(commandId, .discard)
+        let files: [AttachmentView]
+
+        do {
+            files = try core.heldFiles(commandId)
+        } catch {
+            CoreLog.failed("held-files", error)
+            onProblem("Your files could not be kept to edit.")
+
+            return
+        }
+
+        Task { @MainActor in
+            let problem = await model.perform("resolve-send") { [core] in try await core.resolve(commandId, .discard) }
+
+            if let problem {
+                onProblem(problem)
+
+                return
+            }
+
+            let target = current
+
+            target.staged += stagedAgain(files)
+            target.refreshComposer()
+        }
     }
 
     func send(mode: SendMode) {
@@ -136,4 +160,9 @@ extension ChatViewModel {
 /* a failed send returns ahead of newer typing */
 func restoredText(current: String, sent: String) -> String {
     current.isEmpty ? sent : sent + "\n" + current
+}
+
+/* files of a refused send return to the composer */
+func stagedAgain(_ files: [AttachmentView]) -> [StagedAttachment] {
+    files.map { StagedAttachment(id: $0.attachmentId, name: $0.name, isImage: $0.isImage, thumbnail: nil) }
 }
