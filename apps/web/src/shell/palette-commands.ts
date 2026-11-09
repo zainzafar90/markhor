@@ -10,6 +10,7 @@ import { openModelPicker } from "../models/model-picker.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
 import type { PaletteInputs } from "./palette-inputs.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
+import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
 import { settingsView } from "./use-main-view.ts";
 
 /* derived each render; disabled rows never stale */
@@ -156,8 +157,9 @@ export function paletteCommands(
 
       inputs.open(inputs.creator.create({ envKey, harness: null, projectId, mode: null }));
     },
-    openSetting(setting) {
-      inputs.actions.openView(settingsView(setting === "theme" ? "appearance" : "general"));
+    openSetting(section, anchor) {
+      aimAtRow(anchor);
+      inputs.actions.openView(settingsView(section));
     },
     openFile(envKey, conversationId, path) {
       inputs.setDialog({ kind: "file", envKey, conversationId, path });

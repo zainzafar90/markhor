@@ -1,4 +1,5 @@
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
+import type { SettingsSectionId } from "../settings/page/settings-sections.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
 
 export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files" | "bookmarks";
@@ -27,14 +28,12 @@ export type ActionId =
   | "move-chat"
   | "project-search";
 
-type SettingId = "theme" | "agent";
-
 export type PaletteTarget =
   | { kind: "action"; action: ActionId }
   | { kind: "submenu"; menu: Exclude<PaletteMenu, "root"> }
   | { kind: "chat"; envKey: string; conversationId: string }
   | { kind: "project"; envKey: string; projectId: string; worktree?: boolean }
-  | { kind: "setting"; setting: SettingId }
+  | { kind: "setting"; section: SettingsSectionId; anchor: string }
   | { kind: "theme"; choice: ThemeChoice }
   | { kind: "hit"; envKey: string; hit: SearchHit }
   | { kind: "file"; envKey: string; conversationId: string; path: string }
@@ -46,7 +45,7 @@ export type PaletteCommands = {
   openChat(envKey: string, conversationId: string): void;
   openHit(envKey: string, hit: SearchHit, query: string): void;
   newChatIn(envKey: string, projectId: string, worktree?: boolean): void;
-  openSetting(setting: SettingId): void;
+  openSetting(section: SettingsSectionId, anchor: string): void;
   openFile(envKey: string, conversationId: string, path: string): void;
   runScript(envKey: string, conversationId: string, name: string): void;
 };

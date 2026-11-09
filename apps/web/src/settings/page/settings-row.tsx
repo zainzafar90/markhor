@@ -1,4 +1,7 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import { useId, useRef, type ReactElement, type ReactNode } from "react";
+
+import { ROW_ID_PREFIX, useRowAim } from "../registry/settings-row-aim.ts";
+import { rowAnchor } from "../registry/settings-row-spec.ts";
 
 import "./settings-row.css";
 import "./settings-controls.css";
@@ -33,10 +36,17 @@ export function SettingsRow(props: {
   children?: ReactNode;
 }): ReactElement {
   const noteId = useId();
+  const row = useRef<HTMLDivElement>(null);
+  const anchor = rowAnchor(props.title);
+
+  useRowAim(anchor, row);
 
   return (
     <div
+      ref={row}
+      id={`${ROW_ID_PREFIX}${anchor}`}
       className="settings-row"
+      onAnimationEnd={(event) => event.currentTarget.removeAttribute("data-aimed")}
       data-stacked={props.stacked ? "true" : undefined}
       aria-describedby={props.note ? noteId : undefined}
     >
