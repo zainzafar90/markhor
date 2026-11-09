@@ -165,7 +165,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         ChangeScope.entries.forEach { pull(it) }
     }
 
-    private fun pull(scope: ChangeScope, seen: ServerView? = null) {
+    internal fun pull(scope: ChangeScope, seen: ServerView? = null) {
         val held = fleet ?: return
 
         if (scope == ChangeScope.CONNECTION) {
