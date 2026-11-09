@@ -167,7 +167,8 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     assert_eq!(mark(&client, conversation, snooze).await.status, 200);
 
     let target = support::schedule::chat_target(conversation);
-    let mut task = support::schedule::every_body("01920000-0000-7000-8000-00000000d0e1", target, 60);
+    let mut task =
+        support::schedule::every_body("01920000-0000-7000-8000-00000000d0e1", target, 60);
 
     task["enabled"] = json!(false);
     assert!(support::schedule::create_task(&client, &task).await.status < 300);
@@ -184,7 +185,10 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();
 
-    let events = support::pull_requests::journal_with_pr_events(&client).await;
+    let mut events = support::pull_requests::journal_with_pr_events(&client).await;
+
+    /* only boot repair emits it */
+    events.extend(support::rewind_boot::interrupted_rewind_journal().await);
     let fixtures = std::fs::read_dir(fixtures_dir()).unwrap();
 
     for entry in fixtures {

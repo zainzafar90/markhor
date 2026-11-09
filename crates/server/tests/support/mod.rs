@@ -90,6 +90,8 @@ pub mod question;
 pub mod recovery;
 #[path = "test-rewind.rs"]
 pub mod rewind;
+#[path = "test-rewind-boot.rs"]
+pub mod rewind_boot;
 #[path = "test-schedule.rs"]
 pub mod schedule;
 #[path = "test-schedule-resume.rs"]
