@@ -19,6 +19,7 @@ use crate::launch::{
     validate_request,
 };
 use crate::model_list::probe_models;
+use crate::owner::ProcessOwner;
 use crate::parked_pi::ParkedPi;
 use crate::pi_version::refuse_old_pi;
 use crate::prompt_images::prompt_images;
@@ -41,6 +42,7 @@ pub struct PiAdapter {
     shutdown: watch::Sender<()>,
     /* dropping a parked pi ends it */
     parking: Arc<Parking<ParkedPi>>,
+    start_owner: Option<ProcessOwner>,
 }
 
 impl PiAdapter {
@@ -53,7 +55,15 @@ impl PiAdapter {
             dirs,
             shutdown,
             parking: Arc::default(),
+            start_owner: None,
         }
+    }
+
+    /* a cold agent's prompt waits for its group's record */
+    pub fn with_start_owner(mut self, owner: ProcessOwner) -> Self {
+        self.start_owner = Some(owner);
+
+        self
     }
 
     pub fn from_env() -> Self {
@@ -134,6 +144,7 @@ impl Adapter for PiAdapter {
                 steers: steers_rx,
             },
             timeouts: self.timeouts,
+            start_owner: self.start_owner.clone(),
         };
 
         runtime.spawn(run_turn(setup));

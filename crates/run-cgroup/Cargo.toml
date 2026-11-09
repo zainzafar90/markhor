@@ -1,0 +1,17 @@
+[package]
+name = "markhor-run-cgroup"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "One cgroup v2 lease per run on Linux; nothing elsewhere"
+
+[dependencies]
+libc.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

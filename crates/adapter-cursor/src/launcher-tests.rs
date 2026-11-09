@@ -67,3 +67,40 @@ async fn the_agent_and_its_tools_end_when_the_server_side_pipe_closes() {
     assert_eq!(group.reap(Duration::from_secs(10)).await, Cleanup::Reaped);
     assert!(gone(tool).await, "the tool outlived its server");
 }
+
+#[test]
+fn a_scope_runs_the_launcher_in_place_under_systemd_run() {
+    use crate::scope::{Scope, ScopeManager};
+
+    let asked = request(false, None, "go");
+    let scope = Scope::new(ScopeManager::User, asked.run_id);
+    let (reader, _owner) = std::io::pipe().unwrap();
+    let command = cursor_command(
+        Path::new("agent"),
+        &asked,
+        &[],
+        reader.as_raw_fd(),
+        Some(&scope),
+    );
+    let std = command.as_std();
+    let args: Vec<_> = std.get_args().map(|arg| arg.to_string_lossy()).collect();
+    let divider = args.iter().position(|arg| arg == "--").unwrap();
+
+    assert_eq!(std.get_program(), "systemd-run");
+    assert_eq!(args[divider + 1], "/bin/sh");
+    assert_eq!(args[divider + 2], "-c");
+}
+
+#[test]
+fn without_a_scope_the_launcher_is_the_program() {
+    let (reader, _owner) = std::io::pipe().unwrap();
+    let command = cursor_command(
+        Path::new("agent"),
+        &request(false, None, "go"),
+        &[],
+        reader.as_raw_fd(),
+        None,
+    );
+
+    assert_eq!(command.as_std().get_program(), "/bin/sh");
+}

@@ -10,6 +10,7 @@ use markhor_contract::harness::Harness;
 use tokio::process::Command;
 
 use crate::group::ProcessGroup;
+use crate::scope::Scope;
 
 /* the watcher reads the owner pipe here */
 const OWNER_FD: RawFd = 3;
@@ -26,8 +27,19 @@ pub fn cursor_command(
     request: &TurnRequest,
     args: &[String],
     owner_fd: RawFd,
+    scope: Option<&Scope>,
 ) -> Command {
-    let mut command = Command::new("/bin/sh");
+    let mut wrapped = scope.map(Scope::wrap).unwrap_or_default().into_iter();
+    let mut command = match wrapped.next() {
+        Some(program) => Command::new(program),
+        None => Command::new("/bin/sh"),
+    };
+
+    command.args(wrapped);
+
+    if scope.is_some() {
+        command.arg("/bin/sh");
+    }
 
     command
         .args(["-c", LAUNCHER, "markhor-cursor", WATCHER_GRACE])
@@ -79,13 +91,15 @@ pub fn spawn_cursor(
 ) -> Result<ProcessGroup, AdapterError> {
     let (reader, owner) = std::io::pipe()
         .map_err(|error| AdapterError::Spawn(format!("owner pipe unavailable: {error}")))?;
-    let child = cursor_command(binary, request, args, reader.as_raw_fd())
+    let scope = Scope::detect(request.run_id);
+    let child = cursor_command(binary, request, args, reader.as_raw_fd(), scope.as_ref())
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
     drop(reader);
 
     ProcessGroup::new(child, owner)
+        .map(|group| group.with_scope(scope))
         .map_err(|error| AdapterError::Spawn(format!("agent process group unavailable: {error}")))
 }
 

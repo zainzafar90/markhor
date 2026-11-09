@@ -10,6 +10,7 @@ use crate::adapter::Timeouts;
 use crate::drive_state::{Channels, Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
+use crate::owner::{ProcessOwner, recorded};
 use crate::parked_pi::{ParkedPi, Resumed};
 use crate::reference::ReferenceGuard;
 use crate::stderr_drain::StderrDrain;
@@ -24,6 +25,7 @@ pub struct TurnSetup {
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
     pub timeouts: Timeouts,
+    pub start_owner: Option<ProcessOwner>,
 }
 
 pub async fn run_turn(setup: TurnSetup) {
@@ -36,7 +38,12 @@ pub async fn run_turn(setup: TurnSetup) {
         events,
         channels,
         timeouts,
+        start_owner,
     } = setup;
+
+    if let Err(error) = recorded(&agent, &start_owner, request.run_id).await {
+        return refuse_start(agent, error, &events, &timeouts).await;
+    }
 
     let (mut live, wake_open) = match agent {
         Agent::Warm(parked) => match parked.resume().await {
@@ -168,4 +175,19 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 
     driver.facts.prompt_sent = matches!(written, Ok(Ok(true)));
     driver.written_known = true;
+}
+
+async fn refuse_start(
+    agent: Agent,
+    error: String,
+    events: &mpsc::Sender<AdapterEvent>,
+    timeouts: &Timeouts,
+) {
+    if let Agent::Cold { mut group, .. } = agent {
+        group.kill();
+
+        let cleanup = group.stop(timeouts).await;
+
+        send_end(events, Some(TurnEnd::failed(error).after(cleanup))).await;
+    }
 }

@@ -1,5 +1,10 @@
 use std::io;
 
+use tokio::process::Child;
+use tokio::time::timeout;
+
+use crate::timeouts::Timeouts;
+
 pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
@@ -36,10 +41,15 @@ impl ProcessGroup {
 
         let error = io::Error::last_os_error();
 
-        if error.raw_os_error() != Some(libc::ESRCH) {
+        if signal_warning(&error) {
             tracing::warn!(group = self.id, signal, %error, "signal to codex group failed");
         }
     }
+}
+
+/* EPERM: only zombies remain in our group */
+fn signal_warning(error: &io::Error) -> bool {
+    !matches!(error.raw_os_error(), Some(libc::ESRCH | libc::EPERM))
 }
 
 impl Drop for ProcessGroup {
@@ -47,5 +57,38 @@ impl Drop for ProcessGroup {
         if self.armed {
             self.kill();
         }
+    }
+}
+
+pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
+    if timeout(timeouts.interrupt_grace, child.wait())
+        .await
+        .is_err()
+    {
+        group.terminate();
+
+        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
+            tracing::warn!("codex ignored SIGTERM; killing its group");
+        }
+    }
+
+    group.kill();
+
+    match child.wait().await {
+        Ok(_) => group.release(),
+        Err(error) => tracing::warn!(%error, "could not reap codex process"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::signal_warning;
+    use std::io;
+
+    #[test]
+    fn an_exited_leaders_permission_error_is_not_a_warning() {
+        assert!(!signal_warning(&io::Error::from_raw_os_error(libc::EPERM)));
+        assert!(!signal_warning(&io::Error::from_raw_os_error(libc::ESRCH)));
+        assert!(signal_warning(&io::Error::from_raw_os_error(libc::EIO)));
     }
 }

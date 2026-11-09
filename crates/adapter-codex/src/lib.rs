@@ -14,14 +14,8 @@ mod approval_summary;
 mod codex_live;
 #[path = "codex-parked.rs"]
 mod codex_parked;
-#[path = "parked-background.rs"]
-mod parked_background;
-#[path = "parked-held.rs"]
-mod parked_held;
 #[path = "codex-steer.rs"]
 mod codex_steer;
-#[path = "steer-ledger.rs"]
-mod steer_ledger;
 #[path = "codex-version.rs"]
 mod codex_version;
 #[cfg(test)]
@@ -72,6 +66,12 @@ mod normalize_summary_tests;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
+#[path = "codex-owner.rs"]
+mod owner;
+#[path = "parked-background.rs"]
+mod parked_background;
+#[path = "parked-held.rs"]
+mod parked_held;
 #[path = "codex-question.rs"]
 mod question;
 #[path = "question-pending.rs"]
@@ -120,6 +120,8 @@ mod session_walk;
 mod spawn_extras;
 #[path = "codex-stdin.rs"]
 mod stdin;
+#[path = "steer-ledger.rs"]
+mod steer_ledger;
 #[path = "thread-config.rs"]
 mod thread_config;
 #[path = "codex-timeouts.rs"]
@@ -145,4 +147,5 @@ mod wire_tests;
 pub use adapter::{CodexAdapter, Timeouts};
 pub use codex_version::{MIN_CODEX as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use launch::BINARY_ENV;
+pub use owner::ProcessOwner;
 pub use session_store::{CodexSessions, default_home};

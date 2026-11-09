@@ -11,11 +11,11 @@ use crate::adapter::Timeouts;
 use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::group::ProcessGroup;
+use crate::group::stop_process;
 use crate::launch::{app_server_args, resolve_binary, spawn_app_server};
 use crate::session::LiveThread;
 use crate::spawn_extras::app_server_argv;
 use crate::stdin::{StdinLink, spawn_writer};
-use crate::turn::stop_process;
 
 /* one reader per process: buffered bytes survive */
 pub type StdoutLines = AgentLines<ChildStdout>;

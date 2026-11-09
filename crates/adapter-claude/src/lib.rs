@@ -41,6 +41,8 @@ mod group_exit;
 mod history;
 #[path = "claude-launch.rs"]
 mod launch;
+#[path = "claude-lease.rs"]
+mod lease;
 #[path = "mcp-config.rs"]
 mod mcp_config;
 #[path = "model-arg.rs"]

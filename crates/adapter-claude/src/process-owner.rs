@@ -51,11 +51,30 @@ pub async fn owned_restart(
     };
 
     /* no replacement prompt before durable acknowledgment */
-    match timeout(OWNERSHIP_DEADLINE, owner(fresh.run_id, group)).await {
-        Ok(Ok(Ok(()))) => Ok((fresh, agent)),
+    acknowledged(owner, fresh.run_id, group).await?;
+
+    Ok((fresh, agent))
+}
+
+/* a cold start's prompt waits for the same acknowledgment */
+pub async fn owned_start(
+    owner: &ProcessOwner,
+    run_id: RunId,
+    agent: &Agent,
+) -> Result<(), AdapterError> {
+    let Some(group) = agent.leader() else {
+        return Err(AdapterError::Spawn("agent process has no group".into()));
+    };
+
+    acknowledged(owner, run_id, group).await
+}
+
+async fn acknowledged(owner: &ProcessOwner, run_id: RunId, group: u32) -> Result<(), AdapterError> {
+    match timeout(OWNERSHIP_DEADLINE, owner(run_id, group)).await {
+        Ok(Ok(Ok(()))) => Ok(()),
         Ok(Ok(Err(error))) => Err(AdapterError::Spawn(error)),
         _ => Err(AdapterError::Spawn(
-            "replacement ownership was not confirmed".into(),
+            "process ownership was not confirmed".into(),
         )),
     }
 }

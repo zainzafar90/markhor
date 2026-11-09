@@ -3,11 +3,13 @@ use std::io;
 use crate::group_exit::leader_exited;
 use crate::mcp_config::McpConfigFile;
 use crate::refresh_lock::RefreshLock;
+use markhor_run_cgroup::RunCgroup;
 
 pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
     refresh: RefreshLock,
+    lease: Option<RunCgroup>,
     /* held: token file lives as long as process */
     _config: Option<Box<McpConfigFile>>,
 }
@@ -21,6 +23,7 @@ impl ProcessGroup {
             id,
             armed: true,
             refresh: RefreshLock::default(),
+            lease: None,
             _config: None,
         })
     }
@@ -33,6 +36,12 @@ impl ProcessGroup {
 
     pub fn with_files(mut self, config: Option<McpConfigFile>) -> Self {
         self._config = config.map(Box::new);
+
+        self
+    }
+
+    pub fn with_lease(mut self, lease: Option<RunCgroup>) -> Self {
+        self.lease = lease;
 
         self
     }
@@ -84,6 +93,13 @@ impl Drop for ProcessGroup {
     fn drop(&mut self) {
         if self.armed {
             self.kill();
+        }
+
+        /* fails while members remain; boot sweeps it */
+        if let Some(lease) = &self.lease
+            && let Err(error) = lease.remove()
+        {
+            tracing::debug!(group = self.id, %error, "run cgroup kept");
         }
     }
 }

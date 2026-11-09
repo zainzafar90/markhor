@@ -32,10 +32,15 @@ impl ProcessGroup {
 
         let error = io::Error::last_os_error();
 
-        if error.raw_os_error() != Some(libc::ESRCH) {
+        if signal_warning(&error) {
             tracing::warn!(group = self.id, signal, %error, "signal to opencode group failed");
         }
     }
+}
+
+/* EPERM: only zombies remain in our group */
+fn signal_warning(error: &io::Error) -> bool {
+    !matches!(error.raw_os_error(), Some(libc::ESRCH | libc::EPERM))
 }
 
 impl Drop for ProcessGroup {
@@ -43,5 +48,18 @@ impl Drop for ProcessGroup {
         if self.armed {
             self.kill();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::signal_warning;
+    use std::io;
+
+    #[test]
+    fn an_exited_leaders_permission_error_is_not_a_warning() {
+        assert!(!signal_warning(&io::Error::from_raw_os_error(libc::EPERM)));
+        assert!(!signal_warning(&io::Error::from_raw_os_error(libc::ESRCH)));
+        assert!(signal_warning(&io::Error::from_raw_os_error(libc::EIO)));
     }
 }

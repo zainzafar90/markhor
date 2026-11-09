@@ -8,10 +8,10 @@ use tokio::task::JoinHandle;
 
 use crate::adapter::Timeouts;
 use crate::codex_live::LiveCodex;
+use crate::group::stop_process;
 use crate::parked_background::Background;
 use crate::parked_held::refuse_overflow;
 use crate::session::LiveThread;
-use crate::turn::stop_process;
 
 /* a reader keeps draining while parked */
 pub struct ParkedCodex {

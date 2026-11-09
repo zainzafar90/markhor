@@ -15,6 +15,7 @@ markhor-contract = { path = "../contract" }
 markhor-adapter-fake = { path = "../adapter-fake" }
 markhor-adapter-acp = { path = "../adapter-acp" }
 markhor-adapter-claude = { path = "../adapter-claude" }
+markhor-run-cgroup = { path = "../run-cgroup" }
 markhor-adapter-codex = { path = "../adapter-codex" }
 markhor-adapter-opencode = { path = "../adapter-opencode" }
 markhor-adapter-pi = { path = "../adapter-pi" }
