@@ -79,6 +79,11 @@ impl<'a> Prompt<'a> {
         }
     }
 
+    /* nothing cancelled, nothing awaiting a decision */
+    pub fn idle(&self) -> bool {
+        self.cancel_by.is_none() && self.pending.is_empty()
+    }
+
     pub fn enforcing(mut self, mode: Option<String>) -> Self {
         self.enforced_mode = mode;
 
