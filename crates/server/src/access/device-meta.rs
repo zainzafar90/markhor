@@ -19,6 +19,9 @@ pub(in crate::access) struct DeviceMeta {
     /* hashes of pending links from non-owner pairing */
     #[serde(default)]
     guest_pairings: BTreeSet<String>,
+    /* hashes of links that turn the terminal on */
+    #[serde(default)]
+    terminal_pairings: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -59,6 +62,7 @@ pub(in crate::access) fn apply(file: &mut DeviceFile, meta: &DeviceMeta) {
 
     for pairing in &mut file.pairings {
         pairing.owner = !meta.guest_pairings.contains(&pairing.code_sha256);
+        pairing.terminal = meta.terminal_pairings.contains(&pairing.code_sha256);
     }
 }
 
@@ -84,13 +88,23 @@ pub(in crate::access) fn split(file: &DeviceFile) -> DeviceMeta {
             .filter(|pairing| !pairing.owner)
             .map(|pairing| pairing.code_sha256.clone())
             .collect(),
+        terminal_pairings: file
+            .pairings
+            .iter()
+            .filter(|pairing| pairing.terminal)
+            .map(|pairing| pairing.code_sha256.clone())
+            .collect(),
     }
 }
 
 impl DeviceMeta {
     /* dropped entries stay until devices.json is written */
     pub(in crate::access) fn keeping_stale(mut self, old: &DeviceMeta) -> (Self, bool) {
-        let before = (self.devices.len(), self.guest_pairings.len());
+        let before = (
+            self.devices.len(),
+            self.guest_pairings.len(),
+            self.terminal_pairings.len(),
+        );
 
         for (id, extra) in &old.devices {
             self.devices
@@ -100,8 +114,15 @@ impl DeviceMeta {
 
         self.guest_pairings
             .extend(old.guest_pairings.iter().cloned());
+        self.terminal_pairings
+            .extend(old.terminal_pairings.iter().cloned());
 
-        let grew = before != (self.devices.len(), self.guest_pairings.len());
+        let grew = before
+            != (
+                self.devices.len(),
+                self.guest_pairings.len(),
+                self.terminal_pairings.len(),
+            );
 
         (self, grew)
     }

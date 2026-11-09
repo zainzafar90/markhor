@@ -158,6 +158,7 @@ impl Session {
             busy,
             started_at: self.started_at.clone(),
             ended,
+            viewers: u32::try_from(lock(&self.viewers).count()).unwrap_or(u32::MAX),
         }
     }
 }

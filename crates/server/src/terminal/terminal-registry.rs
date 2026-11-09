@@ -1,10 +1,11 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use markhor_contract::ids::{ConversationId, TerminalId};
 use markhor_contract::reply::ErrorCode;
-use markhor_contract::terminal::{EndReason, TerminalInfo};
+use markhor_contract::terminal::{DEFAULT_IDLE_HOURS, EndReason, TerminalInfo};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -17,7 +18,6 @@ use crate::terminal::registry_rules::{Started, check_caps, known_terminal};
 use crate::terminal::session::{Session, StartArgs};
 
 pub(super) const CLOSE_WAIT: Duration = Duration::from_secs(15);
-pub const IDLE_LIMIT: Duration = Duration::from_secs(12 * 60 * 60);
 
 pub struct OpenSpec {
     pub id: TerminalId,
@@ -45,6 +45,7 @@ pub(super) struct Inner {
     pub(super) state: Mutex<State>,
     pub(super) tasks: Mutex<Vec<JoinHandle<()>>>,
     config: TerminalConfig,
+    idle_secs: AtomicU64,
 }
 
 /* in memory only */
@@ -62,12 +63,24 @@ impl Terminals {
                 state: Mutex::default(),
                 tasks: Mutex::default(),
                 config,
+                idle_secs: AtomicU64::new(u64::from(DEFAULT_IDLE_HOURS) * 3600),
             }),
         }
     }
 
     pub fn config(&self) -> &TerminalConfig {
         &self.inner.config
+    }
+
+    pub fn idle_limit(&self) -> Duration {
+        Duration::from_secs(self.inner.idle_secs.load(Ordering::Relaxed))
+    }
+
+    /* running shells keep the limit they started with */
+    pub fn set_idle_limit(&self, limit: Duration) {
+        self.inner
+            .idle_secs
+            .store(limit.as_secs(), Ordering::Relaxed);
     }
 
     /* report shell only after group recorded for sweep */
@@ -121,7 +134,7 @@ impl Terminals {
             owner: spec.owner,
             started_at: spec.started_at,
             launch: spec.launch,
-            idle_limit: IDLE_LIMIT,
+            idle_limit: self.idle_limit(),
         })
         .map_err(OpError::Persistence)?;
 

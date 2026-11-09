@@ -29,8 +29,6 @@ function limitLineOf(
 export function AccountsSection(props: {
   session: AppSession;
   permission: TerminalAnswer | null;
-  chatId: string | null;
-  onShowTerminal(chatId: string): void;
 }): ReactElement {
   const { session } = props;
   const client = useQueryClient();
@@ -110,8 +108,6 @@ export function AccountsSection(props: {
               account={account}
               limitLine={limitLineOf(limits.data?.accounts, account, now)}
               permission={props.permission}
-              chatId={props.chatId}
-              onShowTerminal={props.onShowTerminal}
               onRemoved={removed}
             />
           ))}

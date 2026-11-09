@@ -12,7 +12,8 @@
   font-weight: 600;
 }
 
-.terminal-folder {
+.terminal-folder,
+.terminal-presence {
   color: var(--text-muted);
   font-size: var(--text-md);
 }

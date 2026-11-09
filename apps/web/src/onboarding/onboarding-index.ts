@@ -18,14 +18,3 @@ export function projectsOf(envs: readonly EnvFacts[]): OnboardingProjectItem[] {
     })),
   );
 }
-
-/* terminals belong to chats; Sign in needs one */
-export function firstChatIds(envs: readonly EnvFacts[]): ReadonlyMap<string, string> {
-  return new Map(
-    envs.flatMap((env) => {
-      const first = env.chats?.[0];
-
-      return first === undefined ? [] : [[env.key, first.conversation_id] as const];
-    }),
-  );
-}

@@ -61,3 +61,19 @@ async fn two_streams_of_one_client_are_one_viewer() {
     rig.session.resize_for("stranger", 70, 20).unwrap();
     assert_eq!(size(&rig), (70, 20));
 }
+
+#[tokio::test]
+async fn the_info_counts_each_watching_client_once() {
+    let rig = start();
+    let first = rig.session.attach("laptop");
+    let again = rig.session.attach("laptop");
+    let phone = rig.session.attach("phone");
+
+    assert_eq!(rig.session.info().viewers, 2);
+
+    drop(phone);
+    assert_eq!(rig.session.info().viewers, 1);
+    drop(first);
+    drop(again);
+    assert_eq!(rig.session.info().viewers, 0);
+}

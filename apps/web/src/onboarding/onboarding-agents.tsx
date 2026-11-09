@@ -36,10 +36,8 @@ type SectionProps = {
   machine: Machine;
   session: AppSession;
   problem: string | undefined;
-  chatId: string | null;
   showLine: boolean;
   onRescan(): void;
-  onShowTerminal(chatId: string): void;
 };
 
 function MachineAgents(props: SectionProps): ReactElement {
@@ -77,8 +75,6 @@ function MachineAgents(props: SectionProps): ReactElement {
               session={session}
               view={view}
               permission={answerOf(access)}
-              chatId={props.chatId}
-              onShowTerminal={props.onShowTerminal}
             />
           ))}
           {plainAcp(machine.acp).map((entry) => (
@@ -91,11 +87,7 @@ function MachineAgents(props: SectionProps): ReactElement {
   );
 }
 
-export function OnboardingAgents(props: {
-  scan: OnboardingScan;
-  chatIds: ReadonlyMap<string, string>;
-  onShowTerminal(chatId: string): void;
-}): ReactElement {
+export function OnboardingAgents(props: { scan: OnboardingScan }): ReactElement {
   const environments = useEnvironments();
 
   return (
@@ -110,10 +102,8 @@ export function OnboardingAgents(props: {
             machine={machine}
             session={session}
             problem={props.scan.problems.get(machine.key)}
-            chatId={props.chatIds.get(machine.key) ?? null}
             showLine={props.scan.machines.length > 1}
             onRescan={() => props.scan.rescan(machine.key)}
-            onShowTerminal={props.onShowTerminal}
           />
         );
       })}

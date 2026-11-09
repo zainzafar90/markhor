@@ -53,7 +53,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let recovered = checkpoints.recover(&config.barriers).await?;
 
     config.adapters.attach_store(store.clone())?;
-
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
 
@@ -91,6 +90,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     );
 
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
+    crate::terminal::idle_setting::restore(&terminals, &config.data_dir)?;
 
     let app = Arc::new(App {
         store: store.clone(),

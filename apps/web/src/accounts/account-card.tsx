@@ -6,6 +6,7 @@ import type { AccountView } from "../contract/agent/account-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountSignInPlan, chatsLine, signInLabel, signInTone } from "./accounts-model.ts";
 import { useAccountCard } from "./use-account-card.ts";
+import { LoginTerminalPanel } from "../agents/login-terminal-panel.tsx";
 import { useAccountLoginTerminal } from "./use-account-login-terminal.ts";
 
 function RenameForm(props: {
@@ -72,17 +73,14 @@ export function AccountCard(props: {
   /* null: no reading for this account yet */
   limitLine: string | null;
   permission: TerminalAnswer | null;
-  chatId: string | null;
-  onShowTerminal(chatId: string): void;
   onRemoved(account: AccountView, folder: string): void;
 }): ReactElement {
   const { account } = props;
   const control = useAccountCard(props.session, account, props.onRemoved);
-  const plan = accountSignInPlan(account, props.permission, props.chatId);
+  const plan = accountSignInPlan(account, props.permission);
   const signing = useAccountLoginTerminal(
     props.session,
-    plan.kind === "terminal" ? plan : null,
-    props.onShowTerminal,
+    plan.kind === "login" ? plan.command : null,
   );
   const [renaming, setRenaming] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -110,7 +108,7 @@ export function AccountCard(props: {
         />
       )}
       <div className="agents-actions">
-        {plan.kind === "terminal" && (
+        {plan.kind === "login" && (
           <button
             type="button"
             className="button small primary"
@@ -157,6 +155,7 @@ export function AccountCard(props: {
           </p>
         )}
       </div>
+      <LoginTerminalPanel login={signing} />
     </li>
   );
 }

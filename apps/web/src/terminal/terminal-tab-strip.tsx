@@ -5,7 +5,7 @@ import { PlusIcon } from "../art/panel-icons.tsx";
 import { MAX_PER_CHAT, type TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import { Menu } from "../ui/menu.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
-import { shellLabel } from "./terminal-shell-model.ts";
+import { presenceLabel, shellLabel } from "./terminal-shell-model.ts";
 
 /* Close asks only if a non-shell program runs */
 export function TerminalTabStrip(props: {
@@ -24,6 +24,9 @@ export function TerminalTabStrip(props: {
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const full = props.tabs.filter((tab) => tab.ended === null).length >= MAX_PER_CHAT;
   const active = props.activeId ?? "";
+  const presence = presenceLabel(
+    props.tabs.find((tab) => tab.terminal_id === active)?.viewers ?? 0,
+  );
   const newLabel = full ? `Up to ${MAX_PER_CHAT} terminals per chat` : "New shell";
 
   async function requestClose(terminalId: string): Promise<void> {
@@ -40,6 +43,7 @@ export function TerminalTabStrip(props: {
       <div className="terminal-head">
         <span className="terminal-title">Terminal</span>
         {props.folder && <span className="terminal-folder">{props.folder}</span>}
+        {presence !== null && <span className="terminal-presence">{presence}</span>}
         {props.tabs.length > 1 && (
           <div role="tablist" aria-label="Terminals" className="terminal-tablist">
             {props.tabs.map((tab, index) => (

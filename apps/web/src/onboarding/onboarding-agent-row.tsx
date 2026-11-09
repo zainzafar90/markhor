@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
 
 import { AgentUpdatePanel } from "../agents/agent-update-panel.tsx";
-import { signInPlan, type TerminalAnswer } from "../agents/agent-card-model.ts";
-import { useAgentTerminal, type TerminalLine } from "../agents/use-agent-terminal.ts";
+import { loginPlan, type TerminalAnswer } from "../agents/agent-card-model.ts";
+import { LoginTerminalPanel } from "../agents/login-terminal-panel.tsx";
+import { useLoginTerminal, type LoginTerminal } from "../agents/use-login-terminal.ts";
 import { useAgentUpdate } from "../agents/use-agent-update.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
@@ -18,26 +19,24 @@ type Props = {
   session: AppSession;
   view: AgentCliView;
   permission: TerminalAnswer | null;
-  chatId: string | null;
-  onShowTerminal(chatId: string): void;
 };
 
-function SignIn(props: Props & { plan: TerminalLine }): ReactElement {
-  const terminal = useAgentTerminal(props.session, props.plan, true, props.onShowTerminal);
+function SignIn(props: { login: LoginTerminal }): ReactElement {
+  const { login } = props;
 
   return (
     <>
       <button
         type="button"
         className="button small primary"
-        disabled={terminal.busy}
-        onClick={terminal.run}
+        disabled={login.busy}
+        onClick={login.run}
       >
-        {terminal.busy ? "Opening…" : "Sign in"}
+        {login.busy ? "Opening…" : "Sign in"}
       </button>
-      {terminal.problem !== null && (
+      {login.problem !== null && (
         <p className="form-error" role="alert">
-          {terminal.problem}
+          {login.problem}
         </p>
       )}
     </>
@@ -96,7 +95,8 @@ function FixNote(props: { fix: string; offPath: boolean }): ReactElement {
 export function OnboardingAgentRow(props: Props): ReactElement {
   const row = rowOf(props.view);
   const { action } = row;
-  const plan = signInPlan(props.view, props.permission, props.chatId);
+  const plan = loginPlan(props.view, props.permission);
+  const login = useLoginTerminal(props.session, plan.kind === "login" ? plan.command : null);
   const hosted = action.kind === "sign-in" && plan.kind === "host" ? plan : null;
 
   return (
@@ -110,9 +110,14 @@ export function OnboardingAgentRow(props: Props): ReactElement {
         {row.status}
       </span>
       <div className="onboarding-row-actions">
-        {action.kind === "sign-in" && plan.kind === "terminal" && <SignIn {...props} plan={plan} />}
+        {action.kind === "sign-in" && plan.kind === "login" && <SignIn login={login} />}
         {action.kind === "update" && <Update {...props} />}
       </div>
+      {login.terminalId !== null && (
+        <div className="onboarding-row-detail onboarding-drop">
+          <LoginTerminalPanel login={login} />
+        </div>
+      )}
       {hosted && <HostSignIn why={hosted.why} command={hosted.command} />}
       {action.kind === "install" && (
         <div className="onboarding-row-detail onboarding-drop">

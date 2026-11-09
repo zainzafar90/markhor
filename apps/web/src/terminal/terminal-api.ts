@@ -7,23 +7,30 @@ import {
   readTerminalInputReply,
   readTerminalList,
   readTerminalReply,
+  readTerminalSettings,
   type OpenSignInTerminal,
   type OpenTerminal,
   type ResizeTerminal,
   type SetDeviceTerminal,
+  type SetTerminalSettings,
   type TerminalAccess,
   type TerminalInput,
   type TerminalInputReply,
   type TerminalList,
   type TerminalReply,
+  type TerminalSettings,
 } from "../contract/workspace/terminal-contract.ts";
 import { openTerminalStream, type TerminalStreamHandlers } from "./terminal-stream.ts";
 
 export type TerminalApi = {
   getTerminalAccess(): Promise<ApiResult<TerminalAccess>>;
   setDeviceTerminal(deviceId: string, body: SetDeviceTerminal): Promise<ApiResult<TerminalAccess>>;
+  getTerminalSettings(): Promise<ApiResult<TerminalSettings>>;
+  setTerminalSettings(body: SetTerminalSettings): Promise<ApiResult<TerminalSettings>>;
   listTerminals(conversationId: string): Promise<ApiResult<TerminalList>>;
   openTerminal(conversationId: string, body: OpenTerminal): Promise<ApiResult<TerminalReply>>;
+  /* a chat-free shell for CLI sign-in */
+  openLoginTerminal(body: OpenTerminal): Promise<ApiResult<TerminalReply>>;
   /* the agent's own login terminal */
   openSignInTerminal(agentId: string, body: OpenSignInTerminal): Promise<ApiResult<TerminalReply>>;
   resizeTerminal(terminalId: string, body: ResizeTerminal): Promise<ApiResult<OkReply>>;
@@ -55,10 +62,14 @@ export function createHttpTerminalApi(call: HttpCall, connection: TerminalConnec
         json(readTerminalAccess),
         body,
       ),
+    getTerminalSettings: () => call("GET", "/v1/terminals/settings", json(readTerminalSettings)),
+    setTerminalSettings: (body) =>
+      call("POST", "/v1/terminals/settings", json(readTerminalSettings), body),
     listTerminals: (conversationId) =>
       call("GET", chatPath(conversationId, "terminals"), json(readTerminalList)),
     openTerminal: (conversationId, body) =>
       call("POST", chatPath(conversationId, "terminals"), json(readTerminalReply), body),
+    openLoginTerminal: (body) => call("POST", "/v1/terminals/login", json(readTerminalReply), body),
     openSignInTerminal: (agentId, body) =>
       call(
         "POST",

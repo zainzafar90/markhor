@@ -88,6 +88,7 @@ export function open(
     cols,
     rows,
     busy: false,
+    viewers: 0,
     started_at: new Date().toISOString(),
     ended: null,
   };
