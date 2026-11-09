@@ -4,7 +4,7 @@ use std::time::Duration;
 use markhor_contract::adapter::{AdapterError, TurnHandle, TurnRequest};
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::RunId;
+use markhor_contract::reconcile::BoundaryAsk;
 
 use crate::dispatch::outcome::ended;
 use crate::dispatch::scheduler::Dispatcher;
@@ -32,10 +32,14 @@ pub(super) fn check_turn(
 /* nothing is spawned unless this commits */
 pub(super) async fn note_spawn_attempt(
     ctx: &Arc<Dispatcher>,
-    run_id: RunId,
+    harness: Harness,
+    request: &TurnRequest,
 ) -> Result<(), RunOutcome> {
+    let run_id = request.run_id;
+    let boundary = transcript_boundary(ctx, harness, request).await;
+
     ctx.store
-        .write(move |tx| record_spawn_attempt(tx, run_id))
+        .write(move |tx| record_spawn_attempt(tx, run_id, boundary))
         .await
         .map_err(|error| {
             tracing::error!(%run_id, %error, "spawn attempt not recorded; agent not started");
@@ -45,6 +49,29 @@ pub(super) async fn note_spawn_attempt(
                 "The server could not record the start, so the agent was not started.".to_owned(),
             )
         })
+}
+
+/* none: the adapter has no boundary, or reading it failed */
+async fn transcript_boundary(
+    ctx: &Arc<Dispatcher>,
+    harness: Harness,
+    request: &TurnRequest,
+) -> Option<u64> {
+    let adapter = ctx.adapters.get(harness).cloned()?;
+    let ask = BoundaryAsk {
+        native_session_id: request.native_session_id.clone(),
+        cwd: request.cwd.clone(),
+        config_dir: request.spawn.config_dir.clone(),
+    };
+
+    match tokio::task::spawn_blocking(move || adapter.transcript_boundary(&ask)).await {
+        Ok(boundary) => boundary,
+        Err(join) => {
+            tracing::warn!(run_id = %request.run_id, %join, "transcript boundary not read");
+
+            None
+        }
+    }
 }
 
 pub(super) async fn start_turn(

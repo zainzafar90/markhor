@@ -1,5 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "pi-boundary.rs"]
+mod boundary;
 #[path = "pi-commands.rs"]
 mod commands;
 #[path = "pi-compact.rs"]

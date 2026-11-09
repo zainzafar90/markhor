@@ -50,6 +50,7 @@ async fn reconcile_finds_the_turn_by_its_minted_id_when_the_text_differs() {
         resume: true,
         shown_text: String::new(),
         config_dir: None,
+        transcript_boundary: None,
     };
     let adapter = fake.adapter(fast_timeouts());
     let receiver = adapter.reconcile(request).unwrap();

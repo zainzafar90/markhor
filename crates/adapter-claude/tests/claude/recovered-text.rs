@@ -9,6 +9,7 @@ async fn recovery_returns_only_the_text_the_chat_lacks() {
         steers: Vec::new(),
         shown_text: "Let me look. ".to_owned(),
         config_dir: None,
+        transcript_boundary: None,
         ..request(session, true)
     })
     .await;

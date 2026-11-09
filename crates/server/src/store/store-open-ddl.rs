@@ -45,6 +45,7 @@ use crate::store::schema_run_retries::RUN_RETRIES_DDL;
 use crate::store::schema_run_end_seq::add_run_end_seq;
 use crate::store::schema_run_spawns::RUN_SPAWNS_DDL;
 use crate::store::schema_session_owners::SESSION_OWNERS_DDL;
+use crate::store::schema_transcript_boundary::TRANSCRIPT_BOUNDARY_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
@@ -113,6 +114,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         RUN_RETRIES_DDL,
         RUN_SPAWNS_DDL,
         SESSION_OWNERS_DDL,
+        TRANSCRIPT_BOUNDARY_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

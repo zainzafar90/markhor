@@ -21,6 +21,16 @@ pub struct ReconcileRequest {
     pub shown_text: String,
     /* the account's config folder; none: the Default account */
     pub config_dir: Option<std::path::PathBuf>,
+    /* history position taken before dispatch; none: use times */
+    pub transcript_boundary: Option<u64>,
+}
+
+/* what an adapter needs to mark its history before a turn */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BoundaryAsk {
+    pub native_session_id: NativeSessionId,
+    pub cwd: String,
+    pub config_dir: Option<std::path::PathBuf>,
 }
 
 impl ReconcileRequest {

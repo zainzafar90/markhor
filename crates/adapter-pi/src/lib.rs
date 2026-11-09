@@ -35,6 +35,8 @@ mod failure_class;
 mod frames;
 #[path = "pi-group.rs"]
 mod group;
+#[path = "pi-boundary.rs"]
+mod boundary;
 #[path = "pi-history.rs"]
 mod history;
 #[path = "pi-interrupt.rs"]

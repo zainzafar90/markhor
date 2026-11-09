@@ -50,6 +50,7 @@ async fn judged(run_id: RunId, steers: &[CommandId], lines: &[String]) -> Reconc
             steers: steers.to_vec(),
             shown_text: String::new(),
             config_dir: None,
+            transcript_boundary: None,
         })
         .unwrap();
 

@@ -11,7 +11,7 @@ use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::mcp_server_state::McpLoginAsk;
 use markhor_contract::model_list::ProbedModels;
-use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::reconcile::{BoundaryAsk, ReconcileRequest, Reconciled};
 use markhor_contract::session_store::SessionStore;
 use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
 use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
@@ -30,6 +30,9 @@ use crate::fake_sessions::FakeSessions;
 use crate::fake_steer::FakeSteers;
 use crate::fake_turn::Turn;
 use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child, parked_activity, release_parked};
+
+/* every fake turn marks its history here */
+pub const FAKE_BOUNDARY: u64 = 42;
 
 pub struct FakeAdapter {
     pub(crate) plans: Mutex<VecDeque<Plan>>,
@@ -126,6 +129,10 @@ impl Adapter for FakeAdapter {
             process_group,
             answers,
         })
+    }
+
+    fn transcript_boundary(&self, _ask: &BoundaryAsk) -> Option<u64> {
+        Some(FAKE_BOUNDARY)
     }
 
     /* the prompt scripts the answer */

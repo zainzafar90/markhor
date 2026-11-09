@@ -111,7 +111,7 @@ pub(super) async fn launch(
         return settled(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
     }
 
-    if let Err(outcome) = note_spawn_attempt(ctx, scope.run_id).await {
+    if let Err(outcome) = note_spawn_attempt(ctx, harness, &request).await {
         ctx.warm.start_failed(conversation_id, warmth).await;
 
         return settled(ctx, scope, outcome).await;

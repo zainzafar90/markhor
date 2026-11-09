@@ -21,6 +21,7 @@ pub fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest
         resume,
         shown_text: String::new(),
         config_dir: None,
+        transcript_boundary: None,
     }
 }
 

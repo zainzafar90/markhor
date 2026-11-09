@@ -15,7 +15,7 @@ use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::mcp_server_state::McpLoginAsk;
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
-use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use crate::reconcile::{BoundaryAsk, ReconcileRequest, Reconciled, unsupported};
 pub use crate::session_cut::{CutError, CutPoint, CutQuery, SessionCut, TailQuery};
 use crate::session_store::SessionStore;
 pub use crate::turn_input::{
@@ -121,6 +121,11 @@ pub trait Adapter: Send + Sync {
 
     /* must spawn its own process group */
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError>;
+
+    /* read-only; where history ends before this turn */
+    fn transcript_boundary(&self, _ask: &BoundaryAsk) -> Option<u64> {
+        None
+    }
 
     /* read-only: never starts a turn */
     fn reconcile(

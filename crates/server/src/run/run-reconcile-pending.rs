@@ -141,8 +141,21 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
             steers: steers_of_run(conn, scope)?,
             shown_text: shown_text(conn, scope)?,
             config_dir,
+            transcript_boundary: boundary_of(conn, scope)?,
         },
     })))
+}
+
+fn boundary_of(conn: &Connection, scope: &RunScope) -> Result<Option<u64>, OpError> {
+    let stored: Option<i64> = conn
+        .query_row(
+            "SELECT boundary FROM run_transcript_boundaries WHERE run_id = ?1",
+            params![scope.run_id.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    Ok(stored.and_then(|boundary| u64::try_from(boundary).ok()))
 }
 
 /* run's steers; only these explain extra user input */
