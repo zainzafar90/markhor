@@ -166,6 +166,8 @@ export type ImportCandidate = {
   last_active_ms: number;
   /* already a project here */
   project_id: string | null;
+  /* labels of the accounts whose folders hold sessions */
+  accounts: string[];
 };
 
 export type ImportCandidates = {
@@ -178,6 +180,12 @@ export type ImportCandidates = {
 
 function isHarness(value: unknown): value is Harness {
   return HARNESSES.some((harness) => harness === value);
+}
+
+function readLabels(items: unknown[], path: string): string[] {
+  return items.map((item, index) => {
+    return typeof item === "string" ? item : fail(`${path}.accounts[${index}]`, "expected string");
+  });
 }
 
 function readCandidate(value: unknown, path: string): ImportCandidate {
@@ -193,6 +201,7 @@ function readCandidate(value: unknown, path: string): ImportCandidate {
     sessions: row.uint("sessions"),
     last_active_ms: row.uint("last_active_ms"),
     project_id: readNullableUuid(row, "project_id"),
+    accounts: row.raw("accounts") === undefined ? [] : readLabels(row.list("accounts"), path),
   };
 }
 

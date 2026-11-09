@@ -12,9 +12,9 @@ import "../styles/accounts.css";
 import { AccountAddDialog } from "./account-add-dialog.tsx";
 import { AccountCard } from "./account-card.tsx";
 import { limitChipLine } from "./account-limits-model.ts";
-import { foldersLine, removedLine } from "./accounts-model.ts";
+import { foundRows, removedLine } from "./accounts-model.ts";
 import { accountsQuery, refreshAccounts } from "./accounts-queries.ts";
-import { foundAccountForm, type AddForm } from "./accounts-form.ts";
+import type { AddForm } from "./accounts-form.ts";
 
 function limitLineOf(
   rows: readonly AccountLimits[] | undefined,
@@ -113,15 +113,11 @@ export function AccountsSection(props: {
           ))}
         </ul>
       )}
-      {list?.found.map((found) => (
-        <p key={found.folder} className="accounts-found">
-          {foldersLine(found)}
-          {foundAccountForm(found) !== null && (
-            <button
-              type="button"
-              className="button small"
-              onClick={() => setAdding(foundAccountForm(found))}
-            >
+      {foundRows(list?.found ?? []).map(({ folder, line, form }) => (
+        <p key={folder} className="accounts-found">
+          {line}
+          {form !== null && (
+            <button type="button" className="button small" onClick={() => setAdding(form)}>
               Add this account
             </button>
           )}

@@ -7,6 +7,7 @@ use markhor_contract::agent_cli::AgentCliList;
 use markhor_contract::attachment::CopyAttachment;
 use markhor_contract::device::DeviceList;
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::session_scan::ImportCandidates;
 use markhor_contract::todo_list::TodoListReply;
 use serde::de::DeserializeOwned;
 
@@ -56,4 +57,12 @@ fn a_device_list_without_a_preview_switch_reads_as_preview_on() {
     let list: DeviceList = legacy("device-list-before-preview");
 
     assert!(list.devices.iter().all(|device| device.preview));
+}
+
+#[test]
+fn import_candidates_without_accounts_still_parse() {
+    let reply: ImportCandidates = legacy("reply-import-candidates-before-accounts");
+
+    assert_eq!(reply.candidates.len(), 2);
+    assert!(reply.candidates[0].accounts.is_empty());
 }

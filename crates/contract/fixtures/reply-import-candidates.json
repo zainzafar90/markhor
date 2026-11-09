@@ -11,7 +11,11 @@
       ],
       "sessions": 12,
       "last_active_ms": 1792800000000,
-      "project_id": null
+      "project_id": null,
+      "accounts": [
+        "Default",
+        "Work"
+      ]
     },
     {
       "path": "/Users/zain/code/site",
@@ -21,7 +25,10 @@
       ],
       "sessions": 3,
       "last_active_ms": 1792700000000,
-      "project_id": "01920000-0000-7000-8000-00000000a001"
+      "project_id": "01920000-0000-7000-8000-00000000a001",
+      "accounts": [
+        "Default"
+      ]
     }
   ],
   "truncated": false

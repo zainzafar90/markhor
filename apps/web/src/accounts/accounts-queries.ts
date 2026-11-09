@@ -1,11 +1,14 @@
 import type { QueryClient, UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
+import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AccountList } from "../contract/agent/account-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
+import type { AccountsApi } from "./accounts-api.ts";
+import { addRequest, folderProblem, labelProblem, type AddForm } from "./accounts-form.ts";
 
-function accountsKey(envKey: string): readonly unknown[] {
+export function accountsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "accounts");
 }
 
@@ -79,4 +82,30 @@ export async function refreshAccounts(session: AppSession, client: QueryClient):
 
 export function invalidateAccounts(client: QueryClient, envKey: string): Promise<void> {
   return client.invalidateQueries({ queryKey: accountsKey(envKey) });
+}
+
+export type AddOutcome = { kind: "added"; label: string } | { kind: "failed"; message: string };
+
+type AddSession = { api: Pick<AccountsApi, "addAccount">; environment: { key: string } };
+
+export async function submitAccount(
+  session: AddSession,
+  client: QueryClient,
+  form: AddForm,
+): Promise<AddOutcome> {
+  const invalid = labelProblem(form.label) ?? folderProblem(form.folder);
+
+  if (invalid !== null) {
+    return { kind: "failed", message: invalid };
+  }
+
+  const result = await session.api.addAccount(addRequest(form));
+
+  if (result.kind !== "ok") {
+    return { kind: "failed", message: describeServerFailure(result) };
+  }
+
+  await invalidateAccounts(client, session.environment.key);
+
+  return { kind: "added", label: result.value.account.label };
 }
