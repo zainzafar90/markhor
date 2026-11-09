@@ -73,8 +73,11 @@ async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
             update,
         } => {
             let meta = store.meta();
+            let pending = store.parked_pending();
             let written = store
-                .write(move |tx| record_parked_subagent(tx, meta, conversation_id, &update))
+                .write(move |tx| {
+                    record_parked_subagent(tx, meta, conversation_id, &update, &pending)
+                })
                 .await;
 
             if let Err(error) = written {

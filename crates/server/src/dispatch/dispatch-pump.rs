@@ -79,6 +79,8 @@ pub async fn pump_events(
 
     let outcome = outcome?;
 
+    pump.drain_parked_subagents().await;
+
     if pump.lost_resume {
         return Ok(Pumped::ResumeLost);
     }

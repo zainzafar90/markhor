@@ -4,6 +4,7 @@ use super::Pump;
 use markhor_contract::chat_settings::ChatSettings;
 
 use crate::conversation::settings::apply_settings;
+use crate::notes::parked_subagent::drain_parked_subagents;
 use crate::op_error::OpError;
 use crate::run::coalesce::Chunk;
 use crate::run::record::{DeltaKind, record_delta};
@@ -66,6 +67,20 @@ impl Pump<'_> {
 
         self.write(move |tx| record_subagent(tx, &scope, tool_id, facts))
             .await
+    }
+
+    /* child moves that beat this run's cards */
+    pub(super) async fn drain_parked_subagents(&self) {
+        let (scope, pending) = (self.scope, self.ctx.store.parked_pending());
+        let drained = self
+            .write(move |tx| {
+                drain_parked_subagents(tx, scope.meta, scope.conversation_id, &pending)
+            })
+            .await;
+
+        if let Err(error) = drained {
+            tracing::warn!(run_id = %scope.run_id, %error, "parked sub-agent moves not applied");
+        }
     }
 
     pub(super) async fn flush(&mut self) -> Result<(), OpError> {
