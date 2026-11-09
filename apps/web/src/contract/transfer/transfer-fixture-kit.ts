@@ -32,6 +32,7 @@ export const TRANSFER_SERVER_ONLY: readonly string[] = [
   "transfer-finish-move.json",
   "transfer-lock-request.json",
   "reply-transfer-inbox.json",
+  "reply-transfer-inbox-files.json",
 ];
 
 export const TRANSFER_OPTIONAL: Record<string, readonly string[]> = {

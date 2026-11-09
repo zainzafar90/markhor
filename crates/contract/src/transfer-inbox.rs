@@ -31,6 +31,16 @@ pub struct InboxStatus {
     pub state: InboxState,
     pub staged_blocks: u64,
     pub conversation_id: Option<ConversationId>,
+    /* sizes already held; absent from an older target */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub staged_files: Vec<StagedFile>,
+}
+
+/* patch or att-<id> */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StagedFile {
+    pub name: String,
+    pub size: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -34,6 +34,8 @@ pub mod hub_store;
 pub mod ids;
 #[path = "transfer-inbox.rs"]
 pub mod inbox;
+#[path = "transfer-inbox-files.rs"]
+pub mod inbox_files;
 #[path = "transfer-inbox-blocks.rs"]
 pub mod inbox_blocks;
 #[path = "transfer-machines.rs"]

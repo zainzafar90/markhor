@@ -20,7 +20,7 @@ use crate::http::write_routes::parse_id;
 use crate::server_app::App;
 use crate::transfer::commit::commit_inbox;
 use crate::transfer::files::parse_file_name;
-use crate::transfer::inbox::status_of;
+use crate::transfer::inbox_files::inbox_status;
 use crate::transfer::target_abort::abort_inbox;
 use crate::transfer::target_begin::begin_inbox;
 use crate::transfer::target_plan::plan_target;
@@ -143,8 +143,7 @@ async fn get_status(
     let env = app.environment_id();
     let id = tid(&app, &id)?;
 
-    app.store
-        .read(move |conn| status_of(conn, env, id))
+    inbox_status(&app, id)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
