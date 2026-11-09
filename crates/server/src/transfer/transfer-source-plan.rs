@@ -6,6 +6,7 @@ use markhor_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, MAX_MOVED_BLOCKS, S
 
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::transfer::file_hash::seal_attachments;
 use crate::transfer::patch::clear_scratch;
 use crate::transfer::refusal::FOLDER_WAIT;
 use crate::transfer::source_folder::{FolderRead, FolderRequest, read_folder};
@@ -102,7 +103,7 @@ pub async fn plan_source(
     };
 
     /* reread under lock: an earlier undo has finished */
-    let read = match held {
+    let mut read = match held {
         Some(_) => {
             app.store
                 .read(move |conn| read_chat(conn, chat, own))
@@ -110,6 +111,10 @@ pub async fn plan_source(
         }
         None => first,
     };
+
+    if own.is_some() {
+        seal_attachments(app, &mut read.manifest.attachments).await?;
+    }
 
     let moves = counts(&read);
     let mut refusals = chat_refusals(&read, &moves);

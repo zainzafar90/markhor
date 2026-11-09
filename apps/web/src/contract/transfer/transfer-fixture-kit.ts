@@ -24,6 +24,7 @@ export const TRANSFER_SERVER_ONLY: readonly string[] = [
   "transfer-target-query.json",
   "transfer-target-facts.json",
   "transfer-locked.json",
+  "transfer-locked-sealed.json",
   "transfer-blocks-page.json",
   "transfer-begin-inbox.json",
   "transfer-stage-blocks.json",

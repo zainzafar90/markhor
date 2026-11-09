@@ -143,6 +143,7 @@ fn moved_attachments(
             reference,
             thumbnail: thumbnail.map(|bytes| Base64::encode_string(&bytes)),
             source_command: command,
+            sha256: None,
         });
     }
 

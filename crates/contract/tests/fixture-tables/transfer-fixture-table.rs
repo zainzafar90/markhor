@@ -34,6 +34,7 @@ pub const TRANSFER_TYPED: &[FixtureCheck] = &[
     ("transfer-target-facts", assert_round_trip::<TargetFacts>),
     ("transfer-lock-request", assert_round_trip::<LockRequest>),
     ("transfer-locked", assert_round_trip::<Locked>),
+    ("transfer-locked-sealed", assert_round_trip::<Locked>),
     ("transfer-blocks-page", assert_round_trip::<BlocksPage>),
     ("transfer-begin-inbox", assert_round_trip::<BeginInbox>),
     ("transfer-stage-blocks", assert_round_trip::<StageBlocks>),

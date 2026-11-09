@@ -18,6 +18,8 @@ pub mod drive;
 pub mod endpoint;
 #[path = "transfer-endpoint-target.rs"]
 pub mod endpoint_target;
+#[path = "transfer-file-hash.rs"]
+pub mod file_hash;
 #[path = "transfer-files.rs"]
 pub mod files;
 #[path = "transfer-hub.rs"]

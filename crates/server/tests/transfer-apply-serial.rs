@@ -123,3 +123,45 @@ async fn a_patch_put_waits_out_a_running_apply_and_is_then_refused() {
 
     assert_ne!(late.status, 200, "{}", late.body);
 }
+
+#[tokio::test]
+async fn a_same_size_patch_with_a_changed_byte_is_refused_by_its_hash() {
+    let world = move_world().await;
+    let (chat, folder) = pushed_chat(&world, 1).await;
+
+    dirty(&folder);
+    world.mac_adapter.barriers().arm(Point::AfterTransferBegin);
+
+    let hub = hub_client(&world.hub.hub, "steps");
+    let mac = hub_client(&world.hub.mac, "steps");
+    let (transfer, _) = start_move(&hub, chat, local(), peer("mac")).await;
+
+    staged_on(&mac, transfer).await;
+
+    let patch = hub
+        .get(&format!(
+            "/v1/transfers/{transfer}/source-file/patch?offset=0&len=1048576"
+        ))
+        .await
+        .body;
+    let patch = patch.replace("the vps", "the vqs");
+
+    assert!(patch.contains("the vqs"));
+
+    let put_path = format!("/v1/transfers/{transfer}/target-file/patch?offset=0");
+
+    assert_eq!(
+        mac.send("PUT", &put_path, &[], Some(&patch)).await.status,
+        200
+    );
+
+    let applied = mac
+        .post(
+            &format!("/v1/transfers/{transfer}/target/apply"),
+            &serde_json::json!({}),
+        )
+        .await;
+
+    assert_ne!(applied.status, 200, "{}", applied.body);
+    assert!(applied.body.contains("hash"), "{}", applied.body);
+}

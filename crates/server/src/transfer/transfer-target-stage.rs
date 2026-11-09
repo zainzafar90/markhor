@@ -7,6 +7,7 @@ use markhor_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus, Stag
 use crate::op_error::OpError;
 const APPLY_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 use crate::server_app::App;
+use crate::transfer::file_hash::{require_hash, sha256_bytes};
 use crate::transfer::files::{FileName, staged_path, write_at};
 use crate::transfer::hub_guard::durable_write;
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
@@ -63,6 +64,15 @@ fn declared_size(begin: &BeginInbox, name: FileName) -> Option<u64> {
             .find(|file| file.reference.attachment_id == id)
             .map(|file| file.reference.size),
     }
+}
+
+fn folder_hash(begin: &BeginInbox) -> Option<&str> {
+    begin
+        .locked
+        .facts
+        .folder
+        .as_ref()
+        .and_then(|folder| folder.patch_sha256.as_deref())
 }
 
 pub async fn put_file(
@@ -173,6 +183,10 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
         if sealed.len() as u64 != wanted {
             return Err(OpError::invalid("the patch did not arrive whole"));
         }
+
+        let wanted_hash = folder_hash(&begin);
+
+        require_hash(&sha256_bytes(&sealed), wanted_hash, "the patch")?;
 
         let scratch = transfer_dir(&app.data_dir, tid).join("apply-git");
 
