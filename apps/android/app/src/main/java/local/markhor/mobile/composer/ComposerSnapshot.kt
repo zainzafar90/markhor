@@ -1,5 +1,7 @@
 package local.markhor.mobile.composer
 
+import androidx.compose.ui.text.input.TextFieldValue
+
 /* what was typed after the submitted text stays */
 fun unsentAfter(current: String, submitted: String): String =
     if (current.startsWith(submitted)) current.removePrefix(submitted).trimStart('\n') else current
@@ -8,8 +10,11 @@ fun unsentAfter(current: String, submitted: String): String =
 class SubmittedSpan(val submitted: String) {
     private var replaced = false
 
-    fun note(next: String) {
-        if (!next.startsWith(submitted)) {
+    /* a selection over the sent text means a paste replaced it */
+    fun note(old: TextFieldValue, next: TextFieldValue) {
+        val overwritten = !old.selection.collapsed && old.selection.min < submitted.length
+
+        if (overwritten || !next.text.startsWith(submitted)) {
             replaced = true
         }
     }

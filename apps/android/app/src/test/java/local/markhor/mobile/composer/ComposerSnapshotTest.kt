@@ -1,5 +1,7 @@
 package local.markhor.mobile.composer
 
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,12 +17,24 @@ class ComposerSnapshotTest {
         assertEquals("help", unsentAfter("help", "hello"))
     }
 
+    private fun at(text: String, from: Int = text.length, to: Int = from) =
+        TextFieldValue(text, TextRange(from, to))
+
     @Test
     fun aReplacementDraftSharingThePrefixIsKeptWhole() {
         val span = SubmittedSpan("go")
 
-        span.note("")
-        span.note("goodbye")
+        span.note(at("go"), at(""))
+        span.note(at(""), at("goodbye"))
+
+        assertEquals("goodbye", span.unsentAfter("goodbye"))
+    }
+
+    @Test
+    fun aOneStepPasteOverTheSelectedTextIsKeptWhole() {
+        val span = SubmittedSpan("go")
+
+        span.note(at("go", 0, 2), at("goodbye"))
 
         assertEquals("goodbye", span.unsentAfter("goodbye"))
     }
@@ -29,7 +43,7 @@ class ComposerSnapshotTest {
     fun typingAfterTheSubmittedTextStillKeepsOnlyTheNewText() {
         val span = SubmittedSpan("go")
 
-        span.note("go\nnext")
+        span.note(at("go"), at("go\nnext"))
 
         assertEquals("next", span.unsentAfter("go\nnext"))
     }
