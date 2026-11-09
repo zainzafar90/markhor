@@ -110,6 +110,18 @@ async fn the_next_list_sees_an_edit_with_no_timer_or_wake() {
 }
 
 #[tokio::test]
+async fn a_first_agent_enables_the_acp_harness_on_that_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapters =
+        Arc::new(select_adapters_with(&[Harness::Fake], Barriers::new(), Vec::new()).unwrap());
+
+    add_agent(dir.path(), spec("hermes")).unwrap();
+    list_acp_agents(&adapters, dir.path()).await;
+
+    assert!(adapters.harnesses().contains(&Harness::Acp));
+}
+
+#[tokio::test]
 async fn a_wake_reloads_the_file_and_nothing_else_does() {
     let dir = tempfile::tempdir().unwrap();
     let adapters =

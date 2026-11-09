@@ -52,6 +52,8 @@ pub struct SearchParams {
 pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInfo> {
     let meta = app.store.meta();
     let seq = *app.store.subscribe_head().borrow();
+    /* reload first so harnesses include acp */
+    let acp_agents = list_acp_agents(&app.submit.adapters, &app.data_dir).await;
 
     Json(EnvironmentInfo {
         environment_id: meta.environment_id,
@@ -60,7 +62,7 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
         harnesses: app.submit.adapters.harnesses(),
         steer_harnesses: app.submit.adapters.steer_harnesses(),
         reference_harnesses: Some(app.submit.adapters.reference_harnesses()),
-        acp_agents: list_acp_agents(&app.submit.adapters, &app.data_dir).await,
+        acp_agents,
         machine_name: machine_name(),
         home_dir: app.roots.home.to_str().map(str::to_owned),
     })
