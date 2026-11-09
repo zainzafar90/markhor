@@ -195,3 +195,6 @@ mod path_tests;
 #[cfg(test)]
 #[path = "refresh-lock-deadline-tests.rs"]
 mod deadline_tests;
+
+#[path = "refresh-lock-defer.rs"]
+mod defer;

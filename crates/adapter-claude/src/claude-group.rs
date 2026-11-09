@@ -56,22 +56,26 @@ impl ProcessGroup {
     }
 
     fn signal(&self, signal: libc::c_int) {
-        /* SAFETY: signals only our own group */
-        let sent = unsafe { libc::killpg(self.id, signal) };
+        signal_group(self.id, signal);
+    }
+}
 
-        if sent == 0 {
-            return;
-        }
+fn signal_group(id: libc::pid_t, signal: libc::c_int) {
+    /* SAFETY: signals only our own group */
+    let sent = unsafe { libc::killpg(id, signal) };
 
-        let error = io::Error::last_os_error();
+    if sent == 0 {
+        return;
+    }
 
-        let exited = error.raw_os_error() == Some(libc::EPERM) && leader_exited(self.id);
+    let error = io::Error::last_os_error();
 
-        if signal_warning(&error, exited) {
-            tracing::warn!(group = self.id, signal, %error, "signal to claude group failed");
-        } else if exited {
-            tracing::debug!(group = self.id, signal, %error, "claude group leader already ended");
-        }
+    let exited = error.raw_os_error() == Some(libc::EPERM) && leader_exited(id);
+
+    if signal_warning(&error, exited) {
+        tracing::warn!(group = id, signal, %error, "signal to claude group failed");
+    } else if exited {
+        tracing::debug!(group = id, signal, %error, "claude group leader already ended");
     }
 }
 
@@ -82,7 +86,16 @@ fn signal_warning(error: &io::Error, exited: bool) -> bool {
 
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
-        if self.armed {
+        if !self.armed {
+            return;
+        }
+
+        let id = self.id;
+
+        if !self
+            .refresh
+            .defer_while_held(move || signal_group(id, libc::SIGKILL))
+        {
             self.kill();
         }
     }
