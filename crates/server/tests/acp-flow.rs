@@ -42,7 +42,7 @@ async fn the_environment_lists_the_configured_acp_agent_and_never_its_command() 
 }
 
 #[tokio::test]
-async fn an_acp_chat_runs_through_the_server_streams_its_blocks_and_resumes_its_session() {
+async fn an_acp_chat_runs_through_the_server_streams_its_blocks_and_keeps_its_agent_warm() {
     let world = AcpWorld::start(scenario()).await;
     let client = world.client();
     let chat = world.chat(json!({})).await;
@@ -71,14 +71,12 @@ async fn an_acp_chat_runs_through_the_server_streams_its_blocks_and_resumes_its_
 
     wait_status(&client, chat, second, CommandStatus::Completed).await;
 
-    let loads: Vec<_> = world
-        .received()
-        .into_iter()
-        .filter(|message| message["method"] == "session/load")
-        .collect();
+    let methods = world.methods();
+    let count = |name: &str| methods.iter().filter(|method| *method == name).count();
 
-    assert_eq!(loads.len(), 1, "the second turn loads, the first creates");
-    assert_eq!(loads[0]["params"]["sessionId"], "agent-session-1");
+    assert_eq!(count("session/load"), 0, "the warm agent keeps its session");
+    assert_eq!(count("initialize"), 1, "the second turn reuses the agent");
+    assert_eq!(count("session/prompt"), 2);
 
     assert_eq!(
         world
