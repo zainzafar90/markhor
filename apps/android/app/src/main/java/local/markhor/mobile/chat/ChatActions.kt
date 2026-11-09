@@ -63,7 +63,8 @@ class ChatActions(private val handle: ChatHandle) {
 
     /* the temp file is gone before this returns */
     suspend fun fullImage(id: String, dir: File): Result<ImageBitmap> {
-        val file = withContext(Dispatchers.IO) { File.createTempFile("view", ".img", dir) }
+        val file = withContext(Dispatchers.IO) { createViewFile(dir) }
+            .getOrElse { return Result.failure(it) }
 
         try {
             return guard("save attachment") { handle.attachmentToFile(id, file.path) }
