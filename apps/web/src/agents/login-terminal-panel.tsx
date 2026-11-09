@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 
+import { AppSessionContext } from "../app/app-context.tsx";
 import { TerminalSurface } from "../terminal/terminal-surface.tsx";
 import { SIGN_IN_CHAT, type LoginTerminal } from "./use-login-terminal.ts";
 
@@ -15,23 +16,25 @@ function Panel(props: {
   const [ended, setEnded] = useState(false);
 
   return (
-    <div className="agents-sign-in-terminal">
-      <TerminalSurface
-        conversationId={SIGN_IN_CHAT}
-        terminalId={props.terminalId}
-        onGone={() => login.fail("The sign-in terminal is gone.")}
-        onOff={() => login.fail(OFF_TEXT)}
-        onEnded={() => {
-          setEnded(true);
-          props.onEnded?.();
-        }}
-        onOpenPreview={() => undefined}
-      />
-      {ended && <p className="agents-fix">{DONE_TEXT}</p>}
-      <button type="button" className="button small" onClick={login.close}>
-        Close
-      </button>
-    </div>
+    <AppSessionContext.Provider value={login.session}>
+      <div className="agents-sign-in-terminal">
+        <TerminalSurface
+          conversationId={SIGN_IN_CHAT}
+          terminalId={props.terminalId}
+          onGone={() => login.fail("The sign-in terminal is gone.")}
+          onOff={() => login.fail(OFF_TEXT)}
+          onEnded={() => {
+            setEnded(true);
+            props.onEnded?.();
+          }}
+          onOpenPreview={() => undefined}
+        />
+        {ended && <p className="agents-fix">{DONE_TEXT}</p>}
+        <button type="button" className="button small" onClick={login.close}>
+          Close
+        </button>
+      </div>
+    </AppSessionContext.Provider>
   );
 }
 

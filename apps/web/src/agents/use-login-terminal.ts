@@ -10,6 +10,8 @@ export const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
 const FIRST_SIZE = { cols: 80, rows: 24 };
 
 export type LoginTerminal = {
+  /* the server that opened the terminal */
+  session: AppSession;
   terminalId: string | null;
   busy: boolean;
   problem: string | null;
@@ -79,6 +81,7 @@ export function useLoginTerminal(
   }
 
   return {
+    session,
     terminalId,
     busy,
     problem,
