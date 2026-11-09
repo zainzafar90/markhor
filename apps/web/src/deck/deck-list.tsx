@@ -86,6 +86,7 @@ export function DeckList(props: {
             onPeekEnter={(card) => props.peek.enter(row.id, card)}
             onPeekLeave={props.peek.leave}
             onPeekKey={(card) => props.peek.keyOpen(row.id, card)}
+            onMenuOpen={props.peek.close}
           />
         );
       })}
