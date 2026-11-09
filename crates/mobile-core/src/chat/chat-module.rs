@@ -29,6 +29,11 @@ mod chat_delivery_lanes_tests;
 #[cfg(test)]
 #[path = "chat-delivery-retry-tests.rs"]
 mod chat_delivery_retry_tests;
+#[path = "chat-delivery-names.rs"]
+mod chat_delivery_names;
+#[cfg(test)]
+#[path = "chat-delivery-names-tests.rs"]
+mod chat_delivery_names_tests;
 #[path = "chat-delivery-settle.rs"]
 mod chat_delivery_settle;
 #[cfg(test)]

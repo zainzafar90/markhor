@@ -150,6 +150,13 @@ pub async fn put_chunk(
     .await
 }
 
+pub async fn attachment_status(
+    transport: &Transport,
+    id: AttachmentId,
+) -> ApiResult<AttachmentStatus> {
+    call(transport, Request::get(format!("/v1/attachments/{id}"))).await
+}
+
 pub async fn remove_attachment(transport: &Transport, id: AttachmentId) -> ApiResult<OkReply> {
     post_json(
         transport,

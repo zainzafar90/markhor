@@ -1,3 +1,4 @@
+use markhor_contract::attachment::{AttachmentKind, AttachmentStatus};
 use markhor_contract::command::SubmitCommand;
 use markhor_contract::harness::Harness;
 use markhor_contract::write::CreateConversation;
@@ -30,6 +31,23 @@ impl StoredFile {
             mime: String::new(),
             is_image: false,
             size: 0,
+        }
+    }
+
+    /* real files are never empty */
+    pub fn is_unnamed(&self) -> bool {
+        self.size == 0
+    }
+
+    pub fn from_status(status: &AttachmentStatus) -> Self {
+        let file = &status.attachment;
+
+        Self {
+            attachment_id: file.attachment_id.to_string(),
+            name: file.name.clone(),
+            mime: file.mime.clone(),
+            is_image: file.kind == AttachmentKind::Image,
+            size: file.size,
         }
     }
 }

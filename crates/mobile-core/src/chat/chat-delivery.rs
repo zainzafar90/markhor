@@ -119,8 +119,11 @@ impl Session {
                 let command = record.command.clone();
                 let outbox = &self.outbox;
                 let id = &id;
+                let record = &record;
 
                 async move {
+                    self.name_files(record, &pinned).await;
+
                     let sent = writes::submit_command(&pinned, chat, &command).await;
 
                     outbox.end_attempt(id);
