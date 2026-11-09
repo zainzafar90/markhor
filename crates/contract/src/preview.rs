@@ -65,6 +65,14 @@ pub struct PreviewSlots {
     pub slots: Vec<PreviewSlot>,
 }
 
+/* absent until the frame loads */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PreviewLocation {
+    pub environment_id: EnvironmentId,
+    pub slot: u8,
+    pub path: Option<String>,
+}
+
 /* path must start with one slash */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,5 +1,5 @@
 use markhor_contract::preview::{
-    OpenPreview, PreviewServers, PreviewSlotReply, PreviewSlots, PreviewTicket,
+    OpenPreview, PreviewLocation, PreviewServers, PreviewSlotReply, PreviewSlots, PreviewTicket,
     PreviewTicketRequest,
 };
 
@@ -15,4 +15,8 @@ pub const PREVIEW_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<PreviewTicketRequest>,
     ),
     ("reply-preview-ticket", assert_round_trip::<PreviewTicket>),
+    (
+        "reply-preview-location",
+        assert_round_trip::<PreviewLocation>,
+    ),
 ];

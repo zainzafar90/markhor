@@ -18,7 +18,7 @@ use crate::conversation::folder::chat_folder;
 use crate::http::capability_gate::{Gate, require_capability};
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
-use crate::http::preview_ticket_routes::{post_close, post_ticket};
+use crate::http::preview_ticket_routes::{get_location, post_close, post_ticket};
 use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::preview::registry_types::OpenError;
 use crate::preview::scan::Located;
@@ -39,6 +39,10 @@ pub fn preview_router(app: Arc<App>) -> Router<Arc<App>> {
         .route(
             "/conversations/{id}/preview/slots/{slot}/ticket",
             post(post_ticket),
+        )
+        .route(
+            "/conversations/{id}/preview/slots/{slot}/location",
+            get(get_location),
         )
         .route_layer(from_fn_with_state(gate, require_capability));
 

@@ -159,6 +159,8 @@ pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
     }
 }
 
+#[path = "preview-registry-frame.rs"]
+mod frame;
 #[path = "preview-registry-ticket.rs"]
 mod ticket;
 

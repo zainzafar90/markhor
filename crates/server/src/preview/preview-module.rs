@@ -6,6 +6,8 @@ pub mod access_error;
 pub mod cookie;
 #[path = "preview-exclude.rs"]
 pub mod exclude;
+#[path = "preview-frame-nav.rs"]
+pub mod frame_nav;
 #[path = "preview-gateway.rs"]
 pub mod gateway;
 #[path = "preview-gateway-body.rs"]

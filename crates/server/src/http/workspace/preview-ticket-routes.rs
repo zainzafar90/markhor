@@ -5,7 +5,9 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, header};
 use axum::{Extension, Json};
 use markhor_contract::ids::{ConversationId, EnvironmentId};
-use markhor_contract::preview::{PreviewTicket, PreviewTicketRequest, TICKET_SECS};
+use markhor_contract::preview::{
+    PreviewLocation, PreviewTicket, PreviewTicketRequest, TICKET_SECS,
+};
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::OkReply;
 
@@ -107,6 +109,28 @@ pub async fn post_ticket(
         gateway_port: issued.gateway_port,
         enter_path: format!("/__markhor/enter?ticket={}", issued.ticket),
         expires_in_secs: TICKET_SECS,
+    }))
+}
+
+pub async fn get_location(
+    State(app): State<Arc<App>>,
+    Path((chat, slot)): Path<(String, u8)>,
+) -> Result<Json<PreviewLocation>, ApiError> {
+    let env = app.environment_id();
+    let chat = ConversationId(parse_id(env, &chat)?);
+
+    local_only_gate(&app).map_err(|_| off(env))?;
+
+    let path = app
+        .previews
+        .frame_path(chat, slot)
+        .await
+        .map_err(|error| ticket_error(env, error))?;
+
+    Ok(Json(PreviewLocation {
+        environment_id: env,
+        slot,
+        path,
     }))
 }
 

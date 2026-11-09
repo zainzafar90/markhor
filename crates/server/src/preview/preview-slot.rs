@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::{Semaphore, watch};
 
 use crate::preview::access::SlotAccess;
+use crate::preview::frame_nav::FramePath;
 use crate::preview::gateway_client::UpstreamPool;
 use crate::preview::listener_check::ListenerCheck;
 
@@ -43,6 +44,7 @@ pub struct SlotShared {
     pub limits: Limits,
     pub client: UpstreamPool,
     pub connections: Arc<Semaphore>,
+    pub frame: FramePath,
     stopped: AtomicBool,
     /* nothing is forwarded until the listener is confirmed */
     pub check: ListenerCheck,
@@ -68,6 +70,7 @@ impl SlotShared {
             limits,
             client: UpstreamPool::new(limits.connect, limits.pool_idle),
             connections: Arc::new(Semaphore::new(limits.connections)),
+            frame: FramePath::default(),
             stopped: AtomicBool::new(false),
             check,
             began: Instant::now(),

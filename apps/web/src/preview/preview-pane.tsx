@@ -144,7 +144,14 @@ export function PreviewPane(props: PreviewPaneProps): ReactElement {
           {pane.note}
         </p>
       )}
-      <Stage pane={pane} width={width} onLoaded={setPainted} />
+      <Stage
+        pane={pane}
+        width={width}
+        onLoaded={(url) => {
+          setPainted(url);
+          pane.frameLoaded();
+        }}
+      />
     </aside>
   );
 }

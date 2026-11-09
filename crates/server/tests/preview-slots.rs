@@ -2,11 +2,11 @@
 
 mod support;
 
-use markhor_contract::preview::{PreviewSlotReply, PreviewTicket};
+use markhor_contract::preview::{PreviewLocation, PreviewSlotReply, PreviewTicket};
 use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
 
-use support::preview_world::{Dev, open, sign_in, ticket, wait_listed};
+use support::preview_world::{Dev, gateway, open, sign_in, ticket, wait_listed};
 use support::terminal::chat;
 use support::terminal_world::server;
 
@@ -84,4 +84,49 @@ async fn a_ticket_names_the_gateway_port_and_a_path_that_stays_on_the_slot() {
 
         assert_eq!(refused.status, 400, "{bad}: {}", refused.body);
     }
+}
+
+#[tokio::test]
+async fn the_app_reads_the_page_the_frame_last_loaded_and_only_for_its_own_slot() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let client = server.client();
+    let (chat, _) = chat(&client, &server, "site").await;
+    let dev = Dev::start(root.path(), Some(&chat.to_string()));
+
+    wait_listed(&client, chat, dev.port).await;
+
+    let (slot, cookie) = sign_in(&client, chat, dev.port).await;
+    let path = format!(
+        "/v1/conversations/{chat}/preview/slots/{}/location",
+        slot.slot.slot
+    );
+
+    assert_eq!(client.get(&path).await.json::<PreviewLocation>().path, None);
+
+    gateway(slot.slot.gateway_port)
+        .send(
+            "GET",
+            "/docs?page=2",
+            &[
+                ("Cookie", &cookie),
+                ("Sec-Fetch-Dest", "iframe"),
+                ("Sec-Fetch-Mode", "navigate"),
+            ],
+            None,
+        )
+        .await;
+
+    let seen: PreviewLocation = client.get(&path).await.json();
+
+    assert_eq!(seen.path.as_deref(), Some("/docs?page=2"));
+    assert_eq!(seen.slot, slot.slot.slot);
+
+    let missing = client
+        .get(&format!(
+            "/v1/conversations/{chat}/preview/slots/3/location"
+        ))
+        .await;
+
+    assert_eq!(missing.status, 404, "{}", missing.body);
 }

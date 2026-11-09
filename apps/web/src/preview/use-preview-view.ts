@@ -20,6 +20,8 @@ export type PreviewViewControls = {
   open(request: OpenRequest): void;
   fail(message: string): void;
   reopen(path: string): void;
+  /* the frame moved itself */
+  noteLocation(path: string): void;
   close(): void;
   freshTabUrl(): Promise<string | null>;
 };
@@ -115,6 +117,12 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
     [signIn],
   );
 
+  const noteLocation = useCallback((path: string) => {
+    setView((current) =>
+      current.kind === "open" && current.path !== path ? { ...current, path } : current,
+    );
+  }, []);
+
   const close = useCallback(() => {
     const held = [...opened.current.values()];
 
@@ -149,7 +157,7 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
     return next?.kind === "open" ? next.frame : null;
   }, [signIn, view]);
 
-  return { view, open, fail, reopen, close, freshTabUrl };
+  return { view, open, fail, reopen, noteLocation, close, freshTabUrl };
 }
 
 async function settle(

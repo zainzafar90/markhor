@@ -1,5 +1,6 @@
 import { readExact } from "../contract-reader.ts";
 import {
+  readPreviewLocation,
   readPreviewServers,
   readPreviewSlotReply,
   readPreviewSlots,
@@ -25,4 +26,5 @@ export const PREVIEW_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-preview-slots.json": readPreviewSlots,
   "preview-ticket-request.json": readPreviewTicketRequest,
   "reply-preview-ticket.json": readPreviewTicket,
+  "reply-preview-location.json": readPreviewLocation,
 };
