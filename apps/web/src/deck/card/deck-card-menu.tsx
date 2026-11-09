@@ -9,6 +9,7 @@ export function DeckCardMenu(props: {
   title: string;
   branch: string | null;
   onShelve(): void;
+  onOpen(): void;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -23,7 +24,10 @@ export function DeckCardMenu(props: {
         aria-label={`Actions for ${props.title}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          props.onOpen();
+          setOpen(true);
+        }}
       >
         <DotsIcon size={16} />
       </button>

@@ -26,12 +26,7 @@ function SignIn(props: { login: LoginTerminal }): ReactElement {
 
   return (
     <>
-      <button
-        type="button"
-        className="button small primary"
-        disabled={login.busy}
-        onClick={login.run}
-      >
+      <button type="button" className="button small" disabled={login.busy} onClick={login.run}>
         {login.busy ? "Opening…" : "Sign in"}
       </button>
       {login.problem !== null && (

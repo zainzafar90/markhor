@@ -32,6 +32,7 @@ type DeckCardHandlers = {
   onPeekEnter(card: HTMLElement): void;
   onPeekLeave(): void;
   onPeekKey(card: HTMLElement): void;
+  onMenuOpen(): void;
 };
 
 type DeckCardProps = DeckCardHandlers & {
@@ -133,7 +134,12 @@ function CardBody(props: DeckCardProps): ReactElement {
           )}
         </span>
       </button>
-      <DeckCardMenu title={row.title} branch={branch?.branch ?? null} onShelve={props.onShelve} />
+      <DeckCardMenu
+        title={row.title}
+        branch={branch?.branch ?? null}
+        onShelve={props.onShelve}
+        onOpen={props.onMenuOpen}
+      />
       <DeckCardAsk
         row={row}
         status={<StatusLabel status={status} progress={progress} />}

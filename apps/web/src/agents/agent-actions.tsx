@@ -57,7 +57,7 @@ export function AgentActions(props: {
       {props.signIn.kind === "login" && (
         <button
           type="button"
-          className="button small primary"
+          className="button small"
           disabled={signing.busy}
           onClick={signing.run}
         >
@@ -67,7 +67,7 @@ export function AgentActions(props: {
       {props.install.kind === "terminal" && (
         <button
           type="button"
-          className="button small primary"
+          className="button small"
           disabled={installing.busy}
           onClick={installing.run}
         >

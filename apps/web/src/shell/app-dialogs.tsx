@@ -119,6 +119,7 @@ export function AppDialogs(props: {
         <ProjectSearchDialog
           envKey={dialog.envKey}
           conversationId={dialog.conversationId}
+          index={props.index}
           onOpenFile={(path, line, rootId) =>
             props.onShow({
               kind: "file",

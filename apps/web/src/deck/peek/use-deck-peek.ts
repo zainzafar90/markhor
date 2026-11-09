@@ -17,6 +17,7 @@ export type DeckPeekControls = {
 };
 
 const GAP = 8;
+const MENU_OPEN = ".deck-card-shelve[aria-expanded=true]";
 
 function anchorOf(card: HTMLElement): PeekAnchor {
   const deck = card.closest(".deck") ?? card;
@@ -60,7 +61,12 @@ export function useDeckPeek(): DeckPeekControls {
     state,
     anchor,
     card,
-    enter: (id, element) => dispatch({ type: "enter", id }, element),
+    enter: (id, element) => {
+      /* a card menu owns the pointer */
+      if (!document.querySelector(MENU_OPEN)) {
+        dispatch({ type: "enter", id }, element);
+      }
+    },
     leave: () => dispatch({ type: "leave" }),
     keyOpen: (id, element) => dispatch({ type: "key", id }, element),
     close: () => dispatch({ type: "close" }),
