@@ -12,7 +12,11 @@ use crate::wire::wire_retry::{RetryOutcome, retry_while};
 const STORE_BACKOFF: Duration = Duration::from_secs(5);
 
 impl Session {
+    /* lock order: deliveries, then outbox */
     pub fn deliveries(&self) -> MutexGuard<'_, Deliveries> {
+        #[cfg(test)]
+        crate::cache::cache_outbox_trace::assert_outbox_free();
+
         self.deliveries
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
