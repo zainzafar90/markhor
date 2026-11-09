@@ -42,5 +42,10 @@ export function useAccountLoginTerminal(
         { ...session.api, reportUnauthorized: session.reportUnauthorized },
       );
     },
+    /* close ends the watcher; refresh here */
+    onClosed() {
+      stop();
+      refresh();
+    },
   });
 }
