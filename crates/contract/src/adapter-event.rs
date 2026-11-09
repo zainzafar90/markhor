@@ -76,6 +76,11 @@ pub enum AdapterEvent {
     SteerDelivered {
         command_id: CommandId,
     },
+    /* the agent refused it: the server queues it */
+    SteerRefused {
+        command_id: CommandId,
+        reason: String,
+    },
     /* the agent may hold it: never requeued */
     SteerUnknown {
         command_id: CommandId,

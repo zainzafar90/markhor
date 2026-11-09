@@ -9,6 +9,7 @@ import {
   isDelta,
 } from "../stream/transcript-delta-coalescer.ts";
 import { changesQueueSkip } from "../queue-skip/transcript-queue-skip.ts";
+import { createSteerRefusals } from "../steer-refusal/transcript-steer-refusal.ts";
 import { createSignal } from "./transcript-signal.ts";
 import { readTranscriptPage } from "./transcript-page-read.ts";
 import { blockAtOrdinal } from "./transcript-ordinal.ts";
@@ -25,6 +26,7 @@ export function createTranscriptStore(
   const blocks = createBlockIndex();
   const [phaseSignal, missedSignal] = [createSignal(), createSignal()];
   const runs = createRunTracker();
+  const steerRefusals = createSteerRefusals();
   const deltas = createDeltaCoalescer(
     (due) => blocks.batch(() => due.forEach((event) => applyTranscriptEvent(event, blocks, runs))),
     source.frames === undefined ? browserFrames() : source.frames,
@@ -63,6 +65,7 @@ export function createTranscriptStore(
 
     deltas.flush();
     applyTranscriptEvent(event, blocks, runs);
+    steerRefusals.note(event);
 
     if (changesQueueSkip(event)) {
       void refreshQueueSkip();
@@ -215,6 +218,7 @@ export function createTranscriptStore(
     activeRunId: () => runs.activeRunId(blocks),
     queueSkip: runs.queueSkip,
     runClock: runs.clock,
+    steerRefusals,
     appliedSeq: () => seq,
     applyEvent(event) {
       if (phase.kind === "loading" || phase.kind === "syncing") {
@@ -242,6 +246,7 @@ export function createTranscriptStore(
       runs.clear();
       phaseSignal.clear();
       missedSignal.clear();
+      steerRefusals.clear();
       blocks.dispose();
     },
   };

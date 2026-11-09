@@ -100,3 +100,13 @@ fn a_session_list_without_accounts_still_parses() {
     assert_eq!(list.sessions.len(), 2);
     assert!(list.sessions.iter().all(|row| row.account.is_none()));
 }
+
+#[test]
+fn a_requeue_without_a_refusal_reason_still_parses() {
+    let envelope: EventEnvelope = legacy("event-command-requeued-before-reason");
+
+    assert!(matches!(
+        envelope.event,
+        Event::CommandRequeued { reason: None, .. }
+    ));
+}

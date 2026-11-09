@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { uuidV7 } from "../api/uuid-v7.ts";
@@ -15,6 +15,8 @@ export type SteerState =
   | { kind: "sending" }
   | { kind: "mismatch"; message: string }
   | { kind: "failed"; message: string }
+  /* the agent refused it; the server queued it */
+  | { kind: "refused"; message: string }
   /* a saved steer nobody can read */
   | { kind: "broken"; message: string; key: string };
 
@@ -30,6 +32,8 @@ export type ComposerSteer = {
 export const steerClock = {
   setTimeout: (run: () => void, ms: number): unknown => window.setTimeout(run, ms),
 };
+
+const REFUSED = "The agent did not take your steer. It is queued and will send next.";
 
 const EARLIER_FIRST = "Your earlier steer was sent first. Your new text is still in the box.";
 
@@ -59,6 +63,10 @@ function stateFor(result: ComposerSteerResult, typed: string | null): SteerState
   }
 }
 
+function refusedState(reason: string): SteerState {
+  return { kind: "refused", message: `${REFUSED} ${reason}` };
+}
+
 /* a steer is never queued locally: online only */
 export function useComposerSteer(input: {
   store: TranscriptStore;
@@ -75,6 +83,8 @@ export function useComposerSteer(input: {
   const turn = useSteerTurn(input.store);
   const stopping = useStopping(turn?.runId ?? null);
   const [state, setState] = useState<SteerState>({ kind: "idle" });
+  const { steerRefusals } = input.store;
+  const refusal = useSyncExternalStore(steerRefusals.subscribe, steerRefusals.latest);
   const busy = useRef(false);
   const replayed = useRef<string | null>(null);
   const conversationId = input.store.conversationId;
@@ -149,7 +159,7 @@ export function useComposerSteer(input: {
 
   return {
     gate,
-    state,
+    state: refusal !== null && state.kind === "idle" ? refusedState(refusal.reason) : state,
     async steer(runId, text, model) {
       if (environmentId === null) {
         return;
@@ -163,6 +173,7 @@ export function useComposerSteer(input: {
         expected_run_id: runId,
       };
 
+      steerRefusals.clear();
       await run(environmentId, fresh, text);
     },
     stopped: markStopping,
@@ -171,6 +182,7 @@ export function useComposerSteer(input: {
         session.storage.removeItem(state.key);
       }
 
+      steerRefusals.clear();
       setState({ kind: "idle" });
     },
   };

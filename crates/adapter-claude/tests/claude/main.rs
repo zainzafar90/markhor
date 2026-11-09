@@ -68,6 +68,8 @@ mod steer;
 mod steer_boundary;
 #[path = "steer-decline.rs"]
 mod steer_decline;
+#[path = "steer-refused.rs"]
+mod steer_refused;
 #[path = "claude-subagents.rs"]
 mod subagents;
 #[path = "claude-turn.rs"]

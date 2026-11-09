@@ -35,6 +35,7 @@ pub const COMPOSER_TYPED: &[FixtureCheck] = &[
         "attachment-event-accepted",
         assert_round_trip::<EventEnvelope>,
     ),
+    ("steer-event-refused", assert_round_trip::<EventEnvelope>),
     /* checked by fixture_rules */
     ("fingerprint-vector-attachments", |_| {}),
 ];

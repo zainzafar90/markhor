@@ -54,6 +54,8 @@ mod steer;
 mod steer_decline;
 #[path = "steer-input.rs"]
 mod steer_input;
+#[path = "steer-refused.rs"]
+mod steer_refused;
 #[path = "start-ownership.rs"]
 mod start_ownership;
 #[path = "codex-subagents.rs"]

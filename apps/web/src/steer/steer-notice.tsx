@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import type { SteerState } from "./use-composer-steer.ts";
 
-/* the text stays in the composer either way */
+/* text is kept in the box or queue */
 export function SteerNotice(props: {
   state: SteerState;
   onSendAsNew(): void;

@@ -135,7 +135,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             touch_project(conn, conversation, &envelope.at)?;
             replay_accepted(conn, &row, accepted)
         }
-        Event::CommandRequeued { queue_position } => replay_requeued(conn, &row, queue_position),
+        Event::CommandRequeued { queue_position, .. } => replay_requeued(conn, &row, queue_position),
         Event::RunSteerDelivered {} => replay_delivered(conn, &row),
         Event::CommandPromoted {} => replay_promoted(conn, &row),
         Event::ConversationParkedReply { block_id, text } => {
