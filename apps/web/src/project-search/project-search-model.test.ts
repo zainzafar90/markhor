@@ -113,7 +113,10 @@ test("the where label quietly adds indexing only while the folder is being index
 });
 
 test("the insert snippet is path:line in code ticks", () => {
-  assert.equal(insertSnippet({ key: "k", path: "src/a.ts", line: 12, text: "x" }, "/p"), "`src/a.ts:12`");
+  assert.equal(
+    insertSnippet({ key: "k", path: "src/a.ts", line: 12, text: "x" }, "/p"),
+    "`src/a.ts:12`",
+  );
 });
 
 test("a reference hit inserts its absolute path so the folder is not lost", () => {
