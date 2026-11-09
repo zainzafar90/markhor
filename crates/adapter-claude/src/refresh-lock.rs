@@ -1,6 +1,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
 use tokio::time::{sleep, timeout};
@@ -19,6 +20,8 @@ const POLL: Duration = Duration::from_millis(150);
 #[derive(Debug, Clone, Default)]
 pub struct RefreshLock {
     root: Option<Arc<RefreshDirectory>>,
+    /* a held child's task owns the group kill */
+    pub(crate) retained: Arc<AtomicBool>,
 }
 
 #[derive(Debug)]
@@ -34,6 +37,7 @@ impl RefreshLock {
         let root = refresh_root(secure, std::env::var_os("HOME"), config_root);
 
         Self {
+            retained: Arc::default(),
             root: root.map(|path| {
                 Arc::new(RefreshDirectory {
                     path,

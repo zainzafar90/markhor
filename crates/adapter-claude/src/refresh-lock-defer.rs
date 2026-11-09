@@ -1,4 +1,7 @@
+use std::sync::atomic::Ordering;
+
 use super::{RefreshLock, SETTLE_MAX};
+use crate::group::signal_group;
 
 impl RefreshLock {
     /* runs act after refresh settles; false: run now */
@@ -33,8 +36,17 @@ impl RefreshLock {
             return;
         }
 
+        let Some(id) = child.id().and_then(|pid| libc::pid_t::try_from(pid).ok()) else {
+            return;
+        };
+        let refresh = self.clone();
+
+        self.retained.store(true, Ordering::SeqCst);
         runtime.spawn(async move {
-            if tokio::time::timeout(SETTLE_MAX + SETTLE_MAX, child.wait())
+            refresh.settle().await;
+            signal_group(id, libc::SIGKILL);
+
+            if tokio::time::timeout(SETTLE_MAX, child.wait())
                 .await
                 .is_err()
             {

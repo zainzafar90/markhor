@@ -72,3 +72,38 @@ async fn dropping_a_cold_agent_keeps_its_process_until_the_refresh_settles() {
 
     assert!(leader_exited(pid), "not killed after");
 }
+
+#[tokio::test]
+async fn dropping_a_cold_agent_keeps_its_stdin_open_until_the_refresh_settles() {
+    let root = tempfile::TempDir::new().unwrap();
+    let lock_dir = root.path().join(LOCK_NAME);
+
+    std::fs::create_dir(&lock_dir).unwrap();
+
+    let child = tokio::process::Command::new("cat")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .process_group(0)
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let pid = libc::pid_t::try_from(child.id().unwrap()).unwrap();
+    let refresh = RefreshLock::in_config(Some(root.path()));
+    let group = ProcessGroup::from_leader(child.id().unwrap())
+        .unwrap()
+        .with_refresh(refresh.clone());
+
+    drop(Agent::Cold {
+        child: HeldChild::new(child, refresh),
+        group,
+        guard: Box::default(),
+    });
+    sleep(Duration::from_millis(400)).await;
+
+    assert!(!leader_exited(pid), "stdin closed mid-refresh");
+
+    std::fs::remove_dir(&lock_dir).unwrap();
+    sleep(Duration::from_millis(900)).await;
+
+    assert!(leader_exited(pid), "not killed after");
+}
