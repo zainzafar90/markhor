@@ -1,10 +1,12 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use markhor_contract::device::DeviceKind;
 use serde::{Deserialize, Serialize};
 
 use crate::access::device_admin::{Outcome, switch_as};
+use crate::access::device_cache::{cached_devices, forget_devices};
 use crate::access::device_capability::{Capabilities, Capability};
 use crate::access::device_meta::{DeviceMeta, apply, meta_path, read_meta, split};
 use crate::access::device_pairing::PendingPairing;
@@ -43,7 +45,13 @@ pub fn mint_device(data_dir: &Path, name: &str) -> Result<Minted, String> {
 }
 
 pub fn list_devices(data_dir: &Path) -> Result<Vec<Device>, String> {
-    load(data_dir).map(|(file, _)| file.devices)
+    shared_devices(data_dir).map(|devices| devices.as_ref().clone())
+}
+
+fn shared_devices(data_dir: &Path) -> Result<Arc<Vec<Device>>, String> {
+    cached_devices(data_dir, &devices_path(data_dir), || {
+        load(data_dir).map(|(file, _)| file.devices)
+    })
 }
 
 /* device changes wait until this drops */
@@ -97,11 +105,11 @@ pub fn device_state(data_dir: &Path, token: &str) -> Result<Option<DeviceState>,
         return Ok(None);
     };
 
-    Ok(list_devices(data_dir)?
-        .into_iter()
+    Ok(shared_devices(data_dir)?
+        .iter()
         .find(|device| device.device_id == device_id && hash_matches(&device.token_sha256, token))
         .map(|device| DeviceState {
-            device_id: device.device_id,
+            device_id: device.device_id.clone(),
             capabilities: device.capabilities,
             owner: device.owner,
             last_seen_unix: device.last_seen_unix,
@@ -159,7 +167,10 @@ pub(in crate::access) fn change_if<T>(
     let (value, changed) = edit(&mut file)?;
 
     if changed {
-        save(data_dir, &file, &old)?;
+        let saved = save(data_dir, &file, &old);
+
+        forget_devices(data_dir);
+        saved?;
     }
 
     Ok(value)
