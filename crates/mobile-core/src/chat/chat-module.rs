@@ -24,6 +24,9 @@ pub(crate) mod chat_delivery_pages_kit;
 #[path = "chat-delivery-probe.rs"]
 pub(crate) mod chat_delivery_probe;
 #[cfg(test)]
+#[path = "chat-delivery-lanes-tests.rs"]
+mod chat_delivery_lanes_tests;
+#[cfg(test)]
 #[path = "chat-delivery-retry-tests.rs"]
 mod chat_delivery_retry_tests;
 #[path = "chat-delivery-settle.rs"]

@@ -29,8 +29,16 @@ impl OutboxStore {
         }
     }
 
+    #[cfg(not(test))]
     pub(crate) fn lock(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn lock(&self) -> crate::cache::cache_outbox_trace::TracedGuard<'_> {
+        let inner = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+
+        crate::cache::cache_outbox_trace::TracedGuard::new(inner)
     }
 
     pub(crate) fn items<'a>(

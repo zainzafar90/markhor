@@ -1,48 +1,56 @@
-/* at most one worker per pairing generation */
+use std::collections::HashSet;
+
+/* at most one worker per chat and pairing generation */
 #[derive(Default)]
 pub struct Deliveries {
-    worker: Option<u64>,
-    rewake: bool,
+    generation: Option<u64>,
+    workers: HashSet<String>,
+    rewake: HashSet<String>,
 }
 
 impl Deliveries {
-    /* true: the caller starts the worker */
-    pub fn claim(&mut self, pairing_gen: u64) -> bool {
-        if self.worker == Some(pairing_gen) {
-            return false;
+    /* true: the caller starts the chat's worker */
+    pub fn claim(&mut self, pairing_gen: u64, chat: &str) -> bool {
+        if self.generation != Some(pairing_gen) {
+            self.clear();
+            self.generation = Some(pairing_gen);
         }
 
-        self.worker = Some(pairing_gen);
-
-        true
+        self.workers.insert(chat.to_owned())
     }
 
     /* idle check shares claim's lock; no wake missed */
-    pub fn release_if(&mut self, pairing_gen: u64, idle: impl FnOnce() -> bool) -> bool {
-        if self.worker != Some(pairing_gen) {
+    pub fn release_if(
+        &mut self,
+        pairing_gen: u64,
+        chat: &str,
+        idle: impl FnOnce() -> bool,
+    ) -> bool {
+        if self.generation != Some(pairing_gen) || !self.workers.contains(chat) {
             return true;
         }
 
         let done = idle();
 
         if done {
-            self.worker = None;
+            self.workers.remove(chat);
         }
 
         done
     }
 
-    pub fn remember_wake(&mut self) {
-        self.rewake = true;
+    pub fn remember_wake(&mut self, chat: &str) {
+        self.rewake.insert(chat.to_owned());
     }
 
     /* true once per remembered wake */
-    pub fn take_rewake(&mut self) -> bool {
-        std::mem::take(&mut self.rewake)
+    pub fn take_rewake(&mut self, chat: &str) -> bool {
+        self.rewake.remove(chat)
     }
 
     pub fn clear(&mut self) {
-        self.worker = None;
-        self.rewake = false;
+        self.generation = None;
+        self.workers.clear();
+        self.rewake.clear();
     }
 }
