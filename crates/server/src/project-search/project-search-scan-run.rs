@@ -11,7 +11,7 @@ use crate::project_search::index_load::Safe;
 use crate::project_search::index_match::Matcher;
 use crate::project_search::index_scan::{Done, Scan, scan};
 use crate::project_search::parse::{Collector, Record};
-use crate::project_search::run::{MAX_BYTES, Searched, TIMEOUT};
+use crate::project_search::run::{MAX_BYTES, Searched};
 
 struct CancelOnDrop(Arc<AtomicBool>);
 
@@ -28,6 +28,7 @@ pub async fn scan_indexes(
     matcher: Matcher,
     first: Arc<Index>,
     second: Index,
+    deadline: Instant,
 ) -> Result<Searched, OpError> {
     let cancel = Arc::new(AtomicBool::new(false));
     let _guard = CancelOnDrop(cancel.clone());
@@ -42,7 +43,7 @@ pub async fn scan_indexes(
             matcher: &matcher,
             within: within.as_deref(),
             cancel: &cancel,
-            deadline: Instant::now() + TIMEOUT,
+            deadline,
         };
         let mut sink = |record: Record| {
             raw += git_line_bytes(&record);
@@ -88,3 +89,7 @@ fn git_line_bytes(record: &Record) -> usize {
         + record.text.len()
         + 1
 }
+
+#[cfg(test)]
+#[path = "project-search-scan-run-tests.rs"]
+mod tests;
