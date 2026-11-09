@@ -49,12 +49,18 @@ struct NewChatComposer: View {
 
     @ViewBuilder
     private var agentPill: some View {
-        if viewModel.agents.count > 1 {
+        if viewModel.agents.count + viewModel.acpAgents.count > 1 {
             Menu {
                 ForEach(viewModel.agents, id: \.agent) { option in
                     Button(option.agent.displayName) {
                         Haptics.tick()
                         viewModel.choose(agent: option.agent)
+                    }
+                }
+                ForEach(viewModel.acpAgents, id: \.id) { option in
+                    Button(option.label) {
+                        Haptics.tick()
+                        viewModel.choose(acp: option.id)
                     }
                 }
             } label: {
@@ -75,8 +81,8 @@ struct NewChatComposer: View {
                     .renderingMode(agent.keepsOwnColor ? .original : .template)
                     .resizable()
                     .frame(width: 16, height: 16)
-                Text(agent.displayName).font(.r4(14, .medium))
-                if viewModel.agents.count > 1 {
+                Text(viewModel.agentTitle).font(.r4(14, .medium))
+                if viewModel.agents.count + viewModel.acpAgents.count > 1 {
                     Image.lucide(.chevronDown).resizable().frame(width: 12, height: 12)
                 }
             }
