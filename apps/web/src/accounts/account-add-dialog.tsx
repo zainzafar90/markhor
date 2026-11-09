@@ -6,15 +6,8 @@ import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/agent/accoun
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { SelectField } from "../ui/select-field.tsx";
-import { describeServerFailure } from "../api/markhor-api.ts";
-import {
-  addRequest,
-  folderProblem,
-  freshFolderNotice,
-  labelProblem,
-  type AddForm,
-} from "./accounts-form.ts";
-import { invalidateAccounts } from "./accounts-queries.ts";
+import { folderProblem, freshFolderNotice, labelProblem, type AddForm } from "./accounts-form.ts";
+import { submitAccount } from "./accounts-queries.ts";
 
 const EMPTY: AddForm = { harness: "claude", label: "", folder: "" };
 
@@ -45,17 +38,16 @@ export function AccountAddDialog(props: {
     setBusy(true);
     setProblem(null);
 
-    const result = await props.session.api.addAccount(addRequest(form));
+    const outcome = await submitAccount(props.session, client, form);
 
     setBusy(false);
 
-    if (result.kind !== "ok") {
-      setProblem(describeServerFailure(result));
+    if (outcome.kind === "failed") {
+      setProblem(outcome.message);
       return;
     }
 
-    await invalidateAccounts(client, props.session.environment.key);
-    props.onAdded(result.value.account.label);
+    props.onAdded(outcome.label);
   }
 
   return (

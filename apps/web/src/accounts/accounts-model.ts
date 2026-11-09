@@ -7,6 +7,7 @@ import {
 import type { SignInState } from "../contract/agent/agent-cli-contract.ts";
 import type { AccountView, FoundFolder } from "../contract/agent/account-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { foundAccountForm, type AddForm } from "./accounts-form.ts";
 
 export function signInLabel(account: AccountView): string {
   switch (account.sign_in) {
@@ -54,6 +55,17 @@ export function accountSignInPlan(
 
 export function foldersLine(found: FoundFolder): string {
   return `Found, not added: ${found.folder}`;
+}
+
+/* null form: agent holds no accounts */
+export type FoundRow = { folder: string; line: string; form: AddForm | null };
+
+export function foundRows(found: readonly FoundFolder[]): FoundRow[] {
+  return found.map((each) => ({
+    folder: each.folder,
+    line: foldersLine(each),
+    form: foundAccountForm(each),
+  }));
 }
 
 export function removedLine(folder: string): string {
