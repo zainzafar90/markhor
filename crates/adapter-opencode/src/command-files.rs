@@ -73,11 +73,28 @@ fn read_folder(folder: &Path, files: &mut usize, found: &mut Found) {
     }
 }
 
+/* a fifo would block a plain open */
+fn open_nonblocking(path: &Path) -> Option<fs::File> {
+    let mut options = fs::OpenOptions::new();
+
+    options.read(true);
+
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
+
+    options.open(path).ok()
+}
+
 fn read_capped(path: &Path) -> Option<String> {
     let mut text = String::new();
-    let file = fs::File::open(path).ok()?;
+    let file = open_nonblocking(path)?;
+    let meta = file.metadata().ok()?;
 
-    if file.metadata().ok()?.len() > MAX_FILE_BYTES {
+    if !meta.is_file() {
+        return None;
+    }
+
+    if meta.len() > MAX_FILE_BYTES {
         tracing::debug!(path = %path.display(), "opencode file over the byte cap");
 
         return None;

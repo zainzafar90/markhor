@@ -92,3 +92,28 @@ fn compact_is_never_listed_twice_and_oversized_files_lose_their_text() {
     assert_eq!(names(&commands), ["compact", "big"]);
     assert_eq!(commands[1].description, None);
 }
+
+#[cfg(unix)]
+#[test]
+fn a_fifo_named_like_a_command_does_not_block_discovery() {
+    let project = tempfile::tempdir().unwrap();
+    let fifo = project.path().join(".opencode/command/hang.md");
+
+    fs::create_dir_all(fifo.parent().unwrap()).unwrap();
+
+    let path = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+
+    assert_eq!(unsafe { libc::mkfifo(path.as_ptr(), 0o600) }, 0);
+
+    let root = project.path().to_path_buf();
+    let (done, wait) = std::sync::mpsc::channel();
+
+    std::thread::spawn(move || done.send(read_commands(None, &root)));
+
+    let commands = wait
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("discovery hung on a fifo");
+
+    assert_eq!(names(&commands), ["compact", "hang"]);
+    assert_eq!(commands[1].description, None);
+}
