@@ -5,6 +5,7 @@ use serde_json::Value;
 use crate::context_window::CompactMetadata;
 use crate::control::ControlRequest;
 use crate::null_default::null_default;
+use crate::task_frame::TaskFields;
 use crate::usage::{ModelMap, SubagentStats, UsageBody};
 pub use crate::wire_control::{ControlResponseFrame, LifecycleFrame};
 
@@ -40,6 +41,8 @@ pub struct SystemFrame {
     /* init: each server as the CLI listed it */
     #[serde(default, deserialize_with = "null_default")]
     pub mcp_servers: Vec<Value>,
+    #[serde(flatten)]
+    pub task: TaskFields,
 }
 
 #[derive(Debug, Default, Deserialize)]

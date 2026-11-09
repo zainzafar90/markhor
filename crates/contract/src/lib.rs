@@ -123,6 +123,8 @@ pub mod resync;
 pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
+#[path = "subagent-update.rs"]
+pub mod subagent_update;
 #[path = "schedule-plan.rs"]
 pub mod schedule_plan;
 #[path = "schedule-run.rs"]

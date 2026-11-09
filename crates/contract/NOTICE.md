@@ -10,6 +10,7 @@ rewritten, not copied verbatim.
   (from `apps/server/src/project/AgentSessionScanner.ts` `directoryIdentity` and the project merge).
 - `src/pull-request-chat.rs`: the open-in-worktree request for a pull request (from `GitManager.ts` `preparePullRequestThread`).
 
+- `src/subagent-update.rs`: the sub-agent status words and fields (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`).
 - `src/session-scan.rs`: the scan result shapes and folder grouping behind Import N projects (from `apps/server/src/project/AgentSessionScanner.ts` and `packages/contracts/src/agentSessions.ts`, `AgentSessionProjectCandidate`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy

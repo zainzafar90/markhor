@@ -1,9 +1,12 @@
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
 use std::collections::HashSet;
 
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
 
 use crate::content::tool_output;
-use crate::wire::MessageFrame;
+use crate::task_frame::TaskFields;
+use crate::wire::{MessageFrame, SystemFrame};
 
 /* sub-agents share the parent's task list */
 const SHARED_TASK_TOOLS: [&str; 3] = ["TaskCreate", "TaskUpdate", "TaskList"];
@@ -12,9 +15,27 @@ const SHARED_TASK_TOOLS: [&str; 3] = ["TaskCreate", "TaskUpdate", "TaskList"];
 #[derive(Debug, Default)]
 pub struct SubagentTasks {
     open: HashSet<String>,
+    /* running sub-agent task ids; a late progress frame cannot reopen one */
+    agents: HashSet<String>,
 }
 
 impl SubagentTasks {
+    pub fn lifecycle(&mut self, system: &SystemFrame) -> Vec<AdapterEvent> {
+        let task = &system.task;
+        let status = match system.subtype.as_str() {
+            "task_started" if task.task_type == "local_agent" => {
+                self.agents.insert(task.task_id.clone());
+
+                SubagentStatus::Running
+            }
+            "task_progress" if self.agents.contains(&task.task_id) => SubagentStatus::Running,
+            "task_notification" if self.agents.remove(&task.task_id) => ended_status(&task.status),
+            _ => return Vec::new(),
+        };
+
+        vec![AdapterEvent::Subagent(update(task, status))]
+    }
+
     pub fn calls(&mut self, message: &MessageFrame) -> Vec<AdapterEvent> {
         message
             .message
@@ -47,5 +68,26 @@ impl SubagentTasks {
                 is_error: block.is_error.unwrap_or(false),
             })
             .collect()
+    }
+}
+
+fn ended_status(status: &str) -> SubagentStatus {
+    match status {
+        "completed" => SubagentStatus::Completed,
+        "stopped" => SubagentStatus::Stopped,
+        _ => SubagentStatus::Failed,
+    }
+}
+
+fn update(task: &TaskFields, status: SubagentStatus) -> SubagentUpdate {
+    SubagentUpdate {
+        tool_id: task.tool_use_id.clone(),
+        task_id: task.task_id.clone(),
+        status,
+        description: task.description.clone(),
+        summary: task.summary.clone(),
+        last_tool: task.last_tool_name.clone(),
+        tool_uses: task.usage.tool_uses,
+        total_tokens: task.usage.total_tokens,
     }
 }
