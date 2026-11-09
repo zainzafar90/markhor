@@ -145,6 +145,13 @@ impl McpSessions {
             .retain(|_, held| !(held.parked && held.scope.conversation_id == conversation_id));
     }
 
+    /* tools-on turn may only reuse an agent holding a token */
+    pub fn has_parked(&self, conversation_id: ConversationId) -> bool {
+        lock(&self.inner.sessions)
+            .values()
+            .any(|held| self.adoptable(held, conversation_id))
+    }
+
     /* reused agent keeps its token; same chat only */
     pub fn adopt_parked(
         &self,
@@ -153,12 +160,10 @@ impl McpSessions {
         minted: &str,
     ) -> bool {
         let mut sessions = lock(&self.inner.sessions);
-        let found = sessions.iter_mut().find(|(_, held)| {
-            held.parked
-                && held.scope.conversation_id == conversation_id
-                && self.is_current(held.scope)
-        });
-        let Some((_, held)) = found else {
+        let found = sessions
+            .values_mut()
+            .find(|held| self.adoptable(held, conversation_id));
+        let Some(held) = found else {
             return false;
         };
 
@@ -167,6 +172,10 @@ impl McpSessions {
         sessions.remove(&sha256_hex(minted));
 
         true
+    }
+
+    fn adoptable(&self, held: &Held, conversation_id: ConversationId) -> bool {
+        held.parked && held.scope.conversation_id == conversation_id && self.is_current(held.scope)
     }
 
     /* bumped under token lock; no mint slips between */

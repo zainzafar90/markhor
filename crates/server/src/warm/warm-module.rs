@@ -11,6 +11,9 @@ mod folder_admission;
 mod launch_busy_tests;
 #[path = "warm-park.rs"]
 mod park;
+#[cfg(test)]
+#[path = "warm-park-tests.rs"]
+mod park_tests;
 #[path = "warm-policy.rs"]
 pub mod policy;
 #[path = "warm-reaper.rs"]
