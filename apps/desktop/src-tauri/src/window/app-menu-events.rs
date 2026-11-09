@@ -4,10 +4,11 @@ use tauri::{AppHandle, Manager};
 
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS, UPDATE};
-use crate::window::actions::{Zoom, new_window, open_chat, page_command, zoom};
+use crate::window::actions::{Zoom, close_window, new_window, open_chat, page_command, zoom};
 use crate::window::main::focus_or_open;
 use crate::window::menu::{
-    GO_BACK, GO_FORWARD, GO_NEW_CHAT, SETTINGS, TOGGLE_SIDEBAR, ZOOM_IN, ZOOM_OUT, ZOOM_RESET,
+    CLOSE_WINDOW, GO_BACK, GO_FORWARD, GO_NEW_CHAT, SETTINGS, TOGGLE_SIDEBAR, ZOOM_IN, ZOOM_OUT,
+    ZOOM_RESET,
 };
 use crate::window::quit::request_quit;
 
@@ -50,6 +51,7 @@ pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
             }
         }
         NEW_WINDOW => new_window(app),
+        CLOSE_WINDOW => close_window(app),
         QUIT => request_quit(app),
         SETTINGS => open_settings(app),
         ZOOM_IN => zoom(app, Zoom::In),
