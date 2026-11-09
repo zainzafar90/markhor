@@ -87,6 +87,9 @@ mod snapshot_reseed;
 #[path = "checkpoint-snapshot-scope.rs"]
 mod snapshot_scope;
 #[cfg(test)]
+#[path = "checkpoint-snapshot-raw-tests.rs"]
+mod snapshot_raw_tests;
+#[cfg(test)]
 #[path = "checkpoint-snapshot-scope-tests.rs"]
 mod snapshot_scope_tests;
 #[cfg(test)]
