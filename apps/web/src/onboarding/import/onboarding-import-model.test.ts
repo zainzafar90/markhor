@@ -16,6 +16,7 @@ function candidate(
     sessions: 2,
     last_active_ms: 1,
     project_id: projectId,
+    accounts: [],
   } satisfies ImportCandidate;
 }
 

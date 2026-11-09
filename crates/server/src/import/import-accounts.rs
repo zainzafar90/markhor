@@ -13,15 +13,32 @@ use crate::account::store::list_active;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* every live account folder of one agent */
-pub async fn account_folders(app: &App, harness: Harness) -> Result<Vec<PathBuf>, OpError> {
+/* live accounts of one agent */
+pub async fn account_rows(app: &App, harness: Harness) -> Result<Vec<(String, PathBuf)>, OpError> {
     let rows = app.store.read(|conn| list_active(conn)).await?;
 
     Ok(rows
         .into_iter()
         .filter(|row| row.harness == harness)
-        .map(|row| PathBuf::from(row.folder))
+        .map(|row| (row.label, PathBuf::from(row.folder)))
         .collect())
+}
+
+/* every live account folder of one agent */
+pub async fn account_folders(app: &App, harness: Harness) -> Result<Vec<PathBuf>, OpError> {
+    let rows = account_rows(app, harness).await?;
+
+    Ok(rows.into_iter().map(|(_, folder)| folder).collect())
+}
+
+/* only agents with readable session files have one */
+pub fn labelled_stores(
+    harness: Harness,
+    rows: Vec<(String, PathBuf)>,
+) -> Vec<(String, Box<dyn SessionStore>)> {
+    rows.into_iter()
+        .filter_map(|(label, folder)| Some((label, account_store(harness, &folder)?)))
+        .collect()
 }
 
 /* only agents with readable session files have one */

@@ -10,5 +10,6 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "reply-todos.json": ["explanation"],
   "run-todos-explained-envelope.json": ["explanation"],
   "reply-turn-diff-raw-name.json": ["path_hex", "old_path_hex"],
+  "reply-import-candidates.json": ["accounts"],
   "block-page-chat-open.json": ["import", "todos", "explanation"],
 };

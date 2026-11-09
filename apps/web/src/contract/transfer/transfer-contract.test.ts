@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { parseWith } from "../contract-reader.ts";
 import { readConversationList } from "../conversation/conversation-contract.ts";
 import { readEvent } from "../run/event-contract.ts";
+import { readImportCandidates } from "./session-import-contract.ts";
 import { readTransferView } from "./transfer-contract.ts";
 import { readTransferPreview } from "./transfer-preview-contract.ts";
 import { TRANSFER_SERVER_ONLY } from "./transfer-fixture-kit.ts";
@@ -94,4 +95,29 @@ test("every fixture the web leaves to the server exists, so the list cannot go s
   for (const file of TRANSFER_SERVER_ONLY) {
     assert.ok(existsSync(new URL(file, FIXTURES)), `${file} is not a fixture`);
   }
+});
+
+function candidatesPayload(): { candidates: Record<string, unknown>[] } {
+  const value = fixture("reply-import-candidates.json");
+  const rows = value["candidates"];
+
+  assert.ok(Array.isArray(rows));
+
+  return { ...value, candidates: rows };
+}
+
+test("a candidate names the accounts whose folders hold its sessions", () => {
+  const [first] = readImportCandidates(candidatesPayload()).candidates;
+
+  assert.deepEqual(first?.accounts, ["Default", "Work"]);
+});
+
+test("a candidate from an older server has no account names", () => {
+  const old = candidatesPayload();
+
+  for (const row of old.candidates) {
+    delete row["accounts"];
+  }
+
+  assert.deepEqual(readImportCandidates(old).candidates[0]?.accounts, []);
 });

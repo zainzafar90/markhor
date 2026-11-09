@@ -8,6 +8,7 @@ use markhor_contract::session_scan::{FolderScan, ImportCandidate, ImportCandidat
 use markhor_contract::session_store::{SessionError, SessionStore};
 
 use crate::command::receipt::parse_uuid;
+use crate::import::accounts::{account_rows, labelled_stores};
 use crate::import::source::{host_name, with_sessions};
 use crate::op_error::OpError;
 use crate::project::paths::WorkspaceRoots;
@@ -16,16 +17,20 @@ use crate::server_app::App;
 /* rows returned; the rest are older */
 pub const CANDIDATE_CAP: usize = 200;
 
+pub const DEFAULT_ACCOUNT: &str = "Default";
+
+pub type Scanned = (Harness, String, FolderScan);
+
 /* folders gone or outside home cannot become projects */
 pub fn merge_candidates(
-    scans: Vec<(Harness, FolderScan)>,
+    scans: Vec<Scanned>,
     roots: &WorkspaceRoots,
     projects: &HashMap<String, ProjectId>,
 ) -> (Vec<ImportCandidate>, bool) {
     let mut merged: HashMap<String, ImportCandidate> = HashMap::new();
     let mut truncated = false;
 
-    for (harness, scan) in scans {
+    for (harness, account, scan) in scans {
         truncated |= scan.truncated;
 
         for folder in scan.folders {
@@ -42,7 +47,12 @@ pub fn merge_candidates(
                     harnesses: Vec::new(),
                     sessions: 0,
                     last_active_ms: 0,
+                    accounts: Vec::new(),
                 });
+
+            if !row.accounts.contains(&account) {
+                row.accounts.push(account.clone());
+            }
 
             if !row.harnesses.contains(&harness) {
                 row.harnesses.push(harness);
@@ -101,6 +111,26 @@ fn scan_or_skip(store: &dyn SessionStore) -> Result<Option<FolderScan>, SessionE
     }
 }
 
+/* default first; a broken folder fails */
+pub fn scan_sources(
+    default: &dyn SessionStore,
+    accounts: &[(String, Box<dyn SessionStore>)],
+) -> Result<Vec<(String, FolderScan)>, SessionError> {
+    let mut scans = Vec::new();
+
+    if let Some(scan) = scan_or_skip(default)? {
+        scans.push((DEFAULT_ACCOUNT.to_owned(), scan));
+    }
+
+    for (label, store) in accounts {
+        if let Some(scan) = scan_or_skip(store.as_ref())? {
+            scans.push((label.clone(), scan));
+        }
+    }
+
+    Ok(scans)
+}
+
 /* runs only when asked */
 pub async fn scan_candidates(app: &App) -> Result<ImportCandidates, OpError> {
     let mut scans = Vec::new();
@@ -114,9 +144,17 @@ pub async fn scan_candidates(app: &App) -> Result<ImportCandidates, OpError> {
             continue;
         }
 
-        if let Some(scan) = with_sessions(adapter, scan_or_skip).await? {
-            scans.push((harness, scan));
-        }
+        let rows = account_rows(app, harness).await?;
+        let found = with_sessions(adapter, move |store| {
+            scan_sources(store, &labelled_stores(harness, rows))
+        })
+        .await?;
+
+        scans.extend(
+            found
+                .into_iter()
+                .map(|(label, scan)| (harness, label, scan)),
+        );
     }
 
     let projects = live_project_paths(app).await?;

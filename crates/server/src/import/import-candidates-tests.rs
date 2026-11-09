@@ -1,3 +1,6 @@
+use markhor_adapter_fake::{FakeSession, FakeSessions};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_import::{SessionReadiness, SessionRow};
 use markhor_contract::session_scan::SessionFolder;
 
 use super::*;
@@ -31,6 +34,7 @@ fn one_folder_seen_by_two_agents_is_one_candidate() {
     let scans = vec![
         (
             Harness::Claude,
+            DEFAULT_ACCOUNT.to_owned(),
             scan(
                 vec![
                     folder(&app, 2, 100),
@@ -43,6 +47,7 @@ fn one_folder_seen_by_two_agents_is_one_candidate() {
         ),
         (
             Harness::Codex,
+            DEFAULT_ACCOUNT.to_owned(),
             scan(vec![folder(&home.join("app-link"), 1, 200)], false),
         ),
     ];
@@ -73,7 +78,11 @@ fn rows_past_the_cap_are_dropped_and_flagged() {
         })
         .collect();
     let (rows, truncated) = merge_candidates(
-        vec![(Harness::Claude, scan(folders, false))],
+        vec![(
+            Harness::Claude,
+            DEFAULT_ACCOUNT.to_owned(),
+            scan(folders, false),
+        )],
         &roots,
         &HashMap::new(),
     );
@@ -81,4 +90,67 @@ fn rows_past_the_cap_are_dropped_and_flagged() {
     assert_eq!(rows.len(), CANDIDATE_CAP);
     assert!(truncated);
     assert_eq!(rows[0].title, format!("p{CANDIDATE_CAP}"));
+}
+
+fn fake_with(folders: &[(&Path, u64)]) -> FakeSessions {
+    let store = FakeSessions::default();
+
+    for (at, (path, modified)) in folders.iter().enumerate() {
+        store.add(FakeSession {
+            row: SessionRow {
+                native_session_id: NativeSessionId(format!("s{at}")),
+                title: String::new(),
+                preview: None,
+                modified_ms: *modified,
+                size_bytes: 1,
+                maybe_open: false,
+                readiness: SessionReadiness::Ready,
+                conversation_id: None,
+            },
+            folder: path.to_path_buf(),
+            tail: Err(SessionError::NotFound),
+        });
+    }
+
+    store
+}
+
+#[test]
+fn every_account_folder_is_scanned_and_each_candidate_names_its_accounts() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = std::fs::canonicalize(dir.path()).unwrap();
+    let roots = WorkspaceRoots::resolve(&home, None).unwrap();
+    let (shared, only_work, only_home) = (home.join("shared"), home.join("work"), home.join("own"));
+
+    for folder in [&shared, &only_work, &only_home] {
+        std::fs::create_dir_all(folder).unwrap();
+    }
+
+    let default = fake_with(&[(&shared, 10), (&only_home, 5)]);
+    let accounts: Vec<(String, Box<dyn SessionStore>)> = vec![
+        (
+            "Work".to_owned(),
+            Box::new(fake_with(&[(&shared, 30), (&only_work, 20)])),
+        ),
+        ("Spare".to_owned(), Box::new(fake_with(&[(&only_work, 1)]))),
+    ];
+    let scans: Vec<_> = scan_sources(&default, &accounts)
+        .unwrap()
+        .into_iter()
+        .map(|(label, scan)| (Harness::Claude, label, scan))
+        .collect();
+    let (rows, _) = merge_candidates(scans, &roots, &HashMap::new());
+    let named: Vec<_> = rows
+        .iter()
+        .map(|row| (row.title.as_str(), row.sessions, row.accounts.clone()))
+        .collect();
+
+    assert_eq!(
+        named,
+        [
+            ("shared", 2, vec!["Default".to_owned(), "Work".to_owned()]),
+            ("work", 2, vec!["Work".to_owned(), "Spare".to_owned()]),
+            ("own", 1, vec!["Default".to_owned()]),
+        ]
+    );
 }

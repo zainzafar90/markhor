@@ -30,6 +30,9 @@ pub struct ImportCandidate {
     pub sessions: u64,
     pub last_active_ms: u64,
     pub project_id: Option<ProjectId>,
+    /* labels of the accounts whose folders hold sessions */
+    #[serde(default)]
+    pub accounts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
