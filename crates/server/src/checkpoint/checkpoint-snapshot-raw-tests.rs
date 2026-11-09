@@ -59,3 +59,33 @@ async fn attributes_cannot_rewrite_the_bytes_a_snapshot_saves() {
         assert_eq!(saved, raw, "{name} was rewritten on the way in");
     }
 }
+
+#[tokio::test]
+async fn a_borrowed_index_never_keeps_normalized_blobs() {
+    let dir = tempfile::tempdir().unwrap();
+    let repo = dir.path().join("repo");
+
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q"]);
+    git(&repo, &["config", "user.email", "a@b.c"]);
+    git(&repo, &["config", "user.name", "a"]);
+    std::fs::write(repo.join(".gitattributes"), "*.txt text eol=lf\n").unwrap();
+    std::fs::write(repo.join("crlf.txt"), b"one\r\ntwo\r\n").unwrap();
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "-qm", "base"]);
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    git(&repo, &["status", "-s"]);
+
+    let store = ProjectStore::new(&dir.path().join("checkpoints"), ProjectId::new_v7());
+    let deadline = Deadline::after(Duration::from_secs(10));
+    let taken = capture(&store, ConversationId::new_v7(), &repo, deadline)
+        .await
+        .unwrap();
+    let spec = format!("{}:crlf.txt", taken.tree);
+    let saved = GitEnv::bare(store.dir())
+        .ok(&["cat-file", "blob", &spec], None, deadline)
+        .await
+        .unwrap();
+
+    assert_eq!(saved, b"one\r\ntwo\r\n");
+}

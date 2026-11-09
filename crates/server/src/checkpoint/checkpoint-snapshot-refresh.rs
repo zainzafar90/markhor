@@ -10,8 +10,15 @@ pub struct Refreshed {
 }
 
 /* both walk the folder; run them together */
-pub async fn refresh(env: &GitEnv, prefix: Option<&str>, deadline: Deadline) -> Refreshed {
+pub async fn refresh(
+    env: &GitEnv,
+    prefix: Option<&str>,
+    rehash: &[&str],
+    deadline: Deadline,
+) -> Refreshed {
     let mut add = vec!["--literal-pathspecs", "add", "-u", "--ignore-errors"];
+
+    add.extend(rehash);
 
     add.extend(limit(prefix));
 

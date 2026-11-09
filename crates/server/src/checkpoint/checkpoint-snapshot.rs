@@ -73,12 +73,14 @@ pub async fn capture_in(
         guarded(&env, &index, &at, (borrowed, prefix), deadline).await?;
     }
 
-    let mut round = refresh(&env, prefix, deadline).await;
+    /* borrowed stat cache hides raw-byte changes */
+    let rehash: &[&str] = if borrowed { &["--renormalize"] } else { &[] };
+    let mut round = refresh(&env, prefix, rehash, deadline).await;
 
     /* split index points at files only checkout has */
     if borrowed && broke(&round.updated) {
         reseed(&env, &index, &at, deadline).await?;
-        round = refresh(&env, prefix, deadline).await;
+        round = refresh(&env, prefix, rehash, deadline).await;
     }
 
     let updated = round.updated?;
