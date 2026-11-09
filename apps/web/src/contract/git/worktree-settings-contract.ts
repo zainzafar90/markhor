@@ -1,4 +1,5 @@
 import { fail, readExact, readUuid } from "../contract-reader.ts";
+import { MERGE_METHODS, type MergeMethod } from "./git-action-contract.ts";
 import {
   CONVERSATION_MODES,
   type ConversationMode,
@@ -115,4 +116,33 @@ export function readSetProjectNewChats(value: unknown): SetProjectNewChats {
     start_in: chats.oneOf("start_in", CONVERSATION_MODES),
     base: chats.nullableStr("base"),
   };
+}
+
+/* null: remembered method, else repo default */
+export type ProjectMergeMethod = {
+  environment_id: string;
+  project_id: string;
+  method: MergeMethod | null;
+};
+
+export type SetProjectMergeMethod = { method: MergeMethod | null };
+
+export function readProjectMergeMethod(value: unknown): ProjectMergeMethod {
+  const fields = readExact(value, "project_merge_method", [
+    "environment_id",
+    "project_id",
+    "method",
+  ]);
+
+  return {
+    environment_id: readUuid(fields, "environment_id"),
+    project_id: readUuid(fields, "project_id"),
+    method: fields.nullableOneOf("method", MERGE_METHODS),
+  };
+}
+
+export function readSetProjectMergeMethod(value: unknown): SetProjectMergeMethod {
+  const fields = readExact(value, "set_project_merge_method", ["method"]);
+
+  return { method: fields.nullableOneOf("method", MERGE_METHODS) };
 }

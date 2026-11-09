@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::git::action_run::step;
 use crate::git::command::Tool;
+use crate::git::merge_setting::preferred;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
@@ -156,10 +157,11 @@ pub async fn options_for(
     store: &Store,
     dir: &Path,
     repo: &str,
+    project: Option<MergeMethod>,
 ) -> Result<GitMergeOptions, OpError> {
     let repo = read_repo(dir, repo).await?;
     let last = last_used(store, &repo.repo).await?;
-    let default = choose(&repo.allowed, None, last)?;
+    let default = choose(&repo.allowed, None, preferred(&repo.allowed, project, last))?;
 
     Ok(GitMergeOptions {
         allowed: repo.allowed,

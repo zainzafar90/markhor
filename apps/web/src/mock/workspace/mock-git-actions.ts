@@ -60,7 +60,7 @@ function mergePr(scene: Scene, body: GitMergeBody): ApiResult<GitActionReply> {
     return rejection(journal, "pr_head_moved", "the pull request has new commits");
   }
 
-  const method = chooseMockMethod(journal, body.method);
+  const method = chooseMockMethod(journal, body.method, scene.target.conversation.projectId);
 
   if (typeof method !== "string") {
     return method;

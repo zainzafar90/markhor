@@ -46,6 +46,7 @@ function MergeForm(props: { session: AppSession; worktree: WorktreeStatus }): Re
       </p>
       <MergeSplitButton
         conversationId={id}
+        projectId={worktree.project_id}
         reason={reason}
         busy={state.kind === "running" || state.kind === "done"}
         onMerge={(method) => {

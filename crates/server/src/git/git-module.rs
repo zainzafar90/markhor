@@ -53,6 +53,8 @@ pub mod merge_base;
 pub mod merge_method;
 #[path = "git-merge-pin.rs"]
 pub mod merge_pin;
+#[path = "git-merge-setting.rs"]
+pub mod merge_setting;
 #[path = "git-merge-verify.rs"]
 pub mod merge_verify;
 #[path = "git-message.rs"]
