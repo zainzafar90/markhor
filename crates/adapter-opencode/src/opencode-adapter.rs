@@ -80,7 +80,7 @@ impl Adapter for OpenCodeAdapter {
         }
     }
 
-    /* a kept run asks OpenCode where its turn ends */
+    /* kept run asks OpenCode where its turn ends */
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
         let Some(kept) = query.kept_run else {
             return Ok(Some(dropped_boundary(&query)));

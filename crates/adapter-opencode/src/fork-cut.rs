@@ -16,7 +16,7 @@ pub fn dropped_boundary(query: &CutQuery) -> String {
         .unwrap_or_else(|| prompt_message_id(query.drops_run))
 }
 
-/* the kept turn's end, so an unsent next run never blocks */
+/* kept turn's end; unsent next run never blocks */
 pub async fn cut_after_kept(
     server: Starting,
     query: &CutQuery,

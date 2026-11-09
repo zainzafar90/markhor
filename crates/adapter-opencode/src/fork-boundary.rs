@@ -88,7 +88,7 @@ async fn fork_after(source: &SessionApi, pin: &str) -> Result<SessionInfo, Strin
     Ok(forked)
 }
 
-/* a run's prompt id, else the ref OpenCode chose */
+/* run's prompt id, else OpenCode's chosen ref */
 pub fn later_ids(runs: &[RunId], refs: &[String]) -> Vec<String> {
     runs.iter()
         .map(|run| prompt_message_id(*run))
@@ -120,7 +120,7 @@ pub async fn open_session(
     Ok(api)
 }
 
-/* the first message after the turn ends, if any */
+/* first message after the turn ends, if any */
 pub fn boundary_after_turn(
     messages: &[Value],
     prompt: &str,
