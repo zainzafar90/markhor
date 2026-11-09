@@ -1,5 +1,3 @@
-use markhor_contract::adapter::TurnRequest;
-
 use super::{Advance, Session, reject};
 use crate::wire::{request_line, thread_line};
 
@@ -49,7 +47,7 @@ const UNREADABLE: [&str; 5] = [
 ];
 
 impl Session {
-    /* archived: unarchive once; lost: one fresh thread */
+    /* archived: unarchive once; lost: report it, no prompt sent */
     pub(super) fn resume_failed(&mut self, error: String) -> Advance {
         /* cuts never fall back to a fresh thread */
         if self.request.cut.is_some() {
@@ -72,15 +70,9 @@ impl Session {
             return reject(format!("codex thread/resume failed: {error}"));
         }
 
-        tracing::warn!(%error, "codex thread is gone; starting a fresh one");
-        self.fresh = true;
+        tracing::warn!(%error, "codex thread is gone; the server restarts it");
 
-        let fresh = TurnRequest {
-            resume: false,
-            ..self.request.clone()
-        };
-
-        Advance::OpenThread(vec![thread_line(&fresh, None)])
+        Advance::ResumeLost
     }
 
     /* the same resume line as the first try */

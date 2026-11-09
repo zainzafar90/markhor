@@ -1,5 +1,5 @@
 use markhor_contract::handoff::{Handoff, HandoffFacts};
-use markhor_contract::ids::BlobId;
+use markhor_contract::ids::{BlobId, BlockId};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::Connection;
 
@@ -8,6 +8,7 @@ use crate::handoff::brief::{Brief, Built};
 use crate::handoff::build::{Prepared, prepare};
 use crate::handoff::git_note::git_note;
 use crate::handoff::record::{divider_id, journal_handoff, read_brief, store_brief, stored_facts};
+use crate::history::block_write::block_exists;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
@@ -55,6 +56,17 @@ fn account_label(conn: &Connection, prepared: &Prepared) -> Result<Option<String
     Ok(find(conn, id)?.map(|row| row.label))
 }
 
+/* a restart after a lost resume writes a second divider */
+fn free_divider_id(conn: &Connection, scope: &RunScope) -> Result<BlockId, OpError> {
+    let first = divider_id(scope);
+
+    if !block_exists(conn, &first)? {
+        return Ok(first);
+    }
+
+    Ok(BlockId(format!("{}:fresh", first.0)))
+}
+
 /* a failed first attempt keeps its divider */
 fn resend(
     conn: &Connection,
@@ -98,7 +110,7 @@ pub fn with_brief(
         .map(|brief| store_brief(conn, scope.conversation_id, &brief.text))
         .transpose()?;
     let handoff = Handoff {
-        block_id: divider_id(scope),
+        block_id: free_divider_id(conn, scope)?,
         facts: facts(
             &prepared,
             brief.as_ref().zip(stored),

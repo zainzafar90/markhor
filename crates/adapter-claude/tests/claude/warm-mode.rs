@@ -29,7 +29,7 @@ pub(crate) async fn wait_marker(fake: &FakeClaude, marker: &str) {
     .unwrap();
 }
 
-fn finish_wake(fake: &FakeClaude) {
+pub(crate) fn finish_wake(fake: &FakeClaude) {
     std::fs::write(fake.log.join("wake-continue"), "continue").unwrap();
 }
 

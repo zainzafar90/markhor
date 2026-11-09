@@ -3,7 +3,6 @@ use std::sync::Arc;
 use markhor_contract::adapter::{
     AdapterEvent, AdapterNotes, ApprovalDecision, QuestionAnswer, TurnEndStatus,
 };
-use markhor_contract::run_end::RunNotice;
 use markhor_contract::warm::Parking;
 use tokio::sync::{mpsc, watch};
 
@@ -12,7 +11,7 @@ use crate::agent_process::Agent;
 use crate::drive::Outcome;
 use crate::ending::TurnEnd;
 use crate::parked_agent::ParkedClaude;
-use crate::process_owner::{ProcessOwner, Replacement, owned_restart};
+use crate::process_owner::{ProcessOwner, owned_restart};
 use crate::session_lost::{Respawn, lost_session};
 use crate::steer_inbox::SteerInbox;
 use crate::turn_input::TurnInput;
@@ -23,7 +22,7 @@ mod prompt;
 #[path = "turn-finish.rs"]
 mod finish;
 
-use finish::{finish, retire, send_end};
+use finish::{finish, report_lost, retire, send_end};
 use prompt::drive_prompt;
 
 pub struct TurnSetup {
@@ -50,12 +49,11 @@ type Channels = (
 
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
-        input:
-            TurnInput {
-                mut request,
-                content,
-                steers,
-            },
+        input: TurnInput {
+            request,
+            content,
+            steers,
+        },
         mut agent,
         parking,
         events,
@@ -70,8 +68,8 @@ pub async fn run_turn(setup: TurnSetup) {
     } = setup;
 
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
-    /* one fresh start after a lost session */
-    /* cuts never fall back to a fresh session */
+    /* a lost session is reported, never restarted here */
+    /* cuts never report a lost session */
     let mut may_restart = request.resume && request.cut.is_none();
     let mut inbox = SteerInbox::default();
 
@@ -109,17 +107,22 @@ pub async fn run_turn(setup: TurnSetup) {
         .await;
 
         let idle_drift = matches!(outcome, Outcome::ModeDrift) && !driver.carry.busy();
-        let lost = may_restart && !warm && lost_session(&outcome, &driver, &mut process).await;
+        let lost = !idle_drift
+            && may_restart
+            && !warm
+            && lost_session(&outcome, &driver, &mut process).await;
 
-        let replacement = match (idle_drift, lost) {
-            (true, _) => Replacement::ModeDrift,
-            (false, true) => Replacement::LostSession,
-            (false, false) => {
-                let parked = (&parking, &events, timeouts, notes);
+        if lost {
+            retire(process, &timeouts).await;
 
-                return finish(&request, process, driver, outcome, parked).await;
-            }
-        };
+            return report_lost(&events).await;
+        }
+
+        if !idle_drift {
+            let parked = (&parking, &events, timeouts, notes);
+
+            return finish(&request, process, driver, outcome, parked).await;
+        }
 
         may_restart = false;
         inbox = driver.steering.inbox;
@@ -137,17 +140,8 @@ pub async fn run_turn(setup: TurnSetup) {
             return send_end(&events, Some(end)).await;
         }
 
-        match owned_restart(process_owner.as_ref(), &respawn, &request, replacement).await {
-            Ok((fresh, spawned)) => {
-                let notice = AdapterEvent::Notice(RunNotice::context_lost());
-
-                if replacement == Replacement::LostSession && events.send(notice).await.is_err() {
-                    return;
-                }
-
-                request = fresh;
-                agent = spawned;
-            }
+        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
+            Ok(spawned) => agent = spawned,
             Err(error) => {
                 let end = TurnEnd::new(TurnEndStatus::Failed, Some(error.to_string()));
 

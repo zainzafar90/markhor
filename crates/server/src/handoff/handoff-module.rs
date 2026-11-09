@@ -18,6 +18,8 @@ pub mod dispatch;
 pub mod git_note;
 #[path = "handoff-key.rs"]
 pub mod key;
+#[path = "handoff-lost-resume.rs"]
+pub mod lost_resume;
 #[path = "handoff-pending.rs"]
 pub mod pending;
 #[path = "handoff-plan.rs"]

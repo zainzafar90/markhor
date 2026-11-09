@@ -145,6 +145,10 @@ pub async fn run_turn(setup: TurnSetup) {
     let end = match outcome {
         Outcome::Stopped(Stop::Turn(end)) => Some(end),
         Outcome::Stopped(Stop::Reject(end)) => Some(explained(end, None, &stderr).await),
+        Outcome::Stopped(Stop::Lost) => match events.send(AdapterEvent::ResumeLost).await {
+            Ok(()) => Some(TurnEnd::failed("the agent's thread is gone")),
+            Err(_) => None,
+        },
         Outcome::NoResult(reason) => {
             resolve_written(&mut driver, &timeouts).await;
 

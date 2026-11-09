@@ -37,50 +37,39 @@ async fn the_prompt_line_carries_the_run_id_as_its_uuid() {
 
 async fn lost_session_turn(how: &str) {
     let fake = fake("replay", "text-turn.jsonl");
-    let request = fake.request(true, None);
-    let stale = request.native_session_id.0.clone();
 
     fake.env("FAKE_CLAUDE_LOST", how);
 
-    let adapter = fake
-        .adapter(fast_timeouts())
-        .with_process_owner(std::sync::Arc::new(|_, _| {
-            let (sender, receiver) = tokio::sync::oneshot::channel();
-
-            sender.send(Ok(())).unwrap();
-
-            receiver
-        }));
-    let mut handle = markhor_contract::adapter::Adapter::start_turn(&adapter, request).unwrap();
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(true, None));
     let events = collect(&mut handle).await;
-    let notice = events
+    let lost = events
         .iter()
-        .position(|event| *event == AdapterEvent::Notice(RunNotice::context_lost()));
-    let started = events.iter().position(|event| {
-        matches!(event, AdapterEvent::SessionStarted { native_session_id, .. }
-            if native_session_id.0 != stale)
-    });
-    let args = fake.logged("args");
+        .position(|event| *event == AdapterEvent::ResumeLost);
 
-    assert!(notice.is_some() && notice < started, "{how}: {events:?}");
-    assert_eq!(fake.logged("spawns").lines().count(), 2, "one retry only");
-    assert!(args.contains("--session-id"), "the retry starts fresh");
-    assert!(!args.contains(&stale));
+    assert_eq!(lost, Some(events.len() - 2), "{how}: {events:?}");
+    assert_eq!(fake.logged("spawns").lines().count(), 1, "no retry here");
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AdapterEvent::SessionStarted { .. })),
+        "{how}: {events:?}"
+    );
+    assert!(!events.contains(&AdapterEvent::Notice(RunNotice::context_lost())));
     assert_eq!(
         ended(&events),
         &AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            error: None,
+            status: TurnEndStatus::Failed,
+            error: Some("the agent's session is gone".to_owned()),
         }
     );
 }
 
 #[tokio::test]
-async fn a_lost_session_on_stderr_restarts_fresh_once_with_a_notice() {
+async fn a_lost_session_on_stderr_is_reported_not_restarted() {
     lost_session_turn("stderr").await;
 }
 
 #[tokio::test]
-async fn a_lost_session_as_a_result_error_restarts_fresh_once_with_a_notice() {
+async fn a_lost_session_as_a_result_error_is_reported_not_restarted() {
     lost_session_turn("result").await;
 }

@@ -81,6 +81,7 @@ impl Driver {
             }
             Advance::TurnAccepted => self.native_turn().await,
             Advance::Reject(end) => Some(Outcome::Stopped(Stop::Reject(end))),
+            Advance::ResumeLost => Some(Outcome::Stopped(Stop::Lost)),
         }
     }
 

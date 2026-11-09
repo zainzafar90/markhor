@@ -83,6 +83,8 @@ pub enum AdapterEvent {
     Parked,
     /* shown in the chat as its own line */
     Notice(RunNotice),
+    /* proven: resume target gone, prompt unread; Ended follows */
+    ResumeLost,
     /* sent just before its Failed or Interrupted end */
     EndReason(EndReason),
     Ended {

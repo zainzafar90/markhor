@@ -8,39 +8,29 @@ use tokio::time::timeout;
 
 use crate::agent_process::Agent;
 use crate::launch::spawn_agent;
-use crate::session_lost::{Respawn, fresh_start};
+use crate::session_lost::Respawn;
 
 pub type ProcessOwner =
     Arc<dyn Fn(RunId, u32) -> oneshot::Receiver<Result<(), String>> + Send + Sync>;
 
 const OWNERSHIP_DEADLINE: Duration = Duration::from_secs(10);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Replacement {
-    LostSession,
-    ModeDrift,
-}
-
+/* a mode-drift replacement of the same run */
 pub async fn owned_restart(
     owner: Option<&ProcessOwner>,
     respawn: &Respawn,
     request: &TurnRequest,
-    replacement: Replacement,
-) -> Result<(TurnRequest, Agent), AdapterError> {
+) -> Result<Agent, AdapterError> {
     let Some(owner) = owner else {
         return Err(AdapterError::Spawn(
             "replacement process has no durable owner".into(),
         ));
     };
     let respawn = respawn.clone();
+    let run_id = request.run_id;
     let request = request.clone();
-    let (fresh, agent) = tokio::task::spawn_blocking(move || match replacement {
-        Replacement::LostSession => fresh_start(&respawn, &request),
-        Replacement::ModeDrift => {
-            let agent = spawn_agent(&respawn.binary, &request, respawn.config_root.as_deref())?;
-
-            Ok((request, agent))
-        }
+    let agent = tokio::task::spawn_blocking(move || {
+        spawn_agent(&respawn.binary, &request, respawn.config_root.as_deref())
     })
     .await
     .map_err(|error| AdapterError::Spawn(format!("replacement start failed: {error}")))??;
@@ -51,8 +41,8 @@ pub async fn owned_restart(
     };
 
     /* no replacement prompt before durable acknowledgment */
-    match timeout(OWNERSHIP_DEADLINE, owner(fresh.run_id, group)).await {
-        Ok(Ok(Ok(()))) => Ok((fresh, agent)),
+    match timeout(OWNERSHIP_DEADLINE, owner(run_id, group)).await {
+        Ok(Ok(Ok(()))) => Ok(agent),
         Ok(Ok(Err(error))) => Err(AdapterError::Spawn(error)),
         _ => Err(AdapterError::Spawn(
             "replacement ownership was not confirmed".into(),
