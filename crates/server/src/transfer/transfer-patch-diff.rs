@@ -125,7 +125,7 @@ pub async fn both_sections(
 
     let staged = diff_into(Diff {
         dir,
-        index: None,
+        index: Some(index),
         args: &staged_args,
         out,
         used: 0,
