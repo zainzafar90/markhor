@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::tests::{apply, git, marker, new_file, repo};
+use crate::op_error::OpError;
 
 fn stale_edit() -> &'static str {
     "diff --git a/log b/log\n--- a/log\n+++ b/log\n@@ -1 +1 @@\n-y\n+z\n"
@@ -80,4 +81,19 @@ async fn a_conflicting_unstaged_section_rolls_the_staged_one_back() {
 
     assert!(index.stdout.is_empty());
     assert!(apply(repo.path(), &new_file("fine")).await.is_ok());
+}
+
+#[tokio::test]
+async fn an_unknown_outcome_keeps_the_marker_through_undo() {
+    let repo = repo();
+    let scratch = repo.path().join(".git").join("markhor-apply");
+    let marker = marker(repo.path());
+    let cause = OpError::Persistence("git apply timed out".to_owned());
+
+    std::fs::write(&marker, "").unwrap();
+
+    let err = super::undo::undo(repo.path(), &scratch, &[], &marker, cause).await;
+
+    assert!(matches!(err, Err(OpError::Persistence(_))));
+    assert!(marker.exists());
 }
