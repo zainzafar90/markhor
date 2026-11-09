@@ -11,12 +11,6 @@ use crate::project_search::index_list::ListFailed;
 const ATTR_LIMIT: Duration = Duration::from_secs(30);
 const MAX_ATTR_BYTES: usize = 64 * 1024 * 1024;
 
-fn has_attributes(names: &[Vec<u8>]) -> bool {
-    names
-        .iter()
-        .any(|name| name == b".gitattributes" || name.ends_with(b"/.gitattributes"))
-}
-
 fn unset_paths(stdout: &[u8]) -> HashSet<&[u8]> {
     let mut fields = stdout.split(|byte| *byte == 0);
     let mut unset = HashSet::new();
@@ -99,12 +93,12 @@ async fn check_attr(root: &Path, names: &[Vec<u8>]) -> Result<Vec<u8>, ListFaile
     }
 }
 
-/* skipped unless a .gitattributes is listed */
+/* git alone knows every attribute source */
 pub async fn without_binary_attributes(
     root: &Path,
     names: Vec<Vec<u8>>,
 ) -> Result<Vec<Vec<u8>>, ListFailed> {
-    if !has_attributes(&names) {
+    if names.is_empty() {
         return Ok(names);
     }
 

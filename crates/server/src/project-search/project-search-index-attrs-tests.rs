@@ -49,3 +49,16 @@ async fn a_repo_without_attributes_lists_everything_without_the_extra_pass() {
 
     assert_eq!(list_paths(root).await.unwrap(), ["a.dat"]);
 }
+
+#[tokio::test]
+async fn attributes_kept_outside_the_listed_files_still_apply() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    git(root, &["init", "-q"]);
+    std::fs::write(root.join(".git/info/attributes"), "*.dat binary\n").unwrap();
+    std::fs::write(root.join("a.txt"), "needle\n").unwrap();
+    std::fs::write(root.join("b.dat"), "needle\n").unwrap();
+
+    assert_eq!(list_paths(root).await.unwrap(), ["a.txt"]);
+}
