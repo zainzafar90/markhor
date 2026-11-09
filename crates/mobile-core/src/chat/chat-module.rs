@@ -104,6 +104,8 @@ pub mod chat_live_discard_create;
 pub mod chat_live_download;
 #[path = "chat-live-files.rs"]
 pub mod chat_live_files;
+#[path = "chat-live-resume.rs"]
+pub mod chat_live_resume;
 #[path = "chat-live-load.rs"]
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
