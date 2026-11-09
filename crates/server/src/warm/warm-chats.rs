@@ -56,7 +56,12 @@ impl WarmChats {
         *lock(&self.settings)
     }
 
+    /* off keeps only background work, which is not a warm chat */
     pub fn warm_ids(&self) -> Vec<ConversationId> {
+        if !self.settings().enabled {
+            return Vec::new();
+        }
+
         let mut ids: Vec<ConversationId> = lock(&self.entries).keys().copied().collect();
 
         ids.sort();
