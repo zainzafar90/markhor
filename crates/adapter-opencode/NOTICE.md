@@ -39,6 +39,10 @@ does (`packages/provider-opencode/src/server/v2/adapter.ts`); ours keeps ids onl
 `apps/server/src/orchestration-v2/testkit/fixtures/opencode2_command/opencode_transcript.ndjson` and are used by
 `tests/opencode/opencode-commands.rs`.
 
+`src/command-files.rs` reads OpenCode's own command files for an idle adapter (`{command,commands}/**/*.md` in the global
+and `.opencode` folders, `command` entries in `opencode.json`) the way OpenCode does (anomalyco/opencode,
+`packages/core/src/config/plugin/command.ts` and `discovery.ts`, MIT License); not from T3 Code.
+
 `src/model-list-live.rs` reads `GET /api/model` for the chat's folder through the `location[directory]` query on the one
 shared server, as T3 Code's `model.list({ location })` does (`packages/provider-opencode/src/server/v2/adapter.ts`;
 recorded in `opencode2_command/opencode_transcript.ndjson`, used by `tests/opencode/model-folder.rs`).

@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 
+use crate::command_files::{global_config_dir, read_commands};
 use crate::http::{Endpoint, HttpError, Reply};
 use crate::server::ServerSlot;
 use crate::session_api::{SessionApi, success_json};
@@ -74,14 +75,14 @@ async fn list_commands(
     parse_commands(&success_json(&reply, "command list")?)
 }
 
-/* never starts a server; idle lists only compact */
+/* never starts a server; idle reads command files */
 pub fn probe_commands(
     server: &ServerSlot,
     cwd: &Path,
     limit: Duration,
 ) -> ProbeReply<Vec<AgentCommand>> {
     let Some(live) = server.running() else {
-        return probe_answer(Ok(vec![compact_command()]));
+        return probe_answer(Ok(read_commands(global_config_dir().as_deref(), cwd)));
     };
     let Ok(runtime) = Handle::try_current() else {
         return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));

@@ -52,6 +52,18 @@ async fn an_idle_adapter_lists_only_compact_and_starts_no_server() {
 }
 
 #[tokio::test]
+async fn an_idle_adapter_lists_project_command_files_and_starts_no_server() {
+    let fake = rig("text-turn");
+    let folder = fake.cwd.join(".opencode/command");
+
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("zz-ship.md"), "---\ndescription: Ship\n---\nx").unwrap();
+
+    assert!(names(&fake).await.contains(&"zz-ship".to_owned()));
+    assert!(!fake.log.join("requests.jsonl").exists());
+}
+
+#[tokio::test]
 async fn a_running_server_lists_its_commands_for_the_chat_folder() {
     let fake = rig("../t3/command-real");
     let adapter = fake.adapter(fast_timeouts());
