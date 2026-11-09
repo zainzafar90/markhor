@@ -33,7 +33,11 @@ pub async fn prepare(
 
     let caps = match handshake(conn, &spec.label, timeouts).await {
         Ok(caps) => caps,
-        Err(end) => return Err(end),
+        Err(end) => {
+            note_failure(learned, &end);
+
+            return Err(end);
+        }
     };
 
     learned.record(&caps);
@@ -55,6 +59,13 @@ pub async fn prepare(
     };
 
     configure(conn, spec, request, events, (opened, caps, timeouts)).await
+}
+
+/* a sign-in demand still reached the agent */
+fn note_failure(learned: &Learned, end: &TurnEnd) {
+    if let (true, Some(error)) = (end.reason.is_none(), end.error.as_deref()) {
+        learned.record_failure(error);
+    }
 }
 
 async fn configure(

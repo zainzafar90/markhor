@@ -97,6 +97,7 @@ impl AcpDirectory {
                 AcpAgentInfo {
                     id: id.clone(),
                     label: adapter.spec().label.clone(),
+                    status: Some(adapter.status()),
                     capabilities: Some(AcpAgentCapabilities {
                         steer: caps.steer,
                         fork: caps.fork,

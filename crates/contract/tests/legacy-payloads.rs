@@ -127,3 +127,10 @@ fn an_acp_agent_without_capabilities_still_parses() {
 
     assert_eq!(info.acp_agents[0].capabilities, None);
 }
+
+#[test]
+fn an_acp_agent_without_a_status_still_parses() {
+    let info: EnvironmentInfo = legacy("environment-before-acp-status");
+
+    assert_eq!(info.acp_agents[0].status, None);
+}

@@ -34,6 +34,7 @@ pub struct AgentCaps {
     pub auth_methods: Vec<AuthMethod>,
     /* agentInfo.name, as the agent reports itself */
     pub agent_name: Option<String>,
+    pub agent_version: Option<String>,
     /* initialize modes and models, kept on idle load */
     pub idle_load: Value,
 }
@@ -69,6 +70,10 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
         auth_methods: auth_methods(result),
         agent_name: result
             .pointer("/agentInfo/name")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        agent_version: result
+            .pointer("/agentInfo/version")
             .and_then(Value::as_str)
             .map(str::to_owned),
         idle_load: idle_load_state(result),

@@ -59,11 +59,32 @@ pub struct AcpAgentCapabilities {
     pub model_in_place: bool,
 }
 
-/* listing never exposes command or env */
+/* what the last launch showed; never probed */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AcpAgentReach {
+    Untried,
+    Reachable,
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AcpAgentStatus {
+    pub reach: AcpAgentReach,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure: Option<String>,
+}
+
+/* listing never exposes command, args or env */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AcpAgentInfo {
     pub id: AcpAgentId,
     pub label: String,
+    /* absent: older server */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<AcpAgentStatus>,
     /* absent: older server, nothing enabled */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<AcpAgentCapabilities>,
