@@ -14,7 +14,7 @@ export function ScheduleResumeButton(props: {
   }
 
   return (
-    <div className="schedule-resume">
+    <>
       {view.kind === "offer" ? (
         <button type="button" className="button small" disabled={view.pending} onClick={resume}>
           {view.pending ? "Scheduling…" : view.label}
@@ -39,6 +39,6 @@ export function ScheduleResumeButton(props: {
           {view.error}
         </span>
       )}
-    </div>
+    </>
   );
 }

@@ -51,7 +51,9 @@
   font-size: var(--text-sm);
 }
 
-.limit-end {
+.limit-row {
+  --limit-pill-height: 28px;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -60,7 +62,30 @@
   font-size: var(--text-sm);
 }
 
+.limit-row:empty {
+  display: none;
+}
+
+/* children join the one row */
+.limit-row .limit-end {
+  display: contents;
+}
+
+.limit-row .button.small {
+  min-height: 0;
+  height: var(--limit-pill-height);
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+}
+
 .limit-end-head {
+  order: -1;
   color: var(--tone-amber);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .limit-row {
+    --limit-pill-height: 36px;
+  }
 }

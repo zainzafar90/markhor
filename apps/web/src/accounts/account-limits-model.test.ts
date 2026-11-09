@@ -76,9 +76,9 @@ test("a reset that has passed is dropped so a stale reading is not shown as live
   assert.equal(limitChipLines(stale, NOW, "UTC")[0], "Claude Code · Work: 92%");
 });
 
-test("a usage-limit end on an account names it and its reset, and offers the other signed-in one", () => {
+test("a rate-limit end on an account names it and its reset, and offers the other signed-in one", () => {
   const view = limitEndView({
-    reason: "usage_limit",
+    reason: "rate_limit",
     chat: { harness: "claude", account: WORK },
     accounts: ACCOUNTS,
     limits: REPLY,
@@ -92,9 +92,22 @@ test("a usage-limit end on an account names it and its reset, and offers the oth
   });
 });
 
-test("no Continue is offered when the other account is signed out or unknown", () => {
+test("a usage-limit head leaves out the reset the resume button names", () => {
   const view = limitEndView({
     reason: "usage_limit",
+    chat: { harness: "claude", account: WORK },
+    accounts: ACCOUNTS,
+    limits: REPLY,
+    timeZone: "UTC",
+    now: NOW,
+  });
+
+  assert.equal(view?.head, "Limit reached on Work");
+});
+
+test("no Continue is offered when the other account is signed out or unknown", () => {
+  const view = limitEndView({
+    reason: "rate_limit",
     chat: { harness: "claude", account: WORK },
     accounts: [account(WORK, "Work", "signed_in"), account(PERSONAL, "Personal", "signed_out")],
     limits: REPLY,
