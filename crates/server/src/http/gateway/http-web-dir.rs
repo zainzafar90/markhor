@@ -7,9 +7,15 @@ use tower_http::services::{ServeDir, ServeFile};
 pub fn serve_web_dir(router: Router, web_dir: Option<&Path>) -> Router {
     match web_dir {
         Some(dir) => {
-            let index = ServeFile::new(dir.join("index.html"));
+            let index = ServeFile::new(dir.join("index.html"))
+                .precompressed_br()
+                .precompressed_gzip();
+            let files = ServeDir::new(dir)
+                .precompressed_br()
+                .precompressed_gzip()
+                .fallback(index);
 
-            router.fallback_service(ServeDir::new(dir).fallback(index))
+            router.fallback_service(files)
         }
         None => router,
     }

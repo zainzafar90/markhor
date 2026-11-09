@@ -181,3 +181,38 @@ async fn web_dir_is_served_with_spa_fallback() {
     assert_eq!(unknown_api.status, 404);
     assert_eq!(unknown_api.json::<ErrorReply>().error, ErrorCode::NotFound);
 }
+
+#[tokio::test]
+async fn web_dir_serves_precompressed_siblings() {
+    let dir = tempfile::tempdir().unwrap();
+    let web = tempfile::tempdir().unwrap();
+
+    std::fs::write(web.path().join("index.html"), "plain").unwrap();
+    std::fs::write(web.path().join("app.js"), "plain").unwrap();
+    std::fs::write(web.path().join("app.js.br"), "brotli").unwrap();
+    std::fs::write(web.path().join("app.js.gz"), "gzip").unwrap();
+
+    let server = TestServer::start_with(
+        dir.path(),
+        FakeAdapter::new(Barriers::new()),
+        vec![],
+        Some(web.path()),
+    );
+    let client = server.anonymous();
+    let brotli = client
+        .send("GET", "/app.js", &[("Accept-Encoding", "br, gzip")], None)
+        .await;
+    let gzip = client
+        .send("GET", "/app.js", &[("Accept-Encoding", "gzip")], None)
+        .await;
+    let plain = client
+        .send("GET", "/app.js", &[("Accept-Encoding", "identity")], None)
+        .await;
+
+    assert_eq!(brotli.body, "brotli");
+    assert_eq!(brotli.header("content-encoding"), Some("br"));
+    assert_eq!(gzip.body, "gzip");
+    assert_eq!(gzip.header("content-encoding"), Some("gzip"));
+    assert_eq!(plain.body, "plain");
+    assert_eq!(plain.header("content-encoding"), None);
+}
