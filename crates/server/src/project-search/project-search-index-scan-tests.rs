@@ -148,6 +148,22 @@ fn the_sink_can_stop_the_scan_and_a_cancel_flag_ends_it() {
 }
 
 #[test]
+fn a_cached_nonmatching_file_that_gains_a_match_is_found() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("a.txt"), "other\n").unwrap();
+
+    let index = index_of(dir.path(), &["a.txt"], 1 << 20);
+
+    std::fs::write(dir.path().join("a.txt"), "other\nneedle here\n").unwrap();
+
+    assert_eq!(
+        run(&index, dir.path(), "needle", None),
+        [("a.txt".to_owned(), 2)]
+    );
+}
+
+#[test]
 fn a_passed_deadline_ends_the_scan_as_timed_out() {
     let dir = tempfile::tempdir().unwrap();
 
