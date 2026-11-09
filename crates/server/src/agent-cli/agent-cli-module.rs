@@ -40,6 +40,8 @@ mod update_outcome;
 mod update_plan;
 #[path = "agent-cli-update-run.rs"]
 mod update_run;
+#[path = "agent-cli-update-saved.rs"]
+mod update_saved;
 #[path = "agent-cli-update-start.rs"]
 pub mod update_start;
 #[path = "agent-cli-update-state.rs"]

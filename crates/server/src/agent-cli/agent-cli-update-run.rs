@@ -8,6 +8,7 @@ use crate::agent_cli::run::run_streaming;
 use crate::agent_cli::spec::CliSpec;
 use crate::agent_cli::state::AgentCli;
 use crate::agent_cli::update_outcome::{Finish, decide, needs_reprobe};
+use crate::agent_cli::update_saved::save_update;
 use crate::agent_cli::update_state::Shared;
 use crate::journal::append::now;
 use crate::process::marker::read_start_marker_async;
@@ -70,8 +71,31 @@ async fn run_update(job: &UpdateJob) {
 
     tracing::info!(harness = job.spec.binary, outcome = ?done.outcome, "agent update ended");
     job.shared.finish(done, ended_at);
+    save_result(job).await;
     job.agent_cli.invalidate(job.spec.harness);
     job.agent_cli.scheduler.notify_one();
+}
+
+async fn save_result(job: &UpdateJob) {
+    let view = job.shared.view();
+    let harness = job.spec.harness;
+    let method = method_of(&job.command.program);
+    let saved = job
+        .agent_cli
+        .store
+        .write(move |tx| save_update(tx, harness, &method, &view))
+        .await;
+
+    if let Err(error) = saved {
+        tracing::error!(%error, harness = job.spec.binary, "update result not saved");
+    }
+}
+
+/* the program that ran: the agent itself, npm, brew */
+fn method_of(program: &Path) -> String {
+    program
+        .file_name()
+        .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
 
 /* a crash leaves this row for boot sweep */
