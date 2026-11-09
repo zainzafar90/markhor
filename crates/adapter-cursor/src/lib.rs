@@ -24,6 +24,8 @@ mod launcher;
 mod leader_exit;
 #[path = "cursor-normalize.rs"]
 mod normalize;
+#[path = "cursor-scope.rs"]
+mod scope;
 #[path = "stderr-drain.rs"]
 mod stderr_drain;
 #[path = "cursor-timeouts.rs"]

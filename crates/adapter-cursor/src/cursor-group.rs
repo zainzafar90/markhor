@@ -7,6 +7,7 @@ use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout};
 use tokio::time::timeout;
 
 use crate::leader_exit::{exited_unreaped, peek_exit};
+use crate::scope::Scope;
 use crate::timeouts::Timeouts;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +25,7 @@ pub struct ProcessGroup {
     exit: Option<ExitStatus>,
     /* closed on our death; launcher ends the group */
     pub(crate) owner: Option<PipeWriter>,
+    scope: Option<Scope>,
 }
 
 impl ProcessGroup {
@@ -42,7 +44,14 @@ impl ProcessGroup {
             owned: AtomicBool::new(true),
             exit: None,
             owner: Some(owner),
+            scope: None,
         })
+    }
+
+    pub fn with_scope(mut self, scope: Option<Scope>) -> Self {
+        self.scope = scope;
+
+        self
     }
 
     pub fn leader(&self) -> u32 {
@@ -115,6 +124,11 @@ impl ProcessGroup {
 
         /* the unreaped leader still pins the group id */
         self.kill();
+
+        if let Some(scope) = &self.scope {
+            scope.stop().await;
+        }
+
         self.reap(timeouts.kill_grace).await
     }
 
