@@ -13,7 +13,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::agent_command_routes::get_agent_commands;
-use crate::http::attachment_budget_gate::{UploadGate, reserve_upload};
+use crate::http::attachment_budget_gate::{UploadGate, limit_chunk_puts, reserve_upload};
 use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_copy, post_attachment_remove, put_attachment_content,
@@ -188,6 +188,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             move || async move { ApiError::new(Some(env), ErrorCode::NotFound, "no such route") },
         )
         .layer(from_fn_with_state(app.clone(), guard_api))
+        .layer(from_fn_with_state(app.clone(), limit_chunk_puts))
         .with_state(app);
 
     let router = Router::new().nest("/v1", open.merge(api));

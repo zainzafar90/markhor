@@ -7,6 +7,7 @@ use crate::sync::poison_lock::lock;
 
 pub const MUTATIONS_PER_MINUTE: f64 = 120.0;
 pub const PAIRING_LINKS_PER_10_MINUTES: f64 = 5.0;
+pub const CHUNK_PUTS_PER_MINUTE: f64 = 600.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Admission {
@@ -74,6 +75,10 @@ pub(in crate::access) fn mutations(now: Instant) -> Bucket {
     Bucket::new(MUTATIONS_PER_MINUTE, MUTATIONS_PER_MINUTE / 60.0, now)
 }
 
+fn chunk_puts(now: Instant) -> Bucket {
+    Bucket::new(CHUNK_PUTS_PER_MINUTE, CHUNK_PUTS_PER_MINUTE / 60.0, now)
+}
+
 fn pairing_links(now: Instant) -> Bucket {
     Bucket::new(
         PAIRING_LINKS_PER_10_MINUTES,
@@ -107,6 +112,13 @@ impl RateLimiter {
     pub fn for_pairing_links() -> Self {
         Self {
             bucket: Mutex::new(pairing_links(Instant::now())),
+        }
+    }
+
+    /* spent before auth, so roomy */
+    pub fn for_chunk_puts() -> Self {
+        Self {
+            bucket: Mutex::new(chunk_puts(Instant::now())),
         }
     }
 
