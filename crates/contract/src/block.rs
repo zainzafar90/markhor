@@ -44,7 +44,7 @@ pub struct BlockPage {
 pub struct ActiveRun {
     pub run_id: RunId,
     pub started_at: String,
-    /* its prompt is the block cmd:<id>; older servers omit it */
+    /* prompt block is cmd:<id>; older servers omit it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command_id: Option<CommandId>,
 }

@@ -34,7 +34,7 @@ pub async fn blocks_before(
     .await
 }
 
-/* one request; the prompt may be older than any loaded page */
+/* one request; prompt may predate loaded pages */
 pub async fn prompt_block(
     transport: &Transport,
     id: ConversationId,

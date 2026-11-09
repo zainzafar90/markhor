@@ -10,7 +10,7 @@ use crate::wire::wire_api_chat as api;
 const MAX_PROMPT_PAGES: usize = 4;
 
 impl ChatCtx {
-    /* the prompt may precede the tail; ask for it by id */
+    /* prompt may precede the tail; fetch by id */
     pub(crate) async fn find_prompt(self: &Arc<Self>) {
         let command = {
             let state = self.lock();

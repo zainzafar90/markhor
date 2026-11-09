@@ -8,7 +8,7 @@ use crate::store::handle::Store;
 
 const MAX_BLOCK_ID_LEN: usize = 256;
 
-/* scoped to the chat; another chat's block is not found */
+/* chat scoped; another chat's block is missing */
 pub async fn read_block(
     store: &Store,
     conversation_id: ConversationId,
