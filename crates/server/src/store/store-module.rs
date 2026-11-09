@@ -85,6 +85,8 @@ pub mod schema_schedule;
 pub mod schema_schedule_operation;
 #[path = "store-schema-run-retries.rs"]
 pub mod schema_run_retries;
+#[path = "store-schema-run-spawns.rs"]
+pub mod schema_run_spawns;
 #[path = "store-schema-scripts.rs"]
 pub mod schema_scripts;
 #[path = "store-schema-mcp-index.rs"]

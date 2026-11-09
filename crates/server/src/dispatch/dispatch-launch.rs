@@ -6,7 +6,7 @@ use markhor_contract::event::RunEndStatus;
 use tokio::sync::watch;
 
 use super::finish;
-use super::start::{check_turn, start_turn};
+use super::start::{check_turn, note_spawn_attempt, start_turn};
 use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::{Pumped, pump_events};
 use crate::dispatch::references::TurnInput;
@@ -109,6 +109,12 @@ pub(super) async fn launch(
         ctx.warm.start_failed(conversation_id, warmth).await;
 
         return settled(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
+    }
+
+    if let Err(outcome) = note_spawn_attempt(ctx, scope.run_id).await {
+        ctx.warm.start_failed(conversation_id, warmth).await;
+
+        return settled(ctx, scope, outcome).await;
     }
 
     ctx.barriers.reach(Point::AfterCeilingCheck).await;

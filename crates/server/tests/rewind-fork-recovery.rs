@@ -32,11 +32,11 @@ async fn a_fork_without_a_reported_session_never_reconciles_against_its_source()
             .status,
         201
     );
-    barriers.arm(Point::AfterClaim);
+    barriers.arm(Point::AfterCeilingCheck);
 
     let command = send_new(&client, copy, "[fake:reconcile=not_started] forked prompt").await;
 
-    reached(&barriers, Point::AfterClaim).await;
+    reached(&barriers, Point::AfterCeilingCheck).await;
     server.crash();
 
     let adapter = FakeAdapter::new(Barriers::new());
