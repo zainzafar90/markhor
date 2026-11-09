@@ -9,6 +9,7 @@ import { turnDiffsRun } from "./bench-turn-diffs.ts";
 import { activityRun } from "./bench-activity.ts";
 import { composerRun, type Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
+import { exitCodeOf } from "./bench-exit-code.ts";
 import { compareGroups } from "./bench-engine-runs.ts";
 import {
   closeLanes,
@@ -146,7 +147,7 @@ async function main(root: string): Promise<number> {
 
     console.log(`bench: wrote ${written.join(" and ")}`);
 
-    return rows.some((row) => row.verdict === "fail") ? 1 : 0;
+    return exitCodeOf(compared);
   } finally {
     await closeLanes(lanes);
   }

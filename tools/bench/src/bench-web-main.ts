@@ -1,6 +1,7 @@
 import { join } from "node:path";
 
 import type { Run } from "./bench-composer.ts";
+import { exitCodeOf } from "./bench-exit-code.ts";
 import { compareGroups } from "./bench-engine-runs.ts";
 import {
   closeLanes,
@@ -75,7 +76,7 @@ export async function mainWebOnly(options: BenchOptions): Promise<number> {
     logRows(compared.rows);
     console.log(`bench: wrote ${written.join(" and ")}`);
 
-    return compared.rows.some((row) => row.verdict === "fail") ? 1 : 0;
+    return exitCodeOf(compared);
   } finally {
     await closeLanes(lanes);
   }
