@@ -79,3 +79,63 @@ async fn plain_changes_are_not_mistaken_for_pointers() {
         Patch::Built { files: 1, .. }
     ));
 }
+
+fn git_out(dir: &Path, args: &[&str]) -> String {
+    let done = Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap();
+
+    String::from_utf8(done.stdout).unwrap()
+}
+
+#[tokio::test]
+async fn staged_and_unstaged_edits_come_back_where_they_were() {
+    let source = repo();
+    let path = source.path();
+
+    std::fs::write(path.join("a.txt"), "one\nstaged\n").unwrap();
+    std::fs::write(path.join("kept.txt"), "new\n").unwrap();
+    git(path, &["add", "a.txt", "kept.txt"]);
+    std::fs::write(path.join("a.txt"), "one\nstaged\nloose\n").unwrap();
+    std::fs::write(path.join("loose.txt"), "free\n").unwrap();
+
+    let before = git_out(path, &["status", "--porcelain"]);
+    let (built, bytes) = build(path).await;
+
+    assert!(matches!(built, Patch::Built { files: 3, .. }));
+    assert_eq!(git_out(path, &["status", "--porcelain"]), before);
+
+    let target = repo();
+    let scratch = target.path().join(".git").join("markhor-apply");
+
+    crate::transfer::patch_apply::apply_sealed(target.path(), &scratch, bytes)
+        .await
+        .unwrap();
+
+    assert_eq!(git_out(target.path(), &["status", "--porcelain"]), before);
+    assert_eq!(
+        git_out(target.path(), &["diff", "--cached"]),
+        git_out(path, &["diff", "--cached"])
+    );
+    assert_eq!(
+        std::fs::read_to_string(target.path().join("a.txt")).unwrap(),
+        "one\nstaged\nloose\n"
+    );
+}
+
+#[tokio::test]
+async fn a_patch_with_nothing_staged_has_no_section_mark() {
+    let repo = repo();
+
+    std::fs::write(repo.path().join("a.txt"), "two\n").unwrap();
+
+    let (_, bytes) = build(repo.path()).await;
+
+    assert!(
+        !String::from_utf8(bytes)
+            .unwrap()
+            .contains(super::super::patch_sections::UNSTAGED_MARK)
+    );
+}

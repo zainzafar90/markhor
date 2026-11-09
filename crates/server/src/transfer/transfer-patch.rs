@@ -7,7 +7,7 @@ use tokio::process::Command;
 use crate::git::command::{Tool, ToolError, command, run_command};
 use crate::git::redact::redact;
 use crate::op_error::OpError;
-use crate::transfer::patch_diff::{Diffed, diff_into};
+use crate::transfer::patch_diff::{Diffed, both_sections, copy_index};
 
 pub const STEP: Duration = Duration::from_secs(60);
 
@@ -28,7 +28,7 @@ pub fn on_index(dir: &Path, index: &Path, args: &[&str]) -> Command {
     git
 }
 
-async fn output(git: Command, label: &str) -> Result<Vec<u8>, OpError> {
+pub async fn output(git: Command, label: &str) -> Result<Vec<u8>, OpError> {
     let done = run_command(Tool::Git, git, label, STEP).await?;
 
     if !done.status.success() {
@@ -51,7 +51,11 @@ fn count_nul_paths(output: &[u8]) -> u64 {
         .count() as u64
 }
 
-async fn track_untracked(dir: &Path, index: &Path, list: &Path) -> Result<Option<u64>, OpError> {
+pub async fn track_untracked(
+    dir: &Path,
+    index: &Path,
+    list: &Path,
+) -> Result<Option<u64>, OpError> {
     let others = output(
         on_index(
             dir,
@@ -92,17 +96,9 @@ pub async fn build_patch(dir: &Path, scratch: &Path, out: &Path) -> Result<Patch
     tokio::fs::create_dir_all(scratch)
         .await
         .map_err(|error| OpError::Persistence(format!("patch scratch: {error}")))?;
-    output(
-        on_index(dir, &index, &["read-tree", "HEAD"]),
-        "git read-tree",
-    )
-    .await?;
+    copy_index(dir, &index).await?;
 
-    let diffed = match track_untracked(dir, &index, &list).await? {
-        None => Diffed::TooBig,
-        Some(_) => diff_into(dir, &index, out).await?,
-    };
-    let bytes = match diffed {
+    let bytes = match both_sections(dir, &index, &list, out).await? {
         Diffed::Bytes(bytes) => bytes,
         Diffed::TooBig => return Ok(Patch::TooBig),
         Diffed::LfsPointers => return Ok(Patch::LfsPointers),

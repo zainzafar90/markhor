@@ -38,6 +38,8 @@ pub mod inbox_blocks;
 pub mod machines;
 #[path = "transfer-moves.rs"]
 pub mod moves;
+#[path = "transfer-patch-sections.rs"]
+pub mod patch_sections;
 #[path = "transfer-patch.rs"]
 pub mod patch;
 #[path = "transfer-patch-apply.rs"]

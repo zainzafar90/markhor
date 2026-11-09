@@ -11,7 +11,7 @@ pub struct Candidate {
     pub has_branch: bool,
 }
 
-/* remotes holding the branch, else all; one repo or ask */
+/* branch holders first; one repo or ask */
 pub fn pick_remote(candidates: &[Candidate]) -> Result<String, String> {
     let holding: Vec<&Candidate> = candidates.iter().filter(|c| c.has_branch).collect();
     let pool: Vec<&Candidate> = match holding.is_empty() {
@@ -42,7 +42,7 @@ async fn has_branch(cwd: &Path, remote: &str, branch: &str) -> Result<bool, OpEr
     Ok(run(Tool::Git, cwd, &args, READ_STEP).await?.success)
 }
 
-/* Err: why none; reads remote names and urls only */
+/* Err: why none; names and urls only */
 pub async fn resolve_remote(cwd: &Path, branch: &str) -> Result<Result<String, String>, OpError> {
     let listed = git(cwd, &["remote"]).await?;
     let mut candidates = Vec::new();
