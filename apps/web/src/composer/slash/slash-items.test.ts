@@ -46,3 +46,9 @@ test("a subsequence of a name matches, below a plain substring", () => {
 test("no match closes the list", () => {
   assert.deepEqual(names([command("review")], "zzz"), []);
 });
+
+test("a skill query lists skills only, never commands or markhor rows", () => {
+  const agent = [command("review"), skill("pdf"), skill("deck")];
+
+  assert.deepEqual(names(agent, "", false), ["pdf", "deck"]);
+});

@@ -25,6 +25,7 @@ export function ComposerInput(props: {
         autoCapitalize="off"
         spellCheck={false}
         rows={1}
+        dir="auto"
         placeholder={props.placeholder}
         value={draft.text}
         role="combobox"

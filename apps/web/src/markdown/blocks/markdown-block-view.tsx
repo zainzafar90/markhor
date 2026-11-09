@@ -39,13 +39,17 @@ function ListView(props: { block: Extract<MdBlock, { kind: "list" }> }): ReactEl
 
   if (ordered) {
     return (
-      <ol className="md-list" start={start ?? undefined}>
+      <ol className="md-list" dir="auto" start={start ?? undefined}>
         {children}
       </ol>
     );
   }
 
-  return <ul className="md-list">{children}</ul>;
+  return (
+    <ul className="md-list" dir="auto">
+      {children}
+    </ul>
+  );
 }
 
 function renderBlocks(blocks: readonly MdBlock[]): ReactElement {
@@ -66,7 +70,7 @@ function BlockView(props: { block: MdBlock }): ReactElement {
   switch (block.kind) {
     case "paragraph": {
       return (
-        <p className="md-paragraph">
+        <p className="md-paragraph" dir="auto">
           <Inlines nodes={block.children} />
         </p>
       );
@@ -75,7 +79,7 @@ function BlockView(props: { block: MdBlock }): ReactElement {
       const Heading = `h${block.depth}` as const;
 
       return (
-        <Heading className={`md-heading md-h${block.depth}`}>
+        <Heading className={`md-heading md-h${block.depth}`} dir="auto">
           <Inlines nodes={block.children} />
         </Heading>
       );
@@ -85,7 +89,7 @@ function BlockView(props: { block: MdBlock }): ReactElement {
     }
     case "blockquote": {
       return (
-        <blockquote className="md-quote">
+        <blockquote className="md-quote" dir="auto">
           <MarkdownBlocks blocks={block.children} />
         </blockquote>
       );

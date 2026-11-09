@@ -1,8 +1,11 @@
-import type { ReactElement, ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
+
+import { selectConversation } from "../../conversations/use-selected-conversation.ts";
 
 import { FilePathLink, InlineCode, WithoutFileLinks } from "../../file-links/linked-text.tsx";
 import { previewTarget } from "../../preview/preview-address.ts";
 import { usePreviewOpener } from "../../preview/preview-opener.ts";
+import { chatLinkId } from "../parse/markdown-chat-link.ts";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
 import { FootnoteRef } from "../rich/rich-footnotes-view.tsx";
@@ -28,6 +31,24 @@ function ExternalLink(props: { href: string; children: ReactNode }): ReactElemen
         </button>
       )}
     </>
+  );
+}
+
+/* plain click opens in app; modified clicks keep the browser's */
+function ChatLink(props: { id: string; children: ReactNode }): ReactElement {
+  function onClick(event: MouseEvent): void {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return;
+    }
+
+    event.preventDefault();
+    selectConversation(props.id);
+  }
+
+  return (
+    <a className="md-link" href={`?c=${props.id}`} onClick={onClick}>
+      {props.children}
+    </a>
   );
 }
 
@@ -79,12 +100,17 @@ function InlineNode(props: { node: MdInline }): ReactNode {
       return <InlineCode text={node.text} />;
     }
     case "link": {
+      const chat = chatLinkId(node.href, window.location.href);
       const href = safeLinkHref(node.href);
       const children = (
         <WithoutFileLinks>
           <Inlines nodes={node.children} />
         </WithoutFileLinks>
       );
+
+      if (chat !== null) {
+        return <ChatLink id={chat}>{children}</ChatLink>;
+      }
 
       if (href === null) {
         return <FilePathLink href={node.href}>{children}</FilePathLink>;

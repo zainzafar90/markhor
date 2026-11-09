@@ -1,7 +1,8 @@
 /* start..end is the text a pick replaces */
 export type ComposerTrigger =
   | { kind: "slash"; query: string; start: number; end: number; atStart: boolean }
-  | { kind: "mention"; query: string; start: number; end: number };
+  | { kind: "mention"; query: string; start: number; end: number }
+  | { kind: "skill"; query: string; start: number; end: number };
 
 /* name characters only; "/usr/bin" never matches */
 const SLASH_NAME = /^[\p{L}\p{N}_:.-]*$/u;
@@ -91,6 +92,25 @@ function slashAt(text: string, caret: number): ComposerTrigger | null {
   };
 }
 
+/* "$name" at a word start; "a$b" and "$5.00" are not skills */
+function skillAt(text: string, caret: number): ComposerTrigger | null {
+  let start = caret;
+
+  while (start > 0 && !isSpace(text[start - 1])) {
+    start -= 1;
+  }
+
+  const query = text.slice(start + 1, caret);
+
+  if (text[start] !== "$" || !SLASH_NAME.test(query) || /^\d/.test(query)) {
+    return null;
+  }
+
+  const rest = /^[\p{L}\p{N}_:.-]*/u.exec(text.slice(caret))?.[0] ?? "";
+
+  return { kind: "skill", query, start, end: caret + rest.length };
+}
+
 /* spaces allowed: paths may hold them */
 function mentionAt(text: string, caret: number): ComposerTrigger | null {
   const lowest = Math.max(0, caret - MENTION_LOOKBACK);
@@ -144,5 +164,5 @@ export function findTrigger(
     return null;
   }
 
-  return slashAt(text, caret) ?? mentionAt(text, caret);
+  return slashAt(text, caret) ?? skillAt(text, caret) ?? mentionAt(text, caret);
 }

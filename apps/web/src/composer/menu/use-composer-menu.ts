@@ -92,7 +92,15 @@ function mentionOption(
   };
 }
 
-/* one menu for / and @; input focused */
+function menuTitle(trigger: ComposerTrigger | null): string {
+  if (trigger?.kind === "mention") {
+    return "Files and folders";
+  }
+
+  return trigger?.kind === "skill" ? "Skills" : "Commands";
+}
+
+/* one menu for /, $ and @; input focused */
 export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const { draft } = inputs;
   const trigger = draft.trigger;
@@ -110,6 +118,11 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
       (item) => slashOption(item, trigger, inputs),
     );
     note = options.length > 0 || trigger.query === "" ? agent.note : null;
+  } else if (trigger?.kind === "skill") {
+    /* not at start: skills only */
+    options = slashItems(agent.commands, trigger.query, false).map((item) =>
+      slashOption(item, trigger, inputs),
+    );
   } else if (trigger?.kind === "mention") {
     options = mention.entries.map((entry) => mentionOption(entry, trigger, draft));
     note = mention.note;
@@ -123,7 +136,7 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
     open: options.length > 0,
     visible: trigger !== null && (options.length > 0 || note !== null),
     waiting: trigger?.kind === "mention" && mention.waiting && options.length === 0,
-    title: trigger?.kind === "mention" ? "Files and folders" : "Commands",
+    title: menuTitle(trigger),
     query: trigger?.query ?? "",
     listId,
     options,
