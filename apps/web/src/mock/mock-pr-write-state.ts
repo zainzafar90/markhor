@@ -104,6 +104,7 @@ export function applyOverlay(journal: MockJournal, number: number, scene: Scene)
       title: overlay.title ?? header.title,
       body: overlay.body ?? header.body,
       state: overlay.state ?? header.state,
+      auto_merge: overlay.autoMerge || header.auto_merge,
     },
     checks: overlay.rerun
       ? {

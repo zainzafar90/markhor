@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 import { isRovingKey, rovingIndex } from "../ui/roving-keys.ts";
 import "./pane-header-overflow.css";
 
-export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
+export function HeaderOverflow(props: { children: ReactNode; label: string }): ReactElement {
   const root = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
@@ -93,16 +93,14 @@ export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
         });
       }}
     >
-      <summary ref={trigger} className="icon-button" aria-label="More chat actions">
+      <summary ref={trigger} className="icon-button" aria-label={props.label}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <circle cx="3" cy="8" r="1.5" fill="currentColor" />
           <circle cx="8" cy="8" r="1.5" fill="currentColor" />
           <circle cx="13" cy="8" r="1.5" fill="currentColor" />
         </svg>
       </summary>
-      <div className="header-action-list" role="group" aria-label="Chat actions">
-        {props.children}
-      </div>
+      <div className="header-action-list">{props.children}</div>
     </details>
   );
 }

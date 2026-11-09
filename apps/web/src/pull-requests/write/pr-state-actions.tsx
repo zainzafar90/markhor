@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import type { PrWrite } from "../../contract/git/pull-request-write-contract.ts";
 import { manageActions, type ManageAction } from "./pr-manage-model.ts";
@@ -20,56 +20,59 @@ const WRITES: Record<ManageAction, PrWrite> = {
   reopen: { kind: "open", open: true },
 };
 
-export function PrStateActions(props: { writer: PrWriter }): ReactElement | null {
+function useLocked(writer: PrWriter): boolean {
+  const scope = usePrScope();
+
+  return !prWriteAllowed(scope.online, writer.state.kind === "sending");
+}
+
+/* menu rows; close asks first */
+export function PrStateMenuItems(props: { writer: PrWriter; onAskClose(): void }): ReactElement {
   const scope = usePrScope();
   const { writer } = props;
-  const [confirming, setConfirming] = useState(false);
-  const actions = manageActions(scope.detail.header.state);
-  const locked = !prWriteAllowed(scope.online, writer.state.kind === "sending");
-
-  function run(action: ManageAction): void {
-    if (locked) {
-      return;
-    }
-
-    setConfirming(false);
-    void writer.send(WRITES[action], scope.head);
-  }
-
-  if (actions.length === 0) {
-    return null;
-  }
+  const locked = useLocked(writer);
 
   return (
     <>
-      {actions.map((action) => (
+      {manageActions(scope.detail.header.state).map((action) => (
         <button
           key={action}
           type="button"
-          className="button small"
+          className="icon-button"
+          aria-label={LABELS[action]}
           disabled={locked}
           title={scope.online ? undefined : `${scope.envLabel} is offline.`}
-          onClick={() => (action === "close" ? setConfirming(true) : run(action))}
-        >
-          {LABELS[action]}
-        </button>
+          onClick={() =>
+            action === "close" ? props.onAskClose() : void writer.send(WRITES[action], scope.head)
+          }
+        />
       ))}
-      {confirming && (
-        <div className="pr-manage-confirm" role="alertdialog" aria-label="Close pull request">
-          <p>Close pull request #{scope.number}? Nothing is merged, and you can reopen it later.</p>
-          <button type="button" className="button small" onClick={() => setConfirming(false)}>
-            Keep open
-          </button>
-          <button
-            type="button"
-            className="button small primary"
-            disabled={locked}
-            onClick={() => run("close")}
-          >
-            Close pull request
-          </button>
-        </div>
-      )}
     </>
+  );
+}
+
+export function PrCloseConfirm(props: { writer: PrWriter; onDone(): void }): ReactElement {
+  const scope = usePrScope();
+  const { writer } = props;
+  const locked = useLocked(writer);
+
+  return (
+    <div className="pr-manage-confirm" role="alertdialog" aria-label="Close pull request">
+      <p>Close pull request #{scope.number}? Nothing is merged, and you can reopen it later.</p>
+      <button type="button" className="button small" onClick={props.onDone}>
+        Keep open
+      </button>
+      <button
+        type="button"
+        className="button small primary"
+        disabled={locked}
+        onClick={() => {
+          props.onDone();
+          void writer.send(WRITES.close, scope.head);
+        }}
+      >
+        Close pull request
+      </button>
+    </div>
   );
 }

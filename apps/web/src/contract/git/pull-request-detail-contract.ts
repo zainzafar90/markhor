@@ -36,6 +36,7 @@ export type PrHeader = {
   head_sha: string;
   review: ReviewDecision | null;
   mergeable: Mergeable;
+  auto_merge: boolean;
   additions: number | null;
   deletions: number | null;
   changed_files: number | null;
@@ -88,6 +89,7 @@ function readHeader(value: unknown, path: string): PrHeader {
     "head_sha",
     "review",
     "mergeable",
+    "auto_merge",
     "additions",
     "deletions",
     "changed_files",
@@ -109,6 +111,7 @@ function readHeader(value: unknown, path: string): PrHeader {
     head_sha: header.str("head_sha"),
     review: header.nullableOneOf("review", REVIEW_DECISIONS),
     mergeable: header.oneOf("mergeable", MERGEABLE_STATES),
+    auto_merge: header.bool("auto_merge"),
     additions: header.nullableUint("additions"),
     deletions: header.nullableUint("deletions"),
     changed_files: header.nullableUint("changed_files"),

@@ -22,7 +22,7 @@ export function HeaderActions(props: {
   }
 
   return (
-    <HeaderOverflow>
+    <HeaderOverflow label="More chat actions">
       {props.children}
       {props.onFind && (
         <Tooltip label={withHint("Find in chat", findHint)}>

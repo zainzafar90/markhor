@@ -69,6 +69,7 @@ function header(number: number, over: Partial<PrHeader>): PrHeader {
     head_sha: DEFAULT_HEAD,
     review: null,
     mergeable: "unknown",
+    auto_merge: false,
     additions: 12,
     deletions: 3,
     changed_files: number === BIG_PR ? BIG_TOTAL : files.files.length,

@@ -10,7 +10,7 @@ use crate::pull_request::json::{Author, author_name, unreadable};
 use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
 
-const FIELDS: &str = "number,url,title,body,author,state,isDraft,headRefName,baseRefName,headRefOid,reviewDecision,mergeable,additions,deletions,changedFiles,updatedAt";
+const FIELDS: &str = "number,url,title,body,author,state,isDraft,headRefName,baseRefName,headRefOid,reviewDecision,mergeable,autoMergeRequest,additions,deletions,changedFiles,updatedAt";
 const TITLE_CAP: usize = 500;
 const BODY_CAP: usize = 64 * 1024;
 const NAME_CAP: usize = 255;
@@ -36,6 +36,8 @@ struct Raw {
     review: Option<String>,
     #[serde(default)]
     mergeable: Option<String>,
+    #[serde(rename = "autoMergeRequest", default)]
+    auto_merge: Option<serde_json::Value>,
     additions: Option<u32>,
     deletions: Option<u32>,
     #[serde(rename = "changedFiles")]
@@ -99,6 +101,7 @@ pub fn parse_header(text: &str, asked: u64) -> Result<PrHeader, PrFailure> {
         head_sha: raw.head,
         review: review_of(raw.review.as_deref()),
         mergeable: mergeable_of(raw.mergeable.as_deref()),
+        auto_merge: raw.auto_merge.is_some(),
         additions: raw.additions,
         deletions: raw.deletions,
         changed_files: raw.changed_files,

@@ -2,6 +2,7 @@
 
 mod support;
 
+use markhor_contract::pull_request_detail::PrDetail;
 use serde_json::{Value, json};
 
 use support::pr_writes::write_body;
@@ -105,6 +106,26 @@ async fn auto_merge_runs_pinned_to_the_head_and_turning_it_off_is_its_own_call()
             "gh pr merge 12 --disable-auto --repo zain/site".to_owned(),
         ]
     );
+}
+
+#[tokio::test]
+async fn the_detail_header_reports_whether_auto_merge_is_on() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+
+    let before: PrDetail = world.get("/12").await.json();
+
+    send(
+        &world,
+        json!({ "kind": "auto_merge", "enabled": true, "method": "squash" }),
+    )
+    .await;
+
+    let on: PrDetail = world.get("/12").await.json();
+
+    assert!(!before.header.auto_merge);
+    assert!(on.header.auto_merge);
 }
 
 #[tokio::test]

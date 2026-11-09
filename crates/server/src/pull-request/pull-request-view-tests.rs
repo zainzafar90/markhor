@@ -22,6 +22,7 @@ fn view(overrides: &[(&str, &str)]) -> String {
         ("headRefOid", format!("\"{HEAD}\"")),
         ("reviewDecision", r#""APPROVED""#.to_owned()),
         ("mergeable", r#""MERGEABLE""#.to_owned()),
+        ("autoMergeRequest", "null".to_owned()),
         ("additions", "120".to_owned()),
         ("deletions", "14".to_owned()),
         ("changedFiles", "3".to_owned()),
@@ -50,7 +51,16 @@ fn a_full_view_reads_into_the_header_with_the_repo_from_its_url() {
         (header.additions, header.changed_files),
         (Some(120), Some(3))
     );
+    assert!(!header.auto_merge);
     assert_eq!(header.reason, None);
+}
+
+#[test]
+fn an_auto_merge_request_reads_as_on() {
+    let on = r#"{"enabledAt":"2026-10-26T08:00:00Z"}"#;
+    let header = parse_header(&view(&[("autoMergeRequest", on)]), 12).unwrap();
+
+    assert!(header.auto_merge);
 }
 
 #[test]

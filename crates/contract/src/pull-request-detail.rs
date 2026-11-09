@@ -22,6 +22,7 @@ pub struct PrHeader {
     pub head_sha: String,
     pub review: Option<ReviewDecision>,
     pub mergeable: Mergeable,
+    pub auto_merge: bool,
     pub additions: Option<u32>,
     pub deletions: Option<u32>,
     pub changed_files: Option<u32>,
