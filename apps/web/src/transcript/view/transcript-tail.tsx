@@ -33,9 +33,5 @@ export function TranscriptTail(props: {
     return null;
   }
 
-  return (
-    <div className="transcript-tail transcript-end" aria-hidden="true">
-      · · ·
-    </div>
-  );
+  return <div className="transcript-tail" />;
 }
