@@ -5,7 +5,7 @@ enum ChatImageDecode {
     /* bounds memory for a full-size photo */
     static let maxEdge = 2400
 
-    static func image(atPath path: String) -> UIImage? {
+    static func image(atPath path: String, maxEdge: Int = ChatImageDecode.maxEdge) -> UIImage? {
         let url = URL(fileURLWithPath: path) as CFURL
         let open = [kCGImageSourceShouldCache: false] as CFDictionary
 

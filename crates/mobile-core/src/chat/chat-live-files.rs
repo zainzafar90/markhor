@@ -2,6 +2,7 @@ use crate::chat::chat_live_source::{Source, clean_name};
 use std::sync::Arc;
 use std::time::Duration;
 
+use base64ct::{Base64, Encoding};
 use markhor_contract::attachment::{
     AttachmentKind, MAX_FILE_BYTES, MAX_IMAGE_BYTES, NewAttachment, UploadState,
 };
@@ -20,6 +21,7 @@ impl ChatCtx {
         source: Source,
         name: &str,
         mime: &str,
+        thumbnail: Option<Vec<u8>>,
     ) -> Result<String, CoreError> {
         let transport = self.pinned()?;
         let chat = self.chat_id()?;
@@ -65,7 +67,9 @@ impl ChatCtx {
             size,
             width: None,
             height: None,
-            thumbnail: None,
+            thumbnail: thumbnail
+                .filter(|_| image)
+                .map(|bytes| Base64::encode_string(&bytes)),
         };
         let sent = self.push(&transport, chat, id, &body, &source).await;
 
@@ -149,11 +153,11 @@ impl ChatCtx {
         let result = api::remove_attachment(&transport, id).await;
 
         self.lock().live.staged.remove(&id.to_string());
+        self.drop_draft_file(&id.to_string());
 
         match self.settle(&transport, result) {
             Err(CoreError::Rejected { status: 404, .. }) | Ok(_) => Ok(()),
             Err(error) => Err(error),
-        self.drop_draft_file(&id.to_string());
         }
     }
 }

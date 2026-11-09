@@ -80,7 +80,7 @@ private fun ChatContent(
     live: LiveComposers<ComposerModel>?,
 ) {
     val context = LocalContext.current
-    val actions = remember(chat) { ChatActions(chat.handle) }
+    val actions = remember(chat) { ChatActions(chat.handle, context.cacheDir) }
     val composer = remember(chat) {
         live?.acquire(ref.key, { it.rebind(chat, actions) }) { ComposerModel(chat, actions, appScope, context.applicationContext) }
             ?: ComposerModel(chat, actions, appScope, context.applicationContext)

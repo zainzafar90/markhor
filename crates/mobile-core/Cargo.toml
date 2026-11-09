@@ -30,6 +30,7 @@ url = "2"
 tracing.workspace = true
 uuid.workspace = true
 sha2.workspace = true
+base64ct.workspace = true
 markhor-contract = { path = "../contract" }
 pulldown-cmark = { version = "0.13.5", default-features = false }
 

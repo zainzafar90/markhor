@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import local.markhor.mobile.app.logFailure
 import local.markhor.mobile.app.userText
+import local.markhor.mobile.composer.THUMBNAIL_EDGE
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatHandle
@@ -24,7 +25,7 @@ import java.io.IOException
 private const val THUMBNAIL_BUDGET = 8L * 1024 * 1024
 
 /* core calls return Result; screens never crash */
-class ChatActions(private val handle: ChatHandle) {
+class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     private val thumbnails = BoundedCache<ImageBitmap>(THUMBNAIL_BUDGET) { it.width.toLong() * it.height * 4 }
 
     suspend fun loadOlder(): Result<Unit> = guard("load older") { handle.loadOlder() }
@@ -49,25 +50,31 @@ class ChatActions(private val handle: ChatHandle) {
     suspend fun switchAgent(agent: AgentKind, model: String?): Result<SwitchedAgent> =
         guard("switch agent") { handle.switchAgent(agent, model) }
 
-    suspend fun upload(path: String, name: String, mime: String): Result<String> =
-        guard("upload") { handle.uploadAttachmentFile(path, name, mime) }
+    suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> =
+        guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail) }
 
     suspend fun thumbnail(id: String): ImageBitmap? {
         thumbnails.get(id)?.let { return it }
 
-        return guard("thumbnail") { handle.attachmentBytes(id, true) }
-            .map { bytes -> withContext(Dispatchers.Default) { decodeThumbnail(bytes) } }
-            .getOrNull()
-            ?.also { thumbnails.put(id, it) }
+        val sent = guard("thumbnail") { handle.attachmentBytes(id, true) }
+        val image = when {
+            sent.isSuccess -> withContext(Dispatchers.Default) { decodeThumbnail(sent.getOrThrow()) }
+            sent.exceptionOrNull().isMissingThumbnail() -> image(id, cacheDir, THUMBNAIL_EDGE).getOrNull()
+            else -> null
+        }
+
+        return image?.also { thumbnails.put(id, it) }
     }
 
+    suspend fun fullImage(id: String, dir: File): Result<ImageBitmap> = image(id, dir, FULL_IMAGE_EDGE)
+
     /* the temp file is gone before this returns */
-    suspend fun fullImage(id: String, dir: File): Result<ImageBitmap> {
+    private suspend fun image(id: String, dir: File, edge: Int): Result<ImageBitmap> {
         val file = withContext(Dispatchers.IO) { File.createTempFile("view", ".img", dir) }
 
         try {
             return guard("save attachment") { handle.attachmentToFile(id, file.path) }
-                .mapCatching { withContext(Dispatchers.IO) { decodeFullImage(file) } ?: throw IOException("not an image") }
+                .mapCatching { withContext(Dispatchers.IO) { decodeFullImage(file, edge) } ?: throw IOException("not an image") }
         } finally {
             file.delete()
         }
@@ -99,3 +106,7 @@ class ChatActions(private val handle: ChatHandle) {
 }
 
 fun failureMessage(error: Throwable): String = (error as? CoreException)?.let(::userText) ?: "Something went wrong."
+
+/* images uploaded before thumbnails existed have none */
+private fun Throwable?.isMissingThumbnail(): Boolean =
+    this is CoreException.Rejected && status == 404.toUShort()

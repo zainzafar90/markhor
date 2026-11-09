@@ -1403,6 +1403,7 @@ dependencies = [
 name = "markhor-mobile"
 version = "0.1.0"
 dependencies = [
+ "base64ct",
  "futures",
  "markhor-adapter-fake",
  "markhor-contract",

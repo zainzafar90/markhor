@@ -25,15 +25,22 @@ fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatAct
     model.stage(item)
     scope.launch {
         val result = withContext(Dispatchers.IO) {
-            copyToCache(context, uri).mapCatching { file -> shrunk(context, file, picked, pickedMime) }
+            copyToCache(context, uri).mapCatching { file -> withThumbnail(shrunk(context, file, picked, pickedMime)) }
         }
-            .fold({ ready -> actions.upload(ready.file.path, ready.name, ready.mime).also { ready.file.delete() } }, { Result.failure(it) })
+            .fold(
+                { ready -> actions.upload(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
+                { Result.failure(it) },
+            )
 
         model.finish(item.localId, result)
     }
 }
 
-private class Ready(val file: File, val name: String, val mime: String)
+private class Ready(val file: File, val name: String, val mime: String, val thumbnail: ByteArray? = null)
+
+/* images carry a small preview for the chat row */
+private fun withThumbnail(ready: Ready): Ready =
+    if (ready.mime.startsWith("image/")) Ready(ready.file, ready.name, ready.mime, thumbnailJpeg(ready.file)) else ready
 
 /* over 5 MiB becomes a smaller jpeg */
 private fun shrunk(context: Context, file: File, name: String, mime: String): Ready {

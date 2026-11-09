@@ -27,8 +27,10 @@ extension ChatViewModel {
 
     private func upload(_ item: ComposerPickedItem, core: ChatCore) async throws -> String {
         switch item {
-        case .bytes(let data, let name, let mime): try await core.upload(bytes: data, name: name, mime: mime)
-        case .file(let url, let name, let mime): try await core.upload(path: url.path, name: name, mime: mime)
+        case .bytes(let data, let name, let mime):
+            try await core.upload(bytes: data, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(data: data) : nil)
+        case .file(let url, let name, let mime):
+            try await core.upload(path: url.path, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(url: url) : nil)
         }
     }
 }
