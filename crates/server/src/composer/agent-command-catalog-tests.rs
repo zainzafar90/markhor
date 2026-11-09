@@ -143,3 +143,25 @@ async fn a_list_pushed_during_a_probe_outlives_the_older_probe_answer() {
     );
     assert_eq!(fake.probes.commands_asked(), 1);
 }
+
+#[tokio::test]
+async fn a_list_pushed_while_a_cache_hit_holds_the_lock_is_not_stranded() {
+    let catalog = CommandCatalog::default();
+    let fake = FakeAdapter::new(Barriers::new());
+    let key = (Harness::Pi, None, PathBuf::from("/one"));
+
+    fake.probes.push_commands(ProbePlan::Answer(Ok(named("a"))));
+    ask(&catalog, &fake, "/one").await;
+
+    let held = catalog.slot(key.clone()).unwrap();
+    let guard = held.state.clone().lock_owned().await;
+
+    assert!(catalog.push(key, named("live")));
+    drop(guard);
+
+    assert_eq!(
+        ask(&catalog, &fake, "/one").await.commands,
+        Some(named("live"))
+    );
+    assert_eq!(fake.probes.commands_asked(), 1);
+}
