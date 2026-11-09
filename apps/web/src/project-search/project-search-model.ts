@@ -1,4 +1,5 @@
 import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
+import { mentionPath } from "../files/file-actions.ts";
 import { refLabel } from "../file-links/file-link-scan.ts";
 import type { SearchView } from "./project-search-store.ts";
 
@@ -27,9 +28,17 @@ export function flatHits(results: ProjectSearchResults | null): FlatHit[] {
   );
 }
 
-/* code ticks stop the colon reading as markup */
-export function insertSnippet(hit: FlatHit): string {
-  return `\`${refLabel({ path: hit.path, line: hit.line, endLine: null, column: null })}\``;
+/* code ticks stop the colon reading as markup; null: folder unknown */
+export function insertSnippet(hit: FlatHit, root: string | null): string | null {
+  const rootId = hit.rootId ?? null;
+
+  if (rootId !== null && root === null) {
+    return null;
+  }
+
+  const path = mentionPath(root, rootId, hit.path);
+
+  return `\`${refLabel({ path, line: hit.line, endLine: null, column: null })}\``;
 }
 
 export function folderLabel(root: string, machine: string): string {

@@ -8,6 +8,7 @@ const HIT = { key: "src/a.ts:12", path: "src/a.ts", line: 12, text: "x" };
 function context() {
   const seen: string[] = [];
   const ctx: OpenContext = {
+    root: "/p",
     openFile: (path, line) => seen.push(`viewer ${path}:${line}`),
     insert: (snippet) => seen.push(`insert ${snippet}`),
     openInEditor: async (ref) => {
@@ -32,6 +33,15 @@ test("insert adds path:line in code ticks and opens nothing", async () => {
 
   assert.equal(await runOpen("insert", HIT, ctx), null);
   assert.deepEqual(seen, ["insert `src/a.ts:12`"]);
+});
+
+test("insert of a reference hit waits for its folder instead of losing it", async () => {
+  const { seen, ctx } = context();
+  const hit = { ...HIT, rootId: "r1" };
+
+  assert.match((await runOpen("insert", hit, { ...ctx, root: null })) ?? "", /Still loading/);
+  assert.equal(await runOpen("insert", hit, { ...ctx, root: "/refs/lib" }), null);
+  assert.deepEqual(seen, ["insert `/refs/lib/src/a.ts:12`"]);
 });
 
 test("the editor path hands the line to the editor and returns its message", async () => {
