@@ -8,6 +8,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::name_bytes::restorable;
 use crate::checkpoint::restore_identity::identify_all;
 use crate::checkpoint::restore_rows::{TurnRange, load_range};
 use crate::checkpoint::restore_scope::validate_scope;
@@ -83,7 +84,7 @@ impl Checkpoints {
             .paths
             .iter()
             .cloned()
-            .partition(|path| !path.contains('\n'));
+            .partition(|path| restorable(path));
         let (start, last, now) = tokio::try_join!(
             entries(&bare, &range.target_tree, &paths, deadline),
             entries(&bare, &range.last_end_tree, &paths, deadline),
