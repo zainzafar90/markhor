@@ -120,6 +120,10 @@ export function statusNote(view: SearchView): Note | null {
     return null;
   }
 
+  if (results.files.length === 0 && status.kind === "ready" && results.partial) {
+    return { text: "The search was interrupted before it finished.", retry: true, error: false };
+  }
+
   if (results.files.length === 0 && status.kind === "ready") {
     return { text: `No matches for “${results.query}”.`, retry: false, error: false };
   }

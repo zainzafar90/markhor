@@ -98,7 +98,7 @@ impl Checkpoints {
 
         let _held = self.chat_lock(chat).lock_owned().await;
         let store = ProjectStore::new(&self.inner.root, project);
-        let _store = self.store_lock(&store).read_owned().await;
+        let _store = self.read_store(&store).await;
 
         barriers.reach(Point::AfterUndoHold).await;
         self.inner

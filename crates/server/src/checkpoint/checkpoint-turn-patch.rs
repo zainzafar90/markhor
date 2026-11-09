@@ -163,7 +163,7 @@ impl Checkpoints {
             .read(move |conn| load_span(conn, chat, from, until, &running))
             .await?;
         let store = ProjectStore::new(&self.inner.root, span.project);
-        let _store = self.store_lock(&store).read_owned().await;
+        let _store = self.read_store(&store).await;
         let deadline = Deadline::after(PATCH_BUDGET);
         let (to, env, _pin) = end_tree(&store, chat, &span.end, ask.tree.clone(), deadline).await?;
         let section = file_section(&env, &span.from_tree, &to, &ask)

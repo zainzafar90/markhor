@@ -49,11 +49,11 @@ impl Checkpoints {
     /* own task, so timeout never kills index fill */
     pub(super) async fn attempt(&self, job: Job, wait: Duration) -> Result<Done, CaptureFail> {
         let lock = self.chat_lock(job.chat);
-        let store_lock = self.store_lock(&job.store);
+        let this = self.clone();
         let chat = job.chat;
         let task = tokio::spawn(async move {
             let _held = lock.lock_owned().await;
-            let _store = store_lock.read_owned().await;
+            let _store = this.read_store(&job.store).await;
 
             run_job(job).await
         });

@@ -2,7 +2,7 @@ use std::io::{BufRead, BufReader};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::process::{Child, ChildStdout, Command, Stdio};
 
-use super::peer_held;
+use super::{Seen, peer_held, settle};
 use crate::preview::listener_check::{ListenerCheck, Verdict, system_reader};
 use crate::preview::sweep_ports::holds;
 use crate::process::marker::read_start_marker;
@@ -99,6 +99,27 @@ async fn a_connection_still_waiting_to_be_accepted_holds_once_accepted() {
     );
 
     drop(accept.join().unwrap());
+}
+
+fn scripted(script: Vec<Seen>) -> impl FnMut() -> std::future::Ready<Option<Seen>> {
+    let mut steps = script.into_iter();
+
+    move || std::future::ready(Some(steps.next().unwrap_or(Seen::Absent)))
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_connection_missed_by_one_scan_still_holds_once_seen() {
+    let read = scripted(vec![Seen::Absent, Seen::Absent, Seen::Held]);
+
+    assert_eq!(settle(read).await, Some(true));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_connection_never_seen_is_lost_only_at_the_deadline() {
+    let started = tokio::time::Instant::now();
+
+    assert_eq!(settle(scripted(vec![])).await, Some(false));
+    assert!(started.elapsed() >= super::ACCEPT_LIMIT);
 }
 
 #[tokio::test]
