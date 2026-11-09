@@ -25,7 +25,7 @@ pub struct ReconcileRequest {
     pub transcript_boundary: Option<u64>,
 }
 
-/* what an adapter needs to mark its history before a turn */
+/* what an adapter needs to mark history */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BoundaryAsk {
     pub native_session_id: NativeSessionId,

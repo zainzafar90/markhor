@@ -14,7 +14,7 @@ pub fn account_dirs(dirs: &PiDirs, config_dir: Option<&Path>) -> PiDirs {
     }
 }
 
-/* session file length now; 0 when pi has not written it yet */
+/* session file length; 0 before pi writes it */
 pub fn session_boundary(dirs: &PiDirs, ask: &BoundaryAsk) -> Option<u64> {
     let dirs = account_dirs(dirs, ask.config_dir.as_deref());
     let dir = dirs.session_dir(Path::new(&ask.cwd)).ok()?;

@@ -51,7 +51,7 @@ pub(super) async fn note_spawn_attempt(
         })
 }
 
-/* none: the adapter has no boundary, or reading it failed */
+/* none: no adapter boundary, or reading failed */
 async fn transcript_boundary(
     ctx: &Arc<Dispatcher>,
     harness: Harness,

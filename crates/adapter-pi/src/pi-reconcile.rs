@@ -45,7 +45,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
     };
 
     let boundary = request.transcript_boundary;
-    /* position replaces the clock once a boundary is known */
+    /* position replaces the clock once boundary known */
     let dispatched = boundary.map_or(dispatched, |_| ANY_TIME);
 
     match read_entries(&path, boundary) {
@@ -84,7 +84,7 @@ fn read_entries(path: &Path, boundary: Option<u64>) -> io::Result<Option<Vec<Ent
     Ok(Some(entries))
 }
 
-/* a cut inside a line drops that line's rest */
+/* a cut mid-line drops that line's rest */
 fn after_boundary(bytes: &[u8], boundary: Option<u64>) -> io::Result<&[u8]> {
     let Some(at) = boundary else {
         return Ok(bytes);
@@ -95,7 +95,7 @@ fn after_boundary(bytes: &[u8], boundary: Option<u64>) -> io::Result<&[u8]> {
         .and_then(|start| Some((start, bytes.get(start..)?)));
 
     let Some((start, rest)) = rest else {
-        /* the file shrank: it is not the one we marked */
+        /* file shrank: not the one we marked */
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "history shorter than boundary",

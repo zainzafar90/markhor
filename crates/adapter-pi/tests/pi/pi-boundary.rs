@@ -49,7 +49,7 @@ async fn a_clock_rollback_does_not_match_an_earlier_turns_answer() {
         Reconciled::NotStarted { .. }
     ));
 
-    /* the same prompt saved after the mark, with an earlier time */
+    /* same prompt after the mark, earlier time */
     let line = json!({ "type": "message", "message": {
         "role": "user", "content": "Say hello", "timestamp": 1,
     }});
