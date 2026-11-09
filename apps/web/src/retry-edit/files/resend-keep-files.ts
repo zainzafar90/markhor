@@ -43,6 +43,8 @@ function restoreRefused(
 
   if (saved.kind === "failed") {
     console.error("markhor: could not keep edit files staged", saved.error);
+    /* the kept intent still owns them */
+    deps.newFiles.take(readyRefs(taken).map((ref) => ref.attachment_id));
   }
 
   return saved.kind === "saved";
@@ -63,6 +65,7 @@ export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
     const mine = copies.current;
     const fresh = gate?.ids ?? [];
     let taken: Tile[] = [];
+    let intentOwns = false;
     const keeping = resendRewind(
       {
         api: deps.api,
@@ -71,7 +74,13 @@ export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
           copies.current = [];
           taken = newFiles.take(fresh);
         },
-        refused: () => restoreRefused(deps, taken, mine),
+        refused: () => {
+          const done = restoreRefused(deps, taken, mine);
+
+          intentOwns = !done;
+
+          return done;
+        },
       },
       deps.chat,
     );
@@ -84,8 +93,8 @@ export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
       { imagesAsFiles: deps.imagesAsFiles },
     );
 
-    /* refused: files are ours again, unless cancelled */
-    if (surelyNotDone(result) && !deps.cancelled() && copies.current.length === 0) {
+    /* refused: files return unless cancelled or kept */
+    if (surelyNotDone(result) && !deps.cancelled() && !intentOwns && copies.current.length === 0) {
       copies.current = mine;
     }
 

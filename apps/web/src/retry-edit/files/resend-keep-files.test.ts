@@ -27,9 +27,10 @@ const REFUSED: ApiResult<RewindReply> = {
 
 function setup(reply: ApiResult<RewindReply>, saved: "saved" | "failed" = "saved") {
   const staged = [NEW];
-  const seen: { stagedMidRequest: number; restored: Tile[] } = {
+  const seen: { stagedMidRequest: number; restored: Tile[]; staged: Tile[] } = {
     stagedMidRequest: -1,
     restored: [],
+    staged,
   };
   const newFiles = {
     gate: () => ({
@@ -39,6 +40,8 @@ function setup(reply: ApiResult<RewindReply>, saved: "saved" | "failed" = "saved
     take: (ids: readonly string[]) => staged.splice(0).filter((tile) => ids.includes(tile.id)),
     restore: (tiles: readonly Tile[]) => {
       seen.restored.push(...tiles);
+      /* adopt tracks tiles even when the save fails */
+      staged.push(...tiles);
 
       return saved === "saved"
         ? { kind: "saved" as const }
@@ -140,4 +143,24 @@ test("a refusal after cancel discards the new uploads instead of restoring", asy
   assert.deepEqual(seen.restored, []);
   assert.deepEqual(discarded, [NEW.id]);
   assert.equal(unsent.list("c-keep-3").length, 0);
+});
+
+test("a failed restore save leaves the files with the intent, not the editor", async () => {
+  const { newFiles, api, seen } = setup(REFUSED, "failed");
+  const copies = { current: ["copy-1"] };
+  const run = keepingFilesRewind({
+    api,
+    unsent: createUnsentStore(memoryStorage()),
+    chat: "c-keep-4",
+    copies,
+    newFiles,
+    cancelled: () => false,
+    discard: async () => {},
+    imagesAsFiles: false,
+  });
+
+  await run(REQUEST, "edited");
+
+  assert.deepEqual(seen.staged, []);
+  assert.deepEqual(copies.current, []);
 });
