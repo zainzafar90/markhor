@@ -1,8 +1,19 @@
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 
 /* actions that need an open chat */
-export function chatActionItems(chatOpen: boolean): PaletteItem[] {
+export function chatActionItems(chatOpen: boolean, canReopen: boolean): PaletteItem[] {
   return [
+    paletteItem(
+      "action:reopen-closed",
+      "Reopen closed panel",
+      [],
+      { kind: "action", action: "reopen-closed" },
+      {
+        disabled: !canReopen,
+        keywords: "undo close tab panel terminal diff files preview",
+        hint: canReopen ? "" : "Nothing closed",
+      },
+    ),
     paletteItem(
       "action:switch-model",
       "Switch model…",

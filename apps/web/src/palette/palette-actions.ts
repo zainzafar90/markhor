@@ -5,9 +5,9 @@ import { paletteItem, type PaletteItem } from "./palette-item.ts";
 export type ActionState = {
   hasProjects: boolean;
   panel: "open" | "closed" | "unavailable";
+  canReopen?: boolean;
   newChatKeys: string;
   projectSearchKeys: string;
-  /* the open chat, for files and scripts */
   chat: { envKey: string; conversationId: string; projectId: string | null } | null;
 };
 
@@ -168,7 +168,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
         keywords: "appearance colour color dark light",
       },
     ),
-    ...chatActionItems(chatOpen),
+    ...chatActionItems(chatOpen, state.canReopen === true),
     paletteItem(
       "action:toggle-panel",
       state.panel === "unavailable" ? "Toggle session panel" : panelLabel,

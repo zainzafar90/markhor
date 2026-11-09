@@ -35,7 +35,7 @@ export function paletteActionState(
         }
       : null;
 
-  return { hasProjects: inputs.hasProjects, panel, ...keys, chat };
+  return { hasProjects: inputs.hasProjects, panel, canReopen: inputs.canReopen, ...keys, chat };
 }
 
 /* scripts start through the panel's launcher */
@@ -99,6 +99,10 @@ export function paletteCommands(
         }
         case "toggle-panel": {
           inputs.togglePanel();
+          return;
+        }
+        case "reopen-closed": {
+          inputs.reopenClosed();
           return;
         }
         case "switch-model": {

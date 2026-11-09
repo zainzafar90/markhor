@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { rememberClosed, takeClosed, type ClosedPane } from "./closed-panes.ts";
+
 import {
   DEFAULT_MEMORY,
   nextPanelState,
@@ -48,10 +50,13 @@ export type PanelControls = {
   openTab(tab: PanelTab): void;
   closeTab(tab: PanelTab): void;
   close(): void;
+  canReopen: boolean;
+  reopenClosed(): void;
 };
 
 export function usePanelState(width: PanelWidth): PanelControls {
   const [state, setState] = useState(readState);
+  const [closed, setClosed] = useState<readonly ClosedPane[]>([]);
   const seen = seenAt(state, width);
 
   if (seen !== state) {
@@ -68,14 +73,45 @@ export function usePanelState(width: PanelWidth): PanelControls {
     setState(next);
   };
 
+  const pane = paneAt(seen, width);
+  const forget = (gone: ClosedPane): void => setClosed(rememberClosed(closed, gone));
+
+  function reopenClosed(): void {
+    const back = takeClosed(closed);
+
+    if (back === null) {
+      return;
+    }
+
+    setClosed(back.rest);
+
+    if (back.pane !== "panel") {
+      apply({ open: back.pane });
+    } else if (pane === "closed") {
+      apply("toggle");
+    }
+  }
+
   /* a phone has no keyboard column to toggle */
   useActionHotkey("panel.details", width === "phone" ? null : () => apply("toggle"));
+  useActionHotkey("panel.reopen", closed.length === 0 ? null : reopenClosed);
 
   return {
-    pane: paneAt(seen, width),
+    pane,
     togglePanel: () => apply("toggle"),
     openTab: (tab) => apply({ open: tab }),
-    closeTab: (tab) => apply({ close: tab }),
-    close: () => apply("close"),
+    closeTab: (tab) => {
+      forget(tab);
+      apply({ close: tab });
+    },
+    close: () => {
+      if (pane !== "closed") {
+        forget(pane);
+      }
+
+      apply("close");
+    },
+    canReopen: closed.length > 0,
+    reopenClosed,
   };
 }

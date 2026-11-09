@@ -19,6 +19,7 @@ export type ActionId =
   | "project-settings"
   | "new-worktree-chat"
   | "toggle-panel"
+  | "reopen-closed"
   | "switch-model"
   | "switch-agent"
   | "compact-context"
