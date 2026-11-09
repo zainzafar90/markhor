@@ -21,13 +21,11 @@ import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ProjectOption
-import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.LocalHaptics
 import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.TextKind
-import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.servers.ChatRef
@@ -83,12 +81,24 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         }
     }
 
+    LaunchedEffect(state.server, state.agent, state.projectId, state.load) {
+        if (state.load is NewChatLoad.Ready) {
+            followModels(model, state)
+        }
+    }
+
+    LaunchedEffect(state.server, state.projectId, state.load) {
+        if (state.load is NewChatLoad.Ready) {
+            followBranches(model, state)
+        }
+    }
+
     fun start() {
         val input = state.input() ?: return
         val server = state.server
 
         state.error = null
-        starter.begin(input) { model.createChat(server, it.projectId, it.agent, it.text) }
+        starter.begin(input) { model.createChat(server, it) }
     }
 
     /* picking a project picks its server */
@@ -145,35 +155,16 @@ private fun NewChatForm(state: NewChatState, start: () -> Unit) {
     val colors = Design.colors
 
     Column(
-        Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when (val load = state.load) {
             NewChatLoad.Loading -> ZText("Loading projects…", TextKind.Body, colors.muted)
             is NewChatLoad.Failed -> ZText(load.message, TextKind.Body, colors.failed)
             NewChatLoad.Ready -> {
-                Label("Project")
-                NewChatProjectRow(state)
-
-                if (state.agents.size > 1) {
-                    Label("Agent")
-                    NewChatAgentChips(state)
-                }
-
-                if (state.agents.isEmpty()) {
-                    ZText("Waiting for this server's agents…", TextKind.Meta, colors.muted)
-                }
-
-                Label("First message")
-                NewChatField(state)
-                state.error?.let { ZText(it, TextKind.Meta, colors.failed) }
-                ZButton(if (state.starting) "Starting…" else "Start", ButtonKind.Primary, start, Modifier.fillMaxWidth(), enabled = state.canStart)
+                state.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.padding(horizontal = 6.dp)) }
+                NewChatComposer(state, start)
             }
         }
     }
-}
-
-@Composable
-private fun Label(text: String) {
-    ZText(text, TextKind.MetaStrong, Design.colors.muted)
 }

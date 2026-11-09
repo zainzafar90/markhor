@@ -41,6 +41,7 @@ class NewChatState {
     var page by mutableStateOf<NewChatPage>(NewChatPage.Form)
     var lostServer by mutableStateOf<String?>(null)
     var baseNote by mutableStateOf<BaseNote?>(null)
+    val picks = NewChatPicks()
 
     val several: Boolean get() = groups.size > 1
 
@@ -85,7 +86,7 @@ class NewChatState {
         return held
     }
 
-    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text) }
+    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text, picks.modelId, picks.branch) }
 
     /* the first online server opens the sheet */
     fun loaded(found: List<ServerProjects>, first: ServerBinding, offered: List<AgentOption>) {
