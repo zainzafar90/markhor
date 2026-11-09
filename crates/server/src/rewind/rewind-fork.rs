@@ -8,6 +8,7 @@ use rusqlite::{Connection, params};
 use crate::conversation::create::{Stored, chat_event, reply};
 use crate::conversation::existing::find_existing;
 use crate::conversation::new_chat::{NewChat, insert};
+use crate::conversation::settings_stored::stored_settings;
 use crate::handoff::rewind_fork::{fork_agent, set_controls};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
@@ -114,6 +115,8 @@ fn create_fork(
         set_controls(tx, new_chat, controls)?;
     }
 
+    journal_inherited(tx, meta, new_chat, &at)?;
+
     let mut forked = Forked {
         source_conversation_id: chat,
         source_title: source.title.clone(),
@@ -143,6 +146,25 @@ fn create_fork(
         copied: forked.copied,
         truncated: forked.truncated,
     })
+}
+
+/* rebuild reads the inherited controls from this */
+fn journal_inherited(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    new_chat: ConversationId,
+    at: &str,
+) -> Result<(), OpError> {
+    let current = stored_settings(conn, new_chat)?.current;
+    let event = Event::ConversationSettingsChanged {
+        subagents: current.subagents,
+        default_model: current.default_model,
+        permission_mode: current.permission_mode,
+        plan: current.plan,
+        effort: current.effort,
+    };
+
+    append(conn, meta, at, chat_event(new_chat, event)).map(|_| ())
 }
 
 /* same folder, project, agent, model; own title */
