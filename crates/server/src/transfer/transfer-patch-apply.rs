@@ -158,7 +158,10 @@ pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Re
         stage_index(worktree, staged).await?;
     }
 
-    write_files(worktree, scratch, unstaged).await
+    match unstaged.is_empty() {
+        true => Ok(()),
+        false => write_files(worktree, scratch, unstaged).await,
+    }
 }
 
 async fn write_files(worktree: &Path, scratch: &Path, patch: &[u8]) -> Result<(), OpError> {

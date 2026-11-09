@@ -181,6 +181,16 @@ async fn non_utf8_numstat_paths_keep_every_byte() {
     assert_eq!(Path::new(&paths[0]).as_os_str().as_bytes(), b"link-\xff");
 }
 
+#[tokio::test]
+async fn a_staged_only_patch_applies_with_its_empty_unstaged_section() {
+    let repo = repo();
+    let sealed = format!("{}\nmarkhor-unstaged\n", new_file("staged.txt"));
+
+    apply(repo.path(), &sealed).await.unwrap();
+
+    assert!(repo.path().join("staged.txt").exists());
+}
+
 #[test]
 fn metadata_errors_other_than_missing_files_refuse_the_patch() {
     let repo = repo();
