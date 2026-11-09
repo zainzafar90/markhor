@@ -19,11 +19,11 @@ import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.SendResolution
 
-data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
+data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false, val isImage: Boolean = false)
 
 /* files of a refused send return to the composer */
 fun stagedAgain(files: List<AttachmentView>, nextId: () -> Long): List<Staged> =
-    files.map { Staged(nextId(), it.name, it.attachmentId) }
+    files.map { Staged(nextId(), it.name, it.attachmentId, isImage = it.isImage) }
 
 class ComposerModel(
     private var chat: ChatModel,
