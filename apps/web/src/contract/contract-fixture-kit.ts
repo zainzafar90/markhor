@@ -33,7 +33,10 @@ import { readGitBranchList, readGitStatusReply } from "./git/git-status-contract
 import { readPairClaim, readPairedDevice, readPeerList } from "./conversation/hub-contract.ts";
 import { CONVERSATION_OPTIONAL } from "./conversation/conversation-fixture-kit.ts";
 import { readModelsReply } from "./agent/model-list-contract.ts";
-import { PROJECT_SEARCH_READERS } from "./workspace/project-search-fixture-kit.ts";
+import {
+  PROJECT_SEARCH_OPTIONAL,
+  PROJECT_SEARCH_READERS,
+} from "./workspace/project-search-fixture-kit.ts";
 import { PULL_REQUEST_READERS } from "./git/pull-request-fixture-kit.ts";
 import { readEditCommand, readMoveCommand, readSteerQueued } from "./run/queue-edit-contract.ts";
 import {
@@ -187,6 +190,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...BOOKMARK_OPTIONAL,
   "reply-error-gh-rate-limited.json": ["reset_at"],
   ...FILE_OPTIONAL,
+  ...PROJECT_SEARCH_OPTIONAL,
   ...REWIND_OPTIONAL,
   ...CHAT_GROUP_OPTIONAL,
   ...SHARE_OPTIONAL,

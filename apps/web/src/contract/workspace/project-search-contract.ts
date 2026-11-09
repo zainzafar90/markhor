@@ -9,6 +9,8 @@ export type ProjectSearchFile = {
   hits: ProjectSearchHit[];
   more: number;
   more_capped: boolean;
+  /* reference folder id; absent: the chat folder */
+  root_id?: string;
 };
 
 export type ProjectSearchResults = {
@@ -36,14 +38,19 @@ function readHit(value: unknown, path: string): ProjectSearchHit {
 }
 
 function readFile(value: unknown, path: string): ProjectSearchFile {
-  const file = readExact(value, path, ["path", "hits", "more", "more_capped"]);
-
-  return {
+  const file = readExact(value, path, ["path", "hits", "more", "more_capped"], ["root_id"]);
+  const read: ProjectSearchFile = {
     path: file.str("path"),
     hits: file.list("hits").map((hit, index) => readHit(hit, `${path}.hits[${index}]`)),
     more: file.uint("more"),
     more_capped: file.bool("more_capped"),
   };
+
+  if (file.raw("root_id") !== undefined) {
+    read.root_id = file.str("root_id");
+  }
+
+  return read;
 }
 
 export function readProjectSearchResults(value: unknown): ProjectSearchResults {

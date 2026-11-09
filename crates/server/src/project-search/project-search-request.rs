@@ -20,6 +20,9 @@ pub struct SearchParams {
     pub regex: bool,
     #[serde(default, rename = "in")]
     pub within: Option<String>,
+    /* search the project's reference folders instead */
+    #[serde(default)]
+    pub refs: bool,
 }
 
 /* one line, max 256 chars, filter inside root */
@@ -82,6 +85,7 @@ mod tests {
             whole_word: false,
             regex: false,
             within: None,
+            refs: false,
         }
     }
 

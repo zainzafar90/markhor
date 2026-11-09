@@ -31,6 +31,8 @@ pub mod index_store;
 pub mod parse;
 #[path = "project-search-record-join.rs"]
 pub mod record_join;
+#[path = "project-search-references.rs"]
+pub mod references;
 #[path = "project-search-request.rs"]
 pub mod request;
 #[path = "project-search-run.rs"]

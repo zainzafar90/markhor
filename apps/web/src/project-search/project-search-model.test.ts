@@ -138,3 +138,14 @@ test("no match, a refusal and an offline answer each have their own words", () =
   assert.equal(offline?.retry, true);
   assert.match(statusNote(view({ status: { kind: "idle" }, results: null }))?.text ?? "", /Search/);
 });
+
+test("a reference folder's hit carries its root and never clashes with the chat folder's", () => {
+  const same = { path: "a.ts", hits: [{ line: 2, text: "go" }], more: 0, more_capped: false };
+  const hits = flatHits(
+    results({ files: [same, { ...same, root_id: "/home/zain/notes" }], capped: false }),
+  );
+
+  assert.equal(hits[0]?.rootId, undefined);
+  assert.equal(hits[1]?.rootId, "/home/zain/notes");
+  assert.equal(new Set(hits.map((hit) => hit.key)).size, 2);
+});

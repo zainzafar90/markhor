@@ -21,7 +21,7 @@ import "../styles/project-search.css";
 type ProjectSearchDialogProps = {
   envKey: string;
   conversationId: string;
-  onOpenFile(path: string, line: number | null): void;
+  onOpenFile(path: string, line: number | null, rootId?: string): void;
   onClose(): void;
 };
 
@@ -94,13 +94,13 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
         insertIntoComposer(props.conversationId, snippet);
         props.onClose();
       },
-      openInEditor: (ref) =>
+      openInEditor: (ref, rootId) =>
         openFileInEditor({
           envKey: props.envKey,
-          root: results.root,
+          root: rootId ?? results.root,
           ref,
           storage: deviceStorage(),
-          read: (path) => session.api.readFile(props.conversationId, path),
+          read: (path) => session.api.readFile(props.conversationId, path, rootId ?? null),
           navigate: (url) => window.location.assign(url),
           copy: copyText,
         }),
