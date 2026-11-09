@@ -1,14 +1,18 @@
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
+use super::Seen;
+
 const PROC_PIDFDSOCKETINFO: libc::c_int = 3;
 const SOCKINFO_TCP: i32 = 2;
+const TCPS_LISTEN: i32 = 1;
 const TCPS_ESTABLISHED: i32 = 4;
 const INI_IPV4: u8 = 1;
 /* sys/proc_info.h: socket_fdinfo, read by offset */
 const KIND: usize = 256;
 const FPORT: usize = 264;
 const LPORT: usize = 268;
+const QLEN: usize = 194;
 const VFLAG: usize = 288;
 const FADDR: usize = 296;
 const LADDR: usize = 312;
@@ -113,12 +117,26 @@ fn socket_info(pid: libc::c_int, fd: libc::c_int) -> Result<Option<Vec<u8>>, io:
     }
 }
 
-fn holds_connection(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) -> io::Result<bool> {
+/* completed connections the listener has not accepted yet */
+fn queued_on(buffer: &[u8], upstream: SocketAddr) -> bool {
+    let waiting = buffer
+        .get(QLEN..QLEN + 2)
+        .is_some_and(|bytes| i16::from_ne_bytes([bytes[0], bytes[1]]) > 0);
+
+    buffer.len() >= SOCKET_INFO_BYTES
+        && word(buffer, KIND) == Some(SOCKINFO_TCP)
+        && word(buffer, STATE) == Some(TCPS_LISTEN)
+        && port(buffer, LPORT) == Some(upstream.port())
+        && waiting
+}
+
+fn sees(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) -> io::Result<Seen> {
     let fds = match socket_fds(pid) {
         Ok(fds) => fds,
-        Err(error) if gone(&error) => return Ok(false),
+        Err(error) if gone(&error) => return Ok(Seen::Absent),
         Err(error) => return Err(error),
     };
+    let mut seen = Seen::Absent;
 
     for fd in fds {
         let Some(buffer) = socket_info(pid, fd)? else {
@@ -131,11 +149,15 @@ fn holds_connection(pid: libc::c_int, ours: SocketAddr, upstream: SocketAddr) ->
                 && remote.ip().to_canonical() == ours.ip().to_canonical()
                 && remote.port() == ours.port()
         }) {
-            return Ok(true);
+            return Ok(Seen::Held);
+        }
+
+        if queued_on(&buffer, upstream) {
+            seen = Seen::Queued;
         }
     }
 
-    Ok(false)
+    Ok(seen)
 }
 
 fn children(pid: libc::c_int) -> io::Result<Vec<libc::c_int>> {
@@ -155,19 +177,22 @@ fn children(pid: libc::c_int) -> io::Result<Vec<libc::c_int>> {
 }
 
 /* held by approved process or its child */
-pub fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Result<bool, String> {
+pub fn peer_held(pid: u32, ours: SocketAddr, upstream: SocketAddr) -> Result<Seen, String> {
     let pid = libc::c_int::try_from(pid).map_err(|error| error.to_string())?;
     let read = |error: io::Error| format!("cannot read sockets of process {pid}: {error}");
+    let mut seen = sees(pid, ours, upstream).map_err(read)?;
 
-    if holds_connection(pid, ours, upstream).map_err(read)? {
-        return Ok(true);
+    if seen == Seen::Held {
+        return Ok(seen);
     }
 
     for child in children(pid).map_err(read)? {
-        if holds_connection(child, ours, upstream).map_err(read)? {
-            return Ok(true);
+        match sees(child, ours, upstream).map_err(read)? {
+            Seen::Held => return Ok(Seen::Held),
+            Seen::Queued => seen = Seen::Queued,
+            Seen::Absent => {}
         }
     }
 
-    Ok(false)
+    Ok(seen)
 }
