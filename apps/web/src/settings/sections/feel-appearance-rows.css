@@ -1,0 +1,9 @@
+.feel-slider {
+  width: 9rem;
+  accent-color: var(--accent);
+}
+
+.feel-slider:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

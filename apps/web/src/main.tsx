@@ -10,6 +10,7 @@ import { inMacApp } from "./shell/shell-bridge.ts";
 import { hydrateShortcutFile } from "./settings/shortcuts-file-mirror.ts";
 import { SHORTCUTS_KEY } from "./shortcuts/shortcut-storage.ts";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
+import { applyPanelMotion } from "./feel/feel-panel-motion.ts";
 import { applySavedRoundness } from "./theme/roundness-store.ts";
 import { applySavedTheme } from "./theme/use-theme-choice.ts";
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -18,6 +19,7 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/tokens.css";
+import "./styles/panel-motion.css";
 import "./styles/base.css";
 import "./styles/buttons.css";
 import "./styles/ui-controls.css";
@@ -85,6 +87,7 @@ if (inMacApp()) {
 
 applySavedTheme();
 applySavedRoundness();
+applyPanelMotion(document.documentElement);
 followVisualViewport();
 
 const root = document.getElementById("root");

@@ -13,6 +13,7 @@ import { themeStore } from "../../theme/theme-store.ts";
 import { useNamedThemes } from "../../theme/use-named-themes.ts";
 import { useThemeState } from "../../theme/use-theme-choice.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+import { ContrastRow, PanelMotionRow } from "./feel-appearance-rows.tsx";
 import { TerminalFontRow } from "./terminal-font-row.tsx";
 
 const ThemeMoreDialog = lazy(() =>
@@ -116,6 +117,8 @@ export function AppearanceSection(): ReactElement {
       <SettingsGroup>
         <ThemeRows onDialog={setDialog} />
         <RoundnessRow />
+        <ContrastRow />
+        <PanelMotionRow />
         <TerminalFontRow />
       </SettingsGroup>
       <Suspense fallback={null}>

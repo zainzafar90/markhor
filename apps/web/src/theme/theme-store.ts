@@ -1,3 +1,4 @@
+import { applyContrast } from "../feel/feel-contrast-apply.ts";
 import { BUILT_IN_THEMES } from "./theme-builtins.ts";
 import {
   applyThemeChoice,
@@ -66,6 +67,8 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
     if (applied.kind === "missing") {
       console.warn(`theme: "${applied.name}" is not installed; following the system`);
     }
+
+    applyContrast(host.root, applied);
 
     return applied;
   }
