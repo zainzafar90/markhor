@@ -15,7 +15,7 @@ use crate::transfer::patch_sections::split_sections;
 use crate::transfer::patch_targets::check_targets;
 use crate::transfer::refusal::refused;
 
-use undo::stage_index;
+use undo::{stage_index, write_files};
 
 /* isolated repo: no target config, filters, hooks */
 fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::Command {
@@ -32,8 +32,9 @@ fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::C
     git
 }
 
-struct Done {
+pub(super) struct Done {
     success: bool,
+    code: Option<i32>,
     stdout: Vec<u8>,
     stderr: String,
 }
@@ -54,6 +55,7 @@ async fn run_on(command: tokio::process::Command, input: &[u8]) -> Result<Done, 
 
     Ok(Done {
         success: output.status.success(),
+        code: output.status.code(),
         stdout: output.stdout,
         stderr: redact(String::from_utf8_lossy(&output.stderr).trim()),
     })
@@ -79,6 +81,18 @@ async fn clean_git_dir(scratch: &Path) -> Result<(), OpError> {
         false => Err(OpError::Persistence(
             "cannot prepare the apply folder".to_owned(),
         )),
+    }
+}
+
+/* only exit 1 proves a refusal */
+pub(super) fn outcome(done: &Done, what: &str) -> Result<(), OpError> {
+    match (done.success, done.code) {
+        (true, _) => Ok(()),
+        (false, Some(1)) => Err(rejected(done, what)),
+        (false, code) => Err(OpError::Persistence(format!(
+            "apply ended without a verdict ({code:?}): {}",
+            done.stderr
+        ))),
     }
 }
 
@@ -151,28 +165,6 @@ pub async fn apply_sealed(
             Ok(()) => Ok(()),
             Err(error) => undo::undo(worktree, scratch, staged.unwrap_or(&[]), marker, error).await,
         },
-    }
-}
-
-async fn write_files(
-    worktree: &Path,
-    scratch: &Path,
-    patch: &[u8],
-    extra: &[&str],
-) -> Result<(), OpError> {
-    let mut args = vec!["apply", "--binary", "--whitespace=nowarn"];
-
-    args.extend(extra);
-    args.push("-");
-
-    let done = run_on(isolated(worktree, scratch, &args), patch).await?;
-
-    match done.success {
-        true => Ok(()),
-        false => Err(rejected(
-            &done,
-            "The uncommitted changes do not apply there",
-        )),
     }
 }
 

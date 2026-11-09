@@ -97,3 +97,24 @@ async fn an_unknown_outcome_keeps_the_marker_through_undo() {
     assert!(matches!(err, Err(OpError::Persistence(_))));
     assert!(marker.exists());
 }
+
+fn done(success: bool, code: Option<i32>) -> super::Done {
+    super::Done {
+        success,
+        code,
+        stdout: Vec::new(),
+        stderr: "killed".to_owned(),
+    }
+}
+
+#[test]
+fn only_a_normal_refusal_exit_counts_as_rejected() {
+    let refusal = super::outcome(&done(false, Some(1)), "no");
+    let signalled = super::outcome(&done(false, None), "no");
+    let fatal = super::outcome(&done(false, Some(128)), "no");
+
+    assert!(matches!(refusal, Err(OpError::Rejected { .. })));
+    assert!(matches!(signalled, Err(OpError::Persistence(_))));
+    assert!(matches!(fatal, Err(OpError::Persistence(_))));
+    assert!(super::outcome(&done(true, Some(0)), "no").is_ok());
+}
