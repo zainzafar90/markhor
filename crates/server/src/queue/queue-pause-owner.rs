@@ -1,25 +1,35 @@
 use markhor_contract::event::EventEnvelope;
-use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::ids::{CommandId, ConversationId, Seq};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::journal::append::now;
+use crate::journal::append::{now, to_i64};
 use crate::op_error::OpError;
 use crate::queue::state::{COMMAND_RESOLVED, paused_reason, resume_queue};
 use crate::store::open::EnvironmentMeta;
 
-/* terms must match the partial index */
+/* the column moves with each run.ended */
+pub fn set_last_run_end(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    seq: Seq,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET last_run_end_seq = ?2 WHERE conversation_id = ?1",
+        params![conversation_id.to_string(), to_i64(seq)?],
+    )?;
+
+    Ok(())
+}
+
 fn last_run_end(
     conn: &Connection,
     conversation_id: ConversationId,
 ) -> Result<Option<(String, String)>, OpError> {
     Ok(conn
         .query_row(
-            "SELECT command_id, json_extract(envelope, '$.data.status') FROM journal
-             WHERE conversation_id = ?1
-               AND type IN ('run.ended', 'run.approval_requested', 'run.question_asked',
-                   'run.dispatch_unknown')
-               AND type = 'run.ended'
-             ORDER BY seq DESC LIMIT 1",
+            "SELECT j.command_id, json_extract(j.envelope, '$.data.status')
+             FROM conversations c JOIN journal j ON j.seq = c.last_run_end_seq
+             WHERE c.conversation_id = ?1",
             params![conversation_id.to_string()],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )

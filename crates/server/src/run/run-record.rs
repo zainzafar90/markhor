@@ -1,6 +1,6 @@
 use markhor_contract::block::user_block_id;
 use markhor_contract::command::CommandStatus;
-use markhor_contract::event::{Event, RunEndStatus};
+use markhor_contract::event::{Event, EventEnvelope, RunEndStatus};
 use markhor_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 use markhor_contract::run_end::EndReason;
 use rusqlite::Connection;
@@ -47,6 +47,15 @@ pub enum RunOutcome {
 
 impl RunScope {
     pub fn journal(&self, conn: &Connection, at: &str, event: Event) -> Result<(), OpError> {
+        self.journal_envelope(conn, at, event).map(|_| ())
+    }
+
+    pub fn journal_envelope(
+        &self,
+        conn: &Connection,
+        at: &str,
+        event: Event,
+    ) -> Result<EventEnvelope, OpError> {
         let new = NewEvent {
             conversation_id: self.conversation_id,
             run_id: Some(self.run_id),
@@ -54,7 +63,7 @@ impl RunScope {
             event,
         };
 
-        append(conn, self.meta, at, new).map(|_| ())
+        append(conn, self.meta, at, new)
     }
 
     pub(crate) fn block(&self, block_id: String, kind: &'static str) -> BlockRow {

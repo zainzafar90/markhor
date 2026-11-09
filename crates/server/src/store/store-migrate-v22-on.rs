@@ -23,6 +23,7 @@ use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_run_ends::RUN_ENDS_DDL;
 use crate::store::schema_run_retries::{RUN_RETRIES_DDL, V_RUN_RETRIES};
+use crate::store::schema_run_end_seq::{V_RUN_END_SEQ, add_run_end_seq};
 use crate::store::schema_run_spawns::{RUN_SPAWNS_DDL, V_RUN_SPAWNS};
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
@@ -103,4 +104,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     }),
     (V_NAME_BYTES, |conn, _| add_name_bytes(conn)),
     (V_RUN_SPAWNS, |conn, _| Ok(conn.execute_batch(RUN_SPAWNS_DDL)?)),
+    (V_RUN_END_SEQ, |conn, _| add_run_end_seq(conn)),
 ];

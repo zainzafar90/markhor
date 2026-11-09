@@ -201,4 +201,5 @@ pub use store::schema_agent_updates::V_AGENT_UPDATES;
 pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_create_fetch::V_CREATE_FETCH;
 pub use store::schema_run_retries::V_RUN_RETRIES;
+pub use store::schema_run_end_seq::V_RUN_END_SEQ;
 pub use store::schema_run_spawns::V_RUN_SPAWNS;

@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_run_spawns::V_RUN_SPAWNS;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_run_end_seq::V_RUN_END_SEQ;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

@@ -146,6 +146,8 @@ pub mod schema_undo_recent;
 pub mod schema_undo_rewind_settlement;
 #[path = "test-schema-undo-rewinds.rs"]
 pub mod schema_undo_rewinds;
+#[path = "test-schema-undo-run-end-seq.rs"]
+pub mod schema_undo_run_end_seq;
 #[path = "test-schema-undo-run-ends.rs"]
 pub mod schema_undo_run_ends;
 #[path = "test-schema-undo-run-retries.rs"]
