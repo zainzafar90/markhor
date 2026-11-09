@@ -110,3 +110,11 @@ async fn the_patch_of_a_non_utf_8_name_reads_by_its_exact_bytes() {
 
     assert!(section.text.unwrap().contains("+agent"));
 }
+
+#[test]
+fn a_shown_non_utf8_name_is_not_restorable() {
+    assert!(!crate::checkpoint::name_bytes::restorable(
+        "bad-\u{fffd}.txt"
+    ));
+    assert!(crate::checkpoint::name_bytes::restorable("src/a.rs"));
+}

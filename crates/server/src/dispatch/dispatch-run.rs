@@ -78,8 +78,6 @@ async fn drive(
 
     ctx.checkpoints.capture_start(scope, &claim.cwd).await;
 
-    ctx.checkpoints.capture_start(scope, &claim.cwd).await;
-
     match launch(ctx, claim, input, scope, &interrupt).await? {
         Launch::Done => Ok(()),
         Launch::ResumeLost => retry_fresh(ctx, original, scope, &interrupt).await,
