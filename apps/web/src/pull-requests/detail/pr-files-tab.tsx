@@ -11,6 +11,7 @@ import { openAtFirstCounts } from "../../git/diff-summary.ts";
 import { PrFileView } from "./pr-file-view.tsx";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";
 import { sectionIsStale } from "../pane/pr-poll.ts";
+import { usePrViewed } from "../review/use-pr-viewed.ts";
 
 type Props = {
   projectId: string;
@@ -53,6 +54,11 @@ export function PrFilesTab(props: Props): ReactElement {
   const byPath = useMemo(() => threadsByPath(props.threads), [props.threads]);
 
   useDropPatches(props.projectId, props.number);
+  const viewed = usePrViewed(
+    props.projectId,
+    props.number,
+    files.state === "failed" ? "" : files.data.head_sha,
+  );
 
   if (files.state === "failed") {
     return <SectionFailure label="Files" failure={files.data} envLabel={props.envLabel} />;
@@ -74,6 +80,10 @@ export function PrFilesTab(props: Props): ReactElement {
           key={head}
           files={files.data.files}
           initialOpen={openAtFirstCounts}
+          viewed={{
+            viewed: files.data.files.filter((file) => viewed.paths.has(file.path)).length,
+            total: files.data.files.length,
+          }}
           renderFile={(file, view) => (
             <PrFileView
               projectId={props.projectId}
@@ -81,6 +91,16 @@ export function PrFilesTab(props: Props): ReactElement {
               head={head}
               file={file}
               view={view}
+              viewed={{
+                on: viewed.paths.has(file.path),
+                onChange: (on) => {
+                  viewed.mark(file.path, on);
+
+                  if (on) {
+                    view.onToggle(false);
+                  }
+                },
+              }}
               threads={byPath.get(file.path) ?? NO_THREADS}
               url={props.url}
               envLabel={props.envLabel}

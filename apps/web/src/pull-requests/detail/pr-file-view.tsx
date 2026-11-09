@@ -8,6 +8,7 @@ import type { PrThread } from "../../contract/git/pull-request-conversation-cont
 import type { PrFile } from "../../contract/git/pull-request-detail-contract.ts";
 import { workspaceErrorCopy } from "../../errors/workspace-error-copy.ts";
 import type { FileView } from "../../git/diff-file-list.tsx";
+import type { Viewed } from "../../git/diff-file-actions.tsx";
 import { DiffFileView } from "../../git/diff-file-view.tsx";
 import { patchLines } from "../../git/diff-patch.ts";
 import { useInView } from "../../git/use-in-view.ts";
@@ -23,6 +24,7 @@ type Props = {
   head: string;
   file: PrFile;
   view: FileView;
+  viewed: Viewed;
   threads: PrThread[];
   url: string;
   envLabel: string;
@@ -87,6 +89,7 @@ export function PrFileView(props: Props): ReactElement {
         open={view.open}
         onToggle={view.onToggle}
         status={status}
+        viewed={props.viewed}
         top={
           top.length > 0 && (
             <div className="pr-thread-top">
