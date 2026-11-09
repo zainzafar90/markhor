@@ -5,7 +5,11 @@ import type { ApiResult } from "../../api/api-result.ts";
 import { createLoginShell } from "./login-shell.ts";
 
 function ok(value: unknown): Promise<ApiResult<never>> {
-  return Promise.resolve({ kind: "ok", status: 200, value } as unknown as ApiResult<never>);
+  return Promise.resolve({
+    kind: "ok",
+    status: 200,
+    value,
+  } as unknown as ApiResult<never>);
 }
 
 function fakeApi() {
@@ -63,6 +67,29 @@ test("dispose while opening closes the terminal once it exists", async () => {
   shell.dispose();
   assert.equal((await started).kind, "abandoned");
   assert.deepEqual(closed, ["t1"]);
+});
+
+test("dispose stops input retries after a connection failure", async () => {
+  const { api } = fakeApi();
+  let sends = 0;
+  const shell = createLoginShell({
+    ...api,
+    sendTerminalInput: () => {
+      sends += 1;
+
+      return Promise.resolve({
+        kind: "unknown",
+        reason: "offline",
+      } as ApiResult<never>);
+    },
+  });
+  const started = shell.start("x");
+
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  shell.dispose();
+  assert.equal((await started).kind, "abandoned");
+  await new Promise((resolve) => setTimeout(resolve, 1_200));
+  assert.equal(sends, 1);
 });
 
 test("close hands the terminal back once", async () => {
