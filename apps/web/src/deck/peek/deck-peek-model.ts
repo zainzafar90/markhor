@@ -1,4 +1,5 @@
 import type { Block } from "../../contract/run/block-contract.ts";
+import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
 
 export const PEEK_OPEN_MS = 400;
 export const PEEK_CLOSE_MS = 300;
@@ -156,4 +157,24 @@ export function lastExchange(blocks: readonly Block[]): Exchange {
   }
 
   return { user: user?.text ?? null, agent: agent?.text ?? null };
+}
+
+/* a peek with a draft outlives deck eviction */
+export function peekedRow(
+  cards: readonly ChatRow[],
+  shelf: readonly ChatRow[],
+  peek: PeekState,
+  selected: string | null,
+): ChatRow | undefined {
+  if (peek.kind === "closed" || peek.id === selected) {
+    return undefined;
+  }
+
+  const card = cards.find((row) => row.id === peek.id);
+
+  if (card !== undefined || peek.kind !== "open" || !peek.draft) {
+    return card;
+  }
+
+  return shelf.find((row) => row.id === peek.id);
 }

@@ -17,6 +17,7 @@ import {
 } from "./card/deck-project-pick.ts";
 import { DeckShelf } from "./state/deck-shelf.tsx";
 import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
+import { peekedRow } from "./peek/deck-peek-model.ts";
 import { useDeckPeek } from "./peek/use-deck-peek.ts";
 import { useMetaHint } from "./peek/use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
@@ -41,8 +42,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const target = projectTarget(options, pick, projectOfChat(options, openRow));
   const peek = useDeckPeek();
   const keys = useMetaHint();
-  const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
-  const peeked = cards.find((card) => card.id === peekedId && card.id !== actions.selected);
+  const peeked = peekedRow(cards, shelf, peek.state, actions.selected);
 
   function shelve(row: ChatRow): void {
     actions.mark(row, { mark: "snooze", until: null });
