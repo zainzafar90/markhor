@@ -61,6 +61,10 @@ class NewChatState {
 
     val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && (agent != AgentKind.ACP || acpAgent != null) && text.isNotBlank() && lostServer == null
 
+    val modelsScope: List<Any?> get() = listOf(server.serverId, agent, acpAgent, projectId)
+
+    val branchesScope: List<Any?> get() = listOf(server.serverId, projectId)
+
     val agentChoices: Int get() = agents.size + acpAgents.size
 
     val agentTitle: String
@@ -81,7 +85,7 @@ class NewChatState {
         agent = input.agent
         acpAgent = input.acpAgent
         text = input.text
-        picks.recover(input.model, input.base)
+        picks.recover(input.model, input.base, modelsScope, branchesScope)
     }
 
     /* the draft keeps its server; the person must pick another */

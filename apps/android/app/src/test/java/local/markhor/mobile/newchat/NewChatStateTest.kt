@@ -78,8 +78,8 @@ class NewChatStateTest {
 
         state.loaded(emptyList(), binding, emptyList(), listOf(AcpAgentOption("gem", "Gemini")))
         state.restore(StartInput("mac", null, AgentKind.ACP, "hi", "m2", "topic", "gem"))
-        state.picks.resetModels(emptyList())
-        state.picks.resetBranches()
+        state.picks.resetModels(emptyList(), state.modelsScope)
+        state.picks.resetBranches(state.branchesScope)
         state.picks.modelsFound(models)
         state.picks.branchesFound(branches)
 

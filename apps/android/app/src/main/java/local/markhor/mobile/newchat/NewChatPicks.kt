@@ -26,6 +26,12 @@ class NewChatPicks {
     private var wantedModel: String? = null
     private var wantedBranch: String? = null
 
+    /* which scope each list and each wish belongs to */
+    private var modelsScope: Any? = null
+    private var branchesScope: Any? = null
+    private var wantedModelsScope: Any? = null
+    private var wantedBranchesScope: Any? = null
+
     val modelTitle: String get() = modelTitle(models, modelId)
 
     val branchTitle: String get() = branch ?: branches?.startsFrom ?: "Detached"
@@ -34,19 +40,21 @@ class NewChatPicks {
 
     fun isPicked(option: BranchOption): Boolean = option.name == (branch ?: branches?.startsFrom)
 
-    fun recover(model: String?, base: String?) {
+    fun recover(model: String?, base: String?, modelsScope: Any? = null, branchesScope: Any? = null) {
         wantedModel = model
         wantedBranch = base
+        wantedModelsScope = modelsScope
+        wantedBranchesScope = branchesScope
         applyWanted()
     }
 
     private fun applyWanted() {
-        wantedModel?.takeIf { wanted -> models.any { it.id == wanted && !it.isDefault } }?.let {
+        wantedModel?.takeIf { wanted -> modelsScope == wantedModelsScope && models.any { it.id == wanted && !it.isDefault } }?.let {
             modelId = it
             wantedModel = null
         }
 
-        wantedBranch?.takeIf { wanted -> branches?.branches?.any { it.name == wanted } == true }?.let {
+        wantedBranch?.takeIf { wanted -> branchesScope == wantedBranchesScope && branches?.branches?.any { it.name == wanted } == true }?.let {
             branch = it.takeUnless { name -> name == branches?.startsFrom }
             wantedBranch = null
         }
@@ -67,7 +75,8 @@ class NewChatPicks {
         branch = option.name.takeUnless { it == branches?.startsFrom }
     }
 
-    fun resetModels(saved: List<ModelOption>) {
+    fun resetModels(saved: List<ModelOption>, scope: Any? = null) {
+        modelsScope = scope
         models = saved
         modelsUnavailable = false
         modelId = null
@@ -87,7 +96,8 @@ class NewChatPicks {
         modelsUnavailable = models.isEmpty()
     }
 
-    fun resetBranches() {
+    fun resetBranches(scope: Any? = null) {
+        branchesScope = scope
         branches = null
         branch = null
     }
