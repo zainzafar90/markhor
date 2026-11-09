@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_agent_updates::V_AGENT_UPDATES;
+pub use crate::store::schema_run_retries::V_RUN_RETRIES as SCHEMA_VERSION;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

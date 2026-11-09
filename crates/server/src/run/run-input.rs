@@ -10,6 +10,11 @@ pub fn record_sent_text(conn: &Connection, run_id: RunId, text: &str) -> Result<
          ON CONFLICT (run_id) DO NOTHING",
         params![run_id.to_string(), text],
     )?;
+    /* a fresh retry's own prompt, filled once */
+    conn.execute(
+        "UPDATE run_retries SET sent_text = ?2 WHERE run_id = ?1 AND sent_text IS NULL",
+        params![run_id.to_string(), text],
+    )?;
 
     Ok(())
 }

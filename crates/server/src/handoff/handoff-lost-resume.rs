@@ -68,6 +68,11 @@ pub fn restart_after_lost_resume(
     apply_switched(conn, chat, &switched)?;
     /* first attempt's process gone; retry records own */
     clear_process(conn, run)?;
+    conn.execute(
+        "INSERT INTO run_retries (run_id, recovery_session_id, resume) VALUES (?1, ?2, 0)
+         ON CONFLICT (run_id) DO NOTHING",
+        params![run.to_string(), session.0],
+    )?;
 
     let event = NewEvent {
         conversation_id: chat,
