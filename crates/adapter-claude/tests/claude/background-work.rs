@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
 use markhor_contract::agent_mcp::{McpAttach, McpToken, TurnSpawn};
 
 use crate::fake_claude::{collect, fake, fast_timeouts, fixtures, group_gone};
@@ -116,8 +116,17 @@ fn credentialed(mut request: TurnRequest) -> TurnRequest {
     request
 }
 
+fn mcp_config_path(fake: &crate::fake_claude::FakeClaude) -> String {
+    let args = fake.logged("args");
+    let mut lines = args.lines();
+
+    lines.find(|line| *line == "--mcp-config");
+
+    lines.next().expect("a config path").to_owned()
+}
+
 #[tokio::test]
-async fn an_idle_parked_agent_holding_a_run_credential_is_never_reused() {
+async fn an_idle_parked_agent_holding_a_run_credential_is_reused() {
     let fake = fake("warm", "text-turn.jsonl");
     let adapter = fake.adapter(fast_timeouts());
     let first = credentialed(warm_request(&fake));
@@ -125,13 +134,19 @@ async fn an_idle_parked_agent_holding_a_run_credential_is_never_reused() {
 
     assert!(parked_then_completed(&events), "{events:?}");
 
+    let config = mcp_config_path(&fake);
+
     run(&adapter, next_turn(&first, "Second prompt")).await;
 
-    assert_eq!(spawns(&fake), 2, "a stale credential was reused");
+    assert_eq!(spawns(&fake), 1, "a credentialed agent restarted cold");
+    assert!(
+        std::fs::read_to_string(&config).is_ok_and(|text| text.contains("zmcp_first-run")),
+        "the reused agent lost its token file"
+    );
 }
 
 #[tokio::test]
-async fn a_busy_parked_agent_holding_a_run_credential_refuses_the_next_turn() {
+async fn a_busy_parked_agent_holding_a_run_credential_takes_the_next_turn() {
     let fake = fake("warm", "background-turn.jsonl");
     let adapter = fake.adapter(fast_timeouts());
     let first = credentialed(fake.request(false, None));
@@ -143,17 +158,11 @@ async fn a_busy_parked_agent_holding_a_run_credential_refuses_the_next_turn() {
     let next = next_turn(&first, "Second prompt");
     let pid = fake.logged_pid("pid");
 
-    assert!(matches!(
-        adapter.validate_turn(&next),
-        Err(AdapterError::Unsupported(_))
-    ));
-    assert!(matches!(
-        adapter.start_turn(next),
-        Err(AdapterError::Unsupported(_))
-    ));
-    assert_eq!(adapter.warm_chats(), vec![chat]);
-    assert!(running(pid), "the refusal killed the background work");
+    adapter.validate_turn(&next).unwrap();
+    adapter.start_turn(next).unwrap();
+
     assert_eq!(spawns(&fake), 1);
+    assert!(running(pid), "the reuse killed the background work");
 
     adapter.release_warm(chat).await.unwrap();
 

@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use markhor_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::ids::NativeSessionId;
 use markhor_contract::warm::{WarmActivity, WarmRelease};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
@@ -19,8 +19,6 @@ pub struct ParkedClaude {
     watch: Arc<Watch>,
     leader: Option<u32>,
     session: NativeSessionId,
-    /* run whose token the process was spawned with */
-    credential: Option<RunId>,
 }
 
 #[derive(Default)]
@@ -33,7 +31,7 @@ struct Watch {
 impl ParkedClaude {
     pub fn park(
         process: ClaudeProcess,
-        (session, credential): (NativeSessionId, Option<RunId>),
+        session: NativeSessionId,
         timeouts: Timeouts,
         replies: WakeReplies,
     ) -> Self {
@@ -56,18 +54,12 @@ impl ParkedClaude {
             watch,
             leader,
             session,
-            credential,
         }
     }
 
     /* only a resumed turn of its session continues */
     pub fn holds(&self, session: &NativeSessionId, resume: bool) -> bool {
         resume && self.session == *session
-    }
-
-    /* run tokens die with their run */
-    pub fn credentialed(&self) -> bool {
-        self.credential.is_some()
     }
 
     pub fn leader(&self) -> Option<u32> {

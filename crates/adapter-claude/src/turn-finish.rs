@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use markhor_contract::adapter::{AdapterEvent, AdapterNotes, TurnEndStatus, TurnRequest};
-use markhor_contract::ids::RunId;
 use markhor_contract::stderr_tail::exit_text;
 use markhor_contract::warm::Parking;
 use tokio::sync::mpsc;
@@ -44,7 +43,7 @@ pub async fn finish(
     if matches!(outcome, Outcome::ModeDrift) && process.carry.busy() {
         let parked = ParkedClaude::park(
             process,
-            (request.native_session_id.clone(), credential_of(request)),
+            request.native_session_id.clone(),
             timeouts,
             replies,
         );
@@ -69,7 +68,7 @@ pub async fn finish(
     if parkable && completed_by_agent(&outcome) && process.alive() {
         let parked = ParkedClaude::park(
             process,
-            (request.native_session_id.clone(), credential_of(request)),
+            request.native_session_id.clone(),
             timeouts,
             replies,
         );
@@ -138,10 +137,6 @@ pub async fn finish(
     };
 
     send_end(events, end).await;
-}
-
-fn credential_of(request: &TurnRequest) -> Option<RunId> {
-    request.spawn.mcp.as_ref().map(|_| request.run_id)
 }
 
 fn completed_by_agent(outcome: &Outcome) -> bool {
