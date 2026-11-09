@@ -26,7 +26,7 @@ export function useChatContext(conversationId: string, listed: boolean): ChatCon
   return {
     meter: contextMeter(data?.context ?? null),
     runs: data?.runs ?? null,
-    counts: data?.counts ?? null,
+    counts: data?.context ? data.counts : null,
     mcpServers: data?.mcp_servers ?? [],
     failed: query.isError && data === undefined,
   };

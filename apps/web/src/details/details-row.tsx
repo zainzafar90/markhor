@@ -7,18 +7,18 @@ export function DetailsRow(props: {
   icon: ReactNode;
   label: ReactNode;
   detail?: ReactNode;
+  /* kept in view when the detail is clipped */
+  tail?: string;
   action?: ReactNode;
   onPress?(): void;
-  /* long details lose their start, not their end */
-  clipStart?: boolean;
   status?: string;
 }): ReactElement {
   const text = (
     <>
       <span className="details-row-label">{props.label}</span>
       {props.detail !== undefined && (
-        <span className="details-row-detail" data-clip={props.clipStart ? "start" : undefined}>
-          <bdi>{props.detail}</bdi>
+        <span className="details-row-detail" data-clip={props.tail}>
+          {props.detail}
         </span>
       )}
     </>
