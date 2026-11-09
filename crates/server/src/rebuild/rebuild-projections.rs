@@ -21,6 +21,7 @@ DELETE FROM command_states;
 DELETE FROM usage_checkpoints;
 DELETE FROM usage_limits;
 DELETE FROM account_limits;
+DELETE FROM native_session_owners;
 DELETE FROM imported_sessions;
 DELETE FROM todo_lists;
 DELETE FROM message_bookmarks;

@@ -10,6 +10,7 @@ use crate::handoff::replay::{replay_handoff_event, reset_agent};
 use crate::handoff::start::{project_run_settled, project_run_started};
 use crate::history::block_cancel_note::note_cancelled_unknown;
 use crate::history::block_write::{move_block_to_end, set_recovery};
+use crate::import::owner::claim_session;
 use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
@@ -59,6 +60,12 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::RunNativeTurn { .. }) => replay_rewind_event(conn, &row, event),
         Event::ConversationImported(imported) => {
             adopt_native_id(conn, conversation, &imported.native_session_id)?;
+            claim_session(
+                conn,
+                conversation,
+                imported.harness.as_str(),
+                &imported.native_session_id.0,
+            )?;
             record_import(conn, conversation, &imported, &envelope.at)
         }
         Event::ConversationMessageImported(block) => {

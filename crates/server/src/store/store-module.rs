@@ -89,6 +89,8 @@ pub mod schema_schedule_operation;
 pub mod schema_run_retries;
 #[path = "store-schema-run-end-seq.rs"]
 pub mod schema_run_end_seq;
+#[path = "store-schema-session-owners.rs"]
+pub mod schema_session_owners;
 #[path = "store-schema-run-spawns.rs"]
 pub mod schema_run_spawns;
 #[path = "store-schema-scripts.rs"]
