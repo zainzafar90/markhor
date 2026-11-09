@@ -1,6 +1,9 @@
 use tokio::time::Instant;
 
 use super::Pump;
+use markhor_contract::chat_settings::ChatSettings;
+
+use crate::conversation::settings::apply_settings;
 use crate::op_error::OpError;
 use crate::run::coalesce::Chunk;
 use crate::run::record::{DeltaKind, record_delta};
@@ -23,6 +26,26 @@ impl Pump<'_> {
         self.cursor.close();
 
         self.flush().await
+    }
+
+    /* shown as the chat's model; a failed write never ends the run */
+    pub(super) async fn agent_switched_model(&mut self, model: String) {
+        let (scope, meta) = (self.scope, self.ctx.store.meta());
+        let body = ChatSettings {
+            subagents: None,
+            default_model: Some(model),
+            permission_mode: None,
+            plan: None,
+            effort: None,
+            expected_settings_revision: None,
+        };
+        let saved = self
+            .write(move |tx| apply_settings(tx, meta, scope.conversation_id, &body).map(drop))
+            .await;
+
+        if let Err(error) = saved {
+            tracing::warn!(run_id = %scope.run_id, %error, "agent model change not shown");
+        }
     }
 
     pub(super) async fn flush(&mut self) -> Result<(), OpError> {

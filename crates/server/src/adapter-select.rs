@@ -119,6 +119,10 @@ impl Adapters {
             .unwrap_or_default()
     }
 
+    pub fn acp_specs(&self) -> Vec<AcpAgentSpec> {
+        self.acp.as_ref().map(|acp| acp.specs()).unwrap_or_default()
+    }
+
     pub fn acp_config_changed(&self) {
         self.acp_wake.notify_one();
     }

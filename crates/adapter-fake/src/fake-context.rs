@@ -17,6 +17,10 @@ impl Script {
         })))
     }
 
+    pub fn model_changed(self, model: &str) -> Self {
+        self.step(Step::Emit(AdapterEvent::ModelChanged(model.to_owned())))
+    }
+
     pub fn commands(self, commands: Vec<AgentCommand>) -> Self {
         self.step(Step::Emit(AdapterEvent::Commands(commands)))
     }

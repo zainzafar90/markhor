@@ -15,6 +15,8 @@ pub enum AdapterEvent {
         native_session_id: NativeSessionId,
         model: String,
     },
+    /* the agent switched model mid-session */
+    ModelChanged(String),
     TextDelta(String),
     ReasoningDelta(String),
     ToolCall {

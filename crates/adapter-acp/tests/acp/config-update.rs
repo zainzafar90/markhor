@@ -56,3 +56,16 @@ async fn a_config_option_mode_update_during_setup_beats_the_reported_mode() {
     assert_eq!(ended(&events).0, TurnEndStatus::Completed);
     assert_eq!(set["params"]["modeId"], "default");
 }
+
+#[tokio::test]
+async fn a_model_the_agent_switches_to_mid_turn_is_reported() {
+    let fake = FakeAcp::new(json!({
+        "models": { "current": "fast", "available": ["fast", "deep"] },
+        "prompt": [{ "update": model_update("deep") }],
+    }));
+    let (_adapter, mut handle) = start(&fake, fake.request("hi"));
+    let events = run_to_end(&mut handle).await;
+
+    assert!(events.contains(&AdapterEvent::ModelChanged("deep".to_owned())));
+    assert_eq!(ended(&events).0, TurnEndStatus::Completed);
+}
