@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { openLinked, runOpen, type OpenContext } from "./project-search-open.ts";
+import { hitRoot, openLinked, runOpen, type OpenContext } from "./project-search-open.ts";
 
 const HIT = { key: "src/a.ts:12", path: "src/a.ts", line: 12, text: "x" };
 
@@ -61,4 +61,12 @@ test("opening a link sends its path and line, or the top when it has none", () =
   openLinked({ path: "src/a.ts", line: null, endLine: null, column: null }, openFile);
 
   assert.deepEqual(seen, ["src/b.ts:42", "src/a.ts:null"]);
+});
+
+const loaded = (id: string): string | null => (id === "b" ? "/refs/b" : null);
+
+test("a hit's root comes from its own folder, not the active row's", () => {
+  assert.equal(hitRoot({ ...HIT, rootId: "b" }, "/p", loaded), "/refs/b");
+  assert.equal(hitRoot({ ...HIT, rootId: "a" }, "/p", loaded), null);
+  assert.equal(hitRoot(HIT, "/p", loaded), "/p");
 });

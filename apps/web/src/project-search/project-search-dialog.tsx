@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
 import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
@@ -15,7 +16,7 @@ import { ProjectSearchHead } from "./project-search-head.tsx";
 import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
 import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
-import { openLinked, runOpen } from "./project-search-open.ts";
+import { hitRoot, rootLookup, openLinked, runOpen } from "./project-search-open.ts";
 import { useProjectSearch, useProjectSearchFiles } from "./use-project-search.ts";
 import "../styles/project-search.css";
 
@@ -48,6 +49,7 @@ export function ProjectSearchDialog(props: ProjectSearchDialogProps): ReactEleme
 
 function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
   const session = useAppSession();
+  const client = useQueryClient();
   const dialog = useRef<HTMLDialogElement>(null);
   const unmounting = useRef(false);
   const listId = useId();
@@ -58,8 +60,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
   const active = cursor.results === view.results && hits.length > 0 ? cursor.at : 0;
   const files = useProjectSearchFiles(props.conversationId, hits.length > 0);
   const current = hits[active];
-  const hitRootId = current?.rootId ?? null;
-  const hitListing = useFolderListing(props.conversationId, hitRootId !== null, hitRootId);
+  useFolderListing(props.conversationId, current?.rootId !== undefined, current?.rootId ?? null);
   const optionId = (at: number): string => `${listId}-option-${at}`;
   const results = view.results;
   const stale = view.status.kind === "waiting" || view.status.kind === "searching";
@@ -91,8 +92,9 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
       return;
     }
 
+    const root = hitRoot(hit, results.root, rootLookup(client, props.envKey, props.conversationId));
     const message = await runOpen(how, hit, {
-      root: hit.rootId === undefined ? results.root : hitListing.root,
+      root,
       openFile: props.onOpenFile,
       insert: (snippet) => {
         insertIntoComposer(props.conversationId, snippet);
@@ -101,7 +103,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
       openInEditor: (ref, rootId) =>
         openFileInEditor({
           envKey: props.envKey,
-          root: rootId === undefined ? results.root : hitListing.root,
+          root,
           ref,
           storage: deviceStorage(),
           read: (path) => session.api.readFile(props.conversationId, path, rootId ?? null),
