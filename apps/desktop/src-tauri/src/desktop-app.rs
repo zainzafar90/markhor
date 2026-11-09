@@ -14,6 +14,7 @@ use crate::platform::speech_out_commands as reading;
 use crate::platform::wake::on_wake;
 use crate::shell::connect::connect;
 use crate::shell::deep_link::{DeepLink, parse};
+use crate::shell::deep_link_pair::confirm_pair;
 use crate::shell::settings::{self, settings_path};
 use crate::shell::state::Shell;
 use crate::shell::switch::on_server_menu_event;
@@ -33,6 +34,7 @@ use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
 use crate::window::quit::request_quit;
 use crate::window::renderer::on_renderer_crash;
+use crate::window::shortcuts_commands as shortcuts;
 
 fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri_plugin_log::Builder::new()
@@ -52,6 +54,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
         Ok(DeepLink::Chat(id)) => open_chat(app, id),
+        Ok(DeepLink::Pair(pair)) => confirm_pair(app, pair),
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()
@@ -158,7 +161,9 @@ pub fn run() -> tauri::Result<()> {
             reading::speech_resume,
             reading::speech_stop,
             preview::preview_pop_out,
-            folder::folder_reveal
+            folder::folder_reveal,
+            shortcuts::shell_shortcuts_read,
+            shortcuts::shell_shortcuts_write
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;

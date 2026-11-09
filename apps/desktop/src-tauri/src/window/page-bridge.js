@@ -121,6 +121,12 @@
   /* paths on this Mac only; Rust re-checks */
   shell.folder = { reveal: (path) => call("folder_reveal", { path }) };
 
+  /* shortcuts file on this Mac; Rust re-checks */
+  shell.shortcutsFile = {
+    read: () => call("shell_shortcuts_read"),
+    write: (text) => call("shell_shortcuts_write", { text }),
+  };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */
