@@ -1,4 +1,5 @@
 use markhor_contract::ids::CommandId;
+use markhor_contract::stderr_redact::redact_line;
 use rusqlite::Connection;
 
 use crate::op_error::OpError;
@@ -21,7 +22,7 @@ pub fn record_steer_refused(
         return Ok(());
     }
 
-    let reason: String = reason.chars().take(MAX_REASON_CHARS).collect();
+    let reason: String = redact_line(reason).chars().take(MAX_REASON_CHARS).collect();
 
     requeue_steers(conn, scope, &[command_id], at, Some(&reason))
 }

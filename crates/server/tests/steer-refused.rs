@@ -55,3 +55,23 @@ async fn a_refused_steer_is_queued_with_the_reason_and_runs_once() {
         1
     );
 }
+
+#[tokio::test]
+async fn a_refusal_reason_never_carries_a_credential() {
+    let dir = tempfile::tempdir().unwrap();
+    let live = live_turn(dir.path()).await;
+    let client = live.server.client();
+    let id = CommandId::new_v7();
+
+    live.adapter
+        .refuse_steers(Some("rpc failed with sk-live-abcdef0123456789 rejected"));
+    steer(&client, live.chat, id, live.run, "use staging").await;
+    wait_status(&client, live.chat, id, CommandStatus::Queued).await;
+
+    let events = journal(&client).await;
+    let requeued = of_type(&events, "command.requeued");
+    let data = serde_json::to_value(requeued[0]).unwrap()["data"].clone();
+    let reason = data["reason"].as_str().unwrap();
+
+    assert!(!reason.contains("sk-live"), "{reason}");
+}
