@@ -4,6 +4,7 @@ use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::MANAGED;
 use crate::agent_cli::state::AgentCli;
+use crate::agent_cli::update_saved::save_update;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::process::shared::{shared_groups, update_key};
@@ -40,11 +41,27 @@ impl AgentCli {
         for harness in cut {
             match unconfirmed.contains(harness) {
                 true => self.updates.unconfirmed(*harness, at.clone()),
-                false => self.updates.interrupted(*harness, at.clone()),
+                false => {
+                    self.updates.interrupted(*harness, at.clone());
+                    self.save_cut(*harness).await?;
+                }
             }
         }
 
         Ok(())
+    }
+}
+
+impl AgentCli {
+    /* the cut update replaces the older saved result */
+    async fn save_cut(&self, harness: Harness) -> Result<(), OpError> {
+        let Some(view) = self.updates.view(harness) else {
+            return Ok(());
+        };
+
+        self.store
+            .write(move |tx| save_update(tx, harness, "interrupted", &view))
+            .await
     }
 }
 

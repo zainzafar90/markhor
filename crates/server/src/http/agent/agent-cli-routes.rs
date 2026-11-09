@@ -67,10 +67,17 @@ async fn get_update(
 ) -> Result<Json<AgentUpdateView>, ApiError> {
     let harness = managed(&app, &harness)?;
 
-    match app.agent_cli.updates.view(harness) {
+    let env = app.environment_id();
+    let update = app
+        .agent_cli
+        .update_view(harness)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    match update {
         Some(update) => Ok(Json(update)),
         None => Err(ApiError::new(
-            Some(app.environment_id()),
+            Some(env),
             ErrorCode::NotFound,
             "no update has run since the server started",
         )),

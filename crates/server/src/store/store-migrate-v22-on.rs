@@ -2,6 +2,7 @@ use crate::store::migrate::Step;
 use crate::store::schema_abandoned::ABANDONED_DDL;
 use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
+use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
@@ -89,4 +90,7 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (51, |conn, _| add_tool_facts(conn)),
     (52, |conn, _| add_session_grant(conn)),
     (53, |conn, _| Ok(conn.execute_batch(MCP_INDEX_DDL)?)),
+    (V_AGENT_UPDATES, |conn, _| {
+        Ok(conn.execute_batch(AGENT_UPDATES_DDL)?)
+    }),
 ];

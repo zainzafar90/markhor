@@ -2,6 +2,8 @@ use rusqlite::Connection;
 
 /* v48: the harness checks do not list cursor */
 pub fn undo_v49(conn: &Connection) {
+    crate::support::schema_undo_agent_updates::undo_v54(conn);
+
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

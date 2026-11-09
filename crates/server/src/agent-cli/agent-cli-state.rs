@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use markhor_contract::agent_cli::AgentCliView;
+use markhor_contract::agent_cli::{AgentCliView, AgentUpdateView};
 use markhor_contract::harness::Harness;
 use tokio::sync::{Mutex as AsyncMutex, Notify};
 
@@ -10,6 +10,7 @@ use crate::agent_cli::cache::ProbeCache;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::latest::LatestVersions;
 use crate::agent_cli::probe::probe_agent;
+use crate::agent_cli::update_saved::load_update;
 use crate::agent_cli::update_state::Updates;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -60,13 +61,27 @@ impl AgentCli {
             })
             .await;
 
-        Ok(views
-            .into_iter()
-            .map(|view| AgentCliView {
-                update: self.updates.view(view.harness),
-                ..view
-            })
-            .collect())
+        let mut shown = Vec::with_capacity(views.len());
+
+        for view in views {
+            let update = self.update_view(view.harness).await?;
+
+            shown.push(AgentCliView { update, ..view });
+        }
+
+        Ok(shown)
+    }
+
+    /* memory first; after a restart the saved row */
+    pub async fn update_view(&self, harness: Harness) -> Result<Option<AgentUpdateView>, OpError> {
+        match self.updates.view(harness) {
+            Some(live) => Ok(Some(live)),
+            None => {
+                self.store
+                    .read(move |conn| load_update(conn, harness))
+                    .await
+            }
+        }
     }
 
     pub fn invalidate(&self, harness: Harness) {

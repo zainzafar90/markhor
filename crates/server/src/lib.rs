@@ -197,3 +197,4 @@ pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, TerminalConfig, start_server};
 pub use store::schema::SCHEMA_VERSION;
+pub use store::schema_agent_updates::V_AGENT_UPDATES;
