@@ -9,7 +9,7 @@ use crate::retry::retry_notice;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
-/* reasoning is display only; one block keeps this much */
+/* display-only reasoning; per-block byte bound */
 pub(crate) const THINKING_CAP: usize = 64 * 1024;
 
 /* streamed text per content block, current message */

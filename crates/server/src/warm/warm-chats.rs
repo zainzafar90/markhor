@@ -56,7 +56,7 @@ impl WarmChats {
         *lock(&self.settings)
     }
 
-    /* off keeps only background work, which is not a warm chat */
+    /* off keeps only background work, not warm chats */
     pub fn warm_ids(&self) -> Vec<ConversationId> {
         if !self.settings().enabled {
             return Vec::new();
