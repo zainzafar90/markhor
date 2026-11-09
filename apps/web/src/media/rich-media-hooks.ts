@@ -15,9 +15,38 @@ export function readyUrl(load: MediaLoad): string | null {
   return load.kind === "ready" ? load.url : null;
 }
 
+export type UrlOwner = { own(blob: Blob): string; release(): void };
+
+/* owns the blob url from creation */
+export function urlOwner(create: (blob: Blob) => string, revoke: (url: string) => void): UrlOwner {
+  let held: string | null = null;
+  const release = (): void => {
+    if (held !== null) {
+      revoke(held);
+      held = null;
+    }
+  };
+
+  return {
+    own: (blob) => {
+      release();
+      held = create(blob);
+
+      return held;
+    },
+    release,
+  };
+}
+
 /* blob url is revoked on replace or unmount */
 export function useMediaSource(read: MediaRead, path: string): MediaSource {
   const [load, setLoad] = useState<MediaLoad>({ kind: "idle" });
+  const [owner] = useState(() =>
+    urlOwner(
+      (blob) => URL.createObjectURL(blob),
+      (url) => URL.revokeObjectURL(url),
+    ),
+  );
 
   useEffect(() => {
     if (load.kind !== "loading") {
@@ -32,7 +61,7 @@ export function useMediaSource(read: MediaRead, path: string): MediaSource {
       }
 
       if (result.kind === "ok") {
-        setLoad({ kind: "ready", url: URL.createObjectURL(result.value) });
+        setLoad({ kind: "ready", url: owner.own(result.value) });
       } else {
         setLoad({ kind: "failed", message: describeFailure(result) });
       }
@@ -41,11 +70,9 @@ export function useMediaSource(read: MediaRead, path: string): MediaSource {
     return () => {
       live = false;
     };
-  }, [load.kind, read, path]);
+  }, [load.kind, read, path, owner]);
 
-  const url = readyUrl(load);
-
-  useEffect(() => (url === null ? undefined : () => URL.revokeObjectURL(url)), [url]);
+  useEffect(() => () => owner.release(), [owner]);
 
   return { load, start: () => setLoad({ kind: "loading" }) };
 }
