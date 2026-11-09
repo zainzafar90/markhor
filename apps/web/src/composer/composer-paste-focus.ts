@@ -31,7 +31,9 @@ export function usePasteToFocus(
 ): void {
   const files = useRef(onFiles);
 
-  files.current = onFiles;
+  useEffect(() => {
+    files.current = onFiles;
+  }, [onFiles]);
 
   useEffect(() => {
     function onPaste(event: ClipboardEvent): void {

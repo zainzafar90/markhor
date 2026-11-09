@@ -45,7 +45,11 @@ function ListView(props: { block: Extract<MdBlock, { kind: "list" }> }): ReactEl
     );
   }
 
-  return <ul className="md-list" dir="auto">{children}</ul>;
+  return (
+    <ul className="md-list" dir="auto">
+      {children}
+    </ul>
+  );
 }
 
 function renderBlocks(blocks: readonly MdBlock[]): ReactElement {

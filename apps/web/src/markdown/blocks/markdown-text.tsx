@@ -29,7 +29,9 @@ function ParsedBody(props: {
       {doc.omitted > 0 && (
         <>
           <p className="md-omitted">This reply is long; the rest is shown as plain text.</p>
-          <div className="markdown-plain" dir="auto">{text.slice(kept)}</div>
+          <div className="markdown-plain" dir="auto">
+            {text.slice(kept)}
+          </div>
         </>
       )}
     </>
@@ -48,7 +50,11 @@ export function MarkdownText(props: {
   const parsed = useParsedMarkdown(slot, text, streaming);
 
   if (parsed === null || !text.startsWith(parsed.text)) {
-    return <div className="markdown-plain" dir="auto">{text}</div>;
+    return (
+      <div className="markdown-plain" dir="auto">
+        {text}
+      </div>
+    );
   }
 
   return (
