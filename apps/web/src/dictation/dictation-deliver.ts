@@ -1,6 +1,7 @@
 import { updateComposer } from "../composer/composer-insert.ts";
 import { planInsert, type Anchor } from "./dictation-insert.ts";
 import { ADDED_AT_END, notSavedNotice, type Notice } from "./dictation-notice.ts";
+import { keepRecovered } from "./recovery/dictation-recovery.ts";
 
 /* what a take remembers from when it began */
 export type TakeContext = { conversationId: string; anchor: Anchor };
@@ -31,7 +32,10 @@ function saveToDraft(text: string, context: TakeContext): Notice | null {
     return null;
   } catch (error) {
     console.error("markhor: dictated text not saved", error);
-    return notSavedNotice(text.trim());
+    const notice = notSavedNotice(text.trim());
+
+    keepRecovered(context.conversationId, notice);
+    return notice;
   }
 }
 
