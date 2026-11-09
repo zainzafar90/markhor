@@ -5,6 +5,7 @@ import type { BlockIndex } from "./transcript-blocks.ts";
 import type { JumpTarget, LoadAroundResult, TranscriptPhase } from "../run/transcript-phase.ts";
 import type { FrameScheduler } from "../stream/transcript-delta-coalescer.ts";
 import type { RunClock } from "../run/transcript-run-clock.ts";
+import type { SteerRefusals } from "../steer-refusal/transcript-steer-refusal.ts";
 
 /* last newest pages, kept across reloads */
 export type TranscriptSnapshots = {
@@ -32,6 +33,7 @@ export type TranscriptStore = {
   activeRunId(): string | null;
   queueSkip(): QueueSkipReason | null;
   runClock: RunClock;
+  steerRefusals: SteerRefusals;
   appliedSeq(): number;
   applyEvent(event: MarkhorEvent): void;
   /* an event the older window dropped */

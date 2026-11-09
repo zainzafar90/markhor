@@ -1,8 +1,9 @@
 use std::sync::atomic::Ordering;
 
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput};
-use markhor_contract::agent_input_limits::MAX_QUEUED_LINES;
+use markhor_contract::agent_input_limits::{InputOverload, MAX_QUEUED_LINES};
 use markhor_contract::agent_input_select::Input;
+use markhor_contract::ids::CommandId;
 use serde_json::{Value, json};
 
 use crate::drive::{Driver, Outcome};
@@ -10,6 +11,13 @@ use crate::rpc_error::RpcError;
 use crate::steer_ledger::{NEXT_STEER_ID, SentSteer};
 use crate::turn_input::text_input;
 use crate::wire::{request_line, text_at};
+
+/* what a turn/steer reply meant */
+pub enum SteerReply {
+    NotOurs,
+    Taken,
+    Refused(CommandId, String),
+}
 
 impl Driver {
     pub async fn on_input(
@@ -48,19 +56,37 @@ impl Driver {
         if self.session.compacts() {
             tracing::info!(command_id = %steer.command_id, "codex cannot steer a compact turn");
 
-            return None;
+            return self
+                .refuse(
+                    steer.command_id,
+                    "Codex cannot take a steer during a compact.",
+                )
+                .await;
         }
 
         if self.steers.waiting.len() >= MAX_QUEUED_LINES {
             tracing::warn!(command_id = %steer.command_id, "steer refused; waiting list full");
 
-            return None;
+            let reason = InputOverload::Lines {
+                limit: MAX_QUEUED_LINES,
+            };
+
+            return self.refuse(steer.command_id, &reason.to_string()).await;
         }
 
         self.steers.waiting.push_back(steer);
         self.send_steers();
 
         None
+    }
+
+    pub async fn refuse(&self, command_id: CommandId, reason: &str) -> Option<Outcome> {
+        let refused = AdapterEvent::SteerRefused {
+            command_id,
+            reason: reason.to_owned(),
+        };
+
+        (!self.emit(vec![refused]).await).then_some(Outcome::ConsumerGone)
     }
 
     pub fn turn_started(&self) -> bool {
@@ -114,12 +140,15 @@ impl Driver {
         }
     }
 
-    /* true when the reply was a steer's */
-    pub fn on_steer_reply(&mut self, id: Option<u64>, outcome: &Result<Value, RpcError>) -> bool {
+    pub fn on_steer_reply(
+        &mut self,
+        id: Option<u64>,
+        outcome: &Result<Value, RpcError>,
+    ) -> SteerReply {
         let sent = &mut self.steers.sent;
         let Some(at) = id.and_then(|id| sent.iter().position(|steer| steer.request_id == id))
         else {
-            return false;
+            return SteerReply::NotOurs;
         };
 
         match outcome {
@@ -127,11 +156,16 @@ impl Driver {
             Err(error) => {
                 if let Some(steer) = sent.remove(at) {
                     tracing::warn!(command_id = %steer.command_id, %error, "codex refused a steer");
+
+                    return SteerReply::Refused(
+                        steer.command_id,
+                        format!("Codex refused the steer: {error}"),
+                    );
                 }
             }
         }
 
-        true
+        SteerReply::Taken
     }
 
     pub fn steer_events(&mut self, method: &str, params: &Value) -> Vec<AdapterEvent> {

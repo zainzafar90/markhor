@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, QuestionAnswer};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision, QuestionAnswer};
 use markhor_contract::turn_input::SteerInput;
 use tokio::sync::oneshot;
 use tokio::time::Instant;
@@ -91,31 +91,43 @@ impl Driver {
         }
     }
 
-    pub(super) fn on_steer(&mut self, steer: Option<SteerInput>) {
+    pub(super) async fn on_steer(&mut self, steer: Option<SteerInput>) -> Option<Outcome> {
         let Some(steer) = steer else {
             self.steering.inbox.close();
 
-            return;
+            return None;
         };
 
         if self.facts.interrupted {
             tracing::debug!(command_id = %steer.command_id, "steer after stop not written");
 
-            return;
+            return None;
         }
 
         self.reply_before_steer();
 
         if let Err(overload) = self.stdin.room_for(steer.text.len()) {
-            tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; it stays undelivered");
+            tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; the server queues it");
 
-            return;
+            let refused = AdapterEvent::SteerRefused {
+                command_id: steer.command_id,
+                reason: overload.to_string(),
+            };
+
+            return self
+                .events
+                .send(refused)
+                .await
+                .err()
+                .map(|_| Outcome::ConsumerGone);
         }
 
         let tools_idle = self.background_agents_for_steer();
         let line = self.steering.write(steer, tools_idle);
 
         self.stdin.send(line);
+
+        None
     }
 
     /* the server sent these declines before the steer */

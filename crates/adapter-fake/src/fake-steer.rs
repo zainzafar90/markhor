@@ -11,6 +11,7 @@ use crate::fake_lock::lock;
 pub struct FakeSteers {
     received: Arc<Mutex<Vec<SteerInput>>>,
     held: Arc<AtomicBool>,
+    refusal: Arc<Mutex<Option<String>>>,
 }
 
 impl FakeSteers {
@@ -20,6 +21,7 @@ impl FakeSteers {
         let events = events.downgrade();
         let received = self.received.clone();
         let held = self.held.clone();
+        let refusal = self.refusal.clone();
 
         tokio::spawn(async move {
             while let Some(steer) = inbox.recv().await {
@@ -34,12 +36,13 @@ impl FakeSteers {
                 let Some(events) = events.upgrade() else {
                     return;
                 };
+                let reason = lock(&refusal).clone();
+                let event = match reason {
+                    Some(reason) => AdapterEvent::SteerRefused { command_id, reason },
+                    None => AdapterEvent::SteerDelivered { command_id },
+                };
 
-                if events
-                    .send(AdapterEvent::SteerDelivered { command_id })
-                    .await
-                    .is_err()
-                {
+                if events.send(event).await.is_err() {
                     return;
                 }
             }
@@ -52,6 +55,11 @@ impl FakeSteers {
 impl FakeAdapter {
     pub fn steers(&self) -> Vec<SteerInput> {
         lock(&self.steering.received).clone()
+    }
+
+    /* steers are recorded, then refused with this reason */
+    pub fn refuse_steers(&self, reason: Option<&str>) {
+        *lock(&self.steering.refusal) = reason.map(str::to_owned);
     }
 
     /* steers are recorded but never delivered */

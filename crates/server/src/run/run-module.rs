@@ -30,6 +30,8 @@ pub mod recovery;
 pub mod recovery_tools;
 #[path = "run-steer.rs"]
 pub mod steer;
+#[path = "run-steer-refused.rs"]
+pub mod steer_refused;
 #[path = "run-steer-unknown.rs"]
 pub mod steer_unknown;
 #[path = "run-subagent.rs"]

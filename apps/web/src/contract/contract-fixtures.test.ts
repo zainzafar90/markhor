@@ -67,6 +67,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-send-again.json": readSendAgainReply,
   "stream-resync-required.json": readResyncRequired,
   "search-results.json": readSearchResults,
+  "steer-event-refused.json": readEvent,
 };
 
 function readerFor(file: string): ((value: unknown) => unknown) | undefined {

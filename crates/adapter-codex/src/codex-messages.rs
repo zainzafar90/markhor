@@ -2,6 +2,7 @@ use markhor_contract::adapter::AdapterEvent;
 use serde_json::Value;
 use tokio::time::Instant;
 
+use crate::codex_steer::SteerReply;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::mcp_list::MCP_LIST_ID;
 use crate::rpc_error::RpcError;
@@ -43,7 +44,15 @@ impl Driver {
         id: Option<u64>,
         outcome: Result<Value, RpcError>,
     ) -> Option<Outcome> {
-        if self.on_steer_reply(id, &outcome) || self.on_interrupt_reply(id, &outcome) {
+        match self.on_steer_reply(id, &outcome) {
+            SteerReply::NotOurs => {}
+            SteerReply::Taken => return None,
+            SteerReply::Refused(command_id, reason) => {
+                return self.refuse(command_id, &reason).await;
+            }
+        }
+
+        if self.on_interrupt_reply(id, &outcome) {
             return None;
         }
 

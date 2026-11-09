@@ -48,7 +48,12 @@ pub enum Event {
     CommandResolved { action: ResolveAction },
     /* a steer that missed its run, now queued */
     #[serde(rename = "command.requeued")]
-    CommandRequeued { queue_position: u64 },
+    CommandRequeued {
+        queue_position: u64,
+        /* set when the agent refused the steer */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<String>,
+    },
     /* run_id is the run it now steers */
     #[serde(rename = "command.promoted")]
     CommandPromoted {},

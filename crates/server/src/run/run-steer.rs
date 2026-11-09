@@ -81,15 +81,16 @@ pub fn settle_missed_steers(
 
     match outcome {
         RunOutcome::Unknown { .. } => mark_unknown_steers(conn, scope, &missed, at, UNCONFIRMED),
-        RunOutcome::Ended { .. } => requeue_steers(conn, scope, &missed, at),
+        RunOutcome::Ended { .. } => requeue_steers(conn, scope, &missed, at, None),
     }
 }
 
-fn requeue_steers(
+pub fn requeue_steers(
     conn: &Connection,
     scope: &RunScope,
     missed: &[CommandId],
     at: &str,
+    reason: Option<&str>,
 ) -> Result<(), OpError> {
     for command_id in missed {
         let position = take_position(conn, scope.conversation_id)?;
@@ -102,6 +103,7 @@ fn requeue_steers(
             at,
             Event::CommandRequeued {
                 queue_position: position,
+                reason: reason.map(str::to_owned),
             },
         )?;
     }

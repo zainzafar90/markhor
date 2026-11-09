@@ -163,7 +163,11 @@ impl Driver {
                 ) => match input {
                     Input::Decision(decision) => self.on_decision(decision),
                     Input::Answer(answer) => self.on_answer(answer),
-                    Input::Steer(steer) => self.on_steer(steer),
+                    Input::Steer(steer) => {
+                        if let Some(outcome) = self.on_steer(steer).await {
+                            return outcome;
+                        }
+                    }
                 },
                 _ = Escalation::ready(escalation, group), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
