@@ -50,7 +50,7 @@ impl WarmChats {
             process,
         };
 
-        lock(&self.entries).insert(conversation_id, entry);
+        self.publish(conversation_id, entry);
 
         /* checked after insert: archive and shutdown release after */
         if self.closed.load(Ordering::SeqCst) || self.archived(conversation_id).await {
@@ -59,10 +59,16 @@ impl WarmChats {
             return self.release(conversation_id, Some(generation)).await;
         }
 
-        /* its agent keeps calling tools between turns */
-        self.mcp.park_chat(conversation_id);
         tracing::info!(%conversation_id, "agent parked warm");
         self.evict();
+    }
+
+    /* token parks under the lock: a release must find it */
+    pub(super) fn publish(&self, conversation_id: ConversationId, entry: WarmEntry) {
+        let mut entries = lock(&self.entries);
+
+        entries.insert(conversation_id, entry);
+        self.mcp.park_chat(conversation_id);
     }
 
     /* tools off: nothing to carry */
