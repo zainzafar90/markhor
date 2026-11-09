@@ -1,0 +1,22 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"drop": true},
+  {"wait": "subscriber"},
+  {"sleep": 0.2},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+ ],
+ "messages_before": [
+  {"type": "user", "id": "msg_previous_user", "time": {"created": 99999999999990}, "text": "previous turn"},
+  {"type": "assistant", "id": "msg_previous_reply", "time": {"created": 99999999999991, "completed": 99999999999992}, "content": [{"type": "text", "text": "old"}]},
+  {"type": "idle", "id": "msg_idle_previous", "time": {"created": 99999999999993}, "outcome": "succeeded"}
+ ],
+ "messages": [
+  {"type": "user", "id": "msg_previous_user", "time": {"created": 99999999999990}, "text": "previous turn"},
+  {"type": "assistant", "id": "msg_previous_reply", "time": {"created": 99999999999991, "completed": 99999999999992}, "content": [{"type": "text", "text": "old"}]},
+  {"type": "idle", "id": "msg_idle_previous", "time": {"created": 99999999999993}, "outcome": "succeeded"},
+  {"type": "user", "id": "msg_command_user", "time": {"created": 99999999999999}, "text": "hello expanded"},
+  {"type": "assistant", "id": "msg_command_reply", "time": {"created": 99999999999999, "completed": 99999999999999}, "content": [{"type": "text", "text": "HELLO WORLD"}]},
+  {"type": "idle", "id": "msg_idle_new", "time": {"created": 99999999999999}, "outcome": "succeeded"}
+ ]
+}

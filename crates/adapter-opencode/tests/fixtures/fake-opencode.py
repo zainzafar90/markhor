@@ -169,7 +169,8 @@ class Handler(JsonHandler):
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
         if tail == ["message"]:
             extra = {**conf.get("fill", {}), **({"user": prompted[session]} if session in prompted else {})}
-            listed = page(fill(scenario.get("messages", []), session, extra), self.path)
+            shown = scenario.get("messages", []) if session in prompted else scenario.get("messages_before", scenario.get("messages", []))
+            listed = page(fill(shown, session, extra), self.path)
             return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})
         if tail == ["interrupt"]:
             return interrupt_reply(self, conf, session, signal)

@@ -7,7 +7,6 @@ use tokio::task::JoinError;
 use tokio::time::{sleep, timeout};
 
 use crate::command_api::SlashCommand;
-use crate::command_turn_ref::now_millis;
 use crate::drive::{Driver, Outcome, PromptTask};
 use crate::http::{HttpError, Reply};
 use crate::normalize::Step;
@@ -89,7 +88,6 @@ impl Driver {
             (!request.compacts() && command.is_none()).then(|| prompt_message_id(request.run_id));
         self.command = command.is_some();
         self.command_ref_due = self.command;
-        self.command_since = now_millis();
         /* a lost reply must not lose the anchor */
         self.anchor = self.prompt_id.clone();
     }
