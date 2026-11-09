@@ -25,6 +25,8 @@ export type ComposerText = {
   set(next: string, caret?: number): void;
   /* recalled or restored text opens no menu */
   restoreText(next: string): void;
+  /* text already persisted: shows it, writes nothing */
+  showSaved(next: string): void;
   replace(start: number, end: number, insert: string, keepOpen: boolean): void;
   dismiss(): void;
   handlers: {
@@ -106,13 +108,25 @@ export function useComposerText(conversationId: string): ComposerText {
     [conversationId],
   );
 
-  function set(next: string, at = next.length): void {
+  function show(next: string, at = next.length): void {
     revision.current += 1;
     setText(next);
     setCaret(at);
-    writeDraft(conversationId, next);
     placeCaret.current = at;
     current.current = next;
+  }
+
+  function set(next: string, at = next.length): void {
+    show(next, at);
+    writeDraft(conversationId, next);
+  }
+
+  function closeMenu(next: string): void {
+    const opened = findTrigger(next, next.length, false);
+
+    setDismissed(
+      opened && { start: opened.start, char: next[opened.start] ?? "", query: opened.query },
+    );
   }
 
   return {
@@ -123,12 +137,12 @@ export function useComposerText(conversationId: string): ComposerText {
     trigger: isDismissed(found, dismissed) ? null : found,
     set,
     restoreText(next) {
-      const opened = findTrigger(next, next.length, false);
-
       set(next);
-      setDismissed(
-        opened && { start: opened.start, char: next[opened.start] ?? "", query: opened.query },
-      );
+      closeMenu(next);
+    },
+    showSaved(next) {
+      show(next);
+      closeMenu(next);
     },
     replace(start, end, insert, keepOpen) {
       set(`${text.slice(0, start)}${insert}${text.slice(end)}`, start + insert.length);

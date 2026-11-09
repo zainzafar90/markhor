@@ -1,3 +1,4 @@
+use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_traits::VaultError;
 use crate::pair::pair_record::{Pairing, decode};
 use crate::session::session_core::Session;
@@ -81,6 +82,18 @@ impl Session {
         match self.held() {
             Some(Held::Saved(saved)) => Some(saved.credential_id),
             _ => None,
+        }
+    }
+
+    /* busy is an error, never a missing credential */
+    pub(crate) fn credential_read(&self) -> Result<Option<String>, CoreError> {
+        match self.held() {
+            Some(Held::Busy) => Err(CoreError::Storage {
+                transient: true,
+                reason: "The saved pairing could not be read.".to_owned(),
+            }),
+            Some(Held::Saved(saved)) => Ok(Some(saved.credential_id)),
+            _ => Ok(None),
         }
     }
 

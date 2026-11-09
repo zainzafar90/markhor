@@ -24,7 +24,14 @@ class ComposerModel(
     private val appScope: CoroutineScope,
     private val context: Context,
 ) {
-    var text by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
+    private var typed by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
+    private var inFlight: SubmittedSpan? = null
+    var text: String
+        get() = typed
+        set(next) {
+            inFlight?.note(next)
+            typed = next
+        }
     /* layout switch shares one composer */
     fun rebind(next: ChatModel, nextActions: ChatActions) {
         chat = next
@@ -68,14 +75,18 @@ class ComposerModel(
 
         val runState = state()
 
+        val span = SubmittedSpan(submitted)
+
         busy = true
         error = null
+        inFlight = span
         appScope.launch {
             ComposerDelivery.begin(context)
             actions.send(body, ids, mode, expectedRunId(runState, mode))
-                .onSuccess { clear(submitted, ids); onSent() }
+                .onSuccess { clear(span, ids); onSent() }
                 .onFailure { error = failureMessage(it) }
             ComposerDelivery.end(context)
+            inFlight = null
             busy = false
         }
     }
@@ -129,8 +140,8 @@ class ComposerModel(
         item.id?.let { scope.launch { actions.removeAttachment(it) } }
     }
 
-    private fun clear(submitted: String, ids: List<String>) {
-        text = unsentAfter(text, submitted)
+    private fun clear(span: SubmittedSpan, ids: List<String>) {
+        text = span.unsentAfter(text)
         staged.removeAll { it.id in ids }
         actions.saveDraft(text)
     }

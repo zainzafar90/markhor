@@ -72,7 +72,9 @@ impl Session {
             .map(|each| each.pairing_id.clone());
         let pairing = &kept_id(pairing, earlier.as_deref().filter(|_| keep));
 
-        if !self.generation_is(seen) || self.vault_credential().as_deref() != found {
+        let current = self.credential_read()?;
+
+        if !self.generation_is(seen) || current.as_deref() != found {
             tracing::info!(class = "stale_generation", "a stale claim was ignored");
 
             return Err(stale_pairing());
@@ -142,6 +144,9 @@ impl Session {
 #[cfg(test)]
 #[path = "session-adopt-tests.rs"]
 mod adopt_tests;
+#[cfg(test)]
+#[path = "session-claim-busy-tests.rs"]
+mod busy_tests;
 #[cfg(test)]
 #[path = "session-claim-failed-tests.rs"]
 mod failed_tests;

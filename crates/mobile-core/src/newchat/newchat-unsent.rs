@@ -8,7 +8,7 @@ use crate::ffi::ffi_records::ChangeScope;
 use crate::ffi::ffi_records_inbox::{InboxCard, InboxSnapshot};
 use crate::newchat::newchat_create::NewChat;
 use crate::newchat::newchat_intent::{CreateFail, Facts};
-use crate::newchat::newchat_unsent_cards::{card_of, note_held};
+use crate::newchat::newchat_unsent_cards::{card_of, merge_unsent, note_held};
 use crate::session::session_clock::now_ms;
 use crate::session::session_core::Session;
 use crate::session::session_ids::conversation_id;
@@ -64,7 +64,7 @@ impl Session {
     /* unsent first messages must stay visible */
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
         let saved = self.saved_sends();
-        let (mut snapshot, mut unsent) = {
+        let (mut snapshot, unsent) = {
             let mut state = self.lock();
             let unsent = saved
                 .iter()
@@ -78,8 +78,7 @@ impl Session {
 
         note_held(&mut snapshot.cards, &saved);
         note_held(&mut snapshot.shelf, &saved);
-        unsent.append(&mut snapshot.cards);
-        snapshot.cards = unsent;
+        merge_unsent(&mut snapshot.cards, unsent);
 
         snapshot
     }

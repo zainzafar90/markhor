@@ -55,7 +55,11 @@ test("another tab saving mid-restore is not overwritten by the restore", async (
   const shown: string[] = [];
   const draft = {
     read: () => "",
-    restoreText: (t: string) => shown.push(t),
+    restoreText: (t: string) => {
+      shown.push(t);
+      writeDraft("c1", t);
+    },
+    showSaved: (t: string) => shown.push(t),
   } as unknown as ComposerText;
 
   await restoreIntoComposer(draft, "c1", "steer");

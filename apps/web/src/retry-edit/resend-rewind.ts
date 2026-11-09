@@ -38,6 +38,8 @@ export function resendRewind(
     unsent: Pick<UnsentStore, "begin" | "remove">;
     /* the record now owns the files */
     held?: () => void;
+    /* false keeps the intent: files not durable elsewhere */
+    refused?: () => boolean;
   },
   chat: string,
 ): ResendRewind {
@@ -55,7 +57,7 @@ export function resendRewind(
 
     const result = await deps.api.rewind(chat, request);
 
-    if (surelyNotDone(result)) {
+    if (surelyNotDone(result) && (deps.refused?.() ?? true)) {
       deps.unsent.remove(chat, held.record.id);
     }
 
