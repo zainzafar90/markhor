@@ -42,6 +42,7 @@ pub fn fake_session(folder: &Path, id: &str, modified_ms: u64, total: u64) -> Fa
             maybe_open: false,
             readiness: SessionReadiness::Ready,
             conversation_id: None,
+            account: None,
         },
         folder: folder.to_owned(),
         tail: Ok(SessionTail {

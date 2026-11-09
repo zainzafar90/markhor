@@ -10,6 +10,7 @@ use markhor_contract::session_store::{
 };
 
 use crate::account::store::list_active;
+use crate::import::candidates::DEFAULT_ACCOUNT;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
@@ -62,14 +63,14 @@ fn account_store(harness: Harness, folder: &Path) -> Option<Box<dyn SessionStore
 /* a broken folder fails the list */
 pub fn list_all(
     default: &dyn SessionStore,
-    accounts: &[Box<dyn SessionStore>],
+    accounts: &[(String, Box<dyn SessionStore>)],
     query: &SessionQuery,
 ) -> Result<SessionPage, SessionError> {
-    let mut merged = default.list(query)?;
+    let mut merged = labelled_page(default, DEFAULT_ACCOUNT, query)?;
     let mut more = merged.next.is_some();
 
-    for store in accounts {
-        let page = store.list(query)?;
+    for (label, store) in accounts {
+        let page = labelled_page(store.as_ref(), label, query)?;
 
         more |= page.next.is_some();
         merged.truncated |= page.truncated;
@@ -82,6 +83,20 @@ pub fn list_all(
     merged.next = merged.sessions.last().filter(|_| more).map(cursor_of);
 
     Ok(merged)
+}
+
+fn labelled_page(
+    store: &dyn SessionStore,
+    label: &str,
+    query: &SessionQuery,
+) -> Result<SessionPage, SessionError> {
+    let mut page = store.list(query)?;
+
+    for row in &mut page.sessions {
+        row.account = Some(label.to_owned());
+    }
+
+    Ok(page)
 }
 
 fn newest_first(a: &SessionRow, b: &SessionRow) -> std::cmp::Ordering {

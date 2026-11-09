@@ -106,6 +106,7 @@ fn fake_with(folders: &[(&Path, u64)]) -> FakeSessions {
                 maybe_open: false,
                 readiness: SessionReadiness::Ready,
                 conversation_id: None,
+                account: None,
             },
             folder: path.to_path_buf(),
             tail: Err(SessionError::NotFound),

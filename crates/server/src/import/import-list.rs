@@ -8,7 +8,7 @@ use markhor_contract::session_store::{SessionCursor, SessionQuery};
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 
 use crate::command::receipt::parse_uuid;
-use crate::import::accounts::{account_folders, account_stores, list_all};
+use crate::import::accounts::{account_rows, labelled_stores, list_all};
 use crate::import::source::{host_name, project_folders, session_adapter, with_sessions};
 use crate::op_error::OpError;
 use crate::project::row::live_project;
@@ -55,10 +55,10 @@ pub async fn list_sessions(app: &App, request: ListRequest) -> Result<SessionLis
         now_ms: now_ms(),
     };
 
-    let folders = account_folders(app, request.harness).await?;
+    let rows = account_rows(app, request.harness).await?;
     let harness = request.harness;
     let mut page = with_sessions(adapter, move |store| {
-        list_all(store, &account_stores(harness, &folders), &query)
+        list_all(store, &labelled_stores(harness, rows), &query)
     })
     .await?;
 

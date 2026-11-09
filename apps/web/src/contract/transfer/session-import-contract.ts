@@ -17,6 +17,8 @@ export type SessionRow = {
   readiness: SessionReadiness;
   /* already a Markhor chat */
   conversation_id: string | null;
+  /* account folder it was found under */
+  account: string | null;
 };
 
 export type SessionList = {
@@ -94,6 +96,7 @@ function readRow(value: unknown, path: string): SessionRow {
     maybe_open: row.bool("maybe_open"),
     readiness: readReadiness(row.raw("readiness"), `${path}.readiness`),
     conversation_id: readNullableUuid(row, "conversation_id"),
+    account: row.nullableStr("account"),
   };
 }
 

@@ -14,6 +14,7 @@ fn session(folder: &Path, id: &str, modified_ms: u64) -> FakeSession {
             maybe_open: false,
             readiness: SessionReadiness::Ready,
             conversation_id: None,
+            account: None,
         },
         folder: folder.to_owned(),
         tail: Ok(SessionTail {
@@ -34,7 +35,9 @@ fn query(folder: &Path, limit: usize, after: Option<SessionCursor>) -> SessionQu
     }
 }
 
-fn two_folders() -> (FakeSessions, Vec<Box<dyn SessionStore>>, PathBuf) {
+type Labelled = Vec<(String, Box<dyn SessionStore>)>;
+
+fn two_folders() -> (FakeSessions, Labelled, PathBuf) {
     let project = PathBuf::from("/work/app");
     let default = FakeSessions::default();
     let account = FakeSessions::default();
@@ -44,7 +47,11 @@ fn two_folders() -> (FakeSessions, Vec<Box<dyn SessionStore>>, PathBuf) {
     account.add(session(&project, "a-mid", 3_000));
     account.add(session(&project, "a-oldest", 500));
 
-    (default, vec![Box::new(account)], project)
+    (
+        default,
+        vec![("Work".to_owned(), Box::new(account))],
+        project,
+    )
 }
 
 fn ids(page: &SessionPage) -> Vec<&str> {
@@ -64,6 +71,22 @@ fn sessions_from_the_default_and_an_account_folder_list_together_newest_first() 
 }
 
 #[test]
+fn each_row_names_the_account_folder_it_was_found_under() {
+    let (default, accounts, project) = two_folders();
+    let page = list_all(&default, &accounts, &query(&project, 10, None)).unwrap();
+    let labels: Vec<_> = page
+        .sessions
+        .iter()
+        .map(|row| row.account.as_deref())
+        .collect();
+
+    assert_eq!(
+        labels,
+        [Some("Default"), Some("Work"), Some("Default"), Some("Work")]
+    );
+}
+
+#[test]
 fn a_page_cut_across_both_folders_continues_from_its_last_row() {
     let (default, accounts, project) = two_folders();
     let first = list_all(&default, &accounts, &query(&project, 3, None)).unwrap();
@@ -78,7 +101,8 @@ fn a_page_cut_across_both_folders_continues_from_its_last_row() {
 
 #[test]
 fn a_session_only_an_account_folder_has_is_read_from_there() {
-    let (default, accounts, project) = two_folders();
+    let (default, labelled, project) = two_folders();
+    let accounts: Vec<_> = labelled.into_iter().map(|(_, store)| store).collect();
     let id = NativeSessionId("a-mid".to_owned());
 
     assert!(read_any(&default, &accounts, &id, std::slice::from_ref(&project)).is_ok());
@@ -117,7 +141,7 @@ impl SessionStore for Unreadable {
 #[test]
 fn an_unreadable_account_folder_fails_the_list_instead_of_looking_empty() {
     let (default, _, project) = two_folders();
-    let accounts: Vec<Box<dyn SessionStore>> = vec![Box::new(Unreadable)];
+    let accounts: Labelled = vec![("Work".to_owned(), Box::new(Unreadable))];
 
     let error = list_all(&default, &accounts, &query(&project, 10, None)).unwrap_err();
 

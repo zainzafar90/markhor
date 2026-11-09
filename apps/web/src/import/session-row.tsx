@@ -8,6 +8,7 @@ import { formatSize, rowState } from "./session-row-model.ts";
 export function SessionRowButton(props: {
   row: SessionRow;
   now: number;
+  account: string | null;
   onPick(row: SessionRow): void;
 }): ReactElement {
   const { row } = props;
@@ -33,6 +34,7 @@ export function SessionRowButton(props: {
         </span>
         <span className="session-meta tabular">
           {when} · {formatSize(row.size_bytes)}
+          {props.account !== null && ` · ${props.account}`}
         </span>
       </button>
     </li>
