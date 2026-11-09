@@ -6,6 +6,8 @@ pub mod bind_guard;
 pub mod cors;
 #[path = "device-admin.rs"]
 pub mod device_admin;
+#[path = "device-cache.rs"]
+pub mod device_cache;
 #[path = "device-capability.rs"]
 pub mod device_capability;
 #[path = "device-cli.rs"]

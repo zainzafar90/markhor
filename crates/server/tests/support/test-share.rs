@@ -66,3 +66,10 @@ pub fn markdown(export: &ShareExport) -> &str {
         ShareBody::Items { .. } => panic!("expected a Markdown body"),
     }
 }
+
+pub async fn share_image(client: &Client, chat: ConversationId, index: usize) -> (u16, Vec<u8>) {
+    let path = format!("/v1/conversations/{chat}/share/images/{index}");
+    let (status, _, bytes) = crate::support::attachment::get_bytes(client, &path).await;
+
+    (status, bytes)
+}

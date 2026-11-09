@@ -25,11 +25,19 @@ pub fn is_visible(block: &Block) -> bool {
 }
 
 pub fn selected<'a>(blocks: &'a [Block], request: &ShareRequest) -> Vec<&'a Block> {
+    selected_range(blocks, request.from_ordinal, request.to_ordinal)
+}
+
+pub fn selected_range(
+    blocks: &[Block],
+    from_ordinal: Option<u64>,
+    to_ordinal: Option<u64>,
+) -> Vec<&Block> {
     let visible: Vec<&Block> = blocks
         .iter()
         .filter(|block| is_visible(block) || is_settled_question(block))
         .collect();
-    let end = request.to_ordinal.and_then(|to| {
+    let end = to_ordinal.and_then(|to| {
         visible
             .iter()
             .find(|block| is_user(block) && block.ordinal > to)
@@ -38,7 +46,7 @@ pub fn selected<'a>(blocks: &'a [Block], request: &ShareRequest) -> Vec<&'a Bloc
 
     visible
         .into_iter()
-        .filter(|block| block.ordinal >= request.from_ordinal.unwrap_or(0))
+        .filter(|block| block.ordinal >= from_ordinal.unwrap_or(0))
         .filter(|block| end.is_none_or(|end| block.ordinal < end))
         .collect()
 }

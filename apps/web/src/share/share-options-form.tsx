@@ -15,7 +15,7 @@ const INCLUDES: ReadonlyArray<{ key: keyof ShareInclude; label: string }> = [
   { key: "tools", label: "Tool steps, one line each" },
   { key: "tool_output", label: "Tool output" },
   { key: "thinking", label: "Thinking" },
-  { key: "images", label: "Image names" },
+  { key: "images", label: "Images" },
   { key: "bookmarks", label: "Bookmarks" },
 ];
 

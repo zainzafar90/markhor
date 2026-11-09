@@ -1,16 +1,20 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
 use axum::extract::{Request, State};
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use futures::StreamExt;
 use markhor_contract::attachment::MAX_CHUNK_BYTES;
 use markhor_contract::ids::EnvironmentId;
 
+use crate::access::rate_limit::Admission;
+use crate::access::rate_limit_keyed::is_chunk_upload;
 use crate::attachment::budget::{Reserved, UploadBudget};
 use crate::http::error::ApiError;
+use crate::server_app::App;
 
 const RETRY_AFTER_SECS: u64 = 1;
 /* slow 4 MiB chunks move; silent sockets don't */
@@ -86,6 +90,30 @@ fn refused_intake(intake: Intake, bytes: u32) -> Response {
         Intake::Stalled => StatusCode::REQUEST_TIMEOUT,
         Intake::Broken => StatusCode::BAD_REQUEST,
     }
+    .into_response()
+}
+
+/* runs before the auth guard */
+pub async fn limit_chunk_puts(
+    State(app): State<Arc<App>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if request.method() != Method::PUT || !is_chunk_upload(request.uri().path()) {
+        return next.run(request).await;
+    }
+
+    let Admission::Limited { retry_after_secs } = app.uploads.chunk_limiter.check() else {
+        return next.run(request).await;
+    };
+
+    tracing::warn!(retry_after_secs, "rate limited chunk uploads");
+
+    ApiError::rate_limited(
+        app.environment_id(),
+        "too many chunk uploads; nothing was stored",
+        retry_after_secs,
+    )
     .into_response()
 }
 
