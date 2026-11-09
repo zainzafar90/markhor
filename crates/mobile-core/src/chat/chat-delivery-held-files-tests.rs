@@ -40,7 +40,7 @@ fn handle(rig: &Rig) -> ChatHandle {
 async fn a_refused_send_hands_its_files_back_and_restages_them() {
     let rig = rig(|_, _| refused());
     let (id, file) = sent_with_file(&rig).await;
-    let held = handle(&rig).held_files(id).unwrap();
+    let held = handle(&rig).held_files(id, "look".to_owned()).unwrap();
 
     assert_eq!(held.len(), 1);
     assert_eq!(held[0].attachment_id, file.to_string());
@@ -52,5 +52,34 @@ async fn a_send_that_is_not_refused_gives_no_files() {
     let rig = rig(|_, _| Err("network error".to_owned()));
     let (id, _) = sent_with_file(&rig).await;
 
-    assert!(handle(&rig).held_files(id).is_err());
+    assert!(handle(&rig).held_files(id, "look".to_owned()).is_err());
+}
+
+#[tokio::test(start_paused = true)]
+async fn edited_files_survive_a_relaunch_with_the_text() {
+    let rig = rig(|_, _| refused());
+    let (id, file) = sent_with_file(&rig).await;
+
+    handle(&rig)
+        .held_files(id, "look again".to_owned())
+        .unwrap();
+    rig.ctx.lock().live.staged.clear();
+
+    let back = handle(&rig).draft_files();
+
+    assert_eq!(back.len(), 1);
+    assert_eq!(back[0].attachment_id, file.to_string());
+    assert_eq!(rig.ctx.draft(), "look again");
+    assert!(rig.ctx.lock().live.staged.contains_key(&file.to_string()));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_queued_send_forgets_the_saved_files() {
+    let rig = rig(|_, _| refused());
+    let (id, _) = sent_with_file(&rig).await;
+
+    handle(&rig).held_files(id, "look".to_owned()).unwrap();
+    rig.ctx.forget_draft_files();
+
+    assert!(handle(&rig).draft_files().is_empty());
 }

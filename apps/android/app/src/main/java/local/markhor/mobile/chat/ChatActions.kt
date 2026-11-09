@@ -76,13 +76,10 @@ class ChatActions(private val handle: ChatHandle) {
     suspend fun removeAttachment(id: String): Result<Unit> = guard("remove attachment") { handle.removeAttachment(id) }
 
     /* a refused send's files, staged again in core */
-    fun heldFiles(commandId: String): Result<List<AttachmentView>> =
-        runCatchingCore("held files") { handle.heldFiles(commandId) }
+    fun heldFiles(commandId: String, text: String): Result<List<AttachmentView>> =
+        runCatchingCore("held files") { handle.heldFiles(commandId, text) }
 
     fun saveDraft(text: String): Result<Unit> = runCatchingCore("save draft") { handle.setDraft(text) }
-
-    /* returns only once the draft is on disk */
-    fun saveDraftNow(text: String): Result<Unit> = runCatchingCore("save draft now") { handle.saveDraftNow(text) }
 
     private suspend fun <T> guard(step: String, work: suspend () -> T): Result<T> = try {
         Result.success(work())

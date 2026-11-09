@@ -2,9 +2,14 @@ use crate::cache::cache_drafts_inner::{Announce, FILE, Inner, Map};
 use std::sync::{Arc, Condvar, Mutex};
 
 use crate::cache::cache_file::remove;
+use crate::cache::cache_outbox::StoredFile;
 use crate::ffi::ffi_error::CoreError;
 
 pub const MAX_DRAFT_BYTES: usize = 64 * 1024;
+
+fn files_key(chat: &str) -> String {
+    format!("{chat}#files")
+}
 
 /* writes coalesce in the background or at flush */
 pub struct DraftStore {
@@ -68,6 +73,68 @@ impl DraftStore {
 
     /* empty draft deletes its entry; generation fences handles */
     pub fn set(&self, chat: &str, text: &str, generation: u64) -> Result<(), CoreError> {
+        self.change(chat, text, generation, |_| {})
+    }
+
+    /* text and file refs land in one write */
+    pub fn set_with_files(
+        &self,
+        chat: &str,
+        text: &str,
+        files: &[StoredFile],
+        generation: u64,
+    ) -> Result<(), CoreError> {
+        let kept = serde_json::to_string(files)
+            .map_err(|error| CoreError::internal(format!("draft files: {error}")))?;
+
+        self.change(chat, text, generation, |map| {
+            map.insert(files_key(chat), kept);
+        })
+    }
+
+    /* unreadable refs read as none */
+    pub fn files(&self, chat: &str) -> Vec<StoredFile> {
+        let mut state = self.inner.state();
+        let kept = self.inner.loaded(&mut state).get(&files_key(chat)).cloned();
+
+        match kept.map(|json| serde_json::from_str(&json)) {
+            Some(Ok(files)) => files,
+            Some(Err(error)) => {
+                tracing::warn!(%error, "unreadable draft files");
+
+                Vec::new()
+            }
+            None => Vec::new(),
+        }
+    }
+
+    pub fn clear_files(&self, chat: &str, generation: u64) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        if state.generation != generation {
+            return Err(CoreError::Unpaired);
+        }
+
+        if self
+            .inner
+            .loaded(&mut state)
+            .remove(&files_key(chat))
+            .is_some()
+        {
+            state.dirty = true;
+            self.inner.wake.notify_one();
+        }
+
+        Ok(())
+    }
+
+    fn change(
+        &self,
+        chat: &str,
+        text: &str,
+        generation: u64,
+        extra: impl FnOnce(&mut Map),
+    ) -> Result<(), CoreError> {
         if text.len() > MAX_DRAFT_BYTES {
             return Err(CoreError::invalid("the draft is too long"));
         }
@@ -95,6 +162,7 @@ impl DraftStore {
             map.insert(chat.to_owned(), text.to_owned());
         }
 
+        extra(map);
         state.dirty = true;
         self.inner.wake.notify_one();
 

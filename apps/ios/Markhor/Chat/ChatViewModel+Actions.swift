@@ -31,40 +31,37 @@ extension ChatViewModel {
         }
     }
 
-    /* the held send goes only once its text is on disk */
+    /* the held send goes only once text and files are on disk */
     func resolveEdited(_ commandId: String) {
         draftTask?.cancel()
 
+        let files: [AttachmentView]
+
         do {
-            try core.saveDraftNow(text)
+            files = try core.heldFiles(commandId, text: text)
         } catch {
-            CoreLog.failed("save-draft-now", error)
+            CoreLog.failed("held-files", error)
             onProblem("Your message could not be saved to edit.")
 
             return
         }
 
-        let files: [AttachmentView]
-
-        do {
-            files = try core.heldFiles(commandId)
-        } catch {
-            CoreLog.failed("held-files", error)
-            onProblem("Your files could not be kept to edit.")
-
-            return
-        }
+        recovering = true
+        refreshComposer()
 
         Task { @MainActor in
             let problem = await model.perform("resolve-send") { [core] in try await core.resolve(commandId, .discard) }
+            let target = current
+
+            recovering = false
+            target.recovering = false
 
             if let problem {
+                target.refreshComposer()
                 onProblem(problem)
 
                 return
             }
-
-            let target = current
 
             target.staged += stagedAgain(files)
             target.refreshComposer()
@@ -72,7 +69,7 @@ extension ChatViewModel {
     }
 
     func send(mode: SendMode) {
-        guard composer.canSend else {
+        guard composer.canSend, !recovering else {
             return
         }
 

@@ -153,6 +153,7 @@ impl ChatCtx {
         match self.settle(&transport, result) {
             Err(CoreError::Rejected { status: 404, .. }) | Ok(_) => Ok(()),
             Err(error) => Err(error),
+        self.drop_draft_file(&id.to_string());
         }
     }
 }

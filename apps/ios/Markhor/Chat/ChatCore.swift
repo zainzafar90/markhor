@@ -33,7 +33,7 @@ final class ChatCore: @unchecked Sendable {
     func draft() -> String { handle.draft() }
     func draftProblem() -> String? { handle.draftProblem() }
     func setDraft(_ text: String) throws { try handle.setDraft(text: text) }
-    func saveDraftNow(_ text: String) throws { try handle.saveDraftNow(text: text) }
+    func draftFiles() -> [AttachmentView] { handle.draftFiles() }
     func setAsideSavedMessages() throws -> Bool { try handle.setAsideSavedMessages() }
 
     func rowsSince(_ revision: UInt64) -> RowDelta { handle.rowsSince(revision: revision) }
@@ -69,7 +69,9 @@ final class ChatCore: @unchecked Sendable {
     func saveAttachment(_ id: String, to path: String) async throws {
         try await handle.attachmentToFile(attachmentId: id, destPath: path)
     }
-    func heldFiles(_ commandId: String) throws -> [AttachmentView] { try handle.heldFiles(commandId: commandId) }
+    func heldFiles(_ commandId: String, text: String) throws -> [AttachmentView] {
+        try handle.heldFiles(commandId: commandId, text: text)
+    }
     func removeAttachment(_ id: String) async throws { try await handle.removeAttachment(attachmentId: id) }
     func models(_ agent: AgentKind) async throws -> ModelsView { try await handle.models(agent: agent) }
     func switchAgent(_ agent: AgentKind, model: String?) async throws -> SwitchedAgent {

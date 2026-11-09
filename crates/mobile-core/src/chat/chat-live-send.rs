@@ -163,6 +163,7 @@ impl ChatCtx {
         };
 
         self.queue_pending(command)?;
+        self.forget_draft_files();
 
         Ok(receipt)
     }
