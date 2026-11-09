@@ -34,7 +34,7 @@ function page(items: readonly ShareItem[], title = "A chat"): string {
       .map((item) => [item.text, parseMarkdown(item.text, false)]),
   );
 
-  return renderShareHtml({ title, items, theme: THEME }, replies);
+  return renderShareHtml({ title, items, theme: THEME }, replies, new Map());
 }
 
 function reply(text: string): ShareItem {
@@ -47,11 +47,19 @@ function user(text: string): ShareItem {
 
 test("HTML export reuses prepared Markdown trees instead of parsing replies again", () => {
   const replies = new Map([["source", parseMarkdown("**prepared**", false)]]);
-  const html = renderShareHtml({ title: "Chat", items: [reply("source")], theme: THEME }, replies);
+  const html = renderShareHtml(
+    { title: "Chat", items: [reply("source")], theme: THEME },
+    replies,
+    new Map(),
+  );
 
   assert.match(html, /<strong>prepared<\/strong>/);
   assert.throws(() =>
-    renderShareHtml({ title: "Chat", items: [reply("source")], theme: THEME }, new Map()),
+    renderShareHtml(
+      { title: "Chat", items: [reply("source")], theme: THEME },
+      new Map(),
+      new Map(),
+    ),
   );
 });
 

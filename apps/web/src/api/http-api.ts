@@ -52,13 +52,14 @@ const plainText: Decode<string> = (text) => ({ ok: true, value: text });
 export function createHttpApi(options: HttpApiOptions): MarkhorApi {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
   const call = createHttpCall(options, fetcher);
+  const blobCall = createBlobCall(options, fetcher);
   const id = encodeURIComponent;
 
   return {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
     ...createHttpUpdateApi(call),
-    ...createLazyClients(call),
+    ...createLazyClients(call, blobCall),
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
     ...createHttpQueueApi(call),
@@ -76,7 +77,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),
     ...createHttpAgentCommandsApi(call),
-    ...createHttpAttachmentApi(call, createBlobCall(options, fetcher)),
+    ...createHttpAttachmentApi(call, blobCall),
     getEnvironment: (signal) =>
       call("GET", "/v1/environment", json(readEnvironmentInfo), undefined, undefined, signal),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),

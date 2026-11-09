@@ -5,6 +5,8 @@ pub mod fence;
 #[cfg(test)]
 #[path = "share-items-fixtures.rs"]
 pub mod item_fixtures;
+#[path = "share-images.rs"]
+pub mod images;
 #[path = "share-items.rs"]
 pub mod items;
 #[path = "share-markdown.rs"]
