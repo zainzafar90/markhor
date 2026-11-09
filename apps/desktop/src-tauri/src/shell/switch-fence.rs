@@ -22,7 +22,7 @@ impl Fence {
         *self.latest() == ticket
     }
 
-    /* act holds the fence: sync, short, never re-enters it */
+    /* act holds the fence: sync, short, no reentry */
     pub fn with_current<T>(&self, ticket: u64, act: impl FnOnce() -> T) -> Result<T, String> {
         let latest = self.latest();
 
