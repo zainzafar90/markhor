@@ -1,5 +1,7 @@
 import type { ApiResult } from "../../api/api-result.ts";
+import type { StagedSave } from "../../attachments/attachment-draft.ts";
 import type { Tile } from "../../attachments/attachment-tile.ts";
+import { readyRefs } from "../../attachments/staging/staging-tiles.ts";
 import type { RewindReply } from "../../contract/transfer/rewind-reply-contract.ts";
 import type { RewindApi } from "../../rewind/rewind-api.ts";
 import { resendRewind, surelyNotDone, type ResendRewind } from "../resend-rewind.ts";
@@ -10,7 +12,7 @@ export type NewFiles = {
   gate(): EditFiles;
   /* the intent record owns them now */
   take(ids: readonly string[]): Tile[];
-  restore(tiles: readonly Tile[]): void;
+  restore(tiles: readonly Tile[]): StagedSave;
 };
 
 type KeepDeps = {
@@ -19,8 +21,32 @@ type KeepDeps = {
   chat: string;
   copies: { current: string[] };
   newFiles: NewFiles;
+  /* the edit was closed while the request waited */
+  cancelled(): boolean;
+  discard(ids: readonly string[]): Promise<void>;
   imagesAsFiles: boolean;
 };
+
+/* true: intent no longer needed */
+function restoreRefused(
+  deps: KeepDeps,
+  taken: readonly Tile[],
+  copies: readonly string[],
+): boolean {
+  if (deps.cancelled()) {
+    void deps.discard([...copies, ...readyRefs(taken).map((ref) => ref.attachment_id)]);
+
+    return true;
+  }
+
+  const saved = deps.newFiles.restore(taken);
+
+  if (saved.kind === "failed") {
+    console.error("markhor: could not keep edit files staged", saved.error);
+  }
+
+  return saved.kind === "saved";
+}
 
 /* files move to the intent once saved */
 export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
@@ -45,6 +71,7 @@ export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
           copies.current = [];
           taken = newFiles.take(fresh);
         },
+        refused: () => restoreRefused(deps, taken, mine),
       },
       deps.chat,
     );
@@ -57,13 +84,9 @@ export function keepingFilesRewind(deps: KeepDeps): ResendRewind {
       { imagesAsFiles: deps.imagesAsFiles },
     );
 
-    /* refused: files are ours again */
-    if (surelyNotDone(result)) {
-      if (copies.current.length === 0) {
-        copies.current = mine;
-      }
-
-      newFiles.restore(taken);
+    /* refused: files are ours again, unless cancelled */
+    if (surelyNotDone(result) && !deps.cancelled() && copies.current.length === 0) {
+      copies.current = mine;
     }
 
     return result;
