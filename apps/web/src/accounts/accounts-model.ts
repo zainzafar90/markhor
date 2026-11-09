@@ -1,5 +1,5 @@
 import {
-  linePlan,
+  loginLine,
   type LinePlan,
   type Tone,
   type TerminalAnswer,
@@ -44,13 +44,12 @@ export function accountsOf(list: readonly AccountView[], harness: Harness): Acco
 export function accountSignInPlan(
   account: AccountView,
   permission: TerminalAnswer | null,
-  chatId: string | null,
 ): LinePlan {
   if (account.sign_in === "signed_in") {
     return { kind: "none" };
   }
 
-  return linePlan(account.login_command, permission, chatId);
+  return loginLine(account.login_command, permission);
 }
 
 export function foldersLine(found: FoundFolder): string {

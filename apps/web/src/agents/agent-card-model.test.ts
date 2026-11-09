@@ -7,7 +7,6 @@ import {
   canUpdate,
   installPlan,
   loginPlan,
-  signInPlan,
   updateLine,
   updatesHere,
   versionLine,
@@ -51,23 +50,15 @@ function update(patch: Partial<AgentUpdateView>): AgentUpdateView {
   };
 }
 
-test("a signed-out CLI with terminal access and an open chat signs in through that chat's terminal", () => {
-  assert.deepEqual(signInPlan(view(), "allowed", "chat-1"), {
-    kind: "terminal",
-    chatId: "chat-1",
-    command: "claude auth login",
-  });
-});
-
 test("a device with its terminal off is told to run the login on the host", () => {
-  const plan = signInPlan(view(), "device_off", "chat-1");
+  const plan = loginPlan(view(), "device_off");
 
   assert.equal(plan.kind, "host");
   assert.match(plan.kind === "host" ? plan.why : "", /off for this device/);
 });
 
 test("through the hub, where no terminal answers, the host line is shown", () => {
-  const plan = signInPlan(view(), "unavailable", "chat-1");
+  const plan = loginPlan(view(), "unavailable");
 
   assert.equal(plan.kind, "host");
   assert.match(plan.kind === "host" ? plan.why : "", /No terminal is reachable/);
@@ -88,22 +79,18 @@ test("a missing CLI offers its install line for a terminal prompt, only when it 
   assert.equal(installPlan(view(), "allowed", "chat-1").kind, "none");
 });
 
-test("with no chat open on that server the host line is shown instead of a guess", () => {
-  assert.equal(signInPlan(view(), "allowed", null).kind, "host");
-});
-
 test("sign-in is not offered to a missing, too old or signed-in CLI", () => {
   const missing = view({ binary_path: null, status: "not_installed" });
   const old = view({ status: "too_old" });
   const ready = view({ status: "ready", sign_in: "signed_in" });
 
   for (const each of [missing, old, ready]) {
-    assert.equal(signInPlan(each, "allowed", "chat-1").kind, "none");
+    assert.equal(loginPlan(each, "allowed").kind, "none");
   }
 });
 
 test("while terminal access is still unknown the plan waits instead of guessing", () => {
-  assert.equal(signInPlan(view(), null, "chat-1").kind, "checking");
+  assert.equal(loginPlan(view(), null).kind, "checking");
 });
 
 test("update is offered for an installed CLI and not while one runs", () => {

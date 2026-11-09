@@ -91,12 +91,7 @@ export function AgentsBody(props: {
         )}
         {agents !== undefined && <UsageRefreshLine query={query} shown="these agents" />}
       </section>
-      <AccountsSection
-        session={session}
-        permission={answerOf(access)}
-        chatId={props.chatId}
-        onShowTerminal={props.onShowTerminal}
-      />
+      <AccountsSection session={session} permission={answerOf(access)} />
     </>
   );
 }

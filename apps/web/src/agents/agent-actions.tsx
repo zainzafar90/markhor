@@ -3,7 +3,9 @@ import type { ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { canUpdate, isUpdating, updatesHere, type LinePlan } from "./agent-card-model.ts";
+import { LoginTerminalPanel } from "./login-terminal-panel.tsx";
 import { useAgentTerminal } from "./use-agent-terminal.ts";
+import { useLoginTerminal } from "./use-login-terminal.ts";
 import type { AgentUpdateControl } from "./use-agent-update.ts";
 
 function HostLine(props: { command: string; why: string }): ReactElement {
@@ -27,16 +29,13 @@ export function AgentActions(props: {
   onShowTerminal(chatId: string): void;
 }): ReactElement {
   const { view, control } = props;
-  const signing = useAgentTerminal(
+  const signing = useLoginTerminal(
     props.session,
-    terminalOf(props.signIn),
-    true,
-    props.onShowTerminal,
+    props.signIn.kind === "login" ? props.signIn.command : null,
   );
   const installing = useAgentTerminal(
     props.session,
     terminalOf(props.install),
-    false,
     props.onShowTerminal,
   );
   const updating = isUpdating(control.update) || control.starting;
@@ -55,7 +54,7 @@ export function AgentActions(props: {
           {updating ? "Updating…" : "Update"}
         </button>
       )}
-      {props.signIn.kind === "terminal" && (
+      {props.signIn.kind === "login" && (
         <button
           type="button"
           className="button small primary"
@@ -81,6 +80,7 @@ export function AgentActions(props: {
         </p>
       )}
       {host?.kind === "host" && <HostLine command={host.command} why={host.why} />}
+      <LoginTerminalPanel login={signing} />
     </div>
   );
 }

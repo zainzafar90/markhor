@@ -130,33 +130,25 @@ export function linePlan(
   return { kind: "terminal", chatId, command };
 }
 
-export function signInPlan(
-  view: AgentCliView,
-  permission: TerminalAnswer | null,
-  chatId: string | null,
-): LinePlan {
-  if (view.binary_path === null || view.status === "too_old" || view.sign_in === "signed_in") {
-    return { kind: "none" };
-  }
-
-  return linePlan(view.login_command, permission, chatId);
-}
-
 /* a chat-free terminal runs the login */
-export function loginPlan(view: AgentCliView, permission: TerminalAnswer | null): LinePlan {
-  if (view.binary_path === null || view.status === "too_old" || view.sign_in === "signed_in") {
-    return { kind: "none" };
-  }
-
+export function loginLine(command: string, permission: TerminalAnswer | null): LinePlan {
   if (permission === null) {
     return { kind: "checking" };
   }
 
   if (permission !== "allowed") {
-    return { kind: "host", command: view.login_command, why: HOST_WHY[permission] };
+    return { kind: "host", command, why: HOST_WHY[permission] };
   }
 
-  return { kind: "login", command: view.login_command };
+  return { kind: "login", command };
+}
+
+export function loginPlan(view: AgentCliView, permission: TerminalAnswer | null): LinePlan {
+  if (view.binary_path === null || view.status === "too_old" || view.sign_in === "signed_in") {
+    return { kind: "none" };
+  }
+
+  return loginLine(view.login_command, permission);
 }
 
 /* install is typed, never run */

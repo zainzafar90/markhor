@@ -21,7 +21,6 @@ export type AgentTerminal = {
 export function useAgentTerminal(
   session: AppSession,
   line: TerminalLine | null,
-  enter: boolean,
   onShowTerminal: (chatId: string) => void,
 ): AgentTerminal {
   const client = useQueryClient();
@@ -56,7 +55,7 @@ export function useAgentTerminal(
       },
     });
 
-    pump.write(new TextEncoder().encode(enter ? `${line.command}\r` : line.command));
+    pump.write(new TextEncoder().encode(line.command));
     await pump.idle();
     pump.dispose();
     await client.invalidateQueries({

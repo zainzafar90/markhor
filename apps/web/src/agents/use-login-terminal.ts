@@ -5,6 +5,8 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { createInputPump } from "../terminal/terminal-input-pump.ts";
 
+/* the server's nil sign-in chat id */
+export const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
 const FIRST_SIZE = { cols: 80, rows: 24 };
 
 export type LoginTerminal = {

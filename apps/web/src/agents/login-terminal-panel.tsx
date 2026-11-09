@@ -1,10 +1,8 @@
 import { useState, type ReactElement } from "react";
 
 import { TerminalSurface } from "../terminal/terminal-surface.tsx";
-import type { LoginTerminal } from "./use-login-terminal.ts";
+import { SIGN_IN_CHAT, type LoginTerminal } from "./use-login-terminal.ts";
 
-/* the server's nil sign-in chat id */
-const SIGN_IN_CHAT = "00000000-0000-0000-0000-000000000000";
 const OFF_TEXT = "Terminals are off for this device.";
 const DONE_TEXT = "The login command ended. Check the sign-in state again.";
 
