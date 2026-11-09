@@ -61,6 +61,40 @@ test("a failed earlier save cannot overwrite a later one", async () => {
   assert.match(String(storage.getItem(SHORTCUTS_KEY)), /Mod\+k/);
 });
 
+test("a failed save leaves a newer write from another window", async () => {
+  const storage = memory('{"old":"x"}');
+  const rejects: Array<(error: Error) => void> = [];
+
+  desktop(() => new Promise<void>((_, reject) => void rejects.push(reject)));
+
+  const first = persisted(storage, () => writeSaved(storage, { "chat.new": "Mod+j" }));
+
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  storage.setItem(SHORTCUTS_KEY, '{"other":"window"}');
+  rejects[0]?.(new Error("disk full"));
+
+  assert.equal((await first).ok, false);
+  assert.equal(storage.getItem(SHORTCUTS_KEY), '{"other":"window"}');
+});
+
+test("saves take one cross-window lock", async () => {
+  const storage = memory('{"old":"x"}');
+  const names: string[] = [];
+
+  desktop(() => Promise.resolve());
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      locks: { request: (name: string, work: () => unknown) => (names.push(name), work()) },
+    },
+  });
+
+  await persisted(storage, () => writeSaved(storage, { "chat.new": "Mod+j" }));
+  Reflect.deleteProperty(globalThis, "navigator");
+
+  assert.equal(names.length, 1);
+});
+
 test("a saved file write reports success", async () => {
   const storage = memory('{"old":"x"}');
 
