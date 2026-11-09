@@ -12,6 +12,8 @@ use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
+#[path = "run-record-agent.rs"]
+mod agent;
 #[path = "run-record-end.rs"]
 mod end;
 
@@ -82,12 +84,19 @@ pub fn record_started(
     )?;
     project_run_started(conn, scope.conversation_id, &native_session_id)?;
 
+    let (harness, acp_agent) = match agent::run_agent(conn, scope.run_id)? {
+        Some((harness, acp_agent)) => (Some(harness), acp_agent),
+        None => (None, None),
+    };
+
     scope.journal(
         conn,
         &at,
         Event::RunStarted {
             native_session_id,
             model,
+            harness,
+            acp_agent,
         },
     )
 }

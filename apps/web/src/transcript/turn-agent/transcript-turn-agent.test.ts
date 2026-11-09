@@ -4,8 +4,9 @@ import { test } from "node:test";
 import type { Block } from "../../contract/run/block-contract.ts";
 import { turnAgent } from "./transcript-turn-agent.ts";
 
-function user(id: string): Block {
+function user(id: string, ran_by?: { harness: "claude" | "acp"; acp_agent?: string }): Block {
   return {
+    ...(ran_by === undefined ? {} : { ran_by }),
     block_id: id,
     ordinal: 1,
     command_id: null,
@@ -60,6 +61,20 @@ test("a turn after a switch is badged with the new agent", () => {
 
 test("a switch back badges the original agent again", () => {
   assert.deepEqual(turnAgent(order, get, "u3"), { harness: "claude" });
+});
+
+test("a turn that carries its run.started agent is badged before any switch", () => {
+  const ran: Block = user("u1", { harness: "acp", acp_agent: "hermes" });
+
+  assert.deepEqual(turnAgent(["u1"], lookup(ran), "u1"), { harness: "acp", acp_agent: "hermes" });
+});
+
+test("the run.started agent wins over the switch derivation", () => {
+  const ran: Block = user("u2", { harness: "claude" });
+  const list = [switched("s1", "codex"), ran];
+  const ids = list.map((block) => block.block_id);
+
+  assert.deepEqual(turnAgent(ids, lookup(...list), "u2"), { harness: "claude" });
 });
 
 test("a rewound switch does not badge later turns", () => {

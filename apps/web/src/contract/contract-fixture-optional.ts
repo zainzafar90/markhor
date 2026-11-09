@@ -13,5 +13,6 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "reply-import-candidates.json": ["accounts"],
   "reply-turn-list.json": ["start_saved"],
   "reply-pr-detail.json": ["body_reactions", "reactions"],
+  "event-run-started.json": ["harness", "acp_agent"],
   "block-page-chat-open.json": ["import", "todos", "explanation"],
 };

@@ -54,6 +54,20 @@ async fn started_session(client: &Client, command: CommandId) -> NativeSessionId
         .expect("run.started for the command")
 }
 
+async fn started_harness(client: &Client, command: CommandId) -> Option<&'static str> {
+    let events = journal(client).await;
+
+    match &of_type(&events, "run.started")
+        .into_iter()
+        .find(|event| event.command_id == Some(command))
+        .expect("run.started for the command")
+        .event
+    {
+        Event::RunStarted { harness, .. } => harness.map(|h| h.as_str()),
+        other => panic!("not run.started: {other:?}"),
+    }
+}
+
 #[tokio::test]
 async fn claude_turns_flow_through_http_and_sse_and_resume() {
     let data = tempfile::tempdir().unwrap();
@@ -100,6 +114,7 @@ async fn claude_turns_flow_through_http_and_sse_and_resume() {
         .collect();
 
     assert_eq!(text, vec!["Hello there!"]);
+    assert_eq!(started_harness(&client, first).await, Some("claude"));
 
     script_turn(&work, &log, "tool-turn.jsonl");
 
