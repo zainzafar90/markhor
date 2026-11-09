@@ -93,6 +93,8 @@ impl Prompt<'_> {
         }
 
         if let Some(model) = switched_model(update) {
+            self.conn.watch.note_model(model);
+
             return self
                 .send(AdapterEvent::ModelChanged(model.to_owned()))
                 .await;

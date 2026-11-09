@@ -5,6 +5,7 @@ use tokio::sync::mpsc;
 use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;
+use crate::acp_model::refresh_model;
 use crate::acp_parked::Session;
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
 use crate::acp_setup::prepare;
@@ -27,7 +28,7 @@ pub async fn drive(
         end: Some(end),
         session: None,
     };
-    let (opened, held, caps) = tokio::select! {
+    let (mut opened, held, caps) = tokio::select! {
         result = prepare(conn, spec, request, events, (timeouts, warm)) => match result {
             Ok(prepared) => prepared,
             Err(end) => return over(end),
@@ -75,6 +76,10 @@ pub async fn drive(
     let completed = end
         .as_ref()
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
+
+    if completed && idle {
+        refresh_model(conn, &mut opened);
+    }
 
     Driven {
         end,
