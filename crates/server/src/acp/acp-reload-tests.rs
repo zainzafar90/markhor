@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use markhor_adapter_acp::AcpAgentSpec;
 use markhor_adapter_fake::Barriers;
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::harness::Harness;
@@ -38,25 +39,23 @@ fn ids(adapters: &Adapters) -> Vec<String> {
 fn an_agent_added_to_the_file_goes_live_without_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let adapters = started(dir.path());
-    let mut last = None;
 
     add_agent(dir.path(), spec("grok")).unwrap();
 
-    assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(true));
+    assert_eq!(reload_once(&adapters, dir.path()), Ok(true));
     assert_eq!(ids(&adapters), vec!["hermes", "grok"]);
-    assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(false));
+    assert_eq!(reload_once(&adapters, dir.path()), Ok(false));
 }
 
 #[test]
 fn a_removed_agent_leaves_the_list() {
     let dir = tempfile::tempdir().unwrap();
     let adapters = started(dir.path());
-    let mut last = None;
 
     remove_agent(dir.path(), &AcpAgentId::parse("hermes").unwrap()).unwrap();
     add_agent(dir.path(), spec("grok")).unwrap();
 
-    assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(true));
+    assert_eq!(reload_once(&adapters, dir.path()), Ok(true));
     assert_eq!(ids(&adapters), vec!["grok"]);
 }
 
@@ -64,11 +63,10 @@ fn a_removed_agent_leaves_the_list() {
 fn a_broken_file_is_refused_and_the_old_list_stays() {
     let dir = tempfile::tempdir().unwrap();
     let adapters = started(dir.path());
-    let mut last = None;
 
     std::fs::write(dir.path().join("acp-agents.json"), "{ not json").unwrap();
 
-    assert!(reload_once(&adapters, dir.path(), &mut last).is_err());
+    assert!(reload_once(&adapters, dir.path()).is_err());
     assert_eq!(ids(&adapters), vec!["hermes"]);
 }
 
@@ -76,20 +74,19 @@ fn a_broken_file_is_refused_and_the_old_list_stays() {
 fn the_first_agent_added_after_start_goes_live_without_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let adapters = select_adapters_with(&[Harness::Fake], Barriers::new(), Vec::new()).unwrap();
-    let mut last = None;
 
     assert!(adapters.get(Harness::Acp).is_none());
 
     add_agent(dir.path(), spec("hermes")).unwrap();
 
-    assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(true));
+    assert_eq!(reload_once(&adapters, dir.path()), Ok(true));
     assert!(adapters.get(Harness::Acp).is_some());
     assert_eq!(adapters.harnesses(), vec![Harness::Fake, Harness::Acp]);
     assert_eq!(ids(&adapters), vec!["hermes"]);
 
     remove_agent(dir.path(), &AcpAgentId::parse("hermes").unwrap()).unwrap();
 
-    assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(true));
+    assert_eq!(reload_once(&adapters, dir.path()), Ok(true));
     assert!(adapters.get(Harness::Acp).is_none());
 }
 
@@ -100,33 +97,40 @@ async fn settle() {
 }
 
 #[tokio::test]
-async fn with_no_acp_agent_the_file_is_not_polled_and_a_wake_reloads_it() {
+async fn the_next_list_sees_an_edit_with_no_timer_or_wake() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapters = Arc::new(started(dir.path()));
+
+    add_agent(dir.path(), spec("grok")).unwrap();
+
+    let listed = list_acp_agents(&adapters, dir.path()).await;
+
+    assert_eq!(listed.len(), 2);
+    assert_eq!(listed[1].id.to_string(), "grok");
+}
+
+#[tokio::test]
+async fn a_wake_reloads_the_file_and_nothing_else_does() {
     let dir = tempfile::tempdir().unwrap();
     let adapters =
         Arc::new(select_adapters_with(&[Harness::Fake], Barriers::new(), Vec::new()).unwrap());
     let (stop, shutdown) = watch::channel(false);
-    let task = tokio::spawn(watch_every(
+    let task = tokio::spawn(watch_acp_agents(
         adapters.clone(),
         dir.path().to_path_buf(),
         shutdown,
-        FAST,
     ));
 
     settle().await;
     add_agent(dir.path(), spec("hermes")).unwrap();
     settle().await;
 
-    assert!(ids(&adapters).is_empty(), "an idle server polled the file");
+    assert!(ids(&adapters).is_empty(), "the file was polled");
 
     adapters.acp_config_changed();
     settle().await;
 
     assert_eq!(ids(&adapters), vec!["hermes"]);
-
-    add_agent(dir.path(), spec("grok")).unwrap();
-    settle().await;
-
-    assert_eq!(ids(&adapters), vec!["hermes", "grok"]);
 
     stop.send(true).unwrap();
     task.await.unwrap();

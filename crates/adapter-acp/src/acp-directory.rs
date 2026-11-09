@@ -113,6 +113,14 @@ impl AcpDirectory {
             .map(|(_, adapter)| adapter.spec().clone())
     }
 
+    pub fn specs(&self) -> Vec<AcpAgentSpec> {
+        self.read()
+            .agents
+            .iter()
+            .map(|(_, adapter)| adapter.spec().clone())
+            .collect()
+    }
+
     pub fn knows(&self, id: &AcpAgentId) -> bool {
         self.read().agents.iter().any(|(known, _)| known == id)
     }
