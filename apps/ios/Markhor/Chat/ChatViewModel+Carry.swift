@@ -5,18 +5,20 @@ struct ComposerCarry {
     let from: ChatViewModel
     let text: String
     let staged: [StagedAttachment]
+    let recovering: Bool
 }
 
 extension ChatViewModel {
     func carried() -> ComposerCarry {
         flushDraft()
 
-        return ComposerCarry(from: self, text: text, staged: staged)
+        return ComposerCarry(from: self, text: text, staged: staged, recovering: recovering)
     }
 
     func resume(_ carry: ComposerCarry) {
         text = carry.text
         staged = carry.staged
+        recovering = carry.recovering
         carry.from.successor = self
         refreshComposer()
     }

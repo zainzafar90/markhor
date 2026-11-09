@@ -81,6 +81,24 @@ class NewChatPicksTest {
     }
 
     @Test
+    fun aRecoveredChoiceWaitsForTheRestoredScopesLists() {
+        val picks = NewChatPicks()
+
+        picks.resetModels(listOf(fast, deep), "other")
+        picks.branchesFound(BranchList("main", "main", listOf(main, topic)))
+        picks.recover("m2", "topic", "mine", "mine")
+        assertNull(picks.modelId)
+
+        picks.resetModels(emptyList(), "mine")
+        picks.resetBranches("mine")
+        picks.modelsFound(listOf(fast, deep))
+        picks.branchesFound(BranchList("main", "main", listOf(main, topic)))
+
+        assertEquals("m2", picks.modelId)
+        assertEquals("topic", picks.branch)
+    }
+
+    @Test
     fun theStartInputCarriesTheModelAndBranch() {
         val state = NewChatState()
 

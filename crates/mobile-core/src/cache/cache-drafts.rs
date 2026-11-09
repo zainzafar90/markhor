@@ -11,6 +11,30 @@ fn files_key(chat: &str) -> String {
     format!("{chat}#files")
 }
 
+fn read_files(map: &Map, chat: &str) -> Vec<StoredFile> {
+    match map
+        .get(&files_key(chat))
+        .map(|json| serde_json::from_str(json))
+    {
+        Some(Ok(files)) => files,
+        Some(Err(error)) => {
+            tracing::warn!(%error, "unreadable draft files");
+
+            Vec::new()
+        }
+        None => Vec::new(),
+    }
+}
+
+fn write_files(map: &mut Map, chat: &str, files: &[StoredFile]) -> Result<(), CoreError> {
+    let kept = serde_json::to_string(files)
+        .map_err(|error| CoreError::internal(format!("draft files: {error}")))?;
+
+    map.insert(files_key(chat), kept);
+
+    Ok(())
+}
+
 /* writes coalesce in the background or at flush */
 pub struct DraftStore {
     inner: Arc<Inner>,
@@ -73,10 +97,10 @@ impl DraftStore {
 
     /* empty draft deletes its entry; generation fences handles */
     pub fn set(&self, chat: &str, text: &str, generation: u64) -> Result<(), CoreError> {
-        self.change(chat, text, generation, |_| {})
+        self.change(chat, text, generation, |_| Ok(()))
     }
 
-    /* text and file refs land in one write */
+    /* text lands with refs merged into the saved ones */
     pub fn set_with_files(
         &self,
         chat: &str,
@@ -84,28 +108,57 @@ impl DraftStore {
         files: &[StoredFile],
         generation: u64,
     ) -> Result<(), CoreError> {
-        let kept = serde_json::to_string(files)
-            .map_err(|error| CoreError::internal(format!("draft files: {error}")))?;
-
         self.change(chat, text, generation, |map| {
-            map.insert(files_key(chat), kept);
+            let mut all = read_files(map, chat);
+
+            for file in files {
+                if !all
+                    .iter()
+                    .any(|kept| kept.attachment_id == file.attachment_id)
+                {
+                    all.push(file.clone());
+                }
+            }
+
+            write_files(map, chat, &all)
         })
+    }
+
+    /* drops one ref under the lock, text untouched */
+    pub fn remove_file(
+        &self,
+        chat: &str,
+        attachment_id: &str,
+        generation: u64,
+    ) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        if state.generation != generation {
+            return Err(CoreError::Unpaired);
+        }
+
+        let map = self.inner.loaded(&mut state);
+        let mut all = read_files(map, chat);
+        let before = all.len();
+
+        all.retain(|file| file.attachment_id != attachment_id);
+
+        if all.len() == before {
+            return Ok(());
+        }
+
+        write_files(map, chat, &all)?;
+        state.dirty = true;
+        self.inner.wake.notify_one();
+
+        Ok(())
     }
 
     /* unreadable refs read as none */
     pub fn files(&self, chat: &str) -> Vec<StoredFile> {
         let mut state = self.inner.state();
-        let kept = self.inner.loaded(&mut state).get(&files_key(chat)).cloned();
 
-        match kept.map(|json| serde_json::from_str(&json)) {
-            Some(Ok(files)) => files,
-            Some(Err(error)) => {
-                tracing::warn!(%error, "unreadable draft files");
-
-                Vec::new()
-            }
-            None => Vec::new(),
-        }
+        read_files(self.inner.loaded(&mut state), chat)
     }
 
     pub fn clear_files(&self, chat: &str, generation: u64) -> Result<(), CoreError> {
@@ -133,7 +186,7 @@ impl DraftStore {
         chat: &str,
         text: &str,
         generation: u64,
-        extra: impl FnOnce(&mut Map),
+        extra: impl FnOnce(&mut Map) -> Result<(), CoreError>,
     ) -> Result<(), CoreError> {
         if text.len() > MAX_DRAFT_BYTES {
             return Err(CoreError::invalid("the draft is too long"));
@@ -162,7 +215,7 @@ impl DraftStore {
             map.insert(chat.to_owned(), text.to_owned());
         }
 
-        extra(map);
+        extra(map)?;
         state.dirty = true;
         self.inner.wake.notify_one();
 

@@ -28,4 +28,22 @@ final class UploadOutlivesScreenTests: XCTestCase {
         XCTAssertTrue(old.staged.isEmpty)
         XCTAssertTrue(problems.isEmpty)
     }
+
+    func testARebuiltChatStaysBlockedWhileAnEditDiscards() async throws {
+        let model = try AppModel(options: LaunchOptions(arguments: ["-demo"]))
+
+        _ = await model.refresh()
+        model.pull(.inbox)
+
+        let card = try XCTUnwrap(model.snapshot.cards.first)
+        let old = try ChatViewModel(model: model, serverId: card.serverId, conversationId: card.id)
+        let rebuilt = try ChatViewModel(model: model, serverId: card.serverId, conversationId: card.id)
+
+        old.text = "hello"
+        old.recovering = true
+        rebuilt.resume(old.carried())
+
+        XCTAssertTrue(rebuilt.recovering)
+        XCTAssertFalse(rebuilt.composer.canSend)
+    }
 }

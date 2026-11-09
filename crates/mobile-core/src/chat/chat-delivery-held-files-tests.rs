@@ -83,3 +83,35 @@ async fn a_queued_send_forgets_the_saved_files() {
 
     assert!(handle(&rig).draft_files().is_empty());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_second_edit_keeps_the_first_edits_files() {
+    let rig = rig(|_, _| refused());
+    let (first, one) = sent_with_file(&rig).await;
+    let (second, two) = sent_with_file(&rig).await;
+
+    handle(&rig).held_files(first, "a".to_owned()).unwrap();
+    handle(&rig).held_files(second, "a b".to_owned()).unwrap();
+    rig.ctx.lock().live.staged.clear();
+
+    let ids: Vec<String> = handle(&rig)
+        .draft_files()
+        .into_iter()
+        .map(|file| file.attachment_id)
+        .collect();
+
+    assert_eq!(ids, vec![one.to_string(), two.to_string()]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn removing_a_file_leaves_the_newer_draft_text() {
+    let rig = rig(|_, _| refused());
+    let (id, file) = sent_with_file(&rig).await;
+
+    handle(&rig).held_files(id, "old".to_owned()).unwrap();
+    rig.ctx.set_draft("newer").unwrap();
+    rig.ctx.drop_draft_file(&file.to_string());
+
+    assert_eq!(rig.ctx.draft(), "newer");
+    assert!(handle(&rig).draft_files().is_empty());
+}
