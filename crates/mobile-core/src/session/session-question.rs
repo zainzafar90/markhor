@@ -52,9 +52,10 @@ impl Session {
     pub async fn question_detail(
         self: &Arc<Self>,
         chat: &str,
+        ticket: Option<&str>,
     ) -> Result<QuestionDetail, CoreError> {
         let id = conversation_id(chat)?;
-        let transport = self.transport()?;
+        let transport = self.pinned_with_ticket(ticket)?;
         let page = self.guard(&transport, reads::blocks(&transport, id, PAGE_LIMIT).await)?;
 
         let Some(block) = pending_question(&page.blocks) else {
@@ -106,7 +107,10 @@ impl Session {
         self: &Arc<Self>,
         question: &str,
         answers: Vec<AnswerInput>,
+        ticket: Option<&str>,
     ) -> Result<(), CoreError> {
+        self.check_ticket(ticket)?;
+
         let items = answers
             .into_iter()
             .map(clean)
@@ -122,17 +126,23 @@ impl Session {
                 action: QuestionAction::Answer,
                 answers: items,
             },
+            ticket,
         )
         .await
     }
 
-    pub async fn skip_question(self: &Arc<Self>, question: &str) -> Result<(), CoreError> {
+    pub async fn skip_question(
+        self: &Arc<Self>,
+        question: &str,
+        ticket: Option<&str>,
+    ) -> Result<(), CoreError> {
         self.send_answer(
             question,
             QuestionAnswerBody {
                 action: QuestionAction::Skip,
                 answers: Vec::new(),
             },
+            ticket,
         )
         .await
     }
@@ -141,9 +151,10 @@ impl Session {
         self: &Arc<Self>,
         question: &str,
         body: QuestionAnswerBody,
+        ticket: Option<&str>,
     ) -> Result<(), CoreError> {
         let id = question_id(question)?;
-        let transport = self.transport()?;
+        let transport = self.pinned_with_ticket(ticket)?;
         let result = writes::answer_question(&transport, id, &body).await;
 
         self.request_refresh(0);

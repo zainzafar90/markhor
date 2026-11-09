@@ -11,7 +11,7 @@ async fn stopping_a_run_ends_it_and_a_second_stop_finds_nothing() {
     let session = demo().await;
     let card = card_titled(&session, "Fix the flaky sync test");
 
-    session.stop_run(&card.id).await.unwrap();
+    session.stop_run(&card.id, None).await.unwrap();
     session.refresh_list().await.unwrap();
 
     assert_eq!(
@@ -19,7 +19,7 @@ async fn stopping_a_run_ends_it_and_a_second_stop_finds_nothing() {
         CardStatus::Stopped
     );
     assert!(matches!(
-        session.stop_run(&card.id).await,
+        session.stop_run(&card.id, None).await,
         Err(CoreError::NotPending)
     ));
 }
@@ -29,7 +29,7 @@ async fn shelving_and_seeing_move_chats_between_the_list_and_the_shelf() {
     let session = demo().await;
     let done = card_titled(&session, "Tidy the README");
 
-    session.mark_seen(&done.id).await.unwrap();
+    session.mark_seen(&done.id, None).await.unwrap();
     session.refresh_list().await.unwrap();
     assert_eq!(
         card_titled(&session, "Tidy the README").status,
@@ -40,6 +40,7 @@ async fn shelving_and_seeing_move_chats_between_the_list_and_the_shelf() {
         .mark(
             &done.id,
             markhor_contract::conversation_marks::MarkChange::Snooze { until: None },
+            None,
         )
         .await
         .unwrap();
@@ -77,11 +78,11 @@ async fn bad_ids_are_refused_before_any_request() {
     let session = demo().await;
 
     assert!(matches!(
-        session.approval_detail("../../etc").await,
+        session.approval_detail("../../etc", None).await,
         Err(CoreError::Invalid { .. })
     ));
     assert!(matches!(
-        session.decide_approval("nope", false).await,
+        session.decide_approval("nope", false, None).await,
         Err(CoreError::Invalid { .. })
     ));
 }

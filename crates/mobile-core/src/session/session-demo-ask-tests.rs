@@ -14,19 +14,19 @@ async fn a_short_approval_can_be_allowed_only_after_it_was_shown_whole() {
     assert_eq!(ask.label, "Run a command");
 
     let blind = session
-        .decide_approval("01920000-0000-7000-8000-00000000d001", true)
+        .decide_approval("01920000-0000-7000-8000-00000000d001", true, None)
         .await;
 
     assert!(matches!(blind, Err(CoreError::Invalid { .. })));
 
-    let detail = session.approval_detail(&card.id).await.unwrap();
+    let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     assert_eq!(detail.summary, "touch markhor-approval-test");
     assert!(detail.can_allow);
     assert_eq!(detail.allow_blocked, None);
 
     session
-        .decide_approval(&detail.approval_id, true)
+        .decide_approval(&detail.approval_id, true, None)
         .await
         .unwrap();
     session.refresh_list().await.unwrap();
@@ -41,20 +41,20 @@ async fn a_short_approval_can_be_allowed_only_after_it_was_shown_whole() {
 async fn an_approval_at_the_cap_is_deny_only() {
     let session = demo().await;
     let card = card_titled(&session, "Regenerate the lockfile");
-    let detail = session.approval_detail(&card.id).await.unwrap();
+    let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     assert_eq!(detail.summary_bytes, 4096);
     assert!(!detail.can_allow);
     assert_eq!(detail.allow_blocked, Some(AllowBlock::TooLong));
     assert!(
         session
-            .decide_approval(&detail.approval_id, true)
+            .decide_approval(&detail.approval_id, true, None)
             .await
             .is_err()
     );
 
     session
-        .decide_approval(&detail.approval_id, false)
+        .decide_approval(&detail.approval_id, false, None)
         .await
         .unwrap();
     session.refresh_list().await.unwrap();
@@ -69,15 +69,17 @@ async fn an_approval_at_the_cap_is_deny_only() {
 async fn nothing_can_be_allowed_while_the_connection_is_not_live() {
     let session = demo().await;
     let card = card_titled(&session, "Dark mode toggle");
-    let detail = session.approval_detail(&card.id).await.unwrap();
+    let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     session.set_connection(ConnectionState::Reconnecting);
 
-    let blocked = session.decide_approval(&detail.approval_id, true).await;
+    let blocked = session
+        .decide_approval(&detail.approval_id, true, None)
+        .await;
 
     assert!(matches!(blocked, Err(CoreError::Invalid { .. })));
 
-    let again = session.approval_detail(&card.id).await.unwrap();
+    let again = session.approval_detail(&card.id, None).await.unwrap();
 
     assert_eq!(again.allow_blocked, Some(AllowBlock::NotLive));
 }
@@ -86,18 +88,20 @@ async fn nothing_can_be_allowed_while_the_connection_is_not_live() {
 async fn a_decided_approval_is_not_pending_for_the_next_decision() {
     let session = demo().await;
     let card = card_titled(&session, "Dark mode toggle");
-    let detail = session.approval_detail(&card.id).await.unwrap();
+    let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     session
-        .decide_approval(&detail.approval_id, false)
+        .decide_approval(&detail.approval_id, false, None)
         .await
         .unwrap();
 
-    let again = session.decide_approval(&detail.approval_id, false).await;
+    let again = session
+        .decide_approval(&detail.approval_id, false, None)
+        .await;
 
     assert!(matches!(again, Err(CoreError::NotPending)));
     assert!(matches!(
-        session.approval_detail(&card.id).await,
+        session.approval_detail(&card.id, None).await,
         Err(CoreError::NotPending)
     ));
 }
@@ -106,7 +110,7 @@ async fn a_decided_approval_is_not_pending_for_the_next_decision() {
 async fn a_question_is_read_then_answered_or_skipped() {
     let session = demo().await;
     let card = card_titled(&session, "Pick a test runner");
-    let detail = session.question_detail(&card.id).await.unwrap();
+    let detail = session.question_detail(&card.id, None).await.unwrap();
 
     assert_eq!(detail.items[0].options.len(), 2);
 
@@ -118,7 +122,7 @@ async fn a_question_is_read_then_answered_or_skipped() {
 
     assert!(
         session
-            .answer_question(&detail.question_id, vec![empty])
+            .answer_question(&detail.question_id, vec![empty], None)
             .await
             .is_err()
     );
@@ -130,7 +134,7 @@ async fn a_question_is_read_then_answered_or_skipped() {
     };
 
     session
-        .answer_question(&detail.question_id, vec![pick])
+        .answer_question(&detail.question_id, vec![pick], None)
         .await
         .unwrap();
     session.refresh_list().await.unwrap();
@@ -140,7 +144,7 @@ async fn a_question_is_read_then_answered_or_skipped() {
         CardStatus::Working
     );
     assert!(matches!(
-        session.skip_question(&detail.question_id).await,
+        session.skip_question(&detail.question_id, None).await,
         Err(CoreError::NotPending)
     ));
 }

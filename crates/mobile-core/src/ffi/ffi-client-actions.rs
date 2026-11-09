@@ -14,10 +14,12 @@ impl MarkhorClient {
     ) -> Result<ApprovalDetail, CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.approval_detail(&conversation_id).await })
-            .await
+        self.run(async move {
+            session
+                .approval_detail(&conversation_id, ticket.as_deref())
+                .await
+        })
+        .await
     }
 
     pub async fn decide_approval(
@@ -28,10 +30,12 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.decide_approval(&approval_id, allow).await })
-            .await
+        self.run(async move {
+            session
+                .decide_approval(&approval_id, allow, ticket.as_deref())
+                .await
+        })
+        .await
     }
 
     pub async fn question_detail(
@@ -41,10 +45,12 @@ impl MarkhorClient {
     ) -> Result<QuestionDetail, CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.question_detail(&conversation_id).await })
-            .await
+        self.run(async move {
+            session
+                .question_detail(&conversation_id, ticket.as_deref())
+                .await
+        })
+        .await
     }
 
     pub async fn answer_question(
@@ -55,10 +61,12 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.answer_question(&question_id, answers).await })
-            .await
+        self.run(async move {
+            session
+                .answer_question(&question_id, answers, ticket.as_deref())
+                .await
+        })
+        .await
     }
 
     pub async fn skip_question(
@@ -68,9 +76,7 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.skip_question(&question_id).await })
+        self.run(async move { session.skip_question(&question_id, ticket.as_deref()).await })
             .await
     }
 
@@ -81,9 +87,7 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.stop_run(&conversation_id).await })
+        self.run(async move { session.stop_run(&conversation_id, ticket.as_deref()).await })
             .await
     }
 
@@ -94,9 +98,7 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.mark_seen(&conversation_id).await })
+        self.run(async move { session.mark_seen(&conversation_id, ticket.as_deref()).await })
             .await
     }
 
@@ -107,11 +109,13 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
         self.run(async move {
             session
-                .mark(&conversation_id, MarkChange::Snooze { until: None })
+                .mark(
+                    &conversation_id,
+                    MarkChange::Snooze { until: None },
+                    ticket.as_deref(),
+                )
                 .await
         })
         .await
@@ -124,9 +128,11 @@ impl MarkhorClient {
     ) -> Result<(), CoreError> {
         let session = self.session.clone();
 
-        session.check_ticket(ticket.as_deref())?;
-
-        self.run(async move { session.mark(&conversation_id, MarkChange::Wake {}).await })
-            .await
+        self.run(async move {
+            session
+                .mark(&conversation_id, MarkChange::Wake {}, ticket.as_deref())
+                .await
+        })
+        .await
     }
 }

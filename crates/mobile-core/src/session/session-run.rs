@@ -32,9 +32,13 @@ impl Session {
         });
     }
 
-    pub async fn stop_run(self: &Arc<Self>, chat: &str) -> Result<(), CoreError> {
+    pub async fn stop_run(
+        self: &Arc<Self>,
+        chat: &str,
+        ticket: Option<&str>,
+    ) -> Result<(), CoreError> {
         let id = conversation_id(chat)?;
-        let transport = self.transport()?;
+        let transport = self.pinned_with_ticket(ticket)?;
         let page = self.guard(&transport, reads::blocks(&transport, id, 1).await)?;
         let run = page.active_run.ok_or(CoreError::NotPending)?;
         let command = SubmitCommand {
@@ -67,15 +71,24 @@ impl Session {
         }
     }
 
-    pub async fn mark_seen(self: &Arc<Self>, chat: &str) -> Result<(), CoreError> {
+    pub async fn mark_seen(
+        self: &Arc<Self>,
+        chat: &str,
+        ticket: Option<&str>,
+    ) -> Result<(), CoreError> {
         let seq = self.lock().chat(chat).map_or(0, |each| each.output_seq);
 
-        self.mark(chat, MarkChange::Seen { seq }).await
+        self.mark(chat, MarkChange::Seen { seq }, ticket).await
     }
 
-    pub async fn mark(self: &Arc<Self>, chat: &str, change: MarkChange) -> Result<(), CoreError> {
+    pub async fn mark(
+        self: &Arc<Self>,
+        chat: &str,
+        change: MarkChange,
+        ticket: Option<&str>,
+    ) -> Result<(), CoreError> {
         let id = conversation_id(chat)?;
-        let transport = self.transport()?;
+        let transport = self.pinned_with_ticket(ticket)?;
 
         self.guard(&transport, writes::mark(&transport, id, &change).await)?;
         self.request_refresh(0);
