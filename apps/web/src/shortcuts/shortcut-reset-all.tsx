@@ -8,8 +8,8 @@ type Step = { kind: "idle" } | { kind: "asking" } | { kind: "failed"; reason: st
 export function ShortcutResetAll(): ReactElement {
   const [step, setStep] = useState<Step>({ kind: "idle" });
 
-  function confirm(): void {
-    const result = resetAllShortcuts();
+  async function confirm(): Promise<void> {
+    const result = await resetAllShortcuts();
 
     setStep(result.ok ? { kind: "idle" } : { kind: "failed", reason: result.reason });
   }
@@ -18,7 +18,7 @@ export function ShortcutResetAll(): ReactElement {
     return (
       <div className="shortcut-reset-all" role="alertdialog" aria-label="Reset all shortcuts">
         <span>Put every shortcut back to its default? Other settings stay as they are.</span>
-        <button type="button" className="button danger" onClick={confirm}>
+        <button type="button" className="button danger" onClick={() => void confirm()}>
           Reset all
         </button>
         <button type="button" className="button" onClick={() => setStep({ kind: "idle" })}>

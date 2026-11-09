@@ -13,6 +13,7 @@ import {
   type Loaded,
   type SaveResult,
 } from "./shortcut-store.ts";
+import { persisted } from "./shortcut-persist.ts";
 import { swapBinding } from "./shortcut-swap.ts";
 import { shellGlobal } from "../shell/shell-global.ts";
 
@@ -30,8 +31,10 @@ export function useShortcutBindings(): Loaded {
   return useSyncExternalStore(store.subscribe, store.get);
 }
 
-export function resetShortcut(id: ActionId): SaveResult {
-  const result = resetBinding(deviceStorage(), id, currentShortcutEnv());
+export async function resetShortcut(id: ActionId): Promise<SaveResult> {
+  const result = await persisted(deviceStorage(), () =>
+    resetBinding(deviceStorage(), id, currentShortcutEnv()),
+  );
 
   if (result.ok) {
     store.refresh();
@@ -40,8 +43,8 @@ export function resetShortcut(id: ActionId): SaveResult {
   return result;
 }
 
-export function resetAllShortcuts(): SaveResult {
-  const result = resetAllBindings(deviceStorage());
+export async function resetAllShortcuts(): Promise<SaveResult> {
+  const result = await persisted(deviceStorage(), () => resetAllBindings(deviceStorage()));
 
   if (result.ok) {
     store.refresh();
@@ -50,8 +53,10 @@ export function resetAllShortcuts(): SaveResult {
   return result;
 }
 
-export function swapShortcut(id: ActionId, text: string): SaveResult {
-  const result = swapBinding(deviceStorage(), id, text, currentShortcutEnv());
+export async function swapShortcut(id: ActionId, text: string): Promise<SaveResult> {
+  const result = await persisted(deviceStorage(), () =>
+    swapBinding(deviceStorage(), id, text, currentShortcutEnv()),
+  );
 
   if (result.ok) {
     store.refresh();
@@ -61,8 +66,10 @@ export function swapShortcut(id: ActionId, text: string): SaveResult {
 }
 
 /* text null clears the binding to Unassigned */
-export function saveShortcut(id: ActionId, text: string | null): SaveResult {
-  const result = saveBinding(deviceStorage(), id, text, currentShortcutEnv());
+export async function saveShortcut(id: ActionId, text: string | null): Promise<SaveResult> {
+  const result = await persisted(deviceStorage(), () =>
+    saveBinding(deviceStorage(), id, text, currentShortcutEnv()),
+  );
 
   if (result.ok) {
     store.refresh();
