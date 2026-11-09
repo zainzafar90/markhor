@@ -128,6 +128,7 @@
   shell.shortcutsFile = {
     read: () => call("shell_shortcuts_read"),
     write: (text) => call("shell_shortcuts_write", { text }),
+    hydrate: (local) => call("shell_shortcuts_hydrate", { local }),
   };
 
   Object.defineProperty(window, "__markhorShell", { value: shell });

@@ -33,6 +33,7 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .permission("allow-editor-open")
         .permission("allow-shell-shortcuts-read")
         .permission("allow-shell-shortcuts-write")
+        .permission("allow-shell-shortcuts-hydrate")
         .permission("core:window:allow-start-dragging")
         .permission("core:window:allow-internal-toggle-maximize")
 }

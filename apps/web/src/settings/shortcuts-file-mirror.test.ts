@@ -54,6 +54,43 @@ test("startup hydration takes the cross-window save lock", async () => {
   assert.deepEqual(names, ["markhor.shortcuts.save"]);
 });
 
+test("without web locks the shell transaction hydrates", async () => {
+  const storage = memory('{"old":"x"}');
+  const seen: unknown[] = [];
+
+  Reflect.set(globalThis, "window", {
+    __markhorShell: {
+      shortcutsFile: {
+        read: () => Promise.reject(new Error("unlocked read")),
+        write: () => Promise.resolve(),
+        hydrate: (local: unknown) => (seen.push(local), Promise.resolve('{"new":"y"}')),
+      },
+    },
+  });
+  await hydrateShortcutFile(storage, SHORTCUTS_KEY);
+  assert.deepEqual(seen, ['{"old":"x"}']);
+  assert.equal(storage.getItem(SHORTCUTS_KEY), '{"new":"y"}');
+});
+
+test("a save landing mid-hydration is not overwritten", async () => {
+  const storage = memory('{"old":"x"}');
+
+  Reflect.set(globalThis, "window", {
+    __markhorShell: {
+      shortcutsFile: {
+        read: () => Promise.resolve(null),
+        write: () => Promise.resolve(),
+        hydrate: () => {
+          storage.setItem(SHORTCUTS_KEY, '{"newer":"z"}');
+          return Promise.resolve('{"stale":"y"}');
+        },
+      },
+    },
+  });
+  await hydrateShortcutFile(storage, SHORTCUTS_KEY);
+  assert.equal(storage.getItem(SHORTCUTS_KEY), '{"newer":"z"}');
+});
+
 test("web shortcuts seed a missing file once", async () => {
   const written: unknown[] = [];
 

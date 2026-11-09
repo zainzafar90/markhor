@@ -3,6 +3,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use serde_json::Value;
 
@@ -34,6 +35,28 @@ fn check(text: &str) -> Result<(), String> {
     Ok(())
 }
 
+/* one shell-wide lock for hydrate and write */
+static TRANSACTION: Mutex<()> = Mutex::new(());
+
+fn locked() -> MutexGuard<'static, ()> {
+    TRANSACTION.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/* file wins; else seed it from the page's copy */
+pub fn hydrate(path: &Path, local: Option<&str>) -> Result<Option<String>, String> {
+    let _guard = locked();
+
+    if let Some(text) = read(path)? {
+        return Ok(Some(text));
+    }
+
+    if let Some(local) = local {
+        write_unlocked(path, Some(local))?;
+    }
+
+    Ok(local.map(str::to_owned))
+}
+
 pub fn read(path: &Path) -> Result<Option<String>, String> {
     let size = match fs::metadata(path) {
         Ok(meta) => meta.len(),
@@ -59,6 +82,12 @@ fn target_of(path: &Path) -> PathBuf {
 
 /* None removes the file */
 pub fn write(path: &Path, text: Option<&str>) -> Result<(), String> {
+    let _guard = locked();
+
+    write_unlocked(path, text)
+}
+
+fn write_unlocked(path: &Path, text: Option<&str>) -> Result<(), String> {
     let target = target_of(path);
     let Some(text) = text else {
         return match fs::remove_file(&target) {
@@ -100,6 +129,19 @@ mod tests {
         std::env::temp_dir()
             .join(format!("markhor-shortcuts-{name}-{}", std::process::id()))
             .join(SHORTCUTS_FILE)
+    }
+
+    #[test]
+    fn hydrate_prefers_the_file_then_seeds_it_once() {
+        let path = temp("hydrate");
+        let first = r#"{"a":"x"}"#;
+        let second = r#"{"a":"y"}"#;
+
+        assert_eq!(hydrate(&path, Some(first)), Ok(Some(first.to_owned())));
+        assert_eq!(read(&path), Ok(Some(first.to_owned())));
+        assert_eq!(hydrate(&path, Some(second)), Ok(Some(first.to_owned())));
+        assert_eq!(write(&path, None), Ok(()));
+        assert_eq!(hydrate(&path, None), Ok(None));
     }
 
     #[test]

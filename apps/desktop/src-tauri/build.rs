@@ -21,6 +21,7 @@ fn main() {
         "editor_open",
         "shell_shortcuts_read",
         "shell_shortcuts_write",
+        "shell_shortcuts_hydrate",
         "mobile_pair",
         "mobile_page_token",
         "mobile_store_token",
