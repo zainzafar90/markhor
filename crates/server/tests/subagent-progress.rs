@@ -3,6 +3,7 @@
 mod support;
 
 use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::AdapterNote;
 use markhor_contract::block::{BlockKind, BlockPage};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::subagent_facts::{STEPS_LIMIT, SubagentFacts};
@@ -87,4 +88,48 @@ async fn a_long_run_keeps_the_newest_fifty_steps() {
     assert_eq!(facts.steps.len(), STEPS_LIMIT);
     assert_eq!(facts.steps.last().map(String::as_str), Some("Last"));
     assert_eq!(facts.steps[0], "Tool21");
+}
+
+#[tokio::test]
+async fn a_child_ending_while_parked_reads_ended_after_reload() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let launched = agent_call()
+        .subagent(update("Read", 1, SubagentStatus::Running))
+        .tool_result(CALL, false, "launched");
+
+    adapter.push_script(launched.completed());
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "go").await;
+
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+    assert_eq!(
+        subagent_of(&page(&client, chat).await).status,
+        SubagentStatus::Running
+    );
+
+    let note = AdapterNote::ParkedSubagent {
+        conversation_id: chat,
+        update: update("Grep", 2, SubagentStatus::Completed),
+    };
+
+    assert!(adapter.notes.send(note).await);
+
+    for _ in 0..100 {
+        let facts = subagent_of(&page(&client, chat).await);
+
+        if facts.status == SubagentStatus::Completed {
+            assert_eq!(facts.steps, ["Read", "Grep"]);
+            assert_eq!(facts.summary.as_deref(), Some("CHILD_DONE"));
+
+            return;
+        }
+
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+
+    panic!("the card stayed running");
 }

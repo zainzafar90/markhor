@@ -4,6 +4,7 @@ use tokio::sync::mpsc;
 
 use crate::adapter_select::Adapters;
 use crate::notes::parked_reply::record_parked_reply;
+use crate::notes::parked_subagent::record_parked_subagent;
 use crate::notes::parked_tool::record_parked_tool;
 use crate::process::marker::read_start_marker_async;
 use crate::process::shared::record_shared;
@@ -65,6 +66,19 @@ async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
 
             if let Err(error) = written {
                 tracing::error!(%conversation_id, %error, "parked agent tool call not recorded");
+            }
+        }
+        AdapterNote::ParkedSubagent {
+            conversation_id,
+            update,
+        } => {
+            let meta = store.meta();
+            let written = store
+                .write(move |tx| record_parked_subagent(tx, meta, conversation_id, &update))
+                .await;
+
+            if let Err(error) = written {
+                tracing::error!(%conversation_id, %error, "parked sub-agent not recorded");
             }
         }
     }
