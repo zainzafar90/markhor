@@ -79,7 +79,9 @@ pub fn check(
     }
 
     if let Some(existing) = find_existing(conn, ids.chat)? {
-        return replayed(conn, parent, request, ids, existing.stored.harness);
+        let stored = (existing.stored.harness, existing.stored.acp_agent);
+
+        return replayed(conn, parent, request, ids, stored);
     }
 
     refuse_past_caps(conn, parent, now)?;
@@ -101,14 +103,16 @@ fn replayed(
     parent: ConversationId,
     request: &Request,
     ids: Ids,
-    harness: Harness,
+    (harness, acp_agent): (Harness, Option<AcpAgentId>),
 ) -> Result<Checked, OpError> {
     let same_parent = started_by(conn, ids.chat)? == Some(parent);
     let same_prompt = find_receipt(conn, ids.command)?.is_some_and(|receipt| {
         receipt.fingerprint == first_message(request, ids).fingerprint(ids.chat)
     });
 
-    if same_parent && same_prompt && harness == request.harness {
+    let same_agent = harness == request.harness && acp_agent == request.acp_agent;
+
+    if same_parent && same_prompt && same_agent {
         return Ok(Checked::Replay);
     }
 
