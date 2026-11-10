@@ -122,7 +122,7 @@ pub fn markhor(args: &[&str]) -> Result<String, String> {
 
     match cli.command {
         CliCommand::Admin(command) => run_admin(command),
-        CliCommand::Serve(_) => Err("not an admin command".to_owned()),
+        CliCommand::Serve(_) | CliCommand::Remote(_) => Err("not an admin command".to_owned()),
     }
 }
 

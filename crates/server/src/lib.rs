@@ -84,6 +84,8 @@ mod models {
 
 #[path = "peer/peer-module.rs"]
 mod peer;
+#[path = "remote/remote-module.rs"]
+mod remote;
 #[path = "transfer/transfer-module.rs"]
 mod transfer;
 
@@ -203,6 +205,7 @@ pub use maintenance::doctor::{DoctorArgs, run_doctor};
 pub use maintenance::doctor_check::CodedOutcome;
 pub use maintenance::service::{ServiceCommand, run_service};
 pub use project::paths::WorkspaceRoots;
+pub use remote::run::{RemoteArgs, run_remote};
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, TerminalConfig, start_server};
