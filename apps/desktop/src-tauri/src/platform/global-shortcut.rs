@@ -54,7 +54,7 @@ pub fn parse_combo(combo: &str) -> Result<Shortcut, String> {
     Ok(shortcut)
 }
 
-/* old off, new on; a refused new one keeps the old */
+/* a refused new key keeps the old */
 pub fn swap_shortcut(app: &AppHandle, old: Option<&str>, new: Option<&str>) -> Result<(), String> {
     let next = new.map(parse_combo).transpose()?;
     let global = app.global_shortcut();

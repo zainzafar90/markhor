@@ -8,7 +8,7 @@ use crate::shell::state::Shell;
 use crate::speech::commands::from_server_page;
 use crate::window::nav::main_windows;
 
-/* the safe desktop settings; servers and tokens stay off this list */
+/* servers and tokens stay off this list */
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Prefs {

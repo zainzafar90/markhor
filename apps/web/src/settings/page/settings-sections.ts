@@ -3,6 +3,7 @@ export const SETTINGS_SECTIONS = [
   { id: "appearance", label: "Appearance", about: "How Markhor looks on this device." },
   { id: "notifications", label: "Notifications", about: "When Markhor tells you a run needs you." },
   { id: "voice", label: "Voice and dictation", about: "Speak to Markhor instead of typing." },
+  { id: "desktop", label: "Desktop app", about: "Quit, spelling and a shortcut, on this Mac." },
   { id: "shortcuts", label: "Shortcuts", about: "Every Markhor key, saved on this device." },
   { id: "worktrees", label: "Worktrees", about: "Where worktrees live and when they go." },
   { id: "servers", label: "Servers and devices", about: "The machines this device uses." },
@@ -20,7 +21,7 @@ export const SETTINGS_GROUPS: readonly {
 }[] = [
   {
     heading: "Preferences",
-    sections: ["general", "appearance", "notifications", "voice", "shortcuts"],
+    sections: ["general", "appearance", "notifications", "voice", "shortcuts", "desktop"],
   },
   { heading: "Code", sections: ["worktrees", "agents"] },
   { heading: "Connections", sections: ["servers"] },

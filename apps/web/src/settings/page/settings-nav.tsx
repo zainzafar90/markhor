@@ -1,8 +1,14 @@
 import type { ReactElement } from "react";
 
 import { useSettingsSaveFailed } from "../../worktrees/settings/worktree-saves.ts";
+import { inDesktopApp } from "../../shell/shell-bridge.ts";
 import { BackIcon, CaretIcon } from "../../art/icon.tsx";
 import { SETTINGS_GROUPS, sectionOf, type SettingsSectionId } from "./settings-sections.ts";
+
+/* desktop app only */
+function inThisApp(id: SettingsSectionId): boolean {
+  return id !== "desktop" || inDesktopApp();
+}
 
 /* on a phone it is the first screen */
 export function SettingsNav(props: {
@@ -24,7 +30,7 @@ export function SettingsNav(props: {
         <div key={group.heading} role="group" aria-label={group.heading}>
           <h2 className="settings-nav-group">{group.heading}</h2>
           <ul className="settings-nav-list">
-            {group.sections.map((id) => (
+            {group.sections.filter(inThisApp).map((id) => (
               <li key={id}>
                 <button
                   type="button"
