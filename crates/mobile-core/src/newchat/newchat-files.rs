@@ -93,10 +93,9 @@ impl Session {
             Some(_) if !memo.owns_files(&input.attachments) => Err(CoreError::invalid(CHANGED)),
             Some(chat) if !input.attachments.is_empty() => {
                 let ids = memo.ids_on(key, chat);
+                let claim = Claim::held(&self.new_chat, &mut memo, chat);
 
-                drop(memo);
-
-                Ok((ids, Some(Claim::take(&self.new_chat, chat))))
+                Ok((ids, Some(claim)))
             }
             None if memo.has_staged() && !input.attachments.is_empty() => {
                 Err(CoreError::invalid(CHANGED))
