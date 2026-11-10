@@ -6,6 +6,8 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
 import { TurnDiffLinkProvider } from "../git/turn-diff-link.tsx";
 import { PreviewOpenerContext } from "../preview/preview-opener.ts";
+import { continueChatFor } from "../rewind/handoff/continue-chat-for.ts";
+import { ContinueChatContext } from "../rewind/handoff/continue-chat-context.ts";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
@@ -104,7 +106,11 @@ export function MainContent(props: MainContentProps): ReactElement {
               }}
             >
               <PreviewOpenerContext.Provider value={openAddress}>
-                {body}
+                <ContinueChatContext
+                  value={continueChatFor(workspace, props.creator, props.onOpen)}
+                >
+                  {body}
+                </ContinueChatContext>
               </PreviewOpenerContext.Provider>
             </OpenInTerminalContext>
           </TurnDiffLinkProvider>
