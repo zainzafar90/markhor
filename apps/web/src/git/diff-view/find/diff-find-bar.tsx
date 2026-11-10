@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
 import { keptIndex, positionLabel, stepIndex } from "./diff-find-match.ts";
-import { clearRanges, collectRanges, MAX_MATCHES, paintRanges } from "./diff-find-paint.ts";
+import {
+  clearRanges,
+  collectRanges,
+  MAX_MATCHES,
+  paintRanges,
+  type FindMatch,
+} from "./diff-find-paint.ts";
 
-function reveal(range: Range | undefined): void {
-  range?.startContainer.parentElement?.scrollIntoView({ block: "center" });
+function reveal(match: FindMatch | undefined): void {
+  match?.range.startContainer.parentElement?.scrollIntoView({ block: "center" });
 }
 
-function sameStart(left: Range, right: Range): boolean {
-  return left.startContainer === right.startContainer && left.startOffset === right.startOffset;
+function sameKey(left: FindMatch, right: FindMatch): boolean {
+  return left.key === right.key;
 }
 
 /* searches the lines the sibling files have mounted */
 export function DiffFindBar(props: { rendered: object }): ReactElement {
   const bar = useRef<HTMLDivElement>(null);
-  const ranges = useRef<Range[]>([]);
+  const ranges = useRef<FindMatch[]>([]);
   const [query, setQuery] = useState("");
   const [state, setState] = useState({ count: 0, current: -1 });
 
@@ -25,7 +31,7 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
 
     ranges.current = collectRanges(root, text);
 
-    const current = keptIndex(before, ranges.current, sameStart);
+    const current = keptIndex(before, ranges.current, sameKey);
 
     setState({ count: ranges.current.length, current });
     paintRanges(ranges.current, current);

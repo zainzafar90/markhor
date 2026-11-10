@@ -1,23 +1,18 @@
+import type { ApiResult } from "../../../api/api-result.ts";
 import type { PrTeamList } from "../../../contract/git/team/pull-request-team-contract.ts";
 import { prTeamsKey } from "../../../environments/env-query-keys.ts";
 import type { PrSession } from "../../pane/pr-queries.ts";
 
-const NONE: PrTeamList = { environment_id: "", org: "", teams: [] };
-
-/* a failure shows nothing extra; it is logged */
-async function loadTeams(session: PrSession, projectId: string): Promise<PrTeamList> {
-  const result = await session.api.getPrTeams(projectId);
-
+/* failure stays an error, never cached */
+export function teamsOrThrow(result: ApiResult<PrTeamList>): PrTeamList {
   if (result.kind === "ok") {
     return result.value;
   }
 
-  console.error("markhor: could not list reviewer teams", result.kind);
-
-  return NONE;
+  throw new Error(`could not list reviewer teams: ${result.kind}`);
 }
 
-/* read once when the picker opens; no polling */
+/* read when the picker opens; no polling */
 export function prTeamsQuery(session: PrSession, projectId: string, enabled: boolean) {
   return {
     queryKey: prTeamsKey(session.environment.key, projectId),
@@ -25,6 +20,6 @@ export function prTeamsQuery(session: PrSession, projectId: string, enabled: boo
     staleTime: Infinity,
     retry: false,
     refetchOnWindowFocus: false,
-    queryFn: () => loadTeams(session, projectId),
+    queryFn: async () => teamsOrThrow(await session.api.getPrTeams(projectId)),
   };
 }

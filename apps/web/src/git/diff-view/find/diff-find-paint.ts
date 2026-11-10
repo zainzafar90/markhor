@@ -1,8 +1,10 @@
-import { findSpans } from "./diff-find-match.ts";
+import { findSpans, matchKey } from "./diff-find-match.ts";
 
 const ALL = "diff-find";
 const CURRENT = "diff-find-current";
 export const MAX_MATCHES = 2000;
+
+export type FindMatch = { range: Range; key: string };
 
 function registry(): HighlightRegistry | null {
   return typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : null;
@@ -47,18 +49,20 @@ function rangeAt(nodes: readonly Text[], start: number, end: number): Range | nu
 }
 
 /* mounted, open files only */
-export function collectRanges(root: Element, query: string): Range[] {
-  const ranges: Range[] = [];
+export function collectRanges(root: Element, query: string): FindMatch[] {
+  const ranges: FindMatch[] = [];
 
   for (const line of root.querySelectorAll(".diff-text")) {
     const nodes = codeNodes(line);
     const text = nodes.map((node) => node.data).join("");
+    const file = line.closest(".diff-file")?.id ?? "";
+    const { findSide = "", findLine = "" } = (line as HTMLElement).dataset;
 
     for (const span of findSpans(text, query)) {
       const range = rangeAt(nodes, span.start, span.end);
 
       if (range !== null) {
-        ranges.push(range);
+        ranges.push({ range, key: matchKey(file, findSide, findLine, span.start) });
       }
     }
 
@@ -70,7 +74,9 @@ export function collectRanges(root: Element, query: string): Range[] {
   return ranges;
 }
 
-export function paintRanges(ranges: readonly Range[], current: number): void {
+export function paintRanges(matches: readonly FindMatch[], current: number): void {
+  const ranges = matches.map((match) => match.range);
+
   const highlights = registry();
 
   if (highlights === null || typeof Highlight !== "function") {
