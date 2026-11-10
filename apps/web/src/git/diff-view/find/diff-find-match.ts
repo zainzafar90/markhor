@@ -52,3 +52,20 @@ export function keptIndex<T>(
 
   return at === -1 ? stepIndex(-1, next.length, 1) : at;
 }
+
+export type FindSide = "old" | "new";
+
+/* survives Split and highlight text-node rebuilds */
+export function matchKey(file: string, side: string, line: string, offset: number): string {
+  return `${file}\u0000${side}\u0000${line}\u0000${offset}`;
+}
+
+export function findAttrs(
+  line: { oldNo: number | null; newNo: number | null },
+  index: number,
+  side: FindSide,
+): { "data-find-side": FindSide; "data-find-line": string } {
+  const number = side === "old" ? line.oldNo : line.newNo;
+
+  return { "data-find-side": side, "data-find-line": String(number ?? `i${index}`) };
+}

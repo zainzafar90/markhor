@@ -81,3 +81,8 @@ export function isRedoKey(event: KeyEvent, platform: string): boolean {
     key === "y" && event.ctrlKey && !event.metaKey && !event.shiftKey && !/mac/i.test(platform)
   );
 }
+
+/* Send must not leave undo entries behind */
+export function clearedHistory(): { undo: UndoEntry[]; redo: UndoEntry[] } {
+  return { undo: [], redo: [] };
+}
