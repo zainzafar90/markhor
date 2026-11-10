@@ -2,18 +2,25 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { DotsIcon } from "../../art/icon.tsx";
 import { copyText } from "../../ui/browser-copy.ts";
+import { sideMenuItems } from "../../shell/side-chat/side-chat-menu.ts";
+import { useDrawerScope } from "../../shell/use-shell-width.ts";
 import { Menu } from "../../ui/menu.tsx";
 import { deckCardActions } from "./deck-card-actions.ts";
 
 export function DeckCardMenu(props: {
   title: string;
+  conversationId: string;
   branch: string | null;
   onShelve(): void;
   onOpen(): void;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const items = deckCardActions(props.branch, (branch) => void copyText(branch), props.onShelve);
+  const desktop = useDrawerScope() === null;
+  const items = [
+    ...sideMenuItems(props.conversationId, null, desktop),
+    ...deckCardActions(props.branch, (branch) => void copyText(branch), props.onShelve),
+  ];
 
   return (
     <>
