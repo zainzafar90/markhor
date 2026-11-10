@@ -95,12 +95,12 @@ fn tools_report_found_missing_slow_and_old() {
     let bin = tempfile::tempdir().unwrap();
 
     script(bin.path(), "git", "echo 'git version 2.40.0'");
-    script(bin.path(), "claude", "sleep 5");
+    script(bin.path(), "claude", "sleep 30");
     script(bin.path(), "codex", "echo 'codex-cli 0.1.0'");
 
     let probe = Probe {
         path: Some(OsString::from(bin.path())),
-        deadline: Duration::from_secs(2),
+        deadline: Duration::from_secs(6),
     };
     let checks = tool_checks(&probe);
 
@@ -130,7 +130,7 @@ fn a_missing_git_fails() {
     let bin = tempfile::tempdir().unwrap();
     let probe = Probe {
         path: Some(OsString::from(bin.path())),
-        deadline: Duration::from_secs(2),
+        deadline: Duration::from_secs(6),
     };
 
     assert_eq!(level_of(&tool_checks(&probe), "git").level, Level::Fail);
