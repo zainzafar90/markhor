@@ -72,5 +72,25 @@ test("same ids compares by position", () => {
 
 test("tool display reads known values only", () => {
   assert.equal(toolDisplaySetting.parse("hide-all"), "hide-all");
-  assert.equal(toolDisplaySetting.parse("zen"), "all");
+  assert.equal(toolDisplaySetting.parse("loud"), "all");
+});
+
+function reply(id: string, run: string, kind: "assistant_text" | "reasoning"): Block {
+  return { ...text, block_id: id, run_id: run, kind, text: id } as Block;
+}
+
+test("zen keeps the last reply of each run, failures and plans", () => {
+  const blocks = new Map<string, Block>([
+    ["think", reply("think", "r1", "reasoning")],
+    ["a1", reply("a1", "r1", "assistant_text")],
+    ["ok", tool("ok", false)],
+    ["a2", reply("a2", "r1", "assistant_text")],
+    ["bad", tool("bad", true)],
+    ["b1", reply("b1", "r2", "assistant_text")],
+    ["plan", tool("plan", false, "ExitPlanMode")],
+  ]);
+  const order = ["think", "a1", "ok", "a2", "bad", "b1", "plan"];
+
+  assert.deepEqual(visibleOrder(order, blocks, "zen"), ["a2", "bad", "b1", "plan"]);
+  assert.deepEqual(visibleOrder(order, blocks, "zen", "a1"), ["a1", "a2", "bad", "b1", "plan"]);
 });
