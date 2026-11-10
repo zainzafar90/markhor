@@ -36,7 +36,7 @@ fn slash_at(chars: &[char], caret: usize) -> Option<ComposerTrigger> {
         start -= 1;
     }
 
-    /* caret at or before the slash: nothing typed yet */
+    /* caret before the slash: nothing typed */
     if start >= caret || chars[start] != '/' || !name_ok(&chars[start + 1..caret]) {
         return None;
     }

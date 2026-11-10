@@ -120,13 +120,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
       return <Heading section={item.section} />;
     }
     case "project": {
-      return (
-        <ProjectHeading
-          group={item.group}
-          collapsed={item.collapsed}
-          move={item.move}
-        />
-      );
+      return <ProjectHeading group={item.group} collapsed={item.collapsed} move={item.move} />;
     }
     case "section": {
       return <SectionHeading item={item} />;

@@ -12,11 +12,7 @@ function neighbours(
   return { up: keys[index - 1] ?? null, down: keys[index + 1] ?? null };
 }
 
-function projectLines(
-  projects: readonly ProjectGroup[],
-  folds: SidebarFolds,
-  section: UserSection | null,
-): SidebarItem[] {
+function projectLines(projects: readonly ProjectGroup[], folds: SidebarFolds): SidebarItem[] {
   const keys = projects.map((group) => group.key);
 
   return projects.flatMap((group, index): SidebarItem[] => {
@@ -45,7 +41,7 @@ export function projectItems(
     const { section } = bucket;
 
     if (section === null) {
-      return projectLines(bucket.projects, folds, null);
+      return projectLines(bucket.projects, folds);
     }
 
     const collapsed = folds.collapsed.has(sectionFoldKey(section.id));
@@ -58,6 +54,6 @@ export function projectItems(
       move: neighbours(ids, ids.indexOf(section.id)),
     };
 
-    return collapsed ? [head] : [head, ...projectLines(bucket.projects, folds, section)];
+    return collapsed ? [head] : [head, ...projectLines(bucket.projects, folds)];
   });
 }

@@ -12,7 +12,7 @@ fn is_read(method: &Method) -> bool {
     matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
 }
 
-/* one bucket per peer, call type and read or write */
+/* bucket per peer, call type, read or write */
 fn limit_key(peer_id: &str, rule: Forward, method: &Method) -> String {
     let kind = match rule {
         Forward::Stream(_) => "stream",

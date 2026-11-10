@@ -154,7 +154,7 @@ async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError>
     result
 }
 
-/* the failure path cannot notice: the run is already missed */
+/* failure path cannot notice a missed run */
 pub(super) fn expiry_notice(
     conn: &rusqlite::Connection,
     run: ScheduleRunId,
