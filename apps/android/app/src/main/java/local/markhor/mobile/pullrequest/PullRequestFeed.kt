@@ -81,4 +81,10 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
     /* one read when the sheet opens */
     suspend fun detail(number: ULong): Result<PullRequestDetail> =
         model.call("pull request detail", server) { it.pullRequestDetail(projectId, number, server.ticket) }
+
+    suspend fun comment(number: ULong, head: String, text: String): Result<Unit> =
+        model.call("pull request comment", server) { it.pullRequestComment(projectId, number, head, text, server.ticket) }
+
+    suspend fun approve(number: ULong, head: String): Result<Unit> =
+        model.call("pull request approve", server) { it.pullRequestApprove(projectId, number, head, server.ticket) }
 }

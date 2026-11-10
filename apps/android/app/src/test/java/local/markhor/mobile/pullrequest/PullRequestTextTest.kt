@@ -22,7 +22,7 @@ class PullRequestTextTest {
 
     @Test
     fun factsLeaveOutWhatIsUnknown() {
-        val detail = PullRequestDetail(12uL, "", "Fix", "sam", PullRequestState.OPEN, "fix", "main", null, PullRequestReview.APPROVED, emptyList())
+        val detail = PullRequestDetail(12uL, "", "Fix", "sam", PullRequestState.OPEN, "fix", "main", "abc123", null, PullRequestReview.APPROVED, emptyList())
 
         assertEquals(listOf("State", "Author", "Branches", "Review"), factsOf(detail).map { it.first })
     }

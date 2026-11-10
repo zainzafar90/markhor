@@ -21,6 +21,7 @@ pub struct PullRequestDetail {
     pub state: PullRequestState,
     pub head_branch: String,
     pub base_branch: String,
+    pub head_sha: String,
     /* none: unknown, unreadable, or nothing ran */
     pub checks: Option<PullRequestChecks>,
     pub review: Option<PullRequestReview>,
@@ -52,6 +53,7 @@ impl From<PrDetail> for PullRequestDetail {
             state: state_of(header.state),
             head_branch: header.head_branch,
             base_branch: header.base_branch,
+            head_sha: header.head_sha,
             checks,
             review: review_of(header.review),
             reviewers: header.reviewers,
