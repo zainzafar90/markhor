@@ -161,6 +161,7 @@ fn an_image_is_named_as_not_carried() {
             attachments: vec![image],
             sent_at: None,
             bookmarked: false,
+            ran_by: None,
         },
     )];
 

@@ -19,6 +19,7 @@ pub fn user_block(id: CommandId, text: &str, status: CommandStatus) -> Block {
             attachments: Vec::new(),
             sent_at: None,
             bookmarked: false,
+            ran_by: None,
         },
     }
 }

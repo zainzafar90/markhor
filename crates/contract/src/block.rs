@@ -76,6 +76,9 @@ pub enum BlockKind {
         sent_at: Option<String>,
         #[serde(default, skip_serializing_if = "is_false")]
         bookmarked: bool,
+        /* absent until a run started it */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ran_by: Option<crate::block_ran_by::RanBy>,
     },
     AssistantText {
         text: String,

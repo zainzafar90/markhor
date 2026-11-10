@@ -1,4 +1,5 @@
 use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::block_ran_by::RanBy;
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId};
 use markhor_contract::tool_facts::ToolFacts;
 use rusqlite::{Connection, Row};
@@ -44,6 +45,7 @@ pub struct RawBlock {
     rewound: Option<String>,
     can_allow_session: Option<bool>,
     tool_facts: Option<String>,
+    ran_by: Option<String>,
     run_end: StoredRunEnd,
 }
 
@@ -81,6 +83,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         rewound: row.get(32)?,
         can_allow_session: row.get(33)?,
         tool_facts: row.get(34)?,
+        ran_by: row.get(38)?,
         run_end: StoredRunEnd {
             status: row.get(12)?,
             error: row.get(13)?,
@@ -101,6 +104,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             attachments: stored_attachments(raw.attachments)?,
             sent_at: raw.sent_at,
             bookmarked: raw.bookmarked,
+            ran_by: stored_ran_by(raw.ran_by.as_deref())?,
         },
         "assistant_text" => BlockKind::AssistantText {
             text: required(raw.text, &raw.block_id)?,
@@ -182,6 +186,12 @@ fn stored_facts(text: Option<&str>) -> Result<ToolFacts, OpError> {
         Some(text) => Ok(serde_json::from_str(text)?),
         None => Ok(ToolFacts::default()),
     }
+}
+
+fn stored_ran_by(text: Option<&str>) -> Result<Option<RanBy>, OpError> {
+    text.map(serde_json::from_str)
+        .transpose()
+        .map_err(OpError::from)
 }
 
 pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {

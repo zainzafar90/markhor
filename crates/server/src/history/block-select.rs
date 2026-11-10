@@ -15,7 +15,11 @@ macro_rules! block_columns {
     (b.kind = 'user_text' AND EXISTS (SELECT 1 FROM message_bookmarks m
         WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)),
     b.rewind_id, a.can_allow_session, b.tool_facts, d.account_id,
-    json_extract(sj.envelope, '$.at'), json_extract(ej.envelope, '$.at')"
+    json_extract(sj.envelope, '$.at'), json_extract(ej.envelope, '$.at'),
+    (SELECT json_object('harness', COALESCE(rd.harness, r.harness), 'acp_agent', rd.acp_agent)
+        FROM run_dispatches rd WHERE b.kind = 'user_text' AND rd.command_id = b.command_id
+            AND COALESCE(rd.harness, r.harness) IS NOT NULL
+        ORDER BY rd.rowid DESC LIMIT 1)"
     };
 }
 

@@ -33,6 +33,7 @@ pub fn user_with(ordinal: u64, text: &str, status: CommandStatus) -> Block {
             attachments: Vec::new(),
             sent_at: Some("2026-10-26T09:14:00Z".to_owned()),
             bookmarked: false,
+            ran_by: None,
         },
     )
 }

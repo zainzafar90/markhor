@@ -72,7 +72,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
 
 const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   run_status: ["reason", "account", "started_at", "ended_at"],
-  user_text: ["attachments", "sent_at", "bookmarked"],
+  user_text: ["attachments", "sent_at", "bookmarked", "ran_by"],
   agent_switch: HANDOFF_FACT_OPTIONAL,
   approval: ["can_allow_session"],
   tool: ["facts"],
