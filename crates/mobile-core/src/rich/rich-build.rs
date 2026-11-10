@@ -1,3 +1,4 @@
+use crate::files::files_link::chat_file_link;
 use crate::rich::rich_model::{InlineSpan, ListItem, RichBlock, TableCell};
 
 const SCHEMES: [&str; 3] = ["https://", "http://", "markhor://"];
@@ -6,6 +7,7 @@ pub fn link_allowed(target: &str) -> bool {
     let lower = target.trim().to_ascii_lowercase();
 
     SCHEMES.iter().any(|scheme| lower.starts_with(scheme))
+        || chat_file_link(target.to_owned()).is_some()
 }
 
 pub fn plain(text: &str) -> InlineSpan {
@@ -93,5 +95,11 @@ mod tests {
         assert!(!link_allowed("javascript:alert(1)"));
         assert!(!link_allowed("file:///etc/passwd"));
         assert_eq!(link("x", "data:text/html,hi").link, None);
+    }
+
+    #[test]
+    fn relative_file_links_survive_but_escapes_do_not() {
+        assert!(link_allowed("src/main.rs#L3"));
+        assert!(!link_allowed("../secret"));
     }
 }

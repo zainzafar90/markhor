@@ -20,4 +20,9 @@ class ChatLinksTest {
         listOf("javascript:alert(1)", "file:///etc/passwd", "intent://x#Intent;end", "markhor://pair?link=x", "markhor://chat/", "markhor://chat/a/b", "not a url", "")
             .forEach { assertEquals(it, LinkTarget.Blocked, decideLink(it).target) }
     }
+
+    @Test
+    fun relativeLinksAreFileCandidates() {
+        assertEquals(LinkDecision(LinkTarget.File, path = "src/a.rs#L3"), decideLink("src/a.rs#L3"))
+    }
 }

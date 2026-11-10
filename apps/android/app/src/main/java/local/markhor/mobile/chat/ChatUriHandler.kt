@@ -6,15 +6,21 @@ import android.net.Uri
 import android.util.Log
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.ui.platform.UriHandler
+import local.markhor.mobile.core.chatFileLink
 
 /* links open in browser or in-app only (X7) */
-class ChatUriHandler(private val context: Context, private val openChat: (String) -> Unit) : UriHandler {
+class ChatUriHandler(
+    private val context: Context,
+    private val openFile: (String) -> Unit = {},
+    private val openChat: (String) -> Unit,
+) : UriHandler {
     override fun openUri(uri: String) {
         val decision = decideLink(uri)
 
         when (decision.target) {
             LinkTarget.Browser -> browse(uri)
             LinkTarget.Chat -> decision.chatId?.let(openChat)
+            LinkTarget.File -> decision.path?.let(::chatFileLink)?.let(openFile) ?: Log.w("MarkhorChat", "blocked file link")
             LinkTarget.Blocked -> Log.w("MarkhorChat", "blocked link scheme")
         }
     }

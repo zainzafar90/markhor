@@ -12,3 +12,12 @@ suspend fun MarkhorModel.chatFolder(ref: ChatRef, folder: String): Result<Folder
 
 suspend fun MarkhorModel.chatFile(ref: ChatRef, path: String): Result<FileView> =
     bind(ref.serverId).let { server -> call("chat file", server) { it.chatFile(ref.chatId, path, server.ticket) } }
+
+/* an older load must not overwrite a newer one */
+class LoadGeneration {
+    private var latest = 0
+
+    fun begin(): Int = ++latest
+
+    fun isLatest(id: Int): Boolean = id == latest
+}

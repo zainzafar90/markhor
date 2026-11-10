@@ -1,11 +1,18 @@
 import SwiftUI
 
 struct FilesSheet: View {
-    @StateObject var model: FilesModel
-    let close: () -> Void
+    @StateObject private var model: FilesModel
+    @State private var path: [String]
+    private let close: () -> Void
+
+    init(model: FilesModel, opening file: String? = nil, close: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: model)
+        _path = State(initialValue: file.map { [$0] } ?? [])
+        self.close = close
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
@@ -16,8 +23,8 @@ struct FilesSheet: View {
             .refreshable { await model.reload() }
             .background(Color.r4(\.ground).ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: String.self) { path in
-                FileTextScreen(model: model, path: path)
+            .navigationDestination(for: String.self) { file in
+                FileTextScreen(model: model, path: file)
             }
         }
         .task { await model.open("") }

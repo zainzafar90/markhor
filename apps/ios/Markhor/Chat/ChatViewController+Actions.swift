@@ -99,6 +99,11 @@ extension ChatViewController {
     }
 
     func open(link: URL) {
+        if link.scheme == nil, let path = chatFileLink(target: link.relativeString) {
+            showFiles(opening: path)
+            return
+        }
+
         guard ChatRichText.isSafe(link), let scheme = link.scheme?.lowercased() else {
             toast("That link type is not opened.")
             return
