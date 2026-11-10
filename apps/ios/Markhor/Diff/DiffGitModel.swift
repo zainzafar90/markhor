@@ -70,9 +70,17 @@ final class DiffGitModel: ObservableObject {
         await attempt(.push, answer: .ask)
     }
 
-    /* resends the asked step with the person's choice */
-    func answer(_ choice: GitAnswer) async {
-        guard let step = asked, !busy else {
+    /* reads the asked step before dialog dismissal clears it */
+    func choose(_ choice: GitAnswer) {
+        guard let step = asked else {
+            return
+        }
+
+        Task { await answer(step, choice) }
+    }
+
+    func answer(_ step: DiffGitStep, _ choice: GitAnswer) async {
+        guard !busy else {
             return
         }
 
