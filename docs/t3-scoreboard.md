@@ -26,25 +26,25 @@ Most "done" rows were confirmed by finding the feature's files, not by reading e
 |---|---|---|---|---|---|
 | Agents and runs | 44 | 27 | 12 | 2 | 3 |
 | Git, review, files, terminal | 52 | 41 | 3 | 2 | 6 |
-| Shell, themes, settings, layout | 46 | 32 | 10 | 2 | 2 |
+| Shell, themes, settings, layout | 46 | 35 | 7 | 2 | 2 |
 | Chat screen | 52 | 43 | 6 | 2 | 1 |
 | Phone and desktop | 50 | 31 | 10 | 2 | 7 |
 | Remote and ops | 40 | 19 | 9 | 5 | 7 |
-| **All** | **284** | **193** | **50** | **15** | **26** |
+| **All** | **284** | **196** | **47** | **15** | **26** |
 
 Open (15): MCP apps; schedule webhooks; stash and rebase actions; Git host sign-in in the app; custom CSS and density
 (T3 lacks both); rich-text composer; HTML render of replies; Live Activities and widgets; desktop packaging beyond
 macOS; token binding; guest links; password-manager secrets; agent credential isolation; managed policy.
 
-Partial (50), by what is missing:
+Partial (47), by what is missing:
 
 - Agents: first-class Grok, Kiro, Muse and Fx; context-window variants; Cursor steer and fork; in-app agent sign-in;
   usage limits beyond Claude and Codex; stop per sub-agent; completion push to the parent; PDF text extraction;
   OpenCode history import; wait tool for background commands; live guest share.
 - Git: GitLab actions and other hosts; author and reference filters; probe of installed editors.
-- Shell: theme colour families and OpenVSX search; zen mode; panel speed slider; worktree grouping; settle days;
+- Shell: theme colour families and OpenVSX search; settle days;
   chat drag reorder and bulk unarchive; browser, secrets and schedule settings pages; channel artwork.
-- Chat: rendered code blocks and list shortcuts in the composer; `#` pull request import; drag a chat in as context;
+- Chat: rendered code blocks in the composer; `#` pull request import; drag a chat in as context;
   sub-agent stop and work dialog; canvas layout.
 - Phone and desktop: math, diagrams and media in the transcript; share-in and more viewers; speech out; commit,
   push and branch on the phone; provider accounts; diff and terminal themes; schedules view; signed auto-update;
