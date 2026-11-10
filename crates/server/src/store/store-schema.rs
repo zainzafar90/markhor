@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_auto_resume::V_AUTO_RESUME;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_owned_processes::V_OWNED_PROCESSES;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

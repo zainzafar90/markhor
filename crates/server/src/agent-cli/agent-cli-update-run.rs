@@ -12,7 +12,8 @@ use crate::agent_cli::update_saved::save_update;
 use crate::agent_cli::update_state::Shared;
 use crate::journal::append::now;
 use crate::process::marker::read_start_marker_async;
-use crate::process::shared::{forget_shared, record_shared, update_key};
+use crate::process::owned::forget_owned;
+use crate::process::shared::{record_shared, update_key};
 
 /* fixed argv, no shell, folder variables only */
 pub struct UpdateCommand {
@@ -127,7 +128,7 @@ async fn forget_group(job: &UpdateJob) {
     let forgotten = job
         .agent_cli
         .store
-        .write(move |tx| forget_shared(tx, group, &marker))
+        .write(move |tx| forget_owned(tx, group, &marker))
         .await;
 
     if let Err(error) = forgotten {

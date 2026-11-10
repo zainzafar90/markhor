@@ -10,7 +10,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page};
 use support::recovery::{crash_and_reconcile, database};
-use support::schema_undo::undo_v8;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 /* v5 to v7 only added these */
@@ -33,7 +33,7 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
     server.stop();
     let old_database = database(dir.path());
 
-    undo_v8(&old_database);
+    undo_to(&old_database, 7);
     old_database.execute_batch(BACK_TO_V4).unwrap();
     drop(old_database);
 

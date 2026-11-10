@@ -1,7 +1,6 @@
 use rusqlite::Connection;
 
 pub fn undo_v39(conn: &Connection) {
-    crate::support::schema_undo_accounts::undo_v40(conn);
     conn.execute_batch(
         "DROP TABLE chat_sessions;
          ALTER TABLE conversations DROP COLUMN pending_switch;

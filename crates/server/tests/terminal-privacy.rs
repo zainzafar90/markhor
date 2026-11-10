@@ -48,7 +48,11 @@ async fn no_terminal_bytes_reach_the_data_dir_the_database_or_the_journal() {
 
 fn recorded_groups(data_dir: &std::path::Path) -> i64 {
     database(data_dir)
-        .query_row("SELECT COUNT(*) FROM terminal_groups", [], |row| row.get(0))
+        .query_row(
+            "SELECT COUNT(*) FROM owned_processes WHERE kind = 'terminal'",
+            [],
+            |row| row.get(0),
+        )
         .unwrap()
 }
 

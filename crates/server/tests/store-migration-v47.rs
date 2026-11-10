@@ -34,7 +34,7 @@ async fn upgrading_v46_builds_the_run_end_index() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_run_ends::undo_v47(&conn);
+    support::schema_undo_steps::undo_to(&conn, 46);
     assert!(!run_end_index_exists(&conn));
     drop(conn);
 

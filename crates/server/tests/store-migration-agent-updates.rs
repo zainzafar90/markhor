@@ -42,7 +42,7 @@ async fn upgrading_the_version_before_adds_the_agent_updates_table_and_keeps_eve
     let before = tables.map(|table| count(&conn, table));
 
     assert!(before.iter().all(|rows| *rows > 0), "{before:?}");
-    support::schema_undo_agent_updates::undo_v54(&conn);
+    support::schema_undo_steps::undo_to(&conn, 53);
     assert!(!has_table(&conn));
     drop(conn);
 

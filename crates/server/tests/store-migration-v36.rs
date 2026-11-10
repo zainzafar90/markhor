@@ -53,7 +53,7 @@ async fn upgrading_v35_adds_the_group_tables_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 3);
-    support::schema_undo_groups::undo_v36(&conn);
+    support::schema_undo_steps::undo_to(&conn, 35);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 

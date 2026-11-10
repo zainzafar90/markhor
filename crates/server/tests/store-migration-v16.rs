@@ -8,7 +8,7 @@ use serde_json::json;
 
 use support::flow::create_conversation;
 use support::recovery::database;
-use support::schema_undo::undo_v16;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -18,7 +18,7 @@ async fn a_v15_server_upgrades_with_an_empty_push_table_and_keeps_its_chats() {
 
     create_conversation(&server.client()).await;
     server.stop();
-    undo_v16(&database(dir.path()));
+    undo_to(&database(dir.path()), 15);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let body = json!({

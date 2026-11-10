@@ -9,7 +9,8 @@ use support::server::TestServer;
 
 fn table_count(conn: &rusqlite::Connection) -> i64 {
     conn.query_row(
-        "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' AND name = 'terminal_groups'",
+        "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table'
+         AND name IN ('terminal_groups', 'owned_processes')",
         [],
         |row| row.get(0),
     )
@@ -27,7 +28,7 @@ async fn upgrading_v34_adds_the_terminal_groups_table_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 1);
-    support::schema_undo_terminal::undo_v35(&conn);
+    support::schema_undo_steps::undo_to(&conn, 34);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 
@@ -55,7 +56,7 @@ async fn a_terminal_group_that_is_not_a_real_group_is_refused_by_the_table() {
 
     let conn = database(dir.path());
     let refused = conn.execute(
-        "INSERT INTO terminal_groups (process_group, start_marker) VALUES (1, 'm')",
+        "INSERT INTO owned_processes (process_group, start_marker, kind) VALUES (1, 'm', 'terminal')",
         [],
     );
 

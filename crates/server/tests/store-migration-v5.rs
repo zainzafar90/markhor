@@ -10,7 +10,7 @@ use serde_json::json;
 
 use support::flow::{create_conversation, send_new};
 use support::recovery::database;
-use support::schema_undo::undo_v8;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 /* v6 and v7 only added these */
@@ -34,7 +34,7 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
     server.stop();
     let old_database = database(dir.path());
 
-    undo_v8(&old_database);
+    undo_to(&old_database, 7);
     old_database.execute_batch(BACK_TO_V5).unwrap();
     drop(old_database);
 

@@ -52,7 +52,7 @@ async fn upgrading_v37_allows_acp_chats_adds_the_agent_column_and_keeps_the_chat
 
     assert!(has_agent_column(&conn));
     assert_eq!(tables_allowing_acp(&conn), 2);
-    support::schema_undo_acp::undo_v38(&conn);
+    support::schema_undo_steps::undo_to(&conn, 37);
     assert!(!has_agent_column(&conn));
     assert_eq!(tables_allowing_acp(&conn), 0);
     drop(conn);
@@ -105,7 +105,7 @@ async fn a_migrated_database_enforces_the_same_agent_rule_as_a_fresh_one() {
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
 
     server.stop();
-    support::schema_undo_acp::undo_v38(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 37);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
 

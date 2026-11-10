@@ -9,7 +9,7 @@ use markhor_server::SCHEMA_VERSION;
 use serde_json::json;
 
 use support::recovery::database;
-use support::schema_undo::undo_v18;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -19,7 +19,7 @@ async fn a_v17_server_gains_an_empty_stash_that_accepts_drafts() {
     let server = TestServer::start(dir.path(), adapter.clone());
 
     server.stop();
-    undo_v18(&database(dir.path()));
+    undo_to(&database(dir.path()), 17);
 
     let server = TestServer::start(dir.path(), adapter);
     let client = server.client();

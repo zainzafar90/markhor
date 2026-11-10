@@ -35,7 +35,7 @@ fn a_v59_database_gains_a_move_account_and_keeps_its_moves() {
         [],
     )
     .unwrap();
-    support::schema_undo_transfer_account::undo_transfer_account(&conn);
+    support::schema_undo_steps::undo_to(&conn, 61);
     assert!(!columns(&conn).contains(&"target_account".to_owned()));
     drop(conn);
 
@@ -66,7 +66,7 @@ fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_transfer_account::undo_transfer_account(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 61);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

@@ -71,7 +71,7 @@ async fn an_older_chat_gets_its_run_end_backfilled() {
 
     let expected = newest_run_end(&database(dir.path()));
 
-    support::schema_undo_run_end_seq::undo_run_end_seq(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 59);
     assert!(!columns(&database(dir.path())).contains(&"last_run_end_seq".to_owned()));
     TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();
 
@@ -93,7 +93,7 @@ async fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_run_end_seq::undo_run_end_seq(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 59);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     let mut migrated = columns(&database(old.path()));

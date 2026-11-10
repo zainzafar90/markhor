@@ -29,7 +29,7 @@ async fn upgrading_v41_adds_the_run_operation_id_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert!(has_operation_column(&conn));
-    support::schema_undo_schedule_operation::undo_v42(&conn);
+    support::schema_undo_steps::undo_to(&conn, 41);
     assert!(!has_operation_column(&conn));
     drop(conn);
 
@@ -73,7 +73,7 @@ async fn undo_refuses_same_second_runs_before_changing_the_schema_or_losing_rows
     .unwrap();
 
     let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        support::schema_undo_schedule_operation::undo_v42(&conn);
+        support::schema_undo_steps::undo_to(&conn, 41);
     }));
     let (version, runs): (i64, i64) = conn
         .query_row(

@@ -49,7 +49,7 @@ async fn an_existing_file_rewind_undo_remains_atomic_after_upgrading_v31() {
     let chat = rig.chat;
 
     rig.server.stop();
-    support::schema_undo_rewind_settlement::undo_v32(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 31);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let reply = undo(&server.client(), chat, &id.to_string()).await;
@@ -84,7 +84,7 @@ async fn upgrading_v31_keeps_dispatch_facts_and_adds_atomic_rewind_settlement() 
         .unwrap();
 
     assert_eq!(columns, 1);
-    support::schema_undo_rewind_settlement::undo_v32(&conn);
+    support::schema_undo_steps::undo_to(&conn, 31);
     drop(conn);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));

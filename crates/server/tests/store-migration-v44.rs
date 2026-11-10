@@ -38,7 +38,7 @@ async fn upgrading_v43_widens_the_turn_index_and_keeps_the_turns() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_turns_covering::undo_v44(&conn);
+    support::schema_undo_steps::undo_to(&conn, 43);
     assert!(!turns_plan(&conn).contains("COVERING"));
     drop(conn);
 

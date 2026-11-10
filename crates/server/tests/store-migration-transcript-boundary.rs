@@ -32,7 +32,7 @@ async fn an_older_database_migrates_and_a_new_run_recovers_with_its_boundary() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_transcript_boundary::undo_transcript_boundary(&conn);
+    support::schema_undo_steps::undo_to(&conn, 62);
     assert!(columns(&conn).is_empty());
     drop(conn);
 
@@ -81,7 +81,7 @@ async fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_transcript_boundary::undo_transcript_boundary(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 62);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

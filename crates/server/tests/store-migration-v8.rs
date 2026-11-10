@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 
 use support::flow::{create_conversation, journal, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo::undo_v9;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 fn turn_with_usage() -> Script {
@@ -75,7 +75,7 @@ async fn v8_usage_events_gain_explicit_fields_per_agent() {
     let old = database(dir.path());
     let codex = chats[1];
 
-    undo_v9(&old);
+    undo_to(&old, 8);
     old.execute(
         "UPDATE conversations SET harness = 'codex' WHERE conversation_id = ?1",
         [codex.to_string()],

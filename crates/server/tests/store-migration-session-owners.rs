@@ -39,7 +39,7 @@ async fn an_older_database_gets_its_imports_claimed_and_keeps_its_data() {
     );
     server.stop();
 
-    support::schema_undo_session_owners::undo_session_owners(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 60);
     TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();
 
     let conn = database(dir.path());
@@ -71,7 +71,7 @@ async fn an_older_database_gets_kept_agent_sessions_claimed() {
     .unwrap();
     drop(conn);
 
-    support::schema_undo_session_owners::undo_session_owners(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 60);
     TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(
@@ -87,7 +87,7 @@ async fn a_migrated_database_has_the_same_owner_columns_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_session_owners::undo_session_owners(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 60);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     let sql = "SELECT group_concat(name) FROM pragma_table_info('native_session_owners')";

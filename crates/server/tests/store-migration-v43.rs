@@ -20,13 +20,13 @@ fn rows(conn: &Connection) -> i64 {
     .unwrap()
 }
 
-fn key_columns(conn: &Connection) -> Vec<String> {
+fn key_columns(conn: &Connection, table: &str) -> Vec<String> {
     let mut statement = conn
-        .prepare("SELECT name FROM pragma_table_info('shared_processes') WHERE pk > 0 ORDER BY pk")
+        .prepare("SELECT name FROM pragma_table_info(?1) WHERE pk > 0 ORDER BY pk")
         .unwrap();
 
     statement
-        .query_map([], |row| row.get(0))
+        .query_map([table], |row| row.get(0))
         .unwrap()
         .map(Result::unwrap)
         .collect()
@@ -56,9 +56,12 @@ async fn upgrading_v42_keeps_the_recorded_server_and_keys_rows_by_process() {
 
     let conn = database(dir.path());
 
-    assert_eq!(key_columns(&conn), ["process_group", "start_marker"]);
-    support::schema_undo_shared_owner::undo_v43(&conn);
-    assert_eq!(key_columns(&conn), ["harness"]);
+    assert_eq!(
+        key_columns(&conn, "owned_processes"),
+        ["process_group", "start_marker"]
+    );
+    support::schema_undo_steps::undo_to(&conn, 42);
+    assert_eq!(key_columns(&conn, "shared_processes"), ["harness"]);
     assert_eq!(rows(&conn), 1);
     drop(conn);
 
@@ -76,7 +79,10 @@ async fn upgrading_v42_keeps_the_recorded_server_and_keys_rows_by_process() {
         .unwrap();
 
     assert_eq!((version, chats), (SCHEMA_VERSION, 1));
-    assert_eq!(key_columns(&conn), ["process_group", "start_marker"]);
+    assert_eq!(
+        key_columns(&conn, "owned_processes"),
+        ["process_group", "start_marker"]
+    );
     /* only rebuild-surviving rows let boot stop it */
     let deadline = Instant::now() + Duration::from_secs(10);
 

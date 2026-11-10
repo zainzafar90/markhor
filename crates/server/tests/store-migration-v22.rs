@@ -9,7 +9,7 @@ use markhor_server::SCHEMA_VERSION;
 use support::attachment::{PNG, upload};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo_attachments::undo_v22;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -22,7 +22,7 @@ async fn a_v21_server_gains_attachments_and_steer_statuses_and_keeps_its_chats()
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
-    undo_v22(&database(dir.path()));
+    undo_to(&database(dir.path()), 21);
 
     let narrowed = database(dir.path())
         .execute(

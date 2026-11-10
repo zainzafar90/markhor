@@ -27,7 +27,7 @@ async fn upgrading_v44_adds_worktree_settings_and_they_work() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_worktree_settings::undo_v45(&conn);
+    support::schema_undo_steps::undo_to(&conn, 44);
     assert!(!table_exists(&conn, "worktree_settings"));
     drop(conn);
 

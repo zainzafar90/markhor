@@ -13,7 +13,7 @@ use support::until::until;
 fn rows(dir: &Path) -> i64 {
     database(dir)
         .query_row(
-            "SELECT COUNT(*) FROM shared_processes WHERE harness = 'codex update'",
+            "SELECT COUNT(*) FROM owned_processes WHERE kind = 'shared' AND owner = 'codex update'",
             [],
             |row| row.get(0),
         )

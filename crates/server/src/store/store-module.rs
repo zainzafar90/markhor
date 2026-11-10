@@ -101,6 +101,8 @@ pub mod schema_transcript_boundary;
 pub mod schema_run_spawns;
 #[path = "store-schema-scripts.rs"]
 pub mod schema_scripts;
+#[path = "store-schema-owned-processes.rs"]
+pub mod schema_owned_processes;
 #[path = "store-schema-mcp-index.rs"]
 pub mod schema_mcp_index;
 #[path = "store-schema-session-grant.rs"]

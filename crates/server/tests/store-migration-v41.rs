@@ -41,7 +41,7 @@ async fn upgrading_v40_adds_the_transfer_tables_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(present(&conn), TABLES.len());
-    support::schema_undo_transfer::undo_v41(&conn);
+    support::schema_undo_steps::undo_to(&conn, 40);
     assert_eq!(present(&conn), 0);
     drop(conn);
 

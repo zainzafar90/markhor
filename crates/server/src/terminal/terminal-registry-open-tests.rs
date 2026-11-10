@@ -5,9 +5,9 @@ use markhor_contract::ids::{ConversationId, TerminalId};
 use tokio::sync::watch;
 
 use crate::op_error::OpError;
+use crate::process::owned::owned_processes;
 use crate::store::handle::Store;
 use crate::terminal::config::TerminalConfig;
-use crate::terminal::groups::terminal_groups;
 use crate::terminal::pty::Launch;
 use crate::terminal::registry::{OpenSpec, Terminals};
 
@@ -66,7 +66,7 @@ async fn an_opened_shell_is_already_recorded_for_the_crash_sweep() {
 
     let recorded = world
         .store
-        .read(|conn| terminal_groups(conn))
+        .read(|conn| owned_processes(conn))
         .await
         .unwrap();
 
@@ -82,7 +82,7 @@ async fn a_shell_whose_group_cannot_be_recorded_is_refused_and_not_left_running(
     world
         .store
         .write(|tx| {
-            tx.execute_batch("DROP TABLE terminal_groups")?;
+            tx.execute_batch("DROP TABLE owned_processes")?;
 
             Ok(())
         })

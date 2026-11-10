@@ -8,8 +8,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo_checkpoints::undo_v27;
-use support::schema_undo_shared::undo_v26;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -22,8 +21,8 @@ async fn a_v25_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands
 
     wait_status(&client, chat, first, CommandStatus::Completed).await;
     server.stop();
-    undo_v27(&database(dir.path()));
-    undo_v26(&database(dir.path()));
+    undo_to(&database(dir.path()), 26);
+    undo_to(&database(dir.path()), 25);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
@@ -45,9 +44,11 @@ async fn a_v25_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands
         )
         .unwrap();
     let shared: i64 = conn
-        .query_row("SELECT COUNT(*) FROM shared_processes", [], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT COUNT(*) FROM owned_processes WHERE kind = 'shared'",
+            [],
+            |row| row.get(0),
+        )
         .unwrap();
 
     assert_eq!((version, promoted, shared), (SCHEMA_VERSION, 0, 0));

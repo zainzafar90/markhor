@@ -16,6 +16,7 @@ use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::{allow_acp_harness, allow_cursor_harness};
 use crate::store::schema_mcp_index::MCP_INDEX_DDL;
+use crate::store::schema_owned_processes::{V_OWNED_PROCESSES, add_owned_processes};
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
@@ -119,4 +120,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
         Ok(conn.execute_batch(TRANSCRIPT_BOUNDARY_DDL)?)
     }),
     (V_AUTO_RESUME, |conn, _| add_auto_resume(conn)),
+    (V_OWNED_PROCESSES, |conn, _| add_owned_processes(conn)),
 ];

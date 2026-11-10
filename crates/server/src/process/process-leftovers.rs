@@ -5,13 +5,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use crate::op_error::OpError;
 use crate::process::lease_sweep::sweep_run_leases;
 use crate::process::leftovers_log::log_outcome;
+use crate::process::owned::{forget_owned, owned_processes};
 use crate::process::record::{forget_process, recorded_processes};
-use crate::process::shared::{forget_shared, shared_groups};
 use crate::process::stop::{Leftover, stop_leftover};
-use crate::scripts::leftover::{groups_to_confirm, stop_script_group};
-use crate::scripts::run_row::{forget_group, leftover_groups};
+use crate::scripts::leftover::stop_script_group;
 use crate::store::handle::Store;
-use crate::terminal::groups::{forget_group as forget_terminal, terminal_groups};
 use crate::warm::store::{WarmProcess, forget_warm, warm_processes};
 
 /* TERM-resistant groups each take the grace */
@@ -38,10 +36,12 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
 async fn stop_recorded_processes(store: &Store) -> Result<usize, OpError> {
     let running = store.read(|conn| recorded_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
-    let scripts = store.read(|conn| leftover_groups(conn)).await?;
-    let shared = store.read(|conn| shared_groups(conn)).await?;
-    let terminals = store.read(|conn| terminal_groups(conn)).await?;
-    let script_groups = groups_to_confirm(&scripts, &shared);
+    let groups = store.read(|conn| owned_processes(conn)).await?;
+    let confirm_members: Vec<Identity> = groups
+        .iter()
+        .filter(|group| group.owner.confirms_members())
+        .map(|group| (group.process_group, group.start_marker.clone()))
+        .collect();
 
     let owned: Vec<Owned> = running
         .into_iter()
@@ -55,19 +55,9 @@ async fn stop_recorded_processes(store: &Store) -> Result<usize, OpError> {
             identity: (parked.process_group, parked.start_marker.clone()),
             warm: Some(parked),
         }))
-        .chain(scripts.into_iter().map(|(group, marker)| Owned {
-            owner: "script run".to_owned(),
-            identity: (group, marker),
-            warm: None,
-        }))
-        .chain(terminals.into_iter().map(|(group, marker)| Owned {
-            owner: "terminal shell".to_owned(),
-            identity: (group, marker),
-            warm: None,
-        }))
-        .chain(shared.into_iter().map(|(harness, group, marker)| Owned {
-            owner: format!("shared {harness} server"),
-            identity: (group, marker),
+        .chain(groups.into_iter().map(|group| Owned {
+            owner: group.owner.label(),
+            identity: (group.process_group, group.start_marker),
             warm: None,
         }))
         .collect();
@@ -78,7 +68,7 @@ async fn stop_recorded_processes(store: &Store) -> Result<usize, OpError> {
 
     let (stopped, confirmed, cleared) = tokio::task::spawn_blocking(move || {
         let outcomes = stop_each_once(&owned, CLEANUP_PARALLEL, |(group, marker)| {
-            if script_groups.contains(&(*group, marker.clone())) {
+            if confirm_members.contains(&(*group, marker.clone())) {
                 return stop_script_group(*group, marker);
             }
 
@@ -99,10 +89,7 @@ async fn stop_recorded_processes(store: &Store) -> Result<usize, OpError> {
 
                 cleared.iter().try_for_each(|(group, marker)| {
                     forget_process(tx, *group, marker)?;
-                    forget_group(tx, *group, marker)?;
-                    forget_terminal(tx, *group, marker)?;
-
-                    forget_shared(tx, *group, marker)
+                    forget_owned(tx, *group, marker)
                 })
             })
             .await?;

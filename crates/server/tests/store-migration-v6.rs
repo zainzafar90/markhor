@@ -10,7 +10,7 @@ use markhor_server::SCHEMA_VERSION;
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::question::{answer, pick, question_status, wait_question};
 use support::recovery::database;
-use support::schema_undo::undo_v8;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 /* v7 only added this table */
@@ -32,7 +32,7 @@ async fn a_v6_database_gains_questions_and_keeps_history() {
     server.stop();
     let old_database = database(dir.path());
 
-    undo_v8(&old_database);
+    undo_to(&old_database, 7);
     old_database.execute_batch(BACK_TO_V6).unwrap();
     drop(old_database);
 

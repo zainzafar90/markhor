@@ -6,7 +6,7 @@ use markhor_adapter_fake::{Barriers, FakeAdapter};
 use markhor_server::SCHEMA_VERSION;
 use support::checkpoint::{restore, rig, turn, write};
 use support::recovery::database;
-use support::schema_undo_checkpoint_safety::undo_v30;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 use uuid::Uuid;
 
@@ -19,7 +19,7 @@ async fn upgrading_v29_keeps_restores_and_adds_unknown_legacy_safety_modes() {
 
     assert_eq!(reply.status, 200, "{}", reply.body);
     rig.server.stop();
-    undo_v30(&database(dir.path()));
+    undo_to(&database(dir.path()), 29);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let conn = database(dir.path());

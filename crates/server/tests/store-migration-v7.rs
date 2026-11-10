@@ -8,7 +8,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo::undo_v8;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const LINK_PROJECT: &str = "
@@ -34,7 +34,7 @@ async fn a_v7_database_gains_workspaces_and_keeps_history() {
         WHERE name = 'conversation_id'";
     let old_database = database(dir.path());
 
-    undo_v8(&old_database);
+    undo_to(&old_database, 7);
 
     let before: bool = old_database
         .query_row(journal_not_null, [], |row| row.get(0))

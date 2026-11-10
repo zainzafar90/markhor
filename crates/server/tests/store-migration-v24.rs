@@ -10,7 +10,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use support::recovery::database;
-use support::schema_undo_stash_restores::undo_v24;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -25,7 +25,7 @@ async fn a_v23_server_gains_restore_receipts_and_keeps_its_stashed_drafts() {
 
     assert_eq!(saved.status, 200);
     server.stop();
-    undo_v24(&database(dir.path()));
+    undo_to(&database(dir.path()), 23);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();

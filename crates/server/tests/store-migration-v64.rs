@@ -35,7 +35,7 @@ async fn an_older_database_migrates_with_auto_resume_off_and_can_turn_it_on() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_auto_resume::undo_auto_resume(&conn);
+    support::schema_undo_steps::undo_to(&conn, 63);
     assert!(auto_resume_column(&conn).is_empty());
     drop(conn);
 
@@ -68,7 +68,7 @@ async fn a_migrated_database_has_the_same_column_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_auto_resume::undo_auto_resume(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 63);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

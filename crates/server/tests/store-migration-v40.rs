@@ -49,7 +49,7 @@ async fn upgrading_v39_keeps_a_chats_session_entry_under_the_default_account() {
         .unwrap();
 
     assert_eq!(tables(&conn), 2);
-    support::schema_undo_accounts::undo_v40(&conn);
+    support::schema_undo_steps::undo_to(&conn, 39);
     assert_eq!(tables(&conn), 0);
     assert!(!session_columns(&conn).contains(&"account_id".to_owned()));
     drop(conn);

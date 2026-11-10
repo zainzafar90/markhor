@@ -14,9 +14,11 @@ use support::server::TestServer;
 
 fn recorded(dir: &std::path::Path) -> i64 {
     database(dir)
-        .query_row("SELECT COUNT(*) FROM shared_processes", [], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT COUNT(*) FROM owned_processes WHERE kind = 'shared'",
+            [],
+            |row| row.get(0),
+        )
         .unwrap()
 }
 

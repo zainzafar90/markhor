@@ -1,7 +1,5 @@
 use rusqlite::Connection;
 
-pub use super::schema_undo_recent::undo_v18;
-
 const DROP_V8: &str = "
 DROP INDEX conversations_by_project;
 ALTER TABLE conversations DROP COLUMN archived_at;
@@ -108,50 +106,41 @@ UPDATE environment SET schema_version = 15;
 
 /* leaves the database exactly as v15 shaped it */
 pub fn undo_v16(conn: &Connection) {
-    undo_v17(conn);
     conn.execute_batch(BACK_TO_V15).unwrap();
 }
 
 /* leaves the database exactly as v16 shaped it */
 pub fn undo_v17(conn: &Connection) {
-    undo_v18(conn);
     conn.execute_batch(BACK_TO_V16).unwrap();
 }
 
 /* leaves the database exactly as v14 shaped it */
 pub fn undo_v15(conn: &Connection) {
-    undo_v16(conn);
     conn.execute_batch(BACK_TO_V14).unwrap();
 }
 
 /* leaves the database exactly as v13 shaped it */
 pub fn undo_v14(conn: &Connection) {
-    undo_v15(conn);
     conn.execute_batch(BACK_TO_V13).unwrap();
 }
 
 /* leaves the database exactly as v12 shaped it */
 pub fn undo_v13(conn: &Connection) {
-    undo_v14(conn);
     conn.execute_batch(BACK_TO_V12).unwrap();
 }
 
 /* leaves the database exactly as v11 shaped it */
 pub fn undo_v12(conn: &Connection) {
-    undo_v13(conn);
     conn.execute_batch(BACK_TO_V11).unwrap();
 }
 
 /* leaves the database exactly as v10 shaped it */
 pub fn undo_v11(conn: &Connection) {
-    undo_v12(conn);
     conn.execute_batch(BACK_TO_V10).unwrap();
 }
 
 /* leaves the database exactly as v9 shaped it */
 pub fn undo_v10(conn: &Connection) {
-    undo_v11(conn);
-
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();
@@ -167,14 +156,11 @@ pub fn undo_v10(conn: &Connection) {
 
 /* leaves the database exactly as v8 shaped it */
 pub fn undo_v9(conn: &Connection) {
-    undo_v10(conn);
     conn.execute_batch(BACK_TO_V8).unwrap();
 }
 
 /* leaves the database exactly as v7 shaped it */
 pub fn undo_v8(conn: &Connection) {
-    undo_v9(conn);
-
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

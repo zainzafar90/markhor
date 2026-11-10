@@ -29,7 +29,7 @@ async fn upgrading_v36_adds_the_agent_tool_tables_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 2);
-    support::schema_undo_agent_mcp::undo_v37(&conn);
+    support::schema_undo_steps::undo_to(&conn, 36);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 
