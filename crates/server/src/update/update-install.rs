@@ -10,6 +10,7 @@ use crate::update::asset::parse_checksum;
 use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, clear, record, remove_leftovers};
 use crate::update::download::{DownloadError, download_verified, fetch_checksum_file};
 use crate::update::launch::{restart_under_way, run_installer};
+use crate::update::rollback_keep::{keep_this_version, preflight};
 use crate::update::service::Updates;
 use crate::update::state::{Install, Refusal};
 use crate::update::version::{is_newer, parse_release};
@@ -23,6 +24,8 @@ enum Failure {
     Download(DownloadError),
     ChecksumFile,
     Disk,
+    LowDisk(String),
+    Keep(String),
     Unpack,
     NotNewer,
     RunsActive(usize),
@@ -42,6 +45,12 @@ impl Failure {
             }
             Self::Download(_) => {
                 "Could not download the update. Check the connection and try again".into()
+            }
+            Self::LowDisk(message) => message.clone(),
+            Self::Keep(error) => {
+                format!(
+                    "Could not keep this version to roll back to ({error}); nothing was installed"
+                )
             }
             Self::Unpack | Self::NotNewer => {
                 "The downloaded package is not a newer Markhor; nothing was installed".into()
@@ -124,10 +133,15 @@ async fn install(
 
     remove_leftovers(dir);
     std::fs::create_dir_all(dir).map_err(|_| Failure::Disk)?;
+    preflight(dir).map_err(Failure::LowDisk)?;
     fetch_package(updates, asset, current).await?;
 
     let package = dir.join(PACKAGE_DIR);
     let version = package_version(&package, current)?;
+
+    keep_this_version(dir, current)
+        .await
+        .map_err(Failure::Keep)?;
     let running = active_runs.count();
 
     if running > 0 {

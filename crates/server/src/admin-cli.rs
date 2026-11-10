@@ -18,6 +18,7 @@ use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
 use crate::store::backup::backup_database;
 use crate::store::restore::restore_database;
+use crate::update::rollback_restore::roll_back;
 
 #[derive(Debug, Subcommand)]
 pub enum AdminCommand {
@@ -25,6 +26,10 @@ pub enum AdminCommand {
     Backup(BackupArgs),
     #[command(about = "Replace the database with a backup; the server must be stopped")]
     Restore(RestoreArgs),
+    #[command(
+        about = "Put back the version and database kept before the last update; server stopped"
+    )]
+    Rollback(RebuildArgs),
     #[command(about = "Print a one-use pairing link (10 minutes) for a new device")]
     Pair(PairArgs),
     #[command(subcommand, about = "Mint, list and revoke device tokens")]
@@ -111,6 +116,9 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
     match command {
         AdminCommand::Backup(args) => backup(args),
         AdminCommand::Restore(args) => restore(args),
+        AdminCommand::Rollback(args) => {
+            resolve_data_dir(args.data_dir).and_then(|dir| roll_back(&dir))
+        }
         AdminCommand::Pair(args) => pair(args),
         AdminCommand::Device(command) => run_device(command),
         AdminCommand::Peer(command) => run_peer(command),

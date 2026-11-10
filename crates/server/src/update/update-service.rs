@@ -14,6 +14,7 @@ use crate::update::source::ReleaseSource;
 use crate::update::state::{Install, Refusal, Release, UpdateStatus, install_refusal};
 use crate::update::version::{built_release, is_newer};
 
+pub const UPDATE_DIR: &str = "update";
 /* on-demand checks inside this reuse the last answer */
 const RECHECK_FLOOR_SECS: u64 = 60;
 
@@ -47,7 +48,7 @@ impl Updates {
         Ok(Arc::new(Self::new(
             current,
             source,
-            data_dir.join("update"),
+            data_dir.join(UPDATE_DIR),
         )))
     }
 

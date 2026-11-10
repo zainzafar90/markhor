@@ -10,6 +10,10 @@ pub(crate) mod download;
 mod install;
 #[path = "update-launch.rs"]
 mod launch;
+#[path = "update-rollback-keep.rs"]
+mod rollback_keep;
+#[path = "update-rollback-restore.rs"]
+pub mod rollback_restore;
 #[path = "update-schedule.rs"]
 pub mod schedule;
 #[path = "update-service.rs"]
@@ -21,6 +25,9 @@ pub mod state;
 #[path = "update-version.rs"]
 pub mod version;
 
+#[cfg(test)]
+#[path = "update-rollback-tests.rs"]
+mod rollback_tests;
 #[cfg(test)]
 #[path = "update-service-tests.rs"]
 mod service_tests;
