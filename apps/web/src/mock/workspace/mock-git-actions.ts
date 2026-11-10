@@ -123,10 +123,8 @@ function moveBranch(scene: Scene, make: boolean, raw: string): ApiResult<GitActi
   return reply(scene, action, true, { branch: name });
 }
 
-function syncBranch(scene: Scene, pull: boolean): ApiResult<GitActionReply> {
-  const action = pull ? "pull" : "fetch";
-
-  if (pull && !scene.extra.pushed) {
+function syncBranch(scene: Scene, action: "fetch" | "pull"): ApiResult<GitActionReply> {
+  if (action === "pull" && !scene.extra.pushed) {
     return rejection(
       scene.journal,
       "invalid",
@@ -136,7 +134,7 @@ function syncBranch(scene: Scene, pull: boolean): ApiResult<GitActionReply> {
 
   progress(scene, action, action);
 
-  return reply(scene, action, !pull, { branch: scene.branch });
+  return reply(scene, action, action === "fetch", { branch: scene.branch });
 }
 
 export function mockGitAction(
@@ -182,7 +180,7 @@ export function mockGitAction(
     }
     case "fetch":
     case "pull": {
-      return syncBranch(scene, request.action === "pull");
+      return syncBranch(scene, request.action);
     }
     case "switch":
     case "branch": {

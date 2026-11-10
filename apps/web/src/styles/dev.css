@@ -8,12 +8,13 @@
 .mock-controls {
   --mock-panel-width: 240px;
 
-  /* bottom corner: clear of page headings */
-  bottom: var(--space-3);
-  left: var(--space-3);
+  /* top edge: footer and composer stay clear */
+  top: env(safe-area-inset-top);
+  left: 50%;
   display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
 }
 
 .perf-panel {
@@ -21,7 +22,7 @@
 }
 
 .mock-toggle {
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
@@ -45,7 +46,7 @@
 .mock-controls .mock-panel {
   width: var(--mock-panel-width);
   max-height: calc(100dvh - var(--header-height) - 64px);
-  margin: 0 0 var(--space-1);
+  margin: var(--space-1) 0 0;
   overflow-y: auto;
 }
 
