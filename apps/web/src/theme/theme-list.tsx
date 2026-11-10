@@ -1,6 +1,7 @@
-import type { ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 
 import { CheckIcon, CloseIcon } from "../art/icon.tsx";
+import { groupByFamily } from "./family/theme-family-groups.ts";
 import { themeFamily, type ThemeFamily } from "./family/theme-family.ts";
 import { clickPoint, revealTheme } from "./theme-reveal.ts";
 import type { Theme } from "./theme-roles.ts";
@@ -77,15 +78,27 @@ export function ThemeList(props: {
   const shownCustom = custom.filter((theme) => matchesTheme(theme, props.query, family));
   const shownShared = published && matchesTheme(published, props.query, family) ? [published] : [];
 
+  const grouped = family === null && props.query.trim() === "";
+  const renderNamed = (theme: Theme): ReactElement => (
+    <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
+  );
+
   if (shownNamed.length + shownCustom.length + shownShared.length === 0) {
     return <p className="modal-text">No theme matches.</p>;
   }
 
   return (
     <ul className="theme-list" aria-label="Named themes">
-      {shownNamed.map((theme) => (
-        <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
-      ))}
+      {grouped
+        ? groupByFamily(shownNamed).map((group) => (
+            <Fragment key={group.family}>
+              <li className="label theme-family-heading" role="presentation">
+                {group.family}
+              </li>
+              {group.themes.map(renderNamed)}
+            </Fragment>
+          ))
+        : shownNamed.map(renderNamed)}
       {shownShared.map((theme) => (
         <ThemeRow
           key={theme.name}

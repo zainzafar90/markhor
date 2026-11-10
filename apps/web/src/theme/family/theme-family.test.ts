@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { DARK_THEME, LIGHT_THEME } from "../theme-builtins.ts";
 import { familyOfHex, isThemeFamily, themeFamily } from "./theme-family.ts";
+import { groupByFamily } from "./theme-family-groups.ts";
 
 test("hues land in their colour family", () => {
   assert.equal(familyOfHex("#d03020"), "Red");
@@ -30,4 +31,12 @@ test("a theme takes the family of its accent", () => {
 test("family names are validated", () => {
   assert.equal(isThemeFamily("Blue"), true);
   assert.equal(isThemeFamily("Mauve"), false);
+});
+
+test("themes group under families in fixed order", () => {
+  const groups = groupByFamily([DARK_THEME, LIGHT_THEME]);
+
+  assert.equal(groups.flatMap((group) => group.themes).length, 2);
+  assert.ok(groups.every((group) => group.themes.every((t) => themeFamily(t) === group.family)));
+  assert.deepEqual(groupByFamily([]), []);
 });

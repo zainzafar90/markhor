@@ -124,3 +124,7 @@
 :root[data-theme-reveal] * {
   transition: none !important;
 }
+
+.theme-family-heading {
+  padding: var(--space-2) var(--space-1) var(--space-1);
+}
