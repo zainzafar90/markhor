@@ -42,6 +42,7 @@ fun MarkhorTheme(appearance: Appearance, content: @Composable () -> Unit) {
         LocalTextSize provides appearance.textSize,
         LocalCodeFont provides appearance.codeFont,
         LocalToolDisplay provides appearance.toolDisplay,
+        LocalDiffColours provides appearance.diffColours,
     ) {
         MaterialTheme(colorScheme = materialScheme(colors), content = content)
     }

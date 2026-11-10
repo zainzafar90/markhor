@@ -27,6 +27,7 @@ data class Appearance(
     val textSize: TextSize = TextSize.Standard,
     val codeFont: CodeFont = CodeFont.System,
     val toolDisplay: ToolDisplay = ToolDisplay.ShowAll,
+    val diffColours: DiffColours = DiffColours.Standard,
 )
 
 fun paletteFor(theme: ThemeChoice, systemDark: Boolean): R4Palette = when (theme) {

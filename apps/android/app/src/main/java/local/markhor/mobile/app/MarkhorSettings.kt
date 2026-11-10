@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import local.markhor.mobile.design.Appearance
 import local.markhor.mobile.design.CodeFont
+import local.markhor.mobile.design.DiffColours
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
@@ -29,6 +30,7 @@ class MarkhorSettings(context: Context) {
             putString("textSize", next.textSize.name)
             putString("codeFont", next.codeFont.name)
             putString("toolDisplay", next.toolDisplay.name)
+            putString("diffColours", next.diffColours.name)
         }
     }
 
@@ -39,6 +41,7 @@ class MarkhorSettings(context: Context) {
         textSize = choice(prefs.getString("textSize", null), TextSize.Standard),
         codeFont = choice(prefs.getString("codeFont", null), CodeFont.System),
         toolDisplay = choice(prefs.getString("toolDisplay", null), ToolDisplay.ShowAll),
+        diffColours = choice(prefs.getString("diffColours", null), DiffColours.Standard),
     )
 }
 

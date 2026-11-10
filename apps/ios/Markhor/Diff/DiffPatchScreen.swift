@@ -63,8 +63,8 @@ struct DiffLinesView: View {
 
     private func foreground(_ kind: DiffLineKind) -> Color {
         switch kind {
-        case .add: Color.r4(\.done)
-        case .remove: Color.r4(\.failed)
+        case .add: DiffColours.current.add
+        case .remove: DiffColours.current.remove
         case .hunk: Color.r4(\.working)
         case .meta: Color.r4(\.muted)
         case .context: Color.r4(\.text)
@@ -73,8 +73,8 @@ struct DiffLinesView: View {
 
     private func tint(_ kind: DiffLineKind) -> Color {
         switch kind {
-        case .add: Color.r4(\.done).opacity(0.12)
-        case .remove: Color.r4(\.failed).opacity(0.12)
+        case .add: DiffColours.current.add.opacity(0.12)
+        case .remove: DiffColours.current.remove.opacity(0.12)
         default: Color.clear
         }
     }

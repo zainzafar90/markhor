@@ -10,6 +10,7 @@ struct SettingsSheet: View {
     @State private var textSize = ChatTextSize.current
     @State private var codeFont = ChatCodeFont.current
     @State private var toolDisplay = ChatToolDisplay.current
+    @State private var diffColours = DiffColours.current
 
     var body: some View {
         NavigationStack {
@@ -24,6 +25,8 @@ struct SettingsSheet: View {
                         picker("Code font", ChatCodeFont.allCases, $codeFont, title: \.title)
                         RowDivider()
                         picker("Tool calls", ChatToolDisplay.allCases, $toolDisplay, title: \.title)
+                        RowDivider()
+                        picker("Diff colours", DiffColours.allCases, $diffColours, title: \.title)
                         RowDivider()
                         picker("Roundness", RoundnessChoice.allCases, $roundness, title: \.title)
                         RowDivider()
@@ -64,6 +67,7 @@ struct SettingsSheet: View {
         .onChange(of: textSize) { _, value in ChatTextSize.current = value }
         .onChange(of: codeFont) { _, value in ChatCodeFont.current = value }
         .onChange(of: toolDisplay) { _, value in ChatToolDisplay.current = value }
+        .onChange(of: diffColours) { _, value in DiffColours.current = value }
         .onChange(of: haptics) { _, value in Haptics.enabled = value }
     }
 
