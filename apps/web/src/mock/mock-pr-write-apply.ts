@@ -147,6 +147,16 @@ export function apply(write: PrWrite, overlay: PrOverlay, revision?: number): Pr
 
       return ["conversation"];
     }
+    case "labels": {
+      overlay.labelEdits.push({ add: write.add, remove: write.remove });
+
+      return ["header"];
+    }
+    case "reviewers": {
+      overlay.reviewerEdits.push({ logins: write.logins, on: write.on });
+
+      return ["header"];
+    }
     case "auto_merge": {
       overlay.autoMerge = write.enabled;
 

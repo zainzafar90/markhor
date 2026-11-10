@@ -145,3 +145,59 @@ async fn later_pages_inside_the_ttl_come_from_the_held_list() {
 
     assert_eq!(world.calls_of("pr list"), 2);
 }
+
+#[tokio::test]
+async fn filters_ride_one_list_call_and_each_filter_has_its_own_held_page() {
+    let world = PrWorld::start().await;
+
+    world.write("pr-list.json", &list_json(&[1]));
+    world.get("").await;
+    world
+        .get("?state=merged&mine=1&review_requested=1&draft=1&label=bug")
+        .await;
+    world
+        .get("?state=merged&mine=1&review_requested=1&draft=1&label=bug")
+        .await;
+
+    let calls = world.gh().calls();
+
+    assert_eq!(world.calls_of("pr list"), 2);
+    assert!(
+        calls.contains(
+            "--state=merged --author=@me --search=review-requested:@me --draft --label=bug"
+        )
+    );
+    assert_eq!(world.calls_of("api user"), 1);
+}
+
+#[tokio::test]
+async fn a_bad_filter_is_invalid_before_any_gh_call() {
+    let world = PrWorld::start().await;
+
+    world.write("pr-list.json", "[]");
+
+    assert_eq!(world.get("?state=all").await.status, 400);
+    assert_eq!(world.get("?label=a%2Cb").await.status, 400);
+    assert_eq!(world.calls_of("pr list"), 0);
+}
+
+#[tokio::test]
+async fn a_row_carries_its_state_and_labels() {
+    let world = PrWorld::start().await;
+    let rows = json!([row(
+        1,
+        "zain",
+        json!({ "state": "MERGED", "labels": [{ "name": "bug" }] })
+    )]);
+
+    world.write("pr-list.json", &rows.to_string());
+
+    let list: PrList = world.get("?state=merged").await.json();
+
+    assert_eq!(
+        list.rows[0].state,
+        markhor_contract::git_status::PrState::Merged
+    );
+    assert_eq!(list.rows[0].labels, ["bug"]);
+    assert_eq!(list.rows[0].group, PrGroup::Others);
+}

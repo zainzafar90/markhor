@@ -114,3 +114,13 @@ export function readPrUpdated(value: unknown, path: string): PrUpdated {
     parts: readParts(updated, "parts"),
   };
 }
+
+export function readNames(reader: Reader, key: string): string[] {
+  return reader.list(key).map((item, index) => {
+    if (typeof item !== "string") {
+      return fail(`${reader.path}.${key}[${index}]`, "expected string");
+    }
+
+    return item;
+  });
+}

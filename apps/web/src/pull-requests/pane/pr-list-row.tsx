@@ -39,6 +39,14 @@ export function PrListRowView(props: {
         <span className="pr-row-title">
           {row.title} <span className="panel-muted">#{row.number}</span>
           {row.draft && <span className="pr-tag">draft</span>}
+          {(row.state === "merged" || row.state === "closed") && (
+            <span className="pr-tag">{row.state}</span>
+          )}
+          {row.labels.map((name) => (
+            <span key={name} className="pr-tag">
+              {name}
+            </span>
+          ))}
         </span>
         <span className="pr-row-meta panel-muted">
           {row.author} · <span className="panel-mono">{row.head_branch}</span>{" "}

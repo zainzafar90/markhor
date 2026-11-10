@@ -2,22 +2,25 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use markhor_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_list::PrListFilter;
 use tokio::join;
 
 use crate::pull_request::json::unreadable;
 use crate::pull_request::list::{fetch_limit, page_of, read_login, read_rows, repo_of_rows};
+use crate::pull_request::list_filter::cache_key;
 use crate::pull_request::repo::Scope;
 use crate::pull_request::state::{HeldRows, IDENTITY_TTL, LIST_TTL, ListRead, PrCaches};
 
 pub async fn read_list(
     scope: Scope<'_>,
     caches: &PrCaches,
+    filter: &PrListFilter,
     cursor: usize,
     force: bool,
 ) -> Result<ListRead, PrFailure> {
     let (login, held) = join!(
         login(scope, caches, force),
-        held_rows(scope, caches, cursor, force)
+        held_rows(scope, caches, filter, cursor, force)
     );
     let (login, held) = (login?, held?);
     let (rows, next_cursor) = page_of(&held.rows, cursor, &login)?;
@@ -37,6 +40,7 @@ pub async fn read_list(
 async fn held_rows(
     scope: Scope<'_>,
     caches: &PrCaches,
+    filter: &PrListFilter,
     cursor: usize,
     force: bool,
 ) -> Result<Arc<HeldRows>, PrFailure> {
@@ -48,17 +52,23 @@ async fn held_rows(
         }
     };
 
+    let key = format!("{}\n{}", scope.key(0), cache_key(filter));
+
     caches
         .list
-        .get(scope.key(0), force, ttl, || {
-            caches.load(scope, force, || load_rows(scope, cursor))
+        .get(key, force, ttl, || {
+            caches.load(scope, force, || load_rows(scope, filter, cursor))
         })
         .await
 }
 
-async fn load_rows(scope: Scope<'_>, cursor: usize) -> Result<HeldRows, PrFailure> {
+async fn load_rows(
+    scope: Scope<'_>,
+    filter: &PrListFilter,
+    cursor: usize,
+) -> Result<HeldRows, PrFailure> {
     let limit = fetch_limit(cursor);
-    let rows = read_rows(scope, limit).await?;
+    let rows = read_rows(scope, filter, limit).await?;
 
     Ok(HeldRows {
         complete: rows.len() < limit,

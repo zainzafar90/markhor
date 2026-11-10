@@ -10,7 +10,7 @@ use crate::pull_request::json::{Author, author_name, unreadable};
 use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
 
-const FIELDS: &str = "number,url,title,body,author,state,isDraft,headRefName,baseRefName,headRefOid,reviewDecision,mergeable,autoMergeRequest,additions,deletions,changedFiles,updatedAt";
+const FIELDS: &str = "number,url,title,body,author,state,isDraft,headRefName,baseRefName,headRefOid,reviewDecision,mergeable,autoMergeRequest,additions,deletions,changedFiles,updatedAt,labels,reviewRequests";
 const TITLE_CAP: usize = 500;
 const BODY_CAP: usize = 64 * 1024;
 const NAME_CAP: usize = 255;
@@ -44,6 +44,40 @@ struct Raw {
     changed_files: Option<u32>,
     #[serde(rename = "updatedAt")]
     updated_at: String,
+    #[serde(default)]
+    labels: Vec<Label>,
+    #[serde(rename = "reviewRequests", default)]
+    requests: Vec<Requested>,
+}
+
+#[derive(Deserialize)]
+pub struct Label {
+    pub name: String,
+}
+
+/* a team has no login */
+#[derive(Deserialize)]
+pub struct Requested {
+    #[serde(default)]
+    pub login: Option<String>,
+}
+
+const LABELS_KEPT: usize = 100;
+const LABEL_CAP: usize = 100;
+
+pub fn label_names(labels: &[Label]) -> Vec<String> {
+    labels
+        .iter()
+        .take(LABELS_KEPT)
+        .map(|label| clean(&label.name, LABEL_CAP).0)
+        .collect()
+}
+
+pub fn reviewer_logins(requests: &[Requested]) -> Vec<String> {
+    requests
+        .iter()
+        .filter_map(|request| request.login.clone())
+        .collect()
 }
 
 pub async fn read_header(scope: Scope<'_>, number: u64) -> Result<PrHeader, PrFailure> {
@@ -102,6 +136,8 @@ pub fn parse_header(text: &str, asked: u64) -> Result<PrHeader, PrFailure> {
         review: review_of(raw.review.as_deref()),
         mergeable: mergeable_of(raw.mergeable.as_deref()),
         auto_merge: raw.auto_merge.is_some(),
+        labels: label_names(&raw.labels),
+        reviewers: reviewer_logins(&raw.requests),
         additions: raw.additions,
         deletions: raw.deletions,
         changed_files: raw.changed_files,
@@ -127,7 +163,7 @@ pub fn https_path(url: &str) -> Option<&str> {
     configured_host_ok(host).then_some(path)
 }
 
-fn state_of(state: &str, draft: bool) -> Result<PrState, PrFailure> {
+pub fn state_of(state: &str, draft: bool) -> Result<PrState, PrFailure> {
     match (state, draft) {
         ("OPEN", true) => Ok(PrState::Draft),
         ("OPEN", false) => Ok(PrState::Open),

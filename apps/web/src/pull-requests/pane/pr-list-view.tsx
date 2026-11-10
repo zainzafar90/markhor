@@ -13,6 +13,10 @@ import { PaneHeader } from "../../shell/pane-header.tsx";
 import { PrProjectDetail } from "./pr-project-detail.tsx";
 import { readFailureText } from "./pr-failure-text.ts";
 import { PrListRowView } from "./pr-list-row.tsx";
+import { NO_PR_FILTER, type PrListFilter } from "../../contract/git/pull-request-list-contract.ts";
+import { prListKey } from "../../environments/env-query-keys.ts";
+import { PrFilterBar } from "./filter/pr-filter-bar.tsx";
+import { cachedRows, filterActive, seenLabels } from "./filter/pr-filter-model.ts";
 import { prListQuery, refreshList, type PrListLoad } from "./pr-queries.ts";
 import { filterRows, groupRows, GROUP_LABELS } from "./pr-rows.ts";
 import "../../styles/pr.css";
@@ -37,20 +41,25 @@ function List(
   const client = useQueryClient();
   const now = useNow();
   const [filter, setFilter] = useState("");
+  const [listFilter, setListFilter] = useState<PrListFilter>(NO_PR_FILTER);
   const [selected, setSelected] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const query = useInfiniteQuery(prListQuery(session, props.projectId));
+  const query = useInfiniteQuery(prListQuery(session, props.projectId, listFilter));
   const pages = query.data?.pages ?? [];
   const rows = pages.flatMap((page) => (page.kind === "ok" ? page.list.rows : []));
   const groups = groupRows(filterRows(rows, filter));
   const failed = failedPage(pages);
+  const known = cachedRows(
+    client.getQueriesData({ queryKey: prListKey(session.environment.key, props.projectId) }),
+  );
+  const labels = seenLabels(known, listFilter.label);
   const repo = pages.find((page) => page.kind === "ok");
 
   async function refresh(): Promise<void> {
     setRefreshing(true);
 
     try {
-      await refreshList(session, client, props.projectId);
+      await refreshList(session, client, props.projectId, listFilter);
     } finally {
       setRefreshing(false);
     }
@@ -64,7 +73,7 @@ function List(
             type="search"
             className="input"
             aria-label="Filter pull requests"
-            placeholder="Filter by title, branch or author"
+            placeholder="Filter by title, branch, author or label"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
@@ -77,6 +86,7 @@ function List(
             {refreshing ? "Refreshing…" : "Refresh"}
           </button>
         </div>
+        <PrFilterBar filter={listFilter} labels={labels} onChange={setListFilter} />
         {repo?.kind === "ok" && <p className="panel-muted panel-mono">{repo.list.repo}</p>}
         {query.isPending && <p className="view-note">Reading GitHub…</p>}
         {failed?.kind === "failed" && (
@@ -88,7 +98,11 @@ function List(
           </p>
         )}
         {!query.isPending && failed === null && rows.length === 0 && (
-          <p className="view-note">No open pull requests.</p>
+          <p className="view-note">
+            {filterActive(listFilter)
+              ? "No pull request matches these filters."
+              : "No open pull requests."}
+          </p>
         )}
         {rows.length > 0 && groups.length === 0 && (
           <p className="view-note">No pull request matches that filter.</p>

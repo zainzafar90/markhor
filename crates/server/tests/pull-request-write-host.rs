@@ -126,6 +126,25 @@ async fn approve_workflows_approves_each_waiting_fork_run_once() {
 }
 
 #[tokio::test]
+async fn approval_reads_the_head_fork_and_refuses_a_deleted_one() {
+    let world = PrWorld::start().await;
+
+    seed(&world, "OPEN");
+    world.write("waiting-runs.txt", "501\n");
+    world.write("head-repo.txt", "\n");
+    assert_eq!(send(&world, "approve_workflows").await.status, 400);
+    assert!(!world.writes().iter().any(|line| line.contains("/approve")));
+
+    world.write("head-repo.txt", "fork/site\n");
+    assert_eq!(send(&world, "approve_workflows").await.status, 200);
+    assert!(
+        world.writes().contains(
+            &"gh api repos/zain/site/pulls/12 --jq .head.repo.full_name // \"\"".to_owned()
+        )
+    );
+}
+
+#[tokio::test]
 async fn a_failed_approval_reports_how_many_started() {
     let world = PrWorld::start().await;
 
@@ -144,7 +163,7 @@ async fn a_partial_approval_still_announces_the_checks_part() {
 
     seed(&world, "OPEN");
     world.write("waiting-runs.txt", "501\n502\n");
-    world.write("fail-write-nth-3", "HTTP 403: Forbidden\n");
+    world.write("fail-write-nth-4", "HTTP 403: Forbidden\n");
 
     let reply = send(&world, "approve_workflows").await;
     let events = support::flow::journal(&world.world.binary.client).await;

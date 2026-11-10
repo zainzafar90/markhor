@@ -8,6 +8,7 @@ use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;
 use crate::pull_request::gh::{GH_DEADLINE, read_text};
 use crate::pull_request::write_approve::approve;
+use crate::pull_request::write_people::{request_reviewers, set_labels};
 use crate::pull_request::write_reaction::node_id_of;
 use crate::pull_request::write_run::gh_write;
 use crate::pull_request::write_send::Target;
@@ -25,6 +26,8 @@ pub fn is_host_action(write: &PrWrite) -> bool {
             | PrWrite::DeleteBranch {}
             | PrWrite::Revert {}
             | PrWrite::ApproveWorkflows {}
+            | PrWrite::Labels { .. }
+            | PrWrite::Reviewers { .. }
     )
 }
 
@@ -38,6 +41,8 @@ pub async fn host_action(
         PrWrite::DeleteBranch {} => delete_branch(target, header).await,
         PrWrite::Revert {} => revert(target, header).await,
         PrWrite::ApproveWorkflows {} => approve(target, header).await,
+        PrWrite::Labels { add, remove } => set_labels(target, header, add, remove).await,
+        PrWrite::Reviewers { logins, on } => request_reviewers(target, header, logins, *on).await,
         _ => Err(OpError::invalid("that write has its own path").into()),
     }
 }

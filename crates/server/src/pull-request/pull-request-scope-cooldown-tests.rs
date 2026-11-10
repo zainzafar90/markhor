@@ -46,7 +46,9 @@ async fn a_header_limit_blocks_other_prs_every_section_and_the_list() {
     assert_eq!(reader.conversation(13, false).await.unwrap_err(), limited());
     assert_eq!(reader.diff(13, false).await.unwrap_err(), limited());
     assert_eq!(
-        read_list(scope, &caches, 0, false).await.err(),
+        read_list(scope, &caches, &Default::default(), 0, false)
+            .await
+            .err(),
         Some(limited())
     );
 }

@@ -4,6 +4,7 @@ import { readPrDetail, readPrPatchReply } from "./pull-request-detail-contract.t
 import { readPrList } from "./pull-request-list-contract.ts";
 import { MERGE_METHODS } from "./git-action-contract.ts";
 import { fail, readExact, readTag } from "../contract-reader.ts";
+import { readNames } from "./pull-request-facts-contract.ts";
 import {
   PR_REACTIONS,
   PR_VERDICTS,
@@ -105,6 +106,16 @@ function readWrite(value: unknown, path: string): PrWrite {
 
       return { kind, comment_id: edit.str("comment_id"), body: edit.str("body") };
     }
+    case "labels": {
+      const labels = only(["add", "remove"]);
+
+      return { kind, add: readNames(labels, "add"), remove: readNames(labels, "remove") };
+    }
+    case "reviewers": {
+      const people = only(["logins", "on"]);
+
+      return { kind, logins: readNames(people, "logins"), on: people.bool("on") };
+    }
     case "auto_merge": {
       const auto = only(["enabled", "method"]);
 
@@ -155,6 +166,8 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-reaction.json": readPrWriteRequest,
   "pr-write-edit-comment.json": readPrWriteRequest,
   "pr-write-auto-merge.json": readPrWriteRequest,
+  "pr-write-labels.json": readPrWriteRequest,
+  "pr-write-reviewers.json": readPrWriteRequest,
   "pr-chat-open.json": readOpenPrChat,
   "reply-pr-write.json": readPrWriteReply,
   "reply-pr-drafts.json": readPrDraftList,

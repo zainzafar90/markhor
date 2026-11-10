@@ -21,6 +21,8 @@ export function header(over: Partial<PrHeader> = {}): PrHeader {
     review: null,
     mergeable: "clean",
     auto_merge: false,
+    labels: [],
+    reviewers: [],
     additions: 1,
     deletions: 1,
     changed_files: 1,

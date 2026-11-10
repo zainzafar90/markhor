@@ -8,14 +8,24 @@ import {
   type PrPatchReply,
 } from "../../contract/git/pull-request-detail-contract.ts";
 import { readSection, type PrSection } from "../../contract/git/pull-request-facts-contract.ts";
-import { readPrList, type PrList } from "../../contract/git/pull-request-list-contract.ts";
+import {
+  readPrList,
+  type PrList,
+  type PrListFilter,
+} from "../../contract/git/pull-request-list-contract.ts";
+import { filterQuery } from "./filter/pr-filter-model.ts";
 
 const DETAIL_MS = 25_000;
 
 type PrPatchRequest = { path: string; head: string };
 
 export type PrApi = {
-  getPrList(projectId: string, cursor: string | null, refresh: boolean): Promise<ApiResult<PrList>>;
+  getPrList(
+    projectId: string,
+    cursor: string | null,
+    refresh: boolean,
+    filter: PrListFilter,
+  ): Promise<ApiResult<PrList>>;
   getPrDetail(projectId: string, number: number, refresh: boolean): Promise<ApiResult<PrDetail>>;
   getPrChecks(
     projectId: string,
@@ -44,8 +54,12 @@ const readChecksSection = (value: unknown): PrSection<PrChecks> =>
 
 export function createHttpPrApi(call: HttpCall): PrApi {
   return {
-    getPrList: (projectId, cursor, refresh) => {
-      const query = queryString({ refresh: refresh ? "1" : null, cursor });
+    getPrList: (projectId, cursor, refresh, filter) => {
+      const query = queryString({
+        refresh: refresh ? "1" : null,
+        cursor,
+        ...filterQuery(filter),
+      });
 
       return call("GET", prPath(projectId, "", query), json(readPrList), undefined, DETAIL_MS);
     },

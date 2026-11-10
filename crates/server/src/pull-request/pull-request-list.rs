@@ -1,8 +1,9 @@
 use std::cmp::Reverse;
 use std::path::Path;
 
+use markhor_contract::git_status::PrState;
 use markhor_contract::pull_request_facts::{PR_LIST_PAGE, PrFailure, PrGroup};
-use markhor_contract::pull_request_list::PrListRow;
+use markhor_contract::pull_request_list::{PrListFilter, PrListRow};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -10,11 +11,14 @@ use crate::git::pr_read::summarize_checks;
 use crate::pull_request::assess::{Facts, Viewer, group, reason};
 use crate::pull_request::gh::{JSON_CAP, read_text};
 use crate::pull_request::json::{Author, author_name, unreadable};
+use crate::pull_request::list_filter::gh_args;
 use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
-use crate::pull_request::view::{mergeable_of, repo_of_url, review_of};
+use crate::pull_request::view::{
+    Label, Requested, label_names, mergeable_of, repo_of_url, review_of, reviewer_logins, state_of,
+};
 
-const FIELDS: &str = "number,url,title,author,headRefName,baseRefName,isDraft,statusCheckRollup,reviewDecision,reviewRequests,mergeable,additions,deletions,updatedAt";
+const FIELDS: &str = "number,url,title,author,headRefName,baseRefName,isDraft,statusCheckRollup,reviewDecision,reviewRequests,state,labels,mergeable,additions,deletions,updatedAt";
 
 #[derive(Deserialize)]
 struct Raw {
@@ -34,19 +38,15 @@ struct Raw {
     review: Option<String>,
     #[serde(rename = "reviewRequests", default)]
     requests: Vec<Requested>,
+    state: String,
+    #[serde(default)]
+    labels: Vec<Label>,
     #[serde(default)]
     mergeable: Option<String>,
     additions: Option<u32>,
     deletions: Option<u32>,
     #[serde(rename = "updatedAt")]
     updated_at: String,
-}
-
-/* a team has no login */
-#[derive(Deserialize)]
-struct Requested {
-    #[serde(default)]
-    login: Option<String>,
 }
 
 pub fn fetch_limit(cursor: usize) -> usize {
@@ -64,21 +64,17 @@ pub async fn read_login(dir: &Path) -> Result<String, PrFailure> {
     Ok(login.to_owned())
 }
 
-pub async fn read_rows(scope: Scope<'_>, limit: usize) -> Result<Vec<Value>, PrFailure> {
+pub async fn read_rows(
+    scope: Scope<'_>,
+    filter: &PrListFilter,
+    limit: usize,
+) -> Result<Vec<Value>, PrFailure> {
     let limit_text = limit.to_string();
+    let filters = gh_args(filter);
+    let mut args = vec!["pr", "list", "--limit", &limit_text, "--json", FIELDS];
 
-    let args = [
-        "pr",
-        "list",
-        "--state",
-        "open",
-        "--limit",
-        &limit_text,
-        "--json",
-        FIELDS,
-        "--repo",
-        scope.repo,
-    ];
+    args.extend(filters.iter().map(String::as_str));
+    args.extend(["--repo", scope.repo]);
 
     let text = read_text(scope.dir, &args, JSON_CAP).await?;
 
@@ -129,13 +125,12 @@ fn row_of(value: &Value, login: &str) -> Result<PrListRow, PrFailure> {
         .as_ref()
         .is_some_and(|author| author.login == login);
 
-    let asked = raw
-        .requests
-        .iter()
-        .any(|request| request.login.as_deref() == Some(login));
+    let reviewers = reviewer_logins(&raw.requests);
+    let asked = reviewers.iter().any(|requested| requested == login);
+    let state = state_of(&raw.state, raw.draft)?;
 
     let facts = Facts {
-        open: true,
+        open: matches!(state, PrState::Open | PrState::Draft),
         draft: raw.draft,
         checks,
         review: review_of(raw.review.as_deref()),
@@ -157,6 +152,8 @@ fn row_of(value: &Value, login: &str) -> Result<PrListRow, PrFailure> {
         head_branch: clean(&raw.head_branch, 255).0,
         base_branch: clean(&raw.base_branch, 255).0,
         draft: raw.draft,
+        state,
+        labels: label_names(&raw.labels),
         checks,
         review: facts.review,
         additions: raw.additions,

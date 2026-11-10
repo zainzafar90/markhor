@@ -25,6 +25,8 @@ export function filterRows(rows: readonly PrListRow[], query: string): PrListRow
   }
 
   return rows.filter((row) =>
-    [row.title, row.head_branch, row.author].some((text) => text.toLowerCase().includes(needle)),
+    [row.title, row.head_branch, row.author, ...row.labels].some((text) =>
+      text.toLowerCase().includes(needle),
+    ),
   );
 }

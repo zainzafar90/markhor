@@ -14,6 +14,8 @@ fn pr(number: u64, author: &str, updated: &str, extra: Value) -> Value {
         "headRefName": "feature",
         "baseRefName": "main",
         "isDraft": false,
+        "state": "OPEN",
+        "labels": [],
         "statusCheckRollup": [{ "status": "COMPLETED", "conclusion": "SUCCESS" }],
         "reviewDecision": "",
         "reviewRequests": [],

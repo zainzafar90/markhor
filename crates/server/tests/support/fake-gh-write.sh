@@ -12,6 +12,7 @@ esac
 # reads of the host-action writes answer from files the test saves
 case "$*" in
   *"--jq .object.sha"*) cat "$dir/ref-sha.txt" 2>/dev/null || exit 1; exit 0 ;;
+  *"--jq .head.repo.full_name"*) cat "$dir/head-repo.txt" 2>/dev/null || echo "fork/site"; exit 0 ;;
   *"default_branch"*) cat "$dir/pr-meta.txt" 2>/dev/null || exit 1; exit 0 ;;
   *"--jq .workflow_runs"*) cat "$dir/waiting-runs.txt" 2>/dev/null || exit 1; exit 0 ;;
 esac

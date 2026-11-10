@@ -70,6 +70,8 @@ function header(number: number, over: Partial<PrHeader>): PrHeader {
     review: null,
     mergeable: "unknown",
     auto_merge: false,
+    labels: [],
+    reviewers: [],
     additions: 12,
     deletions: 3,
     changed_files: number === BIG_PR ? BIG_TOTAL : files.files.length,
@@ -142,6 +144,8 @@ function row(number: number, over: Partial<PrListRow>): PrListRow {
     head_branch: `markhor/${number}`,
     base_branch: "main",
     draft: false,
+    state: "open",
+    labels: [],
     checks: "passing",
     review: null,
     additions: 12,
@@ -158,6 +162,7 @@ export function listRows(): PrListRow[] {
   return [
     row(BUSY, {
       title: "Add the share sheet",
+      labels: ["bug"],
       checks: "failing",
       review: "changes_requested",
       group: "needs_you",
@@ -169,6 +174,8 @@ export function listRows(): PrListRow[] {
       title: "Bump the lockfile",
       author: "dependabot",
       draft: true,
+      state: "draft",
+      labels: ["dependencies"],
       checks: null,
       review: null,
       additions: null,
@@ -183,5 +190,6 @@ export function listRows(): PrListRow[] {
       group: "others",
       reason: "ready_to_merge",
     }),
+    row(4, { title: "Trim the changelog", state: "merged", group: "others" }),
   ];
 }
