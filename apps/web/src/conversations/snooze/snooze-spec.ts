@@ -115,3 +115,14 @@ export function snoozeMenu(specs: readonly SnoozeSpec[], nowMs: number): Resolve
       return seen.has(minute) ? false : (seen.add(minute), true);
     });
 }
+
+/* the deadline at click time, not render time */
+export function snoozeUntilNow(
+  specs: readonly SnoozeSpec[],
+  item: ResolvedSnooze,
+  nowMs: number,
+): string {
+  const spec = specs.find((candidate) => specId(candidate) === item.id);
+
+  return (spec && resolveSpec(spec, nowMs)?.until) ?? item.until;
+}

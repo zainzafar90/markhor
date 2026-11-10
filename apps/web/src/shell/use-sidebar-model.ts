@@ -57,7 +57,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const groups = useMemo(() => {
     /* other groupings list every loaded project's chats */
     const shown = grouping === "project" ? projectLimit : Number.MAX_SAFE_INTEGER;
-    const built = sidebarGroups(index.envs, creations, now, shown, rowCompare(sort));
+    const built = sidebarGroups(index.envs, creations, now, shown, rowCompare(sort), projectPins);
 
     return {
       ...built,

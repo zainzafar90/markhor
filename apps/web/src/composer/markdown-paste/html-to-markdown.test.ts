@@ -128,7 +128,7 @@ test("the dom adapter keeps safe attrs only and caps depth", () => {
     textContent: null,
     childNodes: [el("a", [text], { href: "https://x.dev", onclick: "x()" })],
   } as never;
-  const [node] = fromDom(root);
+  const [node] = fromDom(root) ?? [];
 
   assert.deepEqual(node, {
     kind: "element",
@@ -143,7 +143,5 @@ test("the dom adapter keeps safe attrs only and caps depth", () => {
     deep = el("div", [deep]);
   }
 
-  assert.doesNotThrow(() =>
-    fromDom({ nodeType: 9, textContent: null, childNodes: [deep] } as never),
-  );
+  assert.equal(fromDom({ nodeType: 9, textContent: null, childNodes: [deep] } as never), null);
 });

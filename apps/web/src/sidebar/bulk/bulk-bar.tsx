@@ -25,7 +25,7 @@ export function BulkBar(props: { items: readonly SidebarItem[] }): ReactElement 
   const rows = selectedRows(props.items, held);
   const archivable = bulkTargets(rows, "archive");
 
-  if (rows.length === 0) {
+  if (held.size === 0) {
     return null;
   }
 
@@ -54,7 +54,7 @@ export function BulkBar(props: { items: readonly SidebarItem[] }): ReactElement 
       <p className="bulk-count tabular" role="status">
         {confirming
           ? `Archive ${plural(archivable.length)}? Worktrees stay.`
-          : `${rows.length} selected`}
+          : `${held.size} selected`}
       </p>
       {problem !== null && (
         <p className="form-error" role="alert">

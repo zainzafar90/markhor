@@ -35,6 +35,11 @@ export function DiffFileList<F extends { path: string }>(props: {
   );
   const { count: mounted, revealThrough } = useProgressiveCount(files.length, FILES_PER_FRAME);
   const [open, setOpen] = useState(() => props.initialOpen(props.files));
+  const rendered = useMemo(
+    () => ({}),
+    /* oxlint-disable-next-line react-hooks/exhaustive-deps -- new identity when mounted lines change */
+    [open, files, mounted, prefs.split, prefs.ignoreSpace, prefs.wrap],
+  );
   const target = useRef<string | null>(null);
   const jumped = useRef(false);
 
@@ -80,6 +85,7 @@ export function DiffFileList<F extends { path: string }>(props: {
   return (
     <>
       <DiffViewBar
+        rendered={rendered}
         hasTests={props.files.some((file) => isTestFile(file.path))}
         {...(props.viewed && { viewed: props.viewed })}
       />

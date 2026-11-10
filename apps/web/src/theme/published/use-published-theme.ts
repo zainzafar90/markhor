@@ -46,7 +46,10 @@ export function usePublishedTheme(): Sharing {
     setProblem(null);
 
     try {
-      client.setQueryData(key, await apiValue(session, session.api.setPublishedTheme(body)));
+      const saved = await apiValue(session, session.api.setPublishedTheme(body));
+
+      await client.cancelQueries({ queryKey: key });
+      client.setQueryData(key, saved);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
     } finally {

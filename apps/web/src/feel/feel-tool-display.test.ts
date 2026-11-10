@@ -94,3 +94,14 @@ test("zen keeps the last reply of each run, failures and plans", () => {
   assert.deepEqual(visibleOrder(order, blocks, "zen"), ["a2", "bad", "b1", "plan"]);
   assert.deepEqual(visibleOrder(order, blocks, "zen", "a1"), ["a1", "a2", "bad", "b1", "plan"]);
 });
+
+const unrun = (id: string): Block => ({ ...text, block_id: id, run_id: null });
+
+test("zen keeps every reply that has no run id", () => {
+  const lookup = new Map<string, Block>([
+    ["a", unrun("a")],
+    ["b", unrun("b")],
+  ]);
+
+  assert.deepEqual(visibleOrder(["a", "b"], lookup, "zen"), ["a", "b"]);
+});

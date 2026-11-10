@@ -15,12 +15,14 @@ type DomLike = {
   hasAttribute?(name: string): boolean;
 };
 
-/* copies only tags, text and a few attributes */
-export function fromDom(root: DomLike): PasteNode[] {
+/* tags, text, few attributes; null if over budget */
+export function fromDom(root: DomLike): PasteNode[] | null {
   let budget = MAX_NODES;
+  let exhausted = false;
 
   function walk(node: DomLike, depth: number): PasteNode[] {
     if (budget-- <= 0 || depth > MAX_DEPTH) {
+      exhausted = true;
       return [];
     }
 
@@ -45,7 +47,9 @@ export function fromDom(root: DomLike): PasteNode[] {
     return [{ kind: "element", tag: (node.localName ?? "").toLowerCase(), attrs, children }];
   }
 
-  return Array.from(root.childNodes).flatMap((child) => walk(child, 0));
+  const nodes = Array.from(root.childNodes).flatMap((child) => walk(child, 0));
+
+  return exhausted ? null : nodes;
 }
 
 export function textOf(node: PasteNode): string {
