@@ -23,6 +23,7 @@ import {
   withChatOrder,
   type ChatNeighbours,
 } from "../sidebar/chat-order/sidebar-chat-order.ts";
+import { announceChatMove, moveAnnouncement } from "../sidebar/chat-order/chat-move-announce.ts";
 import { saveChatOrder, useChatOrder } from "../sidebar/chat-order/sidebar-chat-order-store.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { pinnedFirst, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
@@ -130,9 +131,18 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
       const run = runs.find((ids) => ids.includes(id) && ids.includes(target));
       const live = new Set(allChats.map((chat) => chat.conversation_id));
 
-      if (run && !saveChatOrder(moveChatOrder(chatOrder, run, id, target, place, live))) {
-        console.warn("markhor: chat order not saved");
+      if (run === undefined) {
+        return;
       }
+
+      if (!saveChatOrder(moveChatOrder(chatOrder, run, id, target, place, live))) {
+        console.warn("markhor: chat order not saved");
+        return;
+      }
+
+      const title = allChats.find((chat) => chat.conversation_id === id)?.title ?? "chat";
+
+      announceChatMove(moveAnnouncement(title, run, id, target, place));
     },
     [runs, allChats, chatOrder],
   );

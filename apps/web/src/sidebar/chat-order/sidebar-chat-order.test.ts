@@ -4,9 +4,17 @@ import { test } from "node:test";
 import type { SidebarItem } from "../../conversations/sidebar-items.ts";
 import { parseProjectOrder } from "../sidebar-project-order.ts";
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { chatRuns, moveChatOrder, neighbourMap, withChatOrder } from "./sidebar-chat-order.ts";
+import {
+  chatRuns,
+  MAX_CHAT_ORDER,
+  moveChatOrder,
+  neighbourMap,
+  parseChatOrder,
+  withChatOrder,
+} from "./sidebar-chat-order.ts";
 
 const row = (id: string, known = true) => ({ id, known }) as ChatRow;
+const member = (id: string): SidebarItem => ({ ...item(id), inGroup: true }) as SidebarItem;
 const item = (id: string, known = true, under = false): SidebarItem =>
   ({
     kind: "row",
@@ -53,10 +61,10 @@ test("moves at the edges and onto itself change nothing", () => {
   assert.deepEqual(moveChatOrder([], ["a", "b"], "b", "a", "after", live), ["a", "b"]);
 });
 
-test("a move keeps other live ids and drops stale ones", () => {
+test("a move keeps saved ids that are not loaded, in order", () => {
   const next = moveChatOrder(["d", "gone", "a"], ["a", "b"], "b", "a", "before", live);
 
-  assert.deepEqual(next, ["b", "a", "d"]);
+  assert.deepEqual(next, ["b", "a", "d", "gone"]);
 });
 
 test("runs break at headings, pending rows and skip agent children", () => {
@@ -74,8 +82,43 @@ test("runs break at headings, pending rows and skip agent children", () => {
   assert.deepEqual(neighbourMap(runs).get("c"), { up: null, down: null });
 });
 
+test("group members get no move run", () => {
+  const runs = chatRuns([item("a"), member("m"), member("n"), item("b")]);
+
+  assert.deepEqual(runs, [["a", "b"]]);
+});
+
 test("bad stored data reads as no order", () => {
   assert.deepEqual(parseProjectOrder("{nope"), []);
   assert.deepEqual(parseProjectOrder('[1,"a"]'), []);
   assert.deepEqual(parseProjectOrder('["a","b"]'), ["a", "b"]);
+});
+
+const ids = (count: number, prefix: string) =>
+  Array.from({ length: count }, (_, index) => `${prefix}${index}`);
+
+test("a move at row 600 sticks and nothing is cut", () => {
+  const run = ids(600, "c");
+  const next = moveChatOrder(run, run, "c599", "c598", "before", new Set(run));
+
+  assert.equal(next.length, 600);
+  assert.equal(next[598], "c599");
+  assert.deepEqual(parseChatOrder(JSON.stringify(next)), next);
+});
+
+test("past the bound only unloaded ids drop, never the moved one", () => {
+  const gone = ids(MAX_CHAT_ORDER, "g");
+  const run = ["a", "b"];
+  const next = moveChatOrder([...run, ...gone], run, "b", "a", "before", new Set(run));
+
+  assert.equal(next.length, MAX_CHAT_ORDER);
+  assert.deepEqual(next.slice(0, 2), ["b", "a"]);
+  assert.equal(next.at(-1), `g${MAX_CHAT_ORDER - 3}`);
+});
+
+test("loaded ids are never dropped for the bound", () => {
+  const run = ids(MAX_CHAT_ORDER + 10, "c");
+  const next = moveChatOrder(run, run, "c0", "c1", "after", new Set(run));
+
+  assert.equal(next.length, run.length);
 });

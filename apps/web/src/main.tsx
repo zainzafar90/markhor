@@ -34,6 +34,7 @@ import "./styles/sidebar-rail.css";
 import "./styles/sidebar-drawer.css";
 import "./styles/sidebar-sections.css";
 import "./styles/sidebar-projects.css";
+import "./styles/sidebar/sidebar-section-heads.css";
 import "./styles/sidebar-row-actions.css";
 import "./styles/forced/forced-colors.css";
 import "./styles/state-art.css";
