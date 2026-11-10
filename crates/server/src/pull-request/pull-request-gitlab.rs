@@ -2,10 +2,11 @@
 use markhor_contract::git_status::PrState;
 use markhor_contract::pull_request_detail::PrHeader;
 use markhor_contract::pull_request_facts::{Mergeable, PrFailure, PrGroup};
-use markhor_contract::pull_request_list::{PrListFilter, PrListRow, PrListState};
+use markhor_contract::pull_request_list::PrListRow;
 use serde::Deserialize;
 
 use crate::git::remote_url::host_and_path;
+use crate::pull_request::gitlab_args::GitlabProject;
 use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 
@@ -27,41 +28,15 @@ pub fn host_ok(host: &str) -> bool {
 }
 
 /* group/subgroup/project, every part plain */
-pub fn project_of_remote(url: &str) -> Option<String> {
+pub fn project_of_remote(url: &str) -> Option<GitlabProject> {
     let (host, path) = host_and_path(url.trim())?;
     let path = path.trim_end_matches('/');
     let path = path.strip_suffix(".git").unwrap_or(path);
 
-    (host_ok(host) && path.contains('/') && path.split('/').all(plain)).then(|| path.to_owned())
-}
-
-pub fn list_args(project: &str, filter: &PrListFilter, limit: usize) -> Vec<String> {
-    let mut args = ["mr", "list", "--repo", project, "-F", "json", "--per-page"]
-        .map(str::to_owned)
-        .to_vec();
-
-    args.push(limit.to_string());
-
-    match filter.state {
-        PrListState::Open => {}
-        PrListState::Closed => args.push("--closed".to_owned()),
-        PrListState::Merged => args.push("--merged".to_owned()),
-    }
-
-    if let Some(label) = filter.label.as_deref().filter(|label| !label.is_empty()) {
-        args.push(format!("--label={label}"));
-    }
-
-    args
-}
-
-pub fn view_args(project: &str, number: u64) -> Vec<String> {
-    ["mr", "view"]
-        .map(str::to_owned)
-        .into_iter()
-        .chain([number.to_string(), "--repo".to_owned(), project.to_owned()])
-        .chain(["-F".to_owned(), "json".to_owned()])
-        .collect()
+    (host_ok(host) && path.contains('/') && path.split('/').all(plain)).then(|| GitlabProject {
+        host: host.to_ascii_lowercase(),
+        path: path.to_owned(),
+    })
 }
 
 #[derive(Deserialize)]

@@ -36,6 +36,8 @@ pub mod failure;
 pub mod gh;
 #[path = "pull-request-gitlab.rs"]
 pub mod gitlab;
+#[path = "pull-request-gitlab-args.rs"]
+pub mod gitlab_args;
 #[path = "pull-request-gitlab-files.rs"]
 pub mod gitlab_files;
 #[path = "pull-request-gitlab-read.rs"]

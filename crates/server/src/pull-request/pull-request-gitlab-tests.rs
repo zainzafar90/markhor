@@ -2,7 +2,8 @@ use markhor_contract::git_status::PrState;
 use markhor_contract::pull_request_facts::Mergeable;
 use markhor_contract::pull_request_list::{PrListFilter, PrListState};
 
-use crate::pull_request::gitlab::{header_of, list_args, project_of_remote, rows_of, view_args};
+use crate::pull_request::gitlab::{header_of, project_of_remote, rows_of};
+use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 
 /* hand-written from glab mr list/view -F json */
 const LIST: &str = r#"[
@@ -31,11 +32,10 @@ fn gitlab_remotes_name_the_project_path() {
         "ssh://git@gitlab.com/g/sub/app",
         "https://tok@gitlab.example.com/g/sub/app/",
     ] {
-        assert_eq!(
-            project_of_remote(url).as_deref(),
-            Some("g/sub/app"),
-            "{url}"
-        );
+        let project = project_of_remote(url).unwrap();
+
+        assert_eq!(project.path, "g/sub/app", "{url}");
+        assert!(project.host.starts_with("gitlab."), "{url}");
     }
 }
 
@@ -53,6 +53,10 @@ fn lookalike_hosts_and_odd_paths_are_not_gitlab() {
     }
 }
 
+fn project() -> GitlabProject {
+    project_of_remote("https://gitlab.example.com/g/app.git").unwrap()
+}
+
 #[test]
 fn list_args_follow_the_filter() {
     let filter = PrListFilter {
@@ -60,12 +64,32 @@ fn list_args_follow_the_filter() {
         label: Some("bug".to_owned()),
         ..PrListFilter::default()
     };
-    let args = list_args("g/app", &filter, 21);
+    let args = list_args(&project(), &filter, 21);
 
-    assert_eq!(args[..3], ["mr", "list", "--repo"]);
-    assert!(args.contains(&"21".to_owned()) && args.contains(&"--merged".to_owned()));
+    assert_eq!(
+        args[..4],
+        ["mr", "list", "--repo", "gitlab.example.com/g/app"]
+    );
+    assert!(args.contains(&"21".to_owned()));
+    assert!(args.contains(&"--merged".to_owned()));
     assert!(args.contains(&"--label=bug".to_owned()));
-    assert_eq!(view_args("g/app", 7)[2], "7");
+}
+
+#[test]
+fn every_call_pins_the_remote_host() {
+    let view = view_args(&project(), 7);
+
+    assert_eq!(view[2], "7");
+    assert_eq!(view[4], "gitlab.example.com/g/app");
+    assert_eq!(
+        api_args(&project(), "projects/g%2Fapp/x".to_owned()),
+        [
+            "api",
+            "--hostname",
+            "gitlab.example.com",
+            "projects/g%2Fapp/x"
+        ]
+    );
 }
 
 #[test]

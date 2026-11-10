@@ -8,6 +8,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::failure_error;
+use crate::pull_request::gitlab_args::GitlabProject;
 use crate::pull_request::gitlab_read::{checks, conversation, files, list, view};
 use crate::pull_request::list::fetch_limit;
 
@@ -28,7 +29,7 @@ pub async fn gitlab_list(
     env: EnvironmentId,
     id: ProjectId,
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     filter: &PrListFilter,
     cursor: usize,
 ) -> Result<PrList, ApiError> {
@@ -43,7 +44,7 @@ pub async fn gitlab_list(
     Ok(PrList {
         environment_id: env,
         project_id: id,
-        repo: project.to_owned(),
+        repo: project.path.clone(),
         rows,
         next_cursor: more.then(|| (cursor + size).to_string()),
         stacks: Vec::new(),
@@ -54,7 +55,7 @@ pub async fn gitlab_list(
 pub async fn gitlab_detail(
     env: EnvironmentId,
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     number: u64,
 ) -> Result<PrDetail, ApiError> {
     let header = view(dir, project, number)

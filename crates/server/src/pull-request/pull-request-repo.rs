@@ -5,6 +5,7 @@ use crate::git::remote_url::host_and_path;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::pull_request::gitlab::project_of_remote;
+use crate::pull_request::gitlab_args::GitlabProject;
 use crate::pull_request::repo_marked::marked_remote;
 
 /* gh never infers the repo */
@@ -80,7 +81,7 @@ pub async fn remote_name(dir: &Path) -> Result<String, OpError> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Remote {
     GitHub(String),
-    GitLab(String),
+    GitLab(GitlabProject),
 }
 
 pub async fn resolve_remote(dir: &Path) -> Result<Remote, OpError> {
