@@ -5,13 +5,17 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.composer.Staged
 import local.markhor.mobile.composer.nextLocalId
+import local.markhor.mobile.servers.ServerBinding
+
+/* a staged chat and the server that holds it */
+data class StagedHome(val server: ServerBinding, val chat: String)
 
 /* files added before the first message; they live in the made chat */
 class NewChatFiles {
     val staged = mutableStateListOf<Staged>()
 
     /* the chat the files were uploaded into */
-    var home: String? = null
+    var home: StagedHome? = null
 
     val readyIds: List<String> get() = staged.mapNotNull { it.id }
 
@@ -37,7 +41,7 @@ class NewChatFiles {
     }
 
     /* the made chat, once; clears chips */
-    fun takeHome(): String? {
+    fun takeHome(): StagedHome? {
         val chat = home
 
         home = null

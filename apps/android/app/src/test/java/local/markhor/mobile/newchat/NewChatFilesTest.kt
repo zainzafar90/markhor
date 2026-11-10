@@ -48,9 +48,9 @@ class NewChatFilesTest {
 
         files.stage(Staged(1, "a.png", null))
         files.finish(1, Result.success("file-1"))
-        files.home = "chat-1"
+        files.home = StagedHome(local.markhor.mobile.servers.ServerBinding("a", null), "chat-1")
 
-        assertEquals("chat-1", files.takeHome())
+        assertEquals(StagedHome(local.markhor.mobile.servers.ServerBinding("a", null), "chat-1"), files.takeHome())
         assertTrue(files.readyIds.isEmpty())
         assertNull(files.takeHome())
     }

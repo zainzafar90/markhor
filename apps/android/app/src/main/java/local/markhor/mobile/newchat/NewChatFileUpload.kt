@@ -33,10 +33,9 @@ suspend fun MarkhorModel.removeNewChatFile(server: ServerBinding, chat: String, 
 
 /* archives an unused staged chat */
 fun dropStagedChat(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, used: String?) {
-    val chat = state.files.takeHome() ?: return
-    val server = state.server
+    val home = state.files.takeHome() ?: return
 
-    scope.launch { model.call("drop staged chat", server) { it.dropStagedChat(chat, used, server.ticket) } }
+    scope.launch { model.call("drop staged chat", home.server) { it.dropStagedChat(home.chat, used, home.server.ticket) } }
 }
 
 fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget {
@@ -61,15 +60,15 @@ private fun frozenUpload(model: MarkhorModel, state: NewChatState): Upload {
     val input = state.input() ?: return noAgent
 
     return { path, name, mime, thumbnail ->
-        model.uploadForNewChat(server, input, path, name, mime, thumbnail).onSuccess { state.files.home = it.first }.map { it.second }
+        model.uploadForNewChat(server, input, path, name, mime, thumbnail).onSuccess { state.files.home = StagedHome(server, it.first) }.map { it.second }
     }
 }
 
 fun removeNewChatFile(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, item: Staged) {
     state.files.remove(item)
 
-    val chat = state.files.home ?: return
+    val home = state.files.home ?: return
     val id = item.id ?: return
 
-    scope.launch { model.removeNewChatFile(state.server, chat, id).onFailure { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." } }
+    scope.launch { model.removeNewChatFile(home.server, home.chat, id).onFailure { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." } }
 }
