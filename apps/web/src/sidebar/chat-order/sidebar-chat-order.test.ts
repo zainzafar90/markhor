@@ -122,3 +122,20 @@ test("loaded ids are never dropped for the bound", () => {
 
   assert.equal(next.length, run.length);
 });
+
+test("missing order is quiet and invalid order is reported", () => {
+  const warnings: unknown[][] = [];
+  const original = console.warn;
+
+  console.warn = (...args: unknown[]) => void warnings.push(args);
+
+  try {
+    assert.deepEqual(parseChatOrder(null), []);
+    assert.equal(warnings.length, 0);
+    assert.deepEqual(parseChatOrder("{oops"), []);
+    assert.deepEqual(parseChatOrder('{"a":1}'), []);
+    assert.equal(warnings.length, 2);
+  } finally {
+    console.warn = original;
+  }
+});

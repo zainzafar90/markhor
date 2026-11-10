@@ -29,14 +29,20 @@ export function withChatOrder(base: RowCompare, saved: readonly string[]): RowCo
 }
 
 export function parseChatOrder(raw: string | null): readonly string[] {
+  if (raw === null) {
+    return [];
+  }
+
   try {
-    const parsed: unknown = JSON.parse(raw ?? "[]");
+    const parsed: unknown = JSON.parse(raw);
 
     if (Array.isArray(parsed) && parsed.every((id) => typeof id === "string")) {
       return parsed;
     }
-  } catch {
-    /* unreadable order reads as default */
+
+    console.warn("markhor: saved chat order is not a list of ids");
+  } catch (error) {
+    console.warn("markhor: saved chat order unreadable", error);
   }
 
   return [];
