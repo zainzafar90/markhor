@@ -142,3 +142,13 @@ test("collapsed projects and closed folds drop out of the shortcut order", () =>
     ["c", "b"],
   );
 });
+
+test("a pinned project outside the limit still shows", () => {
+  const [first, second] = [project("1", ago(0)), project("2", ago(9_000))];
+  const groups = sidebarGroups([env({ projects: [first, second] })], NONE, NOW, 1, undefined, [
+    `vps:${second.project_id}`,
+  ]);
+
+  assert.equal(groups.projects.length, 2);
+  assert.equal(groups.hiddenProjects, 0);
+});

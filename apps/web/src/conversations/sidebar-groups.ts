@@ -65,13 +65,14 @@ export function split(
   };
 }
 
-/* limit caps idle projects; busy ones always show */
+/* limit caps idle; busy, pinned always show */
 export function sidebarGroups(
   envs: readonly EnvSnapshot[],
   pending: ReadonlyMap<string, CreationState>,
   now: number,
   limit: number,
   compare: RowCompare = byActivity,
+  pinnedProjects: readonly string[] = [],
 ): SidebarGroups {
   const multi = envs.length > 1;
   const rows = [...pendingRows(envs, pending), ...envs.flatMap((env) => summaryRows(env, now))];
@@ -99,7 +100,10 @@ export function sidebarGroups(
       },
     };
   });
-  const shown = groups.filter(({ index, group }) => index < limit || group.active.length > 0);
+  const shown = groups.filter(
+    ({ index, group }) =>
+      index < limit || group.active.length > 0 || pinnedProjects.includes(group.key),
+  );
   const loadedKeys = new Set(groups.map(({ group }) => group.key));
   const elsewhere = [...byProject]
     .filter(([key]) => !loadedKeys.has(key))
