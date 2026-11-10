@@ -16,6 +16,7 @@ pub struct ApprovalDetail {
     pub tool_name: String,
     pub summary: String,
     pub summary_bytes: u32,
+    pub origin: Option<String>,
     pub can_allow: bool,
     pub allow_blocked: Option<AllowBlock>,
 }

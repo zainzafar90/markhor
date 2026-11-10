@@ -153,7 +153,7 @@ extension ChatViewController {
         let close: () -> Void = { [weak self] in self?.dismissTop() }
 
         switch row.body {
-        case .approval(let chat, let id, _, _, .pending):
+        case .approval(let chat, let id, _, _, .pending, _):
             SheetPresenter.present(
                 ApprovalSheet(viewModel: ApprovalViewModel(model: self.model, serverId: self.viewModel.serverId, conversationId: chat, approvalId: id), model: self.model, close: close),
                 from: self, detents: [.medium(), .large()]

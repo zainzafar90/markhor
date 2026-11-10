@@ -146,6 +146,7 @@ pub enum RowBody {
         tool_name: String,
         summary: String,
         state: AskState,
+        origin: Option<String>,
     },
     Question {
         conversation_id: String,

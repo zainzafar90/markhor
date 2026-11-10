@@ -47,7 +47,7 @@ final class ChatAskCell: UICollectionViewCell {
         updating = actions.updating
 
         switch row.body {
-        case .approval(_, _, let tool, let summary, let ask):
+        case .approval(_, _, let tool, let summary, let ask, _):
             show(icon: .shieldAlert, title: "Allow \(tool)?", detail: summary, ask: ask)
         case .question(_, _, let headline, _, let ask):
             show(icon: .help, title: headline, detail: "", ask: ask)

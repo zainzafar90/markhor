@@ -19,6 +19,7 @@ pub fn approval(chat: &ConversationSummary, pending: Option<String>) -> (String,
             } else {
                 AskState::Allowed
             },
+            origin: Some("Explore".to_owned()),
         },
     )
 }

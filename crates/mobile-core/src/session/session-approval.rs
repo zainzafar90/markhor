@@ -39,6 +39,7 @@ impl Session {
             approval_id,
             tool_name,
             summary,
+            origin,
             ..
         } = &block.kind
         else {
@@ -65,6 +66,7 @@ impl Session {
             tool_name: tool_name.clone(),
             summary: summary.clone(),
             summary_bytes: u32::try_from(summary.len()).unwrap_or(u32::MAX),
+            origin: origin.clone(),
             can_allow,
             allow_blocked,
         })

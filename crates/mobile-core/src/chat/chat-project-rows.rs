@@ -98,6 +98,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             tool_name,
             summary,
             status,
+            origin,
             ..
         } => RowBody::Approval {
             conversation_id: env.chat.to_owned(),
@@ -105,6 +106,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             tool_name: tool_name.clone(),
             summary: summary.clone(),
             state: ask_state(*status),
+            origin: origin.clone(),
         },
         BlockKind::Question {
             question_id,

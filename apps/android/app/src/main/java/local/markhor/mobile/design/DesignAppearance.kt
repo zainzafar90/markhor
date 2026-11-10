@@ -25,6 +25,8 @@ data class Appearance(
     val roundness: Roundness = Roundness.Soft,
     val haptics: Boolean = true,
     val textSize: TextSize = TextSize.Standard,
+    val codeFont: CodeFont = CodeFont.System,
+    val toolDisplay: ToolDisplay = ToolDisplay.ShowAll,
 )
 
 fun paletteFor(theme: ThemeChoice, systemDark: Boolean): R4Palette = when (theme) {

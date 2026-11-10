@@ -19,9 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.RichBlock
+import androidx.compose.foundation.text.BasicText
 import local.markhor.mobile.design.Design
+import local.markhor.mobile.design.LocalCodeFont
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.design.familyOf
+import local.markhor.mobile.design.styleOf
 
 @Composable
 fun RichCode(block: RichBlock.Code) {
@@ -33,7 +37,10 @@ fun RichCode(block: RichBlock.Code) {
     ) {
         block.language?.takeIf { it.isNotBlank() }?.let { ZText(it, TextKind.MonoMeta, colors.faint) }
         Box(Modifier.horizontalScroll(rememberScrollState())) {
-            ZText(block.text.trimEnd('\n'), TextKind.Mono, colors.text)
+            BasicText(
+                block.text.trimEnd('\n'),
+                style = styleOf(TextKind.Mono, colors.text).copy(fontFamily = familyOf(LocalCodeFont.current)),
+            )
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,8 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import local.markhor.mobile.core.ChatRow
+import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.design.ChatTextScale
 import local.markhor.mobile.design.LocalTextSize
+import local.markhor.mobile.design.LocalToolDisplay
+import local.markhor.mobile.design.ToolDisplay
+import local.markhor.mobile.design.hidesTools
 
 /* reversed list: tail is item 0 */
 @Composable
@@ -33,7 +39,10 @@ fun ChatRowList(
     tail: TailState,
     modifier: Modifier = Modifier,
 ) {
-    val display = remember(chat.keys) { chat.keys.asReversed() }
+    val mode = LocalToolDisplay.current
+    val display by remember(chat.keys, mode) {
+        derivedStateOf { chat.keys.filter { !hiddenRow(chat.row(it), mode) }.asReversed() }
+    }
 
     TailFollow(display, state, tail)
     OlderLoader(chat, actions, display.size, state)
@@ -107,3 +116,6 @@ private fun OlderLoader(chat: ChatModel, actions: ChatActions, total: Int, state
         }
     }
 }
+
+private fun hiddenRow(row: ChatRow?, mode: ToolDisplay): Boolean =
+    (row?.body as? RowBody.ToolGroup)?.let { hidesTools(mode, it.tools) } ?: false

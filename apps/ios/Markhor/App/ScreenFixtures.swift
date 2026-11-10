@@ -135,7 +135,7 @@ enum ScreenFixtures {
         let detail = ApprovalDetail(
             conversationId: "fixture", approvalId: "fixture", chatTitle: "what do we have here",
             projectName: "deesign", agent: .claude, toolName: "Bash", summary: ApprovalFixtureText.fits,
-            summaryBytes: UInt32(ApprovalFixtureText.fits.utf8.count), canAllow: true, allowBlocked: nil
+            summaryBytes: UInt32(ApprovalFixtureText.fits.utf8.count), origin: "Explore", canAllow: true, allowBlocked: nil
         )
         let viewModel = ApprovalViewModel(model: root.model, serverId: root.model.firstServerId, conversationId: "fixture", preset: detail)
 
@@ -149,7 +149,7 @@ enum ScreenFixtures {
         let detail = ApprovalDetail(
             conversationId: "fixture", approvalId: "fixture", chatTitle: "Dark mode toggle",
             projectName: "markhor", agent: .claude, toolName: "Bash", summary: ApprovalFixtureText.long,
-            summaryBytes: UInt32(ApprovalFixtureText.long.utf8.count), canAllow: true, allowBlocked: nil
+            summaryBytes: UInt32(ApprovalFixtureText.long.utf8.count), origin: nil, canAllow: true, allowBlocked: nil
         )
         let viewModel = ApprovalViewModel(model: root.model, serverId: root.model.firstServerId, conversationId: "fixture", preset: detail)
 

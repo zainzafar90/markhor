@@ -17,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.coreVersion
+import local.markhor.mobile.design.CodeFont
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
+import local.markhor.mobile.design.ToolDisplay
 import local.markhor.mobile.design.ZSheet
 
 @Composable
@@ -63,6 +65,12 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: 
             }
             SegmentedRow("Chat text size", TextSize.entries, appearance.textSize, { it.label }) {
                 model.settings.update(appearance.copy(textSize = it))
+            }
+            MenuRow("Code font", CodeFont.entries, appearance.codeFont, { it.label }) {
+                model.settings.update(appearance.copy(codeFont = it))
+            }
+            MenuRow("Tool calls", ToolDisplay.entries, appearance.toolDisplay, { it.label }) {
+                model.settings.update(appearance.copy(toolDisplay = it))
             }
             SegmentedRow("Roundness", Roundness.entries, appearance.roundness, { it.label }) {
                 model.settings.update(appearance.copy(roundness = it))

@@ -35,7 +35,7 @@ fn approval_block(base: &Block, n: u16, summary: String) -> Result<Block, CoreEr
         summary,
         status: ApprovalStatus::Pending,
         can_allow_session: false,
-        origin: None,
+        origin: Some("Explore".to_owned()),
     };
 
     Ok(block)

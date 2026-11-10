@@ -26,7 +26,7 @@ struct ChatRichStyle {
     }
 
     var mono: UIFont {
-        R4Font.mono(size * 0.9 * scale, .regular)
+        ChatCodeFont.current.font(size * 0.9 * scale)
     }
 
     func paragraph(indent: CGFloat = 0, hanging: CGFloat = 0) -> NSParagraphStyle {
