@@ -56,7 +56,6 @@ export function AppShell(props: {
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
-
   useAutoSelectChat(view, selected, firstChat);
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
