@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
+import { acpAgentOf, canSteerWith } from "../steer/steer-gate.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
@@ -47,7 +48,11 @@ export function ComposerBar(props: {
   const { history, draft } = props;
   const canRecall = history.hasPrompts && (draft.text === "" || history.recalling);
   const recall = canRecall ? () => history.step("back", draft.restoreText) : null;
-  const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
+  const canSteer = canSteerWith(
+    harness,
+    environment?.steer_harnesses ?? [],
+    acpAgentOf(acpAgent, environment?.acp_agents),
+  );
 
   const agentRail =
     harness !== null && props.defaultModel !== null

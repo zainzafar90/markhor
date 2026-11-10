@@ -13,7 +13,7 @@ import {
 } from "../slash/slash-items.ts";
 import { prInsert } from "../pull/pr-items.ts";
 import { usePrRows } from "../pull/use-pr-rows.ts";
-import { slashHideSkillsFlag, withoutSkills } from "../slash/slash-skills-pref.ts";
+import { menuCommands, slashHideSkillsFlag } from "../slash/slash-skills-pref.ts";
 import { useAgentCommands } from "../slash/use-agent-commands.ts";
 import type { ComposerTrigger } from "../trigger/composer-trigger.ts";
 import type { ComposerText } from "../use-composer-text.ts";
@@ -125,7 +125,7 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const trigger = draft.trigger;
   const listId = useId();
   const agent = useAgentCommands(inputs.conversationId, inputs.folder);
-  const commands = withoutSkills(agent.commands, useFlag(slashHideSkillsFlag));
+  const commands = menuCommands(trigger?.kind, agent.commands, useFlag(slashHideSkillsFlag));
   const mentionQuery = trigger?.kind === "mention" ? trigger.query : null;
   const mention = useMentionRows(inputs.conversationId, mentionQuery, inputs.offline);
   const pr = usePrRows(

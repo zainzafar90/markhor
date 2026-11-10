@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { withoutSkills } from "../../../composer/slash/slash-skills-pref.ts";
+import { menuCommands, withoutSkills } from "../../../composer/slash/slash-skills-pref.ts";
 import { REST_ROWS } from "./rows-w23-settings.ts";
 
 const KEYS: Record<string, string> = {
@@ -51,4 +51,11 @@ test("hiding skills keeps plain commands", () => {
     ["b"],
   );
   assert.equal(withoutSkills(commands, false).length, 2);
+});
+
+test("the dollar picker keeps skills when slash hides them", () => {
+  const commands = [{ name: "pdf", description: null, kind: "skill" }] as never;
+
+  assert.equal(menuCommands("skill", commands, true).length, 1);
+  assert.equal(menuCommands("slash", commands, true).length, 0);
 });

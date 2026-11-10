@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { CommandStatus } from "../contract/run/command-contract.ts";
-import { chooseSend, defaultMode, steerGate, type SteerGateInput } from "./steer-gate.ts";
+import {
+  acpAgentOf,
+  chooseSend,
+  defaultMode,
+  steerGate,
+  type SteerGateInput,
+} from "./steer-gate.ts";
 
 function input(patch: Partial<SteerGateInput> = {}): SteerGateInput {
   return {
@@ -93,4 +99,21 @@ test("a pending approval or question makes Send steer, whatever the setting", ()
     runId: "r1",
   });
   assert.deepEqual(chooseSend(ready, defaultMode("queue", true), true), { kind: "queue" });
+});
+
+const agent = (steer: boolean) => ({
+  id: "hermes",
+  label: "Hermes",
+  capabilities: { steer, fork: false, model_in_place: false },
+});
+
+const acp = (patch: Partial<SteerGateInput>) =>
+  steerGate(input({ harness: "acp", steerHarnesses: ["acp"], ...patch }));
+
+test("an ACP agent's own steer flag beats the harness list", () => {
+  assert.equal(acp({ acpAgent: agent(false) }).kind, "hidden");
+  assert.equal(acp({ acpAgent: agent(true) }).kind, "ready");
+  assert.equal(acp({ acpAgent: { id: "hermes", label: "Hermes" } }).kind, "ready");
+  assert.equal(acpAgentOf("hermes", [agent(true)])?.id, "hermes");
+  assert.equal(acpAgentOf("gone", [agent(true)]), undefined);
 });

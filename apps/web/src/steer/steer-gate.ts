@@ -1,6 +1,7 @@
 import type { CommandStatus } from "../contract/run/command-contract.ts";
 import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 
 /* the newest prompt and its run */
 export type SteerTurn = { runId: string; status: CommandStatus; text: string } | null;
@@ -9,6 +10,8 @@ export type SteerGateInput = {
   turn: SteerTurn;
   harness: Harness | null;
   steerHarnesses: readonly Harness[];
+  /* flags beat the harness list */
+  acpAgent?: AcpAgent | undefined;
   /* Stop was sent for this run */
   stopping: boolean;
   offline: boolean;
@@ -30,6 +33,25 @@ export type SendChoice =
 
 export const CANNOT_STEER = "This agent cannot steer mid-turn, so Send queues the message.";
 
+export function acpAgentOf(
+  id: string | undefined,
+  agents: readonly AcpAgent[] | undefined,
+): AcpAgent | undefined {
+  return id === undefined ? undefined : agents?.find((agent) => agent.id === id);
+}
+
+export function canSteerWith(
+  harness: Harness | null,
+  steerHarnesses: readonly Harness[],
+  acpAgent?: AcpAgent,
+): boolean {
+  if (harness === null) {
+    return false;
+  }
+
+  return acpAgent?.capabilities?.steer ?? steerHarnesses.includes(harness);
+}
+
 /* only a live, capable run gets a button */
 export function steerGate(input: SteerGateInput): SteerGate {
   const { turn } = input;
@@ -42,7 +64,7 @@ export function steerGate(input: SteerGateInput): SteerGate {
     return { kind: "hidden", reason: "Stopping: this turn takes no more input." };
   }
 
-  if (input.harness === null || !input.steerHarnesses.includes(input.harness)) {
+  if (!canSteerWith(input.harness, input.steerHarnesses, input.acpAgent)) {
     return { kind: "hidden", reason: CANNOT_STEER };
   }
 

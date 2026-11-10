@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
 import { foldComments } from "../reply-comments/reply-comment-format.ts";
@@ -30,6 +31,7 @@ import type { ComposerText } from "./use-composer-text.ts";
 export function useComposerSubmit(input: {
   store: TranscriptStore;
   harness: Harness | null;
+  acpAgent?: AcpAgent | undefined;
   draft: ComposerText;
   model: string | null;
   imagesAsFiles: boolean;
@@ -55,6 +57,7 @@ export function useComposerSubmit(input: {
   const steer = useComposerSteer({
     store,
     harness: input.harness,
+    acpAgent: input.acpAgent,
     text,
     staged: tiles.length,
     onStored: (stored) => {
