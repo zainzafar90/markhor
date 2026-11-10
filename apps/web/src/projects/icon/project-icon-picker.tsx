@@ -77,25 +77,26 @@ export function ProjectIconPicker(props: { session: AppSession; projectId: strin
         project, like <code>public/logo.png</code>. Leave both empty for the folder icon.
       </p>
       <div className="project-icon-fields">
-        <input
-          id={emojiId}
-          className="project-icon-emoji"
-          aria-label="Emoji"
-          placeholder="Emoji"
-          value={draft.emoji}
-          autoComplete="off"
-          onChange={(event) => setEdited({ ...draft, emoji: event.target.value })}
-        />
-        <input
-          id={pathId}
-          className="project-icon-path"
-          aria-label="Image in the project"
-          placeholder="public/logo.png"
-          value={draft.path}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) => setEdited({ ...draft, path: event.target.value })}
-        />
+        <div className="form-field project-icon-emoji">
+          <label htmlFor={emojiId}>Emoji</label>
+          <input
+            id={emojiId}
+            value={draft.emoji}
+            autoComplete="off"
+            onChange={(event) => setEdited({ ...draft, emoji: event.target.value })}
+          />
+        </div>
+        <div className="form-field project-icon-path">
+          <label htmlFor={pathId}>Image in the project</label>
+          <input
+            id={pathId}
+            placeholder="public/logo.png"
+            value={draft.path}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setEdited({ ...draft, path: event.target.value })}
+          />
+        </div>
         <button
           type="button"
           className="button small"

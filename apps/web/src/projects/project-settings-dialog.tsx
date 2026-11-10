@@ -151,17 +151,19 @@ function SettingsForm(props: {
       />
       <details className="project-more">
         <summary>More</summary>
-        {keepsReferences(environment, harness) && (
-          <ReferenceEditor
-            session={session}
-            projectPath={project.path}
-            references={references}
-            onChange={setReferences}
-          />
-        )}
-        <AgentToolsSetting session={session} projectId={project.project_id} />
-        <ProjectIconPicker session={session} projectId={project.project_id} />
-        <ScriptEditor session={session} projectId={project.project_id} />
+        <div className="project-more-body">
+          {keepsReferences(environment, harness) && (
+            <ReferenceEditor
+              session={session}
+              projectPath={project.path}
+              references={references}
+              onChange={setReferences}
+            />
+          )}
+          <AgentToolsSetting session={session} projectId={project.project_id} />
+          <ProjectIconPicker session={session} projectId={project.project_id} />
+          <ScriptEditor session={session} projectId={project.project_id} />
+        </div>
       </details>
       {state.kind === "failed" && (
         <p className="form-error" role="alert">
