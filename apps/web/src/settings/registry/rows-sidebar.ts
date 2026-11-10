@@ -16,4 +16,9 @@ export const SIDEBAR_ROWS = [
 
     return saveProjectOrder([]);
   }),
+  settingRow("general", "Confirm before archiving", "ask dialog archive chat skip", async () => {
+    const { archiveConfirmSetting } = await import("../../sidebar/sidebar-confirm-settings.ts");
+
+    return archiveConfirmSetting.set("ask");
+  }),
 ];
