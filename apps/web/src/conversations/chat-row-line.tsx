@@ -18,7 +18,7 @@ import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.
 import { chatRowKey } from "./sidebar-items.ts";
 import { snoozePresetStore } from "./snooze/snooze-presets.ts";
 import { SnoozeCustomDialog } from "./snooze/snooze-custom-dialog.tsx";
-import { snoozeMenu, type SnoozeSpec } from "./snooze/snooze-spec.ts";
+import { snoozeMenu, snoozeUntilNow, type SnoozeSpec } from "./snooze/snooze-spec.ts";
 
 /* a live worktree is normal; stay quiet */
 const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
@@ -62,7 +62,7 @@ function markItems(
     ...snoozeMenu(saved, Date.now()).map((item) => ({
       id: `snooze-${item.id}`,
       label: item.label,
-      run: () => mark({ mark: "snooze", until: item.until }),
+      run: () => mark({ mark: "snooze", until: snoozeUntilNow(saved, item, Date.now()) }),
     })),
     ...presets.map((preset) => ({
       id: `snooze-${preset}`,

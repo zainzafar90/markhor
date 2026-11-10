@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dayFromWord, parseAtToken, resolveSpec, snoozeMenu } from "./snooze-spec.ts";
+import {
+  dayFromWord,
+  parseAtToken,
+  resolveSpec,
+  snoozeMenu,
+  snoozeUntilNow,
+} from "./snooze-spec.ts";
 
 /* Sunday 25 Oct 2026, 10:00 local */
 const NOW = new Date(2026, 9, 25, 10, 0).getTime();
@@ -46,4 +52,12 @@ test("the menu is soonest first and drops same-minute repeats", () => {
     menu.map((item) => item.label),
     ["Snooze for 1 hour", "Snooze until tomorrow 09:00"],
   );
+});
+
+test("a snooze deadline follows the click time, not the menu time", () => {
+  const specs = [{ kind: "after", minutes: 60 }] as const;
+  const [item] = snoozeMenu(specs, 0);
+
+  assert.ok(item);
+  assert.equal(snoozeUntilNow(specs, item, 30 * 60_000), "1970-01-01T01:30:00.000Z");
 });
