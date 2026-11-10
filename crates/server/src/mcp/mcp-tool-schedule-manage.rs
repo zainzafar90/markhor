@@ -25,7 +25,7 @@ struct Args {
     key: String,
 }
 
-/* the id comes from this chat and key: own tasks only */
+/* id derives from this chat: own tasks only */
 fn own_task(
     tx: &rusqlite::Transaction<'_>,
     scope: McpScope,
