@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore, type ReactElement } from "react";
 
 import {
-  DEFAULT_SNOOZE_MINUTES,
+  DEFAULT_SNOOZE_PRESETS,
   MAX_SNOOZE_PRESETS,
   formatSnoozeInput,
   parseSnoozeInput,
@@ -28,9 +28,9 @@ export function SnoozePresetsRow(): ReactElement {
       return;
     }
 
-    const stored = saveSnoozePresets(parsed.minutes.length === 0 ? null : parsed.minutes);
+    const stored = saveSnoozePresets(parsed.presets.length === 0 ? null : parsed.presets);
 
-    setProblem(stored ? null : "This browser would not save the durations.");
+    setProblem(stored ? null : "This browser would not save the presets.");
     setDraft(null);
   }
 
@@ -38,7 +38,7 @@ export function SnoozePresetsRow(): ReactElement {
     <>
       <SettingsRow
         title="Snooze durations"
-        note={`Up to ${MAX_SNOOZE_PRESETS}, from 1 minute to 7 days, like 30m, 2h, 1d. Clear to restore ${formatSnoozeInput(DEFAULT_SNOOZE_MINUTES)}.`}
+        note={`Up to ${MAX_SNOOZE_PRESETS}: durations like 30m, 2h, 1d, or a day and time like mon 09:00. Clear to restore ${formatSnoozeInput(DEFAULT_SNOOZE_PRESETS)}.`}
       >
         <input
           className="settings-input"
