@@ -32,7 +32,16 @@ function tagEnds(html: string): Int32Array {
   for (let i = n - 1; i >= 0; i--) {
     const c = html[i];
 
-    plain[i] = c === ">" ? i : c === '"' ? dq[i + 1]! : c === "'" ? sq[i + 1]! : plain[i + 1]!;
+    const afterQuote = c === '"' ? dq[i + 1]! : sq[i + 1]!;
+
+    if (c === ">") {
+      plain[i] = i;
+    } else if (c === '"' || c === "'") {
+      plain[i] = afterQuote;
+    } else {
+      plain[i] = plain[i + 1]!;
+    }
+
     dq[i] = c === '"' ? plain[i + 1]! : dq[i + 1]!;
     sq[i] = c === "'" ? plain[i + 1]! : sq[i + 1]!;
   }
