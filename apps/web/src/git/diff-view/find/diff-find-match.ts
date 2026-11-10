@@ -41,3 +41,14 @@ export function positionLabel(current: number, count: number, query: string): st
 
   return count === 0 ? "No matches" : `${current + 1} of ${count}`;
 }
+
+/* keeps the selected match across rebuilds */
+export function keptIndex<T>(
+  previous: T | undefined,
+  next: readonly T[],
+  same: (left: T, right: T) => boolean,
+): number {
+  const at = previous === undefined ? -1 : next.findIndex((item) => same(previous, item));
+
+  return at === -1 ? stepIndex(-1, next.length, 1) : at;
+}

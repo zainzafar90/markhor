@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
-import { positionLabel, stepIndex } from "./diff-find-match.ts";
+import { keptIndex, positionLabel, stepIndex } from "./diff-find-match.ts";
 import { clearRanges, collectRanges, MAX_MATCHES, paintRanges } from "./diff-find-paint.ts";
 
 function reveal(range: Range | undefined): void {
   range?.startContainer.parentElement?.scrollIntoView({ block: "center" });
+}
+
+function sameStart(left: Range, right: Range): boolean {
+  return left.startContainer === right.startContainer && left.startOffset === right.startOffset;
 }
 
 /* searches the lines the sibling files have mounted */
@@ -16,6 +20,17 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
 
   useEffect(() => clearRanges, []);
 
+  function recollect(root: Element, text: string): void {
+    const before = ranges.current[state.current];
+
+    ranges.current = collectRanges(root, text);
+
+    const current = keptIndex(before, ranges.current, sameStart);
+
+    setState({ count: ranges.current.length, current });
+    paintRanges(ranges.current, current);
+  }
+
   /* runs after the commit that changed the lines */
   useEffect(() => {
     const root = bar.current?.parentElement ?? null;
@@ -24,14 +39,36 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
       return;
     }
 
-    ranges.current = collectRanges(root, query);
-
-    const current = stepIndex(-1, ranges.current.length, 1);
-
-    setState({ count: ranges.current.length, current });
-    paintRanges(ranges.current, current);
-    /* oxlint-disable-next-line react/exhaustive-effect-dependencies -- rerun when lines change */
+    recollect(root, query);
+    /* oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- rerun when lines change */
   }, [props.rendered, query]);
+
+  /* bodies that load after the search was typed */
+  useEffect(() => {
+    const root = bar.current?.parentElement ?? null;
+    let frame = 0;
+
+    if (query === "" || root === null) {
+      return;
+    }
+
+    const watcher = new MutationObserver((records) => {
+      if (records.every((record) => bar.current?.contains(record.target))) {
+        return;
+      }
+
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => recollect(root, query));
+    });
+
+    watcher.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      watcher.disconnect();
+      cancelAnimationFrame(frame);
+    };
+    /* oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- rerun per step */
+  }, [query, state.current]);
 
   function search(next: string): void {
     const root = bar.current?.parentElement ?? null;
