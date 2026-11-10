@@ -21,7 +21,7 @@ pub struct PullRequestDetail {
     pub state: PullRequestState,
     pub head_branch: String,
     pub base_branch: String,
-    /* none when unknown, failed to read, or none run */
+    /* none: unknown, unreadable, or nothing ran */
     pub checks: Option<PullRequestChecks>,
     pub review: Option<PullRequestReview>,
     pub reviewers: Vec<String>,

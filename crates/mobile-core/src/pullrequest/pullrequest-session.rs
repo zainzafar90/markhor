@@ -18,7 +18,7 @@ pub fn list_path(project: ProjectId) -> String {
     format!("/v1/projects/{project}/prs")
 }
 
-/* open pull requests; cursor is the server's opaque page marker */
+/* cursor is the server's opaque page marker */
 pub async fn pull_requests(
     transport: &Transport,
     project: ProjectId,
