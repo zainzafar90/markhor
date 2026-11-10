@@ -18,6 +18,7 @@ use crate::op_error::OpError;
 use crate::process::own::current_identity;
 use crate::queue::claim::Claim;
 use crate::run::record::RunScope;
+use crate::secrets::mask_fields::agent_secrets;
 use crate::warm::policy::WarmFingerprint;
 
 pub(super) enum Launch {
@@ -148,7 +149,7 @@ pub(super) async fn launch(
 
     ctx.barriers.reach(Point::AfterCeilingCheck).await;
 
-    let hidden = request.spawn.env.hidden().to_vec();
+    let hidden = agent_secrets(request.spawn.env.hidden());
     let started = start_turn(ctx, harness, request).await;
 
     drop(gate);

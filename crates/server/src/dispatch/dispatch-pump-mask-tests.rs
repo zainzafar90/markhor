@@ -5,11 +5,12 @@ use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
 use serde_json::json;
 
 use super::AgentMask;
+use crate::secrets::mask_fields::agent_secrets;
 
 const SECRET: &str = "ghp_0123456789abcdef";
 
 fn masked(events: Vec<AdapterEvent>) -> Vec<AdapterEvent> {
-    let mut mask = AgentMask::new(&[SECRET.to_owned()]);
+    let mut mask = AgentMask::new(agent_secrets(&[SECRET.to_owned()]));
     let mut out: Vec<AdapterEvent> = events.into_iter().flat_map(|e| mask.event(e)).collect();
 
     out.extend(mask.drain());
@@ -80,7 +81,7 @@ fn tool_output_results_and_errors_never_carry_the_secret() {
 
 #[test]
 fn without_secrets_events_pass_unchanged() {
-    let mut mask = AgentMask::new(&[]);
+    let mut mask = AgentMask::new(agent_secrets(&[]));
     let event = AdapterEvent::TextDelta("ghp_".into());
 
     assert_eq!(mask.event(event.clone()), vec![event]);
@@ -122,7 +123,7 @@ const ODD: &str = "zq\"xv\\jk\nwy";
 #[test]
 fn a_secret_with_json_escapes_is_masked_in_inputs_summaries_and_origins() {
     let input = json!({ "command": format!("echo {ODD}"), ODD: 1 }).to_string();
-    let mut mask = AgentMask::new(&[ODD.to_owned()]);
+    let mut mask = AgentMask::new(agent_secrets(&[ODD.to_owned()]));
     let mut out = mask.event(AdapterEvent::ToolCall {
         tool_id: "t1".into(),
         name: "Bash".into(),
