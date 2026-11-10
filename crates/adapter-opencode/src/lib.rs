@@ -128,6 +128,11 @@ mod session_api;
 mod session_busy;
 #[path = "session-fork.rs"]
 mod session_fork;
+#[path = "session-open.rs"]
+mod session_open;
+#[cfg(test)]
+#[path = "session-snapshot-tests.rs"]
+mod session_snapshot_tests;
 #[path = "session-sql.rs"]
 mod session_sql;
 #[path = "session-store.rs"]

@@ -11,13 +11,13 @@ libc.workspace = true
 rusqlite = { workspace = true, features = ["hooks"] }
 serde.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
 tokio = { workspace = true, features = ["rt", "net", "process", "io-util", "sync", "time", "macros"] }
 tracing.workspace = true
 uuid = { workspace = true, features = ["v4"] }
 markhor-contract = { path = "../contract" }
 
 [dev-dependencies]
-tempfile.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util"] }
 
 [lints]

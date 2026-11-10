@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use markhor_contract::session_store::{SessionError, SessionStore};
+use markhor_contract::session_store::SessionStore;
 use rusqlite::Connection;
 
 use crate::session_store_tests::{query, seeded, session, store};
@@ -104,37 +104,6 @@ fn oversized_titles_are_cut_and_oversized_paths_skipped() {
     assert!(heads.iter().all(|head| head.title.chars().count() <= 256));
     assert!(heads.iter().any(|head| head.id == "ses_long"));
     assert!(heads.iter().all(|head| head.id != "ses_deep"));
-}
-
-#[test]
-fn a_clean_wal_store_without_sidecars_fails_closed_and_creates_nothing() {
-    let fx = seeded();
-    let writer = Connection::open(&fx.db).unwrap();
-
-    writer.pragma_update(None, "journal_mode", "wal").unwrap();
-    drop(writer);
-
-    let dir = fx.db.parent().unwrap();
-
-    for suffix in ["-wal", "-shm"] {
-        let sidecar = format!("{}{suffix}", fx.db.display());
-
-        if Path::new(&sidecar).exists() {
-            std::fs::remove_file(&sidecar).unwrap();
-        }
-    }
-
-    let before = tree(dir);
-
-    assert!(matches!(
-        crate::session_sql::open_read_only(&fx.db),
-        Err(crate::session_sql::OpenError::WalNeedsSidecars)
-    ));
-    assert!(matches!(
-        store(&fx).list(&query(&fx, 10)),
-        Err(SessionError::Unreadable(_))
-    ));
-    assert_eq!(tree(dir), before);
 }
 
 #[test]

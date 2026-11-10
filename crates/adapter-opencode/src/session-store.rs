@@ -11,6 +11,7 @@ use markhor_contract::session_store::{
 use rusqlite::Connection;
 
 use crate::launch::is_native_id;
+use crate::session_open::OpenedStore;
 use crate::session_sql::{
     OpenError, SessionHead, each_text, first_prompt, head, heads, open_read_only, size_bytes,
 };
@@ -53,14 +54,16 @@ impl OpenCodeSessions {
     }
 
     /* missing or unreadable store reads as no sessions */
-    fn connect(&self) -> Result<Option<Connection>, SessionError> {
+    fn connect(&self) -> Result<Option<OpenedStore>, SessionError> {
         let path = self.path()?;
 
         match open_read_only(path) {
             Ok(conn) => Ok(Some(conn)),
-            Err(OpenError::WalNeedsSidecars) => Err(SessionError::Unreadable(
-                "OpenCode's store needs OpenCode to open it once; start OpenCode, then retry"
-                    .to_owned(),
+            Err(OpenError::TooLarge) => Err(SessionError::Unreadable(
+                "OpenCode's store is too large to copy; start OpenCode, then retry".to_owned(),
+            )),
+            Err(OpenError::Changed) => Err(SessionError::Unreadable(
+                "OpenCode's store changed while reading; try again".to_owned(),
             )),
             Err(error) => {
                 tracing::warn!(%error, "opencode session store is not readable");
