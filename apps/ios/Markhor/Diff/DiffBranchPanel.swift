@@ -2,7 +2,11 @@ import SwiftUI
 
 struct DiffBranchPanel: View {
     @ObservedObject var branch: DiffBranchModel
-    let current: String?
+    let viewBranch: String?
+
+    private var current: String? {
+        DiffBranchRules.shown(fetched: branch.current, view: viewBranch)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -37,6 +41,22 @@ struct DiffBranchPanel: View {
 
     @ViewBuilder
     private var choices: some View {
+        if branch.capped {
+            Text("Showing the newest branches. Search to find others.")
+                .font(.r4(14)).foregroundStyle(Color.r4(\.muted))
+
+            TextField("Search branches…", text: $branch.search)
+                .font(.r4(16))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { Task { await branch.submitSearch() } }
+                .padding(12)
+                .overlay(RoundedRectangle(cornerRadius: R4Theme.radii.button).stroke(Color.r4(\.strongLine), lineWidth: 1))
+                .disabled(branch.busy)
+                .accessibilityLabel("Search branches")
+        }
+
         ForEach(branch.names, id: \.self) { name in
             Button(name == current ? "\(name) (current)" : name) {
                 Task { await branch.run(.switchTo(name)) }

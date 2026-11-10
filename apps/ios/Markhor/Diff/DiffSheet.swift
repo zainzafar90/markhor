@@ -50,7 +50,7 @@ struct DiffSheet: View {
     @ViewBuilder
     private func ready(_ view: DiffView) -> some View {
         note(DiffText.summary(view), color: \.muted)
-        DiffBranchPanel(branch: branch, current: view.branch)
+        DiffBranchPanel(branch: branch, viewBranch: view.branch)
         DiffGitBar(git: git)
 
         if let problem = model.problem {

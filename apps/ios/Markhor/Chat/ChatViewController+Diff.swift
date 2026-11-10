@@ -17,7 +17,7 @@ extension ChatViewController {
             changed: { await diffModel.load() }
         )
         let branch = DiffBranchModel(
-            list: { try await model.client(for: serverId).chatBranches(conversationId: chat, ticket: ticket) },
+            list: { try await model.client(for: serverId).chatBranches(conversationId: chat, search: $0, ticket: ticket) },
             change: { step in
                 let client = try await model.client(for: serverId)
 
@@ -26,7 +26,11 @@ extension ChatViewController {
                 case .create(let name): return try await client.chatCreateBranch(conversationId: chat, name: name, ticket: ticket)
                 }
             },
-            changed: { await diffModel.load() }
+            idle: { !git.busy },
+            changed: {
+                git.dismissQuestion()
+                await diffModel.load()
+            }
         )
         let sheet = DiffSheet(model: diffModel, git: git, branch: branch, close: { [weak self] in self?.dismissTop() })
 

@@ -9,11 +9,11 @@ import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.chat.failureMessage
 import local.markhor.mobile.servers.ChatRef
 
-/* owned by the sheet; lists load once per open */
 class DiffBranchState(
     private val model: MarkhorModel,
     private val ref: ChatRef,
     private val scope: CoroutineScope,
+    private val idle: () -> Boolean,
     private val onChanged: suspend () -> Unit,
 ) {
     var open by mutableStateOf(false)
@@ -22,11 +22,16 @@ class DiffBranchState(
         private set
     var names by mutableStateOf<List<String>>(emptyList())
         private set
+    var current by mutableStateOf<String?>(null)
+        private set
     var notice by mutableStateOf<String?>(null)
         private set
     var problem by mutableStateOf<String?>(null)
         private set
     var newName by mutableStateOf("")
+    var search by mutableStateOf("")
+    var capped by mutableStateOf(false)
+        private set
 
     fun toggle() {
         if (busy) {
@@ -36,12 +41,24 @@ class DiffBranchState(
         open = !open
         problem = null
         if (open) {
-            scope.launch { fetch() }
+            search = ""
+            scope.launch { fetch(null) }
+        }
+    }
+
+    fun submitSearch() {
+        if (!busy) {
+            scope.launch { fetch(branchQuery(search)) }
         }
     }
 
     fun run(step: BranchStep) {
         if (busy) {
+            return
+        }
+
+        if (!idle()) {
+            problem = "Finish the commit or push first."
             return
         }
 
@@ -53,15 +70,21 @@ class DiffBranchState(
                 notice = branchNotice(it, step)
                 open = false
                 newName = ""
+                current = null
                 onChanged()
             }.onFailure { problem = failureMessage(it) }
             busy = false
         }
     }
 
-    private suspend fun fetch() {
+    private suspend fun fetch(query: String?) {
         busy = true
-        model.loadBranches(ref).onSuccess { names = it.branches }.onFailure { problem = failureMessage(it) }
+        problem = null
+        model.loadBranches(ref, query).onSuccess {
+            names = it.branches
+            current = it.current
+            if (query == null) capped = it.truncated
+        }.onFailure { problem = failureMessage(it) }
         busy = false
     }
 }

@@ -13,4 +13,15 @@ final class DiffBranchRulesTests: XCTestCase {
         XCTAssertFalse(DiffBranchRules.canCreate("feat/x", busy: true))
         XCTAssertTrue(DiffBranchRules.canCreate("feat/x", busy: false))
     }
+
+    func testFetchedBranchWinsOverTheDiffView() {
+        XCTAssertEqual(DiffBranchRules.shown(fetched: "dev", view: "main"), "dev")
+        XCTAssertEqual(DiffBranchRules.shown(fetched: nil, view: "main"), "main")
+        XCTAssertNil(DiffBranchRules.shown(fetched: nil, view: nil))
+    }
+
+    func testSearchTextIsTrimmedAndBlankMeansNone() {
+        XCTAssertNil(DiffBranchRules.query("  \n"))
+        XCTAssertEqual(DiffBranchRules.query(" feat "), "feat")
+    }
 }
