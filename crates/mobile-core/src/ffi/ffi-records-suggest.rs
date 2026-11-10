@@ -35,3 +35,10 @@ pub struct AppliedSuggestion {
     /* UTF-16 units */
     pub caret: u32,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MentionChip {
+    pub path: String,
+    pub name: String,
+    pub folder: bool,
+}
