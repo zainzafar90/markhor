@@ -123,6 +123,22 @@ function moveBranch(scene: Scene, make: boolean, raw: string): ApiResult<GitActi
   return reply(scene, action, true, { branch: name });
 }
 
+function syncBranch(scene: Scene, pull: boolean): ApiResult<GitActionReply> {
+  const action = pull ? "pull" : "fetch";
+
+  if (pull && !scene.extra.pushed) {
+    return rejection(
+      scene.journal,
+      "invalid",
+      "this branch has no upstream; push it first to set one",
+    );
+  }
+
+  progress(scene, action, action);
+
+  return reply(scene, action, !pull, { branch: scene.branch });
+}
+
 export function mockGitAction(
   journal: MockJournal,
   id: string,
@@ -163,6 +179,10 @@ export function mockGitAction(
     }
     case "merge-base": {
       return mergeBase(scene, request.body.base);
+    }
+    case "fetch":
+    case "pull": {
+      return syncBranch(scene, request.action === "pull");
     }
     case "switch":
     case "branch": {

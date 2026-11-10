@@ -97,6 +97,8 @@ pub mod signing;
 pub mod status;
 #[path = "git-status-parse.rs"]
 pub mod status_parse;
+#[path = "git-sync.rs"]
+pub mod sync;
 #[path = "git-version.rs"]
 pub mod version;
 #[path = "git-wait.rs"]

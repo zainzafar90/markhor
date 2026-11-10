@@ -2,7 +2,7 @@ use markhor_contract::browse::BrowsePage;
 use markhor_contract::git::{DiffReply, PublishBody, PublishReply};
 use markhor_contract::git_action::{
     GitActionReply, GitBranchBody, GitCommitBody, GitMergeBaseBody, GitMergeBody, GitMergeOptions,
-    GitPrBody, GitPushBody,
+    GitPrBody, GitPushBody, GitSyncBody,
 };
 use markhor_contract::git_status::{GitBranchList, GitStatusReply};
 use markhor_contract::project::{
@@ -83,7 +83,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("reply-turn-diff", assert_round_trip::<TurnDiffReply>),
     ("reply-turn-diff-now", assert_round_trip::<TurnDiffReply>),
     ("reply-turn-diff-range", assert_round_trip::<TurnDiffReply>),
-    ("reply-turn-diff-raw-name", assert_round_trip::<TurnDiffReply>),
+    (
+        "reply-turn-diff-raw-name",
+        assert_round_trip::<TurnDiffReply>,
+    ),
     ("reply-turn-patch", assert_round_trip::<TurnPatchReply>),
     (
         "reply-turn-patch-too-large",
@@ -100,6 +103,7 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ),
     ("git-commit-request", assert_round_trip::<GitCommitBody>),
     ("git-push-request", assert_round_trip::<GitPushBody>),
+    ("git-sync-request", assert_round_trip::<GitSyncBody>),
     ("git-pr-request", assert_round_trip::<GitPrBody>),
     ("git-merge-request", assert_round_trip::<GitMergeBody>),
     (

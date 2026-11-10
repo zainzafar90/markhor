@@ -6,6 +6,7 @@ import { useCommitDraft, type CommitDraft } from "./commit-draft.ts";
 import { progressLabel } from "./git-progress.ts";
 import { mergeRequest, type ConfirmWay, type ShipRequest } from "./ship-request.ts";
 import type { ShipActionId } from "./ship-actions.ts";
+import { isSyncAction, syncRequest, type SyncActionId } from "./sync-actions.ts";
 import { useGitAction, type ActionState } from "./use-git-action.ts";
 import { useGitProgress } from "./use-git-progress.ts";
 import type { GitBar } from "./use-git-status.ts";
@@ -18,7 +19,7 @@ export type Ship = {
   state: ActionState;
   progress: string | null;
   run(request: ShipRequest): void;
-  press(id: ShipActionId): void;
+  press(id: ShipActionId | SyncActionId): void;
   merge(method: MergeMethod): void;
   answer(way: ConfirmWay): void;
   reset(): void;
@@ -43,8 +44,10 @@ export function useShip(props: { conversationId: string; envLabel: string; bar: 
     }
   }
 
-  function press(id: ShipActionId): void {
-    if (id === "commit") {
+  function press(id: ShipActionId | SyncActionId): void {
+    if (isSyncAction(id)) {
+      run(syncRequest(id));
+    } else if (id === "commit") {
       setDraft(draft ?? { edited: null, unticked: [] });
     } else if (id === "publish") {
       run({ action: "publish", body: { message: null, confirmed: false } });

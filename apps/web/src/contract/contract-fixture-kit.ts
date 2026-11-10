@@ -23,6 +23,7 @@ import { readMarkChange, readMarksReply } from "./conversation/conversation-mark
 import {
   readGitActionReply,
   readGitBranchBody,
+  readGitSyncBody,
   readGitCommitBody,
   readGitMergeOptions,
   readGitPrBody,
@@ -81,6 +82,7 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "publish-request-confirmed.json": readPublishBody,
   "git-commit-request.json": readGitCommitBody,
   "git-push-request.json": readGitPushBody,
+  "git-sync-request.json": readGitSyncBody,
   "git-pr-request.json": readGitPrBody,
   "reply-git-merge-options.json": readGitMergeOptions,
   "git-branch-request.json": readGitBranchBody,

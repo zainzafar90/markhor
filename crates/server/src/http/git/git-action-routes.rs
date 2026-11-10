@@ -6,7 +6,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use markhor_contract::git_action::{
     GitActionReply, GitBranchBody, GitCommitBody, GitMergeBaseBody, GitMergeBody, GitPrBody,
-    GitPushBody,
+    GitPushBody, GitSyncBody,
 };
 use markhor_contract::git_status::{GitBranchList, GitStatusReply};
 use markhor_contract::ids::{ConversationId, EnvironmentId};
@@ -21,6 +21,7 @@ use crate::git::pr::pr_action;
 use crate::git::push::push_action;
 use crate::git::refresh::refresh_reply;
 use crate::git::status::{ReplyParts, status_reply};
+use crate::git::sync::{fetch_action, pull_action};
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::op_error::OpError;
@@ -205,4 +206,28 @@ pub async fn post_git_branch(
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
     finish(env, id, "branch", new_branch(ctx(&app), id, body).await)
+}
+
+pub async fn post_git_fetch(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<GitSyncBody>, JsonRejection>,
+) -> Reply<GitActionReply> {
+    let env = app.environment_id();
+    let id = chat_id(env, &conversation_id)?;
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    finish(env, id, "fetch", fetch_action(ctx(&app), id, body).await)
+}
+
+pub async fn post_git_pull(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<GitSyncBody>, JsonRejection>,
+) -> Reply<GitActionReply> {
+    let env = app.environment_id();
+    let id = chat_id(env, &conversation_id)?;
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    finish(env, id, "pull", pull_action(ctx(&app), id, body).await)
 }
