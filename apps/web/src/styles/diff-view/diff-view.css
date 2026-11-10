@@ -7,6 +7,7 @@
 }
 
 .diff-view-bar .button[aria-pressed="true"] {
+  border-color: var(--text-faint);
   background: var(--bg-active);
   color: var(--text);
 }
