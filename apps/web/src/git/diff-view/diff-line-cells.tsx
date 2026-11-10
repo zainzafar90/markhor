@@ -31,13 +31,13 @@ export function ToneText(props: { line: PatchLine; tones: CodeLine | undefined }
 export function LineNumber(props: {
   value: number | null;
   file: FileRef | null;
-  linked: boolean;
+  mode: "link" | "plain";
 }): ReactElement {
   const { value, file } = props;
 
   return (
     <span className="diff-no tabular" role="cell">
-      {props.linked && file && value !== null ? (
+      {props.mode === "link" && file && value !== null ? (
         <FileLink fileRef={{ ...file, line: value }} className="diff-no-link">
           {value}
         </FileLink>

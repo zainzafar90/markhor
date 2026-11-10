@@ -14,18 +14,20 @@ export function AutoResumeSwitch(props: { conversationId: string }): ReactElemen
   const mark = useChatMarks();
   const chats = useConversations();
   const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState(false);
   const envKey = session.environment.key;
   const chat = chats.data?.find((item) => item.conversation_id === props.conversationId);
   const on = chat?.marks.auto_resume === true;
 
   function change(next: boolean): void {
     setFailed(false);
-    void mark(envKey, props.conversationId, { mark: "auto_resume", auto_resume: next }).then(
-      async (saved) => {
+    setPending(true);
+    void mark(envKey, props.conversationId, { mark: "auto_resume", auto_resume: next })
+      .then(async (saved) => {
         setFailed(!saved);
         await client.invalidateQueries({ queryKey: resumeOfferKey(envKey, props.conversationId) });
-      },
-    );
+      })
+      .finally(() => setPending(false));
   }
 
   return (
@@ -33,7 +35,7 @@ export function AutoResumeSwitch(props: { conversationId: string }): ReactElemen
       <SettingsSwitch
         label="Resume this chat automatically when the limit resets"
         checked={on}
-        disabled={chat === undefined}
+        disabled={chat === undefined || pending}
         onChange={change}
       />
       <span className="schedule-resume-text" aria-hidden="true">

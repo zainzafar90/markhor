@@ -6,11 +6,12 @@ import { useLineComment } from "../diff-line-comment.tsx";
 import { patchLines, type PatchLine } from "../diff-patch.ts";
 import { splitRows } from "./diff-split.ts";
 import { useDiffViewPrefs } from "./diff-view-prefs.ts";
-import { ignoreWhitespace } from "./diff-whitespace.ts";
+import { carriedBy, ignoreWhitespace } from "./diff-whitespace.ts";
 import { useDiffSyntax } from "../diff-syntax/use-diff-syntax.ts";
 import type { CodeLine } from "../../markdown/parse/markdown-tree.ts";
 
 const NO_HIDDEN: ReadonlySet<number> = new Set();
+const NO_CARRIED: ReadonlyMap<number, readonly number[]> = new Map();
 
 type Comment = ReturnType<typeof useLineComment>;
 
@@ -20,6 +21,7 @@ type Shared = {
   comment: Comment;
   file: FileRef | null;
   annotate?: ((index: number) => ReactNode) | undefined;
+  carried: ReadonlyMap<number, readonly number[]>;
 };
 
 function classes(shared: Shared, index: number, base: string): string {
@@ -45,8 +47,8 @@ function UnifiedRow(props: { shared: Shared; index: number }): ReactElement | nu
       {shared.comment.enabled && (
         <AddButton line={line} onPick={() => shared.comment.pick(index)} />
       )}
-      <LineNumber value={line.oldNo} file={shared.file} linked={false} />
-      <LineNumber value={line.newNo} file={shared.file} linked />
+      <LineNumber value={line.oldNo} file={shared.file} mode="plain" />
+      <LineNumber value={line.newNo} file={shared.file} mode="link" />
       <span className="diff-text" role="cell">
         <KindNote kind={line.kind} />
         <ToneText line={line} tones={shared.tones?.[index]} />
@@ -75,7 +77,7 @@ function Half(props: { shared: Shared; index: number | null; side: "old" | "new"
       <LineNumber
         value={props.side === "old" ? line.oldNo : line.newNo}
         file={shared.file}
-        linked={props.side === "new"}
+        mode={props.side === "new" ? "link" : "plain"}
       />
       <span className="diff-text">
         <KindNote kind={line.kind} />
@@ -87,10 +89,13 @@ function Half(props: { shared: Shared; index: number | null; side: "old" | "new"
 
 function Extras(props: { shared: Shared; indexes: readonly (number | null)[] }): ReactElement {
   const { shared } = props;
+  const indexes = props.indexes.flatMap((index) =>
+    index === null ? [null] : [index, ...(shared.carried.get(index) ?? [])],
+  );
 
   return (
     <>
-      {props.indexes.map((index) =>
+      {indexes.map((index) =>
         index === null ? null : (
           <Fragment key={index}>
             {shared.comment.box(index)}
@@ -115,6 +120,10 @@ export function PatchView(props: {
     () => (prefs.ignoreSpace ? ignoreWhitespace(base) : { lines: base, hidden: NO_HIDDEN }),
     [prefs.ignoreSpace, base],
   );
+  const carried = useMemo(
+    () => (prefs.ignoreSpace ? carriedBy(base, view.hidden) : NO_CARRIED),
+    [prefs.ignoreSpace, base, view],
+  );
   const comment = useLineComment(props.path, view.lines);
   const tones = useDiffSyntax(props.path, base);
   const shared: Shared = {
@@ -123,6 +132,7 @@ export function PatchView(props: {
     comment,
     file: props.file,
     annotate: props.annotate,
+    carried,
   };
   const rows = useMemo(
     () => (prefs.split ? splitRows(view.lines, view.hidden) : null),

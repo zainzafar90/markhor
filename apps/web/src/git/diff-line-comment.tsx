@@ -1,4 +1,4 @@
-import { use, useState, type HTMLAttributes, type ReactElement } from "react";
+import { use, useRef, useState, type HTMLAttributes, type ReactElement } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { ReplyCommentBox } from "../markdown/reply-comment/reply-comment-box.tsx";
@@ -28,10 +28,13 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
   const extension = use(LineExtensionContext);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* survives layout remounts of the box */
+  const draft = useRef("");
   const last = picked === null ? -1 : Math.max(picked.anchor, picked.head);
   const first = picked === null ? -1 : Math.min(picked.anchor, picked.head);
 
   function close(): void {
+    draft.current = "";
     setPicked(null);
     setError(null);
   }
@@ -66,6 +69,7 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
     setError(null);
     setPicked((prev) => {
       if (prev === null) {
+        draft.current = "";
         return { anchor: index, head: index };
       }
 
@@ -90,7 +94,16 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
           {extension ? (
             extension.renderBox({ path, lines, ...picked, quote: range.quote, close })
           ) : (
-            <ReplyCommentBox quote={range.quote} error={error} onSave={save} onCancel={close} />
+            <ReplyCommentBox
+              quote={range.quote}
+              error={error}
+              draft={draft.current}
+              onDraft={(text) => {
+                draft.current = text;
+              }}
+              onSave={save}
+              onCancel={close}
+            />
           )}
         </div>
       );

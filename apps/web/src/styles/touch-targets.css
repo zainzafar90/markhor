@@ -36,6 +36,10 @@
   .app textarea {
     font-size: max(var(--text-input-min), 1em);
   }
+
+  .app .composer-input {
+    font-size: max(var(--text-input-min), var(--prompt-size, 1em));
+  }
 }
 
 /* size stays; tap area grows to 44 px */

@@ -41,14 +41,14 @@ function shifted(
   scheme: ThemeScheme,
   role: ThemeRole,
   amount: number,
-  floored: boolean,
+  floor: "keep" | "ignore",
 ): string {
   const aim = target(colors, scheme, amount);
 
   for (const step of BACKOFF) {
     const candidate = mixHex(colors[role], aim, Math.abs(amount) * step);
 
-    if (!floored || holdsFloor(colors, role, candidate)) {
+    if (floor === "ignore" || holdsFloor(colors, role, candidate)) {
       return candidate;
     }
   }
@@ -70,11 +70,11 @@ export function adjustContrast(
   const changes: ContrastChanges = {};
 
   for (const role of TEXT_ROLES) {
-    changes[role] = shifted(colors, scheme, role, shift * 0.6, true);
+    changes[role] = shifted(colors, scheme, role, shift * 0.6, "keep");
   }
 
   for (const role of BORDER_ROLES) {
-    changes[role] = shifted(colors, scheme, role, shift > 0 ? shift * 0.5 : shift * 0.8, false);
+    changes[role] = shifted(colors, scheme, role, shift > 0 ? shift * 0.5 : shift * 0.8, "ignore");
   }
 
   return changes;

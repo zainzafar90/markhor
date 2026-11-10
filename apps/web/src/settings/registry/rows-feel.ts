@@ -28,7 +28,12 @@ export const FEEL_APPEARANCE_ROWS = [
     const { saveContrastLevel } = await import("../../feel/feel-contrast-setting.ts");
     const { DEFAULT_CONTRAST_LEVEL } = await import("../../feel/feel-contrast-adjust.ts");
 
-    return saveContrastLevel(DEFAULT_CONTRAST_LEVEL);
+    const { themeStore } = await import("../../theme/theme-store.ts");
+    const saved = saveContrastLevel(DEFAULT_CONTRAST_LEVEL);
+
+    themeStore.endPreview();
+
+    return saved;
   }),
   settingRow("appearance", "Panel animation", "motion speed fast off reduced", async () => {
     const { panelMotionSetting } = await import("../../feel/feel-panel-motion.ts");

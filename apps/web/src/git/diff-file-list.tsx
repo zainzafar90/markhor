@@ -30,7 +30,7 @@ export function DiffFileList<F extends { path: string }>(props: {
 }): ReactElement {
   const prefs = useDiffViewPrefs();
   const files = useMemo(
-    () => visibleFiles(props.files, prefs.hideTests, props.target),
+    () => visibleFiles(props.files, prefs.hideTests ? "hide" : "show", props.target),
     [props.files, prefs.hideTests, props.target],
   );
   const { count: mounted, revealThrough } = useProgressiveCount(files.length, FILES_PER_FRAME);
