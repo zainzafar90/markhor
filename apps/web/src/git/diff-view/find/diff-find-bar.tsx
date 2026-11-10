@@ -8,13 +8,30 @@ function reveal(range: Range | undefined): void {
 }
 
 /* searches the lines the sibling files have mounted */
-export function DiffFindBar(): ReactElement {
+export function DiffFindBar(props: { rendered: object }): ReactElement {
   const bar = useRef<HTMLDivElement>(null);
   const ranges = useRef<Range[]>([]);
   const [query, setQuery] = useState("");
   const [state, setState] = useState({ count: 0, current: -1 });
 
   useEffect(() => clearRanges, []);
+
+  /* runs after the commit that changed the lines */
+  useEffect(() => {
+    const root = bar.current?.parentElement ?? null;
+
+    if (query === "" || root === null) {
+      return;
+    }
+
+    ranges.current = collectRanges(root, query);
+
+    const current = stepIndex(-1, ranges.current.length, 1);
+
+    setState({ count: ranges.current.length, current });
+    paintRanges(ranges.current, current);
+    /* oxlint-disable-next-line react/exhaustive-effect-dependencies -- rerun when lines change */
+  }, [props.rendered, query]);
 
   function search(next: string): void {
     const root = bar.current?.parentElement ?? null;

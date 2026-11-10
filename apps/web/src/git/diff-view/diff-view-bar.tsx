@@ -27,12 +27,16 @@ function Toggle(props: { label: string; on: boolean; flag: FlagStore }): ReactEl
 export type ViewedCount = { viewed: number; total: number };
 
 /* shared by every diff list; per-device choices */
-export function DiffViewBar(props: { hasTests: boolean; viewed?: ViewedCount }): ReactElement {
+export function DiffViewBar(props: {
+  hasTests: boolean;
+  rendered: object;
+  viewed?: ViewedCount;
+}): ReactElement {
   const prefs = useDiffViewPrefs();
 
   return (
     <>
-      <DiffFindBar />
+      <DiffFindBar rendered={props.rendered} />
       <div className="diff-view-bar" role="toolbar" aria-label="Diff view">
         {props.viewed && (
           <span className="diff-view-count tabular" aria-live="polite">
