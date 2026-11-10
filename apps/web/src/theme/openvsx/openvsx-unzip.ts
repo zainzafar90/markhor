@@ -9,7 +9,7 @@ import { assertSafeEntry } from "./openvsx-zip-path.ts";
 
 const JSON_ENTRY = /^extension\/.+\.jsonc?$/i;
 
-type Entry = { name: string; originalSize: number };
+type Entry = { name: string; size: number; originalSize: number; compression: number };
 
 function wanted(): (entry: Entry) => boolean {
   let count = 0;
@@ -25,6 +25,10 @@ function wanted(): (entry: Entry) => boolean {
 
     assertSafeEntry(entry.name);
 
+    if (entry.compression === 0 && entry.size !== entry.originalSize) {
+      throw new OpenVsxError("That theme package has inconsistent file sizes.");
+    }
+
     if (!JSON_ENTRY.test(entry.name)) {
       return false;
     }
@@ -37,6 +41,18 @@ function wanted(): (entry: Entry) => boolean {
   };
 }
 
+function assertRealSizes(files: Record<string, Uint8Array>): void {
+  let total = 0;
+
+  for (const data of Object.values(files)) {
+    total += data.length;
+
+    if (data.length > MAX_JSON_ENTRY_BYTES || total > MAX_UNPACKED_BYTES) {
+      throw new OpenVsxError("A file in that theme package is too large.");
+    }
+  }
+}
+
 export async function unzipJsonFiles(bytes: Uint8Array): Promise<Map<string, string>> {
   if (bytes.byteLength > MAX_VSIX_BYTES) {
     throw new OpenVsxError("That theme package is too large.");
@@ -47,6 +63,8 @@ export async function unzipJsonFiles(bytes: Uint8Array): Promise<Map<string, str
 
   try {
     const files = unzipSync(bytes, { filter: keep });
+
+    assertRealSizes(files);
 
     return new Map(Object.entries(files).map(([name, data]) => [name, strFromU8(data)]));
   } catch (error) {
