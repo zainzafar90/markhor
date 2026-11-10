@@ -7,7 +7,7 @@ pub const FULL_CAP_BYTES: u64 = 32 * 1024 * 1024;
 /* one ranged reply stops here */
 pub const RANGE_CAP_BYTES: u64 = 8 * 1024 * 1024;
 
-const TYPES: [(&str, &str); 16] = [
+const TYPES: [(&str, &str); 20] = [
     ("mp3", "audio/mpeg"),
     ("m4a", "audio/mp4"),
     ("aac", "audio/aac"),
@@ -24,6 +24,19 @@ const TYPES: [(&str, &str); 16] = [
     ("otf", "font/otf"),
     ("woff", "font/woff"),
     ("woff2", "font/woff2"),
+    ("pdf", "application/pdf"),
+    (
+        "docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ),
+    (
+        "xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ),
+    (
+        "pptx",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ),
 ];
 
 /* extension decides; bytes are never sniffed */
@@ -37,7 +50,7 @@ pub fn media_type(path: &str) -> Result<&'static str, OpError> {
         .ok_or_else(|| {
             OpError::rejected(
                 ErrorCode::Unsupported,
-                "that file is not audio, video or a font",
+                "that file is not media, a font, a PDF or an Office file",
             )
         })
 }
