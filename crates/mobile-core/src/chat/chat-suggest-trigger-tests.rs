@@ -68,3 +68,20 @@ fn offsets_count_utf16_units() {
     assert_eq!(found.start, 3);
     assert_eq!(found.end, 5);
 }
+
+#[test]
+fn carets_anywhere_never_panic() {
+    for text in ["/review", "@src/a", "@\"my dir/", "", "a @b /c", "é/é@😀x"] {
+        let len = u32::try_from(text.encode_utf16().count()).unwrap();
+
+        for caret in 0..=len + 3 {
+            let _ = find_trigger(text, caret, false);
+        }
+    }
+}
+
+#[test]
+fn a_caret_before_the_slash_offers_nothing() {
+    assert!(find_trigger("/review", 0, false).is_none());
+    assert!(find_trigger("go /review", 3, false).is_none());
+}

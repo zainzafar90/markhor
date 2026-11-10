@@ -90,7 +90,9 @@ impl Session {
         let id = conversation_id(chat)?;
         let transport = self.pinned_with_ticket(ticket)?;
 
-        self.guard(&transport, writes::mark(&transport, id, &change).await)?;
+        let reply = self.guard(&transport, writes::mark(&transport, id, &change).await)?;
+
+        self.lock().apply_marks(id, reply.marks);
         self.request_refresh(0);
 
         Ok(())
