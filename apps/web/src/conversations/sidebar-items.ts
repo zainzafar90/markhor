@@ -11,14 +11,23 @@ const CHATS_SECTION = "chats";
 const PINNED_SECTION = "pinned";
 const ELSEWHERE_SECTION = "elsewhere";
 
+export type HeadingSection = "pinned" | "projects" | "chats" | "needs-you" | "running" | "idle";
+
 export type AgentChild = { parentTitle: string | null; under: boolean };
 
 export type FoldKind = "settled" | "snoozed";
 
 /* one entry per line the sidebar draws */
 export type SidebarItem =
-  | { kind: "heading"; section: "pinned" | "projects" | "chats"; key: string; count: number }
-  | { kind: "project"; key: string; group: ProjectGroup; collapsed: boolean }
+  | { kind: "heading"; section: HeadingSection; key: string; count: number }
+  | {
+      kind: "project";
+      key: string;
+      group: ProjectGroup;
+      collapsed: boolean;
+      /* neighbour project keys; null at an end */
+      move: { up: string | null; down: string | null };
+    }
   | {
       kind: "row";
       key: string;
@@ -74,7 +83,7 @@ function foldItems(
   return open ? [head, ...rowItems(rows, nested)] : [head];
 }
 
-function sectionRows(
+export function sectionRows(
   section: string,
   parts: SectionRows,
   folds: SidebarFolds,
@@ -88,15 +97,24 @@ function sectionRows(
 }
 
 function projectItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
-  return groups.projects.flatMap((group): SidebarItem[] => {
+  const { projects } = groups;
+
+  return projects.flatMap((group, index): SidebarItem[] => {
     const collapsed = folds.collapsed.has(group.key);
-    const head: SidebarItem = { kind: "project", key: `project:${group.key}`, group, collapsed };
+    const move = { up: projects[index - 1]?.key ?? null, down: projects[index + 1]?.key ?? null };
+    const head: SidebarItem = {
+      kind: "project",
+      key: `project:${group.key}`,
+      group,
+      collapsed,
+      move,
+    };
 
     return collapsed ? [head] : [head, ...sectionRows(group.key, group, folds, true)];
   });
 }
 
-function pinnedItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
+export function pinnedItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
   const count = groups.pinned.active.length + groups.pinned.snoozed.length;
 
   if (count === 0) {
@@ -109,7 +127,7 @@ function pinnedItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] 
   ];
 }
 
-function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
+export function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
   const items: SidebarItem[] = groups.unreachable.map((env) => ({
     kind: "unreachable",
     key: `unreachable:${env.key}`,

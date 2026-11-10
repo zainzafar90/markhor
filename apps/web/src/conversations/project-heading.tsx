@@ -6,10 +6,15 @@ import { useLongPress } from "../ui/use-long-press.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
+import { projectDragProps } from "../sidebar/use-project-drag.ts";
 
 type OpenMenu = "none" | "new" | "more" | "all";
 
-export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean }): ReactElement {
+export function ProjectHeading(props: {
+  group: ProjectGroup;
+  collapsed: boolean;
+  move: { up: string | null; down: string | null };
+}): ReactElement {
   const actions = useSidebarActions();
   const [menu, setMenu] = useState<OpenMenu>("none");
   const toggle = useRef<HTMLButtonElement>(null);
@@ -32,6 +37,21 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
       hint: "Worktree",
       disabled: group.offline,
       run: () => actions.newChat(group, "worktree"),
+    },
+  ];
+  const { up, down } = props.move;
+  const moveItems: MenuItem[] = [
+    {
+      id: "move-up",
+      label: "Move up",
+      disabled: up === null,
+      run: () => up !== null && actions.moveProject(group.key, up, "before"),
+    },
+    {
+      id: "move-down",
+      label: "Move down",
+      disabled: down === null,
+      run: () => down !== null && actions.moveProject(group.key, down, "after"),
     },
   ];
   const moreItems: MenuItem[] = [
@@ -67,6 +87,7 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
           projectId: group.project.project_id,
         }),
     },
+    ...moveItems,
   ];
 
   const anchors = { new: newButton, more: moreButton, all: toggle };
@@ -74,7 +95,11 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
   const place = [group.envLabel, group.project.path].filter(Boolean).join(" · ");
 
   return (
-    <div className="project-head" data-offline={group.offline ? "true" : undefined}>
+    <div
+      className="project-head"
+      data-offline={group.offline ? "true" : undefined}
+      {...projectDragProps(group.key, actions.moveProject)}
+    >
       <button
         ref={toggle}
         type="button"

@@ -6,7 +6,7 @@ import { ChatGroupRow } from "../chat-group/chat-group-row.tsx";
 import { ChatRowLine } from "./chat-row-line.tsx";
 import { ProjectHeading } from "./project-heading.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
-import { foldKey, type FoldKind, type SidebarItem } from "./sidebar-items.ts";
+import { foldKey, type FoldKind, type HeadingSection, type SidebarItem } from "./sidebar-items.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
 
 const FOLD_LABEL: Record<FoldKind, string> = { settled: "Settled", snoozed: "Snoozed" };
@@ -37,13 +37,21 @@ function FoldLine(props: {
   );
 }
 
-function Heading(props: { section: "pinned" | "projects" | "chats" }): ReactElement {
+const HEADING_LABEL: Record<Exclude<HeadingSection, "projects">, string> = {
+  pinned: "Pinned",
+  chats: "Chats",
+  "needs-you": "Needs you",
+  running: "Running",
+  idle: "Idle",
+};
+
+function Heading(props: { section: HeadingSection }): ReactElement {
   const actions = useSidebarActions();
 
   if (props.section !== "projects") {
     return (
       <div className="sidebar-heading">
-        <h2>{props.section === "chats" ? "Chats" : "Pinned"}</h2>
+        <h2>{HEADING_LABEL[props.section]}</h2>
       </div>
     );
   }
@@ -92,7 +100,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
       return <Heading section={item.section} />;
     }
     case "project": {
-      return <ProjectHeading group={item.group} collapsed={item.collapsed} />;
+      return <ProjectHeading group={item.group} collapsed={item.collapsed} move={item.move} />;
     }
     case "row": {
       return <ChatRowLine row={item.row} nested={item.nested} agentChild={item.agentChild} />;

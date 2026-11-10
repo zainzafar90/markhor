@@ -1,6 +1,7 @@
 import type { Project } from "../contract/workspace/project-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { pendingRows, summaryRows, type ChatRow, type EnvSnapshot } from "./sidebar-chat-rows.ts";
+import type { RowCompare } from "../sidebar/sidebar-sort.ts";
 import { isSettled } from "./sidebar-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
@@ -36,7 +37,7 @@ function timeOf(at: string | null): number {
 }
 
 /* newest first; chats being created lead */
-function byActivity(left: ChatRow, right: ChatRow): number {
+export function byActivity(left: ChatRow, right: ChatRow): number {
   return timeOf(right.lastActivityAt) - timeOf(left.lastActivityAt);
 }
 
@@ -48,8 +49,12 @@ function byProjectActivity(left: Project, right: Project): number {
 }
 
 /* pinned rows never settle */
-function split(rows: readonly ChatRow[], now: number): SectionRows {
-  const sorted = rows.toSorted(byActivity);
+export function split(
+  rows: readonly ChatRow[],
+  now: number,
+  compare: RowCompare = byActivity,
+): SectionRows {
+  const sorted = rows.toSorted(compare);
   const awake = sorted.filter((row) => !row.snoozed);
   const settles = (row: ChatRow): boolean => !row.pinned && isSettled(row, now);
 
@@ -66,6 +71,7 @@ export function sidebarGroups(
   pending: ReadonlyMap<string, CreationState>,
   now: number,
   limit: number,
+  compare: RowCompare = byActivity,
 ): SidebarGroups {
   const multi = envs.length > 1;
   const rows = [...pendingRows(envs, pending), ...envs.flatMap((env) => summaryRows(env, now))];
@@ -79,7 +85,7 @@ export function sidebarGroups(
     .toSorted((left, right) => byProjectActivity(left.project, right.project));
   const groups = loaded.map(({ env, project }, index) => {
     const key = groupKey(env.key, project.project_id);
-    const parts = split(byProject.get(key) ?? [], now);
+    const parts = split(byProject.get(key) ?? [], now, compare);
 
     return {
       index,
@@ -98,12 +104,13 @@ export function sidebarGroups(
   const elsewhere = [...byProject]
     .filter(([key]) => !loadedKeys.has(key))
     .flatMap(([, list]) => list)
-    .toSorted(byActivity);
+    .toSorted(compare);
 
   return {
     pinned: split(
       rows.filter((row) => row.pinned),
       now,
+      compare,
     ),
     projects: shown.map(({ group }) => group),
     hiddenProjects: groups.length - shown.length,
@@ -111,6 +118,7 @@ export function sidebarGroups(
     chats: split(
       unpinned.filter((row) => row.projectId === null),
       now,
+      compare,
     ),
     elsewhere: {
       active: elsewhere.filter((row) => !row.snoozed),
