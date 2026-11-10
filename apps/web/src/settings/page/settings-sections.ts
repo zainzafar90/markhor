@@ -2,6 +2,7 @@ export const SETTINGS_SECTIONS = [
   { id: "general", label: "General", about: "Defaults for new chats, files and the chat view." },
   { id: "appearance", label: "Appearance", about: "How Markhor looks on this device." },
   { id: "notifications", label: "Notifications", about: "When Markhor tells you a run needs you." },
+  { id: "browser", label: "Browser", about: "How the preview browser opens." },
   { id: "voice", label: "Voice and dictation", about: "Speak to Markhor instead of typing." },
   { id: "desktop", label: "Desktop app", about: "Quit, spelling and a shortcut, on this Mac." },
   { id: "shortcuts", label: "Shortcuts", about: "Every Markhor key." },
@@ -22,7 +23,15 @@ export const SETTINGS_GROUPS: readonly {
 }[] = [
   {
     heading: "Preferences",
-    sections: ["general", "appearance", "notifications", "voice", "shortcuts", "desktop"],
+    sections: [
+      "general",
+      "appearance",
+      "notifications",
+      "voice",
+      "browser",
+      "shortcuts",
+      "desktop",
+    ],
   },
   { heading: "Code", sections: ["worktrees", "agents", "schedules"] },
   { heading: "Connections", sections: ["servers"] },

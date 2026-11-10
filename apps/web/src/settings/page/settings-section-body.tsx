@@ -16,6 +16,10 @@ const Notifications = lazyPane(
   () => import("../sections/notifications-section.tsx"),
   (module) => module.NotificationsSection,
 );
+const Browser = lazyPane(
+  () => import("../sections/browser/browser-section.tsx"),
+  (module) => module.BrowserSection,
+);
 const Voice = lazyPane(
   () => import("../sections/voice-section.tsx"),
   (module) => module.VoiceSection,
@@ -60,6 +64,8 @@ export function SettingsSectionBody(props: {
       return <Appearance />;
     case "notifications":
       return <Notifications />;
+    case "browser":
+      return <Browser />;
     case "voice":
       return <Voice />;
     case "shortcuts":

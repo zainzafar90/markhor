@@ -3,6 +3,7 @@ import { FEEL_APPEARANCE_ROWS, FEEL_GENERAL_ROWS } from "./rows-feel.ts";
 import { W17_ROWS } from "./rows-w17.ts";
 import { DIFF_ROWS } from "./rows/rows-w22.ts";
 import { REST_ROWS } from "./rows/rows-w23-settings.ts";
+import { BROWSER_ROWS } from "./rows/rows-browser.ts";
 import { W24_ROWS } from "./rows/rows-w24-settings.ts";
 import { GENERAL_ROWS } from "./rows-general.ts";
 import {
@@ -26,6 +27,7 @@ export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...DIFF_ROWS,
   ...REST_ROWS,
   ...W24_ROWS,
+  ...BROWSER_ROWS,
   ...SIDEBAR_ROWS,
   ...WEB_SIDEBAR_ROWS,
   ...APPEARANCE_ROWS,
