@@ -138,6 +138,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         worktrees: worktree_ctx(&store, &config.barriers, &folder_locks, &terminals),
         updates: crate::update::service::Updates::open(&config.data_dir)
             .map_err(StartError::Update)?,
+        listen_addr: Default::default(),
         commands: Arc::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),

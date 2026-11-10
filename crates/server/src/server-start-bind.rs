@@ -63,6 +63,10 @@ pub async fn listen(
 
     app.previews.set_server_port(addr.port());
 
+    if app.listen_addr.set(addr).is_err() {
+        tracing::warn!("listener address was already set");
+    }
+
     let agent_tools = crate::mcp::listener::start_listener(app, shutdown.clone()).await?;
     let http = serve_http(listener, router, shutdown);
 

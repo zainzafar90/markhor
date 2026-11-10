@@ -152,6 +152,8 @@ mod timeline {
     pub mod turns;
 }
 
+#[path = "tailnet/tailnet-module.rs"]
+pub mod tailnet;
 #[path = "update/update-module.rs"]
 mod update;
 
