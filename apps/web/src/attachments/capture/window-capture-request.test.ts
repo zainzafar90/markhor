@@ -12,3 +12,14 @@ test("a request reaches a listener until it unsubscribes", () => {
   requestWindowCapture();
   assert.equal(calls, 1);
 });
+
+test("only the first of two listeners takes a request", () => {
+  const calls: string[] = [];
+  const offMain = onWindowCaptureRequest(() => calls.push("main"));
+  const offSide = onWindowCaptureRequest(() => calls.push("side"));
+
+  requestWindowCapture();
+  offMain();
+  offSide();
+  assert.deepEqual(calls, ["main"]);
+});
