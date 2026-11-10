@@ -4,7 +4,9 @@ export const APPEARANCE_ROWS = [
   settingRow("appearance", "Appearance", "theme light dark system mode", async () => {
     const { themeStore } = await import("../../theme/theme-store.ts");
 
-    themeStore.choose({ kind: "system" });
+    const { parseThemeChoice } = await import("../../theme/theme-choice.ts");
+
+    themeStore.choose(parseThemeChoice(null));
 
     return !themeStore.state().unsaved;
   }),

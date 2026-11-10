@@ -35,8 +35,8 @@ test("Shelf reuses list virtualization only past 150 rows", () => {
     }),
     NOW,
   );
-  const small = shelfItems(rows.slice(0, 150));
-  const large = shelfItems(rows);
+  const small = shelfItems(rows.slice(0, 150), "activity");
+  const large = shelfItems(rows, "activity");
 
   assert.equal(small.length, 150);
   assert.equal(virtualizeItems(small.length), false);
@@ -63,4 +63,23 @@ test("a hidden Deck skips chat mapping and sorting", () => {
     },
   });
   assert.equal(deckState(index, slots, NOW, new Map(), false), null);
+});
+
+test("Shelf orders rows by the chat sort setting", () => {
+  const rows = summaryRows(
+    env({
+      chats: [
+        chat("b", null, new Date(NOW - 1000).toISOString()),
+        chat("c", null, new Date(NOW).toISOString()),
+        chat("a", null, new Date(NOW - 2000).toISOString()),
+      ],
+    }),
+    NOW,
+  );
+  const order = (sort: "activity" | "created" | "name"): string[] =>
+    shelfItems(rows, sort).map((item) => (item.kind === "row" ? item.row.id : ""));
+
+  assert.deepEqual(order("activity"), ["c", "b", "a"]);
+  assert.deepEqual(order("name"), ["a", "b", "c"]);
+  assert.deepEqual(order("created"), ["c", "b", "a"]);
 });

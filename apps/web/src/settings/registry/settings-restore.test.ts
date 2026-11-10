@@ -80,3 +80,13 @@ test("wave 12 rows clear their own saved keys", async () => {
     Reflect.deleteProperty(globalThis, "window");
   }
 });
+
+test("Appearance restore picks the fresh-device theme", async () => {
+  const { themeStore } = await import("../../theme/theme-store.ts");
+  const { parseThemeChoice } = await import("../../theme/theme-choice.ts");
+  const { APPEARANCE_ROWS } = await import("./rows-appearance.ts");
+
+  themeStore.choose({ kind: "dark" });
+  await APPEARANCE_ROWS[0]?.reset?.();
+  assert.deepEqual(themeStore.state().choice, parseThemeChoice(null));
+});
