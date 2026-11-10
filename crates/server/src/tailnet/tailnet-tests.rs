@@ -82,6 +82,9 @@ fn serve_fronting_reads_port_443_only() {
     assert_eq!(fronting(other, listen()), Ok(Fronting::Elsewhere));
     assert_eq!(fronting(plain, listen()), Ok(Fronting::Free));
     assert_eq!(fronting("{}", listen()), Ok(Fronting::Free));
+    let alias = r#"{"Web":{"a.ts.net:443":{"Handlers":{"/":{"Proxy":"http://localhost:7420"}}}}}"#;
+
+    assert_eq!(fronting(alias, listen()), Ok(Fronting::Elsewhere));
     assert!(fronting("x", listen()).is_err());
 }
 

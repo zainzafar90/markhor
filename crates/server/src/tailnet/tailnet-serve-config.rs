@@ -25,7 +25,6 @@ pub fn fronting(text: &str, listen: SocketAddr) -> Result<Fronting, String> {
     let json: serde_json::Value =
         serde_json::from_str(text).map_err(|error| format!("unreadable serve status: {error}"))?;
     let ours = local_target(listen);
-    let alias = format!("http://localhost:{}", listen.port());
     let Some(web) = json.get("Web").and_then(|web| web.as_object()) else {
         return Ok(Fronting::Free);
     };
@@ -42,7 +41,7 @@ pub fn fronting(text: &str, listen: SocketAddr) -> Result<Fronting, String> {
             .map(|proxy| proxy.trim_end_matches('/'));
 
         match proxy {
-            Some(proxy) if proxy == ours || proxy == alias => return Ok(Fronting::Ours),
+            Some(proxy) if proxy == ours => return Ok(Fronting::Ours),
             _ => found = Fronting::Elsewhere,
         }
     }
