@@ -86,6 +86,8 @@ pub mod preview_world;
 pub mod process;
 #[path = "test-project-search.rs"]
 pub mod project_search;
+#[path = "test-proof.rs"]
+pub mod proof;
 #[path = "test-pull-requests.rs"]
 pub mod pull_requests;
 #[path = "test-question.rs"]
@@ -148,6 +150,8 @@ pub mod schema_undo_owned_processes;
 pub mod schema_undo_pr_drafts;
 #[path = "test-schema-undo-project-defaults.rs"]
 pub mod schema_undo_project_defaults;
+#[path = "test-schema-undo-proof-keys.rs"]
+pub mod schema_undo_proof_keys;
 #[path = "test-schema-undo-push-owners.rs"]
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]

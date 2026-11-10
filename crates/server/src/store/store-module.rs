@@ -27,6 +27,8 @@ pub mod schema_abandoned;
 pub mod schema_accounts;
 #[path = "store-schema-agent-options.rs"]
 pub mod schema_agent_options;
+#[path = "store-schema-proof-keys.rs"]
+pub mod schema_proof_keys;
 #[path = "store-schema-agent-updates.rs"]
 pub mod schema_agent_updates;
 #[path = "store-schema-auto-resume.rs"]

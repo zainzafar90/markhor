@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_agent_options::V_AGENT_OPTIONS;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_proof_keys::V_PROOF_KEYS;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

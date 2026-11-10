@@ -40,6 +40,14 @@ pub mod pair_terminal_choice;
 pub mod pair_url;
 #[path = "private-file.rs"]
 pub mod private_file;
+#[path = "proof-gate.rs"]
+pub mod proof_gate;
+#[path = "proof-keys.rs"]
+pub mod proof_keys;
+#[path = "proof-replay.rs"]
+pub mod proof_replay;
+#[path = "proof-verify.rs"]
+pub mod proof_verify;
 #[path = "rate-limit.rs"]
 pub mod rate_limit;
 #[path = "rate-limit-keyed.rs"]
@@ -49,6 +57,9 @@ pub mod revoke_cut;
 #[path = "access-token.rs"]
 pub mod token;
 
+#[cfg(test)]
+#[path = "proof-test-signer.rs"]
+mod proof_test_signer;
 #[cfg(test)]
 #[path = "device-rename-boundary-tests.rs"]
 mod rename_boundary_tests;

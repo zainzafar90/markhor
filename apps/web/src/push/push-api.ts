@@ -1,6 +1,7 @@
 import { createHttpCall, json } from "../api/http-call.ts";
 import type { ApiResult } from "../api/api-result.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
+import { withDeviceProof } from "../auth/proof/proof-fetch.ts";
 import { readExact, readUuid } from "../contract/contract-reader.ts";
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import type { PresenceBody } from "./push-presence.ts";
@@ -30,7 +31,7 @@ function readSubscribed(value: unknown): string {
 export function createPushApi(): PushApi {
   const call = createHttpCall(
     { baseUrl: "", token: readStoredToken },
-    globalThis.fetch.bind(globalThis),
+    withDeviceProof(globalThis.fetch.bind(globalThis)),
   );
 
   return {
