@@ -12,6 +12,7 @@ import {
   type Viewed,
 } from "./diff-view/diff-file-actions.tsx";
 
+import { DiffFileMenu } from "./diff-view/menu/diff-file-menu.tsx";
 import { PatchView } from "./diff-view/diff-patch-view.tsx";
 import { patchNote } from "./diff-summary.ts";
 
@@ -48,7 +49,13 @@ export function DiffFileView(props: {
 
   return (
     <section className="diff-file" id={`diff-${file.path}`}>
-      <div className="diff-file-bar">
+      <DiffFileMenu
+        className="diff-file-bar"
+        path={file.path}
+        fileRef={ref}
+        deleted={file.status === "deleted"}
+        viewed={props.viewed}
+      >
         <button
           type="button"
           className="diff-file-head"
@@ -80,7 +87,7 @@ export function DiffFileView(props: {
           </FileLink>
         )}
         {ref && file.status !== "deleted" && <OpenInEditorButton fileRef={ref} />}
-      </div>
+      </DiffFileMenu>
       {props.open && note !== null && <p className="diff-note">{note}</p>}
       {props.open && props.status}
       {props.open && props.top}

@@ -1,7 +1,8 @@
-import { memo, useState, type ReactElement } from "react";
+import { memo, useRef, useState, type ReactElement } from "react";
 
 import "../../styles/rich-image.css";
-import { ModalDialog } from "../../shell/modal-dialog.tsx";
+import { ImageGallery } from "./gallery/rich-image-gallery.tsx";
+import { replyImages, startIndex, type GalleryImage } from "./gallery/rich-image-gallery.ts";
 import { useLocalImage } from "./rich-image-hooks.ts";
 import { LocalMedia } from "../../media/rich-media-view.tsx";
 import { mediaKind } from "../../media/rich-media-rules.ts";
@@ -16,15 +17,23 @@ function altLabel(alt: string): string {
 }
 
 function Shown(props: { src: string; alt: string; onBroken?: () => void }): ReactElement {
-  const [open, setOpen] = useState(false);
+  const [images, setImages] = useState<GalleryImage[] | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  function open(): void {
+    const all = button.current === null ? [] : replyImages(button.current);
+
+    setImages(startIndex(all, props.src) < 0 ? [{ src: props.src, alt: props.alt }] : all);
+  }
 
   return (
     <span className="rich-image">
       <button
+        ref={button}
         type="button"
         className="rich-image-open"
         aria-label={`Open image: ${props.alt || "untitled"}`}
-        onClick={() => setOpen(true)}
+        onClick={open}
       >
         <img
           className="rich-image-img"
@@ -36,10 +45,12 @@ function Shown(props: { src: string; alt: string; onBroken?: () => void }): Reac
           onError={props.onBroken}
         />
       </button>
-      {open && (
-        <ModalDialog title={props.alt || "Image"} onClose={() => setOpen(false)} wide>
-          <img className="image-viewer-image" src={props.src} alt={props.alt} />
-        </ModalDialog>
+      {images !== null && (
+        <ImageGallery
+          images={images}
+          start={Math.max(0, startIndex(images, props.src))}
+          onClose={() => setImages(null)}
+        />
       )}
     </span>
   );
