@@ -22,6 +22,7 @@ impl std::fmt::Debug for PairLink {
 #[derive(Debug, PartialEq, Eq)]
 pub enum DeepLink {
     Chat(ConversationId),
+    NewChat(String),
     Pair(PairLink),
 }
 
@@ -43,7 +44,31 @@ fn pair_link(url: &Url) -> Result<PairLink, String> {
     Ok(PairLink { origin, link })
 }
 
-/* markhor://chat/<uuid> or markhor://pair?link=...; else refused */
+const MAX_PROMPT_CHARS: usize = 4000;
+
+/* markhor://new?prompt=<text>; plain text only, never sent */
+fn new_chat_prompt(url: &Url) -> Result<String, String> {
+    let prompt = url
+        .query_pairs()
+        .find(|(key, _)| key == "prompt")
+        .map(|(_, value)| value.trim().to_owned())
+        .filter(|prompt| !prompt.is_empty())
+        .ok_or_else(|| "the link has no prompt".to_owned())?;
+
+    if prompt.chars().count() > MAX_PROMPT_CHARS {
+        return Err(format!("the prompt is over {MAX_PROMPT_CHARS} characters"));
+    }
+    if prompt
+        .chars()
+        .any(|c| c.is_control() && c != '\n' && c != '\t')
+    {
+        return Err("the prompt must be plain text".to_owned());
+    }
+
+    Ok(prompt)
+}
+
+/* markhor://chat/<uuid>, new?prompt=..., pair?link=...; else refused */
 pub fn parse(link: &str) -> Result<DeepLink, String> {
     let url = Url::parse(link).map_err(|_| "not a link".to_owned())?;
 
@@ -55,8 +80,9 @@ pub fn parse(link: &str) -> Result<DeepLink, String> {
 
     match url.host_str() {
         Some("chat") => chat_id(id).map(DeepLink::Chat),
+        Some("new") if id.is_empty() => new_chat_prompt(&url).map(DeepLink::NewChat),
         Some("pair") => pair_link(&url).map(DeepLink::Pair),
-        _ => Err("only markhor://chat and markhor://pair links are supported".to_owned()),
+        _ => Err("only markhor chat, new and pair links are supported".to_owned()),
     }
 }
 
@@ -69,7 +95,7 @@ mod tests {
         let opened =
             parse("markhor://chat/01A172D9-dc64-743a-a601-c37457ba2e8d").map(|link| match link {
                 DeepLink::Chat(id) => id.to_string(),
-                DeepLink::Pair(_) => String::new(),
+                _ => String::new(),
             });
 
         assert_eq!(
@@ -109,6 +135,39 @@ mod tests {
             let error = parse(link).unwrap_err();
 
             assert!(!error.contains("BARE_SECRET"), "{link}");
+        }
+    }
+
+    fn prompt_of(link: &str) -> Result<String, String> {
+        match parse(link)? {
+            DeepLink::NewChat(prompt) => Ok(prompt),
+            _ => Err("not a prompt link".to_owned()),
+        }
+    }
+
+    #[test]
+    fn a_new_chat_link_carries_its_prompt() {
+        assert_eq!(
+            prompt_of("markhor://new?prompt=fix%20the%20bug%0Aplease"),
+            Ok("fix the bug\nplease".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_bad_prompt_is_refused() {
+        let long = format!("markhor://new?prompt={}", "a".repeat(4001));
+
+        for link in [
+            "markhor://new",
+            "markhor://new?prompt=",
+            "markhor://new?prompt=%20%20",
+            "markhor://new?prompt=a%00b",
+            "markhor://new?prompt=a%1B%5B31mb",
+            "markhor://new/extra?prompt=hi",
+            "https://new?prompt=hi",
+            long.as_str(),
+        ] {
+            assert!(prompt_of(link).is_err(), "{link}");
         }
     }
 

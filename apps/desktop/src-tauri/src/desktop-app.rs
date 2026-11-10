@@ -31,6 +31,7 @@ use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
 use crate::window::menu::{build_menu, refresh_app_menu};
 use crate::window::menu_events::on_menu_event;
+use crate::window::new_chat_link::open_new_chat;
 use crate::window::prefs;
 use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
@@ -56,6 +57,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
         Ok(DeepLink::Chat(id)) => open_chat(app, id),
+        Ok(DeepLink::NewChat(prompt)) => open_new_chat(app, prompt),
         Ok(DeepLink::Pair(pair)) => confirm_pair(app, pair),
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
