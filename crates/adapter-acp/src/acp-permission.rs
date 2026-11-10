@@ -98,13 +98,19 @@ fn summary_of(call: &Value, input: &str, options: &[PermOption]) -> String {
     };
     let offered: Vec<&str> = options.iter().map(|option| option.kind.label()).collect();
     let line = format!("{what}\nAgent options: {}", offered.join(", "));
-    let clean: String = line
+    let clean: Vec<char> = line
         .chars()
         .filter(|c| !c.is_control() || *c == '\n')
-        .take(SUMMARY_CAP)
         .collect();
 
-    clean
+    /* the server masks a secret cut here */
+    match clean.len() > SUMMARY_CAP {
+        true => clean[..SUMMARY_CAP - 1]
+            .iter()
+            .chain(['…'].iter())
+            .collect(),
+        false => clean.into_iter().collect(),
+    }
 }
 
 /* allow once before always; never widen */
