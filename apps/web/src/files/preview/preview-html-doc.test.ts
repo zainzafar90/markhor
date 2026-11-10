@@ -77,3 +77,18 @@ test("scripts off: links, areas and refresh cannot navigate the frame", () => {
 test("scripts on: file links are left alone", () => {
   assert.ok(frame(true, '<a href="https://x">x</a>').srcdoc.includes('<a href="https://x">'));
 });
+
+test("unterminated tags scan in linear time", () => {
+  const text = "<a ".repeat(HTML_PREVIEW_MAX_CHARS / 3);
+  const started = performance.now();
+
+  frame(false, text);
+
+  assert.ok(performance.now() - started < 200);
+});
+
+test("a tag hidden inside an unterminated quote is still rewritten", () => {
+  const { srcdoc } = frame(false, '<a "x <a href=y>');
+
+  assert.ok(!/(?<![\w-])href\s*=/i.test(srcdoc.slice(30)), srcdoc);
+});

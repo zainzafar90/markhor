@@ -19,6 +19,7 @@ export function TerminalTabStrip(props: {
   onClose(terminalId: string): void;
   onShowDevices(): void;
   canSplit: boolean;
+  splitPending: boolean;
   splitting: boolean;
   onSplit(): void;
 }): ReactElement {
@@ -89,6 +90,7 @@ export function TerminalTabStrip(props: {
               className="icon-button terminal-split-button"
               aria-label={props.splitting ? "Unsplit terminal" : "Split terminal"}
               aria-pressed={props.splitting}
+              disabled={props.splitPending}
               onClick={props.onSplit}
             >
               <SplitIcon size={16} />
