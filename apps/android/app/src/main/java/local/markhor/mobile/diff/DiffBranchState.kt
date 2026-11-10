@@ -1,0 +1,57 @@
+package local.markhor.mobile.diff
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.chat.failureMessage
+import local.markhor.mobile.servers.ChatRef
+
+/* owned by the sheet; lists load once per open */
+class DiffBranchState(
+    private val model: MarkhorModel,
+    private val ref: ChatRef,
+    private val scope: CoroutineScope,
+    private val onChanged: suspend () -> Unit,
+) {
+    var open by mutableStateOf(false)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+    var names by mutableStateOf<List<String>>(emptyList())
+        private set
+    var notice by mutableStateOf<String?>(null)
+        private set
+    var problem by mutableStateOf<String?>(null)
+        private set
+    var newName by mutableStateOf("")
+
+    fun toggle() {
+        if (busy) return
+        open = !open
+        problem = null
+        if (open) scope.launch { fetch() }
+    }
+
+    fun run(step: BranchStep) {
+        if (busy) return
+        scope.launch {
+            busy = true; notice = null; problem = null
+            model.sendBranch(ref, step).onSuccess {
+                notice = branchNotice(it, step)
+                open = false
+                newName = ""
+                onChanged()
+            }.onFailure { problem = failureMessage(it) }
+            busy = false
+        }
+    }
+
+    private suspend fun fetch() {
+        busy = true
+        model.loadBranches(ref).onSuccess { names = it.branches }.onFailure { problem = failureMessage(it) }
+        busy = false
+    }
+}
