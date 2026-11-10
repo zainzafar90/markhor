@@ -36,6 +36,11 @@ pub mod failure;
 pub mod gh;
 #[path = "pull-request-gitlab.rs"]
 pub mod gitlab;
+#[path = "pull-request-gitlab-approvals.rs"]
+pub mod gitlab_approvals;
+#[cfg(test)]
+#[path = "pull-request-gitlab-approvals-tests.rs"]
+mod gitlab_approvals_tests;
 #[path = "pull-request-gitlab-args.rs"]
 pub mod gitlab_args;
 #[path = "pull-request-gitlab-checks.rs"]
