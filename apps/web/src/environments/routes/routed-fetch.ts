@@ -83,9 +83,13 @@ function watchBody(response: Response, onFail: () => void): Response {
     cancel: (reason) => reader.cancel(reason),
   });
 
-  return new Response(body, {
+  const wrapped = new Response(body, {
     status: response.status,
     statusText: response.statusText,
     headers: response.headers,
   });
+
+  Object.defineProperty(wrapped, "url", { value: response.url });
+  Object.defineProperty(wrapped, "redirected", { value: response.redirected });
+  return wrapped;
 }

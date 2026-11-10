@@ -121,3 +121,19 @@ test("a body that fails after headers moves the next request elsewhere", async (
   assert.equal(await (await routed(`${A}/v1/two`)).text(), "{}");
   assert.deepEqual(calls, [`${B}/v1/two`]);
 });
+
+test("a wrapped response keeps its url and redirected flag", async () => {
+  const book: RouteBook = { primary: A, routes: () => [A], last: () => undefined, used: () => {} };
+  const inner = (() => {
+    const response = new Response("{}", { status: 200 });
+
+    Object.defineProperty(response, "url", { value: `${A}/final` });
+    Object.defineProperty(response, "redirected", { value: true });
+
+    return Promise.resolve(response);
+  }) as unknown as typeof fetch;
+  const response = await routedFetch(book, inner)(`${A}/v1/one`);
+
+  assert.equal(response.url, `${A}/final`);
+  assert.equal(response.redirected, true);
+});

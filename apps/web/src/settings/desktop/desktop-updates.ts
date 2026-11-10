@@ -57,6 +57,11 @@ export function updateAction(state: UpdateState): "check" | "install" | "restart
   }
 }
 
+/* refresh must not undo work in flight */
+export function keepBusy(prev: UpdateState | null, next: UpdateState): UpdateState {
+  return prev?.kind === "checking" || prev?.kind === "downloading" ? prev : next;
+}
+
 export const ACTION_LABEL = {
   check: "Check for updates",
   install: "Download and install",

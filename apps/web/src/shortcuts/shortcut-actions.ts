@@ -38,6 +38,7 @@ export type ActionId =
   | "panel.details"
   | "panel.reopen"
   | "panel.terminal"
+  | "terminal.split"
   | "panel.diff"
   | "panel.preview"
   | "panel.files"
@@ -98,6 +99,7 @@ export const ACTIONS: readonly Action[] = [
   press("panel.details", "Details panel", "Panels", "global", "Mod+I"),
   press("panel.reopen", "Reopen closed panel", "Panels", "global", "Mod+Alt+R"),
   press("panel.terminal", "Toggle terminal", "Panels", "global", "Ctrl+Backquote"),
+  press("terminal.split", "Split terminal", "Panels", "global", "Mod+Alt+T"),
   press("panel.diff", "Toggle diff", "Panels", "global", "Mod+Alt+C"),
   press("panel.preview", "Toggle preview", "Panels", "global", "Mod+Alt+P"),
   press("panel.files", "Toggle files", "Panels", "global", "Mod+Alt+E"),

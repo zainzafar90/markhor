@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { updateAction, updateNote, updatesPart } from "./desktop-updates.ts";
+import { keepBusy, updateAction, updateNote, updatesPart } from "./desktop-updates.ts";
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, "window");
@@ -26,4 +26,16 @@ test("notes name the version and the plain reason", () => {
   assert.match(updateNote({ kind: "available", version: "2", notes: "Fixes." }), /2 is available/);
   assert.equal(updateNote({ kind: "failed", reason: "Offline." }), "Offline.");
   assert.match(updateNote({ kind: "not_set_up" }), /not set up/);
+});
+
+test("a refresh replaces idle states but not a check or download in flight", () => {
+  const next = { kind: "up_to_date" } as const;
+
+  assert.equal(keepBusy(null, next), next);
+  assert.equal(keepBusy({ kind: "failed", reason: "x" }, next), next);
+  assert.deepEqual(keepBusy({ kind: "checking" }, next), { kind: "checking" });
+  assert.deepEqual(keepBusy({ kind: "downloading", version: "2" }, next), {
+    kind: "downloading",
+    version: "2",
+  });
 });
