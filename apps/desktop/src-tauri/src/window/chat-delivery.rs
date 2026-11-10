@@ -23,7 +23,7 @@ impl Loading {
     }
 }
 
-/* the newest link wins: the older one is dropped */
+/* newest link wins, older one dropped */
 pub fn hold_chat(inner: &mut Inner, id: String) {
     hold_latest(&mut inner.pending_chat, &mut inner.pending_prompt, id);
 }
