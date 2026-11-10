@@ -2,8 +2,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::access::private_file::read_private_json;
+use crate::store::lock::lock_data_dir;
 use crate::store::open::DATABASE_FILE;
-use crate::store::restore::restore_database;
+use crate::store::restore::restore_locked;
 use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary};
 use crate::update::service::UPDATE_DIR;
 
@@ -29,6 +30,8 @@ fn remove_staged(path: &Path) {
 
 /* database first: a newer binary migrates forward */
 pub fn roll_back(data_dir: &Path) -> Result<String, String> {
+    let held = lock_data_dir(data_dir)
+        .map_err(|error| format!("{error}; stop that server before rolling back"))?;
     let kept_dir = data_dir.join(UPDATE_DIR).join(KEPT_DIR);
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?
         .ok_or("no previous version is kept; nothing to roll back")?;
@@ -38,7 +41,7 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
 
     copy_binary(&kept_dir.join(KEPT_BINARY), &staged)?;
 
-    let restored = match restore_database(data_dir, &kept_dir.join(DATABASE_FILE)) {
+    let restored = match restore_locked(data_dir, &kept_dir.join(DATABASE_FILE), &held) {
         Ok(restored) => restored,
         Err(error) => {
             remove_staged(&staged);

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OpenFlags};
 
-use crate::store::lock::lock_data_dir;
+use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE, inspect, read_only_flags};
 use crate::store::restore_stage::stage_restore;
 
@@ -19,8 +19,18 @@ pub fn restore_database(data_dir: &Path, from: &Path) -> Result<RestoreReport, S
     fs::create_dir_all(data_dir)
         .map_err(|error| format!("cannot create {}: {error}", data_dir.display()))?;
 
-    let _lock = lock_data_dir(data_dir)
+    let lock = lock_data_dir(data_dir)
         .map_err(|error| format!("{error}; stop that server before restoring"))?;
+
+    restore_locked(data_dir, from, &lock)
+}
+
+/* the live file is replaced, never absent */
+pub fn restore_locked(
+    data_dir: &Path,
+    from: &Path,
+    _held: &DataDirLock,
+) -> Result<RestoreReport, String> {
     let current = data_dir.join(DATABASE_FILE);
 
     refuse_split_files(from, &current)?;
