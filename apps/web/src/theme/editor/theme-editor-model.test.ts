@@ -9,6 +9,7 @@ import {
   pickerValue,
   roleGroups,
   setRole,
+  startTheme,
   withAlpha,
 } from "./theme-editor-model.ts";
 import { THEME_ROLES } from "../theme-roles.ts";
