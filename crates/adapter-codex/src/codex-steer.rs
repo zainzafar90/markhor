@@ -98,7 +98,7 @@ impl Driver {
         self.send_steers().await
     }
 
-    /* a full stdin refuses this steer and the ones behind it */
+    /* full stdin refuses this steer and later ones */
     async fn refuse_waiting(
         &mut self,
         first: SteerInput,
