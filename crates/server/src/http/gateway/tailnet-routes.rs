@@ -9,9 +9,9 @@ use markhor_contract::reply::ErrorCode;
 use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::server_app::App;
-use crate::tailnet::cli::Tailscale;
-use crate::tailnet::service;
+use crate::tailnet::app::{loopback_router, serving, tailscale};
 use crate::tailnet::state::TailnetHttps;
+use crate::tailnet::switch::{settle, switch_off, switch_on};
 
 pub fn tailnet_router() -> Router<Arc<App>> {
     Router::new()
@@ -32,17 +32,13 @@ fn owner_listen(app: &App, asker: &DeviceOwner) -> Result<SocketAddr, ApiError> 
         ));
     }
 
-    app.listen_addr.get().copied().ok_or_else(|| {
+    app.listening.addr.get().copied().ok_or_else(|| {
         ApiError::new(
             Some(app.environment_id()),
             ErrorCode::Unsupported,
             "the server address is not known yet; try again",
         )
     })
-}
-
-fn tailscale() -> Option<Tailscale> {
-    Tailscale::find(std::env::var_os("PATH").as_deref())
 }
 
 fn changed(
@@ -59,8 +55,14 @@ async fn get_https(
     Extension(asker): Extension<DeviceOwner>,
 ) -> Result<Json<TailnetHttps>, ApiError> {
     let listen = owner_listen(&app, &asker)?;
+    let tailscale = tailscale();
+    let mut slot = app.listening.slot().await;
+    let state = settle(&mut slot, serving(&app, tailscale.as_ref(), listen), || {
+        loopback_router(&app)
+    })
+    .await;
 
-    Ok(Json(service::read(tailscale().as_ref(), listen).await))
+    Ok(Json(state))
 }
 
 async fn post_on(
@@ -68,7 +70,12 @@ async fn post_on(
     Extension(asker): Extension<DeviceOwner>,
 ) -> Result<Json<TailnetHttps>, ApiError> {
     let listen = owner_listen(&app, &asker)?;
-    let result = service::turn_on(tailscale().as_ref(), listen).await;
+    let tailscale = tailscale();
+    let mut slot = app.listening.slot().await;
+    let result = switch_on(&mut slot, serving(&app, tailscale.as_ref(), listen), || {
+        loopback_router(&app)
+    })
+    .await;
 
     tracing::info!(
         by = asker.label(),
@@ -84,7 +91,9 @@ async fn post_off(
     Extension(asker): Extension<DeviceOwner>,
 ) -> Result<Json<TailnetHttps>, ApiError> {
     let listen = owner_listen(&app, &asker)?;
-    let result = service::turn_off(tailscale().as_ref(), listen).await;
+    let tailscale = tailscale();
+    let mut slot = app.listening.slot().await;
+    let result = switch_off(&mut slot, serving(&app, tailscale.as_ref(), listen)).await;
 
     tracing::info!(
         by = asker.label(),

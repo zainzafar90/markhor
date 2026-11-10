@@ -63,9 +63,20 @@ pub async fn listen(
 
     app.previews.set_server_port(addr.port());
 
-    if app.listen_addr.set(addr).is_err() {
+    if app.listening.addr.set(addr).is_err() {
         tracing::warn!("listener address was already set");
     }
+
+    let site = crate::tailnet::loopback::Site {
+        web_dir: config.web_dir,
+        origins: config.origins,
+    };
+
+    if app.listening.site.set(site).is_err() {
+        tracing::warn!("listener site was already set");
+    }
+
+    crate::tailnet::app::restore_at_boot(&app, addr);
 
     let agent_tools = crate::mcp::listener::start_listener(app, shutdown.clone()).await?;
     let http = serve_http(listener, router, shutdown);
