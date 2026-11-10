@@ -37,8 +37,8 @@ export function useFolderLinks(
       readImage: (image) => api.readImage(conversationId, image, rootId),
       readMedia: (media) => api.readMedia(conversationId, media, rootId),
       openViewer: (ref) => outer.openViewer(inRoot(ref)),
-      openEditor: (ref) =>
-        rootId === null ? outer.openEditor(ref) : outer.openViewer(inRoot(ref)),
+      openEditor: (ref, editor) =>
+        rootId === null ? outer.openEditor(ref, editor) : outer.openViewer(inRoot(ref)),
     };
   }, [outer, files, root, folder, api, conversationId, rootId]);
 }

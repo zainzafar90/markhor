@@ -5,7 +5,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { shellPart } from "../shell/shell-bridge.ts";
 import { readEditor, siteFor } from "./editor-preferences.ts";
 import { checkInsideFolder } from "./editor-gate.ts";
-import { editorUrl } from "./editor-url.ts";
+import { editorUrl, type EditorId } from "./editor-url.ts";
 import { refLabel, type FileRef } from "./file-link-scan.ts";
 
 export type EditorOpenInput = {
@@ -13,6 +13,8 @@ export type EditorOpenInput = {
   /* null until the file list loads */
   root: string | null;
   ref: FileRef;
+  /* picked once; saved choice stays */
+  editor?: EditorId;
   storage: SettingStorage | null;
   read(path: string): Promise<ApiResult<FileText>>;
   navigate(url: string): void;
@@ -33,7 +35,7 @@ export async function openFileInEditor(input: EditorOpenInput): Promise<string |
     return "Still loading the file list. Try again in a moment.";
   }
 
-  const editor = readEditor(storage);
+  const editor = input.editor ?? readEditor(storage);
 
   if (editor === "none") {
     return copyPath(input, root, "");
