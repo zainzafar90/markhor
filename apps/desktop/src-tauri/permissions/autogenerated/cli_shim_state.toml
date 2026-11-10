@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cli-shim-state"
+description = "Enables the cli_shim_state command without any pre-configured scope."
+commands.allow = ["cli_shim_state"]
+
+[[permission]]
+identifier = "deny-cli-shim-state"
+description = "Denies the cli_shim_state command without any pre-configured scope."
+commands.deny = ["cli_shim_state"]

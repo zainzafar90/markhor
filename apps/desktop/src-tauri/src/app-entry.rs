@@ -148,6 +148,10 @@ mod window {
     pub mod actions;
     #[path = "chat-delivery.rs"]
     pub mod chat_delivery;
+    #[path = "cli-shim-commands.rs"]
+    pub mod cli_shim;
+    #[path = "cli-shim-plan.rs"]
+    pub mod cli_shim_plan;
     #[path = "page-commands.rs"]
     pub mod commands;
     #[path = "editor-bridge.rs"]
