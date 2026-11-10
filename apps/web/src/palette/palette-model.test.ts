@@ -79,6 +79,7 @@ test("typing: chats, projects, actions, settings, then message hits last", () =>
   assert.deepEqual(ids(paletteSections("root", "queue", sources(), CONTEXT)), [
     "chats",
     "projects",
+    "settings",
     "hits",
   ]);
   assert.deepEqual(ids(paletteSections("root", "theme", sources([]), CONTEXT)), [
