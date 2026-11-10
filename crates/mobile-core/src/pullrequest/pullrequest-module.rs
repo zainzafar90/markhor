@@ -6,3 +6,5 @@ pub mod pullrequest_failure;
 pub mod pullrequest_records;
 #[path = "pullrequest-session.rs"]
 pub mod pullrequest_session;
+#[path = "pullrequest-stack.rs"]
+pub mod pullrequest_stack;

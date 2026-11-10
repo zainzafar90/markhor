@@ -2,6 +2,7 @@ package local.markhor.mobile.pullrequest
 
 import local.markhor.mobile.core.PullRequestChecks
 import local.markhor.mobile.core.PullRequestRow
+import local.markhor.mobile.core.PullRequestStackPlace
 import local.markhor.mobile.core.PullRequestState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,7 +10,13 @@ import org.junit.Test
 
 class PullRequestTextTest {
     private fun row(author: String, checks: PullRequestChecks?) =
-        PullRequestRow(12uL, "https://github.com/a/b/pull/12", "Fix", author, PullRequestState.DRAFT, checks)
+        PullRequestRow(12uL, "https://github.com/a/b/pull/12", "Fix", author, PullRequestState.DRAFT, checks, null)
+
+    @Test
+    fun stackNamesTheOrder() {
+        assertEquals("Stack 2 of 3", stackText(PullRequestStackPlace(2u, 3u)))
+        assertNull(stackText(null))
+    }
 
     @Test
     fun statesReadInPlainWords() {

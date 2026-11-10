@@ -111,7 +111,7 @@ struct PullRequestRowView: View {
     }
 
     private var detail: String {
-        [PullRequestText.byline(row), PullRequestText.state(row.state), PullRequestText.checks(row.checks)]
+        [PullRequestText.byline(row), PullRequestText.state(row.state), PullRequestText.checks(row.checks), PullRequestText.stack(row.stack)]
             .compactMap { $0 }
             .joined(separator: " \u{00B7} ")
     }

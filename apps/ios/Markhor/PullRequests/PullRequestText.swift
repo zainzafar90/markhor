@@ -19,6 +19,11 @@ enum PullRequestText {
         }
     }
 
+    /* "Stack 2 of 3" */
+    static func stack(_ place: PullRequestStackPlace?) -> String? {
+        place.map { "Stack \($0.position) of \($0.total)" }
+    }
+
     /* "#12 by sam" */
     static func byline(_ row: PullRequestRow) -> String {
         row.author.isEmpty ? "#\(row.number)" : "#\(row.number) by \(row.author)"

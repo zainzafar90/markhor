@@ -1,6 +1,8 @@
 use markhor_contract::git_status::{ChecksSummary, PrState};
 use markhor_contract::pull_request_list::{PrList, PrListRow};
 
+use crate::pullrequest::pullrequest_stack::{PullRequestStackPlace, place_of};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum PullRequestState {
     Open,
@@ -25,6 +27,8 @@ pub struct PullRequestRow {
     pub state: PullRequestState,
     /* none when unknown or repo has none */
     pub checks: Option<PullRequestChecks>,
+    /* none when not stacked */
+    pub stack: Option<PullRequestStackPlace>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -68,16 +72,25 @@ impl From<PrListRow> for PullRequestRow {
             author: row.author,
             state,
             checks: checks_of(row.checks),
+            stack: None,
         }
     }
 }
 
 impl From<PrList> for PullRequestList {
     fn from(list: PrList) -> Self {
+        let stacks = list.stacks;
+        let rows = list.rows.into_iter().map(|row| {
+            let mut row = PullRequestRow::from(row);
+
+            row.stack = place_of(&stacks, row.number);
+            row
+        });
+
         Self {
             repo: list.repo,
             next_cursor: list.next_cursor,
-            rows: list.rows.into_iter().map(Into::into).collect(),
+            rows: rows.collect(),
         }
     }
 }

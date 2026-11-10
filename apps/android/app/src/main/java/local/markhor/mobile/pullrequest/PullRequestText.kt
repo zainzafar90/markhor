@@ -2,6 +2,7 @@ package local.markhor.mobile.pullrequest
 
 import local.markhor.mobile.core.PullRequestChecks
 import local.markhor.mobile.core.PullRequestRow
+import local.markhor.mobile.core.PullRequestStackPlace
 import local.markhor.mobile.core.PullRequestState
 
 fun stateText(state: PullRequestState): String = when (state) {
@@ -18,9 +19,12 @@ fun checksText(checks: PullRequestChecks?): String? = when (checks) {
     null -> null
 }
 
+/* "Stack 2 of 3" */
+fun stackText(place: PullRequestStackPlace?): String? = place?.let { "Stack ${it.position} of ${it.total}" }
+
 /* "#12 by sam" */
 fun bylineText(number: ULong, author: String): String =
     if (author.isEmpty()) "#$number" else "#$number by $author"
 
 fun detailText(row: PullRequestRow): String =
-    listOfNotNull(bylineText(row.number, row.author), stateText(row.state), checksText(row.checks)).joinToString(" · ")
+    listOfNotNull(bylineText(row.number, row.author), stateText(row.state), checksText(row.checks), stackText(row.stack)).joinToString(" · ")
