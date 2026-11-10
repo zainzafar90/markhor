@@ -35,3 +35,21 @@ test("a stored home is read back and a bad one reads as none", () => {
   assert.equal(readHome(storage), null);
   assert.equal(readHome(null), null);
 });
+
+test("an address that outgrows the cap once stored is refused", () => {
+  const input = `3000/${"a".repeat(194)}`;
+
+  assert.equal(input.length <= 200, true);
+  assert.equal(checkHome(input).kind, "invalid");
+
+  const ok = checkHome("3000/short");
+
+  assert.equal(ok.kind, "ok");
+
+  if (ok.kind === "ok") {
+    const storage = memoryStorage();
+
+    storage.setItem("markhor.preview.home", homeText(ok.stop));
+    assert.deepEqual(readHome(storage), ok.stop);
+  }
+});

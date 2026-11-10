@@ -40,7 +40,13 @@ export function checkHome(input: string): HomeCheck {
     return { kind: "invalid", reason: "Add a port, such as 3000." };
   }
 
-  return { kind: "ok", stop: { port: parsed.port, path: parsed.path } };
+  const stop = { port: parsed.port, path: parsed.path };
+
+  if (homeText(stop).length > MAX_LENGTH) {
+    return { kind: "invalid", reason: "That address is too long." };
+  }
+
+  return { kind: "ok", stop };
 }
 
 export function homeText(stop: HomeStop): string {
