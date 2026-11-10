@@ -4,6 +4,7 @@ import { CaretIcon } from "../art/icon.tsx";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
 import { useLongPress } from "../ui/use-long-press.ts";
 import type { TreeNode } from "./file-tree-build.ts";
+import { writeMentionDrag } from "../composer/mention/mention-drag.ts";
 import { splitName } from "./file-tree-name.ts";
 
 const INDENT_PX = 14;
@@ -45,6 +46,8 @@ export function FileTreeRow(props: RowProps): ReactElement {
       data-active={props.active}
       data-kind={node.kind}
       className="file-tree-row"
+      draggable
+      onDragStart={(event) => writeMentionDrag(event.dataTransfer, node.path, node.kind === "dir")}
       style={{
         height: props.height,
         transform: `translateY(${props.top}px)`,

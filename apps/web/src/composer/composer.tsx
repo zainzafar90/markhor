@@ -1,4 +1,4 @@
-import { useId, useRef, type FormEvent, type ReactElement } from "react";
+import { useId, useRef, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
@@ -36,6 +36,7 @@ import { listEnter } from "./list/composer-list-keys.ts";
 import { usePasteToFocus } from "./paste/composer-paste-focus.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
+import { useMentionDrop } from "./mention/use-mention-drop.ts";
 import { ComposerNotices } from "./notices/composer-notices.tsx";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
@@ -66,8 +67,9 @@ export function Composer(props: {
   const controls = useChatControls(props.conversationId, props.controls);
   const history = usePromptHistory(props.store, draft);
   const stash = useComposerStash(draft, props.conversationId);
-  const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
+  const drop = useMentionDrop(props.conversationId, intake);
+  const tiles = useStagedTiles(props.conversationId);
   const [imagesAsFiles, setImagesAsFiles] = useImagesAsFiles(props.conversationId);
   const chatGroup = useChatGroup({
     store: props.store,
@@ -101,8 +103,8 @@ export function Composer(props: {
     planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
   usePasteToFocus(input, intake);
-  const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
-  const shownError = submit.error ?? settingError ?? handoff.agent.failure;
+  const failure = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
+  const shownError = submit.error ?? failure ?? handoff.agent.failure;
   const onKeyDown = useComposerKeyDown({
     draft,
     menu,
@@ -112,11 +114,6 @@ export function Composer(props: {
     running: desktop && activeRunId !== null,
     stop: submit.stop,
   });
-
-  function send(event: FormEvent): void {
-    event.preventDefault();
-    submit.submit(false);
-  }
 
   return (
     <ChatGroupContext.Provider value={chatGroup}>
@@ -131,11 +128,14 @@ export function Composer(props: {
       />
       <form
         ref={form}
-        className={intake.dragging ? "composer composer-dropping" : "composer"}
+        className={drop.dragging ? "composer composer-dropping" : "composer"}
         data-testid="composer"
-        onSubmit={send}
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit.submit(false);
+        }}
         onMouseDown={(event) => focusOnChrome(event, input)}
-        {...intake.drop}
+        {...drop.drop}
       >
         <HandoffChip chip={handoff.chip} />
         <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />

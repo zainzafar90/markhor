@@ -1,5 +1,7 @@
 import type { ClipboardEvent, KeyboardEvent, ReactElement, RefObject } from "react";
 
+import { CodeLanguagePicker } from "./code-block/code-language-picker.tsx";
+import { MentionChips } from "./mention/mention-chips.tsx";
 import type { ComposerMenu } from "./menu/use-composer-menu.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
@@ -42,6 +44,8 @@ export function ComposerInput(props: {
         onPaste={props.onPaste}
         onKeyDown={props.onKeyDown}
       />
+      <CodeLanguagePicker draft={draft} />
+      <MentionChips draft={draft} />
     </div>
   );
 }
