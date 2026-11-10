@@ -30,6 +30,14 @@ suspend fun MarkhorModel.uploadForNewChat(
 suspend fun MarkhorModel.removeNewChatFile(server: ServerBinding, chat: String, id: String): Result<Unit> =
     call("remove new chat file", server) { client -> client.openChat(chat, server.ticket).removeAttachment(id) }
 
+/* archives an unused staged chat */
+fun dropStagedChat(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, used: String?) {
+    val chat = state.files.takeHome() ?: return
+    val server = state.server
+
+    scope.launch { model.call("drop staged chat", server) { it.dropStagedChat(chat, used, server.ticket) } }
+}
+
 fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget {
     val files = state.files
 

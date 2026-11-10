@@ -39,6 +39,7 @@ struct NewChatSheet: View {
         } message: {
             Text(viewModel.baseNote ?? "")
         }
+        .onDisappear { viewModel.leave() }
         .task(id: viewModel.serverId) {
             await viewModel.awaitAgents()
         }

@@ -64,6 +64,8 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
 
                 val note = model.client(now.input.serverId)?.takeBaseNote(now.chatId)
 
+                dropStagedChat(model, state, starter.scope, now.chatId)
+
                 state.created(ChatRef(now.input.serverId, now.chatId), note)?.let(onCreated)
             }
             is StartPhase.Failed -> {
@@ -128,7 +130,12 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         }
     }
 
-    val close = { starter.orphan(); onClose() }
+    val close = {
+        if (phase !is StartPhase.Running) dropStagedChat(model, state, starter.scope, null)
+
+        starter.orphan()
+        onClose()
+    }
 
     ZSheet(onDismiss = close) {
         SheetHeader("New chat", null, close)

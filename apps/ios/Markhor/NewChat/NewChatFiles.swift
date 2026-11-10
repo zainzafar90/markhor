@@ -70,6 +70,24 @@ final class NewChatFiles: ObservableObject {
         return (try await uploadPicked(item, core: core), chat)
     }
 
+    func discard(keeping used: String?) {
+        guard let home else {
+            return
+        }
+
+        self.home = nil
+        staged = []
+
+        Task { [model] in
+            do {
+                try await model.client(for: home.server, ticket: home.ticket)
+                    .dropStagedChat(staged: home.chat, used: used, ticket: home.ticket)
+            } catch {
+                CoreLog.failed("new-chat-drop-staged", error)
+            }
+        }
+    }
+
     func unstage(_ id: String, onProblem: @escaping (String) -> Void) {
         staged.removeAll { $0.id == id }
 

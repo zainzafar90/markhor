@@ -35,7 +35,7 @@ val StartPhase.input: StartInput?
     }
 
 /* outlives the sheet; rotation cannot double-start */
-class NewChatStarter(private val scope: CoroutineScope, private val openChat: (ChatRef) -> Unit) {
+class NewChatStarter(val scope: CoroutineScope, private val openChat: (ChatRef) -> Unit) {
     private val state = MutableStateFlow<StartPhase>(StartPhase.Idle)
     private var orphaned = false
 

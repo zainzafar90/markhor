@@ -41,4 +41,17 @@ class NewChatFilesTest {
         assertNull(files.finish(9, Result.success("x")))
         assertTrue(files.staged.isEmpty())
     }
+
+    @Test
+    fun takingTheHomeClearsTheChipsSoAPlainSendIsFree() {
+        val files = NewChatFiles()
+
+        files.stage(Staged(1, "a.png", null))
+        files.finish(1, Result.success("file-1"))
+        files.home = "chat-1"
+
+        assertEquals("chat-1", files.takeHome())
+        assertTrue(files.readyIds.isEmpty())
+        assertNull(files.takeHome())
+    }
 }

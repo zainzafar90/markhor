@@ -46,6 +46,10 @@ impl Memo {
         chat
     }
 
+    pub fn clear_staged(&mut self, chat: ConversationId) {
+        self.staged.take_if(|(_, held)| *held == chat);
+    }
+
     pub fn has_staged(&self) -> bool {
         self.staged.is_some()
     }
