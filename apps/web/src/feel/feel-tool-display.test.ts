@@ -39,6 +39,16 @@ const BLOCKS = new Map<string, Block>([
 ]);
 const ORDER = ["ok", "bad", "live", "plan", "t"];
 
+test("hide successful keeps the block Find shows", () => {
+  assert.deepEqual(visibleOrder(ORDER, BLOCKS, "hide-successful", "ok"), [
+    "ok",
+    "bad",
+    "live",
+    "plan",
+    "t",
+  ]);
+});
+
 test("show all returns the same array", () => {
   assert.equal(visibleOrder(ORDER, BLOCKS, "all"), ORDER);
 });

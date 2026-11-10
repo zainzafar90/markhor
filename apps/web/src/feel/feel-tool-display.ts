@@ -23,12 +23,14 @@ export function visibleOrder(
   order: readonly string[],
   lookup: Lookup,
   mode: ToolDisplay,
+  /* the block Find is showing stays */
+  keep: string | null = null,
 ): readonly string[] {
   if (mode === "all") {
     return order;
   }
 
-  return order.filter((id) => !hidden(lookup.get(id), mode));
+  return order.filter((id) => id === keep || !hidden(lookup.get(id), mode));
 }
 
 export function sameIds(one: readonly string[], two: readonly string[]): boolean {

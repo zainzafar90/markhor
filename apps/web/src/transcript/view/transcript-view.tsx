@@ -93,7 +93,7 @@ export function TranscriptView(props: {
   trailing?: ReactNode;
 }): ReactElement {
   const { store, find } = props;
-  const order = useToolDisplayOrder(store, useBlockOrder(store));
+  const order = useToolDisplayOrder(store, useBlockOrder(store), find);
   const phase = useTranscriptPhase(store);
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
