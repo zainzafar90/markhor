@@ -10,6 +10,8 @@ pub mod copy;
 pub mod document;
 #[path = "attachment-document-entity.rs"]
 pub mod document_entity;
+#[path = "attachment-file-note.rs"]
+pub mod file_note;
 #[path = "attachment-files.rs"]
 pub mod files;
 #[path = "attachment-input.rs"]

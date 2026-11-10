@@ -52,5 +52,7 @@ pub mod state;
 pub mod steps;
 #[path = "handoff-switch.rs"]
 pub mod switch;
+#[path = "handoff-switch-pick.rs"]
+mod switch_pick;
 #[path = "handoff-turns.rs"]
 pub mod turns;

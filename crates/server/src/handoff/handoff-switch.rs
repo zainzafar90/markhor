@@ -5,19 +5,16 @@ use markhor_contract::ids::{ConversationId, NativeSessionId};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::Connection;
 
-use crate::account::store::require_active;
 use crate::adapter_select::Adapters;
 use crate::command::active::active_run;
-use crate::conversation::acp::acp_choice;
-use crate::conversation::controls::valid_effort;
-use crate::conversation::settings::valid_model_name;
 use crate::conversation::settings_options::save_options;
 use crate::conversation::settings_stored::stored_settings;
 use crate::handoff::apply::apply_switched;
 use crate::handoff::key::AgentKey;
-use crate::handoff::plan::{Pick, Plan, PlanInput, plan_switch};
+use crate::handoff::plan::{Plan, PlanInput, plan_switch};
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::{ChatAgent, has_history, read_agent};
+use crate::handoff::switch_pick::validated;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::rewind::turns::last_shown_ordinal;
@@ -34,53 +31,6 @@ fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     }
 
     Ok(())
-}
-
-/* account must be live and belong to agent */
-fn require_account(conn: &Connection, request: &SwitchAgentRequest) -> Result<(), OpError> {
-    let Some(id) = request.account else {
-        return Ok(());
-    };
-    let row = require_active(conn, id)?;
-
-    if row.harness != request.harness {
-        return Err(OpError::invalid(format!(
-            "{} is an account of {}, not {}",
-            row.label,
-            row.harness.as_str(),
-            request.harness.as_str()
-        )));
-    }
-
-    Ok(())
-}
-
-fn validated(
-    conn: &Connection,
-    request: &SwitchAgentRequest,
-    adapters: &Adapters,
-) -> Result<Pick, OpError> {
-    if adapters.get(request.harness).is_none() {
-        return Err(OpError::rejected(
-            ErrorCode::Unsupported,
-            format!("{} is not enabled on this server", request.harness.as_str()),
-        ));
-    }
-
-    let acp = acp_choice(request.harness, request.acp_agent.as_ref(), adapters)?;
-
-    require_account(conn, request)?;
-
-    Ok(Pick {
-        target: AgentKey {
-            harness: request.harness,
-            acp_agent: acp,
-            account: request.account,
-        },
-        model: request.model.as_deref().map(valid_model_name).transpose()?,
-        effort: request.effort.as_deref().map(valid_effort).transpose()?,
-        fresh: request.fresh,
-    })
 }
 
 /* another device switched since the sheet opened */
