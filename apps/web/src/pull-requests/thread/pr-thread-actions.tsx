@@ -68,11 +68,13 @@ export function PrThreadActions(props: { thread: PrThread }): ReactElement {
           </button>
         )}
       </div>
-      {writer.state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {writer.state.message}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {writer.state.kind === "failed" && (
+          <p className="pr-failure" role="alert">
+            {writer.state.message}
+          </p>
+        )}
+      </div>
       {replying && <PrThreadReply threadId={thread.id} onClose={() => setReplying(false)} />}
     </div>
   );

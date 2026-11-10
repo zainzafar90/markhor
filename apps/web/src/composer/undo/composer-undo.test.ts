@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { isUndoKey, popFor, pushEntry, type UndoEntry } from "./composer-undo.ts";
+
+const edit: UndoEntry = { before: "hi ", caret: 3, after: "hi @a.ts " };
+
+test("an edit is pushed and undone once", () => {
+  const stack = pushEntry([], edit);
+  const popped = popFor(stack, "hi @a.ts ");
+
+  assert.deepEqual(popped?.entry, edit);
+  assert.equal(popped?.stack.length, 0);
+});
+
+test("typing after the edit leaves undo to the browser", () => {
+  assert.equal(popFor(pushEntry([], edit), "hi @a.ts x"), null);
+});
+
+test("no-op, clearing and duplicates add nothing", () => {
+  assert.equal(pushEntry([], { before: "a", caret: 1, after: "a" }).length, 0);
+  assert.equal(pushEntry([], { before: "a", caret: 1, after: "" }).length, 0);
+  assert.equal(pushEntry(pushEntry([], edit), edit).length, 1);
+});
+
+test("the stack is capped", () => {
+  let stack: UndoEntry[] = [];
+
+  for (let i = 0; i < 80; i += 1) {
+    stack = pushEntry(stack, { before: `${i}`, caret: 0, after: `${i}x` });
+  }
+
+  assert.equal(stack.length, 50);
+});
+
+test("undo key is Mod+Z without shift or alt", () => {
+  const base = { key: "z", metaKey: true, ctrlKey: false, shiftKey: false, altKey: false };
+
+  assert.equal(isUndoKey(base), true);
+  assert.equal(isUndoKey({ ...base, shiftKey: true }), false);
+  assert.equal(isUndoKey({ ...base, metaKey: false }), false);
+});
