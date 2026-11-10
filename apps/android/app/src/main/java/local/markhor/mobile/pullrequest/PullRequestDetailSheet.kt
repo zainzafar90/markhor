@@ -25,12 +25,13 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 
-/* read-only; the browser holds every action */
+/* comment and approve here; the browser holds the rest */
 @Composable
 fun PullRequestDetailSheet(feed: PullRequestFeed, row: PullRequestRow, onOpen: () -> Unit, onClose: () -> Unit) {
     var phase by remember(row.number) { mutableStateOf<PullRequestPhaseOf>(PullRequestPhaseOf.Loading) }
+    var reloads by remember(row.number) { mutableStateOf(0) }
 
-    LaunchedEffect(row.number) {
+    LaunchedEffect(row.number, reloads) {
         phase = feed.detail(row.number).fold(
             onSuccess = { PullRequestPhaseOf.Loaded(it) },
             onFailure = { PullRequestPhaseOf.Failed(failureText(it)) },
@@ -41,6 +42,9 @@ fun PullRequestDetailSheet(feed: PullRequestFeed, row: PullRequestRow, onOpen: (
         SheetHeader(row.title, bylineText(row.number, row.author), onClose)
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             DetailBody(phase)
+            (phase as? PullRequestPhaseOf.Loaded)?.takeIf { canWrite(it.detail.state) }?.let {
+                PullRequestActions(feed, row.number) { reloads++ }
+            }
             ZText("Open in browser", TextKind.BodyStrong, Design.colors.text, Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 14.dp))
         }
     }

@@ -14,3 +14,5 @@ pub mod pullrequest_records;
 pub mod pullrequest_session;
 #[path = "pullrequest-stack.rs"]
 pub mod pullrequest_stack;
+#[path = "pullrequest-write.rs"]
+pub mod pullrequest_write;
