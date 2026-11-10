@@ -85,6 +85,74 @@ fn only_the_clone_route_waits_long() {
 
     assert_eq!(timeout_for("/v1/projects/clone"), CLONE_TIMEOUT);
     assert_eq!(timeout_for("/v1/projects"), REQUEST_TIMEOUT);
+    assert!(CLONE_TIMEOUT > std::time::Duration::from_secs(600));
+}
+
+fn sent_ids(rig: &crate::newchat::newchat_kit::Rig, ends: &str) -> Vec<String> {
+    rig.bodies(ends)
+        .iter()
+        .map(|body| body["project_id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_retried_create_after_a_lost_reply_keeps_its_project_id() {
+    use crate::newchat::newchat_kit::{down, rig};
+
+    let rig = rig(|_, _| down());
+
+    assert!(rig.session.create_project("site".into()).await.is_err());
+    assert!(rig.session.create_project("site".into()).await.is_err());
+    assert!(rig.session.create_project("other".into()).await.is_err());
+
+    let ids = sent_ids(&rig, "/v1/projects");
+
+    assert_eq!(ids[0], ids[1]);
+    assert_ne!(ids[1], ids[2]);
+}
+
+#[tokio::test]
+async fn a_retried_clone_after_a_lost_reply_keeps_its_project_id() {
+    use crate::newchat::newchat_kit::{down, rig};
+
+    let rig = rig(|_, _| down());
+    let url = "https://h/o/r.git";
+
+    for _ in 0..2 {
+        assert!(
+            rig.session
+                .clone_project(url.into(), String::new(), String::new())
+                .await
+                .is_err()
+        );
+    }
+
+    let ids = sent_ids(&rig, "/v1/projects/clone");
+
+    assert_eq!(ids[0], ids[1]);
+}
+
+#[tokio::test]
+async fn a_refused_create_does_not_pin_its_project_id() {
+    use crate::newchat::newchat_kit::rig;
+    use crate::wire::wire_request::Reply;
+
+    let rig = rig(|_, _| {
+        Ok(Reply {
+            status: 409,
+            body: r#"{"environment_id":"01a196a2-633a-7496-b428-a94a4c54a056","error":"project_exists","message":"taken"}"#
+                .to_owned(),
+            retry_after_ms: None,
+        })
+    });
+
+    for _ in 0..2 {
+        assert!(rig.session.create_project("site".into()).await.is_err());
+    }
+
+    let ids = sent_ids(&rig, "/v1/projects");
+
+    assert_ne!(ids[0], ids[1]);
 }
 
 #[test]

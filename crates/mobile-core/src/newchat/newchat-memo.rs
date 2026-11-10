@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::ids::{CommandId, ConversationId, ProjectId};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ModelOutcome {
@@ -12,6 +12,7 @@ pub enum ModelOutcome {
 #[derive(Default)]
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
+    project: Option<(String, ProjectId)>,
     base_note: Option<(String, String)>,
     model_notes: HashMap<String, ModelOutcome>,
 }
@@ -29,6 +30,25 @@ impl Memo {
         self.held = Some((key.to_owned(), ids.0, ids.1));
 
         ids
+    }
+
+    /* lost reply: retry replays the same id */
+    pub fn project_id_for(&mut self, key: &str) -> ProjectId {
+        if let Some((held, id)) = &self.project
+            && held == key
+        {
+            return *id;
+        }
+
+        let id = ProjectId::new_v7();
+
+        self.project = Some((key.to_owned(), id));
+
+        id
+    }
+
+    pub fn forget_project(&mut self) {
+        self.project = None;
     }
 
     pub fn forget(&mut self) {
