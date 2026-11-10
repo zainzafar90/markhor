@@ -4,6 +4,8 @@ pub mod diff_client;
 pub mod diff_demo;
 #[path = "diff-git-actions.rs"]
 pub mod diff_git_actions;
+#[path = "diff-git-outcome.rs"]
+pub mod diff_git_outcome;
 #[path = "diff-lines.rs"]
 pub mod diff_lines;
 #[path = "diff-session.rs"]
