@@ -51,7 +51,7 @@ async fn fetch_state(dir: &Path, remote: Option<&str>) -> FetchState {
         return FetchState::NotRun;
     };
 
-    let args = ["fetch", "--quiet", "--no-tags", remote];
+    let args = ["fetch", "--quiet", "--no-tags", "--", remote];
 
     match run(Tool::Git, dir, &args, FETCH_STEP).await {
         Ok(output) if output.success => FetchState::Done,

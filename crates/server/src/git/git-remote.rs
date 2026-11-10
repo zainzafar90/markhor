@@ -51,7 +51,7 @@ pub async fn fetch_remote(
 
 /* only GitHub remotes have PRs */
 pub async fn is_github_remote(dir: &Path, remote: &str) -> Result<bool, OpError> {
-    let args = ["remote", "get-url", remote];
+    let args = ["remote", "get-url", "--", remote];
     let output = run(Tool::Git, dir, &args, READ_STEP).await?;
 
     if !output.success {
