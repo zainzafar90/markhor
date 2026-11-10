@@ -28,6 +28,9 @@ pub mod state;
 pub mod version;
 
 #[cfg(test)]
+#[path = "update-rollback-recovery-tests.rs"]
+mod rollback_recovery_tests;
+#[cfg(test)]
 #[path = "update-rollback-tests.rs"]
 mod rollback_tests;
 #[cfg(test)]

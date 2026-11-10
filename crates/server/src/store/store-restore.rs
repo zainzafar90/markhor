@@ -1,7 +1,7 @@
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE, inspect, read_only_flags};
@@ -15,7 +15,6 @@ pub struct RestoreReport {
     pub previous: Option<PathBuf>,
 }
 
-/* folder lock keeps servers out mid-restore */
 pub fn restore_database(data_dir: &Path, from: &Path) -> Result<RestoreReport, String> {
     fs::create_dir_all(data_dir)
         .map_err(|error| format!("cannot create {}: {error}", data_dir.display()))?;
@@ -33,16 +32,17 @@ pub fn restore_database(data_dir: &Path, from: &Path) -> Result<RestoreReport, S
         remove_if_present(&sidecar(&staged, suffix))?;
     }
 
-    let prepared = stage_restore(from, &staged, generation);
-    let staged_ok = match prepared {
+    let staged_ok = match stage_restore(from, &staged, generation) {
         Ok(staged_ok) => staged_ok,
         Err(error) => {
-            let _ = fs::remove_file(&staged);
+            if let Err(cleanup) = remove_if_present(&staged) {
+                tracing::warn!(%cleanup, "cannot remove a partial restore copy");
+            }
 
             return Err(error);
         }
     };
-    let previous = set_aside(&current, &staged_ok.stamp)?;
+    let previous = keep_aside(&current, &staged_ok.stamp)?;
 
     fs::rename(&staged, &current)
         .map_err(|error| format!("cannot install the restored database: {error}"))?;
@@ -109,7 +109,7 @@ fn current_generation(current: &Path) -> Result<Option<u64>, String> {
         .map_err(|error| unreadable(error.to_string()))
 }
 
-fn set_aside(current: &Path, stamp: &str) -> Result<Option<PathBuf>, String> {
+fn keep_aside(current: &Path, stamp: &str) -> Result<Option<PathBuf>, String> {
     if !current.exists() {
         return Ok(None);
     }
@@ -123,27 +123,44 @@ fn set_aside(current: &Path, stamp: &str) -> Result<Option<PathBuf>, String> {
         ));
     }
 
-    move_file(current, &aside)?;
+    checkpoint(current)?;
+    fs::hard_link(current, &aside).map_err(|error| {
+        format!(
+            "cannot keep {} as {}: {error}",
+            current.display(),
+            aside.display()
+        )
+    })?;
 
     for suffix in SIDECARS {
-        let from = sidecar(current, suffix);
-
-        if from.exists() {
-            move_file(&from, &sidecar(&aside, suffix))?;
-        }
+        remove_if_present(&sidecar(current, suffix))?;
     }
 
     Ok(Some(aside))
 }
 
-fn move_file(from: &Path, to: &Path) -> Result<(), String> {
-    fs::rename(from, to).map_err(|error| {
-        format!(
-            "cannot move {} to {}: {error}",
-            from.display(),
-            to.display()
-        )
-    })
+/* a stale WAL would replay onto the restore */
+fn checkpoint(current: &Path) -> Result<(), String> {
+    let failed =
+        |error: rusqlite::Error| format!("cannot checkpoint {}: {error}", current.display());
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let conn = Connection::open_with_flags(current, flags)
+        .and_then(|conn| conn.busy_timeout(BUSY_TIMEOUT).map(|()| conn))
+        .map_err(failed)?;
+    let busy: i64 = conn
+        .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
+        .map_err(failed)?;
+
+    conn.close().map_err(|(_, error)| failed(error))?;
+
+    if busy != 0 {
+        return Err(format!(
+            "{} is still in use; close other markhor commands and retry",
+            current.display()
+        ));
+    }
+
+    Ok(())
 }
 
 fn remove_if_present(path: &Path) -> Result<(), String> {

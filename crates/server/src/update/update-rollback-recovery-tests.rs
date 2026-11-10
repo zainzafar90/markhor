@@ -1,0 +1,63 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use rusqlite::Connection;
+use rusqlite::config::DbConfig;
+
+use crate::store::open::{DATABASE_FILE, open_writer, read_only_flags};
+use crate::update::rollback_tests::{has_mark, installed, keep, roll_back};
+
+fn mark_in_wal_only(data_dir: &Path) {
+    let (conn, _) = open_writer(&data_dir.join(DATABASE_FILE)).unwrap();
+
+    conn.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)
+        .unwrap();
+    conn.execute_batch("CREATE TABLE after_update (x INTEGER)")
+        .unwrap();
+    drop(conn);
+}
+
+fn aside_of(data_dir: &Path) -> PathBuf {
+    fs::read_dir(data_dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("markhor.sqlite3.before-restore-")
+        })
+        .unwrap()
+}
+
+#[test]
+fn restore_keeps_a_live_database_and_folds_a_left_wal_aside() {
+    let install = installed();
+    let wal = install.data_dir.join(format!("{DATABASE_FILE}-wal"));
+
+    keep(&install, "v0.1.0");
+    mark_in_wal_only(&install.data_dir);
+    assert!(fs::metadata(&wal).unwrap().len() > 0);
+
+    roll_back(&install).unwrap();
+
+    let aside = aside_of(&install.data_dir);
+
+    assert!(!wal.exists(), "a stale WAL must not meet the restore");
+    assert!(install.data_dir.join(DATABASE_FILE).is_file());
+    assert!(!PathBuf::from(format!("{}-wal", aside.display())).exists());
+    assert!(!has_mark(&install.data_dir));
+
+    let kept_aside = Connection::open_with_flags(&aside, read_only_flags()).unwrap();
+    let marks: i64 = kept_aside
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE name = 'after_update'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+
+    assert_eq!(marks, 1, "the WAL was folded into the kept copy");
+}

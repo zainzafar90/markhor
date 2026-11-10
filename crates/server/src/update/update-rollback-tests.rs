@@ -6,20 +6,20 @@ use std::path::{Path, PathBuf};
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{DATABASE_FILE, open_writer};
 use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, keep_previous};
-use crate::update::rollback_restore::roll_back;
+use crate::update::rollback_restore::roll_back as roll_back_dir;
 use crate::update::rollback_space::{check_space, space_needed};
 use crate::update::service::UPDATE_DIR;
 
 const MB: u64 = 1024 * 1024;
 
-struct Install {
+pub(super) struct Install {
     _temp: tempfile::TempDir,
-    data_dir: PathBuf,
-    update_dir: PathBuf,
-    binary: PathBuf,
+    pub(super) data_dir: PathBuf,
+    pub(super) update_dir: PathBuf,
+    pub(super) binary: PathBuf,
 }
 
-fn installed() -> Install {
+pub(super) fn installed() -> Install {
     let temp = tempfile::tempdir().unwrap();
     let root = fs::canonicalize(temp.path()).unwrap();
     let data_dir = root.join("data");
@@ -39,7 +39,7 @@ fn installed() -> Install {
     }
 }
 
-fn keep(install: &Install, version: &str) {
+pub(super) fn keep(install: &Install, version: &str) {
     let kept = Kept {
         version: version.to_owned(),
         binary: install.binary.clone(),
@@ -48,14 +48,18 @@ fn keep(install: &Install, version: &str) {
     keep_previous(&install.data_dir, &install.update_dir, &kept).unwrap();
 }
 
-fn mark_database(data_dir: &Path) {
+pub(super) fn roll_back(install: &Install) -> Result<String, String> {
+    roll_back_dir(&install.data_dir)
+}
+
+pub(super) fn mark_database(data_dir: &Path) {
     let (conn, _) = open_writer(&data_dir.join(DATABASE_FILE)).unwrap();
 
     conn.execute_batch("CREATE TABLE after_update (x INTEGER)")
         .unwrap();
 }
 
-fn has_mark(data_dir: &Path) -> bool {
+pub(super) fn has_mark(data_dir: &Path) -> bool {
     let (conn, _) = open_writer(&data_dir.join(DATABASE_FILE)).unwrap();
 
     conn.query_row(
@@ -120,7 +124,7 @@ fn rollback_is_refused_while_the_server_runs() {
     mark_database(&install.data_dir);
 
     let _server = lock_data_dir(&install.data_dir).unwrap();
-    let refusal = roll_back(&install.data_dir).unwrap_err();
+    let refusal = roll_back(&install).unwrap_err();
 
     assert!(refusal.contains("stop that server"), "{refusal}");
     assert_eq!(fs::read(&install.binary).unwrap(), b"new binary");
@@ -141,7 +145,7 @@ fn rollback_puts_back_the_binary_and_the_database() {
     fs::write(&install.binary, b"new binary").unwrap();
     mark_database(&install.data_dir);
 
-    let report = roll_back(&install.data_dir).unwrap();
+    let report = roll_back(&install).unwrap();
 
     assert!(report.starts_with("rolled back to v0.1.0"), "{report}");
     assert_eq!(fs::read(&install.binary).unwrap(), b"old binary");
@@ -158,7 +162,7 @@ fn rollback_puts_back_the_binary_and_the_database() {
 #[test]
 fn rollback_without_a_kept_version_changes_nothing() {
     let install = installed();
-    let refusal = roll_back(&install.data_dir).unwrap_err();
+    let refusal = roll_back(&install).unwrap_err();
 
     assert!(
         refusal.starts_with("no previous version is kept"),
