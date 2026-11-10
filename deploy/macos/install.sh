@@ -139,10 +139,10 @@ write_file() {
 
 run install -d -m 700 "$data_dir" "$config_dir"
 run install -d "$bin_dir" "$share_dir" "$log_dir" "$(dirname "$plist")"
-run install -m 755 "$binary" "$bin_dir/markhor.new"
-run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
 run rm -rf "$share_dir/web.new" "$share_dir/web.old"
 run cp -R "$web_dist" "$share_dir/web.new"
+run install -m 755 "$binary" "$bin_dir/markhor.new"
+run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
 [[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
 run mv "$share_dir/web.new" "$share_dir/web"
 run rm -rf "$share_dir/web.old"
