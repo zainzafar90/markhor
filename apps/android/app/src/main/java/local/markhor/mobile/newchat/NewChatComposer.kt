@@ -15,6 +15,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.composer.ActionKind
 import local.markhor.mobile.composer.ComposerActionButton
+import local.markhor.mobile.composer.ComposerAttachButton
+import local.markhor.mobile.composer.Staged
+import local.markhor.mobile.composer.StagedChips
+import local.markhor.mobile.composer.UploadTarget
 import local.markhor.mobile.deck.ProjectMark
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Icon
@@ -25,7 +29,7 @@ import local.markhor.mobile.design.flatPanel
 
 /* iPhone layout: project and branch, then the panel */
 @Composable
-fun NewChatComposer(state: NewChatState, start: () -> Unit) {
+fun NewChatComposer(state: NewChatState, start: () -> Unit, uploads: UploadTarget, removeFile: (Staged) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NewChatProjectChip(state)
@@ -33,9 +37,15 @@ fun NewChatComposer(state: NewChatState, start: () -> Unit) {
         }
 
         Column(Modifier.fillMaxWidth().flatPanel(Design.colors.ground, Design.colors.line, Design.radii.composer.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (state.files.staged.isNotEmpty()) {
+                StagedChips(state.files.staged.toList(), removeFile)
+            }
+
             NewChatField(state)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                ComposerAttachButton(uploads, state.agent != null)
+
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     NewChatAgentPill(state, Modifier.weight(1f, fill = false))
                     NewChatModelMenu(state.picks, Modifier.weight(1f, fill = false))

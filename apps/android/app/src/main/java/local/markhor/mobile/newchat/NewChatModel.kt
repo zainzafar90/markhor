@@ -30,8 +30,8 @@ suspend fun MarkhorModel.createChat(server: ServerBinding, input: StartInput): R
         val choices = NewChatChoices(input.model, input.base, server.ticket)
 
         when (input.acpAgent) {
-            null -> it.createChatWith(input.projectId, input.agent, input.text, emptyList(), choices)
-            else -> it.createAcpChatWith(input.projectId, input.acpAgent, input.text, emptyList(), choices)
+            null -> it.createChatWith(input.projectId, input.agent, input.text, input.attachments, choices)
+            else -> it.createAcpChatWith(input.projectId, input.acpAgent, input.text, input.attachments, choices)
         }
     }
 

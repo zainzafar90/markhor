@@ -29,19 +29,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 
 @Composable
-fun ComposerAttachButton(model: ComposerModel, actions: ChatActions) {
+fun ComposerAttachButton(model: ComposerModel, actions: ChatActions) = ComposerAttachButton(uploadTarget(model, actions))
+
+@Composable
+fun ComposerAttachButton(target: UploadTarget, enabled: Boolean = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHaptics.current
     var asking by remember { mutableStateOf(false) }
     val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let { uploadUri(context, it, model, actions, scope) }
+        uri?.let { uploadUri(context, it, target, scope) }
     }
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { uploadUri(context, it, model, actions, scope) }
+        uri?.let { uploadUri(context, it, target, scope) }
     }
 
-    IconTap(Icon.Plus, "Attach", { haptics.play(Haptic.Tick); asking = true })
+    IconTap(Icon.Plus, "Attach", { haptics.play(Haptic.Tick); asking = enabled })
 
     if (asking) {
         ZSheet({ asking = false }) {
@@ -67,15 +70,20 @@ private fun Modifier.fillMaxWidth(): Modifier = this.then(Modifier.fillMaxWidth(
 fun ComposerStagedRow(model: ComposerModel, actions: ChatActions) {
     val scope = rememberCoroutineScope()
 
+    StagedChips(model.staged.toList()) { model.unstage(it, scope) }
+}
+
+@Composable
+fun StagedChips(items: List<Staged>, remove: (Staged) -> Unit) {
     Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        model.staged.toList().forEach { item ->
+        items.forEach { item ->
             val label = when {
                 item.failed -> "${item.name} (failed)"
                 item.id == null -> "${item.name}…"
                 else -> item.name
             }
 
-            ComposerChip("$label  ✕", { model.unstage(item, scope) })
+            ComposerChip("$label  ✕", { remove(item) })
         }
     }
 }

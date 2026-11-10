@@ -15,24 +15,33 @@ private var counter = 0L
 
 fun nextLocalId(): Long = ++counter
 
+/* where picked files are listed and sent: a chat, or a new chat */
+class UploadTarget(
+    val stage: (Staged) -> Unit,
+    val finish: (Long, Result<String>) -> Unit,
+    val upload: suspend (path: String, name: String, mime: String, thumbnail: ByteArray?) -> Result<String>,
+)
+
+fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload)
+
 /* copied to cache, uploaded, then deleted */
-fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatActions, scope: CoroutineScope) {
+fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: CoroutineScope) {
     val resolver = context.contentResolver
     val picked = displayName(context, uri)
     val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
     val item = Staged(nextLocalId(), picked, null)
 
-    model.stage(item)
+    target.stage(item)
     scope.launch {
         val result = withContext(Dispatchers.IO) {
             copyToCache(context, uri).mapCatching { file -> withThumbnail(shrunk(context, file, picked, pickedMime)) }
         }
             .fold(
-                { ready -> actions.upload(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
+                { ready -> target.upload(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
                 { Result.failure(it) },
             )
 
-        model.finish(item.localId, result)
+        target.finish(item.localId, result)
     }
 }
 

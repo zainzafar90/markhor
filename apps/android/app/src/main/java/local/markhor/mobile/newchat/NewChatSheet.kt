@@ -152,7 +152,7 @@ private fun NewChatPages(
     added: (String, ProjectOption) -> Unit,
 ) {
     when (val page = state.page) {
-        NewChatPage.Form -> NewChatForm(state, start)
+        NewChatPage.Form -> NewChatForm(model, state, start)
         NewChatPage.Projects -> NewChatProjectPicker(state, pick, onAddFolder = { state.page = NewChatPage.Folders(it) }, onNewProject = { state.page = NewChatPage.NewProject(it) })
         is NewChatPage.Folders -> {
             val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
@@ -168,8 +168,10 @@ private fun NewChatPages(
 }
 
 @Composable
-private fun NewChatForm(state: NewChatState, start: () -> Unit) {
+private fun NewChatForm(model: MarkhorModel, state: NewChatState, start: () -> Unit) {
     val colors = Design.colors
+    val uploads = remember(state) { newChatUploadTarget(model, state) }
+    val scope = rememberCoroutineScope()
 
     Column(
         Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -180,7 +182,7 @@ private fun NewChatForm(state: NewChatState, start: () -> Unit) {
             is NewChatLoad.Failed -> ZText(load.message, TextKind.Body, colors.failed)
             NewChatLoad.Ready -> {
                 state.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.padding(horizontal = 6.dp)) }
-                NewChatComposer(state, start)
+                NewChatComposer(state, start, uploads) { removeNewChatFile(model, state, scope, it) }
             }
         }
     }

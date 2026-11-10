@@ -16,6 +16,7 @@ data class StartInput(
     val model: String? = null,
     val base: String? = null,
     val acpAgent: String? = null,
+    val attachments: List<String> = emptyList(),
 )
 
 sealed interface StartPhase {
