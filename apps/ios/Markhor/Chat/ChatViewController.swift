@@ -117,6 +117,7 @@ final class ChatViewController: UIViewController {
         transcript.view.addGestureRecognizer(tap)
         header.back.isHidden = !showsBack
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
+        header.changes.addAction(UIAction { [weak self] _ in self?.showDiff() }, for: .touchUpInside)
         header.stop.addAction(UIAction { [weak self] _ in self?.confirmStop() }, for: .touchUpInside)
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
         picker.onProblem = { [weak self] in self?.toast($0) }

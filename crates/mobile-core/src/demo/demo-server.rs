@@ -17,6 +17,7 @@ use crate::demo::demo_actions::{self as act, Rejection};
 use crate::demo::demo_choices::{bases, models};
 use crate::demo::demo_scenario::build;
 use crate::demo::demo_state::DemoState;
+use crate::diff::diff_demo::demo_diff;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_clock::now_ms;
 use crate::wire::wire_request::{Method, Reply, Request};
@@ -119,6 +120,7 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
                 explanation: None,
             }))
         }
+        ["v1", "conversations", id, "diff"] => Ok(reply(&demo_diff(environment_id, chat_id(id)?))),
         ["v1", "conversations", id, "turns"] => {
             let conversation_id = chat_id(id)?;
             let turns = state

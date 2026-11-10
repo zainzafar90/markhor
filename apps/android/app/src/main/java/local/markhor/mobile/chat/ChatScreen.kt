@@ -121,7 +121,7 @@ private fun ChatContent(
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
-            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack)
+            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) })
 
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 

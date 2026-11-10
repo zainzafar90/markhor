@@ -7,6 +7,8 @@ mod cache;
 mod chat;
 #[path = "demo/demo-module.rs"]
 mod demo;
+#[path = "diff/diff-module.rs"]
+mod diff;
 #[path = "ffi/ffi-module.rs"]
 mod ffi;
 #[path = "fleet/fleet-module.rs"]
@@ -32,6 +34,8 @@ mod wire;
 
 pub use chat::chat_handle::ChatHandle;
 pub use chat::chat_notifier::ChatSubscription;
+pub use diff::diff_lines::{DiffLine, DiffLineKind};
+pub use diff::diff_view::{DiffFileState, DiffFileView, DiffPatchView, DiffView};
 pub use ffi::ffi_client::MarkhorClient;
 pub use ffi::ffi_error::CoreError;
 pub use ffi::ffi_fleet::MarkhorFleet;
