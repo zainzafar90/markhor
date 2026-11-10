@@ -21,7 +21,7 @@ import { QueueBanner } from "../queue/queue-banner.tsx";
 import { MoveChatButton } from "../transfer/move-chat-button.tsx";
 import { TransferChatBanner } from "../transfer/transfer-chat-banner.tsx";
 import { WorktreeSetupSection } from "../worktrees/setup/worktree-setup-section.tsx";
-import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
+import { ChatAcpAgentContext, ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
 import { LazyReplyCommentPopover } from "../markdown/reply-comment/reply-comment-popover-lazy.tsx";
 import { TranscriptView } from "../transcript/view/transcript-view.tsx";
@@ -110,16 +110,18 @@ export function ConversationView(props: {
       {summary?.worktree_id && <WorktreeSetupSection conversationId={props.conversationId} />}
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
-          <ShareStartContext value={startShare}>
-            <TranscriptView
-              store={store}
-              find={find}
-              trailing={
-                desktop ? <TodoPanel conversationId={props.conversationId} store={store} /> : null
-              }
-            />
-          </ShareStartContext>
-          <LazyReplyCommentPopover store={store} />
+          <ChatAcpAgentContext value={summary?.acp_agent}>
+            <ShareStartContext value={startShare}>
+              <TranscriptView
+                store={store}
+                find={find}
+                trailing={
+                  desktop ? <TodoPanel conversationId={props.conversationId} store={store} /> : null
+                }
+              />
+            </ShareStartContext>
+            <LazyReplyCommentPopover store={store} />
+          </ChatAcpAgentContext>
         </ChatHarnessContext>
       </FindContext>
       {share !== null && (

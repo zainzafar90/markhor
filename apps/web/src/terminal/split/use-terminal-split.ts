@@ -8,7 +8,7 @@ import {
   loadSplit,
   pickSplit,
   reconcileSplit,
-  restorePrimary,
+  restoreStep,
   runOnce,
   saveSplit,
 } from "./terminal-split.ts";
@@ -42,19 +42,21 @@ export function useTerminalSplit(
   const restored = useRef(false);
   const { select } = tabs;
 
+  const fetched = tabs.list.isFetchedAfterMount && !tabs.list.isError;
+
   useEffect(() => {
-    if (restored.current || tabs.tabs.length === 0) {
+    if (restored.current) {
       return;
     }
 
-    restored.current = true;
+    const step = restoreStep(fetched, chosen, tabs.activeId, tabs.tabs);
 
-    const primary = restorePrimary(chosen, tabs.activeId, tabs.tabs);
+    restored.current = step.consumed;
 
-    if (primary !== null) {
-      select(primary);
+    if (step.primary !== null) {
+      select(step.primary);
     }
-  }, [chosen, tabs.activeId, tabs.tabs, select]);
+  }, [fetched, chosen, tabs.activeId, tabs.tabs, select]);
 
   const creating = useRef(false);
   const [pending, setPending] = useState(false);

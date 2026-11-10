@@ -77,3 +77,14 @@ test("every blocked case is off with its reason, never silently hidden", () => {
     assert.ok(state.kind === "off" && state.reason.includes(reason), JSON.stringify(state));
   }
 });
+
+test("an ACP agent that cannot steer keeps send now off", () => {
+  const agent = {
+    id: "h",
+    label: "H",
+    capabilities: { steer: false, fork: false, model_in_place: false },
+  };
+  const state = sendNowState(gate({ harness: "acp", steerHarnesses: ["acp"], acpAgent: agent }));
+
+  assert.notEqual(state.kind, "ready");
+});

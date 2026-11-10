@@ -7,7 +7,7 @@ import { TranscriptView } from "../../transcript/view/transcript-view.tsx";
 import { Tooltip } from "../../ui/tooltip.tsx";
 import type { ChatWorkspace } from "../chat-workspace.ts";
 import { ConversationComposer } from "../conversation-composer.tsx";
-import { ChatHarnessContext } from "../../steer/use-steer-turn.ts";
+import { ChatAcpAgentContext, ChatHarnessContext } from "../../steer/use-steer-turn.ts";
 import { useMarkSeen } from "../use-mark-seen.ts";
 import { sideChat } from "./side-chat-store.ts";
 
@@ -51,7 +51,9 @@ function SideChatBody(props: { conversationId: string; workspace: ChatWorkspace 
         </Tooltip>
       </header>
       <ChatHarnessContext value={summary?.harness ?? null}>
-        <TranscriptView store={store} find={null} />
+        <ChatAcpAgentContext value={summary?.acp_agent}>
+          <TranscriptView store={store} find={null} />
+        </ChatAcpAgentContext>
       </ChatHarnessContext>
       <ConversationComposer
         store={store}

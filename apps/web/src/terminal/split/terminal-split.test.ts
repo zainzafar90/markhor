@@ -8,6 +8,7 @@ import {
   pickSplit,
   reconcileSplit,
   restorePrimary,
+  restoreStep,
   runOnce,
   saveSplit,
 } from "./terminal-split.ts";
@@ -90,4 +91,12 @@ test("a saved split equal to the default primary moves the primary", () => {
   assert.equal(restorePrimary("a", "a", [shell("a")]), null);
   assert.equal(restorePrimary("z", "z", TABS), null);
   assert.equal(restorePrimary(null, "a", TABS), null);
+});
+
+test("cached tabs wait for the fresh list before restoring", () => {
+  const cached = restoreStep(false, "a", "a", [shell("a")]);
+  const fresh = restoreStep(true, "a", "a", [shell("a"), shell("b")]);
+
+  assert.deepEqual(cached, { consumed: false, primary: null });
+  assert.deepEqual(fresh, { consumed: true, primary: "b" });
 });
