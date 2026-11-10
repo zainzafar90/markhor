@@ -76,7 +76,14 @@ pub async fn write_pr(
     };
 
     if is_host_action(&request.write) {
-        host_action(&target, &header, &request.write).await?;
+        if let Err(stop) = host_action(&target, &header, &request.write).await {
+            /* started approvals are announced despite later failures */
+            if matches!(stop, WriteStop::Partial { .. }) {
+                settle(writer, &header, request).await;
+            }
+
+            return Err(stop);
+        }
 
         return Ok(settle(writer, &header, request).await);
     }

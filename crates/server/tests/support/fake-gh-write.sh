@@ -40,7 +40,7 @@ case "$1 $2" in
     ;;
 esac
 
-for name in "fail-write-$kind" "fail-write"; do
+for name in "fail-write-nth-$n" "fail-write-$kind" "fail-write"; do
   if [ -f "$dir/$name" ]; then
     cat "$dir/$name" >&2
     exit 1
