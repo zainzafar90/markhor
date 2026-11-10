@@ -43,6 +43,7 @@ const HEADING_LABEL: Record<Exclude<HeadingSection, "projects">, string> = {
   chats: "Chats",
   "needs-you": "Needs you",
   running: "Running",
+  working: "Working",
   idle: "Idle",
 };
 

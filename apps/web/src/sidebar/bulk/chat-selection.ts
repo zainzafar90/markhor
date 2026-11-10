@@ -14,7 +14,6 @@ export function toggledKey(held: ReadonlySet<string>, key: string): ReadonlySet<
   return next;
 }
 
-/* chats a bulk action would change; unknown rows never */
 export function bulkTargets(rows: readonly ChatRow[], kind: BulkKind): ChatRow[] {
   return rows.filter((row) => {
     if (!row.known) {

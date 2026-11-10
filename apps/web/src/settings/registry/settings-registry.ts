@@ -8,6 +8,7 @@ import {
   VOICE_ROWS,
   WORKTREE_ROWS,
 } from "./rows-other.ts";
+import { W17_SIDE_ROWS } from "./rows-w17-side.ts";
 import { SIDEBAR_ROWS } from "./rows-sidebar.ts";
 import { THEME_ROWS } from "./rows-themes.ts";
 import { TYPOGRAPHY_ROWS } from "./rows-typography.ts";
@@ -18,6 +19,7 @@ export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...GENERAL_ROWS,
   ...FEEL_GENERAL_ROWS,
   ...SIDEBAR_ROWS,
+  ...W17_SIDE_ROWS,
   ...APPEARANCE_ROWS,
   ...THEME_ROWS,
   ...FEEL_APPEARANCE_ROWS,

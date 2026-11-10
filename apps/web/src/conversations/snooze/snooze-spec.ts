@@ -13,7 +13,7 @@ const AT_TOKEN = new RegExp(`^(${DAY_PATTERN})\\s+([01]?\\d|2[0-3]):([0-5]\\d)$`
 
 export type SnoozeDay = "today" | "tomorrow" | (typeof DAYS)[number];
 
-/* after: from now. at: local time; a weekday is its next one */
+/* weekday means its next one */
 export type SnoozeSpec =
   | { kind: "after"; minutes: number }
   | { kind: "at"; day: SnoozeDay; time: string };

@@ -11,7 +11,6 @@ export function localInputValue(ms: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/* a datetime-local value to an ISO wake time; null: not a future time */
 export function customSnoozeUntil(value: string, nowMs: number): string | null {
   const match = LOCAL_VALUE.exec(value);
 

@@ -5,7 +5,7 @@ import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
 import { archiveConfirmSetting } from "../sidebar-confirm-settings.ts";
 import { bulkTargets, chatSelection, useChatSelection } from "./chat-selection.ts";
 import { useBulkChatActions } from "./use-bulk-chat-actions.ts";
-import "../../styles/sidebar-bulk.css";
+import "./bulk-bar.css";
 
 function selectedRows(items: readonly SidebarItem[], held: ReadonlySet<string>): ChatRow[] {
   const rows = items.flatMap((item) => (item.kind === "row" ? [item.row] : []));
