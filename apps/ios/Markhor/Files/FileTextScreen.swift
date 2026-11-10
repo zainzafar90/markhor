@@ -57,21 +57,27 @@ struct FileTextScreen: View {
             if finding {
                 FileFindBar(
                     query: $query, count: matches.count, active: active,
-                    onNext: { step(FileFind.next(active, of: matches.count), matches, proxy) },
-                    onPrevious: { step(FileFind.previous(active, of: matches.count), matches, proxy) }
+                    onNext: { step(FileFind.next(active, of: matches.count), matches, lines, proxy) },
+                    onPrevious: { step(FileFind.previous(active, of: matches.count), matches, lines, proxy) }
                 )
-                .onChange(of: query) { active = 0 }
+                .onChange(of: query) {
+                    let found = FileFind.matches(in: lines, query: query)
+
+                    step(FileFind.first, found, lines, proxy)
+                }
             }
 
             FileLinesView(lines: model.shown, current: current)
         }
     }
 
-    private func step(_ next: Int, _ matches: [FindMatch], _ proxy: ScrollViewProxy) {
+    private func step(_ next: Int, _ matches: [FindMatch], _ lines: [String], _ proxy: ScrollViewProxy) {
         active = next
 
         if matches.indices.contains(next) {
-            proxy.scrollTo(matches[next].line, anchor: .center)
+            let match = matches[next]
+
+            proxy.scrollTo(match.line, anchor: FileFind.anchor(for: match, lines: lines))
         }
     }
 

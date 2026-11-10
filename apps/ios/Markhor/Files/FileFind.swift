@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 struct FindMatch: Equatable {
     let line: Int
@@ -31,6 +31,19 @@ enum FileFind {
         }
 
         return found
+    }
+
+    static let first = 0
+
+    /* x aligns the match start's fraction of the line with the viewport's */
+    static func anchor(for match: FindMatch, lines: [String]) -> UnitPoint {
+        guard lines.indices.contains(match.line), !lines[match.line].isEmpty else {
+            return .center
+        }
+
+        let fraction = Double(match.start) / Double(lines[match.line].count)
+
+        return UnitPoint(x: min(max(fraction, 0), 1), y: 0.5)
     }
 
     static func next(_ current: Int, of count: Int) -> Int {
