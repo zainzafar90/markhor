@@ -7,6 +7,7 @@ import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
 import { chatRuns, moveChatOrder, neighbourMap, withChatOrder } from "./sidebar-chat-order.ts";
 
 const row = (id: string, known = true) => ({ id, known }) as ChatRow;
+const member = (id: string): SidebarItem => ({ ...item(id), inGroup: true }) as SidebarItem;
 const item = (id: string, known = true, under = false): SidebarItem =>
   ({
     kind: "row",
@@ -72,6 +73,12 @@ test("runs break at headings, pending rows and skip agent children", () => {
   assert.deepEqual(runs, [["a", "b"], ["c"]]);
   assert.deepEqual(neighbourMap(runs).get("b"), { up: "a", down: null });
   assert.deepEqual(neighbourMap(runs).get("c"), { up: null, down: null });
+});
+
+test("group members get no move run", () => {
+  const runs = chatRuns([item("a"), member("m"), member("n"), item("b")]);
+
+  assert.deepEqual(runs, [["a", "b"]]);
 });
 
 test("bad stored data reads as no order", () => {

@@ -54,7 +54,7 @@ export function chatRuns(items: readonly SidebarItem[]): string[][] {
   for (const item of items) {
     if (item.kind !== "row") {
       open = null;
-    } else if (item.row.known && !item.agentChild?.under) {
+    } else if (item.row.known && !item.agentChild?.under && !item.inGroup) {
       if (open === null) {
         open = [];
         runs.push(open);
