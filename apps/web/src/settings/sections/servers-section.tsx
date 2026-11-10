@@ -51,6 +51,7 @@ export function ServersSection(props: { scope: SettingsScope }): ReactElement {
               session={sessionFor(environments, row.key)}
               onOpenView={props.scope.showView}
               onRename={(name) => pairing.rename(row.address, name)}
+              routes={pairing.routes}
               onToggleOff={() => pairing.setOff(row.address, !row.off)}
               onRemove={() => flow.ask(row)}
             />

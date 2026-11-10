@@ -4,12 +4,20 @@ import {
   readExact,
   readOptionalFlag,
   readOptionalStr,
+  type Reader,
 } from "../contract/contract-reader.ts";
 
 import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 
-/* name and off exist only in v2 */
-export type Pairing = { url: string; token: string; name?: string; off?: boolean };
+/* routes: extra addresses; last: the one that worked */
+export type Pairing = {
+  url: string;
+  token: string;
+  name?: string;
+  off?: boolean;
+  routes?: readonly string[];
+  last?: string;
+};
 
 /* claim: one-use code still to trade for token */
 type PairingParse =
@@ -22,15 +30,31 @@ export const PAIRINGS_KEY = "markhor.environments.v2";
 type StorageGetter = () => Pick<Storage, "getItem" | "setItem">;
 
 function readPairing(value: unknown, path: string): Pairing {
-  const pairing = readExact(value, path, ["url", "token"], ["name", "off"]);
+  const pairing = readExact(value, path, ["url", "token"], ["name", "off", "routes", "last"]);
   const name = readOptionalStr(pairing, "name");
+  const last = readOptionalStr(pairing, "last");
+  const routes = readRoutes(pairing, path);
 
   return {
     url: pairing.str("url"),
     token: pairing.str("token"),
     ...(name === null ? {} : { name }),
     ...(readOptionalFlag(pairing, "off") ? { off: true } : {}),
+    ...(routes.length === 0 ? {} : { routes }),
+    ...(last === null ? {} : { last }),
   };
+}
+
+function readRoutes(pairing: Reader, path: string): string[] {
+  if (pairing.raw("routes") === undefined) {
+    return [];
+  }
+
+  return pairing
+    .list("routes")
+    .map((route, index) =>
+      typeof route === "string" ? route : fail(`${path}.routes[${index}]`, "expected string"),
+    );
 }
 
 function readPairings(value: unknown): Pairing[] {

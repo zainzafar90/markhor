@@ -8,6 +8,8 @@ import { openSnapshotPort } from "../sync/snapshot-idb.ts";
 import { hostLabel, type Pairing } from "./environment-pairing.ts";
 import { pairingName } from "./pairing-edit.ts";
 import { namespacedStorage } from "./namespaced-storage.ts";
+import { routesOf } from "./routes/pairing-routes.ts";
+import { routedFetch, type RouteBook } from "./routes/routed-fetch.ts";
 
 /* everything needed to open one environment's session */
 export type EnvironmentSpec = {
@@ -59,12 +61,30 @@ export function relabeled(spec: EnvironmentSpec, label: string): EnvironmentSpec
   return { ...spec, ref: { ...spec.ref, label } };
 }
 
-export function pairedSpec(pairing: Pairing): EnvironmentSpec {
+/* reads newest saved copy; no new session */
+export type LivePairing = {
+  latest(url: string): Pairing | undefined;
+  used(url: string, origin: string): void;
+};
+
+function routeBook(pairing: Pairing, live: LivePairing): RouteBook {
+  const now = (): Pairing => live.latest(pairing.url) ?? pairing;
+
+  return {
+    primary: pairing.url,
+    routes: () => routesOf(now()),
+    last: () => now().last,
+    used: (origin) => live.used(pairing.url, origin),
+  };
+}
+
+export function pairedSpec(pairing: Pairing, live: LivePairing): EnvironmentSpec {
   const token = (): string => pairing.token;
+  const fetcher = routedFetch(routeBook(pairing, live), globalThis.fetch.bind(globalThis));
 
   return {
     ref: { key: pairing.url, label: pairingName(pairing), current: false },
-    api: createHttpApi({ baseUrl: pairing.url, token }),
+    api: createHttpApi({ baseUrl: pairing.url, token, fetch: fetcher }),
     storage: namespacedStorage(window.localStorage, pairing.url),
     snapshots: browserSnapshots(pairing.url, token),
   };
