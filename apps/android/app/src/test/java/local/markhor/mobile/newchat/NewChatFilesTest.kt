@@ -67,6 +67,17 @@ class NewChatFilesTest {
     }
 
     @Test
+    fun aFailedSendKeepsAFileThatFinishedWhileItWaited() {
+        val files = NewChatFiles()
+
+        files.stage(Staged(1, "late.png", null))
+        files.finish(1, Result.success("late"))
+        files.restore(listOf("f1", "late"))
+
+        assertEquals(listOf("late", "f1"), files.readyIds)
+    }
+
+    @Test
     fun aRestoredStartCarriesItsFilesToTheNextSend() {
         val state = NewChatState()
 

@@ -50,14 +50,11 @@ class NewChatFiles {
         return chat
     }
 
-    /* chips return for ids a failed send held */
+    /* chips return for ids a failed send held; newer ones stay */
     fun restore(ids: List<String>) {
-        if (readyIds == ids) {
-            return
-        }
+        val have = readyIds.toSet()
 
-        staged.clear()
-        ids.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
+        ids.filter { it !in have }.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
     }
 
     fun remove(item: Staged) {
