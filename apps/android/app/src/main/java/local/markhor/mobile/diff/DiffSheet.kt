@@ -48,13 +48,20 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
     var problem by remember { mutableStateOf<String?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
+    val generation = remember { IntArray(1) }
     val reload: suspend () -> Unit = {
+        generation[0] += 1
+
+        val mine = generation[0]
+
         model.chatDiff(ref)
-            .onSuccess { load = Load.Ready(it); problem = null }
+            .onSuccess { if (mine == generation[0]) { load = Load.Ready(it); problem = null } }
             .onFailure { failure ->
                 val message = failureMessage(failure)
 
-                if (load is Load.Ready) problem = message else load = Load.Failed(message)
+                if (mine == generation[0]) {
+                    if (load is Load.Ready) problem = message else load = Load.Failed(message)
+                }
             }
     }
 

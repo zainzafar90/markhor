@@ -143,8 +143,12 @@ impl Session {
         }
 
         let key = input.key(&facts.pairing_id);
-        let (chat, command) = self.new_chat_ids(&facts, &input, &key)?;
+        let ((chat, command), claim) = self.new_chat_ids(&facts, &input, &key)?;
         let record = self.save_intent(&input, (chat, command), &facts)?;
+
+        if let Some(claim) = claim {
+            claim.commit();
+        }
 
         if let Err(fail) = self.run_create(&record, facts.pairing_gen).await {
             self.settle_failed_create(&record, &fail);
