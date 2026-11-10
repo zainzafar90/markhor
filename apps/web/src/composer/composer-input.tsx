@@ -43,7 +43,10 @@ export function ComposerInput(props: {
         onCompositionStart={handlers.onCompositionStart}
         onCompositionEnd={handlers.onCompositionEnd}
         onPaste={props.onPaste}
-        onKeyDown={props.onKeyDown}
+        onKeyDown={(event) => {
+          handlers.onUndoKey(event);
+          props.onKeyDown(event);
+        }}
       />
       <CodeLanguagePicker draft={draft} />
       <MentionChips draft={draft} />

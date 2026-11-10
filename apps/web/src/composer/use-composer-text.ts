@@ -5,12 +5,14 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type KeyboardEvent,
   type RefObject,
   type SyntheticEvent,
 } from "react";
 
 import { readDraft, writeDraft } from "./composer-draft.ts";
 import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
+import { isUndoKey, popFor, pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
 import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
 import { isDismissed, type DismissedTrigger } from "./trigger/composer-dismissal.ts";
 
@@ -37,6 +39,8 @@ export type ComposerText = {
     onBlur(): void;
     onCompositionStart(): void;
     onCompositionEnd(event: SyntheticEvent<HTMLTextAreaElement>): void;
+    /* Mod+Z undoes the last programmatic edit */
+    onUndoKey(event: KeyboardEvent<HTMLTextAreaElement>): void;
   };
 };
 
@@ -50,6 +54,9 @@ export function useComposerText(conversationId: string): ComposerText {
   const [dismissed, setDismissed] = useState<DismissedTrigger | null>(null);
   const placeCaret = useRef<number | null>(null);
   const current = useRef(text);
+  const undo = useRef<UndoEntry[]>([]);
+  /* latest set(), for long-lived registrations */
+  const apply = useRef<(next: string) => void>(() => undefined);
   const revision = useRef(0);
   const [focused, setFocused] = useState(false);
   const found = useMemo(
@@ -69,6 +76,7 @@ export function useComposerText(conversationId: string): ComposerText {
     const at = placeCaret.current;
 
     current.current = text;
+    apply.current = (next) => set(next);
 
     if (at !== null && input.current) {
       placeCaret.current = null;
@@ -79,14 +87,7 @@ export function useComposerText(conversationId: string): ComposerText {
   useEffect(
     () =>
       registerInserter(conversationId, (snippet) => {
-        setText((now) => {
-          const next = withSnippet(now, snippet);
-
-          revision.current += 1;
-          writeDraft(conversationId, next);
-          placeCaret.current = next.length;
-          return next;
-        });
+        apply.current(withSnippet(current.current, snippet));
         /* after a closing dialog restores focus */
         requestAnimationFrame(() => input.current?.focus());
       }),
@@ -94,17 +95,7 @@ export function useComposerText(conversationId: string): ComposerText {
   );
 
   useEffect(
-    () =>
-      registerUpdater(conversationId, (change) => {
-        setText((now) => {
-          const next = change(now);
-
-          revision.current += 1;
-          writeDraft(conversationId, next);
-          placeCaret.current = next.length;
-          return next;
-        });
-      }),
+    () => registerUpdater(conversationId, (change) => apply.current(change(current.current))),
     [conversationId],
   );
 
@@ -117,6 +108,13 @@ export function useComposerText(conversationId: string): ComposerText {
   }
 
   function set(next: string, at = next.length): void {
+    const before = current.current;
+
+    undo.current = pushEntry(undo.current, {
+      before,
+      caret: input.current?.selectionStart ?? before.length,
+      after: next,
+    });
     show(next, at);
     writeDraft(conversationId, next);
   }
@@ -167,6 +165,18 @@ export function useComposerText(conversationId: string): ComposerText {
         setCaret(event.target.selectionStart);
         current.current = event.target.value;
         writeDraft(conversationId, event.target.value);
+      },
+      onUndoKey(event) {
+        const popped = isUndoKey(event) ? popFor(undo.current, current.current) : null;
+
+        if (!popped) {
+          return;
+        }
+
+        event.preventDefault();
+        undo.current = popped.stack;
+        show(popped.entry.before, popped.entry.caret);
+        writeDraft(conversationId, popped.entry.before);
       },
       onSelect: (event) => setCaret(event.currentTarget.selectionStart),
       onFocus: () => setFocused(true),
