@@ -27,6 +27,7 @@ import {
 } from "./filter/pr-row-filter.ts";
 import { prListQuery, refreshList, type PrListLoad } from "./pr-queries.ts";
 import { filterRows, groupRows, GROUP_LABELS } from "./pr-rows.ts";
+import { stackFor } from "./stack/pr-stack.ts";
 import "../../styles/pr.css";
 import "../../styles/pr-list.css";
 
@@ -158,6 +159,8 @@ function List(
           number={selected}
           envLabel={props.envLabel}
           online={props.online}
+          stack={selected === null ? null : stackFor(pages, selected)}
+          onOpenPr={setSelected}
           onBack={() => setSelected(null)}
         />
       )}

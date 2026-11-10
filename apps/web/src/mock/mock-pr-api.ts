@@ -66,6 +66,7 @@ function listOf(
     repo: REPO,
     rows,
     next_cursor: null,
+    stacks: [],
   };
 }
 

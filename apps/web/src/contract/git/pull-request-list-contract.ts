@@ -14,6 +14,7 @@ import {
   type PrReason,
   type ReviewDecision,
 } from "./pull-request-facts-contract.ts";
+import { readPrStacks, type PrStack } from "./stack/pull-request-stack-contract.ts";
 
 /* null means unknown */
 export type PrListRow = {
@@ -41,6 +42,7 @@ export type PrList = {
   repo: string;
   rows: PrListRow[];
   next_cursor: string | null;
+  stacks: PrStack[];
 };
 
 function readRow(value: unknown, path: string): PrListRow {
@@ -98,6 +100,7 @@ export function readPrList(value: unknown): PrList {
     repo: list.str("repo"),
     rows: list.list("rows").map((row, index) => readRow(row, `pr_list.rows[${index}]`)),
     next_cursor: list.nullableStr("next_cursor"),
+    stacks: readPrStacks(list.raw("stacks"), "pr_list.stacks"),
   };
 }
 

@@ -55,6 +55,7 @@ pub async fn get_pr_list(
         repo: read.repo,
         rows: read.rows,
         next_cursor: read.next_cursor,
+        stacks: read.stacks,
     }))
 }
 

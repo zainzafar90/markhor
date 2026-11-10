@@ -55,6 +55,7 @@ fn a_cursor_means_more_rows_wait() {
         repo: "a/b".to_owned(),
         rows: vec![row(false, PrState::Open, None)],
         next_cursor: Some("30".to_owned()),
+        stacks: vec![],
     };
     let mapped = PullRequestList::from(list);
 

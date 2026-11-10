@@ -9,6 +9,7 @@ use crate::pull_request::json::unreadable;
 use crate::pull_request::list::{fetch_limit, page_of, read_login, read_rows, repo_of_rows};
 use crate::pull_request::list_filter::cache_key;
 use crate::pull_request::repo::Scope;
+use crate::pull_request::stack::stacks_of;
 use crate::pull_request::state::{HeldRows, IDENTITY_TTL, LIST_TTL, ListRead, PrCaches};
 
 pub async fn read_list(
@@ -34,6 +35,7 @@ pub async fn read_list(
         repo: scope.repo.to_owned(),
         rows,
         next_cursor,
+        stacks: stacks_of(&held.rows),
     })
 }
 
