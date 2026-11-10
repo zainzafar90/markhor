@@ -9,7 +9,7 @@ use crate::pull_request::checks::summarize;
 use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 
-/* one extra row marks a cut */
+/* gitlab caps a page at 100 */
 pub const CHECK_CAP: usize = 100;
 /* gitlab 15.7-17.10 fail above 30 */
 pub const FILE_PAGE: usize = 30;
@@ -28,7 +28,15 @@ pub fn pipelines_path(project: &str, number: u64) -> String {
 
 pub fn jobs_path(project: &str, pipeline: u64) -> String {
     format!(
-        "projects/{}/pipelines/{pipeline}/jobs?per_page={}",
+        "projects/{}/pipelines/{pipeline}/jobs?per_page={CHECK_CAP}",
+        encoded(project)
+    )
+}
+
+/* one row past the full page */
+pub fn jobs_probe_path(project: &str, pipeline: u64) -> String {
+    format!(
+        "projects/{}/pipelines/{pipeline}/jobs?per_page=1&page={}",
         encoded(project),
         CHECK_CAP + 1
     )
@@ -45,18 +53,18 @@ pub fn diffs_path(project: &str, number: u64) -> String {
 struct Pipeline {
     id: u64,
     #[serde(default)]
-    sha: String,
+    project_id: Option<u64>,
 }
 
-/* newest pipeline first; none means no checks yet */
-pub fn latest_pipeline(text: &str) -> Result<Option<(u64, String)>, PrFailure> {
+/* newest first; merged-results sha differs from the head */
+pub fn head_pipeline(text: &str) -> Result<Option<(u64, Option<u64>)>, PrFailure> {
     let pipelines: Vec<Pipeline> =
         serde_json::from_str(text).map_err(|error| unreadable("mr pipelines", error))?;
 
     Ok(pipelines
         .into_iter()
         .next()
-        .map(|pipeline| (pipeline.id, pipeline.sha)))
+        .map(|pipeline| (pipeline.id, pipeline.project_id)))
 }
 
 #[derive(Deserialize)]
@@ -71,9 +79,10 @@ struct Job {
     duration: Option<f64>,
 }
 
-/* manual jobs never ran */
-fn job_state(status: &str) -> PrCheckState {
+/* a blocking manual job holds the pipeline */
+fn job_state(status: &str, allow_failure: bool) -> PrCheckState {
     match status {
+        "manual" if !allow_failure => PrCheckState::Pending,
         "success" => PrCheckState::Passing,
         "failed" => PrCheckState::Failing,
         "canceled" | "canceling" => PrCheckState::Cancelled,
@@ -91,7 +100,7 @@ fn order(state: PrCheckState) -> u8 {
 }
 
 fn check_of(job: Job) -> PrCheck {
-    let state = job_state(&job.status);
+    let state = job_state(&job.status, job.allow_failure);
 
     PrCheck {
         name: clean(&job.name, NAME_CAP).0,
@@ -118,14 +127,32 @@ pub fn empty_checks(head: &str) -> PrChecks {
     }
 }
 
+pub fn job_rows(text: &str) -> Result<usize, PrFailure> {
+    serde_json::from_str::<Vec<serde::de::IgnoredAny>>(text)
+        .map(|rows| rows.len())
+        .map_err(|error| unreadable("mr jobs", error))
+}
+
+/* whether a row follows the page read */
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Next {
+    Unknown,
+    Row,
+}
+
+#[cfg(test)]
 pub fn checks_of(text: &str, head: &str) -> Result<PrChecks, PrFailure> {
+    checks_after(text, head, Next::Unknown)
+}
+
+pub fn checks_after(text: &str, head: &str, next: Next) -> Result<PrChecks, PrFailure> {
     if !valid_oid(head) {
         return Err(unreadable("mr checks", "head is not a full commit id"));
     }
 
     let jobs: Vec<Job> =
         serde_json::from_str(text).map_err(|error| unreadable("mr jobs", error))?;
-    let more = jobs.len() > CHECK_CAP;
+    let more = jobs.len() > CHECK_CAP || next == Next::Row;
     let mut checks: Vec<PrCheck> = jobs.into_iter().take(CHECK_CAP).map(check_of).collect();
     let states: Vec<PrCheckState> = checks.iter().map(|check| check.state).collect();
     let shown = u32::try_from(checks.len()).unwrap_or(u32::MAX);

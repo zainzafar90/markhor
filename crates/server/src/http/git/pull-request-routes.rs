@@ -4,27 +4,22 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use markhor_contract::pull_request_detail::{PrChecks, PrDetail, PrPatchReply};
+use markhor_contract::pull_request_detail::{PrChecks, PrDetail};
 use markhor_contract::pull_request_facts::PrSection;
 use markhor_contract::pull_request_list::PrList;
-use markhor_contract::reply::ErrorCode;
 
-use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
 use crate::http::input::query_params;
-use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list, glab_error};
+use crate::http::pull_request_gitlab_routes::{gitlab_checks, gitlab_detail, gitlab_list};
+use crate::http::pull_request_patch_routes::get_pr_patch;
 use crate::http::pull_request_route_input::{
-    PatchParams, ReadParams, failure_error, github_scope, number_of, project_remote, project_scope,
+    ReadParams, failure_error, github_scope, number_of, project_remote,
 };
 use crate::http::pull_request_team_routes::get_pr_teams;
 use crate::pull_request::event::announce;
-use crate::pull_request::gitlab_patch::patch as gitlab_patch;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
-use crate::pull_request::read_diff::PatchRead;
 use crate::pull_request::repo::Remote;
-use crate::pull_request::write_check::PATH_CAP;
-use crate::pull_request::write_stop::head_moved;
 use crate::server_app::App;
 
 pub async fn get_pr_list(
@@ -117,7 +112,13 @@ pub async fn get_pr_checks(
     let env = app.environment_id();
     let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
-    let project = project_scope(&app, env, &project_id).await?;
+    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
+
+    if let Remote::GitLab(project) = &remote {
+        return gitlab_checks(env, &dir, project, number).await.map(Json);
+    }
+
+    let project = github_scope(env, id, dir, remote)?;
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,
@@ -128,60 +129,6 @@ pub async fn get_pr_checks(
         .map(|read| read.checks.clone());
 
     Ok(Json(section(read)))
-}
-
-pub async fn get_pr_patch(
-    State(app): State<Arc<App>>,
-    Path((project_id, number)): Path<(String, String)>,
-    params: Result<Query<PatchParams>, QueryRejection>,
-) -> Result<Json<PrPatchReply>, ApiError> {
-    let env = app.environment_id();
-    let params = query_params(env, params)?;
-    let number = number_of(env, &number)?;
-
-    if params.path.is_empty() || params.path.len() > PATH_CAP || params.path.contains('\0') {
-        return Err(ApiError::invalid(env, "path is not a file path"));
-    }
-
-    if !valid_oid(&params.head) {
-        return Err(ApiError::invalid(env, "head must be a full commit id"));
-    }
-
-    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
-    let read = match &remote {
-        Remote::GitLab(project) => gitlab_patch(&dir, project, number, &params.path, &params.head)
-            .await
-            .map_err(|failure| glab_error(env, failure))?,
-        Remote::GitHub(_) => {
-            let project = github_scope(env, id, dir, remote)?;
-            let reader = Reader {
-                scope: project.scope(),
-                caches: &app.pull_requests,
-            };
-
-            reader
-                .patch(number, &params.path, &params.head)
-                .await
-                .map_err(|failure| failure_error(env, failure))?
-        }
-    };
-
-    match read {
-        PatchRead::Found { patch, repo } => Ok(Json(PrPatchReply {
-            environment_id: env,
-            repo,
-            number,
-            head_sha: params.head,
-            path: params.path,
-            patch,
-        })),
-        PatchRead::HeadMoved => Err(ApiError::from_op(env, head_moved())),
-        PatchRead::NoFile => Err(ApiError::new(
-            Some(env),
-            ErrorCode::NotFound,
-            "that file is not in this pull request at this head",
-        )),
-    }
 }
 
 pub fn pull_request_router() -> Router<Arc<App>> {

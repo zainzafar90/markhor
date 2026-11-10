@@ -38,6 +38,11 @@ pub mod gh;
 pub mod gitlab;
 #[path = "pull-request-gitlab-args.rs"]
 pub mod gitlab_args;
+#[path = "pull-request-gitlab-checks.rs"]
+pub mod gitlab_checks;
+#[cfg(test)]
+#[path = "pull-request-gitlab-checks-tests.rs"]
+mod gitlab_checks_tests;
 #[path = "pull-request-gitlab-files.rs"]
 pub mod gitlab_files;
 #[path = "pull-request-gitlab-patch.rs"]
@@ -51,6 +56,9 @@ pub mod gitlab_sections;
 mod gitlab_sections_tests;
 #[path = "pull-request-gitlab-talk.rs"]
 pub mod gitlab_talk;
+#[cfg(test)]
+#[path = "pull-request-gitlab-talk-tests.rs"]
+mod gitlab_talk_tests;
 #[cfg(test)]
 #[path = "pull-request-gitlab-tests.rs"]
 mod gitlab_tests;
