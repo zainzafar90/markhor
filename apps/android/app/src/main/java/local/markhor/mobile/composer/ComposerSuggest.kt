@@ -25,17 +25,30 @@ class SuggestState(val result: Suggestions?, private val trigger: ComposerTrigge
     }
 }
 
-/* the old list stays until the new one lands */
+/* a list shows only for the token it was fetched for */
 @Composable
 fun rememberSuggest(value: TextFieldValue, actions: ChatActions): SuggestState {
     val found = remember(value.text, value.selection, value.composition) {
-        composerTrigger(value.text, value.selection.end.toUInt(), value.composition != null)
+        composerTrigger(value.text, value.selection.end.coerceIn(0, value.text.length).toUInt(), value.composition != null)
     }
-    var result by remember { mutableStateOf<Suggestions?>(null) }
+    var fetched by remember { mutableStateOf<Pair<ComposerTrigger, Suggestions>?>(null) }
 
     LaunchedEffect(found) {
-        result = if (found == null) null else actions.suggestions(found).getOrNull() ?: result
+        if (found == null) {
+            fetched = null
+            return@LaunchedEffect
+        }
+
+        /* ChatActions logs the failure */
+        actions.suggestions(found)
+            .onSuccess { fetched = found to it }
+            .onFailure { fetched = null }
     }
 
-    return SuggestState(if (found == null) null else result, found, value)
+    val shown = fetched?.takeIf { found != null && it.first.sameSpan(found) }?.second
+
+    return SuggestState(shown, found, value)
 }
+
+/* same kind and start: results still fit this token */
+private fun ComposerTrigger.sameSpan(other: ComposerTrigger) = kind == other.kind && start == other.start

@@ -25,7 +25,10 @@ extension ComposerBar {
     private func refreshSuggestions() {
         suggestTask?.cancel()
         suggestTask = nil
-        trigger = composerTrigger(text: field.text ?? "", caret: UInt32(field.selectedRange.location), composing: field.markedTextRange != nil)
+        let text = field.text ?? ""
+        let caret = min(max(field.selectedRange.location, 0), (text as NSString).length)
+
+        trigger = composerTrigger(text: text, caret: UInt32(caret), composing: field.markedTextRange != nil)
 
         guard let found = trigger else {
             hideSuggestions()
