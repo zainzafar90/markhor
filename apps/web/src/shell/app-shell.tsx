@@ -27,6 +27,7 @@ import { useDrawer } from "./use-drawer.ts";
 import { useAutoSelectChat } from "./auto-select-chat.ts";
 import { useMainView } from "./use-main-view.ts";
 import { useSettingsEntry } from "./use-settings-entry.ts";
+import { usePaletteOpen } from "./palette-state/use-palette-open.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
 import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
@@ -48,7 +49,7 @@ export function AppShell(props: {
   const drawer = useDrawer(drawerScope);
   const panel = usePanelState(usePanelWidth());
   const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const palette = usePaletteOpen();
   const harnessChoice = useHarnessPicker();
   const deck = useDeckState(sidebar, drawerScope === null);
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
@@ -57,10 +58,6 @@ export function AppShell(props: {
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
   useAutoSelectChat(view, selected, firstChat);
-
-  const openPalette = useCallback(() => setPaletteOpen(true), []);
-
-  useActionHotkey("palette.open", openPalette);
 
   const open = useCallback(
     (id: string) => {
@@ -124,7 +121,7 @@ export function AppShell(props: {
           filter: sidebar.filter,
           onChats: () => chooseChats(settings.open, drawer, drawerScope, settings.leave),
           onSettings: settings.toggle,
-          onSearch: openPalette,
+          onSearch: palette.show,
           onArchived: () => {
             closeDrawer();
             showView({ kind: "archived" });
@@ -136,6 +133,7 @@ export function AppShell(props: {
         view={view}
         selected={selected}
         workspace={workspace}
+        index={sidebar.index}
         creator={creator}
         allChatsSettled={sidebar.index.allChatsSettled}
         panel={panel}
@@ -152,7 +150,7 @@ export function AppShell(props: {
         }
       />
       <PaletteHost
-        open={paletteOpen}
+        open={palette.open}
         index={sidebar.index}
         inputs={{
           session: current,
@@ -175,7 +173,7 @@ export function AppShell(props: {
           reopenClosed: panel.reopenClosed,
           closeDrawer,
         }}
-        onClose={() => setPaletteOpen(false)}
+        onClose={palette.hide}
       />
       <ScriptHotkeysHost selected={view.kind === "chat" ? selected : null} workspace={workspace} />
       <DeckWallHost deck={deck} openId={selected} now={sidebar.now} onOpen={open} />

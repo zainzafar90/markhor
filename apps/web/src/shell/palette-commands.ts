@@ -12,6 +12,7 @@ import type { PaletteInputs } from "./palette-inputs.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
 import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
 import type { PanelTab } from "./panel-memory.ts";
+import { sideChat } from "./side-chat/side-chat-store.ts";
 import { settingsView } from "./use-main-view.ts";
 
 /* derived each render; disabled rows never stale */
@@ -37,7 +38,14 @@ export function paletteActionState(
         }
       : null;
 
-  return { hasProjects: inputs.hasProjects, panel, canReopen: inputs.canReopen, ...keys, chat };
+  return {
+    hasProjects: inputs.hasProjects,
+    panel,
+    canReopen: inputs.canReopen,
+    sideOpen: sideChat.get() !== null,
+    ...keys,
+    chat,
+  };
 }
 
 /* scripts start through the panel's launcher */
@@ -110,6 +118,10 @@ export function paletteCommands(
           inputs.toggleTab(action.slice("tab-".length) as PanelTab);
           return;
         }
+        case "close-side-chat": {
+          sideChat.close();
+          return;
+        }
         case "reopen-closed": {
           inputs.reopenClosed();
           return;
@@ -155,6 +167,10 @@ export function paletteCommands(
     openChat(_envKey, conversationId) {
       toChat();
       inputs.open(conversationId);
+    },
+    openChatBeside(conversationId) {
+      toChat();
+      sideChat.open(inputs.selected, conversationId);
     },
     openHit(envKey, hit, query) {
       openOwnedHit(owners, shell, envKey, hit, query);

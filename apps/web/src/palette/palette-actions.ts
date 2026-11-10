@@ -13,6 +13,7 @@ export type ActionState = {
   hasProjects: boolean;
   panel: PanelAvailability;
   canReopen?: boolean;
+  sideOpen?: boolean;
   newChatKeys: string;
   projectSearchKeys: string;
   panelKeys?: PanelKeys;
@@ -176,7 +177,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
         keywords: "appearance colour color dark light",
       },
     ),
-    ...chatActionItems(chatOpen, state.canReopen === true),
+    ...chatActionItems(chatOpen, state.canReopen === true, state.sideOpen === true),
     ...panelTabItems(state.panel, state.panelKeys),
     paletteItem(
       "action:toggle-panel",
