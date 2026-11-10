@@ -5,7 +5,13 @@ import { CaretIcon } from "../art/icon.tsx";
 import { FileLink } from "../file-links/file-link.tsx";
 import { resolveFileRef, type FileRef } from "../file-links/file-link-scan.ts";
 import { FileLinksContext } from "../file-links/file-links-context.ts";
-import { CopyPathButton, ViewedToggle, type Viewed } from "./diff-view/diff-file-actions.tsx";
+import {
+  CopyPathButton,
+  OpenInEditorButton,
+  ViewedToggle,
+  type Viewed,
+} from "./diff-view/diff-file-actions.tsx";
+
 import { PatchView } from "./diff-view/diff-patch-view.tsx";
 import { patchNote } from "./diff-summary.ts";
 
@@ -73,6 +79,7 @@ export function DiffFileView(props: {
             Open
           </FileLink>
         )}
+        {ref && file.status !== "deleted" && <OpenInEditorButton fileRef={ref} />}
       </div>
       {props.open && note !== null && <p className="diff-note">{note}</p>}
       {props.open && props.status}

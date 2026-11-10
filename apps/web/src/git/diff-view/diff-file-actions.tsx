@@ -1,4 +1,7 @@
-import type { ReactElement } from "react";
+import { use, type ReactElement } from "react";
+
+import type { FileRef } from "../../file-links/file-link-scan.ts";
+import { FileLinksContext } from "../../file-links/file-links-context.ts";
 
 import { CheckIcon, CopyIcon } from "../../markdown/code/code-icons.tsx";
 import { copyLabel, type CopyResult } from "../../markdown/blocks/markdown-copy.ts";
@@ -45,5 +48,24 @@ export function ViewedToggle(props: { viewed: Viewed; path: string }): ReactElem
       />
       Viewed
     </label>
+  );
+}
+
+export function OpenInEditorButton(props: { fileRef: FileRef }): ReactElement | null {
+  const links = use(FileLinksContext);
+
+  if (links === null) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      className="diff-file-action"
+      title="Open in editor"
+      onClick={() => links.openEditor(props.fileRef)}
+    >
+      Editor
+    </button>
   );
 }
