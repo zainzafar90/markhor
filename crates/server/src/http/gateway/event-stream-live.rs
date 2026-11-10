@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use axum::http::HeaderMap;
 use axum::response::sse::Event as SseEvent;
+use markhor_contract::clone_progress::{CLONE_PROGRESS_EVENT, CloneProgress};
 use markhor_contract::live_output::{LIVE_OUTPUT_EVENT, LIVE_TAIL_EVENT, LiveOutput};
 use tokio::sync::broadcast;
 use tokio::time::{Instant, timeout_at};
@@ -42,6 +43,37 @@ fn as_event(frame: LiveOutput) -> Result<SseEvent, axum::Error> {
     };
 
     SseEvent::default().event(name).json_data(frame)
+}
+
+pub struct CloneFeed {
+    clones: Option<broadcast::Receiver<CloneProgress>>,
+}
+
+impl CloneFeed {
+    pub fn open(store: &Store, wanted: bool) -> Self {
+        Self {
+            clones: wanted.then(|| store.live_outputs().subscribe_clones()),
+        }
+    }
+
+    /* cancel-safe; pends when unwanted or idle */
+    pub async fn next(&mut self) -> Result<SseEvent, axum::Error> {
+        loop {
+            let Some(clones) = self.clones.as_mut() else {
+                return std::future::pending().await;
+            };
+
+            match clones.recv().await {
+                Ok(progress) => {
+                    return SseEvent::default()
+                        .event(CLONE_PROGRESS_EVENT)
+                        .json_data(progress);
+                }
+                Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                Err(broadcast::error::RecvError::Closed) => std::future::pending().await,
+            }
+        }
+    }
 }
 
 /* no id: reconnects never replay */

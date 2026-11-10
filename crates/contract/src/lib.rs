@@ -48,6 +48,8 @@ pub mod chat_group;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
 pub mod checkpoint;
+#[path = "clone-progress.rs"]
+pub mod clone_progress;
 pub mod command;
 #[path = "context-window.rs"]
 pub mod context_window;

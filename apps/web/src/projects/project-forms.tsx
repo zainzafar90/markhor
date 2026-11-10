@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { CloneProgressRow } from "./clone/clone-progress-row.tsx";
 import { CloneParentField } from "./clone/clone-parent-field.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
 import { cloneFolderName, cloneUrlProblem, folderNameProblem } from "./project-rules.ts";
@@ -10,6 +11,7 @@ import type { SubmitState } from "./use-project-submit.ts";
 type FormProps = {
   session: AppSession;
   state: SubmitState;
+  projectId: string;
   onCreate(name: string, harness: Harness | null): void;
   onClone(url: string, name: string | null, parent: string | null): void;
 };
@@ -122,6 +124,7 @@ export function CloneProjectForm(props: FormProps): ReactElement {
       </div>
       <CloneParentField session={props.session} value={parent} onChange={setParent} />
       <Problem state={props.state} local={problem} />
+      <CloneProgressRow projectId={props.projectId} busy={props.state.kind === "busy"} />
       <div className="modal-actions">
         <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>
           {props.state.kind === "busy" ? "Cloning… this can take a while" : "Clone"}

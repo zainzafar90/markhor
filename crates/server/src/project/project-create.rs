@@ -8,8 +8,9 @@ use markhor_contract::project::{
 use markhor_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
-use crate::git::command::{CLONE_STEP, PUBLISH_STEP, Tool, run_ok};
+use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;
+use crate::project::clone_run::clone_with_progress;
 use crate::project::input::{chosen_harness, clone_url, display_name, folder_name, name_from_url};
 use crate::project::paths::{WorkspaceRoots, path_text};
 use crate::project::record::{earlier_reply, record_new};
@@ -79,11 +80,11 @@ pub async fn clone_project(
     make_folder(&path)?;
 
     let target = path_text(&path)?;
-    let cloned = run_ok(
-        Tool::Git,
+    let cloned = clone_with_progress(
+        ctx.store,
+        body.project_id,
         &path,
-        &["clone", "--", &body.url, &target],
-        CLONE_STEP,
+        &["clone", "--progress", "--", &body.url, &target],
     )
     .await;
 

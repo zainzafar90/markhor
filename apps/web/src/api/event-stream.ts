@@ -1,6 +1,7 @@
 import { parseJsonText } from "../contract/contract-reader.ts";
 import { readEvent } from "../contract/run/event-contract.ts";
 import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
+import { readCloneProgressFrame } from "../contract/workspace/clone/clone-progress-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseContent } from "./sse-parser.ts";
@@ -51,6 +52,20 @@ function handleLiveOutput(
   handlers.onToolOutput?.({ ...frame.value, replace: record.event === "tool.output_tail" });
 }
 
+function handleCloneProgress(
+  record: Extract<SseContent, { kind: "message" }>,
+  handlers: StreamHandlers,
+): void {
+  const frame = parseJsonText(readCloneProgressFrame, record.data);
+
+  if (!frame.ok) {
+    console.error("markhor: clone progress violates the contract", { error: frame.error });
+    return;
+  }
+
+  handlers.onCloneProgress?.(frame.value);
+}
+
 /* returns "stop" when the stream must not reconnect */
 function handleRecord(
   record: SseContent,
@@ -70,6 +85,11 @@ function handleRecord(
 
   if (record.event === "tool.output" || record.event === "tool.output_tail") {
     handleLiveOutput(record, handlers);
+    return null;
+  }
+
+  if (record.event === "project.clone_progress") {
+    handleCloneProgress(record, handlers);
     return null;
   }
 

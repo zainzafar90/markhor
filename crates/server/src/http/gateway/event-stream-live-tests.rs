@@ -111,3 +111,26 @@ async fn a_flood_of_tiny_deltas_makes_one_frame_per_window() {
         "the 200 deltas were one frame"
     );
 }
+
+#[tokio::test]
+async fn clone_progress_reaches_only_live_viewers() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let store = Store::open(&dir.path().join("markhor.db"))
+        .await
+        .expect("store");
+    let mut live = CloneFeed::open(&store, true);
+    let mut older = CloneFeed::open(&store, false);
+
+    store.live_outputs().clone_progress(CloneProgress {
+        project_id: markhor_contract::ids::ProjectId(uuid::Uuid::nil()),
+        phase: "Receiving objects".to_owned(),
+        percent: Some(5),
+    });
+
+    assert!(live.next().await.is_ok());
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(50), older.next())
+            .await
+            .is_err()
+    );
+}
