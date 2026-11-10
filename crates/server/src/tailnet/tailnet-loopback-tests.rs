@@ -15,6 +15,7 @@ use crate::tailnet::state::Phase;
 use crate::tailnet::switch::{Serving, settle, switch_off, switch_on};
 
 pub(super) fn free_port() -> u16 {
+    let _gate = crate::tailnet::fd_gate::spawning();
     let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
 
     probe.local_addr().unwrap().port()

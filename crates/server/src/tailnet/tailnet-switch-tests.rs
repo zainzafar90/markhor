@@ -1,10 +1,10 @@
 use std::os::unix::fs::PermissionsExt;
 
-use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 use super::loopback_tests::{free_port, loopback, refused, router, serving, status_line};
 use super::tests::{RUNNING, fake};
+use crate::tailnet::fd_gate;
 use crate::tailnet::loopback::{Listening, close, open};
 use crate::tailnet::switch::switch_on;
 
@@ -79,7 +79,7 @@ async fn close_then_open_on_the_same_address_never_collides() {
         assert_eq!(opened, Ok(true), "round {round}");
         close(&mut slot).await;
         assert!(
-            TcpListener::bind(loopback(port)).await.is_ok(),
+            fd_gate::bind(loopback(port)).is_ok(),
             "round {round}: socket not released"
         );
     }
