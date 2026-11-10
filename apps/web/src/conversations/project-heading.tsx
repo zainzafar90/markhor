@@ -6,6 +6,8 @@ import { useLongPress } from "../ui/use-long-press.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
+import { sectionMenuItems } from "./sections/project-section-menu.ts";
+import { useSections } from "../sidebar/sidebar-section-store.ts";
 import { projectDragProps } from "../sidebar/use-project-drag.ts";
 
 type OpenMenu = "none" | "new" | "more" | "all";
@@ -16,6 +18,7 @@ export function ProjectHeading(props: {
   move: { up: string | null; down: string | null };
 }): ReactElement {
   const actions = useSidebarActions();
+  const sections = useSections();
   const [menu, setMenu] = useState<OpenMenu>("none");
   const toggle = useRef<HTMLButtonElement>(null);
   const newButton = useRef<HTMLButtonElement>(null);
@@ -54,6 +57,7 @@ export function ProjectHeading(props: {
       run: () => down !== null && actions.moveProject(group.key, down, "after"),
     },
   ];
+  const sectionItems = sectionMenuItems(group.key, actions.sections, sections);
   const moreItems: MenuItem[] = [
     {
       id: "project-settings",
@@ -88,6 +92,7 @@ export function ProjectHeading(props: {
         }),
     },
     ...moveItems,
+    ...sectionItems,
   ];
 
   const anchors = { new: newButton, more: moreButton, all: toggle };

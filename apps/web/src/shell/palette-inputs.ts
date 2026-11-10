@@ -2,6 +2,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ShellDialog } from "./app-dialogs.tsx";
+import type { PanelTab } from "./panel-memory.ts";
 import type { MainView } from "./use-main-view.ts";
 
 export type PaletteInputs = {
@@ -20,6 +21,7 @@ export type PaletteInputs = {
   showView(view: MainView): void;
   setDialog(dialog: ShellDialog): void;
   togglePanel(): void;
+  toggleTab(tab: PanelTab): void;
   canReopen: boolean;
   reopenClosed(): void;
   closeDrawer(): void;

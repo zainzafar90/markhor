@@ -11,13 +11,14 @@ import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owne
 import type { PaletteInputs } from "./palette-inputs.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
 import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
+import type { PanelTab } from "./panel-memory.ts";
 import { settingsView } from "./use-main-view.ts";
 
 /* derived each render; disabled rows never stale */
 export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,
-  keys: Pick<ActionState, "newChatKeys" | "projectSearchKeys">,
+  keys: Pick<ActionState, "newChatKeys" | "projectSearchKeys" | "panelKeys">,
 ): ActionState {
   const chatOpen =
     inputs.view.kind === "chat" && inputs.selected !== null && inputs.chatEnvKey !== null;
@@ -100,6 +101,13 @@ export function paletteCommands(
         }
         case "toggle-panel": {
           inputs.togglePanel();
+          return;
+        }
+        case "tab-terminal":
+        case "tab-diff":
+        case "tab-preview":
+        case "tab-files": {
+          inputs.toggleTab(action.slice("tab-".length) as PanelTab);
           return;
         }
         case "reopen-closed": {

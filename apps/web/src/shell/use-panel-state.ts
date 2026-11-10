@@ -14,6 +14,7 @@ import {
   type RightPane,
 } from "./panel-memory.ts";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
+import { usePanelTabHotkeys } from "./panel-tabs/use-panel-tab-hotkeys.ts";
 import type { PanelWidth } from "./use-shell-width.ts";
 
 const STORAGE_KEYS: Record<keyof PanelMemory, string> = {
@@ -48,6 +49,7 @@ export type PanelControls = {
   pane: RightPane;
   togglePanel(): void;
   openTab(tab: PanelTab): void;
+  toggleTab(tab: PanelTab): void;
   closeTab(tab: PanelTab): void;
   close(): void;
   canReopen: boolean;
@@ -96,14 +98,21 @@ export function usePanelState(width: PanelWidth): PanelControls {
   useActionHotkey("panel.details", width === "phone" ? null : () => apply("toggle"));
   useActionHotkey("panel.reopen", closed.length === 0 ? null : reopenClosed);
 
+  const openTab = (tab: PanelTab): void => apply({ open: tab });
+  const closeTab = (tab: PanelTab): void => {
+    forget(tab);
+    apply({ close: tab });
+  };
+  const toggleTab = (tab: PanelTab): void => (pane === tab ? closeTab(tab) : openTab(tab));
+
+  usePanelTabHotkeys(width === "phone" ? null : toggleTab);
+
   return {
     pane,
     togglePanel: () => apply("toggle"),
-    openTab: (tab) => apply({ open: tab }),
-    closeTab: (tab) => {
-      forget(tab);
-      apply({ close: tab });
-    },
+    openTab,
+    toggleTab,
+    closeTab,
     close: () => {
       if (pane !== "closed") {
         forget(pane);

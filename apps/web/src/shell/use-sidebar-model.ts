@@ -13,6 +13,9 @@ import { useSidebarFolds, type FoldControls } from "../conversations/use-sidebar
 import { useProjectFilter, type ProjectFilterState } from "../conversations/project-filter.tsx";
 import { regroupedItems } from "../sidebar/sidebar-regroup.ts";
 import { orderByKeys, reorderKeys, rowCompare, type DropPlace } from "../sidebar/sidebar-sort.ts";
+import { saveSections, useSections } from "../sidebar/sidebar-section-store.ts";
+import { assignProject, sectionOf } from "../sidebar/sidebar-sections.ts";
+import { useSectionActions, type SectionActions } from "../sidebar/use-section-actions.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
 import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
@@ -30,6 +33,7 @@ export type SidebarModel = {
   filter: ProjectFilterState;
   showMoreProjects(): void;
   moveProject(key: string, target: string, place: DropPlace): void;
+  sections: SectionActions;
   needsYou: boolean;
 };
 
@@ -44,6 +48,8 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();
+  const sections = useSections();
+  const sectionActions = useSectionActions(sections);
   const groups = useMemo(() => {
     /* other groupings list every loaded project's chats */
     const shown = grouping === "project" ? projectLimit : Number.MAX_SAFE_INTEGER;
@@ -57,13 +63,13 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
       nestAgentChats(
         foldGroupItems(
           grouping === "project"
-            ? sidebarItems(groups, folds.folds)
+            ? sidebarItems(groups, folds.folds, sections)
             : regroupedItems(groups, folds.folds, grouping, now, rowCompare(sort)),
           chatGroups,
           folds.folds.settledOpen,
         ),
       ),
-    [groups, folds.folds, chatGroups, grouping, sort, now],
+    [groups, folds.folds, chatGroups, grouping, sort, now, sections],
   );
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
@@ -79,8 +85,15 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
       if (!saveProjectOrder(reorderKeys(keys, key, target, place))) {
         console.warn("markhor: project order not saved");
       }
+
+      /* dropping beside a project joins its section */
+      const home = sectionOf(sections, target);
+
+      if (home !== sectionOf(sections, key) && !saveSections(assignProject(sections, key, home))) {
+        console.warn("markhor: sidebar sections not saved");
+      }
     },
-    [groups.projects],
+    [groups.projects, sections],
   );
 
   return {
@@ -94,6 +107,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
     filter,
     showMoreProjects,
     moveProject,
+    sections: sectionActions,
     needsYou: allChats.some((item) => item.attention !== null),
   };
 }

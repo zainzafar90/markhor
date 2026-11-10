@@ -187,3 +187,28 @@
 .virtual-spacer {
   width: 1px;
 }
+
+.section-head .project-name {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.section-count {
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+.section-caret {
+  display: inline-grid;
+}
+
+.section-head[data-drop="into"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.section-editor {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
