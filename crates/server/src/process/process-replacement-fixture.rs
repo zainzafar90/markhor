@@ -174,6 +174,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         agent_cli,
         accounts,
         barriers: Barriers::new(),
+        schedule_wake: Default::default(),
         recovering: Arc::new(Recovering::default()),
         folder_locks,
         attachments: AttachmentDir::open(root.path()).unwrap(),

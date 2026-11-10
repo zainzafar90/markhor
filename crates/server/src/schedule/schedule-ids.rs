@@ -43,6 +43,14 @@ pub fn run_conversation_id(task_id: ScheduleTaskId, due_at: i64) -> Conversation
     ConversationId(derive("conversation", task_id, due_at))
 }
 
+/* one auto-resume per failed turn */
+pub fn auto_resume_task_id(chat: ConversationId, end_seq: i64) -> ScheduleTaskId {
+    ScheduleTaskId(uuid_from_digest(
+        b"markhor.schedule.auto-resume.v1",
+        &[chat.0.as_bytes(), &end_seq.to_be_bytes()],
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

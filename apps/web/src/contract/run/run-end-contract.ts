@@ -23,6 +23,7 @@ const NOTICE_KINDS = [
   "stalled",
   "compaction_failed",
   "approval_refused",
+  "auto_resume_stopped",
 ] as const;
 
 type NoticeKind = (typeof NOTICE_KINDS)[number];

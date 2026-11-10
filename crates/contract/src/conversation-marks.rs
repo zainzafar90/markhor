@@ -9,6 +9,9 @@ pub struct ConversationMarks {
     pub seen_seq: u64,
     pub pinned: bool,
     pub snooze: Option<Snooze>,
+    /* resume at limit reset; omitted when off */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub auto_resume: bool,
 }
 
 /* hidden until output after after_seq, or until */
@@ -26,6 +29,7 @@ pub enum MarkChange {
     Pin { pinned: bool },
     Snooze { until: Option<String> },
     Wake {},
+    AutoResume { auto_resume: bool },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

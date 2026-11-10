@@ -56,20 +56,20 @@ export function useScheduleResume(conversationId: string, runId: string): Schedu
     });
   }, [attempt.data, client, attemptKey, run, session, conversationId, runId, envKey]);
 
-  const cancel = useCallback((): void => {
-    const task = attempt.data?.task;
+  function cancel(): void {
+    const taskId = attempt.data?.task?.task_id ?? offer?.armed?.task_id ?? null;
 
-    if (!task) {
+    if (taskId === null) {
       return;
     }
 
-    void run(() => session.api.deleteScheduleTask(task.task_id)).then(async (outcome) => {
+    void run(() => session.api.deleteScheduleTask(taskId)).then(async (outcome) => {
       if (outcome.kind === "ok") {
         await invalidateSchedule(client, envKey);
         await forget(client, envKey, conversationId, runId);
       }
     });
-  }, [attempt.data, run, session, client, envKey, conversationId, runId]);
+  }
 
   const task = attempt.data?.task ?? null;
 

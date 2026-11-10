@@ -41,6 +41,9 @@ pub fn next_marks(
         MarkChange::Wake {} => {
             next.snooze = None;
         }
+        MarkChange::AutoResume { auto_resume } => {
+            next.auto_resume = auto_resume;
+        }
     }
 
     Ok(next)

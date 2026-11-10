@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { AutoResumeSwitch } from "./schedule-auto-resume-switch.tsx";
 import { useScheduleResume } from "./use-schedule-resume.ts";
 import "../styles/schedule-inline.css";
 
@@ -34,6 +35,7 @@ export function ScheduleResumeButton(props: {
           </button>
         </>
       )}
+      <AutoResumeSwitch conversationId={props.conversationId} />
       {view.error !== null && (
         <span className="message-error" role="alert">
           {view.error}

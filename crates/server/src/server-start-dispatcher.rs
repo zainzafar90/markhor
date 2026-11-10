@@ -15,6 +15,7 @@ pub fn dispatcher_for(
         adapters: app.submit.adapters.clone(),
         active_runs: app.submit.active_runs.clone(),
         scheduler: app.scheduler.clone(),
+        schedule_wake: app.schedule_wake.clone(),
         barriers: app.barriers.clone(),
         recovering,
         folder_locks: app.folder_locks.clone(),

@@ -11,10 +11,10 @@ use crate::journal::append::{append_quiet, now, to_u64};
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 use crate::store::schema_marks::OUTPUT_SEQ;
 use crate::transfer::moves::refuse_if_leaving;
 
-/* the same marks again journal nothing */
 pub async fn mark_conversation(
     store: &Store,
     conversation_id: ConversationId,
@@ -23,41 +23,49 @@ pub async fn mark_conversation(
     let meta = store.meta();
 
     store
-        .write(move |tx| {
-            /* only pins and snoozes travel */
-            if !matches!(change, MarkChange::Seen { .. }) {
-                refuse_if_leaving(tx, conversation_id)?;
-            }
-
-            let at = now(tx)?;
-            let (current, output_seq) = read_marks(tx, conversation_id)?;
-            let facts = MarkFacts {
-                head: journal_head(tx)?,
-                output_seq,
-                now: &at,
-            };
-            let marks = next_marks(&current, normalized(tx, change)?, &facts)?;
-            let replayed = marks == current;
-
-            if !replayed {
-                save_marks(tx, conversation_id, &marks)?;
-                append_quiet(
-                    tx,
-                    meta,
-                    &at,
-                    conversation_id,
-                    Event::ConversationMarked(marks.clone()),
-                )?;
-            }
-
-            Ok(MarksReply {
-                environment_id: meta.environment_id,
-                replayed,
-                conversation_id,
-                marks,
-            })
-        })
+        .write(move |tx| mark_in(tx, meta, conversation_id, change))
         .await
+}
+
+/* the same marks again journal nothing */
+pub fn mark_in(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    conversation_id: ConversationId,
+    change: MarkChange,
+) -> Result<MarksReply, OpError> {
+    /* only pins and snoozes travel */
+    if !matches!(change, MarkChange::Seen { .. }) {
+        refuse_if_leaving(tx, conversation_id)?;
+    }
+
+    let at = now(tx)?;
+    let (current, output_seq) = read_marks(tx, conversation_id)?;
+    let facts = MarkFacts {
+        head: journal_head(tx)?,
+        output_seq,
+        now: &at,
+    };
+    let marks = next_marks(&current, normalized(tx, change)?, &facts)?;
+    let replayed = marks == current;
+
+    if !replayed {
+        save_marks(tx, conversation_id, &marks)?;
+        append_quiet(
+            tx,
+            meta,
+            &at,
+            conversation_id,
+            Event::ConversationMarked(marks.clone()),
+        )?;
+    }
+
+    Ok(MarksReply {
+        environment_id: meta.environment_id,
+        replayed,
+        conversation_id,
+        marks,
+    })
 }
 
 fn read_marks(conn: &Connection, id: ConversationId) -> Result<(ConversationMarks, u64), OpError> {
@@ -68,7 +76,7 @@ fn read_marks(conn: &Connection, id: ConversationId) -> Result<(ConversationMark
                  WHERE c.conversation_id = ?1"
             ),
             params![id.to_string()],
-            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(4)?)),
+            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(5)?)),
         )
         .optional()?;
     let Some((columns, output_seq)) = row else {

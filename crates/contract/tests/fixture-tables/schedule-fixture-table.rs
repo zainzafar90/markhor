@@ -35,6 +35,10 @@ pub const SCHEDULE_TYPED: &[FixtureCheck] = &[
         "reply-schedule-resume-offer",
         assert_round_trip::<ResumeOfferReply>,
     ),
+    (
+        "reply-schedule-resume-offer-armed",
+        assert_round_trip::<ResumeOfferReply>,
+    ),
     ("reply-schedule-run", assert_round_trip::<ScheduleRunReply>),
     ("reply-schedule-runs", assert_round_trip::<ScheduleRunList>),
     (

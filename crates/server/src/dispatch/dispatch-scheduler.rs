@@ -32,6 +32,7 @@ pub struct Dispatcher {
     pub adapters: Arc<Adapters>,
     pub active_runs: Arc<ActiveRuns>,
     pub scheduler: Arc<Notify>,
+    pub schedule_wake: Arc<Notify>,
     pub barriers: Arc<Barriers>,
     pub recovering: Arc<Recovering>,
     pub folder_locks: Arc<FolderLocks>,

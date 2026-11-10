@@ -42,7 +42,10 @@ export type ScheduleTaskReply = {
   task: ScheduleTaskView;
 };
 
-export type ResumeOffer = { run_id: string; resets_at: string };
+/* a resume already waits for this turn */
+export type ArmedResume = { task_id: string; resumes_at: string };
+
+export type ResumeOffer = { run_id: string; resets_at: string; armed?: ArmedResume };
 
 export type ResumeOfferReply = { environment_id: string; offer: ResumeOffer | null };
 
@@ -109,10 +112,18 @@ export function readScheduleTaskReply(value: unknown): ScheduleTaskReply {
   };
 }
 
+function readArmed(value: unknown): ArmedResume {
+  const fields = readExact(value, "schedule_resume_offer.offer.armed", ["task_id", "resumes_at"]);
+
+  return { task_id: readUuid(fields, "task_id"), resumes_at: fields.str("resumes_at") };
+}
+
 function readOffer(value: unknown): ResumeOffer {
   const fields = readExact(value, "schedule_resume_offer.offer", ["run_id", "resets_at"]);
+  const armed = fields.raw("armed");
+  const offer = { run_id: readUuid(fields, "run_id"), resets_at: fields.str("resets_at") };
 
-  return { run_id: readUuid(fields, "run_id"), resets_at: fields.str("resets_at") };
+  return armed === undefined ? offer : { ...offer, armed: readArmed(armed) };
 }
 
 export function readResumeOfferReply(value: unknown): ResumeOfferReply {

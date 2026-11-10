@@ -80,5 +80,8 @@ export function applyMark(
     case "wake": {
       return { ...marks, snooze: null };
     }
+    case "auto_resume": {
+      return { ...marks, auto_resume: change.auto_resume };
+    }
   }
 }

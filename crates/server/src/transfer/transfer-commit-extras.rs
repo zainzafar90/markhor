@@ -80,6 +80,7 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
             after_seq: head,
             until: snooze.until.clone(),
         }),
+        auto_resume: false,
     };
 
     if !locked.pinned && locked.snooze.is_none() {

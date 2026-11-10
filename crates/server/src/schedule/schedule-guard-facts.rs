@@ -152,9 +152,15 @@ pub fn moved_on(conn: &Connection, task: &TaskRow, chat: &str) -> Result<bool, O
         return Ok(false);
     };
 
+    /* a switch, move or rewind also moves on */
     exists(
         conn,
-        "SELECT 1 FROM receipts WHERE conversation_id = ?1 AND seq > ?2 LIMIT 1",
+        "SELECT 1 FROM receipts WHERE conversation_id = ?1 AND seq > ?2
+         UNION ALL
+         SELECT 1 FROM journal WHERE conversation_id = ?1 AND seq > ?2
+         AND type IN ('conversation.agent_switched', 'conversation.moved_out',
+             'conversation.rewound')
+         LIMIT 1",
         rusqlite::params![chat, since],
     )
 }

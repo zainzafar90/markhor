@@ -104,6 +104,15 @@ pub struct ScheduleTaskReply {
 pub struct ResumeOffer {
     pub run_id: RunId,
     pub resets_at: String,
+    /* a resume already waits for this turn */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub armed: Option<ArmedResume>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArmedResume {
+    pub task_id: ScheduleTaskId,
+    pub resumes_at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

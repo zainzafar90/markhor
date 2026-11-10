@@ -82,6 +82,10 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
         "run-notice-approval-refused-envelope",
         assert_round_trip::<EventEnvelope>,
     ),
+    (
+        "run-notice-auto-resume-stopped-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
     ("block-question", assert_round_trip::<Block>),
     ("block-compaction", assert_round_trip::<Block>),
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),

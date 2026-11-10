@@ -5,9 +5,10 @@ use rusqlite::{Connection, Row, params};
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 
-pub const MARK_COLUMNS: &str = "c.seen_seq, c.pinned, c.snooze_after_seq, c.snooze_until";
+pub const MARK_COLUMNS: &str =
+    "c.seen_seq, c.pinned, c.snooze_after_seq, c.snooze_until, c.auto_resume";
 
-pub type MarkColumns = (i64, bool, Option<i64>, Option<String>);
+pub type MarkColumns = (i64, bool, Option<i64>, Option<String>, bool);
 
 pub fn read_mark_columns(row: &Row, start: usize) -> rusqlite::Result<MarkColumns> {
     Ok((
@@ -15,11 +16,12 @@ pub fn read_mark_columns(row: &Row, start: usize) -> rusqlite::Result<MarkColumn
         row.get(start + 1)?,
         row.get(start + 2)?,
         row.get(start + 3)?,
+        row.get(start + 4)?,
     ))
 }
 
 pub fn marks_from_columns(columns: MarkColumns) -> Result<ConversationMarks, OpError> {
-    let (seen_seq, pinned, after_seq, until) = columns;
+    let (seen_seq, pinned, after_seq, until, auto_resume) = columns;
 
     let snooze = match (after_seq, until) {
         (Some(after_seq), until) => Some(Snooze {
@@ -38,6 +40,7 @@ pub fn marks_from_columns(columns: MarkColumns) -> Result<ConversationMarks, OpE
         seen_seq: to_u64(seen_seq)?,
         pinned,
         snooze,
+        auto_resume,
     })
 }
 
@@ -60,14 +63,15 @@ pub fn save_marks(
 
     let changed = conn.execute(
         "UPDATE conversations SET seen_seq = ?2, pinned = ?3, snooze_after_seq = ?4,
-            snooze_until = ?5
+            snooze_until = ?5, auto_resume = ?6
          WHERE conversation_id = ?1",
         params![
             id.to_string(),
             to_i64(marks.seen_seq)?,
             marks.pinned,
             after_seq,
-            until
+            until,
+            marks.auto_resume
         ],
     )?;
 
