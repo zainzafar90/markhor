@@ -81,6 +81,7 @@ async fn answered(answer: ApprovalAnswer) -> Vec<Value> {
             tool_name: "bash".into(),
             summary: "rm -rf /tmp/x".into(),
             can_allow_session: false,
+            origin: None,
         }
     );
 

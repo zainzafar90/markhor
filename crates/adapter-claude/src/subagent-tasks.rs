@@ -1,5 +1,5 @@
 /* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
@@ -11,12 +11,17 @@ use crate::wire::{MessageFrame, SystemFrame};
 /* sub-agents share the parent's task list */
 const SHARED_TASK_TOOLS: [&str; 3] = ["TaskCreate", "TaskUpdate", "TaskList"];
 
+const MAX_CHILD_TOOLS: usize = 512;
+const MAX_LABEL: usize = 80;
+
 /* the only sub-agent traffic the parent sees */
 #[derive(Debug, Default)]
 pub struct SubagentTasks {
     open: HashSet<String>,
     /* running agent task ids; late progress cannot reopen */
     agents: HashSet<String>,
+    labels: HashMap<String, String>,
+    children: HashMap<String, String>,
 }
 
 impl SubagentTasks {
@@ -25,6 +30,7 @@ impl SubagentTasks {
         let status = match system.subtype.as_str() {
             "task_started" if task.task_type == "local_agent" => {
                 self.agents.insert(task.task_id.clone());
+                self.remember_label(task);
 
                 SubagentStatus::Running
             }
@@ -48,7 +54,31 @@ impl SubagentTasks {
         Some(update(task, status))
     }
 
+    fn remember_label(&mut self, task: &TaskFields) {
+        let label: String = task.description.trim().chars().take(MAX_LABEL).collect();
+
+        if label.is_empty() {
+            return;
+        }
+
+        self.labels.insert(task.tool_use_id.clone(), label.clone());
+        self.labels.insert(task.task_id.clone(), label);
+    }
+
+    pub fn origin(&self, tool_use_id: &str, agent_id: &str) -> Option<String> {
+        let parent = self.children.get(tool_use_id);
+
+        parent
+            .and_then(|parent| self.labels.get(parent))
+            .or_else(|| self.labels.get(agent_id).filter(|_| !agent_id.is_empty()))
+            .cloned()
+    }
+
     pub fn calls(&mut self, message: &MessageFrame) -> Vec<AdapterEvent> {
+        if let Some(parent) = &message.parent_tool_use_id {
+            self.note_children(parent, message);
+        }
+
         message
             .message
             .blocks()
@@ -66,6 +96,14 @@ impl SubagentTasks {
                 }
             })
             .collect()
+    }
+
+    fn note_children(&mut self, parent: &str, message: &MessageFrame) {
+        for block in message.message.blocks() {
+            if block.kind == "tool_use" && self.children.len() < MAX_CHILD_TOOLS {
+                self.children.insert(block.id, parent.to_owned());
+            }
+        }
     }
 
     pub fn results(&mut self, message: &MessageFrame) -> Vec<AdapterEvent> {

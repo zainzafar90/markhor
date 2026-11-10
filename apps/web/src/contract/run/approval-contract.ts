@@ -1,4 +1,4 @@
-import { readExact, readUuid } from "../contract-reader.ts";
+import { readExact, readOptionalStr, readUuid } from "../contract-reader.ts";
 import { readOptionalFlag } from "../workspace/attachment-contract.ts";
 
 export const APPROVAL_STATUSES = [
@@ -32,6 +32,8 @@ export type ApprovalRequested = {
   tool_name: string;
   summary: string;
   can_allow_session: boolean;
+  /* sub-agent label; Claude only */
+  origin?: string;
 };
 
 export type ApprovalResolved = { approval_id: string; status: ResolvedApprovalStatus };
@@ -67,14 +69,16 @@ export function readApprovalRequested(value: unknown, path: string): ApprovalReq
     value,
     path,
     ["approval_id", "tool_name", "summary"],
-    ["can_allow_session"],
+    ["can_allow_session", "origin"],
   );
+  const origin = readOptionalStr(data, "origin");
 
   return {
     approval_id: readUuid(data, "approval_id"),
     tool_name: data.str("tool_name"),
     summary: data.str("summary"),
     can_allow_session: readOptionalFlag(data, "can_allow_session"),
+    ...(origin === null ? {} : { origin }),
   };
 }
 

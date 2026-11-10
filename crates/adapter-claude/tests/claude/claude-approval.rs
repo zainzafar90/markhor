@@ -82,6 +82,7 @@ async fn a_tool_request_becomes_an_approval_with_a_summary() {
             tool_name: "Bash".into(),
             summary: "touch markhor-approval-test".into(),
             can_allow_session: false,
+            origin: None,
         }
     );
 }

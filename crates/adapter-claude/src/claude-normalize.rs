@@ -5,6 +5,7 @@ use markhor_contract::ids::NativeSessionId;
 
 use crate::content::{assistant_block, tool_results};
 use crate::context_window::ContextTrack;
+use crate::control::ControlRequestBody;
 use crate::ending::TurnEnd;
 use crate::launch::SUBAGENT_TOOLS;
 use crate::rate_limit::{observed_limits, rejected_reset};
@@ -71,6 +72,11 @@ impl Normalizer {
         self.task_lists = TaskListFill::new(store);
 
         self
+    }
+
+    pub fn approval_origin(&self, request: &ControlRequestBody) -> Option<String> {
+        self.subagent_tasks
+            .origin(&request.tool_use_id, &request.agent_id)
     }
 
     pub fn saw_init(&self) -> bool {

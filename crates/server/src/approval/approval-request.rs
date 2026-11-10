@@ -17,6 +17,7 @@ pub fn record_approval(
     tool_name: String,
     summary: String,
     can_allow_session: bool,
+    origin: Option<String>,
 ) -> Result<(), OpError> {
     let at = now(conn)?;
     let approval_id = ApprovalId::new_v7();
@@ -52,6 +53,8 @@ pub fn record_approval(
         command_id: Some(scope.command_id),
         run_id: Some(scope.run_id),
         kind: "approval",
+        /* the unused text column holds the origin */
+        text: origin.clone(),
         ..BlockRow::default()
     };
 
@@ -62,6 +65,7 @@ pub fn record_approval(
         tool_name,
         summary,
         can_allow_session,
+        origin,
     };
 
     scope.journal(conn, &at, event)

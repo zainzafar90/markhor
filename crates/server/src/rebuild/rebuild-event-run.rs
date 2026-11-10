@@ -101,6 +101,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             tool_name,
             summary,
             can_allow_session,
+            origin,
         } => approval_block(
             conn,
             row,
@@ -108,6 +109,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             tool_name,
             summary,
             can_allow_session,
+            origin,
         ),
         Event::RunApprovalResolved {
             approval_id,

@@ -128,6 +128,8 @@ pub enum BlockKind {
         status: ApprovalStatus,
         #[serde(default)]
         can_allow_session: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        origin: Option<String>,
     },
     Compaction {
         before_tokens: Option<u64>,

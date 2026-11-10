@@ -63,6 +63,8 @@ pub enum AdapterEvent {
         tool_name: String,
         summary: String,
         can_allow_session: bool,
+        /* sub-agent label; only Claude reports it */
+        origin: Option<String>,
     },
     /* native reply remembering the grant was written */
     ApprovalSessionGranted {

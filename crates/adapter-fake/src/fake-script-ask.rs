@@ -55,6 +55,7 @@ impl Script {
             tool_name: tool_name.to_owned(),
             summary: summary.to_owned(),
             can_allow_session: remember,
+            origin: None,
         }))
     }
 

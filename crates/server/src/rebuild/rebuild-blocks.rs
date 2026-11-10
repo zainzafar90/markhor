@@ -146,6 +146,7 @@ pub fn approval_block(
     tool_name: String,
     summary: String,
     can_allow_session: bool,
+    origin: Option<String>,
 ) -> Result<(), OpError> {
     let updated = conn.execute(
         "UPDATE approvals SET tool_name = ?2, summary = ?3, requested_at = ?4,
@@ -163,9 +164,9 @@ pub fn approval_block(
     )?;
 
     one_approval(approval_id, updated)?;
-    insert_block(
-        conn,
-        row.conversation_id,
-        row.block(approval_block_id(approval_id), "approval"),
-    )
+    let mut block = row.block(approval_block_id(approval_id), "approval");
+
+    block.text = origin;
+
+    insert_block(conn, row.conversation_id, block)
 }

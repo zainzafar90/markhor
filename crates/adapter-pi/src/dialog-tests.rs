@@ -50,6 +50,7 @@ fn confirms_become_approvals() {
             tool_name: "pi extension".into(),
             summary: "Allow bash?\nrm -rf build".into(),
             can_allow_session: false,
+            origin: None,
         }
     );
     assert_eq!(line(pending.decision_line(true))["confirmed"], true);

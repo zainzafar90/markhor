@@ -15,6 +15,7 @@ fn approval(ordinal: u64, status: ApprovalStatus) -> Block {
             summary: format!("run {ordinal}"),
             status,
             can_allow_session: false,
+            origin: None,
         },
     }
 }

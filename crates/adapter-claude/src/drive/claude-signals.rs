@@ -37,6 +37,8 @@ impl Driver {
     }
 
     pub(super) async fn on_control_request(&mut self, control: ControlRequest) -> Option<Outcome> {
+        let origin = self.normalizer.approval_origin(&control.request);
+
         match self.approvals.on_request(control) {
             Reaction::Reply(line) => {
                 self.stdin.send(line);
@@ -45,7 +47,7 @@ impl Driver {
             }
             Reaction::Ask(event) => self
                 .events
-                .send(event)
+                .send(with_origin(event, origin))
                 .await
                 .err()
                 .map(|_| Outcome::ConsumerGone),
@@ -152,5 +154,24 @@ impl Driver {
         self.escalation
             .as_ref()
             .map_or(self.started, Escalation::deadline)
+    }
+}
+
+fn with_origin(event: AdapterEvent, label: Option<String>) -> AdapterEvent {
+    match event {
+        AdapterEvent::ApprovalRequested {
+            native_id,
+            tool_name,
+            summary,
+            can_allow_session,
+            ..
+        } => AdapterEvent::ApprovalRequested {
+            native_id,
+            tool_name,
+            summary,
+            can_allow_session,
+            origin: label,
+        },
+        other => other,
     }
 }
