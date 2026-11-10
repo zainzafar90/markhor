@@ -87,8 +87,8 @@ private fun DiffLines(lines: List<DiffLine>) {
 
 @Composable
 private fun foreground(kind: DiffLineKind): Color = when (kind) {
-    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors.done)
-    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors.failed)
+    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors)
+    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors)
     DiffLineKind.HUNK -> Design.colors.working
     DiffLineKind.META -> Design.colors.muted
     DiffLineKind.CONTEXT -> Design.colors.text
@@ -96,7 +96,7 @@ private fun foreground(kind: DiffLineKind): Color = when (kind) {
 
 @Composable
 private fun tint(kind: DiffLineKind): Color = when (kind) {
-    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors.done).copy(alpha = 0.12f)
-    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors.failed).copy(alpha = 0.12f)
+    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors).copy(alpha = 0.12f)
+    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors).copy(alpha = 0.12f)
     else -> Color.Transparent
 }

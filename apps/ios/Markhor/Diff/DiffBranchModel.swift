@@ -43,6 +43,7 @@ final class DiffBranchModel: ObservableObject {
     @Published private(set) var capped = false
     @Published private(set) var isOpen = false
     @Published private(set) var busy = false
+    @Published private(set) var changing = false
     @Published private(set) var names: [String] = []
     @Published private(set) var current: String?
     @Published private(set) var notice: String?
@@ -97,6 +98,7 @@ final class DiffBranchModel: ObservableObject {
         }
 
         busy = true
+        changing = true
         notice = nil
         problem = nil
         defer { busy = false }
@@ -107,13 +109,20 @@ final class DiffBranchModel: ObservableObject {
             newName = ""
             current = nil
         } catch is CancellationError {
+            changing = false
             return
         } catch {
             problem = Self.message(error)
+            changing = false
             return
         }
 
         await changed()
+        changing = false
+    }
+
+    func invalidate() {
+        current = nil
     }
 
     private func fetch(_ query: String?) async {

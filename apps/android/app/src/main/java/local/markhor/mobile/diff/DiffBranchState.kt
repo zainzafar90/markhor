@@ -14,6 +14,7 @@ class DiffBranchState(
     private val ref: ChatRef,
     private val scope: CoroutineScope,
     private val idle: () -> Boolean,
+    private val lock: (Boolean) -> Unit,
     private val onChanged: suspend () -> Unit,
 ) {
     var open by mutableStateOf(false)
@@ -64,6 +65,7 @@ class DiffBranchState(
 
         scope.launch {
             busy = true
+            lock(true)
             notice = null
             problem = null
             model.sendBranch(ref, step).onSuccess {
@@ -73,8 +75,13 @@ class DiffBranchState(
                 current = null
                 onChanged()
             }.onFailure { problem = failureMessage(it) }
+            lock(false)
             busy = false
         }
+    }
+
+    fun invalidate() {
+        current = null
     }
 
     private suspend fun fetch(query: String?) {

@@ -37,6 +37,7 @@ struct DiffBranchPanel: View {
             }
         }
         .padding(.vertical, 4)
+        .onChange(of: viewBranch) { _, _ in branch.invalidate() }
     }
 
     @ViewBuilder
