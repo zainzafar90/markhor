@@ -78,7 +78,7 @@ pub fn chips(text: &str) -> Vec<MentionChip> {
     seen
 }
 
-/* drops every mention of the path and one following space */
+/* removes the mention and one trailing space */
 pub fn without(text: &str, path: &str) -> String {
     let mut out = text.to_owned();
 
