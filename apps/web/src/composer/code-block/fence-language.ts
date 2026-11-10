@@ -60,6 +60,10 @@ export function fenceAtCaret(text: string, caret: number): OpenFence | null {
 }
 
 export function closes(line: string, marker: string): boolean {
+  if (/^ {4}|^\t/.test(line)) {
+    return false;
+  }
+
   const bare = line.trim();
 
   return bare.length >= marker.length && bare === (marker[0] ?? "").repeat(bare.length);
