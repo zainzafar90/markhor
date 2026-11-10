@@ -8,6 +8,8 @@ pub mod ffi_client_away;
 pub mod ffi_client_chat;
 #[path = "ffi-client-newchat.rs"]
 pub mod ffi_client_newchat;
+#[path = "ffi-client-projects.rs"]
+pub mod ffi_client_projects;
 #[path = "ffi-client-resume.rs"]
 pub mod ffi_client_resume;
 #[path = "ffi-client-resume-cancel.rs"]

@@ -54,6 +54,13 @@ pub mod newchat_options;
 #[cfg(test)]
 #[path = "newchat-options-tests.rs"]
 mod newchat_options_tests;
+#[path = "newchat-project-add.rs"]
+pub mod newchat_project_add;
+#[path = "newchat-project-rules.rs"]
+pub mod newchat_project_rules;
+#[cfg(test)]
+#[path = "newchat-project-tests.rs"]
+mod newchat_project_tests;
 #[cfg(test)]
 #[path = "newchat-reclaim-tests.rs"]
 mod newchat_reclaim_tests;

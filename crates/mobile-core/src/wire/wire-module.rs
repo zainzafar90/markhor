@@ -1,5 +1,7 @@
 #[path = "wire-api-chat.rs"]
 pub mod wire_api_chat;
+#[path = "wire-api-projects.rs"]
+pub mod wire_api_projects;
 #[path = "wire-api-reads.rs"]
 pub mod wire_api_reads;
 #[path = "wire-api-resume.rs"]

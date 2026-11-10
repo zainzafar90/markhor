@@ -1,0 +1,24 @@
+use crate::ffi::ffi_client::MarkhorClient;
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records_newchat::ProjectOption;
+
+#[uniffi::export]
+impl MarkhorClient {
+    pub async fn create_project(&self, name: String) -> Result<ProjectOption, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.create_project(name).await })
+            .await
+    }
+
+    pub async fn clone_project(
+        &self,
+        url: String,
+        name: String,
+    ) -> Result<ProjectOption, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.clone_project(url, name).await })
+            .await
+    }
+}

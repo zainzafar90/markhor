@@ -66,7 +66,7 @@ fn demo_page(path: String) -> FolderPage {
     }
 }
 
-fn demo_project(path: &str) -> ProjectOption {
+pub(crate) fn demo_project(path: &str) -> ProjectOption {
     let name = path.rsplit('/').next().unwrap_or(path).to_owned();
 
     ProjectOption {
@@ -78,7 +78,7 @@ fn demo_project(path: &str) -> ProjectOption {
     }
 }
 
-fn first_option(projects: &[Project]) -> Result<ProjectOption, CoreError> {
+pub(crate) fn first_option(projects: &[Project]) -> Result<ProjectOption, CoreError> {
     project_options(projects)
         .into_iter()
         .next()

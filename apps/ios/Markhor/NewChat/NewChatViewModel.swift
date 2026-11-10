@@ -144,6 +144,10 @@ final class NewChatViewModel: ObservableObject {
         NewChatFolderModel(model: model, serverId: id, ticket: model.ticket(for: id))
     }
 
+    func projectCreator(server id: String) -> NewChatProjectModel {
+        NewChatProjectModel(model: model, serverId: id, ticket: model.ticket(for: id))
+    }
+
     func added(_ project: ProjectOption, server id: String) {
         groups = groups.map { $0.serverId == id ? $0.adding(project) : $0 }
         choose(server: id, project: project.id)

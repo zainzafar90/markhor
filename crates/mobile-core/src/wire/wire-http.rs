@@ -9,6 +9,16 @@ use crate::wire::wire_request::{Method, Reply, Request};
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 pub const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
+/* clone finishes before the server answers */
+pub const CLONE_TIMEOUT: Duration = Duration::from_secs(180);
+
+pub fn timeout_for(path: &str) -> Duration {
+    if path == crate::wire::wire_api_projects::CLONE_PATH {
+        return CLONE_TIMEOUT;
+    }
+
+    REQUEST_TIMEOUT
+}
 const ACCEPT_JSON: &str = "application/json; markhor-worktrees=1; markhor-summary=1";
 const ACCEPT_STREAM: &str = "text/event-stream; markhor-worktrees=1";
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
@@ -83,7 +93,7 @@ impl HttpTransport {
         let mut builder = builder
             .bearer_auth(&self.token)
             .header("Accept", ACCEPT_JSON)
-            .timeout(REQUEST_TIMEOUT);
+            .timeout(timeout_for(&request.path));
 
         if let Some(body) = &request.body {
             builder = builder
