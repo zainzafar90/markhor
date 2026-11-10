@@ -17,6 +17,7 @@ async fn a_release_right_after_publishing_leaves_no_live_token() {
         run_id: RunId::new_v7(),
         project_id: ProjectId::new_v7(),
         generation: 0,
+        session: 0,
     };
 
     warm.mcp.open("127.0.0.1:4321".parse().unwrap());

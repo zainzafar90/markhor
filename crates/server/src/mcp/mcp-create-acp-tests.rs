@@ -49,6 +49,7 @@ async fn checked(request: Request) -> Result<Checked, OpError> {
         run_id: RunId::new_v7(),
         project_id: project,
         generation: 0,
+        session: 0,
     };
     let ids = Ids {
         chat: ConversationId::new_v7(),
@@ -164,6 +165,7 @@ async fn a_replay_naming_another_acp_agent_is_a_conflict() {
         run_id: RunId::new_v7(),
         project_id: project,
         generation: 0,
+        session: 0,
     };
     let (adapters, same, other) = (
         two_agents(),

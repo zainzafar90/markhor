@@ -125,3 +125,32 @@ async fn a_retried_run_now_replays_the_same_run() {
     assert_ne!(first["run_id"], again["run_id"]);
     world.server.stop();
 }
+
+#[tokio::test]
+async fn a_new_connection_reusing_a_request_id_launches_a_new_run() {
+    let world = McpWorld::start().await;
+    let lead = lead_in(&world, "ask").await;
+    let made = lead.mcp.ok("schedule_task", proposal()).await;
+    let id = made["task_id"].as_str().unwrap();
+    let version = task(&world.client, id).await["version"].clone();
+
+    world
+        .client
+        .post(
+            &format!("/v1/schedule/tasks/{id}/enabled"),
+            &json!({ "expected_version": version, "enabled": true }),
+        )
+        .await;
+
+    let args = json!({ "action": "run_now", "key": "t1" });
+    let first = lead.mcp.ok_id(7, "schedule_task", args.clone()).await;
+
+    lead.mcp.rpc("initialize", json!({})).await;
+
+    let after = lead.mcp.ok_id(7, "schedule_task", args.clone()).await;
+    let retry = lead.mcp.ok_id(7, "schedule_task", args).await;
+
+    assert_ne!(first["run_id"], after["run_id"]);
+    assert_eq!(after["run_id"], retry["run_id"]);
+    world.server.stop();
+}

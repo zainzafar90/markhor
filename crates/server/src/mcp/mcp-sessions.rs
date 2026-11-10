@@ -22,12 +22,15 @@ pub struct McpScope {
     pub project_id: ProjectId,
     /* project switch-off count when minted */
     pub generation: u64,
+    /* bumped by each MCP initialize on this token */
+    pub session: u64,
 }
 
 /* parked: its agent is warm; kept until released */
 #[derive(Clone, Copy)]
 struct Held {
     scope: McpScope,
+    session: u64,
     parked: bool,
 }
 
@@ -109,6 +112,7 @@ impl McpSessions {
             sha256_hex(&token),
             Held {
                 scope,
+                session: 0,
                 parked: false,
             },
         );
@@ -124,7 +128,23 @@ impl McpSessions {
     pub fn resolve(&self, presented: &str) -> Option<McpScope> {
         lock(&self.inner.sessions)
             .get(&sha256_hex(presented))
-            .map(|held| held.scope)
+            .map(|held| McpScope {
+                session: held.session,
+                ..held.scope
+            })
+    }
+
+    /* new client connection: reused request ids stop deduping */
+    pub fn begin_session(&self, presented: &str) -> Option<McpScope> {
+        let mut sessions = lock(&self.inner.sessions);
+        let held = sessions.get_mut(&sha256_hex(presented))?;
+
+        held.session += 1;
+
+        Some(McpScope {
+            session: held.session,
+            ..held.scope
+        })
     }
 
     /* run ended: its agent can call nothing more */

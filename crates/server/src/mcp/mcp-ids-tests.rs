@@ -49,13 +49,27 @@ fn derived_ids_are_stable() {
 
 #[test]
 fn run_now_operations_follow_the_request_id() {
-    let at = |id: &str, key| run_now_operation(parent(1), RunId(Uuid::from_u128(5)), id, key);
+    let at = |id: &str, key| run_now_operation(parent(1), RunId(Uuid::from_u128(5)), 0, id, key);
 
     assert_eq!(at("1", "k"), at("1", "k"));
     assert_ne!(at("1", "k"), at("2", "k"));
     assert_ne!(at("1", "k"), at("1", "j"));
     assert_ne!(
         at("1", "k"),
-        run_now_operation(parent(1), RunId(Uuid::from_u128(6)), "1", "k")
+        run_now_operation(parent(1), RunId(Uuid::from_u128(6)), 0, "1", "k")
+    );
+}
+
+#[test]
+fn a_new_session_reusing_a_request_id_gets_a_new_operation() {
+    let run = RunId(Uuid::from_u128(5));
+
+    assert_eq!(
+        run_now_operation(parent(1), run, 1, "7", "k"),
+        run_now_operation(parent(1), run, 1, "7", "k")
+    );
+    assert_ne!(
+        run_now_operation(parent(1), run, 1, "7", "k"),
+        run_now_operation(parent(1), run, 2, "7", "k")
     );
 }

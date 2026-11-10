@@ -10,6 +10,7 @@ fn scope(byte: u8) -> McpScope {
         run_id: RunId(Uuid::from_bytes([byte; 16])),
         project_id: ProjectId(Uuid::from_bytes([byte; 16])),
         generation: 0,
+        session: 0,
     }
 }
 
@@ -116,6 +117,7 @@ fn a_scope_from_before_a_switch_off_is_never_current_again() {
     let sessions = open();
     let before = McpScope {
         generation: sessions.generation(scope(1).project_id),
+        session: 0,
         ..scope(1)
     };
 
@@ -126,6 +128,7 @@ fn a_scope_from_before_a_switch_off_is_never_current_again() {
     assert!(!sessions.is_current(before));
     assert!(sessions.is_current(McpScope {
         generation: sessions.generation(scope(1).project_id),
+        session: 0,
         ..scope(1)
     }));
 }
@@ -167,4 +170,24 @@ fn minting_a_token_takes_under_two_milliseconds_on_average() {
     }
 
     assert!(started.elapsed() / 200 < std::time::Duration::from_millis(2));
+}
+
+#[test]
+fn each_initialize_starts_a_new_session_on_the_same_token() {
+    let sessions = open();
+    let attach = sessions
+        .mint(scope(1), sessions.generation(scope(1).project_id))
+        .unwrap()
+        .unwrap();
+    let token = attach.token.reveal();
+    let before = sessions.resolve(token).unwrap();
+    let first = sessions.begin_session(token).unwrap();
+
+    assert_eq!(sessions.resolve(token).unwrap(), first);
+    assert_ne!(before.session, first.session);
+    assert_ne!(
+        first.session,
+        sessions.begin_session(token).unwrap().session
+    );
+    assert!(sessions.begin_session("zmcp_unknown").is_none());
 }

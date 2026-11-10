@@ -66,6 +66,15 @@ async fn post_mcp(State(app): State<Arc<App>>, headers: HeaderMap, body: Bytes) 
         Err(reply) => json_reply(reply),
         Ok(Incoming::Notification { .. }) => StatusCode::ACCEPTED.into_response(),
         Ok(Incoming::Request { id, method, params }) => {
+            let scope = if method == "initialize" {
+                match app.mcp.begin_session(token) {
+                    Some(fresh) => fresh,
+                    None => return unauthorized(),
+                }
+            } else {
+                scope
+            };
+
             json_reply(answer(&app, scope, id, &method, params).await)
         }
     }

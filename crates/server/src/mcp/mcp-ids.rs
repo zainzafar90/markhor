@@ -36,8 +36,18 @@ pub fn task_id(parent: ConversationId, key: &str) -> ScheduleTaskId {
 }
 
 /* request id is the retry-stable value */
-pub fn run_now_operation(parent: ConversationId, run: RunId, request_id: &str, key: &str) -> Uuid {
-    derive("run-now", parent, &[&run.to_string(), request_id, key])
+pub fn run_now_operation(
+    parent: ConversationId,
+    run: RunId,
+    session: u64,
+    request_id: &str,
+    key: &str,
+) -> Uuid {
+    derive(
+        "run-now",
+        parent,
+        &[&run.to_string(), &session.to_string(), request_id, key],
+    )
 }
 
 #[cfg(test)]

@@ -10,6 +10,7 @@ fn scope(byte: u8) -> McpScope {
         run_id: RunId(Uuid::from_bytes([byte; 16])),
         project_id: ProjectId(Uuid::from_bytes([byte; 16])),
         generation: 0,
+        session: 0,
     }
 }
 

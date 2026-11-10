@@ -30,6 +30,7 @@ async fn an_old_scope_stays_stale_after_off_then_on() {
         run_id: RunId::new_v7(),
         project_id: project,
         generation: sessions.generation(project),
+        session: 0,
     };
 
     set_enabled(&store, &sessions, project, false, "d1")
