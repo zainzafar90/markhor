@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import {
   diffAltColorsFlag,
+  diffCollapsedFlag,
   diffHideTestsFlag,
   diffIgnoreSpaceFlag,
   diffSplitFlag,
@@ -11,7 +12,7 @@ import { codeWrapFlag, useFlag, type FlagStore } from "../../../markdown/rich/ri
 import { SettingsRow } from "../../page/settings-row.tsx";
 import { SettingsSwitch } from "../../page/settings-switch.tsx";
 
-function FlagRow(props: { title: string; note: string; flag: FlagStore }): ReactElement {
+export function FlagRow(props: { title: string; note: string; flag: FlagStore }): ReactElement {
   const on = useFlag(props.flag);
 
   return (
@@ -56,6 +57,11 @@ export function DiffFlagRows(): ReactElement {
         title="Blue and orange diff colors"
         note="Replaces red and green, easier with color blindness."
         flag={diffAltColorsFlag}
+      />
+      <FlagRow
+        title="Collapse diff files"
+        note="Files start closed. Click a file to open it."
+        flag={diffCollapsedFlag}
       />
       <FlagRow
         title="Wrap long code lines"

@@ -11,7 +11,7 @@ import {
 import { isTestFile } from "./diff-view/diff-test-file.ts";
 import { diffTargetIndex } from "./diff-target.ts";
 import { DiffViewBar, type ViewedCount } from "./diff-view/diff-view-bar.tsx";
-import { useDiffViewPrefs } from "./diff-view/diff-view-prefs.ts";
+import { diffCollapsedFlag, useDiffViewPrefs } from "./diff-view/diff-view-prefs.ts";
 import { visibleFiles } from "./diff-view/diff-visible-files.ts";
 import { useProgressiveCount } from "./diff-progressive.ts";
 
@@ -34,7 +34,9 @@ export function DiffFileList<F extends { path: string }>(props: {
     [props.files, prefs.hideTests, props.target],
   );
   const { count: mounted, revealThrough } = useProgressiveCount(files.length, FILES_PER_FRAME);
-  const [open, setOpen] = useState(() => props.initialOpen(props.files));
+  const [open, setOpen] = useState(() =>
+    diffCollapsedFlag.get() ? new Set<string>() : props.initialOpen(props.files),
+  );
   const rendered = useMemo(
     () => ({}),
     /* oxlint-disable-next-line react-hooks/exhaustive-deps -- new identity when mounted lines change */
