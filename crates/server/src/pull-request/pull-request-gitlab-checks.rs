@@ -53,7 +53,7 @@ pub async fn checks(
         async {
             let path = pipelines_path(&project.path, number);
             let text = read_json(dir, &api_args(project, path)).await?;
-            let Some((pipeline, owner)) = head_pipeline(&text)? else {
+            let Some((pipeline, owner)) = head_pipeline(&text, head)? else {
                 return Ok(empty_checks(head));
             };
             let scope = pipeline_project(project, owner);

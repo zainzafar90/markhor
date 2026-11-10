@@ -49,9 +49,9 @@ fn paths_encode_the_project_and_bound_the_page() {
 
 #[test]
 fn the_newest_pipeline_is_the_first_and_none_is_no_checks() {
-    assert_eq!(head_pipeline(PIPELINES).unwrap(), Some((99, None)));
-    assert_eq!(head_pipeline("[]").unwrap(), None);
-    assert!(head_pipeline("{}").is_err());
+    assert_eq!(head_pipeline(PIPELINES, HEAD).unwrap(), Some((99, None)));
+    assert_eq!(head_pipeline("[]", HEAD).unwrap(), None);
+    assert!(head_pipeline("{}", HEAD).is_err());
 }
 
 #[test]
