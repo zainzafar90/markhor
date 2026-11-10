@@ -8,7 +8,7 @@ use rusqlite::Connection;
 
 use support::flow::create_conversation;
 use support::recovery::database;
-use support::schema_undo::undo_v10;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const TO_PI: &str = "UPDATE conversations SET harness = 'pi'";
@@ -35,7 +35,7 @@ async fn v9_harness_checks_learn_pi_and_keep_their_rows() {
 
     let old = database(dir.path());
 
-    undo_v10(&old);
+    undo_to(&old, 9);
 
     assert_eq!(pi_checks(&old), 0);
     assert!(old.execute(TO_PI, []).is_err(), "v9 refuses pi");

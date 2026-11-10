@@ -9,7 +9,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo_recent::undo_v19;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const PLAN: &str = "EXPLAIN QUERY PLAN SELECT ordinal FROM blocks
@@ -29,7 +29,7 @@ async fn a_v18_server_gains_the_user_turn_index_and_keeps_its_turns() {
     }
 
     server.stop();
-    undo_v19(&database(dir.path()));
+    undo_to(&database(dir.path()), 18);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let turns: TimelineTurns = server

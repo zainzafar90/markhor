@@ -57,7 +57,7 @@ async fn upgrading_v42_keeps_the_recorded_server_and_keys_rows_by_process() {
     let conn = database(dir.path());
 
     assert_eq!(key_columns(&conn), ["process_group", "start_marker"]);
-    support::schema_undo_shared_owner::undo_v43(&conn);
+    support::schema_undo_steps::undo_to(&conn, 42);
     assert_eq!(key_columns(&conn), ["harness"]);
     assert_eq!(rows(&conn), 1);
     drop(conn);

@@ -10,7 +10,7 @@ use markhor_contract::command::CommandStatus;
 use support::binary::{markhor_cli, text};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo::undo_v8;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 use support::snapshot::snapshot;
 use support::workspace::home;
@@ -28,7 +28,7 @@ async fn a_migrated_database_takes_workspaces_and_rebuilds_them() {
 
     wait_status(&client, old, command, CommandStatus::Completed).await;
     server.stop();
-    undo_v8(&database(dir.path()));
+    undo_to(&database(dir.path()), 7);
 
     let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();

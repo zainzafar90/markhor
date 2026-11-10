@@ -27,7 +27,7 @@ async fn upgrading_v32_adds_the_pr_drafts_table_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 1);
-    support::schema_undo_pr_drafts::undo_v33(&conn);
+    support::schema_undo_steps::undo_to(&conn, 32);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 

@@ -27,7 +27,7 @@ async fn upgrading_v34_adds_the_terminal_groups_table_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 1);
-    support::schema_undo_terminal::undo_v35(&conn);
+    support::schema_undo_steps::undo_to(&conn, 34);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 

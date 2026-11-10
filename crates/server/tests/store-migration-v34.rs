@@ -47,7 +47,7 @@ async fn upgrading_v33_adds_the_schedule_tables_and_keeps_the_chat() {
     let conn = database(dir.path());
 
     assert_eq!(table_count(&conn), 2);
-    support::schema_undo_schedule::undo_v34(&conn);
+    support::schema_undo_steps::undo_to(&conn, 33);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 

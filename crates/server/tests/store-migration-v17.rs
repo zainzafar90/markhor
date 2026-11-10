@@ -8,7 +8,7 @@ use markhor_server::SCHEMA_VERSION;
 use serde_json::json;
 
 use support::recovery::database;
-use support::schema_undo::undo_v17;
+use support::schema_undo_steps::undo_to;
 use support::script_flow::{script, set_scripts};
 use support::server::TestServer;
 use support::workspace::{home, make_repo, open_project};
@@ -25,7 +25,7 @@ async fn a_v16_server_gains_empty_scripts_and_favourites_and_keeps_its_projects(
     set_scripts(&client, project, json!([script("test", "true", 5)])).await;
     client.post("/v1/models/favourites", &star).await;
     server.stop();
-    undo_v17(&database(dir.path()));
+    undo_to(&database(dir.path()), 16);
 
     let server = TestServer::start(dir.path(), adapter);
     let client = server.client();

@@ -172,6 +172,8 @@ pub mod schema_undo_shared;
 pub mod schema_undo_shared_owner;
 #[path = "test-schema-undo-stash-restores.rs"]
 pub mod schema_undo_stash_restores;
+#[path = "test-schema-undo-steps.rs"]
+pub mod schema_undo_steps;
 #[path = "test-schema-undo-terminal.rs"]
 pub mod schema_undo_terminal;
 #[path = "test-schema-undo-transcript-boundary.rs"]

@@ -9,7 +9,7 @@ use serde_json::json;
 
 use support::flow::create_conversation;
 use support::recovery::database;
-use support::schema_undo::undo_v15;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const WARM: &str = "/v1/settings/warm-chats";
@@ -24,7 +24,7 @@ async fn a_v14_server_upgrades_to_warm_chats_on_with_a_cap_of_two() {
     create_conversation(&client).await;
     assert_eq!(client.post(WARM, &off).await.status, 200);
     server.stop();
-    undo_v15(&database(dir.path()));
+    undo_to(&database(dir.path()), 14);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let reply: WarmChatsReply = server.client().get(WARM).await.json();

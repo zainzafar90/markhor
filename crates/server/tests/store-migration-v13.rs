@@ -12,7 +12,7 @@ use serde_json::json;
 
 use support::flow::{journal, set_subagents};
 use support::recovery::database;
-use support::schema_undo::undo_v14;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 fn start(dir: &std::path::Path) -> TestServer {
@@ -37,7 +37,7 @@ async fn v13_chats_gain_their_agents_native_mode_and_old_events_still_parse() {
 
     assert_eq!(set_subagents(&client, codex, "on").await.status, 200);
     server.stop();
-    undo_v14(&database(dir.path()));
+    undo_to(&database(dir.path()), 13);
 
     let server = start(dir.path());
     let client = server.client();

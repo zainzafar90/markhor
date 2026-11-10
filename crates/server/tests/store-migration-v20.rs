@@ -8,7 +8,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::{database, hanging_prompt, wait_reconciled};
-use support::schema_undo_inputs::undo_v20;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 /* older runs lack sent text; receipt stands in */
@@ -24,7 +24,7 @@ async fn a_v19_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text
 
     wait_status(&client, chat, command, CommandStatus::Running).await;
     server.crash();
-    undo_v20(&database(dir.path()));
+    undo_to(&database(dir.path()), 19);
 
     let server = TestServer::start(dir.path(), adapter.clone());
 
@@ -71,7 +71,7 @@ async fn undo_refuses_notices_before_changing_the_schema_or_the_journal() {
     )
     .unwrap();
 
-    let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| undo_v20(&conn)));
+    let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| undo_to(&conn, 19)));
     let (version, notices): (i64, i64) = conn
         .query_row(
             "SELECT (SELECT schema_version FROM environment),

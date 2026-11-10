@@ -10,7 +10,7 @@ use markhor_server::SCHEMA_VERSION;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::import::{SESSION, fake_session, import, project_at};
 use support::recovery::database;
-use support::schema_undo_import::undo_v21;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 use support::workspace::home;
 
@@ -24,7 +24,7 @@ async fn a_v20_server_gains_session_import_and_to_do_lists_and_keeps_its_chats()
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
-    undo_v21(&database(dir.path()));
+    undo_to(&database(dir.path()), 20);
 
     let adapter = FakeAdapter::new(Barriers::new());
     let server = TestServer::start(dir.path(), adapter.clone());

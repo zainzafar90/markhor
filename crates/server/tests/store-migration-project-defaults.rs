@@ -34,7 +34,7 @@ fn a_v57_database_gains_project_defaults_and_keeps_its_projects() {
         [],
     )
     .unwrap();
-    support::schema_undo_project_defaults::undo_project_defaults(&conn);
+    support::schema_undo_steps::undo_to(&conn, 58);
     assert!(!columns(&conn).contains(&"default_account_id".to_owned()));
     drop(conn);
 
@@ -65,7 +65,7 @@ fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_project_defaults::undo_project_defaults(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 58);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

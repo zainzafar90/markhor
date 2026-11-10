@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use support::flow::{create_conversation, journal, set_subagents};
 use support::recovery::database;
-use support::schema_undo::undo_v11;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const SETTINGS_DATA: &str = "SELECT json_extract(envelope, '$.data') FROM journal WHERE type = 'conversation.settings_changed'";
@@ -27,7 +27,7 @@ async fn v10_settings_events_gain_the_unchanged_default_model() {
 
     let old = database(dir.path());
 
-    undo_v11(&old);
+    undo_to(&old, 10);
 
     let stored: String = old.query_row(SETTINGS_DATA, [], |row| row.get(0)).unwrap();
 

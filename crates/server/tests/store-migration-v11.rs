@@ -8,7 +8,7 @@ use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, set_subagents};
 use support::recovery::database;
-use support::schema_undo::undo_v12;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const INDEXED: &str = "SELECT (SELECT schema_version FROM environment),
@@ -39,7 +39,7 @@ async fn v11_gains_the_settings_revision_index_and_keeps_every_revision() {
     let before = listed_revision(&server).await;
 
     server.stop();
-    undo_v12(&database(dir.path()));
+    undo_to(&database(dir.path()), 11);
 
     assert_eq!(version_and_index(dir.path()), (11, false));
 

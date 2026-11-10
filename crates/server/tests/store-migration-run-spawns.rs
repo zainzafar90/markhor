@@ -40,7 +40,7 @@ async fn an_older_databases_live_run_stays_unknown_not_started() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_run_spawns::undo_run_spawns(&conn);
+    support::schema_undo_steps::undo_to(&conn, 57);
     assert!(columns(&conn).is_empty());
     drop(conn);
 
@@ -67,7 +67,7 @@ async fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_run_spawns::undo_run_spawns(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 57);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

@@ -13,7 +13,7 @@ use support::binary::markhor_cli;
 use support::client::Client;
 use support::flow::{create_conversation, head, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo::undo_v13;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 const TAMPER_MARKS: &str = "
@@ -40,7 +40,7 @@ async fn v12_chats_start_out_seen_so_an_upgrade_lights_no_dots() {
     let at_upgrade = head(&client).await;
 
     server.stop();
-    undo_v13(&database(dir.path()));
+    undo_to(&database(dir.path()), 12);
 
     let server = TestServer::start(dir.path(), adapter);
     let chats = listed(&server.client()).await;

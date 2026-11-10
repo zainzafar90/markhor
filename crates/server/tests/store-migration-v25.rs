@@ -10,8 +10,7 @@ use serde_json::json;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo_bookmarks::undo_v25;
-use support::schema_undo_checkpoints::undo_v27;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -24,8 +23,8 @@ async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
-    undo_v27(&database(dir.path()));
-    undo_v25(&database(dir.path()));
+    undo_to(&database(dir.path()), 26);
+    undo_to(&database(dir.path()), 24);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();

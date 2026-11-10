@@ -8,8 +8,7 @@ ALTER TABLE blocks DROP COLUMN end_reason;
 UPDATE environment SET schema_version = 19;
 ";
 
-/* v19 shape; assumes no run.notice was journaled */
-pub fn undo_v20(conn: &Connection) {
+pub fn refuse_v20(conn: &Connection) {
     let notices: bool = conn
         .query_row(
             "SELECT EXISTS (SELECT 1 FROM journal WHERE type = 'run.notice')",
@@ -19,7 +18,8 @@ pub fn undo_v20(conn: &Connection) {
         .unwrap();
 
     assert!(!notices, "v19 cannot represent run.notice");
+}
 
-    crate::support::schema_undo_import::undo_v21(conn);
+pub fn undo_v20(conn: &Connection) {
     conn.execute_batch(BACK_TO_V19).unwrap();
 }

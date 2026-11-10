@@ -23,7 +23,7 @@ async fn upgrading_adds_run_retries_and_keeps_old_dispatches() {
     let adapter = FakeAdapter::new(Barriers::new());
 
     TestServer::start(dir.path(), adapter.clone()).stop();
-    support::schema_undo_run_retries::undo_run_retries(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 54);
     assert!(!table_exists(dir.path()));
 
     TestServer::start(dir.path(), adapter).stop();

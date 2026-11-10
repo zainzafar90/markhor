@@ -25,7 +25,7 @@ async fn upgrading_v47_adds_the_abandoned_commands_table() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_abandoned::undo_v48(&conn);
+    support::schema_undo_steps::undo_to(&conn, 47);
     assert!(!has_table(&conn));
     drop(conn);
 
@@ -77,7 +77,7 @@ async fn upgrading_a_populated_v47_keeps_every_row() {
     .map(|table| count(&conn, table));
 
     assert!(before.iter().all(|rows| *rows > 0), "{before:?}");
-    support::schema_undo_abandoned::undo_v48(&conn);
+    support::schema_undo_steps::undo_to(&conn, 47);
     drop(conn);
 
     TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();

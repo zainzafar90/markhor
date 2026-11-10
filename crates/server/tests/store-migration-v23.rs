@@ -6,7 +6,7 @@ use markhor_adapter_fake::{Barriers, FakeAdapter};
 use markhor_server::SCHEMA_VERSION;
 
 use support::recovery::database;
-use support::schema_undo_push_owners::undo_v23;
+use support::schema_undo_steps::undo_to;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -18,7 +18,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
 
     let conn = database(dir.path());
 
-    undo_v23(&conn);
+    undo_to(&conn, 22);
     conn.execute_batch(
         "INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
     )

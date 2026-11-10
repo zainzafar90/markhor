@@ -26,7 +26,7 @@ async fn upgrading_v48_lets_both_tables_name_cursor() {
 
     let conn = database(dir.path());
 
-    support::schema_undo_cursor::undo_v49(&conn);
+    support::schema_undo_steps::undo_to(&conn, 48);
     assert!(!insert_chat(&conn, "before", "cursor"), "v48 refuses it");
     drop(conn);
 

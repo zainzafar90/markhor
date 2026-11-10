@@ -55,7 +55,7 @@ async fn upgrading_v38_gives_a_chat_its_current_agents_session_as_its_entry() {
         .unwrap();
 
     assert_eq!(table_count(&conn), 1);
-    support::schema_undo_handoff::undo_v39(&conn);
+    support::schema_undo_steps::undo_to(&conn, 38);
     assert_eq!(table_count(&conn), 0);
     drop(conn);
 
@@ -90,7 +90,7 @@ async fn a_chat_that_never_ran_has_no_session_entry_after_the_upgrade() {
 
     support::flow::create_conversation(&server.client()).await;
     server.stop();
-    support::schema_undo_handoff::undo_v39(&database(dir.path()));
+    support::schema_undo_steps::undo_to(&database(dir.path()), 38);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
 
@@ -118,7 +118,7 @@ async fn an_upgraded_chat_resumes_the_same_native_session_on_its_next_turn() {
         })
         .unwrap();
 
-    support::schema_undo_handoff::undo_v39(&conn);
+    support::schema_undo_steps::undo_to(&conn, 38);
     drop(conn);
 
     let adapter = FakeAdapter::new(Barriers::new());

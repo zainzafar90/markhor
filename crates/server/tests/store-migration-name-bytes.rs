@@ -53,7 +53,7 @@ async fn a_v53_database_gains_name_bytes_and_keeps_its_rows() {
         [],
     )
     .unwrap();
-    support::schema_undo_name_bytes::undo_name_bytes(&conn);
+    support::schema_undo_steps::undo_to(&conn, 56);
     assert!(!columns(&conn, "checkpoint_files").contains(&"path_bytes".to_owned()));
     drop(conn);
 
@@ -92,7 +92,7 @@ async fn a_migrated_database_has_the_same_shape_as_a_new_one() {
 
     TestServer::start(fresh.path(), FakeAdapter::new(Barriers::new())).stop();
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
-    support::schema_undo_name_bytes::undo_name_bytes(&database(old.path()));
+    support::schema_undo_steps::undo_to(&database(old.path()), 56);
     TestServer::start(old.path(), FakeAdapter::new(Barriers::new())).stop();
 
     assert_eq!(

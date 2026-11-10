@@ -42,7 +42,7 @@ async fn upgrading_the_version_before_adds_base_fetch_and_keeps_every_row() {
     let before = tables.map(|table| count(&conn, table));
 
     assert!(has_column(&conn));
-    support::schema_undo_create_fetch::undo_v56(&conn);
+    support::schema_undo_steps::undo_to(&conn, 55);
     assert!(!has_column(&conn));
     drop(conn);
 
