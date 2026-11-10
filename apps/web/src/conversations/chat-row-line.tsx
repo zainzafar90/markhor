@@ -7,6 +7,7 @@ import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import { snoozeUntil, type SnoozePreset } from "./chat-marks.ts";
 import { ConversationRow } from "./conversation-row.tsx";
 import { ConversationRowSignal } from "./conversation-row-signal.tsx";
+import { timestampSetting } from "../feel/feel-timestamp.ts";
 import { exactTime, relativeTime } from "./relative-time.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts";
@@ -67,14 +68,15 @@ function markItems(
 }
 
 function RowAge(props: { at: string | null; now: number }): ReactElement | null {
-  const label = props.at === null ? null : relativeTime(props.at, props.now);
+  const format = timestampSetting.use();
+  const label = props.at === null ? null : relativeTime(props.at, props.now, format);
 
   if (props.at === null || label === null) {
     return null;
   }
 
   return (
-    <time className="row-time tabular" dateTime={props.at} title={exactTime(props.at)}>
+    <time className="row-time tabular" dateTime={props.at} title={exactTime(props.at, format)}>
       {label}
     </time>
   );
