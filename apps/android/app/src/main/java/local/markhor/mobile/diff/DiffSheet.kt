@@ -67,6 +67,8 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
         mine == generation[0]
     }
 
+    val git = remember(ref) { DiffGitState(model, ref, scope) { reload() } }
+
     LaunchedEffect(ref) { reload() }
 
     ZSheet(onClose) {
@@ -77,7 +79,7 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
             onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {
-            DiffBody(load, problem, open, { open = it }, gitBar = { DiffGitBar(model, ref) { reload() } })
+            DiffBody(load, problem, open, { open = it }, gitBar = { DiffGitBar(git) })
         }
     }
 }

@@ -15,12 +15,20 @@ final class ScheduleListModel: ObservableObject {
     private let serverId: String
     private var generation = 0
 
+    private var loadedRows: [ScheduleRow] {
+        if case .loaded(let rows) = phase {
+            return rows
+        }
+
+        return []
+    }
+
     init(model: AppModel, serverId: String) {
         self.model = model
         self.serverId = serverId
     }
 
-    /* one read on open and one per pull-to-refresh; no timer */
+    /* stale replies are dropped */
     func load() async {
         generation += 1
 
@@ -32,7 +40,7 @@ final class ScheduleListModel: ObservableObject {
             let rows = try await client.schedules(ticket: ticket)
 
             if mine == generation {
-                phase = .loaded(rows)
+                phase = .loaded(ScheduleMerge.rows(current: loadedRows, incoming: rows))
             }
         } catch {
             guard mine == generation else {
