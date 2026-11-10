@@ -32,7 +32,7 @@ async fn drain_notes(store: Store, harness: Harness, mut notes: mpsc::Receiver<A
 }
 
 async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
-    match note {
+    match store.parked_masks().mask(note) {
         AdapterNote::SharedProcess {
             process_group,
             recorded,
