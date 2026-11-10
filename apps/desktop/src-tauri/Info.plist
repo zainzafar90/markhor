@@ -9,6 +9,8 @@
   </dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Markhor listens while you dictate a message. Speech is recognised on this Mac and the audio is never sent anywhere.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Markhor takes a screenshot of the window you pick so you can attach it to a message. Nothing is recorded or sent without your choice.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
   <string>Markhor turns your voice into text on this Mac when you dictate. Nothing leaves the device.</string>
 </dict>

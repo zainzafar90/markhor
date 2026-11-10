@@ -1,3 +1,4 @@
+import { captureNativeWindow, nativeCaptureAvailable } from "./capture/native-capture.ts";
 import {
   canCaptureWindow,
   captureEncoding,
@@ -16,11 +17,14 @@ function isGrabberCtor(value: unknown): value is GrabberCtor {
 }
 
 export function windowCaptureSupported(): boolean {
-  return canCaptureWindow({
-    hasDisplayMedia: typeof navigator.mediaDevices?.getDisplayMedia === "function",
-    coarsePointer: window.matchMedia?.("(pointer: coarse)").matches ?? false,
-    userAgent: navigator.userAgent,
-  });
+  return (
+    nativeCaptureAvailable() ||
+    canCaptureWindow({
+      hasDisplayMedia: typeof navigator.mediaDevices?.getDisplayMedia === "function",
+      coarsePointer: window.matchMedia?.("(pointer: coarse)").matches ?? false,
+      userAgent: navigator.userAgent,
+    })
+  );
 }
 
 /* a video element when ImageCapture is missing */
@@ -68,6 +72,16 @@ function encode(canvas: HTMLCanvasElement, type: CaptureEncoding): Promise<Blob>
 
 /* tracks stop at once, never left running */
 export async function captureWindow(now: number): Promise<File> {
+  if (nativeCaptureAvailable()) {
+    const file = await captureNativeWindow(now);
+
+    if (file === null) {
+      throw new DOMException("the screenshot was cancelled", "AbortError");
+    }
+
+    return file;
+  }
+
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: { displaySurface: "window" },
     audio: false,

@@ -20,6 +20,7 @@ use crate::window::prefs;
 use crate::window::preview;
 use crate::window::quit::request_quit;
 use crate::window::renderer::on_renderer_crash;
+use crate::window::screen_capture;
 use crate::window::shortcuts_commands as shortcuts;
 
 pub fn run() -> tauri::Result<()> {
@@ -64,6 +65,7 @@ pub fn run() -> tauri::Result<()> {
             reading::speech_stop,
             preview::preview_pop_out,
             folder::folder_reveal,
+            screen_capture::screen_capture_window,
             editor::editor_open,
             editor_probe::editors_installed,
             shortcuts::shell_shortcuts_read,

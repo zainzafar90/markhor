@@ -18,6 +18,7 @@ fn main() {
         "speech_stop",
         "preview_pop_out",
         "folder_reveal",
+        "screen_capture_window",
         "editor_open",
         "editors_installed",
         "shell_shortcuts_read",

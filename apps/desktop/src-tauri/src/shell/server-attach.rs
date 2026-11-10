@@ -29,6 +29,7 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .permission("allow-speech-stop")
         .permission("allow-preview-pop-out")
         .permission("allow-folder-reveal")
+        .permission("allow-screen-capture-window")
         .permission("allow-editor-open")
         .permission("allow-editors-installed")
         .permission("allow-shell-shortcuts-read")
