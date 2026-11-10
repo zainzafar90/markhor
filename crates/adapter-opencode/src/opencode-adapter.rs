@@ -7,6 +7,7 @@ use markhor_contract::adapter::{
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::model_list::ProbedModels;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::session_store::SessionStore;
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 
@@ -20,6 +21,7 @@ use crate::model_list_live::probe_models;
 use crate::prompt_files::image_files;
 use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
+use crate::session_store::OpenCodeSessions;
 use crate::subagents::subagent_rules;
 use crate::turn::{TurnSetup, run_turn};
 use crate::turn_controls::mode_rules;
@@ -36,6 +38,7 @@ pub struct OpenCodeAdapter {
     shutdown: watch::Sender<()>,
     /* dropping it kills the server */
     server: ServerSlot,
+    sessions: OpenCodeSessions,
 }
 
 impl OpenCodeAdapter {
@@ -47,6 +50,7 @@ impl OpenCodeAdapter {
             timeouts,
             shutdown,
             server: ServerSlot::new(timeouts.start, timeouts.server_idle),
+            sessions: OpenCodeSessions::from_env(),
         }
     }
 
@@ -165,6 +169,10 @@ impl Adapter for OpenCodeAdapter {
 
     fn attach_notes(&self, notes: AdapterNotes) {
         self.server.attach(notes);
+    }
+
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        Some(&self.sessions)
     }
 
     /* running server else compact only; never starts one */

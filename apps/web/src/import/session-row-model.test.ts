@@ -38,8 +38,12 @@ test("a row already in Markhor opens its chat, a bad file is greyed with its rea
   });
 });
 
-test("only Claude Code and Codex sessions can be imported", () => {
-  assert.deepEqual(importableHarnesses(["opencode", "codex", "pi", "claude"]), ["claude", "codex"]);
+test("only Claude Code, Codex and OpenCode sessions can be imported", () => {
+  assert.deepEqual(importableHarnesses(["opencode", "codex", "pi", "claude"]), [
+    "claude",
+    "codex",
+    "opencode",
+  ]);
   assert.deepEqual(importableHarnesses(["pi"]), []);
 });
 

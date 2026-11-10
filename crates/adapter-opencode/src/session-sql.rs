@@ -1,0 +1,133 @@
+use std::path::Path;
+use std::time::Duration;
+
+use markhor_contract::session_lines::LINE_CAP;
+use rusqlite::{Connection, OpenFlags, params};
+
+/* a live OpenCode may hold the write lock */
+const BUSY: Duration = Duration::from_secs(2);
+
+/* read-only, no WAL checkpoint, no writes */
+pub fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let conn = Connection::open_with_flags(path, flags)?;
+
+    conn.busy_timeout(BUSY)?;
+    conn.pragma_update(None, "query_only", true)?;
+
+    Ok(conn)
+}
+
+#[derive(Debug, Clone)]
+pub struct SessionHead {
+    pub id: String,
+    pub title: String,
+    pub directory: String,
+    pub modified_ms: u64,
+}
+
+fn head_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<(String, String, String, i64)> {
+    Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+}
+
+fn to_head((id, title, directory, updated): (String, String, String, i64)) -> Option<SessionHead> {
+    let modified_ms = u64::try_from(updated).ok()?;
+
+    Some(SessionHead {
+        id,
+        title,
+        directory,
+        modified_ms,
+    })
+}
+
+/* top-level sessions, newest first; malformed rows skipped */
+pub fn heads(conn: &Connection, limit: usize) -> rusqlite::Result<Vec<SessionHead>> {
+    let mut statement = conn.prepare(
+        "SELECT id, title, directory, time_updated FROM session
+         WHERE parent_id IS NULL ORDER BY time_updated DESC, id DESC LIMIT ?1",
+    )?;
+    let rows = statement.query_map(params![limit as i64], head_of)?;
+    let mut found = Vec::new();
+
+    for row in rows {
+        match row {
+            Ok(row) => found.extend(to_head(row)),
+            Err(error) => tracing::warn!(%error, "skipped a malformed opencode session row"),
+        }
+    }
+
+    Ok(found)
+}
+
+pub fn head(conn: &Connection, id: &str) -> rusqlite::Result<Option<(SessionHead, bool)>> {
+    let mut statement = conn.prepare(
+        "SELECT id, title, directory, time_updated, parent_id IS NOT NULL
+         FROM session WHERE id = ?1",
+    )?;
+    let mut rows = statement.query(params![id])?;
+    let Some(row) = rows.next()? else {
+        return Ok(None);
+    };
+    let child: bool = row.get(4)?;
+
+    Ok(to_head(head_of(row)?).map(|head| (head, child)))
+}
+
+/* first typed user prompt */
+pub fn first_prompt(conn: &Connection, id: &str) -> rusqlite::Result<Option<String>> {
+    let mut statement = conn.prepare(
+        "SELECT json_extract(p.data, '$.text') FROM part p
+         JOIN message m ON m.id = p.message_id
+         WHERE p.session_id = ?1 AND length(p.data) <= ?2
+           AND json_extract(m.data, '$.role') = 'user'
+           AND json_extract(p.data, '$.type') = 'text'
+           AND COALESCE(json_extract(p.data, '$.synthetic'), 0) = 0
+         ORDER BY m.time_created, m.id, p.time_created, p.id LIMIT 1",
+    )?;
+    let mut rows = statement.query(params![id, LINE_CAP as i64])?;
+
+    match rows.next()? {
+        Some(row) => row.get(0),
+        None => Ok(None),
+    }
+}
+
+pub fn size_bytes(conn: &Connection, id: &str) -> rusqlite::Result<u64> {
+    let bytes: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(length(data)), 0) FROM part WHERE session_id = ?1",
+        params![id],
+        |row| row.get(0),
+    )?;
+
+    Ok(u64::try_from(bytes).unwrap_or(0))
+}
+
+/* one typed text part in conversation order */
+pub fn each_text(
+    conn: &Connection,
+    id: &str,
+    mut visit: impl FnMut(&str, &str),
+) -> rusqlite::Result<()> {
+    let mut statement = conn.prepare(
+        "SELECT json_extract(m.data, '$.role'), json_extract(p.data, '$.text')
+         FROM part p JOIN message m ON m.id = p.message_id
+         WHERE p.session_id = ?1 AND length(p.data) <= ?2
+           AND json_extract(p.data, '$.type') = 'text'
+           AND COALESCE(json_extract(p.data, '$.synthetic'), 0) = 0
+         ORDER BY m.time_created, m.id, p.time_created, p.id",
+    )?;
+    let mut rows = statement.query(params![id, LINE_CAP as i64])?;
+
+    while let Some(row) = rows.next()? {
+        match (
+            row.get::<_, Option<String>>(0),
+            row.get::<_, Option<String>>(1),
+        ) {
+            (Ok(Some(role)), Ok(Some(text))) => visit(&role, &text),
+            _ => tracing::warn!("skipped a malformed opencode part"),
+        }
+    }
+
+    Ok(())
+}
