@@ -21,16 +21,17 @@ use crate::queue::ready::ready_conversations;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 
-#[allow(dead_code)]
+#[allow(dead_code, clippy::duplicate_mod)]
 #[path = "dispatch-scheduler-rig.rs"]
 mod rig;
 
 const SECRET: &str = "ghp_fake0123456789";
 
 fn request(conversation_id: ConversationId, cwd: &std::path::Path) -> TurnRequest {
-    let mut spawn = TurnSpawn::default();
-
-    spawn.env = ProjectEnv::new(vec![("TOKEN".into(), SECRET.into())], vec![SECRET.into()]);
+    let spawn = TurnSpawn {
+        env: ProjectEnv::new(vec![("TOKEN".into(), SECRET.into())], vec![SECRET.into()]),
+        ..Default::default()
+    };
 
     TurnRequest {
         run_id: RunId::new_v7(),
