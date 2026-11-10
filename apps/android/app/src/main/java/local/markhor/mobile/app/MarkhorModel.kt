@@ -34,6 +34,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
     val settings = MarkhorSettings(app)
     val chatTarget = MutableStateFlow<ChatRef?>(null)
+    val newChatRequests = local.markhor.mobile.newchat.NewChatRequests()
     val liveComposers = local.markhor.mobile.composer.LiveComposers<local.markhor.mobile.composer.ComposerModel>()
     val newChatStarter = local.markhor.mobile.newchat.NewChatStarter(scope) { chatTarget.value = it }
     val catchUp = CatchUp(chatTarget) { fleet?.dismissAway() }
