@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -53,6 +54,7 @@ fun ChatScreen(
     onOpenChat: (ChatRef) -> Unit,
     showBack: Boolean = true,
     live: LiveComposers<ComposerModel>? = null,
+    inspector: Boolean = false,
 ) {
     BackHandler(onBack = onBack)
 
@@ -61,7 +63,17 @@ fun ChatScreen(
         val opened = remember { model.openChat(ref) }
 
         opened.fold(
-            onSuccess = { handle -> ChatContent(model, ref, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack, live) },
+            onSuccess = { handle ->
+                val chat = remember(handle) { ChatModel(handle) }
+
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f)) { ChatContent(model, ref, chat, probe, fixture, onBack, onOpenChat, showBack, live) }
+
+                    if (inspector) {
+                        ChatInspector(model, chat)
+                    }
+                }
+            },
             onFailure = { ChatOpenFailed(it, onBack) },
         )
     }

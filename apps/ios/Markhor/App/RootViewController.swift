@@ -13,11 +13,15 @@ final class RootViewController: UISplitViewController {
     var launched = false
     var pairLocked = false
     var openChatId: String? {
-        didSet { [phoneDeck, tabletDeck].forEach { $0?.openId = openChatId } }
+        didSet {
+            [phoneDeck, tabletDeck].forEach { $0?.openId = openChatId }
+            refreshInspector()
+        }
     }
     let phoneStack = UINavigationController()
     let listColumn = UINavigationController()
     let chatColumn = UINavigationController()
+    let inspector = ChatInspectorState()
     var phoneDeck: DeckViewController?
     var tabletDeck: DeckViewController?
     var catchUp: CatchUpWalk?
@@ -38,7 +42,7 @@ final class RootViewController: UISplitViewController {
         listColumn.viewControllers = [tablet]
         chatColumn.viewControllers = [ChatPlaceholderViewController()]
         setViewController(listColumn, for: .primary)
-        setViewController(chatColumn, for: .secondary)
+        setViewController(TabletDetailViewController(chat: chatColumn, state: inspector, model: model), for: .secondary)
         setViewController(phoneStack, for: .compact)
         preferredDisplayMode = .oneBesideSecondary
         preferredSplitBehavior = .displace

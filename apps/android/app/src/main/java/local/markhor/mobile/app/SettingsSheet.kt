@@ -76,6 +76,7 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: 
             ValueRow("App", version)
             ValueRow("Core", coreVersion())
             LinkRow("Licences", onLicences)
+            SettingsSupportRows(version, coreVersion())
         }
     }
 }

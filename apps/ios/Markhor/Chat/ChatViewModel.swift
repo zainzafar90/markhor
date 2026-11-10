@@ -7,6 +7,8 @@ final class ChatViewModel {
     let serverId: String
     let conversationId: String
 
+    static let detailsDidChange = Notification.Name("markhor.chatDetails.didChange")
+
     var key: String {
         DeckCardKey.make(serverId: serverId, id: conversationId)
     }
@@ -106,6 +108,7 @@ final class ChatViewModel {
 
             settings = core.settings()
             onSettings()
+            NotificationCenter.default.post(name: Self.detailsDidChange, object: self)
 
             if let note = core.takeModelNote() {
                 onProblem(note)
@@ -131,6 +134,7 @@ final class ChatViewModel {
             header = try core.header()
             status = header.status
             onHeader()
+            NotificationCenter.default.post(name: Self.detailsDidChange, object: self)
         } catch {
             CoreLog.failed("chat-header", error)
         }
