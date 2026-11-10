@@ -7,7 +7,9 @@ use crate::pull_request::gitlab_files::files_of;
 use crate::pull_request::gitlab_sections::{
     checks_of, diffs_path, jobs_path, latest_pipeline, pipelines_path,
 };
-use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
+use crate::pull_request::gitlab_talk::{
+    conversation_of, discussions_path, discussions_probe_path, has_rows, is_full_page,
+};
 
 const HEAD: &str = "0123456789abcdef0123456789abcdef01234567";
 const URL: &str = "https://gitlab.com/g/sub/app/-/merge_requests/7";
@@ -61,7 +63,7 @@ fn paths_encode_the_project_and_bound_the_page() {
         "projects/g%2Fapp/pipelines/99/jobs?per_page=101"
     );
     assert!(diffs_path("g/app", 7).ends_with("/merge_requests/7/diffs?per_page=30"));
-    assert!(discussions_path("g/app", 7).ends_with("/discussions?per_page=101"));
+    assert!(discussions_path("g/app", 7).ends_with("/discussions?per_page=100"));
 }
 
 #[test]
@@ -135,7 +137,7 @@ fn diffs_map_to_files_with_counts() {
 
 #[test]
 fn conversation_skips_system_notes_and_keeps_diff_threads() {
-    let talk = conversation_of(DISCUSSIONS, URL).unwrap();
+    let talk = conversation_of(DISCUSSIONS, URL, "h1", false).unwrap();
     let ids: Vec<&str> = talk.comments.iter().map(|c| c.id.as_str()).collect();
 
     assert_eq!(ids, ["11"]);
@@ -164,12 +166,43 @@ fn conversation_skips_system_notes_and_keeps_diff_threads() {
 }
 
 #[test]
-fn a_full_discussion_page_marks_the_cut() {
+fn a_full_discussion_page_probes_before_it_marks_the_cut() {
     let one = r#"{"id":"x","individual_note":true,"notes":[{"id":1,"body":"hi","author":{"username":"a"},"created_at":"t"}]}"#;
-    let text = format!("[{}]", vec![one; 101].join(","));
-    let talk = conversation_of(&text, URL).unwrap();
+    let full = format!("[{}]", vec![one; 100].join(","));
+    let talk = conversation_of(&full, URL, "h1", true).unwrap();
 
-    assert_eq!(talk.comments.len(), 100);
-    assert_eq!(talk.comments_cut.total, 101);
-    assert!(conversation_of("{}", URL).is_err());
+    assert!(is_full_page(&full) && !is_full_page(&format!("[{one}]")));
+    assert!(has_rows(&format!("[{one}]")) && !has_rows("[]"));
+    assert!(discussions_probe_path("g/app", 7).ends_with("per_page=1&page=101"));
+    assert_eq!((talk.comments.len(), talk.comments_cut.total), (100, 101));
+    assert_eq!(
+        conversation_of(&full, URL, "h1", false)
+            .unwrap()
+            .comments_cut
+            .total,
+        100
+    );
+    assert!(conversation_of("{}", URL, "h1", false).is_err());
+}
+
+#[test]
+fn a_thread_on_an_older_head_is_outdated() {
+    let note = |sha: &str| {
+        format!(
+            r#"[{{"id":"t","notes":[{{"id":1,"body":"x","author":{{"username":"a"}},"created_at":"t","position":{{"new_path":"a.rs","new_line":2,"head_sha":"{sha}"}}}}]}}]"#
+        )
+    };
+
+    assert!(
+        conversation_of(&note("old"), URL, "h1", false)
+            .unwrap()
+            .threads[0]
+            .outdated
+    );
+    assert!(
+        !conversation_of(&note("h1"), URL, "h1", false)
+            .unwrap()
+            .threads[0]
+            .outdated
+    );
 }
