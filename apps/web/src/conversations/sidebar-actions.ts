@@ -7,6 +7,7 @@ import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import type { SectionActions } from "../sidebar/use-section-actions.ts";
 import type { DropPlace } from "../sidebar/sidebar-sort.ts";
+import type { ChatNeighbours } from "../sidebar/chat-order/sidebar-chat-order.ts";
 import type { RenameTitle } from "./use-conversation-rename.ts";
 
 export type SidebarActions = {
@@ -32,6 +33,8 @@ export type SidebarActions = {
   openView(view: MainView): void;
   showMoreProjects(): void;
   moveProject(key: string, target: string, place: DropPlace): void;
+  chatMoves: ReadonlyMap<string, ChatNeighbours>;
+  moveChat(id: string, target: string, place: DropPlace): void;
   sections: SectionActions;
   newProject(): void;
   toggleProjectFilter(): void;

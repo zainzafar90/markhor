@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { SidebarItem } from "../../conversations/sidebar-items.ts";
+import { parseProjectOrder } from "../sidebar-project-order.ts";
+import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
+import { chatRuns, moveChatOrder, neighbourMap, withChatOrder } from "./sidebar-chat-order.ts";
+
+const row = (id: string, known = true) => ({ id, known }) as ChatRow;
+const item = (id: string, known = true, under = false): SidebarItem =>
+  ({
+    kind: "row",
+    key: id,
+    row: row(id, known),
+    nested: false,
+    agentChild: under ? { parentTitle: null, under } : undefined,
+  }) as SidebarItem;
+const heading = { kind: "heading", key: "h", section: "chats", count: 0 } as SidebarItem;
+const live = new Set(["a", "b", "c", "d"]);
+const base = (left: ChatRow, right: ChatRow) =>
+  Number(left.known) - Number(right.known) || left.id.localeCompare(right.id);
+
+test("saved order leads, new chats go last in base order", () => {
+  const sorted = ["d", "c", "b", "a"]
+    .map((id) => row(id))
+    .toSorted(withChatOrder(base, ["c", "a"]));
+
+  assert.deepEqual(
+    sorted.map((chat) => chat.id),
+    ["c", "a", "b", "d"],
+  );
+});
+
+test("stale ids are ignored and pending chats stay first", () => {
+  const compare = withChatOrder(base, ["gone", "b"]);
+  const sorted = [row("a"), row("b"), row("z", false)].toSorted(compare);
+
+  assert.deepEqual(
+    sorted.map((chat) => chat.id),
+    ["z", "b", "a"],
+  );
+  assert.equal(withChatOrder(base, []), base);
+});
+
+test("move up and down inside a run", () => {
+  assert.deepEqual(moveChatOrder([], ["a", "b", "c"], "c", "b", "before", live), ["a", "c", "b"]);
+  assert.deepEqual(moveChatOrder([], ["a", "b", "c"], "a", "b", "after", live), ["b", "a", "c"]);
+});
+
+test("moves at the edges and onto itself change nothing", () => {
+  assert.deepEqual(moveChatOrder([], ["a", "b"], "a", "a", "before", live), ["a", "b"]);
+  assert.deepEqual(moveChatOrder([], ["a", "b"], "a", "b", "before", live), ["a", "b"]);
+  assert.deepEqual(moveChatOrder([], ["a", "b"], "b", "a", "after", live), ["a", "b"]);
+});
+
+test("a move keeps other live ids and drops stale ones", () => {
+  const next = moveChatOrder(["d", "gone", "a"], ["a", "b"], "b", "a", "before", live);
+
+  assert.deepEqual(next, ["b", "a", "d"]);
+});
+
+test("runs break at headings, pending rows and skip agent children", () => {
+  const runs = chatRuns([
+    item("a"),
+    item("x", true, true),
+    item("b"),
+    heading,
+    item("c"),
+    item("p", false),
+  ]);
+
+  assert.deepEqual(runs, [["a", "b"], ["c"]]);
+  assert.deepEqual(neighbourMap(runs).get("b"), { up: "a", down: null });
+  assert.deepEqual(neighbourMap(runs).get("c"), { up: null, down: null });
+});
+
+test("bad stored data reads as no order", () => {
+  assert.deepEqual(parseProjectOrder("{nope"), []);
+  assert.deepEqual(parseProjectOrder('[1,"a"]'), []);
+  assert.deepEqual(parseProjectOrder('["a","b"]'), ["a", "b"]);
+});

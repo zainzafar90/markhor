@@ -4,6 +4,17 @@ import { writeChatDrag } from "../composer/chat/chat-drag.ts";
 import { DotsIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useLongPress } from "../ui/use-long-press.ts";
+import {
+  dropChat,
+  endChatMove,
+  leaveChat,
+  moveByKey,
+  overChat,
+  startChatMove,
+  type ChatMove,
+} from "../sidebar/chat-order/chat-row-drag.ts";
+import type { ChatNeighbours } from "../sidebar/chat-order/sidebar-chat-order.ts";
+import type { DropPlace } from "../sidebar/sidebar-sort.ts";
 import { TitleEditor } from "./title-editor.tsx";
 
 type RowMode = "view" | "menu" | "edit";
@@ -24,6 +35,9 @@ type ConversationRowProps = {
   selected: boolean;
   /* any chat is selected, so a click toggles */
   selecting: boolean;
+  /* undefined: not in a movable run */
+  near: ChatNeighbours | undefined;
+  onMove(id: string, target: string, place: DropPlace): void;
   onPreload(): void;
   onLeave(): void;
   children: ReactNode;
@@ -85,7 +99,17 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         aria-keyshortcuts={onRename ? "F2" : undefined}
         {...hold}
         draggable
-        onDragStart={(event) => writeChatDrag(event.dataTransfer, props.id, props.title)}
+        onDragStart={(event) => {
+          writeChatDrag(event.dataTransfer, props.id, props.title);
+
+          if (props.near) {
+            startChatMove(event, props.id);
+          }
+        }}
+        onDragEnd={endChatMove}
+        onDragOver={props.near ? overChat : undefined}
+        onDragLeave={leaveChat}
+        onDrop={props.near ? (event) => dropChat(event, props.id, props.onMove) : undefined}
         onClick={(event) => {
           const toggle = props.onToggleSelect;
 
@@ -105,6 +129,12 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         onFocus={props.onPreload}
         onBlur={props.onLeave}
         onKeyDown={(event) => {
+          const move: ChatMove = (target, place) => props.onMove(props.id, target, place);
+
+          if (moveByKey(event, props.near, move)) {
+            return;
+          }
+
           if (event.key === "F2" && onRename) {
             event.preventDefault();
             setMode("edit");
