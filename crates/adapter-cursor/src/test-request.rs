@@ -19,6 +19,7 @@ pub fn request(resume: bool, model: Option<&str>, text: &str) -> TurnRequest {
             permission_mode: PermissionMode::FullAccess,
             plan: PlanMode::Off,
             effort: None,
+            options: Default::default(),
         },
         keep_warm: false,
         cut: None,

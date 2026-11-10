@@ -72,11 +72,13 @@ pub async fn controls_flow(client: &Client, adapter: &Arc<FakeAdapter>) -> Conve
         permission_mode: PermissionMode::FullAccess,
         plan: PlanMode::On,
         effort: Some("high".to_owned()),
+        options: Default::default(),
     };
     let after_change = TurnControls {
         permission_mode: PermissionMode::Ask,
         plan: PlanMode::Off,
         effort: None,
+        options: Default::default(),
     };
 
     assert_eq!(

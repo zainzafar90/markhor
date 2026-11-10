@@ -7,9 +7,10 @@ use rusqlite::{Connection, params};
 
 use crate::conversation::controls::check_controls;
 use crate::conversation::create::chat_event;
+use crate::conversation::settings_options::options_column;
 use crate::conversation::settings_stored::{Stored, stored_settings};
 use crate::conversation::settings_values::{
-    SettingValues, conflicting, merged, requested, values_at,
+    Requested, SettingValues, conflicting, merged, requested, values_at,
 };
 use crate::handoff::chosen::note_chosen;
 use crate::journal::append::{append, now};
@@ -93,7 +94,7 @@ fn check_revision(
 fn save(conn: &Connection, id: ConversationId, next: &SettingValues) -> Result<(), OpError> {
     conn.execute(
         "UPDATE conversations SET subagents = ?2, default_model = ?3,
-             permission_mode = ?4, plan = ?5, effort = ?6
+             permission_mode = ?4, plan = ?5, effort = ?6, agent_options = ?7
          WHERE conversation_id = ?1",
         params![
             id.to_string(),
@@ -102,6 +103,7 @@ fn save(conn: &Connection, id: ConversationId, next: &SettingValues) -> Result<(
             next.permission_mode.as_str(),
             next.plan.as_str(),
             next.effort,
+            options_column(next.agent_options)?,
         ],
     )?;
 
@@ -132,7 +134,23 @@ pub fn apply_settings(
     conversation_id: ConversationId,
     body: &ChatSettings,
 ) -> Result<ChatSettingsReply, OpError> {
-    let wanted = requested(body)?;
+    apply_requested(
+        tx,
+        meta,
+        conversation_id,
+        requested(body)?,
+        body.expected_settings_revision,
+    )
+}
+
+/* in the caller's transaction; never commits */
+pub fn apply_requested(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    conversation_id: ConversationId,
+    wanted: Requested,
+    expected_revision: Option<u64>,
+) -> Result<ChatSettingsReply, OpError> {
     let stored = stored_settings(tx, conversation_id)?;
     let next = merged(&stored.current, &wanted);
     let replayed = stored.current == next;
@@ -140,13 +158,7 @@ pub fn apply_settings(
 
     if !replayed {
         check_controls(stored.harness, next.permission_mode, next.plan)?;
-        check_revision(
-            tx,
-            conversation_id,
-            body.expected_settings_revision,
-            &stored,
-            &next,
-        )?;
+        check_revision(tx, conversation_id, expected_revision, &stored, &next)?;
         note_chosen(tx, conversation_id, next.permission_mode, next.plan)?;
         save(tx, conversation_id, &next)?;
 
@@ -156,6 +168,7 @@ pub fn apply_settings(
             permission_mode: next.permission_mode,
             plan: next.plan,
             effort: next.effort.clone(),
+            agent_options: next.agent_options,
         };
 
         revision = append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?.seq;
@@ -170,6 +183,7 @@ pub fn apply_settings(
         permission_mode: next.permission_mode,
         plan: next.plan,
         effort: next.effort,
+        agent_options: next.agent_options,
         settings_revision: revision,
         uncached_reread: !replayed && stored.started,
     })

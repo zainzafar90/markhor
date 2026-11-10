@@ -42,6 +42,8 @@ pub mod rename;
 pub mod settings;
 #[path = "settings-gated.rs"]
 pub mod settings_gated;
+#[path = "settings-options.rs"]
+pub mod settings_options;
 #[path = "settings-picks.rs"]
 pub mod settings_picks;
 #[path = "settings-stored.rs"]

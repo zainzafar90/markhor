@@ -37,3 +37,16 @@ fn another_harness_never_reuses_a_parked_agent_even_with_identical_settings() {
         assert!(!can_reuse(Some(&warm), &next, false), "{other:?}");
     }
 }
+
+#[test]
+fn an_agent_option_change_needs_a_fresh_agent_even_live() {
+    let base = request();
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+    let mut fast = base.clone();
+
+    fast.controls.options.fast_mode = Some(true);
+
+    let next = WarmFingerprint::of(Harness::Claude, &fast);
+
+    assert!(!can_reuse(Some(&warm), &next, true));
+}

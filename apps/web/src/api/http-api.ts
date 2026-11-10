@@ -91,6 +91,8 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
       call("POST", chatPath(conversationId, "title"), json(readConversationRenamedReply), body),
     changeSettings: (conversationId, body) =>
       call("POST", chatPath(conversationId, "settings"), json(readChatSettingsReply), body),
+    changeAgentOptions: (conversationId, body) =>
+      call("POST", chatPath(conversationId, "agent-options"), json(readChatSettingsReply), body),
     markConversation: (conversationId, change) =>
       call("POST", chatPath(conversationId, "marks"), json(readMarksReply), change),
     listModels: (harness, acpAgent, project) => {

@@ -41,6 +41,7 @@ mod tests {
             permission_mode: mode,
             plan,
             effort: effort.map(str::to_owned),
+            options: Default::default(),
         }
     }
 

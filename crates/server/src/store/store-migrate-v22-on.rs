@@ -2,6 +2,7 @@ use crate::store::migrate::Step;
 use crate::store::schema_abandoned::ABANDONED_DDL;
 use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
+use crate::store::schema_agent_options::{V_AGENT_OPTIONS, add_agent_options};
 use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_auto_resume::{V_AUTO_RESUME, add_auto_resume};
@@ -121,4 +122,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     }),
     (V_AUTO_RESUME, |conn, _| add_auto_resume(conn)),
     (V_OWNED_PROCESSES, |conn, _| add_owned_processes(conn)),
+    (V_AGENT_OPTIONS, |conn, _| add_agent_options(conn)),
 ];

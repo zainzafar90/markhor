@@ -63,6 +63,8 @@ mod normalize_mcp_tests;
 mod normalize_tests;
 #[path = "null-default.rs"]
 mod null_default;
+#[path = "option-settings.rs"]
+mod option_settings;
 #[path = "parked-agent.rs"]
 mod parked_agent;
 #[path = "parked-held.rs"]

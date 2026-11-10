@@ -1,12 +1,16 @@
 use std::path::PathBuf;
 
 use markhor_contract::chat_settings::Subagents;
-use serde_json::json;
+use serde_json::{Map, Value, json};
 
 use crate::launch::SUBAGENT_TOOLS;
 
-/* deny rules beat any allow rule */
-pub(crate) fn permission_args(roots: &[PathBuf], subagents: Subagents) -> Vec<String> {
+/* one --settings: Claude keeps only the last */
+pub(crate) fn permission_args(
+    roots: &[PathBuf],
+    subagents: Subagents,
+    mut settings: Map<String, Value>,
+) -> Vec<String> {
     let mut args = Vec::new();
     let mut deny = Vec::new();
 
@@ -22,12 +26,17 @@ pub(crate) fn permission_args(roots: &[PathBuf], subagents: Subagents) -> Vec<St
         deny.extend(SUBAGENT_TOOLS.map(str::to_owned));
     }
 
-    if deny.is_empty() {
+    /* deny rules beat any allow rule */
+    if !deny.is_empty() {
+        settings.insert("permissions".to_owned(), json!({ "deny": deny }));
+    }
+
+    if settings.is_empty() {
         return args;
     }
 
     args.push("--settings".to_owned());
-    args.push(json!({ "permissions": { "deny": deny } }).to_string());
+    args.push(Value::Object(settings).to_string());
 
     args
 }

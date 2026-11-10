@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::agent_options::AgentOptions;
+
 /* each adapter maps these to its native mechanism */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -72,6 +74,7 @@ pub struct TurnControls {
     pub plan: PlanMode,
     /* None: the agent's own default */
     pub effort: Option<String>,
+    pub options: AgentOptions,
 }
 
 #[cfg(test)]

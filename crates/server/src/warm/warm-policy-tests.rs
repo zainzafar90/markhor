@@ -24,6 +24,7 @@ pub(super) fn request() -> TurnRequest {
             permission_mode: PermissionMode::Ask,
             plan: PlanMode::Off,
             effort: Some("medium".into()),
+            options: Default::default(),
         },
         keep_warm: true,
         cut: None,

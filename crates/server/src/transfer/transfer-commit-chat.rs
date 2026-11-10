@@ -118,6 +118,7 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
                 permission_mode: settings.permission_mode,
                 plan: settings.plan,
                 effort: settings.effort.clone(),
+                agent_options: Default::default(),
             },
         ),
     )?;

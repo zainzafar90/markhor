@@ -5,6 +5,7 @@ use crate::store::schema::{APPROVALS_DDL, DDL, TITLES_DDL, search_ddl};
 use crate::store::schema_abandoned::ABANDONED_DDL;
 use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
+use crate::store::schema_agent_options::add_agent_options;
 use crate::store::schema_agent_updates::AGENT_UPDATES_DDL;
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
@@ -129,6 +130,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_transfer_account(tx)?;
     add_auto_resume(tx)?;
     add_owned_processes(tx)?;
+    add_agent_options(tx)?;
 
     Ok(())
 }

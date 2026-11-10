@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
+use crate::agent_options::AgentOptions;
 use crate::ids::{ConversationId, EnvironmentId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,6 +51,8 @@ pub struct ChatSettingsReply {
     pub permission_mode: PermissionMode,
     pub plan: PlanMode,
     pub effort: String,
+    #[serde(default, skip_serializing_if = "AgentOptions::is_default")]
+    pub agent_options: AgentOptions,
     pub settings_revision: u64,
     pub uncached_reread: bool,
 }

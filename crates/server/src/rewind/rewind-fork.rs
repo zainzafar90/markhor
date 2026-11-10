@@ -162,6 +162,7 @@ fn journal_inherited(
         permission_mode: current.permission_mode,
         plan: current.plan,
         effort: current.effort,
+        agent_options: current.agent_options,
     };
 
     append(conn, meta, at, chat_event(new_chat, event)).map(|_| ())
@@ -185,8 +186,9 @@ fn copy_controls(
     new_chat: ConversationId,
 ) -> Result<(), OpError> {
     conn.execute(
-        "UPDATE conversations SET (permission_mode, plan, effort) =
-             (SELECT permission_mode, plan, effort FROM conversations WHERE conversation_id = ?1)
+        "UPDATE conversations SET (permission_mode, plan, effort, agent_options) =
+             (SELECT permission_mode, plan, effort, agent_options FROM conversations
+              WHERE conversation_id = ?1)
          WHERE conversation_id = ?2",
         params![chat.to_string(), new_chat.to_string()],
     )?;

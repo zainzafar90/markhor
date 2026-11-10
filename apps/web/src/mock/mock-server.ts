@@ -1,7 +1,10 @@
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import type { ApprovalDecision } from "../contract/run/approval-contract.ts";
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
-import type { ChatSettings } from "../contract/conversation/chat-settings-contract.ts";
+import type {
+  AgentOptionsChange,
+  ChatSettings,
+} from "../contract/conversation/chat-settings-contract.ts";
 import type { CreateConversation } from "../contract/conversation/conversation-contract.ts";
 import type { RenameConversation } from "../contract/conversation/conversation-rename-contract.ts";
 import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
@@ -27,7 +30,7 @@ import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 import { renameMockConversation } from "./mock-title.ts";
 import { listMockModels } from "./mock-models.ts";
-import { changeMockSettings } from "./mock-settings.ts";
+import { changeMockAgentOptions, changeMockSettings } from "./mock-settings.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
 
@@ -135,6 +138,8 @@ export function createMockServer(options: MockServerOptions) {
       renameMockConversation(journal, conversationId, body),
     changeSettings: (conversationId: string, body: ChatSettings) =>
       changeMockSettings(journal, conversationId, body),
+    changeAgentOptions: (conversationId: string, body: AgentOptionsChange) =>
+      changeMockAgentOptions(journal, conversationId, body),
     markConversation: (conversationId: string, change: MarkChange) =>
       markMockConversation(journal, conversationId, change),
     listModels: (harness: Harness) => listMockModels(journal, harness),

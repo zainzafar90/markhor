@@ -27,7 +27,10 @@ impl ConversationColumn {
             Self::Plan => "plan = ?2".to_owned(),
             Self::Effort => "effort = ?2".to_owned(),
             Self::NativeControls => {
-                format!("permission_mode = {NATIVE_MODE}, plan = 'off', effort = 'default'")
+                format!(
+                    "permission_mode = {NATIVE_MODE}, plan = 'off', effort = 'default',
+                     agent_options = NULL"
+                )
             }
         }
     }

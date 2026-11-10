@@ -15,6 +15,7 @@ use crate::held_child::HeldChild;
 use crate::lease::spawn_leased;
 use crate::mcp_config::McpConfigFile;
 use crate::model_arg::model_arg;
+use crate::option_settings::option_settings;
 use crate::permission_args::permission_args;
 use crate::permission_policy::refuse_gated_mode;
 use crate::reference::ReferenceGuard;
@@ -112,12 +113,15 @@ pub fn turn_args(
 
     let configured = || native_configured_model(Path::new(&request.cwd), config_root);
 
-    if let Some(model) = model_arg(request, configured) {
+    let model = model_arg(request, configured);
+    let settings = option_settings(request.controls.options, model.as_deref());
+
+    if let Some(model) = model {
         args.push("--model".to_owned());
         args.push(model);
     }
 
-    args.extend(permission_args(roots, request.subagents));
+    args.extend(permission_args(roots, request.subagents, settings));
 
     args
 }

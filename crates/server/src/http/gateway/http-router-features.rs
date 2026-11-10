@@ -22,6 +22,7 @@ use crate::http::pull_request_write_routes::pull_request_write_router;
 use crate::http::push_routes::push_router;
 use crate::http::rewind_routes::rewind_router;
 use crate::http::schedule_routes::schedule_router;
+use crate::http::settings_routes::agent_options_router;
 use crate::http::share_routes::share_router;
 use crate::http::terminal_routes::terminal_router;
 use crate::http::transfer_routes::transfer_router;
@@ -57,5 +58,6 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(handoff_router())
         .merge(account_router())
         .merge(update_router())
+        .merge(agent_options_router())
         .merge(transfer_router(app))
 }

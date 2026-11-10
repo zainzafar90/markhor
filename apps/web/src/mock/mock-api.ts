@@ -134,6 +134,8 @@ export function createMockApi(options: MockApiOptions): MockApi {
       write(() => server.renameConversation(conversationId, body)),
     changeSettings: (conversationId, body) =>
       write(() => server.changeSettings(conversationId, body)),
+    changeAgentOptions: (conversationId, body) =>
+      write(() => server.changeAgentOptions(conversationId, body)),
     markConversation: (conversationId, change) =>
       write(() => server.markConversation(conversationId, change)),
     listModels: (harness) => read(() => server.listModels(harness)),

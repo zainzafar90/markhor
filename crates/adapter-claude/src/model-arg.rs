@@ -41,6 +41,7 @@ mod tests {
                 permission_mode: PermissionMode::Ask,
                 plan: PlanMode::Off,
                 effort: None,
+                options: Default::default(),
             },
         }
     }

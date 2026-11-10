@@ -51,6 +51,7 @@ pub(in crate::warm) fn parked_request(chat: ConversationId) -> TurnRequest {
             permission_mode: PermissionMode::Ask,
             plan: PlanMode::Off,
             effort: None,
+            options: Default::default(),
         },
         keep_warm: true,
         cut: None,

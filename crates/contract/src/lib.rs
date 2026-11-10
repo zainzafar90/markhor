@@ -22,6 +22,8 @@ pub mod agent_input_limits;
 pub mod agent_input_select;
 #[path = "agent-mcp.rs"]
 pub mod agent_mcp;
+#[path = "agent-options.rs"]
+pub mod agent_options;
 #[path = "agent-stdout-lines.rs"]
 pub mod agent_stdout_lines;
 #[path = "agent-version.rs"]

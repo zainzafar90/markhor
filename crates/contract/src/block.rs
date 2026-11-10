@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::agent_controls::{PermissionMode, PlanMode};
+use crate::agent_options::AgentOptions;
 use crate::attachment::AttachmentRef;
 use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
@@ -171,6 +172,8 @@ pub struct ConversationSummary {
     pub plan: PlanMode,
     /* "default": the agent's own default */
     pub effort: String,
+    #[serde(default, skip_serializing_if = "AgentOptions::is_default")]
+    pub agent_options: AgentOptions,
     pub attention: Option<AttentionKind>,
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,

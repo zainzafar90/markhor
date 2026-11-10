@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::adapter::TurnRequest;
 use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::agent_options::AgentOptions;
 use markhor_contract::chat_settings::Subagents;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{ConversationId, NativeSessionId};
@@ -29,6 +30,8 @@ pub struct WarmFingerprint {
     plan: PlanMode,
     model: Option<String>,
     effort: Option<String>,
+    /* launch flags; a change starts fresh */
+    options: AgentOptions,
     /* parked agent holds no token; tools force fresh */
     tools: bool,
     /* another account's folder is another login */
@@ -52,6 +55,7 @@ impl WarmFingerprint {
             plan: request.controls.plan,
             model: request.model.clone(),
             effort: request.controls.effort.clone(),
+            options: request.controls.options,
             tools: request.spawn.mcp.is_some(),
             config_dir: request.spawn.config_dir.clone(),
             acp_agent: request.spawn.acp_agent.clone(),

@@ -54,6 +54,7 @@ mod tests {
             permission_mode: mode,
             plan: PlanMode::Off,
             effort: effort.map(str::to_owned),
+            options: Default::default(),
         };
 
         apply_controls(&mut params, &controls);
@@ -110,6 +111,7 @@ mod tests {
             permission_mode: PermissionMode::Ask,
             plan,
             effort: effort.map(str::to_owned),
+            options: Default::default(),
         }
     }
 

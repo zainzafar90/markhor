@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::{PermissionMode, PlanMode};
+use crate::agent_options::AgentOptions;
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compacted, ContextFill};
 pub use crate::event_created::CreatedFacts;
@@ -43,6 +44,8 @@ pub enum Event {
         permission_mode: PermissionMode,
         plan: PlanMode,
         effort: String,
+        #[serde(default, skip_serializing_if = "AgentOptions::is_default")]
+        agent_options: AgentOptions,
     },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),

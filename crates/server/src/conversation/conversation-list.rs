@@ -7,6 +7,7 @@ use crate::command::receipt::parse_uuid;
 use crate::conversation::controls::{parse_mode, parse_plan};
 use crate::conversation::marks_row::{MARK_COLUMNS, marks_from_columns, read_mark_columns};
 use crate::conversation::settings::SETTINGS_REVISION;
+use crate::conversation::settings_options::parse_options;
 use crate::conversation::status::{
     STATUS_COLUMNS, StatusColumns, attention_kind, summarize_status,
 };
@@ -39,7 +40,7 @@ pub fn list_sql() -> String {
          WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
         c.acp_agent, c.pending_switch, c.account_id, {MOVE_COLUMNS},
         (SELECT w.branch FROM worktrees w WHERE w.conversation_id = c.conversation_id
-         AND w.state <> 'removed')
+         AND w.state <> 'removed'), c.agent_options
      FROM conversations c LEFT JOIN chat_moves m ON m.conversation_id = c.conversation_id
         AND m.direction = COALESCE((SELECT 'to' FROM chat_moves x
             WHERE x.conversation_id = c.conversation_id AND x.direction = 'to'), 'from')
@@ -92,6 +93,7 @@ pub async fn list_conversations(
                         row.get::<_, Option<String>>(26)?,
                         move_of(row, 27)?,
                         row.get::<_, Option<String>>(32)?,
+                        row.get::<_, Option<String>>(33)?,
                     ),
                 ))
             })?;
@@ -108,7 +110,17 @@ pub async fn list_conversations(
                     status_columns,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks, started_by, acp_agent, pending, account, chat_move, branch),
+                    (
+                        output_seq,
+                        marks,
+                        started_by,
+                        acp_agent,
+                        pending,
+                        account,
+                        chat_move,
+                        branch,
+                        options,
+                    ),
                 ) = row?;
 
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
@@ -145,6 +157,7 @@ pub async fn list_conversations(
                     permission_mode: parse_mode(&mode)?,
                     plan: parse_plan(&plan)?,
                     effort,
+                    agent_options: parse_options(options.as_deref())?,
                     attention,
                     project_id: project
                         .map(|id| parse_uuid(&id).map(ProjectId))

@@ -2,6 +2,7 @@ import { serverTextCopy, workspaceErrorCopy } from "../errors/workspace-error-co
 import type { ApprovalDecision, ApprovalReply } from "../contract/run/approval-contract.ts";
 import type { BlockPage } from "../contract/run/block-contract.ts";
 import type {
+  AgentOptionsChange,
   ChatSettings,
   ChatSettingsReply,
 } from "../contract/conversation/chat-settings-contract.ts";
@@ -125,6 +126,10 @@ export type MarkhorApi = WorkspaceApi &
     changeSettings(
       conversationId: string,
       body: ChatSettings,
+    ): Promise<ApiResult<ChatSettingsReply>>;
+    changeAgentOptions(
+      conversationId: string,
+      body: AgentOptionsChange,
     ): Promise<ApiResult<ChatSettingsReply>>;
     markConversation(conversationId: string, change: MarkChange): Promise<ApiResult<MarksReply>>;
     listModels(

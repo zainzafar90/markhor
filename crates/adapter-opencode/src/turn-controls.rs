@@ -81,6 +81,7 @@ mod tests {
             permission_mode: mode,
             plan,
             effort: None,
+            options: Default::default(),
         }
     }
 

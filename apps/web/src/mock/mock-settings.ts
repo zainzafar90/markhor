@@ -1,5 +1,6 @@
 import type { ApiResult } from "../api/api-result.ts";
 import type {
+  AgentOptionsChange,
   ChatSettings,
   ChatSettingsReply,
 } from "../contract/conversation/chat-settings-contract.ts";
@@ -136,5 +137,47 @@ export function changeMockSettings(
     ...next,
     settings_revision: mockSettingsRevision(journal, conversationId),
     uncached_reread: !replayed && started,
+  });
+}
+
+/* no revision check: the mock has one writer */
+export function changeMockAgentOptions(
+  journal: MockJournal,
+  conversationId: string,
+  body: AgentOptionsChange,
+): ApiResult<ChatSettingsReply> {
+  const conversation = journal.conversations.get(conversationId);
+
+  if (!conversation) {
+    return rejection(journal, "not_found", "conversation not found");
+  }
+
+  if (body.fast_mode === null && body.thinking === null) {
+    return rejection(journal, "invalid", "agent options body changes nothing");
+  }
+
+  const before = conversation.controls.agent_options ?? {};
+  const agent_options = {
+    ...before,
+    ...(body.fast_mode === null ? {} : { fast_mode: body.fast_mode }),
+    ...(body.thinking === null ? {} : { thinking: body.thinking }),
+  };
+  const next = { ...current(conversation), agent_options };
+
+  conversation.controls = { ...conversation.controls, agent_options };
+  emit(
+    journal,
+    conversation,
+    { runId: null, commandId: null },
+    { type: "conversation.settings_changed", data: next },
+  );
+
+  return ok(200, {
+    environment_id: journal.environmentId,
+    replayed: false,
+    conversation_id: conversationId,
+    ...next,
+    settings_revision: mockSettingsRevision(journal, conversationId),
+    uncached_reread: false,
   });
 }

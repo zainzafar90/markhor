@@ -110,6 +110,8 @@ pub mod schema_undo_accounts;
 pub mod schema_undo_acp;
 #[path = "test-schema-undo-agent-mcp.rs"]
 pub mod schema_undo_agent_mcp;
+#[path = "test-schema-undo-agent-options.rs"]
+pub mod schema_undo_agent_options;
 #[path = "test-schema-undo-agent-updates.rs"]
 pub mod schema_undo_agent_updates;
 #[path = "test-schema-undo-attachments.rs"]
