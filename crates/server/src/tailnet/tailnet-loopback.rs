@@ -15,15 +15,39 @@ pub struct Site {
     pub origins: Vec<HeaderValue>,
 }
 
-/* dropping the sender closes the loopback listener */
-pub type Slot<'a> = MutexGuard<'a, Option<oneshot::Sender<()>>>;
+/* released resolves once the socket drops */
+pub struct Open {
+    stop: oneshot::Sender<()>,
+    released: oneshot::Receiver<()>,
+}
+
+pub type Slot<'a> = MutexGuard<'a, Option<Open>>;
+
+/* dropping it wakes the closer */
+struct Guarded {
+    inner: TcpListener,
+    _released: oneshot::Sender<()>,
+}
+
+impl axum::serve::Listener for Guarded {
+    type Io = <TcpListener as axum::serve::Listener>::Io;
+    type Addr = SocketAddr;
+
+    async fn accept(&mut self) -> (Self::Io, Self::Addr) {
+        axum::serve::Listener::accept(&mut self.inner).await
+    }
+
+    fn local_addr(&self) -> std::io::Result<Self::Addr> {
+        self.inner.local_addr()
+    }
+}
 
 #[derive(Default)]
 pub struct Listening {
     /* set once the main listener is bound */
     pub addr: OnceLock<SocketAddr>,
     pub site: OnceLock<Site>,
-    loopback: Mutex<Option<oneshot::Sender<()>>>,
+    loopback: Mutex<Option<Open>>,
 }
 
 impl Listening {
@@ -49,18 +73,28 @@ pub async fn open(
         .await
         .map_err(|error| bind_refusal(addr, &error))?;
     let (stop, stopped) = oneshot::channel();
+    let (_released, released) = oneshot::channel();
+    let listener = Guarded {
+        inner: listener,
+        _released,
+    };
 
     tokio::spawn(serve(listener, router(), stopped, shutdown));
     tracing::info!(%addr, "tailscale https loopback listener open");
-    **slot = Some(stop);
+    **slot = Some(Open { stop, released });
 
     Ok(true)
 }
 
-pub fn close(slot: &mut Slot<'_>) {
-    if slot.take().is_some() {
-        tracing::info!("tailscale https loopback listener closed");
-    }
+/* waits for socket drop, not open streams */
+pub async fn close(slot: &mut Slot<'_>) {
+    let Some(Open { stop, released }) = slot.take() else {
+        return;
+    };
+
+    drop(stop);
+    drop(released.await);
+    tracing::info!("tailscale https loopback listener closed");
 }
 
 fn bind_refusal(addr: SocketAddr, error: &std::io::Error) -> String {
@@ -73,7 +107,7 @@ fn bind_refusal(addr: SocketAddr, error: &std::io::Error) -> String {
 
 /* no ConnectInfo: handlers cannot see the peer */
 async fn serve(
-    listener: TcpListener,
+    listener: Guarded,
     router: Router,
     stopped: oneshot::Receiver<()>,
     mut shutdown: watch::Receiver<bool>,

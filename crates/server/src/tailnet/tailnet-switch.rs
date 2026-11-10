@@ -20,14 +20,23 @@ pub async fn switch_on(
     serving: Serving<'_>,
     router: impl FnOnce() -> Router,
 ) -> Result<TailnetHttps, String> {
-    let opened = open(slot, serving.listen, router, serving.shutdown).await?;
+    let opened = open(slot, serving.listen, router, serving.shutdown.clone()).await?;
     let result = service::turn_on(serving.tailscale, serving.listen).await;
 
     if opened && result.is_err() {
-        close(slot);
+        close_unless_fronted(slot, &serving).await;
     }
 
     result
+}
+
+/* errors can follow accepted Serve; unreadable stays open */
+async fn close_unless_fronted(slot: &mut Slot<'_>, serving: &Serving<'_>) {
+    let state = service::read(serving.tailscale, serving.listen).await;
+
+    if !matches!(state.phase, Phase::On | Phase::Unavailable) {
+        close(slot).await;
+    }
 }
 
 /* on failure Serve may still front the listener */
@@ -35,7 +44,7 @@ pub async fn switch_off(slot: &mut Slot<'_>, serving: Serving<'_>) -> Result<Tai
     let result = service::turn_off(serving.tailscale, serving.listen).await;
 
     if result.is_ok() {
-        close(slot);
+        close(slot).await;
     }
 
     result
@@ -55,7 +64,7 @@ pub async fn settle(
             Err(message) => TailnetHttps::unavailable(message),
         },
         Phase::Off | Phase::PortTaken | Phase::NotInstalled => {
-            close(slot);
+            close(slot).await;
 
             state
         }
