@@ -15,6 +15,7 @@ import {
   TimestampRow,
   ToolDisplayRow,
 } from "./feel/feel-chat-rows.tsx";
+import { DiffFlagRows } from "./diff/diff-flag-rows.tsx";
 import { EditorRows } from "./editor-rows.tsx";
 import { SidebarViewRows } from "./sidebar/sidebar-view-rows.tsx";
 import { SnoozePresetsRow } from "./snooze/snooze-presets-row.tsx";
@@ -135,6 +136,9 @@ export function GeneralSection(): ReactElement {
         <SendKeyRow />
         <MathRow />
         <SnoozePresetsRow />
+      </SettingsGroup>
+      <SettingsGroup title="Diffs and code">
+        <DiffFlagRows />
       </SettingsGroup>
       <SettingsGroup title="Sidebar">
         <SidebarViewRows />
