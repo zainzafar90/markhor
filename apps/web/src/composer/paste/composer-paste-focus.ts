@@ -2,6 +2,12 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { transferFiles } from "../../attachments/attachment-intake.ts";
 
+type PasteHooks = {
+  /* true: attached, nothing to insert */
+  paste(data: DataTransfer | null): boolean;
+  onKeyDown(event: KeyboardEvent): void;
+};
+
 const OWNS_PASTE =
   "input, textarea, select, [contenteditable], dialog, [role='dialog'], [aria-modal='true'], .xterm, [data-terminal]";
 
@@ -25,13 +31,13 @@ function insertAtCaret(box: HTMLTextAreaElement, text: string): void {
 
 export function usePasteToFocus(
   input: RefObject<HTMLTextAreaElement | null>,
-  onFiles: (files: readonly File[]) => void,
+  intake: PasteHooks,
 ): void {
-  const files = useRef(onFiles);
+  const latest = useRef(intake);
 
   useEffect(() => {
-    files.current = onFiles;
-  }, [onFiles]);
+    latest.current = intake;
+  }, [intake]);
 
   useEffect(() => {
     function onPaste(event: ClipboardEvent): void {
@@ -41,25 +47,28 @@ export function usePasteToFocus(
         return;
       }
 
-      const dropped = transferFiles(event.clipboardData);
       const text = event.clipboardData?.getData("text") ?? "";
 
-      if (dropped.length === 0 && text === "") {
+      if (text === "" && transferFiles(event.clipboardData ?? null).length === 0) {
         return;
       }
 
       event.preventDefault();
       box.focus();
 
-      if (dropped.length > 0) {
-        files.current(dropped);
-      } else {
+      if (!latest.current.paste(event.clipboardData)) {
         insertAtCaret(box, text);
       }
     }
 
-    document.addEventListener("paste", onPaste);
+    const onKeyDown = (event: KeyboardEvent): void => latest.current.onKeyDown(event);
 
-    return () => document.removeEventListener("paste", onPaste);
+    document.addEventListener("paste", onPaste);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("paste", onPaste);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [input]);
 }

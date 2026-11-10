@@ -60,6 +60,12 @@ test("with mod-enter and no flip chord, Cmd or Ctrl+Enter sends", () => {
   assert.equal(bare(ENTER), "none");
 });
 
+test("with mod-enter, Mod+Shift+Enter is the default send beside the flip", () => {
+  assert.equal(intent({ ...ENTER, meta: true, shift: true }, "mod-enter"), "send");
+  assert.equal(intent({ ...ENTER, ctrl: true, shift: true }, "mod-enter"), "send");
+  assert.equal(intent({ ...ENTER, meta: true, shift: true }, "enter"), "none");
+});
+
 test("mod-enter never takes an open menu's Enter", () => {
   const picked = keyIntent(ENTER, {
     menuOpen: true,

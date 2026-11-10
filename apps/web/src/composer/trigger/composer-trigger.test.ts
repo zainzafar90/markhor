@@ -82,3 +82,12 @@ test("prices, shell variables glued to words and code never open skills", () => 
     assert.equal(at(text), null, text);
   }
 });
+
+test("a hash opens pull requests; C#, anchors and code never do", () => {
+  assert.deepEqual(at("see #12"), { kind: "pr", query: "12", start: 4, end: 7 });
+  assert.equal(at("#")?.kind, "pr");
+
+  for (const text of ["C#", "a#1", "see https://x.dev/#top", "`#12", "# "]) {
+    assert.equal(at(text), null, text);
+  }
+});
