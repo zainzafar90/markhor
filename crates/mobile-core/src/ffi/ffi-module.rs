@@ -34,6 +34,8 @@ pub mod ffi_records_newchat;
 pub mod ffi_records_resume;
 #[path = "ffi-records-settings.rs"]
 pub mod ffi_records_settings;
+#[path = "ffi-records-suggest.rs"]
+pub mod ffi_records_suggest;
 #[path = "ffi-records-usage.rs"]
 pub mod ffi_records_usage;
 #[path = "ffi-traits.rs"]

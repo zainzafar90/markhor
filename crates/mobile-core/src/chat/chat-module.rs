@@ -98,6 +98,8 @@ pub mod chat_handle_files;
 pub mod chat_handle_send;
 #[path = "chat-handle-settings.rs"]
 pub mod chat_handle_settings;
+#[path = "chat-handle-suggest.rs"]
+pub mod chat_handle_suggest;
 #[cfg(test)]
 #[path = "chat-heap-tests.rs"]
 pub(crate) mod chat_heap_tests;
@@ -152,6 +154,8 @@ pub mod chat_live_source;
 pub mod chat_live_splice;
 #[path = "chat-live-stop.rs"]
 pub mod chat_live_stop;
+#[path = "chat-live-suggest.rs"]
+pub mod chat_live_suggest;
 #[path = "chat-live-switch.rs"]
 pub mod chat_live_switch;
 #[path = "chat-live-tool.rs"]
@@ -215,6 +219,18 @@ pub mod chat_steer;
 #[cfg(test)]
 #[path = "chat-stop-tests.rs"]
 mod chat_stop_tests;
+#[path = "chat-suggest-apply.rs"]
+pub mod chat_suggest_apply;
+#[path = "chat-suggest-cache.rs"]
+pub mod chat_suggest_cache;
+#[path = "chat-suggest-code.rs"]
+pub mod chat_suggest_code;
+#[path = "chat-suggest-mention.rs"]
+pub mod chat_suggest_mention;
+#[path = "chat-suggest-slash.rs"]
+pub mod chat_suggest_slash;
+#[path = "chat-suggest-trigger.rs"]
+pub mod chat_suggest_trigger;
 #[path = "chat-tool-line.rs"]
 pub mod chat_tool_line;
 #[cfg(test)]
