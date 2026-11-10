@@ -1,3 +1,4 @@
+use std::io::Read;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -19,36 +20,53 @@ fn sidecar(path: &Path, suffix: &str) -> std::path::PathBuf {
     name.into()
 }
 
-/* keeps the path whole in a URI */
-fn immutable_uri(path: &Path) -> String {
-    let mut uri = String::from("file:");
+#[derive(Debug)]
+pub enum OpenError {
+    Sqlite(rusqlite::Error),
+    /* reading would create sidecars beside OpenCode's store */
+    WalNeedsSidecars,
+}
 
-    for byte in path.as_os_str().as_encoded_bytes() {
-        match byte {
-            b'%' | b'?' | b'#' => uri.push_str(&format!("%{byte:02X}")),
-            _ => uri.push(char::from(*byte)),
+impl std::fmt::Display for OpenError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Sqlite(error) => error.fmt(f),
+            Self::WalNeedsSidecars => f.write_str("the store is in WAL mode without sidecars"),
         }
     }
+}
 
-    uri.push_str("?immutable=1");
+impl From<rusqlite::Error> for OpenError {
+    fn from(error: rusqlite::Error) -> Self {
+        Self::Sqlite(error)
+    }
+}
 
-    uri
+/* header byte 18 is 2 in WAL mode */
+fn is_wal_mode(path: &Path) -> std::io::Result<bool> {
+    let mut header = [0u8; 20];
+
+    std::fs::File::open(path)?.read_exact(&mut header)?;
+
+    Ok(header[18] == 2)
 }
 
 /* read-only, never creates or writes beside OpenCode's files */
-pub fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {
+pub fn open_read_only(path: &Path) -> Result<Connection, OpenError> {
     let wal = sidecar(path, "-wal").exists();
     let shm = sidecar(path, "-shm").exists();
-    let mut flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
 
-    /* any other state would create a sidecar */
+    /* normal locking, no immutable bypass */
     let conn = match (wal, shm) {
         (true, true) => Connection::open_with_flags(path, flags)?,
-        (false, false) => {
-            flags |= OpenFlags::SQLITE_OPEN_URI;
-            Connection::open_with_flags(immutable_uri(path), flags)?
+        (false, false)
+            if is_wal_mode(path).map_err(|_| rusqlite::Error::InvalidPath(path.to_owned()))? =>
+        {
+            return Err(OpenError::WalNeedsSidecars);
         }
-        _ => return Err(rusqlite::Error::InvalidPath(path.to_owned())),
+        (false, false) => Connection::open_with_flags(path, flags)?,
+        _ => return Err(rusqlite::Error::InvalidPath(path.to_owned()).into()),
     };
     let deadline = Instant::now() + DEADLINE;
 

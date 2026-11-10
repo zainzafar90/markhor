@@ -40,11 +40,18 @@ test("without SubtleCrypto the device stays unbound and requests still go out", 
   }
 });
 
+let lastOptions: unknown;
+
 function fakeDb(finish: (tx: EventTarget & { error: DOMException | null }) => void): IDBDatabase {
   const tx = Object.assign(new EventTarget(), { error: null as DOMException | null });
   const objectStore = () => ({ add: () => (queueMicrotask(() => finish(tx)), {}) });
 
-  return { transaction: () => Object.assign(tx, { objectStore }) } as unknown as IDBDatabase;
+  return {
+    transaction: (_store: string, _mode: string, options?: unknown) => (
+      (lastOptions = options),
+      Object.assign(tx, { objectStore })
+    ),
+  } as unknown as IDBDatabase;
 }
 
 const PAIR = {} as CryptoKeyPair;
@@ -73,4 +80,11 @@ test("a constraint abort means another tab won", async () => {
   });
 
   assert.equal(await addKey(db, "d", PAIR), false);
+});
+
+test("the key write asks for strict durability", async () => {
+  const db = fakeDb((tx) => tx.dispatchEvent(new Event("complete")));
+
+  await addKey(db, "d", PAIR);
+  assert.deepEqual(lastOptions, { durability: "strict" });
 });
