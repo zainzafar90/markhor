@@ -19,14 +19,13 @@ T3 leads 132 rows. 29 are heavy, so about 103 are worth porting.
 
 ## Port list, cheap first
 
-### Small (about 40)
+### Small (about 40): 26 done in wave 12
 
-- **Look and settings:** contrast slider, glass opacity, font families (interface, code, composer), font sizes (interface, prompt, code, terminal), font smoothing, chat width (comfortable, wide, full), tool-call display in 4 modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, per-project icons, send-key setting, quit confirmation, reopen closed view.
-- **Chat:** right-to-left text (`dir="auto"`), list continuation on Enter, paste anywhere focuses the composer, `$` skills and `#` pull request triggers, open-in-editor and chat-to-chat links, copy path on diff files, syntax colours in diffs.
-- **Git:** pull and fetch buttons, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, project file in the repo.
-- **Agents:** Claude reset credits, typed plan item, agent can delete or run a schedule now.
-- **Ops:** DB compaction, Tailscale HTTPS set up from the app, `status` command.
-- **Phone and desktop:** foldable hinge, usage chart, home-screen quick actions, prompt deep link, spellcheck in the desktop menu.
+- **Done:** contrast slider, font families, font sizes, font smoothing, chat width, tool-call display modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, send-key setting, reopen closed view, right-to-left text, list continuation on Enter, paste anywhere, `$` skills, chat-to-chat links, copy path on diff files, syntax colours in diffs, pull and fetch, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, DB compaction, `status` command.
+- **Left, look and chat:** glass opacity, per-project icons (contract change), quit confirmation, `#` pull request trigger, open-in-editor links.
+- **Left, git and agents:** project file in the repo, Claude reset credits, typed plan item, agent can delete or run a schedule now.
+- **Left, ops:** Tailscale HTTPS set up from the app (Zain's OK).
+- **Left, phone and desktop:** foldable hinge, usage chart, home-screen quick actions, prompt deep link, spellcheck in the desktop menu.
 
 ### Medium (about 40)
 
