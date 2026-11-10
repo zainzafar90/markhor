@@ -6,7 +6,7 @@ use crate::schedule::ops::create_in;
 use crate::schedule::task_row::find_task;
 use crate::schedule::test_rig::{NOW, body, rig};
 
-/* a resume task, then one chat event after it */
+/* resume task, then one later chat event */
 async fn moved_on_after(event_type: &'static str) -> bool {
     let (_dir, store, adapters, chat) = rig().await;
 

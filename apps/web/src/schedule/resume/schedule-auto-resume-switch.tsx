@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import { useAppSession } from "../app/app-context.tsx";
-import { useChatMarks } from "../conversations/use-chat-marks.ts";
-import { useConversations } from "../conversations/use-conversations.ts";
-import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
-import { resumeOfferKey } from "./schedule-queries.ts";
+import { useAppSession } from "../../app/app-context.tsx";
+import { useChatMarks } from "../../conversations/use-chat-marks.ts";
+import { useConversations } from "../../conversations/use-conversations.ts";
+import { SettingsSwitch } from "../../settings/page/settings-switch.tsx";
+import { resumeOfferKey } from "../schedule-queries.ts";
 
 /* per chat; the server arms or disarms it */
 export function AutoResumeSwitch(props: { conversationId: string }): ReactElement {

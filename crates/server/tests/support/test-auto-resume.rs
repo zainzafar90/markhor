@@ -20,7 +20,7 @@ pub fn limit_until(resets_at: i64) -> Script {
     limit_after(Script::new().session(), resets_at)
 }
 
-/* reports a full window, then ends on the limit */
+/* full window, then ends on the limit */
 pub fn limit_after(before: Script, resets_at: i64) -> Script {
     let window = LimitWindow {
         id: "5h".to_owned(),
@@ -66,7 +66,7 @@ pub async fn task_count(client: &Client) -> usize {
     list.value()["tasks"].as_array().map_or(0, Vec::len)
 }
 
-/* opted in, then one turn ends on the limit */
+/* opted in; one turn ends on limit */
 pub async fn limited_auto_chat(
     dir: &std::path::Path,
     barriers: &Arc<Barriers>,

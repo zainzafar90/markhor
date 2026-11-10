@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { AutoResumeSwitch } from "./schedule-auto-resume-switch.tsx";
+import { AutoResumeSwitch } from "./resume/schedule-auto-resume-switch.tsx";
 import { useScheduleResume } from "./use-schedule-resume.ts";
 import "../styles/schedule-inline.css";
 
