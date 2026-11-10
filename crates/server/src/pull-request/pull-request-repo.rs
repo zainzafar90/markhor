@@ -4,6 +4,7 @@ use crate::git::gh_host::{configured_host_ok, pin};
 use crate::git::remote_url::host_and_path;
 use crate::git::repo::git;
 use crate::op_error::OpError;
+use crate::pull_request::gitlab::project_of_remote;
 use crate::pull_request::repo_marked::marked_remote;
 
 /* gh never infers the repo */
@@ -75,16 +76,37 @@ pub async fn remote_name(dir: &Path) -> Result<String, OpError> {
     }
 }
 
-pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
+/* which host the project's remote is on */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Remote {
+    GitHub(String),
+    GitLab(String),
+}
+
+pub async fn resolve_remote(dir: &Path) -> Result<Remote, OpError> {
     let name = remote_name(dir).await?;
     let url = git(dir, &["remote", "get-url", &name]).await?;
-    let (host, repo) = host_and_repo_of_remote(&url).ok_or_else(not_github)?;
+
+    let Some((host, repo)) = host_and_repo_of_remote(&url) else {
+        return project_of_remote(&url)
+            .map(Remote::GitLab)
+            .ok_or_else(not_github);
+    };
 
     pin(dir, &host);
 
     let marked = marked_remote(dir, &[name.as_str()]).await?;
 
-    Ok(marked.and_then(|found| found.repo).unwrap_or(repo))
+    Ok(Remote::GitHub(
+        marked.and_then(|found| found.repo).unwrap_or(repo),
+    ))
+}
+
+pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
+    match resolve_remote(dir).await? {
+        Remote::GitHub(repo) => Ok(repo),
+        Remote::GitLab(_) => Err(not_github()),
+    }
 }
 
 #[cfg(test)]

@@ -20,6 +20,7 @@ pub const CLONE_STEP: Duration = Duration::from_secs(600);
 pub enum Tool {
     Git,
     Gh,
+    Glab,
 }
 
 impl Tool {
@@ -27,6 +28,7 @@ impl Tool {
         match self {
             Self::Git => "git",
             Self::Gh => "gh",
+            Self::Glab => "glab",
         }
     }
 }
@@ -52,7 +54,7 @@ pub enum ToolError {
 impl From<ToolError> for OpError {
     fn from(error: ToolError) -> Self {
         let code = match &error {
-            ToolError::Missing(Tool::Gh) => ErrorCode::GhMissing,
+            ToolError::Missing(Tool::Gh | Tool::Glab) => ErrorCode::GhMissing,
             ToolError::Missing(Tool::Git) | ToolError::Failed(_) => ErrorCode::GitFailed,
             ToolError::Timeout(_) => ErrorCode::GitTimeout,
         };
@@ -71,6 +73,7 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GH_PROMPT_DISABLED", "1")
+        .env("NO_PROMPT", "1")
         /* ssh fails fast, never prompts on tty */
         .env("SSH_ASKPASS", "false")
         .env("SSH_ASKPASS_REQUIRE", "force")

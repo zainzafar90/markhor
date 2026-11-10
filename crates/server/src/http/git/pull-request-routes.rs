@@ -12,14 +12,16 @@ use markhor_contract::reply::ErrorCode;
 use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
 use crate::http::input::query_params;
+use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list};
 use crate::http::pull_request_route_input::{
-    PatchParams, ReadParams, failure_error, number_of, project_scope,
+    PatchParams, ReadParams, failure_error, number_of, project_remote, project_scope,
 };
 use crate::http::pull_request_team_routes::get_pr_teams;
 use crate::pull_request::event::announce;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
 use crate::pull_request::read_diff::PatchRead;
+use crate::pull_request::repo::Remote;
 use crate::pull_request::write_check::PATH_CAP;
 use crate::pull_request::write_stop::head_moved;
 use crate::server_app::App;
@@ -38,6 +40,14 @@ pub async fn get_pr_list(
             .map_err(|_| ApiError::invalid(env, "cursor must be a number"))?,
     };
     let filter = params.filter(env)?;
+    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
+
+    if let Remote::GitLab(project) = &remote {
+        let list = gitlab_list(env, id, &dir, project, &filter, cursor).await?;
+
+        return Ok(Json(list));
+    }
+
     let project = project_scope(&app, env, &project_id).await?;
     let read = read_list(
         project.scope(),
@@ -67,6 +77,12 @@ pub async fn get_pr_detail(
     let env = app.environment_id();
     let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
+    let (_, dir, remote) = project_remote(&app, env, &project_id).await?;
+
+    if let Remote::GitLab(project) = &remote {
+        return gitlab_detail(env, &dir, project, number).await.map(Json);
+    }
+
     let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
         scope: project.scope(),

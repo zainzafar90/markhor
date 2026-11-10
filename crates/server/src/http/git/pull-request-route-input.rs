@@ -11,7 +11,7 @@ use crate::http::write_routes::parse_id;
 use crate::project::row::live_project;
 use crate::pull_request::failure::error_code;
 use crate::pull_request::list_filter::check_filter;
-use crate::pull_request::repo::{Scope, resolve_repo};
+use crate::pull_request::repo::{Remote, Scope, resolve_remote};
 use crate::server_app::App;
 
 #[derive(Deserialize)]
@@ -76,11 +76,11 @@ impl ProjectScope {
     }
 }
 
-pub async fn project_scope(
+pub async fn project_remote(
     app: &App,
     env: EnvironmentId,
     id: &str,
-) -> Result<ProjectScope, ApiError> {
+) -> Result<(ProjectId, PathBuf, Remote), ApiError> {
     let id = ProjectId(parse_id(env, id)?);
     let project = app
         .store
@@ -88,11 +88,27 @@ pub async fn project_scope(
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
     let dir = PathBuf::from(project.path);
-    let repo = resolve_repo(&dir)
+    let remote = resolve_remote(&dir)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(ProjectScope { id, dir, repo })
+    Ok((id, dir, remote))
+}
+
+pub async fn project_scope(
+    app: &App,
+    env: EnvironmentId,
+    id: &str,
+) -> Result<ProjectScope, ApiError> {
+    let (id, dir, remote) = project_remote(app, env, id).await?;
+
+    match remote {
+        Remote::GitHub(repo) => Ok(ProjectScope { id, dir, repo }),
+        Remote::GitLab(_) => Err(ApiError::invalid(
+            env,
+            "this action is not available for GitLab projects yet",
+        )),
+    }
 }
 
 pub fn number_of(env: EnvironmentId, text: &str) -> Result<u64, ApiError> {
