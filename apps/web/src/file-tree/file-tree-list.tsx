@@ -20,6 +20,7 @@ type ListProps = {
   query: string;
   /* 44 on a phone, else 28 */
   rowHeight: number;
+  mention(path: string): string | null;
   onToggle(path: string): void;
   prefetch(path: string): PrefetchHandlers;
   onOpen(path: string): void;
@@ -111,6 +112,7 @@ export function FileTreeList(props: ListProps): ReactElement {
               dot={props.dots.has(node.path)}
               link={props.links.has(node.path)}
               hover={node.kind === "dir" ? null : props.prefetch(node.path)}
+              mention={props.mention}
               onPick={pick}
               onMenu={props.onMenu}
             />
