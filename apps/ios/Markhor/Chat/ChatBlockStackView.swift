@@ -94,8 +94,8 @@ final class ChatBlockStackView: UIStackView {
             text.show(ChatRichText.inline(spans, style: .heading(level: level)))
         case (let list as ChatListView, .list(let ordered, let start, let items)):
             list.show(ordered: ordered, start: start, items: items)
-        case (let code as ChatCodeBlockView, .code(_, let text)):
-            code.show(text)
+        case (let code as ChatCodeBlockView, .code(let language, let text)):
+            code.show(text, language: language)
         case (let table as ChatTableBlockView, .table):
             table.show(block)
         case (let quote as ChatQuoteView, .quote(let blocks)):

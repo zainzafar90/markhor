@@ -5,6 +5,8 @@ final class ChatCodeBlockView: UIView {
     private let scroll = UIScrollView()
     private let label = UILabel()
     private var shown: String?
+    private var spans: [CodeSpan] = []
+    private var shownFont: UIFont?
 
     init() {
         super.init(frame: .zero)
@@ -42,15 +44,27 @@ final class ChatCodeBlockView: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ code: String) {
-        label.font = ChatCodeFont.current.font(13 * ChatTextSize.current.factor, style: .footnote)
+    func show(_ code: String, language: String?) {
+        let font = ChatCodeFont.current.font(13 * ChatTextSize.current.factor, style: .footnote)
+        let text = code.hasSuffix("\n") ? String(code.dropLast()) : code
 
-        guard shown != code else {
+        if shown != text {
+            shown = text
+            spans = ChatCodeColour.spans(text, language: language)
+        } else if shownFont == font {
             return
         }
 
-        shown = code
-        label.text = code.hasSuffix("\n") ? String(code.dropLast()) : code
+        shownFont = font
+        render()
+    }
+
+    private func render() {
+        guard let shown, let font = shownFont else {
+            return
+        }
+
+        label.attributedText = ChatCodeColour.attributed(shown, spans: spans, font: font)
     }
 
     private func applyTheme() {
@@ -58,5 +72,6 @@ final class ChatCodeBlockView: UIView {
         layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         backgroundColor = .r4(\.panel)
         label.textColor = .r4(\.text)
+        render()
     }
 }
