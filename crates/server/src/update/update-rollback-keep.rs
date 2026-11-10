@@ -88,12 +88,23 @@ fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     write_private_json(&staging.join(KEPT_RECORD), kept)
 }
 
+/* the record is written last */
+fn complete(kept: &Path) -> Result<bool, String> {
+    present(&kept.join(KEPT_RECORD))
+}
+
 /* a crash between promote's renames */
 pub fn recover_rotation(update_dir: &Path) -> Result<(), String> {
     let kept = update_dir.join(KEPT_DIR);
     let retired = update_dir.join(RETIRED_DIR);
 
-    if !present(&kept)? && present(&retired)? {
+    if present(&retired)? && !complete(&kept)? {
+        discard_staged(update_dir)?;
+
+        if present(&kept)? {
+            rename(&kept, &update_dir.join(STAGING_DIR))?;
+        }
+
         rename(&retired, &kept)?;
         sync_dir(update_dir)?;
     }
@@ -126,15 +137,16 @@ pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result
 pub fn promote_kept(update_dir: &Path) -> Result<(), String> {
     let kept = update_dir.join(KEPT_DIR);
     let retired = update_dir.join(RETIRED_DIR);
+    let staging = update_dir.join(STAGING_DIR);
 
+    sync_dir(&staging)?;
     remove_dir_if_present(&retired)?;
 
     if present(&kept)? {
         rename(&kept, &retired)?;
     }
 
-    rename(&update_dir.join(STAGING_DIR), &kept)?;
-    sync_dir(&kept)?;
+    rename(&staging, &kept)?;
     sync_dir(update_dir)?;
     remove_dir_if_present(&retired)
 }
