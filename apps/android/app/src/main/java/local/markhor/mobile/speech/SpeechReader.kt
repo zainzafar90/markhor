@@ -58,13 +58,17 @@ class SpeechReader(private val context: Context) {
 
         if (tts != null) return
 
-        tts = TextToSpeech(context.applicationContext) { status -> onInit(status) }
+        var created: TextToSpeech? = null
+
+        /* post: init may fire inside the constructor */
+        created = TextToSpeech(context.applicationContext) { status -> main.post { onInit(created, status) } }
+        tts = created
     }
 
-    private fun onInit(status: Int) {
-        val engine = tts
+    private fun onInit(engine: TextToSpeech?, status: Int) {
+        if (engine == null || engine !== tts) return
 
-        if (status != TextToSpeech.SUCCESS || engine == null) return failInit("Read aloud is not available on this phone.")
+        if (status != TextToSpeech.SUCCESS) return failInit("Read aloud is not available on this phone.")
 
         val language = engine.setLanguage(Locale.getDefault())
 
