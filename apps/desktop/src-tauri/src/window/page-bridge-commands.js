@@ -4,6 +4,11 @@
   /* paths on this Mac only; Rust re-checks */
   shell.folder = { reveal: (path) => call("folder_reveal", { path }) };
 
+  /* Mac only; user picks the window, bytes return */
+  if (shell.mac) {
+    shell.screenCapture = { window: () => call("screen_capture_window") };
+  }
+
   /* editor links open under chat folder only */
   shell.editor = {
     open: (url, root) => call("editor_open", { url, root }),

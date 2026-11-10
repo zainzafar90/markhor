@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-screen-capture-window"
+description = "Enables the screen_capture_window command without any pre-configured scope."
+commands.allow = ["screen_capture_window"]
+
+[[permission]]
+identifier = "deny-screen-capture-window"
+description = "Denies the screen_capture_window command without any pre-configured scope."
+commands.deny = ["screen_capture_window"]

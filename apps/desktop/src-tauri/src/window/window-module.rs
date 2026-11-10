@@ -42,6 +42,10 @@ pub mod quit;
 pub mod quit_twice;
 #[path = "renderer-crash.rs"]
 pub mod renderer;
+#[path = "screen-capture.rs"]
+pub mod screen_capture;
+#[path = "screen-capture-plan.rs"]
+pub mod screen_capture_plan;
 #[path = "server-menu.rs"]
 pub mod server_menu;
 #[path = "shortcuts-commands.rs"]
