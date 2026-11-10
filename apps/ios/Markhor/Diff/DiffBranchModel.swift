@@ -121,6 +121,10 @@ final class DiffBranchModel: ObservableObject {
         changing = false
     }
 
+    func invalidate() {
+        current = nil
+    }
+
     private func fetch(_ query: String?) async {
         busy = true
         problem = nil

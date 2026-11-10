@@ -80,6 +80,10 @@ class DiffBranchState(
         }
     }
 
+    fun invalidate() {
+        current = null
+    }
+
     private suspend fun fetch(query: String?) {
         busy = true
         problem = null

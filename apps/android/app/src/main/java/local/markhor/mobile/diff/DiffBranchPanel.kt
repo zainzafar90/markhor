@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
@@ -30,6 +31,8 @@ import local.markhor.mobile.design.styleOf
 @Composable
 fun DiffBranchPanel(branch: DiffBranchState, viewBranch: String?) {
     val colors = Design.colors
+    LaunchedEffect(viewBranch) { branch.invalidate() }
+
     val current = shownBranch(branch.current, viewBranch)
     val label = current ?: "Detached"
 
