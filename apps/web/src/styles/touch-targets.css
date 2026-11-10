@@ -24,6 +24,10 @@
     min-height: var(--tap-height);
   }
 
+  .section-head .section-editor {
+    min-height: var(--tap-height);
+  }
+
   .row-more {
     width: var(--tap-height);
     height: var(--tap-height);

@@ -45,7 +45,11 @@
 
 /* touch: hold a row; screen readers keep buttons */
 @media (hover: none) {
-  .project-action,
+  .project-action {
+    opacity: 1;
+    color: var(--text-faint);
+  }
+
   .row-more {
     position: absolute;
     width: 1px;

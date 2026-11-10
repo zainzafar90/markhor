@@ -14,10 +14,16 @@
 
 .form-field label,
 .pair-form label,
-.reference-editor legend {
+.reference-editor legend,
+.agent-tools > span:first-child {
+  padding: 0;
   color: var(--text-faint);
   font-size: var(--text-xs);
   font-weight: 500;
+}
+
+.project-icon-fields .button {
+  height: var(--control-height);
 }
 
 .form-inline {
@@ -65,6 +71,10 @@
   .script-draft input,
   .project-icon-fields input,
   .input {
+    height: var(--tap-height);
+  }
+
+  .project-icon-fields .button {
     height: var(--tap-height);
   }
 }

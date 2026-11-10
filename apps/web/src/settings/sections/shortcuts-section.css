@@ -14,6 +14,7 @@
   min-height: 52px;
   padding: var(--space-2) 0;
   border-bottom: var(--hairline) solid var(--border);
+  grid-template-columns: 1fr 88px 88px 3rem;
   column-gap: var(--space-3);
 }
 

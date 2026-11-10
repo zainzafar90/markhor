@@ -67,7 +67,8 @@
 
   .composer-chips {
     flex-wrap: nowrap;
-    overflow: hidden;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .composer-chip {
