@@ -4,6 +4,7 @@ import { CaretIcon } from "../art/icon.tsx";
 import { ENV_STATUS_LABEL } from "../environments/environment-status.ts";
 import { ChatGroupRow } from "../chat-group/chat-group-row.tsx";
 import { ChatRowLine } from "./chat-row-line.tsx";
+import { SectionHeading } from "./section-heading.tsx";
 import { ProjectHeading } from "./project-heading.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { foldKey, type FoldKind, type HeadingSection, type SidebarItem } from "./sidebar-items.ts";
@@ -81,6 +82,25 @@ function Heading(props: { section: HeadingSection }): ReactElement {
       <button
         type="button"
         className="icon-button small"
+        aria-label="New section"
+        title="New section"
+        onClick={actions.sections.create}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h10M4 17h6" strokeLinecap="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="icon-button small"
         aria-label="New project"
         title="New project"
         onClick={actions.newProject}
@@ -101,6 +121,9 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
     }
     case "project": {
       return <ProjectHeading group={item.group} collapsed={item.collapsed} move={item.move} />;
+    }
+    case "section": {
+      return <SectionHeading item={item} />;
     }
     case "row": {
       return <ChatRowLine row={item.row} nested={item.nested} agentChild={item.agentChild} />;

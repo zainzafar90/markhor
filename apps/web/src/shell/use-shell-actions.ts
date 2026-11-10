@@ -24,7 +24,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
   const rename = useConversationRename();
   const marker = useChatMarks();
   const { selected, sidebar, creator, open, showView, setDialog, closeDrawer } = inputs;
-  const { showMoreProjects, moveProject, now } = sidebar;
+  const { showMoreProjects, moveProject, sections, now } = sidebar;
   const { setCollapsed, setSettledOpen } = sidebar.folds;
   const toggleProjectFilter = sidebar.filter.toggle;
   const create = creator.create;
@@ -90,6 +90,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       },
       showMoreProjects,
       moveProject,
+      sections,
       newProject: () => setDialog({ kind: "new-project" }),
       toggleProjectFilter,
     }),
@@ -108,6 +109,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       showView,
       showMoreProjects,
       moveProject,
+      sections,
       toggleProjectFilter,
     ],
   );

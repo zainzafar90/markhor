@@ -14,6 +14,7 @@ export { VIRTUALIZE_AFTER } from "./conversation-list-model.ts";
 const ESTIMATE: Record<SidebarItem["kind"], number> = {
   heading: 30,
   project: 34,
+  section: 34,
   row: 62,
   group: 46,
   settled: 30,

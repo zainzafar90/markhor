@@ -1,6 +1,11 @@
 import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup, SectionRows, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
+import type { UserSection } from "../sidebar/sidebar-sections.ts";
+import { foldItems, rowItems, sectionRows } from "./sidebar-row-items.ts";
+import { projectItems } from "./sidebar-project-items.ts";
+
+export { foldKey, sectionRows } from "./sidebar-row-items.ts";
 
 export type SidebarFolds = {
   collapsed: ReadonlySet<string>;
@@ -26,6 +31,14 @@ export type SidebarItem =
       group: ProjectGroup;
       collapsed: boolean;
       /* neighbour project keys; null at an end */
+      move: { up: string | null; down: string | null };
+    }
+  | {
+      kind: "section";
+      key: string;
+      section: UserSection;
+      count: number;
+      collapsed: boolean;
       move: { up: string | null; down: string | null };
     }
   | {
@@ -55,63 +68,6 @@ export type SidebarItem =
 
 export function chatRowKey(envKey: string, conversationId: string): string {
   return `${envKey}\n${conversationId}`;
-}
-
-/* snoozed folds share the settled fold store */
-export function foldKey(kind: FoldKind, section: string): string {
-  return kind === "settled" ? section : `snoozed:${section}`;
-}
-
-function rowItems(rows: readonly ChatRow[], nested: boolean): SidebarItem[] {
-  return rows.map((row) => ({ kind: "row", key: `row:${row.envKey}:${row.id}`, row, nested }));
-}
-
-function foldItems(
-  kind: FoldKind,
-  section: string,
-  rows: readonly ChatRow[],
-  folds: SidebarFolds,
-  nested: boolean,
-): SidebarItem[] {
-  if (rows.length === 0) {
-    return [];
-  }
-
-  const open = folds.settledOpen.has(foldKey(kind, section));
-  const head: SidebarItem = { kind, key: `${kind}:${section}`, section, count: rows.length, open };
-
-  return open ? [head, ...rowItems(rows, nested)] : [head];
-}
-
-export function sectionRows(
-  section: string,
-  parts: SectionRows,
-  folds: SidebarFolds,
-  nested: boolean,
-): SidebarItem[] {
-  return [
-    ...rowItems(parts.active, nested),
-    ...foldItems("settled", section, parts.settled, folds, nested),
-    ...foldItems("snoozed", section, parts.snoozed, folds, nested),
-  ];
-}
-
-function projectItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
-  const { projects } = groups;
-
-  return projects.flatMap((group, index): SidebarItem[] => {
-    const collapsed = folds.collapsed.has(group.key);
-    const move = { up: projects[index - 1]?.key ?? null, down: projects[index + 1]?.key ?? null };
-    const head: SidebarItem = {
-      kind: "project",
-      key: `project:${group.key}`,
-      group,
-      collapsed,
-      move,
-    };
-
-    return collapsed ? [head] : [head, ...sectionRows(group.key, group, folds, true)];
-  });
 }
 
 export function pinnedItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
@@ -166,7 +122,11 @@ function sectionCount(parts: SectionRows): number {
   return parts.active.length + parts.settled.length + parts.snoozed.length;
 }
 
-export function sidebarItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
+export function sidebarItems(
+  groups: SidebarGroups,
+  folds: SidebarFolds,
+  sections: readonly UserSection[] = [],
+): SidebarItem[] {
   return [
     ...pinnedItems(groups, folds),
     {
@@ -175,7 +135,7 @@ export function sidebarItems(groups: SidebarGroups, folds: SidebarFolds): Sideba
       key: "heading:projects",
       count: groups.projects.length,
     },
-    ...projectItems(groups, folds),
+    ...projectItems(groups, folds, sections),
     ...tailItems(groups, folds),
     {
       kind: "heading",
