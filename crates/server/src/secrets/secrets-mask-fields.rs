@@ -141,3 +141,7 @@ fn changed(mask: &SecretMask, text: &mut String) -> bool {
 #[cfg(test)]
 #[path = "secrets-mask-fields-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "secrets-mask-sweep-tests.rs"]
+pub(crate) mod sweep;

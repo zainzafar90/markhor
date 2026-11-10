@@ -183,3 +183,7 @@ mod tests;
 #[cfg(test)]
 #[path = "dispatch-pump-mask-clip-tests.rs"]
 mod clip_tests;
+
+#[cfg(test)]
+#[path = "dispatch-pump-mask-sweep-tests.rs"]
+mod sweep_tests;
