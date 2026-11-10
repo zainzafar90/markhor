@@ -85,6 +85,11 @@ pub mod session_resume_cancel;
 mod session_resume_tests;
 #[path = "session-run.rs"]
 pub mod session_run;
+#[path = "session-schedules.rs"]
+pub mod session_schedules;
+#[cfg(test)]
+#[path = "session-schedules-tests.rs"]
+mod session_schedules_tests;
 #[path = "session-shared-lock.rs"]
 pub mod session_shared_lock;
 #[path = "session-state.rs"]
