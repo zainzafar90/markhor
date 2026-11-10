@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { familyStore, saveFamily } from "../../terminal/terminal-font-family.ts";
-import { FontFamilyRow } from "./font-family-row.tsx";
+import { FontFamilyRow } from "./typography/font-family-row.tsx";
 
 export function TerminalFontRow(): ReactElement {
   const saved = useSyncExternalStore(familyStore.subscribe, familyStore.get);

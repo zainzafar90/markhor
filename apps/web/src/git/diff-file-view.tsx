@@ -5,8 +5,8 @@ import { CaretIcon } from "../art/icon.tsx";
 import { FileLink } from "../file-links/file-link.tsx";
 import { resolveFileRef, type FileRef } from "../file-links/file-link-scan.ts";
 import { FileLinksContext } from "../file-links/file-links-context.ts";
-import { CopyPathButton, ViewedToggle, type Viewed } from "./diff-file-actions.tsx";
-import { PatchView } from "./diff-patch-view.tsx";
+import { CopyPathButton, ViewedToggle, type Viewed } from "./diff-view/diff-file-actions.tsx";
+import { PatchView } from "./diff-view/diff-patch-view.tsx";
 import { patchNote } from "./diff-summary.ts";
 
 const STATUS_MARK: Record<DiffFile["status"], string> = {

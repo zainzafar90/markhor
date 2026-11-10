@@ -8,7 +8,7 @@ import type { PrThread } from "../../contract/git/pull-request-conversation-cont
 import type { PrFile } from "../../contract/git/pull-request-detail-contract.ts";
 import { workspaceErrorCopy } from "../../errors/workspace-error-copy.ts";
 import type { FileView } from "../../git/diff-file-list.tsx";
-import type { Viewed } from "../../git/diff-file-actions.tsx";
+import type { Viewed } from "../../git/diff-view/diff-file-actions.tsx";
 import { DiffFileView } from "../../git/diff-file-view.tsx";
 import { patchLines } from "../../git/diff-patch.ts";
 import { useInView } from "../../git/use-in-view.ts";

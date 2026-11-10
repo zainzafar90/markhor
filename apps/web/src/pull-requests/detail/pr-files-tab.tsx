@@ -11,7 +11,7 @@ import { openAtFirstCounts } from "../../git/diff-summary.ts";
 import { PrFileView } from "./pr-file-view.tsx";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";
 import { sectionIsStale } from "../pane/pr-poll.ts";
-import { usePrViewed } from "../review/use-pr-viewed.ts";
+import { usePrViewed } from "../review/viewed/use-pr-viewed.ts";
 
 type Props = {
   projectId: string;

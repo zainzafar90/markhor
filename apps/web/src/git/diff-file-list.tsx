@@ -8,11 +8,11 @@ import {
   type ReactElement,
 } from "react";
 
-import { isTestFile } from "./diff-test-file.ts";
+import { isTestFile } from "./diff-view/diff-test-file.ts";
 import { diffTargetIndex } from "./diff-target.ts";
-import { DiffViewBar, type ViewedCount } from "./diff-view-bar.tsx";
-import { useDiffViewPrefs } from "./diff-view-prefs.ts";
-import { visibleFiles } from "./diff-visible-files.ts";
+import { DiffViewBar, type ViewedCount } from "./diff-view/diff-view-bar.tsx";
+import { useDiffViewPrefs } from "./diff-view/diff-view-prefs.ts";
+import { visibleFiles } from "./diff-view/diff-visible-files.ts";
 import { useProgressiveCount } from "./diff-progressive.ts";
 
 const FILES_PER_FRAME = 5;

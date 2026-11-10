@@ -139,7 +139,7 @@ export function namedThemes(): readonly Theme[] {
 
 /* extra palettes are a separate chunk */
 export function loadMoreThemes(): Promise<void> {
-  loading ??= import("./theme-seeds-more.ts").then(({ MORE_SEEDS }) => {
+  loading ??= import("./seeds/theme-seeds-more.ts").then(({ MORE_SEEDS }) => {
     core ??= SEEDS.map(deriveTheme);
     all = [...core, ...MORE_SEEDS.map(deriveTheme)];
   });

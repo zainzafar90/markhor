@@ -9,9 +9,9 @@ import { SettingsSelect } from "../page/settings-select.tsx";
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { saveTimelineShown, useTimelineShown } from "../../timeline/timeline-setting.ts";
 import { saveWorkMode, useWorkMode } from "../../transcript/fold/turn-fold-setting.ts";
-import { SendKeyRow, TimestampRow, ToolDisplayRow } from "./feel-chat-rows.tsx";
+import { SendKeyRow, TimestampRow, ToolDisplayRow } from "./feel/feel-chat-rows.tsx";
 import { EditorRows } from "./editor-rows.tsx";
-import { SnoozePresetsRow } from "./snooze-presets-row.tsx";
+import { SnoozePresetsRow } from "./snooze/snooze-presets-row.tsx";
 
 function AgentRow(): ReactElement {
   const { picker, acpAgents, choose } = useHarnessPicker();

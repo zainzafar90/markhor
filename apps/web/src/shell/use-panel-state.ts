@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { rememberClosed, takeClosed, type ClosedPane } from "./closed-panes.ts";
+import { rememberClosed, takeClosed, type ClosedPane } from "./closed-panes/closed-panes.ts";
 
 import {
   DEFAULT_MEMORY,

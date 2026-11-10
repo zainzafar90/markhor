@@ -13,7 +13,7 @@ import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts
 import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
-import { snoozeAfter, snoozeDurationLabel, snoozePresetStore } from "./snooze-presets.ts";
+import { snoozeAfter, snoozeDurationLabel, snoozePresetStore } from "./snooze/snooze-presets.ts";
 
 /* a live worktree is normal; stay quiet */
 const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {

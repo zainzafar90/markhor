@@ -11,7 +11,7 @@ test("panel motion defaults to normal and ignores unknown values", () => {
 });
 
 test("reduced motion zeroes the scale after the speed rules", () => {
-  const css = readFileSync(new URL("../styles/panel-motion.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles/motion/panel-motion.css", import.meta.url), "utf8");
 
   assert.ok(css.indexOf("prefers-reduced-motion") > css.indexOf('"off"'));
   assert.match(css, /:root\[data-panel-motion\]/);

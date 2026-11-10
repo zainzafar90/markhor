@@ -1,7 +1,7 @@
 import { chatActionItems } from "./palette-chat-actions.ts";
 import { SETTINGS_ROWS } from "../settings/registry/settings-registry.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
-import { settingRowItems } from "./palette-settings-rows.ts";
+import { settingRowItems } from "./settings-rows/palette-settings-rows.ts";
 
 /* read at each render, never cached */
 export type ActionState = {

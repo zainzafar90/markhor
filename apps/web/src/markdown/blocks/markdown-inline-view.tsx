@@ -5,7 +5,7 @@ import { selectConversation } from "../../conversations/use-selected-conversatio
 import { FilePathLink, InlineCode, WithoutFileLinks } from "../../file-links/linked-text.tsx";
 import { previewTarget } from "../../preview/preview-address.ts";
 import { usePreviewOpener } from "../../preview/preview-opener.ts";
-import { chatLinkId } from "../parse/markdown-chat-link.ts";
+import { chatLinkId } from "../parse/chat-link/markdown-chat-link.ts";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
 import { FootnoteRef } from "../rich/rich-footnotes-view.tsx";

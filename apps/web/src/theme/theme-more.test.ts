@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadMoreThemes, namedThemes } from "./theme-named.ts";
-import { MORE_SEEDS } from "./theme-seeds-more.ts";
+import { MORE_SEEDS } from "./seeds/theme-seeds-more.ts";
 
 const CORE = 12;
 const EXPECTED = [

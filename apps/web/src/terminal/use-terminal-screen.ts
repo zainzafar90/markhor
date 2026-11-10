@@ -12,7 +12,7 @@ import { createInputPump, type InputPump } from "./terminal-input-pump.ts";
 import { modifiedText, type Mods } from "./terminal-keys.ts";
 import { watchPinch } from "./terminal-pinch.ts";
 import { loadFont, saveFont } from "./terminal-size.ts";
-import { terminalSizeStore } from "./terminal-size-store.ts";
+import { terminalSizeStore } from "./size/terminal-size-store.ts";
 import type { TerminalScreen } from "./terminal-xterm.ts";
 import type { LinkHandlers } from "./use-terminal-links.ts";
 
