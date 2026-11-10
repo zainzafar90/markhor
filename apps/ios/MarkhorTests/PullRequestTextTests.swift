@@ -16,6 +16,13 @@ final class PullRequestTextTests: XCTestCase {
         XCTAssertNil(PullRequestText.stack(nil))
     }
 
+    func testFactsLeaveOutWhatIsUnknown() {
+        let detail = PullRequestDetail(number: 12, url: "", title: "Fix", author: "sam", state: .open, headBranch: "fix", baseBranch: "main", checks: nil, review: .approved, reviewers: [])
+        let labels = PullRequestText.facts(detail).map { $0.0 }
+
+        XCTAssertEqual(labels, ["State", "Author", "Branches", "Review"])
+    }
+
     func testNoChecksShowNothing() {
         XCTAssertNil(PullRequestText.checks(nil))
         XCTAssertEqual(PullRequestText.checks(.failing), "Checks failing")

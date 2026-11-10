@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.app.call
+import local.markhor.mobile.core.PullRequestDetail
 import local.markhor.mobile.core.PullRequestList
 import local.markhor.mobile.deck.failureText
 import local.markhor.mobile.servers.ServerBinding
@@ -71,4 +72,8 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
         )
         loadingMore = false
     }
+
+    /* one read when the sheet opens */
+    suspend fun detail(number: ULong): Result<PullRequestDetail> =
+        model.call("pull request detail", server) { it.pullRequestDetail(projectId, number, server.ticket) }
 }

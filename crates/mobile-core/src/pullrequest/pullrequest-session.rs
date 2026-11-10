@@ -26,10 +26,14 @@ pub async fn pull_requests(
 ) -> ApiResult<PrList> {
     let query = query_string(&[("cursor", cursor)]);
 
-    call(transport, Request::get(format!("{}{query}", list_path(project)))).await
+    call(
+        transport,
+        Request::get(format!("{}{query}", list_path(project))),
+    )
+    .await
 }
 
-fn project_id(text: &str) -> Result<ProjectId, CoreError> {
+pub fn project_id(text: &str) -> Result<ProjectId, CoreError> {
     Uuid::from_str(text)
         .map(ProjectId)
         .map_err(|_| CoreError::invalid("the project is not a valid id"))

@@ -18,7 +18,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,7 +38,7 @@ import local.markhor.mobile.design.IconTap
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* read-only; a tap opens the pull request in the browser */
+/* read-only; a tap opens the detail sheet */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> Unit) {
@@ -42,7 +46,13 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
     val context = LocalContext.current
     val links = ChatUriHandler(context) {}
 
+    var selected by remember { mutableStateOf<PullRequestRow?>(null) }
+
     LaunchedEffect(feed) { feed.load() }
+
+    selected?.let { row ->
+        PullRequestDetailSheet(feed, row, onOpen = { links.openUri(row.url) }, onClose = { selected = null })
+    }
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -55,7 +65,7 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
 
         PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = { scope.launch { feed.load() } }, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp).verticalScroll(rememberScrollState())) {
-                PullRequestBody(feed, scope) { links.openUri(it.url) }
+                PullRequestBody(feed, scope) { selected = it }
             }
         }
     }

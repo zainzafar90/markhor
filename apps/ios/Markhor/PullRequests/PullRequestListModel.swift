@@ -53,6 +53,16 @@ final class PullRequestListModel: ObservableObject {
         }
     }
 
+    func detailModel(for row: PullRequestRow) -> PullRequestDetailModel {
+        let number = row.number
+
+        return PullRequestDetailModel { [model, serverId, ticket, projectId] in
+            let client = try model.client(for: serverId, ticket: ticket)
+
+            return try await client.pullRequestDetail(projectId: projectId, number: number, ticket: ticket)
+        }
+    }
+
     /* called when the end shows; one page per call, no timer */
     func loadMore() async {
         guard case .loaded(let list) = phase, let cursor = list.nextCursor, !loadingMore else {

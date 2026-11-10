@@ -30,7 +30,10 @@ async fn the_next_page_sends_the_servers_cursor() {
 
     let _ = pull_requests(&transport, id, Some("30".to_owned())).await;
 
-    assert_eq!(seen.lock().unwrap()[0].path, format!("/v1/projects/{id}/prs?cursor=30"));
+    assert_eq!(
+        seen.lock().unwrap()[0].path,
+        format!("/v1/projects/{id}/prs?cursor=30")
+    );
 }
 
 #[tokio::test]

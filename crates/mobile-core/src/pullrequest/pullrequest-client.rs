@@ -12,7 +12,11 @@ impl MarkhorClient {
     ) -> Result<PullRequestList, CoreError> {
         let session = self.session.clone();
 
-        self.run(async move { session.pull_requests(&project_id, cursor, ticket.as_deref()).await })
-            .await
+        self.run(async move {
+            session
+                .pull_requests(&project_id, cursor, ticket.as_deref())
+                .await
+        })
+        .await
     }
 }

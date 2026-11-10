@@ -1,6 +1,8 @@
 package local.markhor.mobile.pullrequest
 
 import local.markhor.mobile.core.PullRequestChecks
+import local.markhor.mobile.core.PullRequestDetail
+import local.markhor.mobile.core.PullRequestReview
 import local.markhor.mobile.core.PullRequestRow
 import local.markhor.mobile.core.PullRequestStackPlace
 import local.markhor.mobile.core.PullRequestState
@@ -16,6 +18,13 @@ class PullRequestTextTest {
     fun stackNamesTheOrder() {
         assertEquals("Stack 2 of 3", stackText(PullRequestStackPlace(2u, 3u)))
         assertNull(stackText(null))
+    }
+
+    @Test
+    fun factsLeaveOutWhatIsUnknown() {
+        val detail = PullRequestDetail(12uL, "", "Fix", "sam", PullRequestState.OPEN, "fix", "main", null, PullRequestReview.APPROVED, emptyList())
+
+        assertEquals(listOf("State", "Author", "Branches", "Review"), factsOf(detail).map { it.first })
     }
 
     @Test

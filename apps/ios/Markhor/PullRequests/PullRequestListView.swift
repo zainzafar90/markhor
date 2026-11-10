@@ -3,7 +3,7 @@ import SwiftUI
 struct PullRequestListView: View {
     @StateObject var model: PullRequestListModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
+    @State private var selected: PullRequestRow?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,6 +18,9 @@ struct PullRequestListView: View {
         .background(Color.r4(\.ground).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await model.load() }
+        .sheet(item: $selected) { row in
+            PullRequestDetailView(row: row, model: model.detailModel(for: row))
+        }
     }
 
     private var header: some View {
@@ -50,7 +53,7 @@ struct PullRequestListView: View {
             LazyVStack(spacing: 0) {
                 RowDivider()
                 ForEach(list.rows, id: \.number) { row in
-                    PullRequestRowView(row: row) { open(row) }
+                    PullRequestRowView(row: row) { selected = row }
                     RowDivider()
                 }
                 if list.nextCursor != nil {
@@ -80,15 +83,6 @@ struct PullRequestListView: View {
             .foregroundStyle(Color.r4(\.muted))
             .padding(.vertical, 14)
             .accessibilityIdentifier("pull-requests-note")
-    }
-
-    private func open(_ row: PullRequestRow) {
-        guard let url = PullRequestText.link(row.url) else {
-            CoreLog.failed("pull-request-open", URLError(.badURL))
-            return
-        }
-
-        openURL(url)
     }
 }
 

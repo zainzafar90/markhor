@@ -39,7 +39,7 @@ pub struct PullRequestList {
     pub next_cursor: Option<String>,
 }
 
-fn state_of(state: PrState) -> PullRequestState {
+pub fn state_of(state: PrState) -> PullRequestState {
     match state {
         PrState::Open => PullRequestState::Open,
         PrState::Draft => PullRequestState::Draft,
@@ -48,7 +48,7 @@ fn state_of(state: PrState) -> PullRequestState {
     }
 }
 
-fn checks_of(checks: Option<ChecksSummary>) -> Option<PullRequestChecks> {
+pub fn checks_of(checks: Option<ChecksSummary>) -> Option<PullRequestChecks> {
     match checks? {
         ChecksSummary::Passing => Some(PullRequestChecks::Passing),
         ChecksSummary::Failing => Some(PullRequestChecks::Failing),
