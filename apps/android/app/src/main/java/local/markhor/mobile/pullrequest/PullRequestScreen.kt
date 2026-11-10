@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -64,36 +65,33 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
         }
 
         PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = { scope.launch { feed.load() } }, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp).verticalScroll(rememberScrollState())) {
-                PullRequestBody(feed, scope) { selected = it }
+            LazyColumn(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp)) {
+                pullRequestBody(feed, scope) { selected = it }
             }
         }
     }
 }
 
-@Composable
-private fun PullRequestBody(feed: PullRequestFeed, scope: CoroutineScope, open: (PullRequestRow) -> Unit) {
-    val colors = Design.colors
+private fun LazyListScope.pullRequestBody(feed: PullRequestFeed, scope: CoroutineScope, open: (PullRequestRow) -> Unit) {
     val phase = feed.phase
 
     when (phase) {
-        PullRequestPhase.Loading -> Note("Loading pull requests", colors.muted)
-        is PullRequestPhase.Failed -> Note(phase.message, colors.failed)
+        PullRequestPhase.Loading -> item { Note("Loading pull requests", Design.colors.muted) }
+        is PullRequestPhase.Failed -> item { Note(phase.message, Design.colors.failed) }
         is PullRequestPhase.Loaded -> {
             if (phase.list.rows.isEmpty()) {
-                Note("No open pull requests in ${phase.list.repo}.", colors.muted)
+                item { Note("No open pull requests in ${phase.list.repo}.", Design.colors.muted) }
                 return
             }
 
-            Hairline()
-            phase.list.rows.forEach { row ->
+            item { Hairline() }
+            items(phase.list.rows, key = { it.number.toString() }) { row ->
                 PullRequestRowView(row) { open(row) }
                 Hairline()
             }
 
-            if (phase.list.nextCursor != null) {
-                MoreFooter(feed, scope)
-            }
+            /* composes only once scrolled into view */
+            if (phase.list.nextCursor != null) item { MoreFooter(feed, scope) }
         }
     }
 }
