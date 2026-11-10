@@ -118,3 +118,73 @@ fn a_changed_source_during_the_copy_discards_it() {
         Err(crate::session_sql::OpenError::Changed)
     ));
 }
+
+#[test]
+fn both_sidecars_appearing_during_the_copy_is_a_change() {
+    let fx = clean_wal_store();
+    let result = crate::session_open::open_with_hooks(&fx.db, u64::MAX, &|| {
+        for suffix in ["-wal", "-shm"] {
+            std::fs::write(format!("{}{suffix}", fx.db.display()), b"").unwrap();
+        }
+    });
+
+    assert!(matches!(
+        result,
+        Err(crate::session_sql::OpenError::Changed)
+    ));
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    tree(dir).into_iter().map(|(name, _)| name).collect()
+}
+
+#[test]
+fn the_live_path_creates_no_files_beside_the_store() {
+    let fx = seeded();
+    let writer = Connection::open(&fx.db).unwrap();
+
+    writer.pragma_update(None, "journal_mode", "wal").unwrap();
+    writer.execute("CREATE TABLE live_marker (x)", []).unwrap();
+
+    let dir = fx.db.parent().unwrap();
+    let before = names(dir);
+    let conn = crate::session_sql::open_read_only(&fx.db).unwrap();
+    let count: i64 = conn
+        .query_row("SELECT count(*) FROM session", [], |r| r.get(0))
+        .unwrap();
+
+    assert!(count > 0);
+    assert!(before.iter().any(|name| name.ends_with("-wal")));
+
+    drop(conn);
+
+    assert_eq!(names(dir), before);
+}
+
+#[test]
+fn a_vanished_sidecar_is_never_recreated() {
+    let fx = clean_wal_store();
+    let wal = format!("{}-wal", fx.db.display());
+
+    std::fs::write(&wal, b"").unwrap();
+
+    let before = names(fx.db.parent().unwrap());
+    let result = crate::session_open::open_with_hooks(&fx.db, u64::MAX, &|| {});
+
+    assert!(result.is_err());
+    assert_eq!(names(fx.db.parent().unwrap()), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn the_private_copy_is_owner_only() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fx = clean_wal_store();
+    let conn = crate::session_sql::open_read_only(&fx.db).unwrap();
+    let copy = conn.path().map(std::path::PathBuf::from).unwrap();
+    let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
+
+    assert_eq!(mode(&copy), 0o600);
+    assert_eq!(mode(copy.parent().unwrap()), 0o700);
+}

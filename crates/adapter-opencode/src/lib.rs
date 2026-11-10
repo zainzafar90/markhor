@@ -126,6 +126,8 @@ mod server_start;
 mod session_api;
 #[path = "session-busy.rs"]
 mod session_busy;
+#[path = "session-copy.rs"]
+mod session_copy;
 #[path = "session-fork.rs"]
 mod session_fork;
 #[path = "session-open.rs"]
