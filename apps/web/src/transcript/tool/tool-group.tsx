@@ -11,6 +11,7 @@ import { BlockRow } from "../store/block-row.tsx";
 import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
 import { staggers, type HeadSlot } from "../view/transcript-rows.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
+import { SubagentViewer, SubagentViewerContext } from "../subagent/subagent-viewer.tsx";
 import { summarySource } from "./tool-summary-source.ts";
 
 function useSummary(store: TranscriptStore, members: readonly string[]): string {
@@ -37,6 +38,7 @@ export const ToolGroup = memo(function ToolGroup(props: {
   const live = slot.atEnd && activeRunId !== null && head?.run_id === activeRunId;
 
   const newest = slot.members.at(-1);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   return (
     <div className="tool-group">
@@ -51,8 +53,13 @@ export const ToolGroup = memo(function ToolGroup(props: {
       </button>
       {live && !props.open && newest !== undefined && (
         <div className="tool-group-latest">
-          <BlockRow store={store} blockId={newest} />
+          <SubagentViewerContext.Provider value={setViewing}>
+            <BlockRow store={store} blockId={newest} />
+          </SubagentViewerContext.Provider>
         </div>
+      )}
+      {viewing !== null && (
+        <SubagentViewer store={store} blockId={viewing} onClose={() => setViewing(null)} />
       )}
     </div>
   );
