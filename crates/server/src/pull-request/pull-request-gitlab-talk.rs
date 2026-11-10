@@ -131,7 +131,7 @@ fn thread_of(discussion: &Discussion, url: &str, head: &str) -> Option<PrThread>
     })
 }
 
-/* system notes skipped; more = rows past the page */
+/* system notes skipped */
 pub fn conversation_of(
     text: &str,
     url: &str,
