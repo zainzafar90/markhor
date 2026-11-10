@@ -35,6 +35,8 @@ fun PullRequestActions(feed: PullRequestFeed, number: ULong, head: String, onDon
     val enabled = buttonsEnabled(busy)
 
     fun run(call: suspend () -> Result<Unit>) {
+        if (busy) return
+
         busy = true
         error = null
         scope.launch {
@@ -56,7 +58,7 @@ fun PullRequestActions(feed: PullRequestFeed, number: ULong, head: String, onDon
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (step == Step.Writing) AskOtherField(text) { text = it }
+        if (step == Step.Writing) AskOtherField(text, enabled = !busy) { text = it }
         if (step == Step.Confirming) ZText("Approve this pull request?", TextKind.BodyStrong, Design.colors.text)
         error?.let { ZText(it, TextKind.Meta, Design.colors.failed) }
 

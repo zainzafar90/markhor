@@ -14,6 +14,7 @@ struct PullRequestActionsView: View {
                     .padding(12)
                     .r4Panel()
                     .accessibilityLabel("Comment text")
+                    .disabled(model.busy)
             }
 
             if model.step == .confirming {

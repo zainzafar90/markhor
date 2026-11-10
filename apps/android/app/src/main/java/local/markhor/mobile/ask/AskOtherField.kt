@@ -20,13 +20,14 @@ import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.styleOf
 
 @Composable
-fun AskOtherField(value: String, onChange: (String) -> Unit) {
+fun AskOtherField(value: String, enabled: Boolean = true, onChange: (String) -> Unit) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
 
     BasicTextField(
         value = value,
         onValueChange = onChange,
+        readOnly = !enabled,
         textStyle = styleOf(TextKind.Body, colors.text),
         cursorBrush = SolidColor(colors.text),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
