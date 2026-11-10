@@ -86,7 +86,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 }
 
                 if (hasMentions) {
-                    ComposerMentionRow(model)
+                    ComposerMentionRow(model, dictate::stop)
                 }
 
                 if (model.staged.isNotEmpty()) {

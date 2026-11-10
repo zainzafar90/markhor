@@ -75,6 +75,7 @@ extension ComposerBar {
     }
 
     func dropMention(_ path: String) {
+        stopDictation()
         let text = removeMention(text: field.text ?? "", path: path)
 
         field.text = text
