@@ -14,7 +14,7 @@ private const val ActionSend = "android.intent.action.SEND"
 private const val ActionSendMany = "android.intent.action.SEND_MULTIPLE"
 private const val AgentWaitMs = 10_000L
 
-/* shared text only fills the field; files upload as picked ones do */
+/* text fills the field; files upload */
 fun sharedPrefill(action: String?, text: String?, uris: List<String>): NewChatPrefill? {
     if (action != ActionSend && action != ActionSendMany) {
         return null
@@ -26,7 +26,7 @@ fun sharedPrefill(action: String?, text: String?, uris: List<String>): NewChatPr
     return if (prompt.isEmpty() && files.isEmpty()) null else NewChatPrefill(prompt, null, files)
 }
 
-/* waits for an agent so the upload binds a real chat */
+/* waits for an agent to bind */
 fun uploadShared(context: Context, model: MarkhorModel, state: NewChatState, files: List<String>) {
     if (files.isEmpty()) return
 
