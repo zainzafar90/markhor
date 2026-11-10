@@ -8,13 +8,14 @@ use tokio::sync::{Notify, watch};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::update::asset::parse_checksum;
 use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, pending, record, remove_leftovers};
-use crate::update::download::{download_verified, fetch_checksum_file};
+use crate::update::download::download_verified;
 use crate::update::install_failure::Failure;
 use crate::update::install_outcome::settle_failed_launch;
 use crate::update::launch::{restart_under_way, run_installer};
 use crate::update::rollback_keep::{discard_staged, promote_kept, stage_this_version};
 use crate::update::rollback_space::{copies_fit, preflight};
 use crate::update::service::Updates;
+use crate::update::signing::signed_checksum_file;
 use crate::update::state::Install;
 use crate::update::version::{is_newer, parse_release};
 
@@ -59,9 +60,7 @@ fn package_version(package: &Path, current: &str) -> Result<String, Failure> {
 
 async fn fetch_package(updates: &Updates, asset: &str, current: &str) -> Result<(), Failure> {
     let source = &updates.source;
-    let sums = fetch_checksum_file(&source.download_url(&format!("{asset}.sha256")), current)
-        .await
-        .map_err(Failure::Download)?;
+    let sums = signed_checksum_file(source, asset, current).await?;
     let digest = parse_checksum(&sums, asset).ok_or(Failure::ChecksumFile)?;
     let archive = updates.dir.join(asset);
 

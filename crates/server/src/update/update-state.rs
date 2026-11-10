@@ -54,6 +54,7 @@ pub enum Refusal {
     SourceBuild,
     NothingNewer,
     NoPackage,
+    Unsigned,
     Busy,
     RunsActive(usize),
 }
@@ -64,6 +65,9 @@ impl Refusal {
             Self::SourceBuild => "This Markhor was built from source; update it from source".into(),
             Self::NothingNewer => "There is no newer Markhor release to install".into(),
             Self::NoPackage => "There is no Markhor package for this OS and CPU".into(),
+            Self::Unsigned => {
+                "This build has no update signing key. Install the new version with the install command".into()
+            }
             Self::Busy => "An update is already in progress".into(),
             Self::RunsActive(1) => {
                 "A chat is still running. Let it finish or stop it, then update".into()

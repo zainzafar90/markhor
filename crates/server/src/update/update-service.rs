@@ -45,6 +45,10 @@ impl Updates {
         let source = ReleaseSource::from_process()?;
         let current = built_release().map(str::to_owned);
 
+        if current.is_some() && source.key().is_none() {
+            tracing::warn!("self-update is off: this build has no update signing key");
+        }
+
         Ok(Arc::new(Self::new(
             current,
             source,
@@ -74,7 +78,8 @@ impl Updates {
 
     pub fn status(&self, is_owner: bool) -> UpdateStatus {
         let state = lock(&self.state);
-        let offered = install_refusal(&state.release, &state.install, this_asset(), 0).is_none();
+        let offered = install_refusal(&state.release, &state.install, this_asset(), 0).is_none()
+            && self.source.key().is_some();
 
         UpdateStatus {
             current: self.current.clone(),
@@ -156,6 +161,10 @@ impl Updates {
             install_refusal(&state.release, &state.install, asset, active_runs.count())
         {
             return Err(refusal);
+        }
+
+        if self.source.key().is_none() {
+            return Err(Refusal::Unsigned);
         }
 
         let (Release::Available { latest, .. }, Some(asset)) = (&state.release, asset) else {

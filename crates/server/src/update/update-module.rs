@@ -26,6 +26,8 @@ mod rollback_space;
 pub mod schedule;
 #[path = "update-service.rs"]
 pub mod service;
+#[path = "update-signing.rs"]
+pub mod signing;
 #[path = "update-source.rs"]
 pub mod source;
 #[path = "update-state.rs"]
@@ -33,6 +35,9 @@ pub mod state;
 #[path = "update-version.rs"]
 pub mod version;
 
+#[cfg(test)]
+#[path = "update-fake-releases.rs"]
+mod fake_releases;
 #[cfg(test)]
 #[path = "update-rollback-recovery-tests.rs"]
 mod rollback_recovery_tests;
@@ -45,3 +50,6 @@ mod rollback_tests;
 #[cfg(test)]
 #[path = "update-service-tests.rs"]
 mod service_tests;
+#[cfg(test)]
+#[path = "update-signing-tests.rs"]
+mod signing_tests;
