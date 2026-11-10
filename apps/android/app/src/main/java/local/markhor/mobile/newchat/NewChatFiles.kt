@@ -35,6 +35,16 @@ class NewChatFiles {
         return result.exceptionOrNull()
     }
 
+    /* the made chat, once; clears chips */
+    fun takeHome(): String? {
+        val chat = home
+
+        home = null
+        staged.clear()
+
+        return chat
+    }
+
     fun remove(item: Staged) {
         staged.remove(item)
     }

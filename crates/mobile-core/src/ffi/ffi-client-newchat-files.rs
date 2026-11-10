@@ -21,4 +21,21 @@ impl MarkhorClient {
         self.run(async move { session.new_chat_for_files(input).await })
             .await
     }
+
+    /* archives an unused staged chat */
+    pub async fn drop_staged_chat(
+        &self,
+        staged: String,
+        used: Option<String>,
+        ticket: Option<String>,
+    ) -> Result<(), CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move {
+            session
+                .drop_staged_chat(&staged, used.as_deref(), ticket.as_deref())
+                .await
+        })
+        .await
+    }
 }
