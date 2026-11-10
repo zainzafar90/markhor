@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OpenFlags};
 
+use crate::access::private_file::lock_private;
 use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE, inspect, read_only_flags};
 use crate::store::restore_stage::stage_restore;
@@ -32,6 +33,8 @@ pub fn restore_locked(
     _held: &DataDirLock,
 ) -> Result<RestoreReport, String> {
     let current = data_dir.join(DATABASE_FILE);
+    /* lockless CLI openers share it; none mid-swap */
+    let _openers = lock_private(&current)?;
 
     refuse_split_files(from, &current)?;
 

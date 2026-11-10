@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
+use crate::access::private_file::lock_private_shared;
 use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE, inspect, read_only_flags};
 
 #[derive(Debug)]
@@ -21,6 +22,7 @@ pub fn backup_database(data_dir: &Path, to: &Path) -> Result<BackupReport, Strin
         ));
     }
 
+    let _restore = lock_private_shared(&data_dir.join(DATABASE_FILE))?;
     let source = open_markhor_source(data_dir)?;
     let temp = temp_path(to)?;
     let written = snapshot_into(&source, &temp).and_then(|()| {
