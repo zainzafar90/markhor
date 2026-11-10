@@ -6,6 +6,7 @@ import { shellPart } from "../shell/shell-bridge.ts";
 import { readEditor, siteFor } from "./editor-preferences.ts";
 import { checkInsideFolder } from "./editor-gate.ts";
 import { editorUrl, type EditorId } from "./editor-url.ts";
+import { listInstalledEditors, shownChoice } from "./open-in/editor-installed.ts";
 import { refLabel, type FileRef } from "./file-link-scan.ts";
 
 export type EditorOpenInput = {
@@ -35,7 +36,7 @@ export async function openFileInEditor(input: EditorOpenInput): Promise<string |
     return "Still loading the file list. Try again in a moment.";
   }
 
-  const editor = input.editor ?? readEditor(storage);
+  const editor = input.editor ?? shownChoice(readEditor(storage), await listInstalledEditors());
 
   if (editor === "none") {
     return copyPath(input, root, "");
