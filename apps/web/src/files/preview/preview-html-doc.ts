@@ -11,18 +11,69 @@ const BASE_CSP =
 /* sandbox blocks popups, so links go nowhere */
 const LINKS_OUT = '<base target="_blank">';
 
-/* quote-aware tag match */
-const tag = (name: string): RegExp => new RegExp(`<${name}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, "gi");
-const LINK_TAGS = tag("(?:a|area)");
-const META_TAGS = tag("meta");
+const LINK_NAMES = new Set(["a", "area"]);
+const META_NAMES = new Set(["meta"]);
 const HREF = /(?<![\w-])href(?=\s*=)/gi;
 const REFRESH = /http-equiv\s*=\s*["']?\s*refresh/i;
 
+const isWord = (code: number): boolean =>
+  (code >= 48 && code <= 57) ||
+  (code >= 65 && code <= 90) ||
+  code === 95 ||
+  (code >= 97 && code <= 122);
+
+/* tag end per quote state, right to left: linear */
+function tagEnds(html: string): Int32Array {
+  const n = html.length;
+  const plain = new Int32Array(n + 1).fill(-1);
+  const dq = new Int32Array(n + 1).fill(-1);
+  const sq = new Int32Array(n + 1).fill(-1);
+
+  for (let i = n - 1; i >= 0; i--) {
+    const c = html[i];
+
+    plain[i] = c === ">" ? i : c === '"' ? dq[i + 1]! : c === "'" ? sq[i + 1]! : plain[i + 1]!;
+    dq[i] = c === '"' ? plain[i + 1]! : dq[i + 1]!;
+    sq[i] = c === "'" ? plain[i + 1]! : sq[i + 1]!;
+  }
+
+  return plain;
+}
+
+/* quote-aware tag rewrite in one linear pass */
+function mapTags(html: string, names: ReadonlySet<string>, edit: (tag: string) => string): string {
+  const ends = tagEnds(html);
+  let out = "";
+  let copied = 0;
+  let i = html.indexOf("<");
+
+  while (i !== -1) {
+    let nameEnd = i + 1;
+
+    while (nameEnd < html.length && isWord(html.charCodeAt(nameEnd))) {
+      nameEnd++;
+    }
+
+    const end = names.has(html.slice(i + 1, nameEnd).toLowerCase()) ? ends[nameEnd]! : -1;
+
+    if (end === -1) {
+      i = html.indexOf("<", i + 1);
+      continue;
+    }
+
+    out += html.slice(copied, i) + edit(html.slice(i, end + 1));
+    copied = end + 1;
+    i = html.indexOf("<", copied);
+  }
+
+  return out + html.slice(copied);
+}
+
 /* CSP cannot stop self-navigation */
 function withoutNavigation(html: string): string {
-  return html
-    .replace(META_TAGS, (each) => (REFRESH.test(each) ? "" : each))
-    .replace(LINK_TAGS, (each) => each.replace(HREF, "data-href"));
+  const noRefresh = mapTags(html, META_NAMES, (each) => (REFRESH.test(each) ? "" : each));
+
+  return mapTags(noRefresh, LINK_NAMES, (each) => each.replace(HREF, "data-href"));
 }
 
 function policy(scripts: boolean): string {
