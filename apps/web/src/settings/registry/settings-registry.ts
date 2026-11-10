@@ -13,6 +13,7 @@ import {
   WORKTREE_ROWS,
 } from "./rows-other.ts";
 import { SIDEBAR_ROWS } from "./rows-sidebar.ts";
+import { WEB_SIDEBAR_ROWS } from "./rows/rows-web-sidebar.ts";
 import { THEME_ROWS } from "./rows-themes.ts";
 import { TYPOGRAPHY_ROWS } from "./rows-typography.ts";
 import type { SettingRow } from "./settings-row-spec.ts";
@@ -26,6 +27,7 @@ export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...REST_ROWS,
   ...W24_ROWS,
   ...SIDEBAR_ROWS,
+  ...WEB_SIDEBAR_ROWS,
   ...APPEARANCE_ROWS,
   ...THEME_ROWS,
   ...FEEL_APPEARANCE_ROWS,

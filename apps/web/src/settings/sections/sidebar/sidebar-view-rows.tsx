@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { SettingsRow } from "../../page/settings-row.tsx";
 import { WorkingShelfRow } from "./working-shelf-row.tsx";
+import { SidebarSettleRow } from "./sidebar-settle-row.tsx";
 import { SidebarConfirmRow } from "./sidebar-confirm-row.tsx";
 import { SettingsSelect } from "../../page/settings-select.tsx";
 import { saveProjectOrder, useProjectOrder } from "../../../sidebar/sidebar-project-order.ts";
@@ -83,6 +84,7 @@ export function SidebarViewRows(): ReactElement {
         </button>
       </SettingsRow>
       <WorkingShelfRow />
+      <SidebarSettleRow />
       <SidebarConfirmRow />
     </>
   );
