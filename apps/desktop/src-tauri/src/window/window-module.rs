@@ -50,3 +50,5 @@ pub mod screen_capture_plan;
 pub mod server_menu;
 #[path = "shortcuts-commands.rs"]
 pub mod shortcuts_commands;
+#[path = "page-token-commands.rs"]
+pub mod token_commands;

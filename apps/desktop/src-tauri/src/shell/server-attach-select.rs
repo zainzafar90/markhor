@@ -43,20 +43,22 @@ pub fn select(shell: &Shell, candidate: &Candidate, origin: &str) -> Before {
         false
     });
 
-    let (before, keychain_on) = {
+    let before = {
         let mut inner = shell.lock();
-        let before = Before {
+
+        Before {
             server: inner.server.replace(candidate.clone()),
             tray_server: inner.tray.server.replace(candidate.name.clone()),
             phase: inner.phase.clone(),
             link: inner.tray.link,
             tracker,
             chat: inner.pending_chat.take(),
-        };
-
-        (before, inner.keychain_tokens)
+        }
     };
-    let saved_token = keychain_on.then(|| keychain::read(origin)).flatten();
+    let saved_token = keychain::read(origin).unwrap_or_else(|error| {
+        log::warn!("{error}");
+        None
+    });
 
     shell.tracker.set(|input| {
         let same = input.origin.as_deref() == Some(origin);

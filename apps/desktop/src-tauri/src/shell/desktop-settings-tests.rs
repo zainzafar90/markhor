@@ -1,12 +1,22 @@
 use super::*;
 
 #[test]
-fn defaults_are_valid_and_keychain_is_off() {
+fn defaults_are_valid_and_carry_no_keychain_switch() {
     let settings = DesktopSettings::default();
+    let text = serde_json::to_string(&settings).expect("encodes");
 
     assert_eq!(validate(&settings), Ok(()));
-    assert!(!settings.keychain_tokens);
+    assert!(!text.contains("keychain_tokens"));
     assert!(!settings.local_server.allowed);
+}
+
+#[test]
+fn an_old_keychain_switch_still_loads_and_is_dropped_on_save() {
+    let loaded: DesktopSettings =
+        serde_json::from_str(r#"{"keychain_tokens": false}"#).expect("older file parses");
+    let text = serde_json::to_string(&loaded).expect("encodes");
+
+    assert!(!text.contains("keychain_tokens"));
 }
 
 #[test]

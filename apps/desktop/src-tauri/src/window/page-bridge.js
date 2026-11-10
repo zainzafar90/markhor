@@ -1,4 +1,4 @@
-/* shell bridge; the web app stays unchanged */
+/* shell bridge injected into server pages */
 (() => {
   if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;

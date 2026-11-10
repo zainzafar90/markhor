@@ -16,6 +16,8 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .remote(format!("{origin}/*"))
         .window("main-*")
         .permission("allow-shell-page-token")
+        .permission("allow-shell-token-read")
+        .permission("allow-shell-token-save")
         .permission("allow-shell-first-rows")
         .permission("allow-shell-global-shortcut")
         .permission("allow-dictation-start")

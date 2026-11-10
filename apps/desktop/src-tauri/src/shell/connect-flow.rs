@@ -39,11 +39,7 @@ pub fn fail(app: &AppHandle, message: String) {
 }
 
 pub fn load_settings(app: &AppHandle) -> Result<DesktopSettings, String> {
-    let shell = app.state::<Shell>();
-    let loaded = settings::load(&shell.settings_path)?;
-
-    shell.lock().keychain_tokens = loaded.keychain_tokens;
-    Ok(loaded)
+    settings::load(&app.state::<Shell>().settings_path)
 }
 
 /* automation hook; read once, never logged */

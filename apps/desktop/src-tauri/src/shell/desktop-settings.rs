@@ -42,8 +42,9 @@ pub struct DesktopSettings {
     pub confirm_quit: bool,
     pub quit_twice: bool,
     pub spellcheck: bool,
-    /* auth change: needs Zain's OK before default on */
-    pub keychain_tokens: bool,
+    /* old files carry it; Keychain is always on */
+    #[serde(rename = "keychain_tokens", skip_serializing)]
+    pub retired_keychain_tokens: Option<bool>,
     pub updater: Option<UpdaterSettings>,
 }
 
@@ -84,7 +85,7 @@ impl Default for DesktopSettings {
             confirm_quit: true,
             quit_twice: false,
             spellcheck: true,
-            keychain_tokens: false,
+            retired_keychain_tokens: None,
             updater: None,
         }
     }
