@@ -28,7 +28,7 @@ export function withChatOrder(base: RowCompare, saved: readonly string[]): RowCo
   };
 }
 
-/* stale ids drop */
+/* unloaded ids keep their place */
 export function moveChatOrder(
   saved: readonly string[],
   run: readonly string[],
@@ -39,7 +39,7 @@ export function moveChatOrder(
 ): string[] {
   const next = reorderKeys(run, moved, target, place);
   const inRun = new Set(next);
-  const others = saved.filter((id) => live.has(id) && !inRun.has(id));
+  const others = saved.filter((id) => !inRun.has(id));
 
   return [...next, ...others].slice(0, MAX_IDS);
 }

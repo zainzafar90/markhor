@@ -53,10 +53,10 @@ test("moves at the edges and onto itself change nothing", () => {
   assert.deepEqual(moveChatOrder([], ["a", "b"], "b", "a", "after", live), ["a", "b"]);
 });
 
-test("a move keeps other live ids and drops stale ones", () => {
+test("a move keeps saved ids that are not loaded, in order", () => {
   const next = moveChatOrder(["d", "gone", "a"], ["a", "b"], "b", "a", "before", live);
 
-  assert.deepEqual(next, ["b", "a", "d"]);
+  assert.deepEqual(next, ["b", "a", "d", "gone"]);
 });
 
 test("runs break at headings, pending rows and skip agent children", () => {
