@@ -47,8 +47,8 @@ function UnifiedRow(props: { shared: Shared; index: number }): ReactElement | nu
       {shared.comment.enabled && (
         <AddButton line={line} onPick={() => shared.comment.pick(index)} />
       )}
-      <LineNumber value={line.oldNo} file={shared.file} linked={false} />
-      <LineNumber value={line.newNo} file={shared.file} linked />
+      <LineNumber value={line.oldNo} file={shared.file} mode="plain" />
+      <LineNumber value={line.newNo} file={shared.file} mode="link" />
       <span className="diff-text" role="cell">
         <KindNote kind={line.kind} />
         <ToneText line={line} tones={shared.tones?.[index]} />
@@ -77,7 +77,7 @@ function Half(props: { shared: Shared; index: number | null; side: "old" | "new"
       <LineNumber
         value={props.side === "old" ? line.oldNo : line.newNo}
         file={shared.file}
-        linked={props.side === "new"}
+        mode={props.side === "new" ? "link" : "plain"}
       />
       <span className="diff-text">
         <KindNote kind={line.kind} />

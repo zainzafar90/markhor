@@ -2,8 +2,10 @@ import { isTestFile } from "./diff-test-file.ts";
 
 export function visibleFiles<F extends { path: string }>(
   files: readonly F[],
-  hideTests: boolean,
+  tests: "show" | "hide",
   target: string | undefined,
 ): readonly F[] {
-  return hideTests ? files.filter((file) => file.path === target || !isTestFile(file.path)) : files;
+  return tests === "hide"
+    ? files.filter((file) => file.path === target || !isTestFile(file.path))
+    : files;
 }
