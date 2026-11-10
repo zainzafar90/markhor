@@ -135,3 +135,14 @@ test("escape stops a running turn only when no menu is shown and keys are plain"
   assert.equal(keyIntent(press("Escape"), shown), "menu-close");
   assert.equal(keyIntent(press("Escape", { composing: true }), running), "ime");
 });
+
+const withKey = (chords: Chords): KeyContext => ({ ...closed(true, chords), sendKey: "mod-enter" });
+
+test("with mod enter chosen, mod enter is a plain send even if flip is rebound", () => {
+  const moved = composerChords(rebound("mac", "composer.flip", "Mod+Alt+Enter"));
+  const none = composerChords(rebound("mac", "composer.flip", null));
+
+  assert.equal(keyIntent(press("Enter", { meta: true }), withKey(MAC)), "send");
+  assert.equal(keyIntent(press("Enter", { meta: true }), withKey(moved)), "send");
+  assert.equal(keyIntent(press("Enter", { meta: true }), withKey(none)), "send");
+});

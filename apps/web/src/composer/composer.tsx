@@ -21,7 +21,6 @@ import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { usePendingApprovals } from "../approvals/use-decline-before-send.ts";
@@ -32,7 +31,7 @@ import { focusOnChrome } from "./composer-focus.ts";
 import { offersQuickReply } from "./composer-quick-replied.ts";
 import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
-import { composerKeyDown } from "./composer-keydown.ts";
+import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
 import { listEnter } from "./list/composer-list-keys.ts";
 import { usePasteToFocus } from "./paste/composer-paste-focus.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
@@ -102,14 +101,12 @@ export function Composer(props: {
     planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
   usePasteToFocus(input, intake);
-  const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
   const shownError = submit.error ?? settingError ?? handoff.agent.failure;
-  const onKeyDown = composerKeyDown({
+  const onKeyDown = useComposerKeyDown({
     draft,
     menu,
     history,
-    bindings,
     send: submit.submit,
     stash: stash.stashDraft,
     running: desktop && activeRunId !== null,

@@ -165,6 +165,11 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     return "stash";
   }
 
+  /* chosen send chord ignores flip */
+  if (context.sendKey === "mod-enter" && isModEnter(input)) {
+    return "send";
+  }
+
   if (context.flip.some((combo) => matches(input, combo))) {
     return "send-other";
   }
@@ -174,10 +179,6 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
   }
 
   if (input.key === "Enter" && !input.shift && context.sendKey !== "mod-enter") {
-    return "send";
-  }
-
-  if (context.sendKey === "mod-enter" && isModEnter(input)) {
     return "send";
   }
 
