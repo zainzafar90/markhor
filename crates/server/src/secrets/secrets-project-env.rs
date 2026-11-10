@@ -18,7 +18,7 @@ pub async fn project_env(root: &str) -> Result<ProjectEnv, OpError> {
     project_env_with(root, data_dir().ok(), OsStr::new("op"), READ_TIMEOUT).await
 }
 
-/* declared entries; empty when the file or key is absent */
+/* absent file or key: empty */
 pub async fn declared_env(root: &str) -> Result<Entries, OpError> {
     let root = PathBuf::from(root);
     let read = tokio::task::spawn_blocking(move || read_text(&root))

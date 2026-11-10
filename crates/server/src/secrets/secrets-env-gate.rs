@@ -1,6 +1,6 @@
 use super::reference::is_reference;
 
-/* names and references only; a plain value is shown as is */
+/* plain values are never shown */
 pub fn listing(entries: &[(String, String)]) -> String {
     entries
         .iter()

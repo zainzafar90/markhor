@@ -49,7 +49,7 @@ pub fn canonical(root: &str) -> Result<String, String> {
 
 type Approvals = BTreeMap<String, String>;
 
-/* unreadable or corrupt file is an error, never a yes */
+/* corrupt file errors, never approves */
 pub fn is_approved(dir: &Path, root: &str, entries: &[(String, String)]) -> Result<bool, String> {
     let path = dir.join(FILE);
     let _lock = lock_private_shared(&path)?;
