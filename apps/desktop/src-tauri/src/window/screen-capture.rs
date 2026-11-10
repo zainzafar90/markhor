@@ -23,7 +23,7 @@ struct Running;
 
 impl Running {
     fn claim() -> Option<Running> {
-        (!RUNNING.swap(true, Ordering::AcqRel)).then_some(Running)
+        (!RUNNING.swap(true, Ordering::AcqRel)).then(|| Running)
     }
 }
 
@@ -146,4 +146,19 @@ pub async fn screen_capture_window(
         .await
         .map_err(|error| format!("the screenshot stopped early: {error}"))?
         .map(Response::new)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn refused_claims_keep_the_lock() {
+        let first = Running::claim().expect("first claim");
+
+        assert!(Running::claim().is_none());
+        assert!(Running::claim().is_none());
+        drop(first);
+        assert!(Running::claim().is_some());
+    }
 }
