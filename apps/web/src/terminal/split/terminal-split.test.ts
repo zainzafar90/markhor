@@ -7,6 +7,7 @@ import {
   loadSplit,
   pickSplit,
   reconcileSplit,
+  restorePrimary,
   runOnce,
   saveSplit,
 } from "./terminal-split.ts";
@@ -81,4 +82,12 @@ test("a failed split frees the guard", async () => {
 test("a held split key is not a fresh press", () => {
   assert.equal(isFreshPress({ repeat: false }), true);
   assert.equal(isFreshPress({ repeat: true }), false);
+});
+
+test("a saved split equal to the default primary moves the primary", () => {
+  assert.equal(restorePrimary("a", "a", TABS), "b");
+  assert.equal(restorePrimary("b", "a", TABS), null);
+  assert.equal(restorePrimary("a", "a", [shell("a")]), null);
+  assert.equal(restorePrimary("z", "z", TABS), null);
+  assert.equal(restorePrimary(null, "a", TABS), null);
 });
