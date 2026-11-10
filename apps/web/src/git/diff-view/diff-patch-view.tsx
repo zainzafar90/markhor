@@ -4,6 +4,7 @@ import type { FileRef } from "../../file-links/file-link-scan.ts";
 import { AddButton, KindNote, LineNumber, ToneText } from "./diff-line-cells.tsx";
 import { useLineComment } from "../diff-line-comment.tsx";
 import { patchLines, type PatchLine } from "../diff-patch.ts";
+import { survivingLine } from "./diff-old/diff-old-line.ts";
 import { splitRows } from "./diff-split.ts";
 import { useDiffViewPrefs } from "./diff-view-prefs.ts";
 import { carriedBy, ignoreWhitespace } from "./diff-whitespace.ts";
@@ -47,8 +48,12 @@ function UnifiedRow(props: { shared: Shared; index: number }): ReactElement | nu
       {shared.comment.enabled && (
         <AddButton line={line} onPick={() => shared.comment.pick(index)} />
       )}
-      <LineNumber value={line.oldNo} file={shared.file} mode="plain" />
-      <LineNumber value={line.newNo} file={shared.file} mode="link" />
+      <LineNumber
+        value={line.oldNo}
+        file={shared.file}
+        target={survivingLine(shared.lines, index)}
+      />
+      <LineNumber value={line.newNo} file={shared.file} />
       <span className="diff-text" role="cell">
         <KindNote kind={line.kind} />
         <ToneText line={line} tones={shared.tones?.[index]} />
@@ -77,7 +82,7 @@ function Half(props: { shared: Shared; index: number | null; side: "old" | "new"
       <LineNumber
         value={props.side === "old" ? line.oldNo : line.newNo}
         file={shared.file}
-        mode={props.side === "new" ? "link" : "plain"}
+        target={props.side === "old" ? survivingLine(shared.lines, index) : undefined}
       />
       <span className="diff-text">
         <KindNote kind={line.kind} />
