@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { FileText, RootId } from "../contract/workspace/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { canEdit, editNote } from "../file-editor/file-editor-reason.ts";
 import { useEditorLaunch } from "../file-editor/use-editor-launch.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
@@ -11,12 +11,11 @@ import { useFlag } from "../markdown/rich/rich-flag-store.ts";
 import { FLASH_MS, useFlash } from "../markdown/blocks/use-flash.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { insertPathMention, mentionPath, openInEditor } from "./file-actions.ts";
-import { FileBody } from "./file-viewer-body.tsx";
-import { FileImageView } from "./file-viewer-image.tsx";
+import { FileBinaryView } from "./preview/preview-binary-view.tsx";
+import { FileTextBody } from "./preview/preview-text-body.tsx";
 import { fileTextQuery } from "./files-queries.ts";
 import { editorRef, positionLabel } from "./file-viewer-lines.ts";
-import { viewerKind } from "./file-viewer-kind.ts";
-import { FileMarkdownView } from "./file-viewer-markdown.tsx";
+import { hasSourceToggle, isBinaryKind, viewerKind } from "./file-viewer-kind.ts";
 import { markdownSourceFlag } from "./file-viewer-md-source.ts";
 import { useFolderListing } from "./use-folder-files.ts";
 import { useChangedFiles } from "../file-tree/use-file-tree-changed.ts";
@@ -36,21 +35,6 @@ type FileViewerContentProps = {
   onDirtyChange?(dirty: boolean): void;
 };
 
-function FileTextBody(props: {
-  file: FileText;
-  kind: "markdown" | "text";
-  source: boolean;
-  conversationId: string;
-  line: number | null;
-  endLine: number | null;
-}): ReactElement {
-  if (props.kind === "markdown" && !props.source) {
-    return <FileMarkdownView conversationId={props.conversationId} file={props.file} />;
-  }
-
-  return <FileBody file={props.file} line={props.line} endLine={props.endLine} />;
-}
-
 function viewerScroll(box: HTMLElement | null): number {
   return box?.querySelector(".file-viewer-code")?.scrollTop ?? 0;
 }
@@ -66,18 +50,15 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const body = useRef<HTMLDivElement>(null);
   const editor = useEditorLaunch(setEditorNote);
   const kind = viewerKind(props.path);
+  const binary = isBinaryKind(kind);
   const showSource = useFlag(markdownSourceFlag);
   const line = props.line ?? null;
   const endLine = props.endLine ?? null;
   const file = useQuery({
     ...fileTextQuery(session, props.conversationId, props.path, rootId),
-    enabled: kind !== "image",
+    enabled: !binary,
   });
-  const { root } = useFolderListing(
-    props.conversationId,
-    kind === "image" || file.isSuccess,
-    rootId,
-  );
+  const { root } = useFolderListing(props.conversationId, binary || file.isSuccess, rootId);
 
   async function copyPath(): Promise<void> {
     flashCopied(await copyText(props.path), FLASH_MS);
@@ -134,7 +115,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
             Edit
           </button>
         )}
-        {kind === "markdown" && editor.launch === null && (
+        {hasSourceToggle(kind) && editor.launch === null && (
           <button
             type="button"
             className="button"
@@ -151,17 +132,18 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
           {editorNote}
         </p>
       )}
-      {kind !== "image" && file.data && <FileCacheStatus updatedAt={file.dataUpdatedAt} />}
-      {kind === "image" && (
-        <FileImageView
+      {!binary && file.data && <FileCacheStatus updatedAt={file.dataUpdatedAt} />}
+      {binary && (
+        <FileBinaryView
+          kind={kind}
           key={`${rootId ?? ""}:${props.path}`}
           conversationId={props.conversationId}
           path={props.path}
           rootId={rootId}
         />
       )}
-      {kind !== "image" && file.isPending && <p className="modal-text">Loading…</p>}
-      {kind !== "image" && file.error && (
+      {!binary && file.isPending && <p className="modal-text">Loading…</p>}
+      {!binary && file.error && (
         <p className="form-error" role="alert">
           {file.error.message}
         </p>
@@ -169,7 +151,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
       {file.data && editNote(file.data.edit) !== null && (
         <p className="panel-muted file-viewer-note">{editNote(file.data.edit)}</p>
       )}
-      {kind !== "image" && file.data && editor.launch !== null && exact !== null && (
+      {!binary && file.data && editor.launch !== null && exact !== null && (
         <editor.launch.Panel
           conversationId={props.conversationId}
           path={props.path}
@@ -179,7 +161,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
           onDirtyChange={props.onDirtyChange}
         />
       )}
-      {kind !== "image" && file.data && editor.launch === null && (
+      {!binary && file.data && editor.launch === null && (
         <div ref={body}>
           <FileTextBody
             file={file.data}

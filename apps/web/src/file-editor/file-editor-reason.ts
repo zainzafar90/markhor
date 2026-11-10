@@ -19,5 +19,5 @@ export function editNote(edit: FileEdit): string | null {
 }
 
 export function canEdit(edit: FileEdit, kind: ViewerKind): boolean {
-  return edit.kind === "editable" && kind !== "image";
+  return edit.kind === "editable" && kind !== "image" && kind !== "font" && kind !== "audio";
 }
