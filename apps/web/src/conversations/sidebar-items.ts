@@ -30,6 +30,7 @@ export type SidebarItem =
       key: string;
       group: ProjectGroup;
       collapsed: boolean;
+      inSection?: true;
       /* neighbour project keys; null at an end */
       move: { up: string | null; down: string | null };
     }
