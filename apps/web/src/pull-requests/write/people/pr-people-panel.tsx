@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 
 import { useAppSession } from "../../../app/app-context.tsx";
 import { prListKey } from "../../../environments/env-query-keys.ts";
@@ -17,14 +17,16 @@ import {
 import { PrPeopleRow } from "./pr-people-row.tsx";
 import "../../../styles/pr-manage.css";
 
-export function PrPeoplePanel(props: { writer: PrWriter }): ReactElement {
+export function PrPeoplePanel(props: {
+  writer: PrWriter;
+  onProblem(problem: string | null): void;
+}): ReactElement {
   const scope = usePrScope();
   const session = useAppSession();
   const client = useQueryClient();
   const ids = useId();
   const { header } = scope.detail;
   const { writer } = props;
-  const [problem, setProblem] = useState<string | null>(null);
   const locked = !prWriteAllowed(scope.online, writer.state.kind === "sending");
   const reviewable = header.state === "open" || header.state === "draft";
   const rows = cachedRows(
@@ -34,7 +36,7 @@ export function PrPeoplePanel(props: { writer: PrWriter }): ReactElement {
   const seenPeople = [...new Set(rows.map((row) => row.author))].toSorted();
 
   async function change(problemOf: string | null, write: Parameters<PrWriter["send"]>[0]) {
-    setProblem(problemOf);
+    props.onProblem(problemOf);
 
     return problemOf === null && (await writer.send(write, scope.head));
   }
@@ -64,11 +66,6 @@ export function PrPeoplePanel(props: { writer: PrWriter }): ReactElement {
           }
           onRemove={(login) => change(null, reviewerWrite(login, false))}
         />
-      )}
-      {problem !== null && (
-        <p className="pr-failure" role="alert">
-          {problem}
-        </p>
       )}
     </div>
   );
