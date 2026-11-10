@@ -35,6 +35,17 @@ pub fn task_id(parent: ConversationId, key: &str) -> ScheduleTaskId {
     ScheduleTaskId(derive("task", parent, &[key]))
 }
 
+/* a retried call lands in the same window */
+pub const RUN_NOW_WINDOW: i64 = 300;
+
+pub fn run_now_operation(parent: ConversationId, key: &str, now: i64) -> Uuid {
+    derive(
+        "run-now",
+        parent,
+        &[key, &(now / RUN_NOW_WINDOW).to_string()],
+    )
+}
+
 #[cfg(test)]
 #[path = "mcp-ids-tests.rs"]
 mod tests;
