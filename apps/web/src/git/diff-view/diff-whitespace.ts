@@ -46,7 +46,7 @@ export function ignoreWhitespace(lines: readonly PatchLine[]): WhitespaceView {
   return { lines: out, hidden };
 }
 
-/* replacement row index -> hidden rows whose notes it carries */
+/* replacement index to hidden indexes */
 export function carriedBy(
   base: readonly PatchLine[],
   hidden: ReadonlySet<number>,
