@@ -3,6 +3,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::access::private_file::{read_private_json, write_private_json};
+use crate::store::restore::sync_dir;
 use crate::update::rollback_keep::{restore_older, retire_older};
 use crate::update::state::Install;
 
@@ -16,12 +17,22 @@ struct Attempt {
     target: String,
 }
 
+/* durable before the installer may replace us */
 pub fn record(dir: &Path, target: &str) -> Result<(), String> {
     write_private_json(
         &dir.join(ATTEMPT_FILE),
         &Attempt {
             target: target.to_owned(),
         },
+    )?;
+    sync_dir(dir)
+}
+
+/* an unreadable record still blocks a new attempt */
+pub fn pending(dir: &Path) -> bool {
+    !matches!(
+        read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE)),
+        Ok(None)
     )
 }
 
@@ -54,54 +65,64 @@ pub fn remove_leftovers(dir: &Path) {
     }
 }
 
+fn rotate(dir: &Path, current: Option<&str>) -> Result<Option<Attempt>, String> {
+    let attempt = read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE))?;
+
+    match &attempt {
+        Some(attempt) if current == Some(attempt.target.as_str()) => retire_older(dir)?,
+        _ => restore_older(dir)?,
+    }
+
+    Ok(attempt)
+}
+
 /* drop the older copy once the update landed */
 pub fn settle_rotation(dir: &Path, current: Option<&str>) -> Result<(), String> {
-    match read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE))? {
-        Some(attempt) if current == Some(attempt.target.as_str()) => retire_older(dir),
-        _ => restore_older(dir),
-    }
+    rotate(dir, current).map(drop)
 }
 
 /* at startup: the last attempt's outcome */
 pub fn settle(dir: &Path, current: Option<&str>) -> Install {
-    if let Err(error) = settle_rotation(dir, current) {
-        tracing::error!(%error, "cannot settle the saved versions");
-    }
-
-    let read = read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE));
-
     remove_leftovers(dir);
+
+    /* the record decides the next start too */
+    let attempt = match rotate(dir, current) {
+        Ok(attempt) => attempt,
+        Err(error) => {
+            tracing::error!(%error, "cannot settle the saved versions");
+
+            return Install::Failed {
+                message: format!(
+                    "Could not settle the saved versions ({error}). Fix it, then restart Markhor"
+                ),
+            };
+        }
+    };
+
     clear(dir);
 
-    match read {
-        Ok(None) => Install::Idle,
-        Ok(Some(attempt)) if current == Some(attempt.target.as_str()) => {
-            tracing::info!(version = attempt.target, "update installed");
+    let Some(attempt) = attempt else {
+        return Install::Idle;
+    };
 
-            Install::Updated {
-                version: attempt.target,
-            }
-        }
-        Ok(Some(attempt)) => {
-            let log = dir.join(INSTALL_LOG);
+    if current == Some(attempt.target.as_str()) {
+        tracing::info!(version = attempt.target, "update installed");
 
-            tracing::warn!(target = attempt.target, log = %log.display(), "update did not land");
+        return Install::Updated {
+            version: attempt.target,
+        };
+    }
 
-            Install::Failed {
-                message: format!(
-                    "The update to {} did not finish. See {}",
-                    attempt.target,
-                    log.display()
-                ),
-            }
-        }
-        Err(error) => {
-            tracing::error!(%error, "cannot read the last update attempt");
+    let log = dir.join(INSTALL_LOG);
 
-            Install::Failed {
-                message: "The last update left a record that could not be read".into(),
-            }
-        }
+    tracing::warn!(target = attempt.target, log = %log.display(), "update did not land");
+
+    Install::Failed {
+        message: format!(
+            "The update to {} did not finish. See {}",
+            attempt.target,
+            log.display()
+        ),
     }
 }
 

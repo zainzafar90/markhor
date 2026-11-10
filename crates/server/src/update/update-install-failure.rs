@@ -13,6 +13,7 @@ pub enum Failure {
     Unpack,
     NotNewer,
     RunsActive(usize),
+    Unsettled,
     Launch,
     Installer(Option<i32>),
     NoRestart,
@@ -40,6 +41,9 @@ impl Failure {
                 "The downloaded package is not a newer Markhor; nothing was installed".into()
             }
             Self::RunsActive(count) => Refusal::RunsActive(*count).message(),
+            Self::Unsettled => {
+                "The last update has not settled yet. Restart Markhor, then update".into()
+            }
             Self::Launch => "Could not start the installer; nothing was installed".into(),
             Self::Installer(Some(code)) => format!(
                 "The installer stopped (exit {code}) before restarting Markhor. See {}",

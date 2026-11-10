@@ -24,7 +24,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 fail() { echo "install: $*" >&2; exit 1; }
-
 # shellcheck source=deploy/macos/markhor-plist.sh
 . "$(dirname "$0")/markhor-plist.sh"
 # shellcheck source=deploy/macos/markhor-settings.sh
@@ -81,7 +80,6 @@ fi
 ts_app="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 ts="$(command -v tailscale || true)"
 [[ -n "$ts" || ! -x "$ts_app" ]] || ts="$ts_app"
-
 if [[ "$tailscale_https" == true ]]; then
   [[ -n "$ts" ]] || fail "--tailscale-https needs the Tailscale app or CLI"
   command -v jq >/dev/null || fail "--tailscale-https needs jq"
@@ -142,7 +140,9 @@ run install -d "$bin_dir" "$share_dir" "$log_dir" "$(dirname "$plist")"
 run rm -rf "$share_dir/web.new" "$share_dir/web.old"
 run cp -R "$web_dist" "$share_dir/web.new"
 run install -m 755 "$binary" "$bin_dir/markhor.new"
+run sync "$bin_dir/markhor.new"
 run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
+run sync "$bin_dir"
 [[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
 run mv "$share_dir/web.new" "$share_dir/web"
 run rm -rf "$share_dir/web.old"

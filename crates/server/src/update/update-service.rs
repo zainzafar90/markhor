@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::sync::poison_lock::lock;
@@ -146,6 +146,7 @@ impl Updates {
     pub fn start_install(
         self: &Arc<Self>,
         active_runs: Arc<ActiveRuns>,
+        scheduler: Arc<Notify>,
         shutdown: watch::Receiver<bool>,
     ) -> Result<(), Refusal> {
         let asset = this_asset();
@@ -168,6 +169,7 @@ impl Updates {
         tokio::spawn(run_install(
             self.clone(),
             active_runs,
+            scheduler,
             shutdown,
             asset,
             target,

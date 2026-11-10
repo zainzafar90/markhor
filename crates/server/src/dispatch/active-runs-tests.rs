@@ -155,3 +155,22 @@ async fn a_reader_slower_than_any_timeout_still_gets_every_decline() {
     assert_eq!(seen.iter().filter(|text| *text != "steer").count(), 3);
     assert!(seen.contains(&"steer".to_owned()), "{seen:?}");
 }
+
+#[test]
+fn an_install_gate_refuses_new_runs_until_dropped() {
+    let runs = ActiveRuns::default();
+    let running = RunId::new_v7();
+
+    assert!(runs.register(running).is_some());
+    assert_eq!(runs.gate_when_idle().err(), Some(1));
+
+    runs.remove(running);
+
+    let gate = runs.gate_when_idle().unwrap();
+
+    assert!(runs.register(RunId::new_v7()).is_none());
+    assert_eq!(runs.count(), 0);
+
+    drop(gate);
+    assert!(runs.register(RunId::new_v7()).is_some());
+}

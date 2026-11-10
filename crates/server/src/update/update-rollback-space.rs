@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::checkpoint::store::tree_size;
 use crate::maintenance::disk::free_bytes;
 use crate::maintenance::status::store_bytes;
+use crate::update::rollback_destinations::{SYSTEM_APPS, installer_writes, nearest_existing};
 use crate::update::rollback_keep::paths;
 
 const MB: u64 = 1024 * 1024;
@@ -44,34 +45,8 @@ fn device(path: &Path) -> Result<u64, String> {
         .map_err(|error| format!("cannot stat {}: {error}", path.display()))
 }
 
-/* both installers rewrite these beside the old */
-fn installed_copies(home: &Path) -> [PathBuf; 3] {
-    [
-        home.join(".local/share/markhor/web"),
-        home.join("Applications/Markhor.app"),
-        PathBuf::from("/Applications/Markhor.app"),
-    ]
-}
-
-fn copy_writes(home: &Path) -> Result<Vec<(PathBuf, u64)>, String> {
-    let mut writes = Vec::new();
-
-    for copy in installed_copies(home) {
-        let found = copy
-            .try_exists()
-            .map_err(|error| format!("cannot stat {}: {error}", copy.display()))?;
-
-        if found {
-            let bytes = tree_size(&copy);
-
-            writes.push((copy, bytes));
-        }
-    }
-
-    Ok(writes)
-}
-
 type Write = (u64, PathBuf, u64);
+type MeasuredWrites = Result<Vec<(PathBuf, u64)>, String>;
 
 /* first already has headroom; others add it once */
 fn per_filesystem(first: Write, rest: Vec<Write>) -> Vec<(PathBuf, u64)> {
@@ -90,36 +65,64 @@ fn per_filesystem(first: Write, rest: Vec<Write>) -> Vec<(PathBuf, u64)> {
         .collect()
 }
 
-/* the installer writes markhor.new beside markhor */
-fn measure(update_dir: &Path, home: &Path) -> Result<Vec<(u64, u64)>, String> {
+fn this_install(update_dir: &Path) -> Result<(u64, u64), String> {
     let (data_dir, exe) = paths(update_dir)?;
-    let binary = size_of(&exe)?;
-    let package = space_needed(binary, store_bytes(&data_dir)?);
-    let binary_dir = exe.parent().ok_or("this binary has no folder")?;
-    let mut rest = vec![(device(binary_dir)?, binary_dir.to_path_buf(), binary)];
 
-    for (copy, bytes) in copy_writes(home)? {
-        rest.push((device(&copy)?, copy, bytes));
-    }
-
-    let first = (device(update_dir)?, update_dir.to_path_buf(), package);
-
-    per_filesystem(first, rest)
-        .into_iter()
-        .map(|(dir, needed)| Ok((free_bytes(&dir)?, needed)))
-        .collect()
+    Ok((size_of(&exe)?, store_bytes(&data_dir)?))
 }
 
-pub fn preflight(update_dir: &Path) -> Result<(), String> {
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    let checks = home
-        .ok_or_else(|| "HOME is not set".to_owned())
-        .and_then(|home| measure(update_dir, &home))
+fn checked(measured: Result<Vec<(PathBuf, u64)>, String>) -> Result<(), String> {
+    let checks = measured
+        .and_then(|needs| {
+            needs
+                .into_iter()
+                .map(|(dir, needed)| Ok((free_bytes(&dir)?, needed)))
+                .collect::<Result<Vec<_>, String>>()
+        })
         .map_err(|error| format!("Could not check free disk ({error}); nothing was installed"))?;
 
     checks
         .into_iter()
         .try_for_each(|(free, needed)| check_space(free, needed))
+}
+
+/* before the download */
+pub fn preflight(update_dir: &Path) -> Result<(), String> {
+    checked(
+        this_install(update_dir).map(|(binary, database)| {
+            vec![(update_dir.to_path_buf(), space_needed(binary, database))]
+        }),
+    )
+}
+
+/* the rollback copy and each installer write */
+fn writes_after_unpack(update_dir: &Path, package: &Path, home: &Path) -> MeasuredWrites {
+    let (binary, database) = this_install(update_dir)?;
+    let kept = binary.saturating_add(database).saturating_add(HEADROOM);
+    let mut rest = Vec::new();
+
+    for (incoming, dir) in installer_writes(home, package, Path::new(SYSTEM_APPS)) {
+        let dir = nearest_existing(&dir).to_path_buf();
+        let bytes = match incoming.is_dir() {
+            true => tree_size(&incoming),
+            false => size_of(&incoming)?,
+        };
+
+        rest.push((device(&dir)?, dir, bytes));
+    }
+
+    let first = (device(update_dir)?, update_dir.to_path_buf(), kept);
+
+    Ok(per_filesystem(first, rest))
+}
+
+/* after unpacking: incoming sizes are known */
+pub fn copies_fit(update_dir: &Path, package: &Path) -> Result<(), String> {
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| "HOME is not set".to_owned());
+
+    checked(home.and_then(|home| writes_after_unpack(update_dir, package, &home)))
 }
 
 #[cfg(test)]
@@ -145,14 +148,21 @@ mod tests {
     }
 
     #[test]
-    fn the_installed_web_copy_is_measured() {
+    fn an_absent_destination_is_measured_with_the_incoming_copy() {
         let home = tempfile::tempdir().unwrap();
-        let web = home.path().join(".local/share/markhor/web");
+        let home = fs::canonicalize(home.path()).unwrap();
+        let web = home.join("package/markhor/web");
+        let update_dir = home.join("data/update");
 
         fs::create_dir_all(web.join("assets")).unwrap();
+        fs::create_dir_all(&update_dir).unwrap();
         fs::write(web.join("index.html"), b"12345").unwrap();
         fs::write(web.join("assets/app.js"), b"123").unwrap();
+        fs::write(home.join("package/markhor/markhor"), b"12").unwrap();
 
-        assert!(copy_writes(home.path()).unwrap().contains(&(web, 8)));
+        let writes = writes_after_unpack(&update_dir, &home.join("package"), &home).unwrap();
+        let (binary, database) = this_install(&update_dir).unwrap();
+
+        assert_eq!(writes, [(update_dir, binary + database + HEADROOM + 2 + 8)]);
     }
 }

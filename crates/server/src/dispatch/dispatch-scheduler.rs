@@ -106,7 +106,10 @@ async fn dispatch_ready(
         let turn = ctx.agent_cli.admission_turn().await;
 
         let run_id = RunId::new_v7();
-        let interrupt = ctx.active_runs.register(run_id);
+        let Some(interrupt) = ctx.active_runs.register(run_id) else {
+            /* an update is installing; its failure wakes us */
+            continue;
+        };
         let claim = claim_command(ctx, conversation_id, run_id, Some(folder.clone()));
         let claimed = match ctx.folder_locks.claim_unless_held(&folder, claim).await {
             Ok(Some(claimed)) => claimed,

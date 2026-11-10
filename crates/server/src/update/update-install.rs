@@ -3,18 +3,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::process::Command;
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::update::asset::parse_checksum;
-use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, clear, record, remove_leftovers};
+use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, pending, record, remove_leftovers};
 use crate::update::download::{download_verified, fetch_checksum_file};
 use crate::update::install_failure::Failure;
+use crate::update::install_outcome::settle_failed_launch;
 use crate::update::launch::{restart_under_way, run_installer};
-use crate::update::rollback_keep::{
-    discard_staged, promote_kept, restore_older, stage_this_version,
-};
-use crate::update::rollback_space::preflight;
+use crate::update::rollback_keep::{discard_staged, promote_kept, stage_this_version};
+use crate::update::rollback_space::{copies_fit, preflight};
 use crate::update::service::Updates;
 use crate::update::state::Install;
 use crate::update::version::{is_newer, parse_release};
@@ -83,6 +82,11 @@ async fn install(
     let dir = &updates.dir;
 
     remove_leftovers(dir);
+
+    if pending(dir) {
+        return Err(Failure::Unsettled);
+    }
+
     std::fs::create_dir_all(dir).map_err(|_| Failure::Disk)?;
     preflight(dir).map_err(Failure::LowDisk)?;
     fetch_package(updates, asset, current).await?;
@@ -90,27 +94,30 @@ async fn install(
     let package = dir.join(PACKAGE_DIR);
     let version = package_version(&package, current)?;
 
+    copies_fit(dir, &package).map_err(Failure::LowDisk)?;
     stage_this_version(dir, current)
         .await
         .map_err(Failure::Keep)?;
-    let running = active_runs.count();
 
-    if running > 0 {
-        if let Err(error) = discard_staged(dir) {
-            tracing::warn!(%error, "cannot remove the unused rollback copy");
+    let gate = match active_runs.gate_when_idle() {
+        Ok(gate) => gate,
+        Err(running) => {
+            if let Err(error) = discard_staged(dir) {
+                tracing::warn!(%error, "cannot remove the unused rollback copy");
+            }
+
+            return Err(Failure::RunsActive(running));
         }
-
-        return Err(Failure::RunsActive(running));
-    }
+    };
 
     promote_kept(dir).map_err(Failure::Keep)?;
 
     let installed = launch(updates, shutdown, &package, version, current).await;
 
-    if installed.is_err()
-        && let Err(error) = restore_older(dir)
-    {
-        tracing::error!(%error, "cannot bring back the older saved version");
+    match installed {
+        /* no run starts before this process exits */
+        Ok(()) => std::mem::forget(gate),
+        Err(_) => settle_failed_launch(dir),
     }
 
     installed
@@ -144,8 +151,6 @@ async fn launch(
         return Ok(());
     }
 
-    clear(dir);
-
     match exit {
         Ok(status) if status.success() => Err(Failure::NoRestart),
         Ok(status) => Err(Failure::Installer(status.code())),
@@ -161,6 +166,7 @@ async fn launch(
 pub async fn run_install(
     updates: Arc<Updates>,
     active_runs: Arc<ActiveRuns>,
+    scheduler: Arc<Notify>,
     shutdown: watch::Receiver<bool>,
     asset: &'static str,
     target: String,
@@ -168,6 +174,9 @@ pub async fn run_install(
     let Err(failure) = install(&updates, &active_runs, shutdown, asset).await else {
         return;
     };
+
+    /* queued chats skipped while the gate held */
+    scheduler.notify_one();
 
     tracing::warn!(?failure, target, "update not installed");
     remove_leftovers(&updates.dir);

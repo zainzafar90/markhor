@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use markhor_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
@@ -20,10 +21,29 @@ struct ActiveRun {
 #[derive(Default)]
 pub struct ActiveRuns {
     runs: Mutex<HashMap<RunId, ActiveRun>>,
+    /* set only under the runs lock */
+    gated: AtomicBool,
+}
+
+/* new runs are refused until dropped */
+pub struct RunGate<'a> {
+    runs: &'a ActiveRuns,
+}
+
+impl Drop for RunGate<'_> {
+    fn drop(&mut self) {
+        self.runs.gated.store(false, Ordering::SeqCst);
+    }
 }
 
 impl ActiveRuns {
-    pub fn register(&self, run_id: RunId) -> watch::Receiver<bool> {
+    pub fn register(&self, run_id: RunId) -> Option<watch::Receiver<bool>> {
+        let mut runs = self.lock();
+
+        if self.gated.load(Ordering::SeqCst) {
+            return None;
+        }
+
         let (interrupt, receiver) = watch::channel(false);
         let run = ActiveRun {
             interrupt,
@@ -31,9 +51,21 @@ impl ActiveRuns {
             _ended: None,
         };
 
-        self.lock().insert(run_id, run);
+        runs.insert(run_id, run);
 
-        receiver
+        Some(receiver)
+    }
+
+    pub fn gate_when_idle(&self) -> Result<RunGate<'_>, usize> {
+        let runs = self.lock();
+
+        if !runs.is_empty() {
+            return Err(runs.len());
+        }
+
+        self.gated.store(true, Ordering::SeqCst);
+
+        Ok(RunGate { runs: self })
     }
 
     pub fn attach_replies(
