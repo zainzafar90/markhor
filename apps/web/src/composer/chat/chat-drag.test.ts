@@ -30,3 +30,13 @@ test("drops parse safely", () => {
     /c=0b1c/,
   );
 });
+
+test("a trailing backslash cannot escape the bracket", () => {
+  assert.match(chatSnippet(ID, "path\\", PAGE) ?? "", /^\[path\\\\\]\(/);
+});
+
+test("a backslash at the truncation edge stays escaped", () => {
+  const snippet = chatSnippet(ID, `${"a".repeat(199)}\\b`, PAGE) ?? "";
+
+  assert.match(snippet, /^\[a{199}\\\\\]\(/);
+});
