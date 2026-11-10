@@ -38,7 +38,7 @@ const WAVE_12_KEYS = {
   "Send with": "markhor.send-key",
   "Snooze durations": "markhor.snooze.presets",
   Contrast: "markhor.contrast",
-  "Panel animation": "markhor.panel-motion",
+  "Panel animation": "markhor.panel-motion-ms",
   "Interface font": "markhor.font.ui",
   "Code font": "markhor.font.code",
   "Prompt font": "markhor.font.composer",

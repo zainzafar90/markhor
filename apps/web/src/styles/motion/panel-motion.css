@@ -1,14 +1,9 @@
-:root[data-panel-motion="fast"] {
-  --motion-scale: 0.5;
-}
-
-:root[data-panel-motion="off"] {
-  --motion-scale: 0;
+:root {
+  --motion-scale: var(--motion-user-scale, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root,
-  :root[data-panel-motion] {
+  :root {
     --motion-scale: 0;
   }
 }
