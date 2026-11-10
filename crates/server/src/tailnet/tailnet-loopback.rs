@@ -7,6 +7,7 @@ use axum::http::HeaderValue;
 use tokio::net::TcpListener;
 use tokio::sync::{Mutex, MutexGuard, oneshot, watch};
 
+use crate::tailnet::fd_gate;
 use crate::tailnet::serve_config::{loopback_addr, needs_loopback};
 
 /* what the loopback router serves besides the API */
@@ -69,9 +70,7 @@ pub async fn open(
     }
 
     let addr = loopback_addr(listen);
-    let listener = TcpListener::bind(addr)
-        .await
-        .map_err(|error| bind_refusal(addr, &error))?;
+    let listener = fd_gate::bind(addr).map_err(|error| bind_refusal(addr, &error))?;
     let (stop, stopped) = oneshot::channel();
     let (_released, released) = oneshot::channel();
     let listener = Guarded {

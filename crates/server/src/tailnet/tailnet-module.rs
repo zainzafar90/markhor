@@ -2,6 +2,8 @@
 pub mod app;
 #[path = "tailnet-cli.rs"]
 pub mod cli;
+#[path = "tailnet-fd-gate.rs"]
+pub mod fd_gate;
 #[path = "tailnet-loopback.rs"]
 pub mod loopback;
 #[cfg(test)]
