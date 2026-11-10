@@ -18,10 +18,10 @@ CREATE TABLE message (id text PRIMARY KEY, session_id text NOT NULL,
 CREATE TABLE part (id text PRIMARY KEY, message_id text NOT NULL, session_id text NOT NULL,
   time_created integer NOT NULL, time_updated integer NOT NULL, data text NOT NULL);";
 
-struct Fixture {
+pub(crate) struct Fixture {
     _dir: tempfile::TempDir,
-    project: PathBuf,
-    db: PathBuf,
+    pub(crate) project: PathBuf,
+    pub(crate) db: PathBuf,
 }
 
 fn fixture() -> Fixture {
@@ -45,7 +45,14 @@ fn fixture() -> Fixture {
     }
 }
 
-fn session(fx: &Fixture, id: &str, parent: Option<&str>, dir: &Path, title: &str, at: i64) {
+pub(crate) fn session(
+    fx: &Fixture,
+    id: &str,
+    parent: Option<&str>,
+    dir: &Path,
+    title: &str,
+    at: i64,
+) {
     Connection::open(&fx.db)
         .unwrap()
         .execute(
@@ -76,13 +83,13 @@ fn text(body: &str) -> String {
     format!("{{\"type\":\"text\",\"text\":\"{body}\"}}")
 }
 
-fn store(fx: &Fixture) -> OpenCodeSessions {
+pub(crate) fn store(fx: &Fixture) -> OpenCodeSessions {
     OpenCodeSessions {
         db: Some(fx.db.clone()),
     }
 }
 
-fn query(fx: &Fixture, limit: usize) -> SessionQuery {
+pub(crate) fn query(fx: &Fixture, limit: usize) -> SessionQuery {
     SessionQuery {
         folders: vec![fx.project.clone()],
         limit,
@@ -91,7 +98,7 @@ fn query(fx: &Fixture, limit: usize) -> SessionQuery {
     }
 }
 
-fn seeded() -> Fixture {
+pub(crate) fn seeded() -> Fixture {
     let fx = fixture();
     let other = fx.project.parent().unwrap().join("site");
 

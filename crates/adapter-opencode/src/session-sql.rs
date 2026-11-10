@@ -1,22 +1,66 @@
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use markhor_contract::session_lines::LINE_CAP;
 use rusqlite::{Connection, OpenFlags, params};
 
 /* a live OpenCode may hold the write lock */
 const BUSY: Duration = Duration::from_secs(2);
+/* under the server's read timeout */
+const DEADLINE: Duration = Duration::from_secs(8);
+const PROGRESS_STEP: i32 = 1000;
+const TITLE_CHARS: usize = 256;
 
-/* read-only, no WAL checkpoint, no writes */
+fn sidecar(path: &Path, suffix: &str) -> std::path::PathBuf {
+    let mut name = path.as_os_str().to_owned();
+
+    name.push(suffix);
+
+    name.into()
+}
+
+/* percent-escape so the path survives inside a file: URI */
+fn immutable_uri(path: &Path) -> String {
+    let mut uri = String::from("file:");
+
+    for byte in path.as_os_str().as_encoded_bytes() {
+        match byte {
+            b'%' | b'?' | b'#' => uri.push_str(&format!("%{byte:02X}")),
+            _ => uri.push(char::from(*byte)),
+        }
+    }
+
+    uri.push_str("?immutable=1");
+
+    uri
+}
+
+/* read-only, never creates or writes beside OpenCode's files */
 pub fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {
-    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    let conn = Connection::open_with_flags(path, flags)?;
+    let wal = sidecar(path, "-wal").exists();
+    let shm = sidecar(path, "-shm").exists();
+    let mut flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+
+    /* live writer owns both sidecars; anything else would create one */
+    let conn = match (wal, shm) {
+        (true, true) => Connection::open_with_flags(path, flags)?,
+        (false, false) => {
+            flags |= OpenFlags::SQLITE_OPEN_URI;
+            Connection::open_with_flags(immutable_uri(path), flags)?
+        }
+        _ => return Err(rusqlite::Error::InvalidPath(path.to_owned())),
+    };
+    let deadline = Instant::now() + DEADLINE;
 
     conn.busy_timeout(BUSY)?;
     conn.pragma_update(None, "query_only", true)?;
+    conn.progress_handler(PROGRESS_STEP, Some(move || Instant::now() >= deadline));
 
     Ok(conn)
 }
+
+/* oversized ids and paths are skipped, not truncated */
+const BOUNDED: &str = "length(CAST(id AS BLOB)) <= 128 AND length(CAST(directory AS BLOB)) <= 4096";
 
 #[derive(Debug, Clone)]
 pub struct SessionHead {
@@ -43,10 +87,11 @@ fn to_head((id, title, directory, updated): (String, String, String, i64)) -> Op
 
 /* top-level sessions, newest first; malformed rows skipped */
 pub fn heads(conn: &Connection, limit: usize) -> rusqlite::Result<Vec<SessionHead>> {
-    let mut statement = conn.prepare(
-        "SELECT id, title, directory, time_updated FROM session
-         WHERE parent_id IS NULL ORDER BY time_updated DESC, id DESC LIMIT ?1",
-    )?;
+    let mut statement = conn.prepare(&format!(
+        "SELECT id, substr(title, 1, {TITLE_CHARS}), directory, time_updated FROM session
+         WHERE parent_id IS NULL AND {BOUNDED}
+         ORDER BY time_updated DESC, id DESC LIMIT ?1"
+    ))?;
     let rows = statement.query_map(params![limit as i64], head_of)?;
     let mut found = Vec::new();
 
@@ -61,10 +106,11 @@ pub fn heads(conn: &Connection, limit: usize) -> rusqlite::Result<Vec<SessionHea
 }
 
 pub fn head(conn: &Connection, id: &str) -> rusqlite::Result<Option<(SessionHead, bool)>> {
-    let mut statement = conn.prepare(
-        "SELECT id, title, directory, time_updated, parent_id IS NOT NULL
-         FROM session WHERE id = ?1",
-    )?;
+    let mut statement = conn.prepare(&format!(
+        "SELECT id, substr(title, 1, {TITLE_CHARS}), directory, time_updated,
+                parent_id IS NOT NULL
+         FROM session WHERE id = ?1 AND {BOUNDED}"
+    ))?;
     let mut rows = statement.query(params![id])?;
     let Some(row) = rows.next()? else {
         return Ok(None);
