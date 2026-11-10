@@ -73,3 +73,16 @@ async fn a_line_cut_by_the_reader_keeps_its_mark_through_redaction() {
         Some("key=[redacted] PrivateEnvValueabcdef…\nafter")
     );
 }
+
+#[tokio::test]
+async fn a_reader_cut_inside_a_character_leaves_no_replacement_mark() {
+    let line = format!("key={} abcdeféghi\nafter\n", "x".repeat(4084));
+    let tail = StderrTail::default();
+
+    drain_stderr(line.as_bytes(), tail.clone(), "test").await;
+
+    assert_eq!(
+        tail.text().as_deref(),
+        Some("key=[redacted] abcdef…\nafter")
+    );
+}

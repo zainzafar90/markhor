@@ -54,20 +54,31 @@ pub fn mask_in(mask: &SecretMask, text: &mut String) {
 /* the endings adapters leave on cut text */
 const CLIP_MARKS: [&str; 3] = ["\n… [truncated]", "\n[output cut]", "…"];
 
+/* streamed output never ends in a bare ellipsis */
+const STREAM_MARKS: [&str; 2] = [CLIP_MARKS[0], CLIP_MARKS[1]];
+
 /* a cut stderr line inside the text */
 const LINE_CUT: &str = "…\n";
+
+fn end_cut(text: &str, marks: &[&str]) -> Option<usize> {
+    marks
+        .iter()
+        .find_map(|mark| text.strip_suffix(mark))
+        .map(str::len)
+}
 
 /* a secret start at any cut is masked */
 pub fn mask_clipped(mask: &SecretMask, text: &mut String) {
     let mut cuts: Vec<usize> = text.match_indices(LINE_CUT).map(|(at, _)| at).collect();
 
-    cuts.extend(
-        CLIP_MARKS
-            .iter()
-            .find_map(|mark| text.strip_suffix(mark))
-            .map(str::len),
-    );
+    cuts.extend(end_cut(text, &CLIP_MARKS));
     *text = mask.clipped_at(text, &cuts);
+}
+
+pub fn push_clipped(stream: &mut SecretMask, text: &str) -> String {
+    let cuts: Vec<usize> = end_cut(text, &STREAM_MARKS).into_iter().collect();
+
+    stream.push_cut_text(text, &cuts)
 }
 
 pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
@@ -92,7 +103,11 @@ pub fn mask_json_text(mask: &SecretMask, text: &str) -> String {
         Err(_) => text.to_owned(),
     };
 
-    mask.whole(&walked)
+    let mut masked = walked;
+
+    mask_clipped(mask, &mut masked);
+
+    masked
 }
 
 fn mask_value(mask: &SecretMask, value: &mut Value) -> bool {
@@ -116,14 +131,17 @@ fn mask_value(mask: &SecretMask, value: &mut Value) -> bool {
 }
 
 fn changed(mask: &SecretMask, text: &mut String) -> bool {
-    let clean = mask.whole(text);
-    let differs = clean != *text;
+    let before = text.clone();
 
-    *text = clean;
+    mask_clipped(mask, text);
 
-    differs
+    *text != before
 }
 
 #[cfg(test)]
 #[path = "secrets-mask-fields-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "secrets-mask-sweep-tests.rs"]
+pub(crate) mod sweep;

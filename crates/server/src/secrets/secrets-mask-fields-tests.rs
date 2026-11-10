@@ -71,3 +71,15 @@ fn a_shorter_overlapping_secret_never_shows_the_longer_tail_at_a_cut() {
     assert_eq!(ended, "key=***…");
     assert_eq!(inner, "key=***…\nnext *** ok ***");
 }
+
+#[test]
+fn many_inner_cuts_mask_in_linear_time() {
+    let mask = SecretMask::new(&["s3cret".to_owned()], 1);
+    let mut text = "…\n".repeat(64 * 1024 / 4);
+    let started = std::time::Instant::now();
+
+    mask_clipped(&mask, &mut text);
+
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+    assert_eq!(text.len(), 64 * 1024);
+}
