@@ -50,7 +50,7 @@ pub fn head_sha(head: &str) -> Result<String, CoreError> {
     Ok(head.to_owned())
 }
 
-/* the head the user saw, so the server's head check holds */
+/* pinned to the head the user saw */
 async fn send(
     transport: &Transport,
     project: ProjectId,
