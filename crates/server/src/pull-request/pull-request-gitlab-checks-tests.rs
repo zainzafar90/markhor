@@ -1,6 +1,7 @@
 use markhor_contract::git_status::ChecksSummary;
 use markhor_contract::pull_request_detail::PrCheckState;
 
+use crate::pull_request::gitlab_mr_pipeline::{MrPipeline, confirmed_pipeline, mr_pipeline_of};
 use crate::pull_request::gitlab_sections::{
     Next, checks_after, checks_of, head_pipeline, job_rows, jobs_probe_path,
 };
@@ -66,4 +67,44 @@ fn a_pipeline_from_an_older_head_is_ignored() {
 #[test]
 fn an_empty_pipeline_list_has_no_head_pipeline() {
     assert_eq!(head_pipeline("[]", "bbbb").unwrap(), None);
+}
+
+const MERGED: &str =
+    r#"[{"id":9,"project_id":3,"sha":"cccccccccccccccccccccccccccccccccccccccc"}]"#;
+
+#[test]
+fn a_merged_result_pipeline_the_mr_names_is_the_head_pipeline() {
+    let named = mr_pipeline_of(r#"{"head_pipeline":{"id":9,"status":"failed"}}"#).unwrap();
+
+    assert_eq!(named, MrPipeline::Id(9));
+    assert_eq!(
+        confirmed_pipeline(MERGED, HEAD, named).unwrap(),
+        Some((9, Some(3)))
+    );
+}
+
+#[test]
+fn a_pipeline_the_mr_does_not_name_is_ignored() {
+    assert_eq!(
+        confirmed_pipeline(MERGED, HEAD, MrPipeline::Id(8)).unwrap(),
+        None
+    );
+    assert_eq!(
+        confirmed_pipeline(MERGED, HEAD, MrPipeline::Absent).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn an_unreported_head_pipeline_leaves_checks_unknown() {
+    assert_eq!(mr_pipeline_of("{}").unwrap(), MrPipeline::Unreported);
+    assert_eq!(
+        mr_pipeline_of(r#"{"head_pipeline":null}"#).unwrap(),
+        MrPipeline::Absent
+    );
+    assert!(confirmed_pipeline(MERGED, HEAD, MrPipeline::Unreported).is_err());
+    assert_eq!(
+        confirmed_pipeline("[]", HEAD, MrPipeline::Unreported).unwrap(),
+        None
+    );
 }

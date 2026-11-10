@@ -13,7 +13,7 @@ use crate::pull_request::gitlab_args::{
     GitlabProject, LIST_PAGE, page_of, probe_page, unsupported_filter,
 };
 use crate::pull_request::gitlab_checks::{CHECKS_BUDGET, checks};
-use crate::pull_request::gitlab_read::{conversation, files, list, view};
+use crate::pull_request::gitlab_read::{conversation, files, list, view_pipeline};
 
 /* message_of names gh, so glab gets its own */
 pub fn glab_error(env: EnvironmentId, failed: PrFailure) -> ApiError {
@@ -90,12 +90,12 @@ pub async fn gitlab_detail(
     number: u64,
 ) -> Result<PrDetail, ApiError> {
     let started = Instant::now();
-    let header = view(dir, project, number)
+    let (header, named) = view_pipeline(dir, project, number)
         .await
         .map_err(|failed| glab_error(env, failed))?;
     let left = CHECKS_BUDGET.saturating_sub(started.elapsed());
     let (checks, conversation, files) = tokio::join!(
-        checks(dir, project, number, &header.head_sha, left),
+        checks(dir, project, number, &header.head_sha, named, left),
         conversation(dir, project, &header),
         files(dir, project, &header),
     );
@@ -124,12 +124,12 @@ pub async fn gitlab_checks(
     number: u64,
 ) -> Result<PrSection<PrChecks>, ApiError> {
     let started = Instant::now();
-    let header = view(dir, project, number)
+    let (header, named) = view_pipeline(dir, project, number)
         .await
         .map_err(|failed| glab_error(env, failed))?;
     let left = CHECKS_BUDGET.saturating_sub(started.elapsed());
 
     Ok(section(
-        checks(dir, project, number, &header.head_sha, left).await,
+        checks(dir, project, number, &header.head_sha, named, left).await,
     ))
 }
