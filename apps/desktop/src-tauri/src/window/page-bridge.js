@@ -131,6 +131,12 @@
     hydrate: (local) => call("shell_shortcuts_hydrate", { local }),
   };
 
+  /* safe desktop settings; Rust validates */
+  shell.desktopPrefs = {
+    read: () => call("desktop_prefs_read"),
+    write: (prefs) => call("desktop_prefs_write", { prefs }),
+  };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

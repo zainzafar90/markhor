@@ -31,6 +31,7 @@ use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
 use crate::window::menu::{build_menu, refresh_app_menu};
 use crate::window::menu_events::on_menu_event;
+use crate::window::prefs;
 use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
 use crate::window::quit::request_quit;
@@ -166,7 +167,9 @@ pub fn run() -> tauri::Result<()> {
             editor::editor_open,
             shortcuts::shell_shortcuts_read,
             shortcuts::shell_shortcuts_write,
-            shortcuts::shell_shortcuts_hydrate
+            shortcuts::shell_shortcuts_hydrate,
+            prefs::desktop_prefs_read,
+            prefs::desktop_prefs_write
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;

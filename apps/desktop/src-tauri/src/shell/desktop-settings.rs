@@ -38,6 +38,8 @@ pub struct DesktopSettings {
     pub use_launchd_agent: bool,
     pub local_server: LocalServer,
     pub global_shortcut: Option<String>,
+    pub confirm_quit: bool,
+    pub spellcheck: bool,
     /* auth change: needs Zain's OK before default on */
     pub keychain_tokens: bool,
 }
@@ -76,6 +78,8 @@ impl Default for DesktopSettings {
             use_launchd_agent: true,
             local_server: LocalServer::default(),
             global_shortcut: None,
+            confirm_quit: true,
+            spellcheck: true,
             keychain_tokens: false,
         }
     }
@@ -163,6 +167,14 @@ mod tests {
         assert_eq!(validate(&settings), Ok(()));
         assert!(!settings.keychain_tokens);
         assert!(!settings.local_server.allowed);
+    }
+
+    #[test]
+    fn an_older_file_gets_quit_and_spelling_defaults() {
+        let loaded: DesktopSettings =
+            serde_json::from_str(r#"{"global_shortcut": "Alt+K"}"#).expect("older file parses");
+
+        assert!(loaded.confirm_quit && loaded.spellcheck);
     }
 
     #[test]
