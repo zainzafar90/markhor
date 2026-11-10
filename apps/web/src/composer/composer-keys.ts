@@ -182,9 +182,9 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     return "send";
   }
 
-  /* Mod+Shift+Enter: the default send when Mod+Enter flips */
+  /* Mod+Enter sends, so Shift takes flip */
   if (context.sendKey === "mod-enter" && isModShiftEnter(input)) {
-    return "send";
+    return "send-other";
   }
 
   if (plain && input.key === "ArrowUp" && context.canRecall("back")) {

@@ -37,8 +37,8 @@ test("with mod-enter, plain Enter is a newline and Shift+Enter stays one", () =>
 });
 
 test("with mod-enter, Cmd+Enter and Ctrl+Enter still send", () => {
-  assert.equal(intent({ ...ENTER, meta: true }, "mod-enter"), "send-other");
-  assert.equal(intent({ ...ENTER, ctrl: true }, "mod-enter"), "send-other");
+  assert.equal(intent({ ...ENTER, meta: true }, "mod-enter"), "send");
+  assert.equal(intent({ ...ENTER, ctrl: true }, "mod-enter"), "send");
 });
 
 test("with mod-enter and no flip chord, Cmd or Ctrl+Enter sends", () => {
@@ -60,9 +60,9 @@ test("with mod-enter and no flip chord, Cmd or Ctrl+Enter sends", () => {
   assert.equal(bare(ENTER), "none");
 });
 
-test("with mod-enter, Mod+Shift+Enter is the default send beside the flip", () => {
-  assert.equal(intent({ ...ENTER, meta: true, shift: true }, "mod-enter"), "send");
-  assert.equal(intent({ ...ENTER, ctrl: true, shift: true }, "mod-enter"), "send");
+test("with mod-enter, Mod+Shift+Enter sends the other way", () => {
+  assert.equal(intent({ ...ENTER, meta: true, shift: true }, "mod-enter"), "send-other");
+  assert.equal(intent({ ...ENTER, ctrl: true, shift: true }, "mod-enter"), "send-other");
   assert.equal(intent({ ...ENTER, meta: true, shift: true }, "enter"), "none");
 });
 
