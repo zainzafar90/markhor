@@ -7,6 +7,7 @@ import {
   usePreviewWidth,
 } from "../../../preview/width/preview-width-store.ts";
 import { deviceStorage } from "../../device-storage.ts";
+import { BrowserHomeRow } from "./browser-home-row.tsx";
 import { SettingsGroup, SettingsRow } from "../../page/settings-row.tsx";
 import { SettingsSelect, type SelectChoice } from "../../page/settings-select.tsx";
 
@@ -41,6 +42,7 @@ export function BrowserSection(): ReactElement {
           }}
         />
       </SettingsRow>
+      <BrowserHomeRow />
     </SettingsGroup>
   );
 }
