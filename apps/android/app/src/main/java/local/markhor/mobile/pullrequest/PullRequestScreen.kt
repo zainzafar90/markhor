@@ -107,7 +107,7 @@ private fun MoreFooter(feed: PullRequestFeed, scope: CoroutineScope) {
         return
     }
 
-    LaunchedEffect(feed.phase) { feed.loadMore() }
+    LaunchedEffect(feed.phase, feed.refreshing) { feed.loadMore() }
     Note("Loading more", Design.colors.muted)
 }
 

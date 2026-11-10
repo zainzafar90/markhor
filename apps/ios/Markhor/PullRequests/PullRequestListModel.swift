@@ -16,7 +16,7 @@ final class PullRequestListModel: ObservableObject {
     private let projectId: String
     private var generation = 0
     private var loadingMore = false
-    private var refreshing = false
+    @Published private(set) var refreshing = false
 
     let projectName: String
 
