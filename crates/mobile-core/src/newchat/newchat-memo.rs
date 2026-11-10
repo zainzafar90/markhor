@@ -14,6 +14,7 @@ pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
     staged: Option<(String, ConversationId)>,
     staged_files: Vec<AttachmentId>,
+    claimed: Option<ConversationId>,
     project: Option<(String, ProjectId)>,
     base_note: Option<(String, String)>,
     model_notes: HashMap<String, ModelOutcome>,
@@ -65,6 +66,19 @@ impl Memo {
         files.iter().all(|file| self.staged_files.contains(file))
     }
 
+    /* a send in flight owns the staged chat */
+    pub fn claim(&mut self, chat: ConversationId) {
+        self.claimed = Some(chat);
+    }
+
+    pub fn release_claim(&mut self, chat: ConversationId) {
+        self.claimed.take_if(|held| *held == chat);
+    }
+
+    pub fn is_claimed(&self, chat: ConversationId) -> bool {
+        self.claimed == Some(chat)
+    }
+
     pub fn has_staged(&self) -> bool {
         self.staged.is_some()
     }
@@ -114,6 +128,7 @@ impl Memo {
     pub fn forget(&mut self) {
         self.held = None;
         self.staged = None;
+        self.claimed = None;
         self.staged_files.clear();
     }
 

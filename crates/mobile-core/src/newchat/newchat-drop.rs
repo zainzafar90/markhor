@@ -35,17 +35,19 @@ impl Session {
         let staged = conversation_id(staged)?;
         let used = used.map(conversation_id).transpose()?;
 
-        self.new_chat
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clear_staged(staged);
+        let claimed = {
+            let mut memo = self.new_chat.lock().unwrap_or_else(PoisonError::into_inner);
+
+            memo.clear_staged(staged);
+            memo.is_claimed(staged)
+        };
 
         let Some(chat) = chat_to_drop(staged, used) else {
             return Ok(());
         };
 
-        /* a saved first message still owns the chat */
-        if self.owned_by_saved_send(chat) {
+        /* a send in flight or saved owns the chat */
+        if claimed || self.owned_by_saved_send(chat) {
             return Ok(());
         }
         let transport = self.pinned_with_ticket(ticket)?;
