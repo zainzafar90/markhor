@@ -30,6 +30,7 @@ final class NewChatViewModel: ObservableObject {
     var onCreated: (_ serverId: String, _ id: String) -> Void = { _, _ in }
     /* screenshot fixtures only: picker, filled, start */
     var fixture: String?
+    var prefill: NewChatPrefill?
 
     init(model: AppModel) {
         self.model = model
@@ -52,10 +53,23 @@ final class NewChatViewModel: ObservableObject {
             load = .ready
             followProjectDefault()
             followChoices()
+            applyPrefill()
             await runFixture()
         } catch {
             CoreLog.failed("new-chat-load", error)
             load = .failed(userMessage(for: error))
+        }
+    }
+
+    private func applyPrefill() {
+        guard let prefill else {
+            return
+        }
+
+        text = prefill.prompt
+
+        if let found = prefill.match(in: groups) {
+            choose(server: found.server, project: found.project)
         }
     }
 

@@ -37,11 +37,12 @@ extension RootViewController {
         ))
     }
 
-    func showNewChat(fixture: String? = nil) {
+    func showNewChat(fixture: String? = nil, prefill: NewChatPrefill? = nil) {
         let viewModel = NewChatViewModel(model: model)
         let anchor = SheetAnchor()
 
         viewModel.fixture = fixture
+        viewModel.prefill = prefill
 
         viewModel.onCreated = { [weak self] serverId, id in
             anchor.completion { self?.openChat(serverId: serverId, id: $0) }(id)
