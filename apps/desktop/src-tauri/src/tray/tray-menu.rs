@@ -3,6 +3,7 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Manager, Wry};
 
+use crate::platform::dock_badge::set_dock_badge;
 use crate::shell::state::Shell;
 use crate::sync::poison_lock::lock;
 use crate::tray::state::{IconKind, TrayView, view};
@@ -117,6 +118,12 @@ fn refresh_now(app: &AppHandle) {
         if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
             println!("menu_bar={:?} epoch_ms={}", next.icon, epoch_ms());
         }
+    }
+
+    if handles.shown.title != next.title
+        && let Err(error) = set_dock_badge(next.title.as_deref())
+    {
+        log::warn!("cannot update the dock badge: {error}");
     }
 
     let result = (|| -> tauri::Result<()> {

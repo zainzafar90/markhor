@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 use crate::shell::state::Shell;
-use crate::window::main::{report, shows_server};
+use crate::window::main::{report, shows_server, windows};
 
 /* labels of windows between load start and finish */
 #[derive(Default)]
@@ -31,6 +31,26 @@ pub fn is_loading(app: &AppHandle, label: &str) -> bool {
     app.state::<Shell>().lock().loading.is_loading(label)
 }
 
+pub fn server_window(app: &AppHandle) -> Option<WebviewWindow> {
+    let origin = app.state::<Shell>().server_origin()?;
+
+    windows(app)
+        .into_iter()
+        .find(|window| shows_server(window, &origin))
+}
+
+/* the page fills the composer; nothing is sent */
+pub fn send_prompt(window: &WebviewWindow, prompt: &str) {
+    match serde_json::to_string(prompt) {
+        Ok(text) => {
+            let sent = window.eval(format!("window.__markhorShell?.newChat({text})"));
+
+            report(window, "prefill a new chat", sent);
+        }
+        Err(error) => log::warn!("cannot encode the prompt: {error}"),
+    }
+}
+
 /* a link held during load opens after */
 pub fn page_finished(app: &AppHandle, window: &WebviewWindow) {
     let origin = {
@@ -43,12 +63,21 @@ pub fn page_finished(app: &AppHandle, window: &WebviewWindow) {
     if !origin.is_some_and(|origin| shows_server(window, &origin)) {
         return;
     }
-    let Some(id) = app.state::<Shell>().lock().pending_chat.take() else {
-        return;
-    };
-    let opened = window.eval(format!("window.__markhorShell?.openChat({id:?})"));
+    let (chat, prompt) = {
+        let shell = app.state::<Shell>();
+        let mut inner = shell.lock();
 
-    report(window, "open held chat", opened);
+        (inner.pending_chat.take(), inner.pending_prompt.take())
+    };
+
+    if let Some(id) = chat {
+        let opened = window.eval(format!("window.__markhorShell?.openChat({id:?})"));
+
+        report(window, "open held chat", opened);
+    }
+    if let Some(prompt) = prompt {
+        send_prompt(window, &prompt);
+    }
 }
 
 #[cfg(test)]

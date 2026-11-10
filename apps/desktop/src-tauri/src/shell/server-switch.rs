@@ -77,7 +77,10 @@ pub async fn connect_address(
 
     shell.fence.with_current(ticket, || {
         if kind != Offer::Current {
-            shell.lock().pending_chat = None;
+            let mut inner = shell.lock();
+
+            inner.pending_chat = None;
+            inner.pending_prompt = None;
         }
 
         attach(app, candidate, pair_url)
@@ -99,7 +102,11 @@ async fn switch_known_server(app: &AppHandle, origin: &str, ticket: u64) -> Resu
 
     pair_candidate(&shell.client, origin).await?;
     shell.fence.with_current(ticket, || {
-        shell.lock().pending_chat = None;
+        let mut inner = shell.lock();
+
+        inner.pending_chat = None;
+        inner.pending_prompt = None;
+        drop(inner);
         attach(app, saved, None)
     })?
 }

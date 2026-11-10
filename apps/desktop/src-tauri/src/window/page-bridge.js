@@ -42,6 +42,7 @@
     });
   };
 
+  let heldPrompt = null;
   const shell = {
     wake() {
       for (const controller of [...streams]) {
@@ -55,6 +56,17 @@
     /* menu items reach the app as commands */
     command(name) {
       dispatchEvent(new CustomEvent("markhor:command", { detail: name }));
+    },
+    /* held for the app until it mounts */
+    newChat(prompt) {
+      heldPrompt = prompt;
+      dispatchEvent(new CustomEvent("markhor:new-chat-prompt"));
+    },
+    takePrompt() {
+      const prompt = heldPrompt;
+
+      heldPrompt = null;
+      return prompt;
     },
     openChat(id) {
       history.pushState(null, "", `/?c=${encodeURIComponent(id)}`);

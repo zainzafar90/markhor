@@ -14,6 +14,8 @@ mod server {
 
 #[cfg(desktop)]
 mod platform {
+    #[path = "dock-badge.rs"]
+    pub mod dock_badge;
     #[path = "keychain-token.rs"]
     pub mod keychain;
     #[path = "notify-waiting.rs"]
@@ -162,6 +164,8 @@ mod window {
     pub mod menu_events;
     #[path = "server-nav.rs"]
     pub mod nav;
+    #[path = "new-chat-link.rs"]
+    pub mod new_chat_link;
     #[path = "desktop-prefs.rs"]
     pub mod prefs;
     #[path = "preview-window.rs"]
