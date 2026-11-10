@@ -42,3 +42,23 @@ fn a_waiting_resume_carries_its_task_and_time() {
     assert_eq!(waiting.task_id, ID);
     assert_eq!(waiting.resumes_at, "2026-11-11T10:01:00Z");
 }
+
+#[test]
+fn a_mark_reply_updates_the_cached_chat_at_once() {
+    use crate::inbox::inbox_kit::chat;
+    use crate::session::session_state::State;
+    use markhor_contract::conversation_marks::ConversationMarks;
+
+    let mut state = State::new(crate::ffi::ffi_records::ConnectionState::Connected);
+    let cached = chat(5);
+    let id = cached.conversation_id;
+    let marks = ConversationMarks {
+        auto_resume: true,
+        ..cached.marks.clone()
+    };
+
+    state.chats.push(cached);
+    state.apply_marks(id, marks);
+
+    assert!(state.chats[0].marks.auto_resume);
+}

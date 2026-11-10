@@ -1,12 +1,14 @@
 use std::sync::Arc;
 
-use markhor_contract::conversation_marks::MarkChange;
+use markhor_contract::conversation_marks::{ConversationMarks, MarkChange};
+use markhor_contract::ids::ConversationId;
 use markhor_contract::schedule_task::ResumeOffer;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_resume::{ResumeArmed, ResumeState};
 use crate::session::session_core::Session;
 use crate::session::session_ids::conversation_id;
+use crate::session::session_state::State;
 use crate::wire::wire_api_reads as reads;
 
 pub fn resume_state(auto_resume: bool, offer: Option<ResumeOffer>) -> ResumeState {
@@ -27,6 +29,15 @@ pub fn resume_state(auto_resume: bool, offer: Option<ResumeOffer>) -> ResumeStat
             task_id: armed.task_id.to_string(),
             resumes_at: armed.resumes_at,
         }),
+    }
+}
+
+impl State {
+    /* the server's reply, before the background refresh lands */
+    pub fn apply_marks(&mut self, id: ConversationId, marks: ConversationMarks) {
+        if let Some(chat) = self.chats.iter_mut().find(|each| each.conversation_id == id) {
+            chat.marks = marks;
+        }
     }
 }
 
