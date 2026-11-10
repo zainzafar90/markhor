@@ -129,6 +129,9 @@ mod sync;
 #[path = "terminal/terminal-module.rs"]
 mod terminal;
 
+#[path = "theme/theme-module.rs"]
+mod theme;
+
 #[path = "todo/todo-module.rs"]
 mod todo;
 

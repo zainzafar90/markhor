@@ -25,6 +25,7 @@ use crate::http::schedule_routes::schedule_router;
 use crate::http::settings_routes::agent_options_router;
 use crate::http::share_routes::share_router;
 use crate::http::terminal_routes::terminal_router;
+use crate::http::theme_routes::theme_router;
 use crate::http::transfer_routes::transfer_router;
 use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::update_routes::update_router;
@@ -49,6 +50,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(project_search_router())
         .merge(push_router())
         .merge(terminal_router(app.clone()))
+        .merge(theme_router())
         .merge(device_router())
         .merge(agent_cli_router())
         .merge(antigravity_router())
