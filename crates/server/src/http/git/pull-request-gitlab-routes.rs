@@ -9,7 +9,9 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::failure_error;
-use crate::pull_request::gitlab_args::{GitlabProject, LIST_PAGE, page_of, unsupported_filter};
+use crate::pull_request::gitlab_args::{
+    GitlabProject, LIST_PAGE, page_of, probe_page, unsupported_filter,
+};
 use crate::pull_request::gitlab_checks::{CHECKS_BUDGET, checks};
 use crate::pull_request::gitlab_read::{conversation, files, list, view};
 
@@ -74,7 +76,7 @@ async fn probe_next(
     filter: &PrListFilter,
     page: usize,
 ) -> Result<bool, ApiError> {
-    list(dir, project, filter, 1, page + 1)
+    list(dir, project, filter, 1, probe_page(page))
         .await
         .map(|rows| !rows.is_empty())
         .map_err(|failed| glab_error(env, failed))
