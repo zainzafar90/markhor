@@ -7,7 +7,7 @@ use markhor_contract::queue_edit::EditCommand;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::queued_items;
 use crate::chat::chat_notifier::ChatChange;
-use crate::chat::chat_suggest_cache::{COMMANDS, FILES};
+use crate::chat::chat_suggest_cache::{COMMANDS, FILES, Key};
 use crate::chat::chat_suggest_mention::{index, rank};
 use crate::chat::chat_suggest_slash::slash_suggestions;
 use crate::ffi::ffi_error::CoreError;
@@ -37,8 +37,16 @@ fn demo_files() -> Vec<String> {
 }
 
 impl ChatCtx {
-    fn suggest_key(&self) -> (String, u64) {
-        (self.id.clone(), self.epoch)
+    fn suggest_key(&self) -> Key {
+        let context = match self.summary() {
+            Some(chat) => format!(
+                "{:?}/{:?}/{:?}/{:?}",
+                chat.harness, chat.acp_agent, chat.project_id, chat.worktree_id
+            ),
+            None => format!("{:?}", self.lock().settings.agent),
+        };
+
+        (self.id.clone(), self.epoch, context)
     }
 
     async fn commands(&self) -> Result<Arc<Option<Vec<AgentCommand>>>, CoreError> {
@@ -57,7 +65,10 @@ impl ChatCtx {
         let reply = self.settle(&transport, result)?;
         let held = Arc::new(reply.commands);
 
-        COMMANDS.put(key, Arc::clone(&held));
+        /* the agent or folder changed mid-fetch */
+        if self.suggest_key() == key {
+            COMMANDS.put(key, Arc::clone(&held));
+        }
 
         Ok(held)
     }
@@ -82,7 +93,9 @@ impl ChatCtx {
         };
         let held = Arc::new((index(&files), truncated));
 
-        FILES.put(key, Arc::clone(&held));
+        if self.suggest_key() == key {
+            FILES.put(key, Arc::clone(&held));
+        }
 
         Ok(held)
     }

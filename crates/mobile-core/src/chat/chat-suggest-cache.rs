@@ -5,6 +5,9 @@ use markhor_contract::agent_commands::AgentCommand;
 
 use crate::chat::chat_suggest_mention::Entry;
 
+/* chat, pairing, agent and folder */
+pub type Key = (String, u64, String);
+
 const FRESH: Duration = Duration::from_secs(30);
 
 /* one slot: the chat in use */
@@ -13,7 +16,7 @@ pub struct Slot<T> {
 }
 
 struct Held<T> {
-    key: (String, u64),
+    key: Key,
     at: Instant,
     value: Arc<T>,
 }
@@ -25,7 +28,7 @@ impl<T> Slot<T> {
         }
     }
 
-    pub fn get(&self, key: &(String, u64)) -> Option<Arc<T>> {
+    pub fn get(&self, key: &Key) -> Option<Arc<T>> {
         let held = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
 
         held.as_ref()
@@ -33,7 +36,7 @@ impl<T> Slot<T> {
             .map(|each| Arc::clone(&each.value))
     }
 
-    pub fn put(&self, key: (String, u64), value: Arc<T>) {
+    pub fn put(&self, key: Key, value: Arc<T>) {
         *self.inner.lock().unwrap_or_else(PoisonError::into_inner) = Some(Held {
             key,
             at: Instant::now(),
@@ -44,3 +47,7 @@ impl<T> Slot<T> {
 
 pub static COMMANDS: Slot<Option<Vec<AgentCommand>>> = Slot::new();
 pub static FILES: Slot<(Vec<Entry>, bool)> = Slot::new();
+
+#[cfg(test)]
+#[path = "chat-suggest-cache-tests.rs"]
+mod tests;
