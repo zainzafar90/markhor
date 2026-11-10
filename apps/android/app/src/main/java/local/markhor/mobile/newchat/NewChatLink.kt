@@ -15,9 +15,9 @@ private const val ProjectLimit = 128
 private const val LinkMax = 16_384
 
 /* never sent: it only fills the field */
-data class NewChatPrefill(val prompt: String, val project: String?)
+data class NewChatPrefill(val prompt: String, val project: String?, val files: List<String> = emptyList())
 
-private fun clean(raw: String, limit: Int): String =
+internal fun clean(raw: String, limit: Int): String =
     raw.filter { !it.isISOControl() || it == '\n' || it == '\t' }.trim().take(limit)
 
 private fun decode(raw: String): String = URLDecoder.decode(raw, "UTF-8")

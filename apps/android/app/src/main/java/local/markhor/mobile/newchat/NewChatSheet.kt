@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
@@ -120,12 +121,15 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         pick(serverId, project.id)
     }
 
+    val context = LocalContext.current
     val requested by model.newChatRequests.pending.collectAsState()
 
     LaunchedEffect(requested, state.load) {
         if (state.load is NewChatLoad.Ready && requested != null) {
             model.newChatRequests.take()?.let { prefill ->
                 if (prefill.prompt.isNotEmpty()) state.text = prefill.prompt
+
+                uploadShared(context, model, state, prefill.files)
 
                 serverOfProject(state.groups, prefill.project)?.let { pick(it, prefill.project) }
             }
