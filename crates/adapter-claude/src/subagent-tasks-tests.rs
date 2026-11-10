@@ -127,3 +127,43 @@ fn a_late_progress_frame_does_not_reopen_an_ended_agent() {
         AdapterEvent::Subagent(update) if update.status == SubagentStatus::Stopped
     ));
 }
+
+fn request(tool_use_id: &str, agent_id: &str) -> crate::control::ControlRequestBody {
+    crate::control::ControlRequestBody {
+        tool_use_id: tool_use_id.into(),
+        agent_id: agent_id.into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn an_approval_from_a_child_tool_names_its_subagent() {
+    let mut normalizer = normalizer();
+
+    feed(
+        &mut normalizer,
+        r#"{"type":"system","subtype":"task_started","task_id":"a1","tool_use_id":"t1","task_type":"local_agent","description":"Find the flaky test"}"#,
+    );
+    feed(
+        &mut normalizer,
+        r#"{"type":"assistant","parent_tool_use_id":"t1","message":{"content":[{"type":"tool_use","id":"child1","name":"Bash","input":{}}]}}"#,
+    );
+
+    let by_tool = normalizer.approval_origin(&request("child1", ""));
+    let by_agent = normalizer.approval_origin(&request("other", "a1"));
+
+    assert_eq!(by_tool.as_deref(), Some("Find the flaky test"));
+    assert_eq!(by_agent.as_deref(), Some("Find the flaky test"));
+}
+
+#[test]
+fn an_approval_from_the_main_agent_has_no_origin() {
+    let mut normalizer = normalizer();
+
+    feed(
+        &mut normalizer,
+        r#"{"type":"system","subtype":"task_started","task_id":"a1","tool_use_id":"t1","task_type":"local_agent","description":"Find the flaky test"}"#,
+    );
+
+    assert_eq!(normalizer.approval_origin(&request("main1", "")), None);
+}

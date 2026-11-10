@@ -108,6 +108,7 @@ impl Driver {
             tool_name: tool.name.clone(),
             summary: summary(&tool, self.normalizer.file_changes(&tool.id)),
             can_allow_session: can_allow_session(&tool),
+            origin: None,
         };
 
         let pending = Pending {

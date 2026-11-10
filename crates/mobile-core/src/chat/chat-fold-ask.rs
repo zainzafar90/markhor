@@ -18,6 +18,7 @@ pub fn fold_ask(
             tool_name,
             summary,
             can_allow_session,
+            origin,
         } => once(
             env,
             index,
@@ -28,6 +29,7 @@ pub fn fold_ask(
                 summary: summary.clone(),
                 status: ApprovalStatus::Pending,
                 can_allow_session: *can_allow_session,
+                origin: origin.clone(),
             },
         ),
         Event::RunApprovalResolved {

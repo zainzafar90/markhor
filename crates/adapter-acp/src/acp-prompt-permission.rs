@@ -64,6 +64,7 @@ impl Prompt<'_> {
             tool_name: ask.tool_name.clone(),
             summary: ask.summary.clone(),
             can_allow_session: always_option(&ask.options).is_some(),
+            origin: None,
         };
 
         self.pending.insert(native_id, Pending { rpc_id: id, ask });

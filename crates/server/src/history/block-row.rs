@@ -132,6 +132,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             summary: required(raw.summary, &raw.block_id)?,
             status: parse_approval_status(&required(raw.approval_status, &raw.block_id)?)?,
             can_allow_session: raw.can_allow_session.unwrap_or(false),
+            origin: raw.text,
         },
         "question" => question_kind(
             raw.question_id,

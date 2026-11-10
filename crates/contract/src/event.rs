@@ -121,6 +121,8 @@ pub enum Event {
         summary: String,
         #[serde(default)]
         can_allow_session: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        origin: Option<String>,
     },
     #[serde(rename = "run.approval_resolved")]
     RunApprovalResolved {

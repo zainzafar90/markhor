@@ -80,6 +80,9 @@ export function ApprovalCard(props: {
           </span>
           <span className="approval-state approval-state-pending">Waiting for you</span>
         </header>
+        {block.origin !== undefined && (
+          <p className="approval-origin">From sub-agent: {block.origin}</p>
+        )}
         <ApprovalSummary text={block.summary} />
         <ApprovalLive active={owner && view.kind === "pending"} />
         {view.kind === "pending" && (

@@ -35,6 +35,7 @@ impl Normalizer {
             summary: summary(&asked),
             /* OpenCode "always" persists project-wide */
             can_allow_session: false,
+            origin: None,
         };
 
         Step::asking(

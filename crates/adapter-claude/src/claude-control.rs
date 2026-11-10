@@ -16,6 +16,10 @@ pub struct ControlRequestBody {
     pub subtype: String,
     #[serde(default, deserialize_with = "null_default")]
     pub tool_name: String,
+    #[serde(default, deserialize_with = "null_default")]
+    pub tool_use_id: String,
+    #[serde(default, deserialize_with = "null_default")]
+    pub agent_id: String,
     #[serde(default)]
     pub input: Value,
     #[serde(default, deserialize_with = "null_default")]

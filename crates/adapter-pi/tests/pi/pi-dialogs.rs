@@ -49,6 +49,7 @@ async fn extension_confirms_and_selects_reach_markhor_and_get_answers() {
             tool_name: "pi extension".into(),
             summary: "Allow bash?\nrm -rf build".into(),
             can_allow_session: false,
+            origin: None,
         }
     );
 

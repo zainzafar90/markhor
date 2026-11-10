@@ -65,6 +65,7 @@ async fn allow_accepts_and_the_command_runs() {
             tool_name: "commandExecution".into(),
             summary: "touch markhor-approval-test\nin /w".into(),
             can_allow_session: true,
+            origin: None,
         }
     );
 
@@ -174,6 +175,7 @@ async fn file_change_approvals_summarise_paths_and_kinds() {
             tool_name: "fileChange".into(),
             summary: "add /w/a.rs\nupdate /w/b.rs".into(),
             can_allow_session: true,
+            origin: None,
         }
     );
 

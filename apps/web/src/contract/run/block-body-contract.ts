@@ -10,7 +10,7 @@ import {
   type CompactionBlockBody,
 } from "../conversation/context-contract.ts";
 import { readRanBy, type RanBy } from "../block/block-ran-by-contract.ts";
-import { readUuid, type Reader } from "../contract-reader.ts";
+import { readOptionalStr, readUuid, type Reader } from "../contract-reader.ts";
 import { readHandoffFacts, type HandoffFacts } from "../transfer/handoff-event-contract.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "../conversation/reconcile-contract.ts";
@@ -59,6 +59,7 @@ export type BlockBody =
       summary: string;
       status: ApprovalStatus;
       can_allow_session: boolean;
+      origin?: string;
     }
   | QuestionBlockBody
   | CompactionBlockBody
@@ -126,6 +127,8 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
       return { kind, text: block.str("text") };
     }
     case "approval": {
+      const origin = readOptionalStr(block, "origin");
+
       return {
         kind,
         approval_id: readUuid(block, "approval_id"),
@@ -133,6 +136,7 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         summary: block.str("summary"),
         status: block.oneOf("status", APPROVAL_STATUSES),
         can_allow_session: readOptionalFlag(block, "can_allow_session"),
+        ...(origin === null ? {} : { origin }),
       };
     }
     case "question": {

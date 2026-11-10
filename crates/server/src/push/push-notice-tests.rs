@@ -23,6 +23,7 @@ fn a_finished_failed_or_waiting_run_pushes_a_neutral_title_and_a_short_status() 
         tool_name: "Bash".to_owned(),
         summary: "rm -rf build".to_owned(),
         can_allow_session: false,
+        origin: None,
     };
     let question = Event::RunQuestionAsked {
         question_id: QuestionId::new_v7(),

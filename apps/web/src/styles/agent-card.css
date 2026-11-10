@@ -57,6 +57,19 @@
   margin: 0;
 }
 
+.agent-card .approval-origin {
+  margin: var(--space-3) var(--space-4) 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card .approval-origin + .approval-summary {
+  margin-top: var(--space-2);
+}
+
 .agent-card .approval-summary {
   margin: var(--space-3) var(--space-4);
 }

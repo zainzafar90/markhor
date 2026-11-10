@@ -99,10 +99,19 @@ impl Pump<'_> {
                 tool_name,
                 summary,
                 can_allow_session,
+                origin,
             } => {
                 self.break_text().await?;
                 self.write(move |tx| {
-                    record_approval(tx, &scope, native_id, tool_name, summary, can_allow_session)
+                    record_approval(
+                        tx,
+                        &scope,
+                        native_id,
+                        tool_name,
+                        summary,
+                        can_allow_session,
+                        origin,
+                    )
                 })
                 .await?;
             }

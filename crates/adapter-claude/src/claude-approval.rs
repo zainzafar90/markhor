@@ -80,6 +80,7 @@ impl Approvals {
             tool_name: request.tool_name,
             summary,
             can_allow_session,
+            origin: None,
         })
     }
 
