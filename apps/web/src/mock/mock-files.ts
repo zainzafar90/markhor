@@ -105,7 +105,12 @@ function rootOf(journal: MockJournal, chatId: string, rootId: string | null): Mo
   if (rootId === null) {
     const named = fileStore(journal).listings.get(chatId);
 
-    return { root: chat.cwd, files: named ?? mockFolderFiles(chat.projectId !== null) };
+    const base = named ?? mockFolderFiles(chat.projectId !== null);
+    const changed = (journal.workspace.diffs.get(chatId) ?? [])
+      .filter((file) => file.status !== "deleted")
+      .map((file) => file.path);
+
+    return { root: chat.cwd, files: [...new Set([...base, ...changed])] };
   }
 
   const project = chat.projectId ? journal.workspace.projects.get(chat.projectId) : undefined;
