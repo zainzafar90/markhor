@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
+import { writeChatDrag } from "../composer/chat/chat-drag.ts";
 import { DotsIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useLongPress } from "../ui/use-long-press.ts";
@@ -83,6 +84,8 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         data-selected={props.selected ? "true" : undefined}
         aria-keyshortcuts={onRename ? "F2" : undefined}
         {...hold}
+        draggable
+        onDragStart={(event) => writeChatDrag(event.dataTransfer, props.id, props.title)}
         onClick={(event) => {
           const toggle = props.onToggleSelect;
 
