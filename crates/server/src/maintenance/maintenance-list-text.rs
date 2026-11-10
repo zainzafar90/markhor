@@ -16,13 +16,13 @@ pub struct ProjectLine {
 }
 
 /* control chars would break rows */
-fn cell(text: &str) -> String {
+pub(super) fn cell(text: &str) -> String {
     text.chars()
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect()
 }
 
-fn table(headers: &[&str], rows: Vec<Vec<String>>) -> String {
+pub(super) fn table(headers: &[&str], rows: Vec<Vec<String>>) -> String {
     let rows: Vec<Vec<String>> = rows
         .into_iter()
         .map(|row| row.iter().map(|text| cell(text)).collect())

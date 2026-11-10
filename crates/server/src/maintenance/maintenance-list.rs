@@ -30,7 +30,7 @@ pub struct ProjectsArgs {
     pub json: bool,
 }
 
-fn open(data_dir: &Path) -> Result<Connection, String> {
+pub(super) fn open(data_dir: &Path) -> Result<Connection, String> {
     let path = data_dir.join(DATABASE_FILE);
 
     if !path.is_file() {
@@ -42,7 +42,7 @@ fn open(data_dir: &Path) -> Result<Connection, String> {
         .map_err(|error| format!("cannot open {}: {error}", path.display()))
 }
 
-fn encode<T: Serialize>(lines: &[T]) -> Result<String, String> {
+pub(super) fn encode<T: Serialize>(lines: &[T]) -> Result<String, String> {
     serde_json::to_string_pretty(lines).map_err(|error| format!("cannot encode the list: {error}"))
 }
 
