@@ -36,7 +36,6 @@ enum DiffBranchRules {
     }
 }
 
-/* lists load once per open; changes run on a tap */
 @MainActor
 final class DiffBranchModel: ObservableObject {
     @Published var newName = ""

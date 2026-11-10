@@ -9,7 +9,6 @@ import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.chat.failureMessage
 import local.markhor.mobile.servers.ChatRef
 
-/* owned by the sheet; lists load once per open */
 class DiffBranchState(
     private val model: MarkhorModel,
     private val ref: ChatRef,
