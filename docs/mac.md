@@ -171,11 +171,12 @@ Notarising needs Zain's Apple Developer ID.
 - **Links:** `markhor://chat/<id>` opens that chat. Other links open in your browser.
 - **Settings:** ⌘, opens Settings in the web UI. Markhor > Desktop Settings File… opens `~/Library/Application Support/local.markhor.desktop/desktop-settings.json`.
   Keys: `servers` (`name`, `url`), `use_launchd_agent`, `local_server` (`allowed`, `binary`, `web_dir`, `bind`,
-  `data_dir`, `harnesses`), `global_shortcut` (for example `"Alt+Shift+Z"`; off when null) and `keychain_tokens`
-  (off; see below). Changes apply on the next search (Retry) or launch.
-- **Tokens:** by default the page keeps its token where the browser does (WebView storage), and the app holds a
-  copy in memory only to follow the server for the menu bar. `keychain_tokens: true` also stores it in the macOS
-  Keychain (service `local.markhor.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
+  `data_dir`, `harnesses`) and `global_shortcut` (for example `"Alt+Shift+Z"`; off when null). An old
+  `keychain_tokens` key is ignored. Changes apply on the next search (Retry) or launch.
+- **Tokens:** the server's token lives in the macOS Keychain (service `local.markhor.desktop`, account = server
+  origin) and in page memory, never in WebView storage. On first run a token still in WebView storage is written to
+  the Keychain, read back and compared, and only then cleared; any failure keeps the old copy and logs why. A
+  rejected token removes the Keychain item. Paired extra servers still keep their tokens in WebView storage.
 - **Logs:** `~/Library/Logs/local.markhor.desktop/desktop.log`; a server the app started logs to
   `~/Library/Logs/markhor/desktop-server.log`. Tokens are never logged.
 - **Performance (S18, measured 2026-10-25):** app 5.9 MiB, launch to first row 455 ms, hidden idle 37 MiB, idle CPU

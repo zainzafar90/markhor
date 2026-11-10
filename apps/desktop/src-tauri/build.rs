@@ -1,6 +1,8 @@
 fn main() {
     let commands = tauri_build::AppManifest::new().commands(&[
         "shell_page_token",
+        "shell_token_read",
+        "shell_token_save",
         "shell_first_rows",
         "shell_global_shortcut",
         "local_state",

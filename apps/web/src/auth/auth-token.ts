@@ -1,7 +1,10 @@
 import { inMobileApp, mobileShell } from "../shell/mobile-shell.ts";
+import { desktopTokenVault, moveTokenToVault, type TokenVault } from "./desktop-token-vault.ts";
 
 const TOKEN_KEY = "markhor.token";
 let mobileToken: string | null = null;
+/* set only after a verified Keychain move */
+let desktop: { vault: TokenVault; token: string | null } | null = null;
 
 export async function initializeMobileToken(): Promise<void> {
   const shell = mobileShell();
@@ -11,9 +14,31 @@ export async function initializeMobileToken(): Promise<void> {
   }
 }
 
+/* any failure keeps the WebView copy working */
+export async function initializeDesktopToken(): Promise<void> {
+  const vault = desktopTokenVault();
+
+  if (vault === null) {
+    return;
+  }
+
+  const moved = await moveTokenToVault(vault, localStorage, TOKEN_KEY);
+
+  if (moved.kind === "kept") {
+    console.warn(`Markhor kept its token in WebView storage: ${moved.reason}`);
+    return;
+  }
+
+  desktop = { vault, token: moved.token };
+}
+
 export function readStoredToken(): string | null {
   if (inMobileApp()) {
     return mobileToken;
+  }
+
+  if (desktop) {
+    return desktop.token;
   }
 
   try {
@@ -33,6 +58,12 @@ export async function storeToken(token: string): Promise<void> {
     return;
   }
 
+  if (desktop) {
+    await desktop.vault.save(next);
+    desktop.token = next;
+    return;
+  }
+
   localStorage.setItem(TOKEN_KEY, next);
 }
 
@@ -45,7 +76,27 @@ export async function clearToken(): Promise<void> {
     return;
   }
 
+  if (desktop) {
+    await desktop.vault.save(null);
+    desktop.token = null;
+    return;
+  }
+
   localStorage.removeItem(TOKEN_KEY);
+}
+
+function adoptLinkedToken(token: string): void {
+  if (desktop) {
+    desktop.token = token;
+    desktop.vault.save(token).catch((error: unknown) => {
+      console.error(`Markhor could not save the linked token to the Keychain: ${String(error)}`);
+    });
+    return;
+  }
+
+  if (!inMobileApp()) {
+    localStorage.setItem(TOKEN_KEY, token);
+  }
 }
 
 /* moves #token= into storage, then clears the fragment */
@@ -54,9 +105,7 @@ export function adoptFragmentToken(location: Location, history: History): string
   const token = fragment.get("token")?.trim();
 
   if (token) {
-    if (!inMobileApp()) {
-      localStorage.setItem(TOKEN_KEY, token);
-    }
+    adoptLinkedToken(token);
 
     history.replaceState(history.state, "", `${location.pathname}${location.search}`);
   }

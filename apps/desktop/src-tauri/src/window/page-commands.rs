@@ -1,6 +1,5 @@
 use tauri::{AppHandle, State, Webview};
 
-use crate::platform::keychain;
 use crate::server::origin::origin_of;
 use crate::shell::connect::connect;
 use crate::shell::own::start_own;
@@ -11,39 +10,30 @@ use crate::window::main::PROBE_ENV;
 use crate::window::nav::load_followers;
 
 /* tokens only from the server's own page */
-#[tauri::command]
-pub fn shell_page_token(
-    app: AppHandle,
-    webview: Webview,
-    shell: State<'_, Shell>,
-    token: Option<String>,
-) {
+pub fn server_page_origin(webview: &Webview, shell: &Shell) -> Option<String> {
     let page = webview
         .url()
         .ok()
         .and_then(|url| origin_of(url.as_str()).ok());
-    let Some(origin) = shell
+
+    shell
         .server_origin()
         .filter(|origin| page.as_ref() == Some(origin))
-    else {
-        return;
-    };
-    let token = token
+}
+
+pub fn clean_token(token: Option<String>) -> Option<String> {
+    token
         .map(|token| token.trim().to_owned())
-        .filter(|token| !token.is_empty());
+        .filter(|token| !token.is_empty())
+}
 
-    if shell.lock().keychain_tokens
-        && let Some(token) = &token
-    {
-        keychain::store(&origin, token);
-    }
-
+pub fn follow_token(app: &AppHandle, shell: &Shell, origin: &str, token: Option<String>) {
     let stored = token.is_some();
 
     shell.tracker.set(|input| {
         let unchanged = input.token == token && input.token_missing == token.is_none();
 
-        if input.origin.as_deref() != Some(origin.as_str()) || unchanged {
+        if input.origin.as_deref() != Some(origin) || unchanged {
             return false;
         }
 
@@ -53,8 +43,22 @@ pub fn shell_page_token(
     });
 
     if stored {
-        load_followers(&app, &origin);
+        load_followers(app, origin);
     }
+}
+
+#[tauri::command]
+pub fn shell_page_token(
+    app: AppHandle,
+    webview: Webview,
+    shell: State<'_, Shell>,
+    token: Option<String>,
+) {
+    let Some(origin) = server_page_origin(&webview, &shell) else {
+        return;
+    };
+
+    follow_token(&app, &shell, &origin, clean_token(token));
 }
 
 #[tauri::command]

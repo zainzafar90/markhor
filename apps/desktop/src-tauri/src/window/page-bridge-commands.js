@@ -43,7 +43,19 @@
     restart: () => call("updater_restart"),
   };
 
+  /* Mac: Keychain holds the token, page memory only */
+  if (shell.mac) {
+    shell.token = {
+      read: () => call("shell_token_read"),
+      save: (token) => call("shell_token_save", { token }),
+    };
+  }
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
+
+  if (shell.mac) {
+    return;
+  }
 
   /* the menu bar item follows this token */
   const TOKEN_KEY = "markhor.token";

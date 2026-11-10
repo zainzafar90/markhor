@@ -22,6 +22,7 @@ use crate::window::quit::request_quit;
 use crate::window::renderer::on_renderer_crash;
 use crate::window::screen_capture;
 use crate::window::shortcuts_commands as shortcuts;
+use crate::window::token_commands;
 
 pub fn run() -> tauri::Result<()> {
     let app = tauri::Builder::default()
@@ -48,6 +49,8 @@ pub fn run() -> tauri::Result<()> {
         })
         .invoke_handler(tauri::generate_handler![
             commands::shell_page_token,
+            token_commands::shell_token_read,
+            token_commands::shell_token_save,
             commands::shell_first_rows,
             commands::shell_global_shortcut,
             commands::local_state,

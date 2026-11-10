@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { initializeMobileToken } from "./auth/auth-token.ts";
+import { initializeDesktopToken, initializeMobileToken } from "./auth/auth-token.ts";
 import { AppRoot } from "./app/app-root.tsx";
 import { deviceStorage } from "./settings/device-storage.ts";
 import { trackHistory } from "./shell/history-position.ts";
@@ -104,6 +104,7 @@ if (!root) {
 
 void Promise.all([
   initializeMobileToken(),
+  initializeDesktopToken(),
   hydrateShortcutFile(deviceStorage(), SHORTCUTS_KEY),
 ]).then(
   () => {
