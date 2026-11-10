@@ -114,16 +114,18 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
           Waiting for GitHub…
         </p>
       )}
-      {writer.state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {writer.state.message}
-        </p>
-      )}
-      {review.saveError !== null && (
-        <p className="pr-failure" role="alert">
-          {review.saveError}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {writer.state.kind === "failed" && (
+          <p className="pr-failure" role="alert">
+            {writer.state.message}
+          </p>
+        )}
+        {review.saveError !== null && (
+          <p className="pr-failure" role="alert">
+            {review.saveError}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
