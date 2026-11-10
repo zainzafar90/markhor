@@ -10,3 +10,12 @@ export function withoutSkills(
 ): readonly AgentCommand[] {
   return hide ? commands.filter((command) => command.kind !== "skill") : commands;
 }
+
+/* only slash hides skills */
+export function menuCommands(
+  kind: string | undefined,
+  commands: readonly AgentCommand[],
+  hide: boolean,
+): readonly AgentCommand[] {
+  return kind === "skill" ? commands : withoutSkills(commands, hide);
+}
