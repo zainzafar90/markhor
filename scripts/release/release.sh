@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #   scripts/release/release.sh [--publish]
 # needs: brew install zig cargo-zigbuild
+# publishing needs MARKHOR_UPDATE_KEY and MARKHOR_UPDATE_SIGNING_KEY (docs/mac.md)
 set -euo pipefail
 
 releases_repo="zainzafar90/markhor-releases"
@@ -30,6 +31,21 @@ stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
+
+update_key="${MARKHOR_UPDATE_KEY:-}"
+signing_key="${MARKHOR_UPDATE_SIGNING_KEY:-}"
+[[ "$publish" == false || ( -n "$update_key" && -n "$signing_key" ) ]] ||
+  fail "publishing needs MARKHOR_UPDATE_KEY and MARKHOR_UPDATE_SIGNING_KEY; see docs/mac.md"
+[[ -z "${MARKHOR_UPDATE_URL:-}" || "$MARKHOR_UPDATE_URL" == https://* ]] || fail "MARKHOR_UPDATE_URL must start with https://"
+if [[ -n "$update_key" ]]; then
+  key_text="$(printf '%s' "$update_key" | openssl base64 -d -A | openssl pkey -pubin -inform DER -noout -text)" ||
+    fail "MARKHOR_UPDATE_KEY is not a base64 public key"
+  [[ "$key_text" == *prime256v1* ]] || fail "MARKHOR_UPDATE_KEY is not a P-256 key"
+fi
+if [[ -n "$signing_key" ]]; then
+  [[ "$(openssl pkey -in "$signing_key" -pubout -outform DER | openssl base64 -A)" == "$update_key" ]] ||
+    fail "MARKHOR_UPDATE_SIGNING_KEY does not match MARKHOR_UPDATE_KEY"
+fi
 
 (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 
@@ -70,10 +86,15 @@ for arch in x86_64 aarch64; do
   pack "linux-$arch" "$target_dir/$arch-unknown-linux-musl/release/markhor" "${linux_files[@]}"
 done
 
+if [[ -n "$signing_key" ]]; then
+  deploy/release/update-sign.sh "$signing_key" "$out_dir"/markhor-*.tar.gz.sha256
+fi
+
 echo "built $version in $out_dir"
 [[ "$publish" == true ]] || exit 0
 
 gh release create "$version" "$out_dir"/markhor-*.tar.gz "$out_dir"/markhor-*.tar.gz.sha256 \
+  "$out_dir"/markhor-*.tar.gz.sha256.sig \
   --repo "$releases_repo" \
   --title "Markhor $version" \
   --notes "macOS (Apple silicon and Intel) and Linux (x86_64 and arm64). Built from $(git rev-parse --short HEAD).
