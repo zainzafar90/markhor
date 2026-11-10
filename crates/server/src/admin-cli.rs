@@ -8,6 +8,7 @@ use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
 use crate::acp::cli::{AcpCommand, run_acp};
 use crate::maintenance::cli::{CompactArgs, StatusArgs, run_compact, run_status};
 use crate::maintenance::doctor::{DoctorArgs, run_doctor};
+use crate::maintenance::list::{ChatsArgs, ProjectsArgs, run_chats, run_projects};
 use crate::maintenance::service::{ServiceCommand, run_service};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
@@ -40,6 +41,10 @@ pub enum AdminCommand {
     Compact(CompactArgs),
     #[command(about = "Check the data folder, store, disk and the tools Markhor uses; read only")]
     Doctor(DoctorArgs),
+    #[command(about = "List recent chats: id, title, agent and state; read only")]
+    Chats(ChatsArgs),
+    #[command(about = "List projects: id, name and folder; read only")]
+    Projects(ProjectsArgs),
     #[command(
         subcommand,
         about = "Status, start, stop or restart the background service"
@@ -103,6 +108,8 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Status(args) => run_status(args).map(|outcome| outcome.text),
         AdminCommand::Compact(args) => run_compact(args),
         AdminCommand::Doctor(args) => run_doctor(args).map(|outcome| outcome.text),
+        AdminCommand::Chats(args) => run_chats(args),
+        AdminCommand::Projects(args) => run_projects(args),
         AdminCommand::Service(command) => run_service(command).map(|outcome| outcome.text),
     }
 }

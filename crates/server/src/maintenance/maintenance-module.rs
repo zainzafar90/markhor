@@ -18,6 +18,10 @@ pub mod doctor_data;
 mod doctor_tests;
 #[path = "maintenance-doctor-tools.rs"]
 pub mod doctor_tools;
+#[path = "maintenance-list.rs"]
+pub mod list;
+#[path = "maintenance-list-text.rs"]
+pub mod list_text;
 #[path = "maintenance-listen.rs"]
 pub mod listen;
 #[path = "maintenance-service.rs"]

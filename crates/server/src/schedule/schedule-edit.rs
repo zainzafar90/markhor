@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use markhor_contract::ids::ScheduleTaskId;
 use markhor_contract::schedule_task::{ScheduleTaskView, SetScheduleEnabled, UpdateScheduleTask};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Transaction, params};
 
 use crate::adapter_select::Adapters;
 use crate::op_error::OpError;
@@ -117,15 +117,16 @@ pub async fn set_enabled(
         .await
 }
 
+/* runs go with the task */
+pub fn delete_in(tx: &Transaction<'_>, task_id: ScheduleTaskId) -> Result<(), OpError> {
+    let id = task_id.to_string();
+
+    tx.execute("DELETE FROM schedule_runs WHERE task_id = ?1", [&id])?;
+    tx.execute("DELETE FROM schedule_tasks WHERE task_id = ?1", [&id])?;
+
+    Ok(())
+}
+
 pub async fn delete_task(store: &Store, task_id: ScheduleTaskId) -> Result<(), OpError> {
-    store
-        .write(move |tx| {
-            let id = task_id.to_string();
-
-            tx.execute("DELETE FROM schedule_runs WHERE task_id = ?1", [&id])?;
-            tx.execute("DELETE FROM schedule_tasks WHERE task_id = ?1", [&id])?;
-
-            Ok(())
-        })
-        .await
+    store.write(move |tx| delete_in(tx, task_id)).await
 }
