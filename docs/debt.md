@@ -4,6 +4,10 @@ What is still open, one line per item, newest first. Closed items are removed; g
 Format: date opened, priority, area, then what is open. P1 means fix before deploy.
 A tag in parentheses at the end of a part says why it is still open: a decision for Zain with the recommended answer, a missing real device, emulator, live agent or VPS, a bench run, a contract change or a schema change. A part with no tag is plain work nobody has done yet. `(borrow from T3 Code: <file>)` marks open work that T3 Code (MIT) already solves; port it with a credit line in the matching NOTICE.md.
 
+- 2026-11-10 · P3 · **Wave 30 screens**: Composer code block previews, the sub-agent steps dialog, dragging a chat onto the composer, the Browser settings section and the theme colour family filter have not been viewed in a browser; chat rows are now draggable, so check the long-press menu on a phone.
+- 2026-11-10 · P3 · **Composer**: Code block previews under the draft are not syntax-highlighted (the highlighter is worker-only; route it through the file-highlight worker).
+- 2026-11-10 · P3 · **Sub-agents**: One sub-agent cannot be stopped on its own (needs a server route).
+- 2026-11-10 · P3 · **Preview browser**: Settings cover only the default width; link target, search engine, zoom, appearance and profiles have no preview code yet.
 - 2026-11-10 · P3 · **GitLab pull requests**: The checks and approvals fixes from wave 29 were not run against a live GitLab; they assume `glab mr view -F json` carries `head_pipeline` and that a tier without approvals answers 404.
 - 2026-11-10 · P3 · **Wave 29 screens**: The settle days row, archived bulk bar, schedules settings page and the desktop Check for Updates menu item have not been viewed in a browser or the app.
 - 2026-11-10 · P3 · **Archived chats**: Bulk unarchive sends one call per chat, all at once, with no cap (needs a batch route or a small limit).

@@ -45,10 +45,9 @@ Partial (47), by what is missing:
   usage limits beyond Claude and Codex; stop per sub-agent; completion push to the parent; PDF text extraction;
   OpenCode history import; wait tool for background commands; live guest share.
 - Git: GitLab actions and other hosts; probe of installed editors.
-- Shell: theme colour families and OpenVSX search; chat drag reorder; browser and secrets settings pages;
+- Shell: OpenVSX theme search; chat drag reorder; more browser settings; secrets settings page;
   channel artwork.
-- Chat: rendered code blocks in the composer; `#` pull request import; drag a chat in as context;
-  sub-agent stop and work dialog; canvas layout.
+- Chat: sub-agent stop; canvas layout.
 - Phone and desktop: math, diagrams and media in the transcript; share-in and more viewers; speech out; commit,
   push and branch on the phone; provider accounts; diff and terminal themes; schedules view; signed auto-update;
   screen capture permission.
