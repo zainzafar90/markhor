@@ -49,6 +49,12 @@ final class ChatCore: @unchecked Sendable {
     func sendQueuedNow(_ commandId: String, runId: String?) async throws {
         try await handle.sendQueuedNow(commandId: commandId, expectedRunId: runId)
     }
+    func suggestions(_ found: ComposerTrigger) async throws -> Suggestions {
+        try await handle.suggestions(found: found)
+    }
+    func editQueued(_ commandId: String, text: String) async throws {
+        try await handle.editQueued(commandId: commandId, text: text)
+    }
     func stop(runId: String?) async throws {
         guard let runId else {
             throw CoreError.Invalid(reason: "There is no run to stop.")

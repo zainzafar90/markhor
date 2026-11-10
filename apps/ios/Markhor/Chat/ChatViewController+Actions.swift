@@ -28,8 +28,26 @@ extension ChatViewController {
             resolveEdited: { [weak self] in self?.viewModel.resolveEdited($0) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
             openSettings: { [weak self] in self?.showSettings() },
-            setAside: { [weak self] in self?.setAsideSaved() }
+            setAside: { [weak self] in self?.setAsideSaved() },
+            suggest: { [weak self] in
+                guard let core = self?.viewModel.core else { return Suggestions(items: [], note: nil) }
+                return try await core.suggestions($0)
+            },
+            editQueued: { [weak self] in self?.editQueued($0) }
         )
+    }
+
+    func editQueued(_ message: QueuedMessage) {
+        let sheet = QueueEditSheet(
+            text: message.text,
+            save: { [weak self] in
+                self?.viewModel.editQueued(message.commandId, text: $0)
+                self?.dismissTop()
+            },
+            close: { [weak self] in self?.dismissTop() }
+        )
+
+        SheetPresenter.present(sheet, from: self, detents: [.medium(), .large()])
     }
 
     func setAsideSaved() {

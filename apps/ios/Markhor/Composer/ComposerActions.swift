@@ -11,4 +11,6 @@ struct ComposerActions {
     var sendNow: (String) -> Void
     var openSettings: () -> Void
     var setAside: () -> Void
+    var suggest: (ComposerTrigger) async throws -> Suggestions
+    var editQueued: (QueuedMessage) -> Void
 }

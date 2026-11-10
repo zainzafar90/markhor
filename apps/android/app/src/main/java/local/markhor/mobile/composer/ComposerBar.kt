@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import local.markhor.mobile.chat.ChatActions
 import local.markhor.mobile.chat.ChatModel
 import local.markhor.mobile.chat.ChatSheet
+import local.markhor.mobile.core.QueuedMessage
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SteerAvailability
@@ -45,6 +46,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val afterRun = quickReplyOffered(lastEnd, chat.header?.status)
     val stopId = state?.stopRunId
     val onSent = { haptics.play(Haptic.Allow) }
+    var editing by remember { mutableStateOf<QueuedMessage?>(null) }
+    val suggest = rememberSuggest(model.value, actions)
 
     LaunchedEffect(model.text) {
         delay(400)
@@ -52,7 +55,9 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit) }
+        ComposerSuggestions(suggest.result) { suggest.pick(it)?.let(model::change) }
+        editing?.let { ComposerQueueEdit(it, { editing = null }) { id, text -> model.editQueued(id, text) } }
+        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editing = it }) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 

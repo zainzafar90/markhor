@@ -124,6 +124,10 @@ extension ChatViewModel {
         run("send-now") { [core] in try await core.sendQueuedNow(commandId, runId: runId) }
     }
 
+    func editQueued(_ commandId: String, text: String) {
+        run("edit-queued") { [core] in try await core.editQueued(commandId, text: text) }
+    }
+
     func loadOlder() {
         guard !loadingOlder, core.hasOlder() else {
             return

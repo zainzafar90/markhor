@@ -5,6 +5,7 @@ final class ComposerQueueView: UIStackView {
     var resolve: (String, SendResolution) -> Void = { _, _ in }
     var sendNow: (String) -> Void = { _ in }
     var edit: (QueuedMessage) -> Void = { _ in }
+    var editQueued: (QueuedMessage) -> Void = { _ in }
 
     init() {
         super.init(frame: .zero)
@@ -37,6 +38,10 @@ final class ComposerQueueView: UIStackView {
 
         if message.state == .rejected {
             stack.addArrangedSubview(button("Edit") { [weak self] in self?.edit(message) })
+        }
+
+        if message.state == .queued {
+            stack.addArrangedSubview(button("Edit") { [weak self] in self?.editQueued(message) })
         }
 
         for action in message.resolutions {
