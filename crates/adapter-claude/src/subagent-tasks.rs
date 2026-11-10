@@ -15,7 +15,7 @@ const MAX_CHILD_TOOLS: usize = 512;
 const MAX_LABEL: usize = 80;
 
 /* the only sub-agent traffic the parent sees */
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SubagentTasks {
     open: HashSet<String>,
     /* running agent task ids; late progress cannot reopen */
