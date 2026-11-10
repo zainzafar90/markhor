@@ -1,4 +1,6 @@
-export type UndoEntry = { before: string; caret: number; after: string };
+export type TypingMark = { kind: "insert" | "delete"; end: number; at: number };
+
+export type UndoEntry = { before: string; caret: number; after: string; typing?: TypingMark };
 
 const LIMIT = 50;
 
