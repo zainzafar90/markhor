@@ -18,8 +18,9 @@ fn byte_at(text: &str, units: u32) -> usize {
 pub fn apply(text: &str, found: &ComposerTrigger, insert: &str) -> AppliedSuggestion {
     let start = byte_at(text, found.start);
     let end = byte_at(text, found.end).max(start);
-    let caret = u32::try_from(text[..start].encode_utf16().count() + insert.encode_utf16().count())
-        .unwrap_or(u32::MAX);
+    let inside = usize::from(insert.starts_with("@\"") && insert.ends_with('"'));
+    let units = text[..start].encode_utf16().count() + insert.encode_utf16().count() - inside;
+    let caret = u32::try_from(units).unwrap_or(u32::MAX);
 
     AppliedSuggestion {
         text: format!("{}{insert}{}", &text[..start], &text[end..]),
