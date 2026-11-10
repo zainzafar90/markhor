@@ -1,9 +1,13 @@
 use std::collections::HashMap;
+use std::future::Future;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use markhor_contract::ids::ScriptRunId;
+use markhor_contract::project_env::ProjectEnv;
 use tokio::sync::watch;
 
+use crate::op_error::OpError;
 use crate::scripts::output::OutputTail;
 use crate::scripts::process::{Ending, ScriptJob, spawn_script, status_of};
 use crate::scripts::run_row::{Finish, finish_run};
@@ -89,25 +93,42 @@ impl ScriptRunner {
         }
     }
 
+    fn halted(&self, stopped: &watch::Receiver<bool>) -> bool {
+        *stopped.borrow() || *self.shutdown.borrow()
+    }
+
     async fn run(self, mut job: ScriptJob, stopped: watch::Receiver<bool>) {
         let run_id = job.run_id;
         let mut tail = OutputTail::default();
+        let begun = Instant::now();
+        let found = match self.halted(&stopped) {
+            true => Err(Ending::Stopped),
+            false => {
+                let lookup = project_env(&job.project_root);
 
-        let ending = if *self.shutdown.borrow() {
-            Ending::Stopped
-        } else {
-            match project_env(&job.project_root).await {
-                Ok(env) => {
-                    tail.hide(env.hidden());
-                    job.env = env;
-                    self.start(&job, &mut tail, stopped).await
-                }
-                Err(error) => {
-                    tail.note(&error.to_string());
-                    Ending::NotStarted
+                lookup_env(lookup, stopped.clone(), self.shutdown.clone(), job.timeout).await
+            }
+        };
+
+        let ending = match found {
+            Err(ending) => ending,
+            Ok(Err(error)) => {
+                tail.note(&error.to_string());
+                Ending::NotStarted
+            }
+            Ok(Ok(env)) => {
+                tail.hide(env.hidden());
+                job.env = env;
+                job.timeout = job.timeout.saturating_sub(begun.elapsed());
+
+                match self.halted(&stopped) {
+                    true => Ending::Stopped,
+                    false => self.start(&job, &mut tail, stopped).await,
                 }
             }
         };
+
+        tail.finish();
 
         let (status, exit_code) = status_of(ending);
         let output = tail.text();
@@ -137,3 +158,23 @@ impl ScriptRunner {
         }
     }
 }
+
+/* stop, shutdown or deadline end a slow lookup */
+pub(super) async fn lookup_env(
+    lookup: impl Future<Output = Result<ProjectEnv, OpError>>,
+    mut stopped: watch::Receiver<bool>,
+    mut shutdown: watch::Receiver<bool>,
+    timeout: Duration,
+) -> Result<Result<ProjectEnv, OpError>, Ending> {
+    tokio::select! {
+        biased;
+        Ok(_) = stopped.wait_for(|stop| *stop) => Err(Ending::Stopped),
+        Ok(_) = shutdown.wait_for(|stop| *stop) => Err(Ending::Stopped),
+        () = tokio::time::sleep(timeout) => Err(Ending::TimedOut),
+        env = lookup => Ok(env),
+    }
+}
+
+#[cfg(test)]
+#[path = "script-lookup-tests.rs"]
+mod lookup_tests;
