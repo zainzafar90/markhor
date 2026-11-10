@@ -8,7 +8,7 @@ export type RouteBook = {
   used(origin: string): void;
 };
 
-/* any answer proves the address is reachable */
+/* headers prove reach; failed body demotes */
 export function routedFetch(book: RouteBook, inner: typeof fetch): typeof fetch {
   let timedOut: string | null = null;
 
@@ -28,7 +28,11 @@ export function routedFetch(book: RouteBook, inner: typeof fetch): typeof fetch 
 
         timedOut = null;
         book.used(origin);
-        return response;
+        return watchBody(response, () => {
+          if (init?.signal?.aborted !== true || isTimeout(init.signal)) {
+            timedOut = origin;
+          }
+        });
       } catch (error) {
         if (init?.signal?.aborted === true) {
           timedOut = isTimeout(init.signal) ? origin : timedOut;
@@ -53,4 +57,35 @@ function isTimeout(signal: AbortSignal): boolean {
   const reason: unknown = signal.reason;
 
   return reason instanceof Error && reason.name === "TimeoutError";
+}
+
+function watchBody(response: Response, onFail: () => void): Response {
+  if (response.body === null) {
+    return response;
+  }
+
+  const reader = response.body.getReader();
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const chunk = await reader.read();
+
+        if (chunk.done) {
+          controller.close();
+        } else {
+          controller.enqueue(chunk.value);
+        }
+      } catch (error) {
+        onFail();
+        controller.error(error);
+      }
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
 }

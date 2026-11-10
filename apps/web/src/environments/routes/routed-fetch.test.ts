@@ -91,3 +91,33 @@ test("a failed write is not replayed; the next request starts elsewhere", async 
   await run.fetch(`${A}/v1/send`, { method: "POST" });
   assert.deepEqual(run.calls, [`${B}/v1/send`]);
 });
+
+test("a body that fails after headers moves the next request elsewhere", async () => {
+  const calls: string[] = [];
+  const used: string[] = [];
+  const book: RouteBook = {
+    primary: A,
+    routes: () => [A, B],
+    last: () => used.at(-1),
+    used: (origin) => used.push(origin),
+  };
+  const inner = ((input: string) => {
+    calls.push(input);
+
+    const body = input.startsWith(A)
+      ? new ReadableStream({
+          start(controller) {
+            controller.error(new TypeError("body stalled"));
+          },
+        })
+      : "{}";
+
+    return Promise.resolve(new Response(body, { status: 200 }));
+  }) as unknown as typeof fetch;
+  const routed = routedFetch(book, inner);
+
+  await assert.rejects((await routed(`${A}/v1/one`)).text(), TypeError);
+  calls.length = 0;
+  assert.equal(await (await routed(`${A}/v1/two`)).text(), "{}");
+  assert.deepEqual(calls, [`${B}/v1/two`]);
+});
