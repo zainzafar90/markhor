@@ -108,3 +108,18 @@ fn an_unreported_head_pipeline_leaves_checks_unknown() {
         None
     );
 }
+
+#[test]
+fn a_named_pipeline_from_an_older_head_leaves_checks_unknown() {
+    let stale = r#"[{"id":9,"project_id":3,"ref":"feature","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]"#;
+    let merged = r#"[{"id":9,"project_id":3,"ref":"refs/merge-requests/4/merge","sha":"cccccccccccccccccccccccccccccccccccccccc"}]"#;
+
+    assert_eq!(
+        confirmed_pipeline(stale, HEAD, MrPipeline::Id(9)).unwrap(),
+        None
+    );
+    assert_eq!(
+        confirmed_pipeline(merged, HEAD, MrPipeline::Id(9)).unwrap(),
+        Some((9, Some(3)))
+    );
+}

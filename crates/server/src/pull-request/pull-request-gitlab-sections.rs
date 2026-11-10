@@ -56,6 +56,24 @@ pub struct Pipeline {
     pub project_id: Option<u64>,
     #[serde(default)]
     sha: Option<String>,
+    #[serde(default, rename = "ref")]
+    git_ref: Option<String>,
+}
+
+impl Pipeline {
+    /* merged-result and train refs carry a temporary commit */
+    pub fn is_stale_for(&self, head: &str) -> bool {
+        let temporary = self.git_ref.as_deref().is_none_or(|git_ref| {
+            git_ref.starts_with("refs/merge-requests/")
+                && (git_ref.ends_with("/merge") || git_ref.ends_with("/train"))
+        });
+        let current = self
+            .sha
+            .as_deref()
+            .is_some_and(|sha| sha.eq_ignore_ascii_case(head));
+
+        !current && !temporary
+    }
 }
 
 /* newest only; sha match */
