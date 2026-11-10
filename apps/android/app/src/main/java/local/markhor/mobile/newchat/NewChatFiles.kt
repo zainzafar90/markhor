@@ -21,6 +21,9 @@ class NewChatFiles {
     /* the chat the files were uploaded into */
     var home: StagedHome? = null
 
+    /* a chip removed mid-Start must not return */
+    private val removed = mutableSetOf<String>()
+
     val readyIds: List<String> get() = staged.mapNotNull { it.id }
 
     val uploading: Boolean get() = staged.any { it.id == null && !it.failed }
@@ -57,12 +60,13 @@ class NewChatFiles {
 
     /* chips return for ids a failed send held; newer ones stay */
     fun restore(ids: List<String>) {
-        val have = readyIds.toSet()
+        val skip = readyIds.toSet() + removed
 
-        ids.filter { it !in have }.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
+        ids.filter { it !in skip }.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
     }
 
     fun remove(item: Staged) {
         staged.remove(item)
+        item.id?.let(removed::add)
     }
 }

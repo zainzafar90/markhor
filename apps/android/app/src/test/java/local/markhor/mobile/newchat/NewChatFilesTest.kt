@@ -76,6 +76,18 @@ class NewChatFilesTest {
     }
 
     @Test
+    fun aChipRemovedWhileStartWaitedDoesNotComeBack() {
+        val files = NewChatFiles()
+        val chip = Staged(1, "a.png", "f1")
+
+        files.stage(chip)
+        files.remove(chip)
+        files.restore(listOf("f1", "f2"))
+
+        assertEquals(listOf("f2"), files.readyIds)
+    }
+
+    @Test
     fun aFailedSendKeepsAFileThatFinishedWhileItWaited() {
         val files = NewChatFiles()
 
