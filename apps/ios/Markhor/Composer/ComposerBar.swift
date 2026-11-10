@@ -9,6 +9,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let noticeLabel = UILabel()
     let setAside = UIButton(type: .system)
     let strip = ComposerStagedStrip()
+    let mentions = ComposerMentionStrip()
     let quick = ComposerQuickRow()
     let surface = UIView()
     let fieldRow = UIStackView()
@@ -62,6 +63,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         noticeLabel.isHidden = noticeLabel.text == nil
         setAside.isHidden = !next.savedUnreadable
         strip.show(staged)
+        mentions.show(text: text)
         model.show(agent: settings.agent, title: settings.modelLabel, enabled: settings.canChange)
         pickMode(next)
         field.placeholderText = placeholder(next)
@@ -71,6 +73,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         dictation.stop(message: nil)
         field.refresh()
+        mentions.show(text: textView.text)
         actions.edit(textView.text)
     }
 
@@ -152,6 +155,18 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         queue.edit = { [weak self] in self?.edit($0) }
         queue.editQueued = { [weak self] in self?.actions.editQueued($0) }
+        mentions.remove = { [weak self] path in
+            guard let self else {
+                return
+            }
+
+            let text = removeMention(text: field.text ?? "", path: path)
+
+            field.text = text
+            field.refresh()
+            mentions.show(text: text)
+            actions.edit(text)
+        }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in

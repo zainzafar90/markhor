@@ -21,6 +21,7 @@ import local.markhor.mobile.chat.ChatActions
 import local.markhor.mobile.chat.ChatModel
 import local.markhor.mobile.chat.ChatSheet
 import local.markhor.mobile.core.RowBody
+import local.markhor.mobile.core.mentionChips
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SteerAvailability
 import local.markhor.mobile.design.Design
@@ -41,6 +42,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val running = state?.running == true
     val picked = chosenMode(model, state)
     val hasContent = model.text.isNotBlank() || model.readyIds.isNotEmpty()
+    val hasMentions = remember(model.text) { mentionChips(model.text).isNotEmpty() }
     val expanded = composerExpanded(focused, model.text, model.staged.size)
     val lastEnd = (chat.keys.lastOrNull()?.let { chat.row(it)?.body } as? RowBody.RunEnd)?.kind
     val afterRun = quickReplyOffered(lastEnd, chat.header?.status)
@@ -81,6 +83,10 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
             top = {
                 if (quickChipsVisible(focused, model.text, model.staged.size, running, afterRun)) {
                     ComposerQuickChips(model, state, onSent)
+                }
+
+                if (hasMentions) {
+                    ComposerMentionRow(model)
                 }
 
                 if (model.staged.isNotEmpty()) {

@@ -18,7 +18,7 @@ extension ComposerBar {
         bottomRow.isHidden = true
         quick.isHidden = true
 
-        let inner = UIStackView(arrangedSubviews: [quick, fieldRow, strip, bottomRow])
+        let inner = UIStackView(arrangedSubviews: [quick, fieldRow, mentions, strip, bottomRow])
 
         inner.axis = .vertical
         inner.spacing = 4
