@@ -45,3 +45,39 @@ export function isUndoKey(event: {
     !event.altKey
   );
 }
+
+/* only while text matches the undone state */
+export function popRedoFor(
+  stack: UndoEntry[],
+  current: string,
+): { stack: UndoEntry[]; entry: UndoEntry } | null {
+  const entry = stack[stack.length - 1];
+
+  if (!entry || entry.before !== current) {
+    return null;
+  }
+
+  return { stack: stack.slice(0, -1), entry };
+}
+
+export function pushRedo(stack: UndoEntry[], entry: UndoEntry): UndoEntry[] {
+  return [...stack, entry].slice(-LIMIT);
+}
+
+type KeyEvent = Parameters<typeof isUndoKey>[0];
+
+export function isRedoKey(event: KeyEvent, platform: string): boolean {
+  const key = event.key.toLowerCase();
+
+  if (event.altKey) {
+    return false;
+  }
+
+  if (key === "z") {
+    return (event.metaKey || event.ctrlKey) && event.shiftKey;
+  }
+
+  return (
+    key === "y" && event.ctrlKey && !event.metaKey && !event.shiftKey && !/mac/i.test(platform)
+  );
+}
