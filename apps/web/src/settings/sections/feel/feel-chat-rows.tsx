@@ -1,5 +1,10 @@
 import type { ReactElement } from "react";
 
+import {
+  EFFORT_DISPLAYS,
+  effortDisplaySetting,
+  type EffortDisplay,
+} from "../../../feel/effort/feel-effort-display.ts";
 import { SEND_KEYS, sendKeySetting, type SendKey } from "../../../feel/feel-send-key.ts";
 import {
   TIMESTAMP_FORMATS,
@@ -29,6 +34,13 @@ const TOOL_LABELS: Record<ToolDisplay, string> = {
   all: "Show all",
   "hide-successful": "Hide successful",
   "hide-all": "Hide all",
+  zen: "Zen",
+};
+
+const EFFORT_LABELS: Record<EffortDisplay, string> = {
+  gauge: "Gauge",
+  label: "Label",
+  bars: "Bars",
 };
 
 function choicesOf<T extends string>(
@@ -76,7 +88,7 @@ export function ToolDisplayRow(): ReactElement {
   return (
     <SettingsRow
       title="Tool calls"
-      note="Failed calls and plans always show. Running calls hide only with Hide all."
+      note="Failed calls and plans always show. Zen also keeps only the last reply of each run."
     >
       <SettingsSelect
         label="Tool calls"
@@ -85,6 +97,23 @@ export function ToolDisplayRow(): ReactElement {
         onChange={(next) => {
           if (!toolDisplaySetting.set(next)) {
             console.warn("markhor: tool call setting not saved");
+          }
+        }}
+      />
+    </SettingsRow>
+  );
+}
+
+export function EffortDisplayRow(): ReactElement {
+  return (
+    <SettingsRow title="Effort display" note="How the model button shows the effort level.">
+      <SettingsSelect
+        label="Effort display"
+        value={effortDisplaySetting.use()}
+        choices={choicesOf(EFFORT_DISPLAYS, EFFORT_LABELS)}
+        onChange={(next) => {
+          if (!effortDisplaySetting.set(next)) {
+            console.warn("markhor: effort display not saved");
           }
         }}
       />

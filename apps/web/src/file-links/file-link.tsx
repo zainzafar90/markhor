@@ -1,7 +1,9 @@
-import { use, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { use, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 
 import type { FileRef } from "./file-link-scan.ts";
 import { FileLinksContext } from "./file-links-context.ts";
+import { Menu } from "../ui/menu.tsx";
+import { openInItems } from "./open-in/open-in-items.ts";
 import { isTouchOnly } from "./touch-device.ts";
 
 function modifierName(): string {
@@ -20,6 +22,8 @@ export function FileLink(props: {
   children: ReactNode;
 }): ReactElement {
   const links = use(FileLinksContext);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false);
   const { fileRef } = props;
 
   if (links === null) {
@@ -36,15 +40,39 @@ export function FileLink(props: {
     }
   }
 
+  /* touch has no right click; keep native menu */
+  function onContextMenu(event: MouseEvent): void {
+    if (!isTouchOnly()) {
+      event.preventDefault();
+      setMenu(true);
+    }
+  }
+
   return (
-    <button
-      type="button"
-      className={props.className ? `file-link ${props.className}` : "file-link"}
-      title={hint(fileRef)}
-      {...links.prefetch(fileRef)}
-      onClick={onClick}
-    >
-      {props.children}
-    </button>
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        className={props.className ? `file-link ${props.className}` : "file-link"}
+        title={hint(fileRef)}
+        {...links.prefetch(fileRef)}
+        onClick={onClick}
+        onContextMenu={onContextMenu}
+      >
+        {props.children}
+      </button>
+      {menu && (
+        <Menu
+          label={`Open ${fileRef.path} in`}
+          items={openInItems({
+            viewer: () => links?.openViewer(fileRef),
+            editor: (editor) => links?.openEditor(fileRef, editor),
+          })}
+          anchor={anchor}
+          align="start"
+          onClose={() => setMenu(false)}
+        />
+      )}
+    </>
   );
 }

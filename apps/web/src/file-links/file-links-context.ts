@@ -4,6 +4,7 @@ import type { ApiResult } from "../api/api-result.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
 import type { MediaRead } from "../media/media-api.ts";
+import type { EditorId } from "./editor-url.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
 /* null outside an open chat: plain text */
@@ -20,7 +21,8 @@ export type FileLinks = {
   readMedia?: MediaRead;
   prefetch(ref: FileRef): PrefetchHandlers;
   openViewer(ref: FileRef): void;
-  openEditor(ref: FileRef): void;
+  /* editor: this open only */
+  openEditor(ref: FileRef, editor?: EditorId): void;
 };
 
 export const FileLinksContext = createContext<FileLinks | null>(null);

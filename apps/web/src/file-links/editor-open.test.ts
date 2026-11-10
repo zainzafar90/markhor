@@ -73,6 +73,14 @@ test("a local chat opens VS Code at the line after the file check", async () => 
   assert.deepEqual(opened, ["vscode://file/Users/me/app/src/a.ts:12:5"]);
 });
 
+test("a picked editor beats the saved one", async () => {
+  const { input, opened } = setup({ editor: "zed", storage: memory({ "markhor.editor": "none" }) });
+
+  assert.equal(await openFileInEditor(input), null);
+  assert.equal(opened.length, 1);
+  assert.match(opened[0] ?? "", /^zed:/);
+});
+
 test("a chat on another server opens over ssh with the line kept", async () => {
   const { input, opened } = setup({
     envKey: "http://vps.example.com:7420",
