@@ -24,7 +24,7 @@ import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 
 @Composable
-fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit, showBack: Boolean = true, onChanges: (() -> Unit)? = null) {
+fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit, showBack: Boolean = true, onChanges: (() -> Unit)? = null, onFiles: (() -> Unit)? = null) {
     val colors = Design.colors
 
     Column(Modifier.fillMaxWidth().background(colors.ground)) {
@@ -41,7 +41,7 @@ fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit, show
             }
 
             if (header != null) {
-                HeaderTrailing(header, onStop, onChanges)
+                HeaderTrailing(header, onStop, onChanges, onFiles)
             }
         }
 
@@ -57,11 +57,12 @@ fun subtitle(header: ChatHeader): String =
     listOfNotNull(header.projectName, agentLabel(header.agent)).joinToString(" · ")
 
 @Composable
-private fun HeaderTrailing(header: ChatHeader, onStop: () -> Unit, onChanges: (() -> Unit)?) {
+private fun HeaderTrailing(header: ChatHeader, onStop: () -> Unit, onChanges: (() -> Unit)?, onFiles: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         StatusRing(header.status, null, false, Design.colors.ground)
         header.contextPercent?.let { ChatContextRing(it.toInt()) }
 
+        onFiles?.let { IconTap(Icon.Folder, "Files", it) }
         onChanges?.let { IconTap(Icon.GitBranch, "Changes", it) }
 
         if (header.running && header.stopAvailable) {

@@ -11,6 +11,8 @@ mod demo;
 mod diff;
 #[path = "ffi/ffi-module.rs"]
 mod ffi;
+#[path = "files/files-module.rs"]
+mod files;
 #[path = "fleet/fleet-module.rs"]
 mod fleet;
 #[path = "inbox/inbox-module.rs"]
@@ -50,6 +52,7 @@ pub use ffi::ffi_records_settings::*;
 pub use ffi::ffi_traits::{
     ChatListener, ClientListener, CredentialVault, VaultError, VaultFactory,
 };
+pub use files::files_view::{FileBody, FileEntry, FileView, FolderView};
 pub use rich::rich_model::*;
 
 #[uniffi::export]

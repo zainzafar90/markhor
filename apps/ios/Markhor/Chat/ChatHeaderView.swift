@@ -5,6 +5,7 @@ final class ChatHeaderView: UIView {
     let back = UIButton(type: .system)
     let stop = UIButton(type: .system)
     let changes = UIButton(type: .system)
+    let files = UIButton(type: .system)
     private let title = UILabel()
     private let subtitle = UILabel()
     private let ring = StatusRingView()
@@ -17,6 +18,8 @@ final class ChatHeaderView: UIView {
         back.accessibilityLabel = "Back"
         changes.setImage(LucideIcon.gitBranch.image, for: .normal)
         changes.accessibilityLabel = "Changes"
+        files.setImage(LucideIcon.folder.image, for: .normal)
+        files.accessibilityLabel = "Files"
         title.font = R4Font.ui(17, .semibold, style: .headline)
         subtitle.font = R4Font.ui(13, .regular, style: .footnote)
         [title, subtitle].forEach {
@@ -44,7 +47,7 @@ final class ChatHeaderView: UIView {
         text.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         let spacer = UIView()
-        let row = UIStackView(arrangedSubviews: [back, text, spacer, ring, context, changes, stop])
+        let row = UIStackView(arrangedSubviews: [back, text, spacer, ring, context, files, changes, stop])
 
         spacer.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
         spacer.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
@@ -54,6 +57,8 @@ final class ChatHeaderView: UIView {
         row.pin(to: self, top: 6, bottom: 6, side: 8)
         row.setCustomSpacing(4, after: back)
         back.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        files.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        files.heightAnchor.constraint(equalToConstant: 44).isActive = true
         changes.widthAnchor.constraint(equalToConstant: 44).isActive = true
         changes.heightAnchor.constraint(equalToConstant: 44).isActive = true
         back.heightAnchor.constraint(equalToConstant: 44).isActive = true
@@ -91,6 +96,7 @@ final class ChatHeaderView: UIView {
     private func recolor() {
         back.tintColor = .r4(\.text)
         changes.tintColor = .r4(\.text)
+        files.tintColor = .r4(\.text)
         title.textColor = .r4(\.text)
         subtitle.textColor = .r4(\.muted)
         stop.setTitleColor(.r4(\.failed), for: .normal)

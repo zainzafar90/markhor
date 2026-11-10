@@ -19,6 +19,7 @@ use crate::demo::demo_scenario::build;
 use crate::demo::demo_state::DemoState;
 use crate::diff::diff_demo::demo_diff;
 use crate::ffi::ffi_error::CoreError;
+use crate::files::files_demo::{demo_file, demo_files};
 use crate::session::session_clock::now_ms;
 use crate::wire::wire_request::{Method, Reply, Request};
 
@@ -64,7 +65,7 @@ fn body<T: DeserializeOwned>(request: &Request) -> Result<T, Rejection> {
     serde_json::from_str(text).map_err(|_| (ErrorCode::Invalid, "bad body"))
 }
 
-fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
+fn read(state: &DemoState, parts: &[&str], query: &str) -> Result<Reply, Rejection> {
     let environment_id = state.environment_id;
 
     match parts {
@@ -121,6 +122,14 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
             }))
         }
         ["v1", "conversations", id, "diff"] => Ok(reply(&demo_diff(environment_id, chat_id(id)?))),
+        ["v1", "conversations", _, "files"] => Ok(reply(&demo_files(environment_id))),
+        ["v1", "conversations", _, "file"] => {
+            let path = query.strip_prefix("path=").unwrap_or_default();
+
+            demo_file(environment_id, path)
+                .map(|file| reply(&file))
+                .ok_or((ErrorCode::NotFound, "no such file"))
+        }
         ["v1", "conversations", id, "turns"] => {
             let conversation_id = chat_id(id)?;
             let turns = state
@@ -175,7 +184,11 @@ impl DemoServer {
         let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
 
         let outcome = match request.method {
-            Method::Get => read(&state, &parts),
+            Method::Get => read(
+                &state,
+                &parts,
+                request.path.split_once('?').map_or("", |(_, q)| q),
+            ),
             Method::Post => write(&mut state, request, &parts),
             Method::Put => Err((ErrorCode::NotFound, "no such route")),
         };
