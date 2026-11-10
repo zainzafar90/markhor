@@ -59,7 +59,12 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
     }
 
     let text = unseen(&parts, turn.shown);
-    let (text, cut) = capped(text);
+    let (mut text, cut) = capped(text);
+
+    if cut {
+        text.push('…');
+    }
+
     let text = (!text.is_empty()).then_some(text);
     let note = if cut { CUT_NOTE } else { "" };
 

@@ -169,7 +169,10 @@ mod tests {
             panic!("expected completed");
         };
 
-        assert_eq!(text.map(|text| text.len()), Some(MAX_TEXT_BYTES));
+        let text = text.unwrap_or_default();
+
+        assert_eq!(text.len(), MAX_TEXT_BYTES + '…'.len_utf8());
+        assert!(text.ends_with('…'));
         assert!(evidence.contains("cut at 64 KiB"), "{evidence}");
 
         let Reconciled::Completed { evidence, .. } = short else {

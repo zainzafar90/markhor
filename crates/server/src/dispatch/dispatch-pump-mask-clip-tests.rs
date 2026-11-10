@@ -1,0 +1,66 @@
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::adapter::TurnEndStatus;
+
+use super::AgentMask;
+
+const SECRET: &str = "ghp_0123456789abcdef";
+
+fn shown(event: AdapterEvent) -> String {
+    let mut mask = AgentMask::new(&[SECRET.to_owned()]);
+
+    format!("{:?}", mask.event(event))
+}
+
+#[test]
+fn a_tool_input_cut_by_acp_hides_the_secret_start() {
+    let shown = shown(AdapterEvent::ToolCall {
+        tool_id: "t".into(),
+        name: "Bash".into(),
+        input: "{\"command\":\"echo ghp_0123\n… [truncated]".into(),
+    });
+
+    assert!(!shown.contains("ghp_0"), "{shown}");
+    assert!(shown.contains("***"), "{shown}");
+}
+
+#[test]
+fn a_tool_name_cut_with_an_ellipsis_hides_the_secret_start() {
+    let shown = shown(AdapterEvent::ToolCall {
+        tool_id: "t".into(),
+        name: "run ghp_01…".into(),
+        input: String::new(),
+    });
+
+    assert!(!shown.contains("ghp_0"), "{shown}");
+}
+
+#[test]
+fn a_tool_output_cut_by_cursor_hides_the_secret_start() {
+    let shown = shown(AdapterEvent::ToolResult {
+        tool_id: "t".into(),
+        output: "ok ghp_0123\n[output cut]".into(),
+        is_error: false,
+    });
+
+    assert!(!shown.contains("ghp_0"), "{shown}");
+}
+
+#[test]
+fn a_cut_end_error_hides_the_secret_start() {
+    let shown = shown(AdapterEvent::Ended {
+        status: TurnEndStatus::Failed,
+        error: Some("failed: ghp_01234…".into()),
+    });
+
+    assert!(!shown.contains("ghp_0"), "{shown}");
+}
+
+#[test]
+fn text_without_a_cut_mark_keeps_a_secret_like_tail() {
+    let shown = shown(AdapterEvent::Ended {
+        status: TurnEndStatus::Failed,
+        error: Some("failed: ghp_01234".into()),
+    });
+
+    assert!(shown.contains("ghp_01234"), "{shown}");
+}

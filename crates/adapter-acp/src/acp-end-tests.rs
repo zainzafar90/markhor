@@ -36,3 +36,11 @@ fn a_signed_out_end_sends_its_reason_before_the_end() {
     assert_eq!(events[0], AdapterEvent::EndReason(EndReason::SignedOut));
     assert!(matches!(events[1], AdapterEvent::Ended { .. }));
 }
+
+#[test]
+fn a_long_unrecognised_reason_is_cut_with_an_ellipsis() {
+    let error = end_for_stop(&"r".repeat(100)).error.unwrap_or_default();
+
+    assert!(error.ends_with('…'), "{error}");
+    assert!(error.len() < 160, "{error}");
+}

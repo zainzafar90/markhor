@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use super::{mask_json_text, with_json_forms};
+use super::{agent_secrets, mask_clipped, mask_json_text, with_json_forms};
 use crate::secrets::mask_stream::SecretMask;
 
 #[test]
@@ -27,4 +27,21 @@ fn nested_keys_and_values_are_masked_after_decoding() {
     let out: serde_json::Value = serde_json::from_str(&mask_json_text(&mask, &text)).unwrap();
 
     assert_eq!(out, json!({ "a": [{ "***": "x***" }] }));
+}
+
+#[test]
+fn a_secret_with_control_characters_is_masked_once_stripped() {
+    let mask = agent_secrets(&["ab\tcd\r".to_owned()]);
+
+    assert_eq!(mask.whole("x abcd y"), "x *** y");
+}
+
+#[test]
+fn a_cut_mark_masks_the_secret_start_before_it() {
+    let mask = SecretMask::new(&["s3cret".to_owned()], 1);
+    let mut cut = "echo s3c\n… [truncated]".to_owned();
+
+    mask_clipped(&mask, &mut cut);
+
+    assert_eq!(cut, "echo ***\n… [truncated]");
 }

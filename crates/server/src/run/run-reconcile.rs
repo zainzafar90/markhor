@@ -7,6 +7,7 @@ use tokio::sync::Notify;
 
 use crate::dispatch::recovering::Recovering;
 use crate::run::reconcile_apply::apply_reconciled;
+use crate::run::reconcile_mask::mask_recovered;
 use crate::run::reconcile_pending::PendingReconcile;
 use crate::store::handle::Store;
 
@@ -32,6 +33,7 @@ pub async fn reconcile_all(ctx: Reconciler, asked: Vec<Asked>) {
 async fn reconcile_one(ctx: &Reconciler, asked: Asked) {
     let scope = asked.pending.scope;
     let answer = ask(asked.adapter, asked.pending.request, ctx.timeout).await;
+    let answer = mask_recovered(&ctx.store, &scope, asked.pending.harness, answer).await;
 
     tracing::info!(
         run_id = %scope.run_id,

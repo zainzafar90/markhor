@@ -40,9 +40,15 @@ pub enum OpenError {
 pub fn describe(call: &str, error: &CallError) -> String {
     match error {
         CallError::Rpc(rpc) => {
-            let message: String = redact_line(&rpc.message).chars().take(300).collect();
+            let line = redact_line(&rpc.message);
+            let mut chars = line.chars();
+            let message: String = chars.by_ref().take(300).collect();
 
-            format!("{call} failed: {message} (code {})", rpc.code)
+            /* a cut message goes last */
+            match chars.next().is_some() {
+                true => format!("{call} failed (code {}): {message}…", rpc.code),
+                false => format!("{call} failed: {message} (code {})", rpc.code),
+            }
         }
         CallError::TimedOut => format!("{call} timed out"),
         CallError::Closed(Some(reason)) => format!("the agent closed during {call}: {reason}"),

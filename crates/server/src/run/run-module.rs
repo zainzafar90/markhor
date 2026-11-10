@@ -20,6 +20,8 @@ pub mod notice;
 pub mod reconcile;
 #[path = "run-reconcile-apply.rs"]
 pub mod reconcile_apply;
+#[path = "run-reconcile-mask.rs"]
+pub mod reconcile_mask;
 #[path = "run-reconcile-pending.rs"]
 pub mod reconcile_pending;
 #[path = "run-record.rs"]

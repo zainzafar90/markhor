@@ -129,7 +129,12 @@ fn agent_text(turn: &Value, shown: &str) -> Option<String> {
         .filter(|item| text_at(item, "/type") == "agentMessage")
         .map(|item| text_at(item, "/text"))
         .collect();
-    let text = clip(all.strip_prefix(shown).unwrap_or(&all));
+    let unseen = all.strip_prefix(shown).unwrap_or(&all);
+    let mut text = clip(unseen);
+
+    if text.len() < unseen.len() {
+        text.push('…');
+    }
 
     (!text.is_empty()).then_some(text)
 }

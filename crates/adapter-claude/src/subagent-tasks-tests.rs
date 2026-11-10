@@ -191,3 +191,11 @@ fn a_held_approval_keeps_its_subagent_into_the_next_turn() {
         Some("Find the flaky test")
     );
 }
+
+#[test]
+fn a_long_label_is_cut_with_an_ellipsis_the_server_can_see() {
+    use crate::subagent_tasks::clipped_label;
+
+    assert_eq!(clipped_label("short"), "short");
+    assert!(clipped_label(&"l".repeat(200)).ends_with('…'));
+}
