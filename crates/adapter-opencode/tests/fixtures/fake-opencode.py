@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import answer_ask, held, hold, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler, fork_session, interrupt_reply, prompt_reply  # noqa: E402
-from fake_shell import shell_output  # noqa: E402
+from fake_shell import shell_output, shell_step  # noqa: E402
 from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
 from fake_stream import drop, emit, lock, stall, subscribers  # noqa: E402
 
@@ -73,7 +73,7 @@ def busy(spec):
 
 def run(session):
     for step in scenario["events"]:
-        if inbox_step(step, session, emit):
+        if inbox_step(step, session, emit) or shell_step(step):
             continue
         if "emit" in step:
             data = fill(step.get("data", {}), session)

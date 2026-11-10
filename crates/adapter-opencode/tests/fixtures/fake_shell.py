@@ -1,10 +1,20 @@
 # GET /api/shell/:id/output for fake-opencode.py, conf "shell": {id, lines, step, delay}.
 # Line k shows `step` seconds after the first poll; ?cursor=N skips N bytes; 404 for other ids.
 # Reply shape recorded from opencode 2.2.1: {location, data: {output, cursor, size, truncated}}.
+import threading
 import time
 from urllib.parse import parse_qs, urlparse
 
 started = {}
+drained = threading.Event()
+
+
+def shell_step(step):
+    # {wait: shell_drained}: hold until a poll asked from the end of all output.
+    if step.get("wait") != "shell_drained":
+        return False
+    drained.wait(10)
+    return True
 
 
 def shell_output(conf, shell_id, path):
@@ -16,6 +26,8 @@ def shell_output(conf, shell_id, path):
     shown = int((time.time() - first) / spec.get("step", 0.3)) + 1
     text = "".join(f"{line}\n" for line in spec["lines"][:shown]).encode()
     cursor = int(parse_qs(urlparse(path).query).get("cursor", ["0"])[0])
+    if cursor >= len("".join(f"{line}\n" for line in spec["lines"]).encode()):
+        drained.set()
     return 200, {
         "location": {"directory": "/work"},
         "data": {
