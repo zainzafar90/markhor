@@ -92,7 +92,17 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
       return (
         <div className="diff-comment-slot" role="row">
           {extension ? (
-            extension.renderBox({ path, lines, ...picked, quote: range.quote, close })
+            extension.renderBox({
+              path,
+              lines,
+              ...picked,
+              quote: range.quote,
+              draft: draft.current,
+              onDraft: (text) => {
+                draft.current = text;
+              },
+              close,
+            })
           ) : (
             <ReplyCommentBox
               quote={range.quote}

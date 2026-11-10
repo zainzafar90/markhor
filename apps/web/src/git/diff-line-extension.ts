@@ -8,6 +8,8 @@ export type LineBoxInput = {
   anchor: number;
   head: number;
   quote: string;
+  draft: string;
+  onDraft(text: string): void;
   close(): void;
 };
 
