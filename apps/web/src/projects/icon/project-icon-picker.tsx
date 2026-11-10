@@ -38,8 +38,13 @@ export function ProjectIconPicker(props: { session: AppSession; projectId: strin
   const [saved, setSaved] = useState<Saved>({ kind: "idle" });
   const draft = edited ?? draftOf(current);
   const problem = problemOf(draft);
+  const saving = saved.kind === "saving";
 
   async function save(): Promise<void> {
+    if (saving) {
+      return;
+    }
+
     setSaved({ kind: "saving" });
 
     const result = await session.api.setProjectIcon(projectId, choiceOf(draft));
@@ -60,6 +65,7 @@ export function ProjectIconPicker(props: { session: AppSession; projectId: strin
   return (
     <fieldset
       className="reference-editor project-icon-picker"
+      disabled={saving}
       onKeyDown={(event) => {
         /* Enter saves the icon, not the project form */
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
@@ -100,10 +106,10 @@ export function ProjectIconPicker(props: { session: AppSession; projectId: strin
         <button
           type="button"
           className="button small"
-          disabled={problem !== null || saved.kind === "saving"}
+          disabled={problem !== null || saving}
           onClick={() => void save()}
         >
-          {saved.kind === "saving" ? "Saving…" : "Save icon"}
+          {saving ? "Saving…" : "Save icon"}
         </button>
       </div>
       {problem !== null && <p className="form-error">{problem}</p>}

@@ -2,7 +2,9 @@ import { useMemo, type ReactElement } from "react";
 
 import type { FileText } from "../../contract/workspace/folder-files-contract.ts";
 import { MarkdownText } from "../../markdown/blocks/markdown-text.tsx";
+import { FileLinksContext } from "../../file-links/file-links-context.ts";
 import { TruncationNote } from "../file-viewer-body.tsx";
+import { useFolderLinks } from "../file-viewer-markdown.tsx";
 import { mapNotebook, type NotebookCell, type NotebookOutput } from "./preview-notebook-map.ts";
 import "./file-preview.css";
 
@@ -44,8 +46,9 @@ function Cell(props: { cell: NotebookCell; slot: string }): ReactElement {
   );
 }
 
-export function FileNotebookView(props: { file: FileText }): ReactElement {
+export function FileNotebookView(props: { conversationId: string; file: FileText }): ReactElement {
   const { file } = props;
+  const links = useFolderLinks(props.conversationId, file.path, file.root_id);
   const result = useMemo(() => mapNotebook(file.text), [file.text]);
 
   if (file.truncated) {
@@ -80,9 +83,11 @@ export function FileNotebookView(props: { file: FileText }): ReactElement {
         aria-label={`Notebook ${file.path}`}
         tabIndex={0}
       >
-        {cells.map((cell, index) => (
-          <Cell key={index} cell={cell} slot={`nb:${file.path}:${index}`} />
-        ))}
+        <FileLinksContext value={links}>
+          {cells.map((cell, index) => (
+            <Cell key={index} cell={cell} slot={`nb:${file.path}:${index}`} />
+          ))}
+        </FileLinksContext>
       </div>
     </>
   );

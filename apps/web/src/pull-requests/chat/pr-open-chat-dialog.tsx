@@ -13,9 +13,11 @@ export function PrOpenChatDialog(props: {
   onClose(): void;
 }): ReactElement {
   const plan = openChatPlan(props.header);
+  /* closing mid-open would still select the new chat */
+  const close = props.opening ? () => undefined : props.onClose;
 
   return (
-    <ModalDialog title={plan.title} onClose={props.onClose}>
+    <ModalDialog title={plan.title} onClose={close}>
       <ul>
         {plan.facts.map((fact) => (
           <li key={fact}>{fact}</li>
@@ -29,7 +31,7 @@ export function PrOpenChatDialog(props: {
         </p>
       )}
       <div className="modal-actions">
-        <button type="button" className="button" onClick={props.onClose}>
+        <button type="button" className="button" disabled={props.opening} onClick={close}>
           Cancel
         </button>
         <button

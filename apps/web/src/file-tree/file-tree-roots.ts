@@ -1,5 +1,6 @@
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
+import { mentionPath } from "../files/file-actions.ts";
 
 export type TreeRoot = { id: RootId; label: string; readOnly: boolean };
 
@@ -18,4 +19,9 @@ export function treeRoots(references: readonly ReferenceDir[]): TreeRoot[] {
   }
 
   return roots;
+}
+
+/* null: a reference root not yet known */
+export function treeMention(root: string | null, rootId: RootId, path: string): string | null {
+  return rootId !== null && root === null ? null : mentionPath(root, rootId, path);
 }

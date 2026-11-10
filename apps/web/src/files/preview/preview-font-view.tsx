@@ -28,10 +28,9 @@ function useFontFace(blob: Blob): Loaded | null {
       .arrayBuffer()
       .then((bytes) => new FontFace(family, bytes).load())
       .then((ready) => {
-        face = ready;
-        document.fonts.add(ready);
-
         if (live) {
+          face = ready;
+          document.fonts.add(ready);
           setLoaded({ blob, family });
         }
       })

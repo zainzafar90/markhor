@@ -13,6 +13,7 @@ import {
   type PanelState,
   type RightPane,
 } from "./panel-memory.ts";
+import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { usePanelTabHotkeys } from "./panel-tabs/use-panel-tab-hotkeys.ts";
 import type { PanelWidth } from "./use-shell-width.ts";
@@ -103,7 +104,14 @@ export function usePanelState(width: PanelWidth): PanelControls {
     forget(tab);
     apply({ close: tab });
   };
-  const toggleTab = (tab: PanelTab): void => (pane === tab ? closeTab(tab) : openTab(tab));
+  const toggleNow = (tab: PanelTab): void => (pane === tab ? closeTab(tab) : openTab(tab));
+  const toggleTab = (tab: PanelTab): void => {
+    if (pane === "files") {
+      void askToLeave().then((leave) => leave && toggleNow(tab));
+    } else {
+      toggleNow(tab);
+    }
+  };
 
   usePanelTabHotkeys(width === "phone" ? null : toggleTab);
 

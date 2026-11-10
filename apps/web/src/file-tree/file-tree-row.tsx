@@ -21,6 +21,8 @@ export type RowProps = {
   dot: boolean;
   link: boolean;
   hover: PrefetchHandlers | null;
+  /* null: no mentionable name yet */
+  mention(path: string): string | null;
   onPick(index: number): void;
   onMenu(node: TreeNode, anchor: HTMLElement): void;
 };
@@ -47,7 +49,15 @@ export function FileTreeRow(props: RowProps): ReactElement {
       data-kind={node.kind}
       className="file-tree-row"
       draggable
-      onDragStart={(event) => writeMentionDrag(event.dataTransfer, node.path, node.kind === "dir")}
+      onDragStart={(event) => {
+        const path = props.mention(node.path);
+
+        if (path === null) {
+          event.preventDefault();
+        } else {
+          writeMentionDrag(event.dataTransfer, path, node.kind);
+        }
+      }}
       style={{
         height: props.height,
         transform: `translateY(${props.top}px)`,

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { apiValue } from "../../api/api-value.ts";
+import type { AppSession } from "../../app/app-session.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import { useImageSource } from "../../files/use-image-source.ts";
 import { monogram, projectColor } from "./deck-project-colors.ts";
@@ -9,8 +10,9 @@ import { monogram, projectColor } from "./deck-project-colors.ts";
 const ICON_FRESH_MS = 5 * 60_000;
 
 /* null: no icon, or not loaded yet */
-export function useProjectIconUrl(projectId: string | null): string | null {
-  const session = useAppSession();
+export function useProjectIconUrl(projectId: string | null, server?: AppSession): string | null {
+  const own = useAppSession();
+  const session = server ?? own;
   const query = useQuery({
     queryKey: ["project-icon", session.environment.key, projectId],
     queryFn: () => apiValue(session, session.api.readProjectIcon(projectId ?? "")),

@@ -15,9 +15,9 @@ export function safeMentionPath(path: string): string | null {
   return bare.split("/").some((part) => part === ".." || part === "." || part === "") ? null : path;
 }
 
-export function writeMentionDrag(data: DataTransfer, path: string, folder: boolean): void {
+export function writeMentionDrag(data: DataTransfer, path: string, kind: "file" | "dir"): void {
   data.effectAllowed = "copy";
-  data.setData(MENTION_DRAG_TYPE, folder ? `${path}/` : path);
+  data.setData(MENTION_DRAG_TYPE, kind === "dir" ? `${path}/` : path);
 }
 
 export function carriesMention(data: DataTransfer | null): boolean {

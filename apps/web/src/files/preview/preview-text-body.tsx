@@ -26,7 +26,7 @@ export function FileTextBody(props: {
   }
 
   if (!props.source && kind === "notebook") {
-    return <FileNotebookView file={file} />;
+    return <FileNotebookView conversationId={props.conversationId} file={file} />;
   }
 
   return <FileBody file={file} line={props.line} endLine={props.endLine} />;
