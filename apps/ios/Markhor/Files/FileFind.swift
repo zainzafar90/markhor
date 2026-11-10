@@ -35,7 +35,7 @@ enum FileFind {
 
     static let first = 0
 
-    /* x aligns the match start's fraction of the line with the viewport's */
+    /* x is the match's fraction along its line */
     static func anchor(for match: FindMatch, lines: [String]) -> UnitPoint {
         guard lines.indices.contains(match.line), !lines[match.line].isEmpty else {
             return .center
