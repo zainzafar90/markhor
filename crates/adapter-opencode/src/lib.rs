@@ -128,6 +128,13 @@ mod session_api;
 mod session_busy;
 #[path = "session-fork.rs"]
 mod session_fork;
+#[path = "session-sql.rs"]
+mod session_sql;
+#[path = "session-store.rs"]
+mod session_store;
+#[cfg(test)]
+#[path = "session-store-tests.rs"]
+mod session_store_tests;
 #[path = "opencode-setup.rs"]
 mod setup;
 #[path = "shell-live.rs"]
@@ -156,4 +163,5 @@ mod wire;
 pub use adapter::{OpenCodeAdapter, Timeouts};
 pub use launch::BINARY_ENV;
 pub use prompt_id::prompt_message_id;
+pub use session_store::{OpenCodeSessions, is_session_id};
 pub use ready::{MINIMUM as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};

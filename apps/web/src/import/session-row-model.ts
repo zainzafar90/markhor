@@ -3,7 +3,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 
 /* the agents whose session files Markhor reads */
-const IMPORTABLE: readonly Harness[] = ["claude", "codex"];
+const IMPORTABLE: readonly Harness[] = ["claude", "codex", "opencode"];
 
 type RowState =
   | { kind: "ready" }

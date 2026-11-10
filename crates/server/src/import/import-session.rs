@@ -1,4 +1,6 @@
 use markhor_adapter_fake::Point;
+use markhor_adapter_opencode::is_session_id;
+use markhor_contract::harness::Harness;
 use markhor_contract::ids::ProjectId;
 use markhor_contract::session_import::{ImportSession, SessionImportedReply};
 use markhor_contract::session_store::is_uuid;
@@ -17,12 +19,7 @@ pub async fn import_session(
     project_id: ProjectId,
     mut body: ImportSession,
 ) -> Result<SessionImportedReply, OpError> {
-    if !is_uuid(&body.native_session_id.0) {
-        return Err(OpError::invalid("session ids are UUIDs"));
-    }
-
-    /* one identity per session, whatever the casing */
-    body.native_session_id.0.make_ascii_lowercase();
+    normalise_id(body.harness, &mut body.native_session_id.0)?;
 
     let meta = app.store.meta();
     let lookup = body.clone();
@@ -77,4 +74,24 @@ pub async fn import_session(
     );
 
     Ok(reply)
+}
+
+fn normalise_id(harness: Harness, id: &mut str) -> Result<(), OpError> {
+    if harness == Harness::Opencode {
+        /* ids are case-sensitive */
+        return if is_session_id(id) {
+            Ok(())
+        } else {
+            Err(OpError::invalid("not an OpenCode session id"))
+        };
+    }
+
+    if !is_uuid(id) {
+        return Err(OpError::invalid("session ids are UUIDs"));
+    }
+
+    /* one identity per session, whatever the casing */
+    id.make_ascii_lowercase();
+
+    Ok(())
 }
