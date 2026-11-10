@@ -36,19 +36,22 @@ Open (15): MCP apps; schedule webhooks; stash and rebase actions; Git host sign-
 (T3 lacks both); rich-text composer; HTML render of replies; Live Activities and widgets; desktop packaging beyond
 macOS; token binding; guest links; password-manager secrets; agent credential isolation; managed policy.
 
+Wave 29 closed these gaps (row counts above not recounted): pull request author and reference filters (already
+built), settle days, bulk unarchive, schedules settings page, Check for Updates menu.
+
 Partial (47), by what is missing:
 
 - Agents: first-class Grok, Kiro, Muse and Fx; context-window variants; Cursor steer and fork; in-app agent sign-in;
   usage limits beyond Claude and Codex; stop per sub-agent; completion push to the parent; PDF text extraction;
   OpenCode history import; wait tool for background commands; live guest share.
-- Git: GitLab actions and other hosts; author and reference filters; probe of installed editors.
-- Shell: theme colour families and OpenVSX search; settle days;
-  chat drag reorder and bulk unarchive; browser, secrets and schedule settings pages; channel artwork.
+- Git: GitLab actions and other hosts; probe of installed editors.
+- Shell: theme colour families and OpenVSX search; chat drag reorder; browser and secrets settings pages;
+  channel artwork.
 - Chat: rendered code blocks in the composer; `#` pull request import; drag a chat in as context;
   sub-agent stop and work dialog; canvas layout.
 - Phone and desktop: math, diagrams and media in the transcript; share-in and more viewers; speech out; commit,
   push and branch on the phone; provider accounts; diff and terminal themes; schedules view; signed auto-update;
-  Check for Updates menu; screen capture permission.
+  screen capture permission.
 - Remote and ops: route preflight; merged projects across machines; per-call peer scope; Windows install and channel
   pinning; more CLI commands; update rollback; OS sandbox; general outbound filter; inbound webhooks.
 
