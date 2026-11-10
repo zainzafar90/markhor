@@ -11,6 +11,7 @@ import type { SettingsScope } from "./settings-scope.ts";
 import { SettingsNav } from "./settings-nav.tsx";
 import { SettingsPreview } from "./preview/settings-preview.tsx";
 import { SettingsRestoreDialog } from "./restore/settings-restore-dialog.tsx";
+import { storageNotice } from "./scope/settings-storage-notice.ts";
 import { SettingsSectionBody } from "./settings-section-body.tsx";
 import { hasPreview, sectionOf, type SettingsSectionId } from "./settings-sections.ts";
 import { useSettingsEscape } from "./use-settings-escape.ts";
@@ -27,6 +28,7 @@ export function SettingsView(props: Props): ReactElement {
   const phone = useDrawerScope() === "phone";
   const shown = phone && section === null ? "list" : "page";
   const active = sectionOf(section);
+  const notice = storageNotice(active.id, scope);
   /* null: closed; "all" or the open section */
   const [restoring, setRestoring] = useState<SettingsSectionId | "all" | null>(null);
   /* bumps remount the section so rows re-read */
@@ -74,6 +76,7 @@ export function SettingsView(props: Props): ReactElement {
               )}
             </div>
             <p className="settings-about">{active.about}</p>
+            {notice !== null && <p className="settings-about">{notice}</p>}
           </header>
           {hasPreview(active.id) && <SettingsPreview />}
           <SettingsSectionBody key={`${active.id}:${restored}`} id={active.id} scope={scope} />
