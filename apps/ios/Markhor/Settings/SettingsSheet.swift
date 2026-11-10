@@ -35,6 +35,8 @@ struct SettingsSheet: View {
                         RowDivider()
                         SettingsRow(label: "Core", value: coreVersion())
                         RowDivider()
+                        SettingsSupportRows(app: appVersion)
+                        RowDivider()
                         NavigationLink { LicencesView() } label: {
                             HStack {
                                 Text("Licences").font(.r4(16))
