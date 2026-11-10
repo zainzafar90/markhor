@@ -113,8 +113,14 @@ function readWrite(value: unknown, path: string): PrWrite {
     }
     case "reviewers": {
       const people = only(["logins", "on"]);
+      const teams = people.raw("team_slugs") === undefined ? [] : readNames(people, "team_slugs");
 
-      return { kind, logins: readNames(people, "logins"), on: people.bool("on") };
+      return {
+        kind,
+        logins: readNames(people, "logins"),
+        ...(teams.length > 0 && { team_slugs: teams }),
+        on: people.bool("on"),
+      };
     }
     case "auto_merge": {
       const auto = only(["enabled", "method"]);

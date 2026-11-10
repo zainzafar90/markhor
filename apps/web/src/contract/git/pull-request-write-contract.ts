@@ -57,7 +57,7 @@ export type PrWrite =
   | { kind: "reaction"; subject: PrReactionSubject; content: PrReaction; on: boolean }
   | { kind: "edit_comment"; comment_id: string; body: string }
   | { kind: "labels"; add: string[]; remove: string[] }
-  | { kind: "reviewers"; logins: string[]; on: boolean }
+  | { kind: "reviewers"; logins: string[]; team_slugs?: string[]; on: boolean }
   | { kind: "auto_merge"; enabled: boolean; method: MergeMethod | null };
 
 /* a moved head is pr_head_moved */

@@ -7,6 +7,8 @@ export function PrPeopleRow(props: {
   have: readonly string[];
   options: readonly string[];
   locked: boolean;
+  /* the first focus opens the picker */
+  onOpen?(): void;
   onAdd(text: string): Promise<boolean>;
   onRemove(name: string): Promise<boolean>;
 }): ReactElement {
@@ -53,6 +55,7 @@ export function PrPeopleRow(props: {
           maxLength={60}
           value={text}
           disabled={props.locked}
+          onFocus={props.onOpen}
           onChange={(event) => setText(event.target.value)}
         />
         <datalist id={props.listId}>

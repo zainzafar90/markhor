@@ -99,7 +99,7 @@ export function createLazyClients(call: HttpCall): LazyClients {
       () => import("../import/import-api.ts").then((m) => m.createHttpImportApi(call)),
     ),
     ...createLazyApi<PrApi>(
-      { getPrList: true, getPrDetail: true, getPrChecks: true, getPrPatch: true },
+      { getPrList: true, getPrDetail: true, getPrChecks: true, getPrTeams: true, getPrPatch: true },
       () => import("../pull-requests/pane/pr-api.ts").then((m) => m.createHttpPrApi(call)),
     ),
     ...createLazyApi<PrWriteApi>(

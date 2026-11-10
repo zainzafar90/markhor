@@ -13,6 +13,10 @@ import {
   type PrList,
   type PrListFilter,
 } from "../../contract/git/pull-request-list-contract.ts";
+import {
+  readPrTeamList,
+  type PrTeamList,
+} from "../../contract/git/team/pull-request-team-contract.ts";
 import { filterQuery } from "./filter/pr-filter-model.ts";
 
 const DETAIL_MS = 25_000;
@@ -32,6 +36,8 @@ export type PrApi = {
     number: number,
     refresh: boolean,
   ): Promise<ApiResult<PrSection<PrChecks>>>;
+  /* once per picker open; no polling */
+  getPrTeams(projectId: string): Promise<ApiResult<PrTeamList>>;
   /* abortable when the file scrolls away */
   getPrPatch(
     projectId: string,
@@ -79,6 +85,8 @@ export function createHttpPrApi(call: HttpCall): PrApi {
         undefined,
         DETAIL_MS,
       ),
+    getPrTeams: (projectId) =>
+      call("GET", projectPath(projectId, "pr-teams"), json(readPrTeamList), undefined, DETAIL_MS),
     getPrPatch: (projectId, number, request, signal) =>
       call(
         "GET",
