@@ -103,3 +103,11 @@ fn answers_use_the_wire_outcome_shapes() {
         json!({ "outcome": { "outcome": "cancelled" } })
     );
 }
+
+#[test]
+fn a_long_card_is_cut_with_an_ellipsis_the_server_can_mask() {
+    let summary = summary_of(&json!({ "title": "é".repeat(900) }), "", &[]);
+
+    assert_eq!(summary.chars().count(), SUMMARY_CAP);
+    assert!(summary.ends_with('…'));
+}

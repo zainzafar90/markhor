@@ -124,13 +124,15 @@ fn clip(mut text: String, limit: usize) -> String {
         return text;
     }
 
-    let mut end = limit;
+    let mut end = limit - '…'.len_utf8();
 
     while !text.is_char_boundary(end) {
         end -= 1;
     }
 
     text.truncate(end);
+    /* the server masks a secret cut here */
+    text.push('…');
 
     text
 }
@@ -183,5 +185,6 @@ mod tests {
 
         assert!(text.len() <= SUMMARY_LIMIT);
         assert!(text.len() > SUMMARY_LIMIT - 2);
+        assert!(text.ends_with('…'));
     }
 }
