@@ -26,6 +26,8 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum CliCommand {
     Serve(ServeArgs),
+    #[command(about = "Tunnel to a Markhor server on another machine over ssh")]
+    Remote(crate::remote::run::RemoteArgs),
     #[command(flatten)]
     Admin(AdminCommand),
 }
