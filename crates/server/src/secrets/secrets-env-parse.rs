@@ -16,7 +16,22 @@ fn name_problem(name: &str) -> Option<&'static str> {
     }
 
     let held = is_reserved(name)
-        || matches!(name, "PATH" | "TERM" | "COLORTERM" | "NO_COLOR")
+        || matches!(
+            name,
+            "PATH"
+                | "TERM"
+                | "COLORTERM"
+                | "NO_COLOR"
+                | "NODE_OPTIONS"
+                | "GIT_SSH_COMMAND"
+                | "GIT_ASKPASS"
+                | "SSH_ASKPASS"
+                | "BASH_ENV"
+                | "ENV"
+                | "PYTHONSTARTUP"
+                | "PERL5OPT"
+                | "RUBYOPT"
+        )
         || name.starts_with("LD_")
         || name.starts_with("DYLD_");
 

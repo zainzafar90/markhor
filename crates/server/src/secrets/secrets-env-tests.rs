@@ -5,19 +5,29 @@ use std::time::Duration;
 use markhor_contract::ids::ScriptRunId;
 use tokio::io::AsyncReadExt;
 
+use super::approvals::approve;
 use super::env_parse::parse_env;
 use super::project_env::project_env_with;
 use crate::scripts::output::OutputTail;
 use crate::scripts::process::{ScriptJob, spawn_script};
 
 const SECRET: &str = "s3cr3t-value-xyz";
-const WAIT: Duration = Duration::from_secs(10);
+pub(super) const WAIT: Duration = Duration::from_secs(10);
 
-fn project(json: &str, op_script: &str) -> (tempfile::TempDir, String, OsString) {
+pub(super) fn project(json: &str, op_script: &str) -> (tempfile::TempDir, String, OsString) {
+    let (dir, root, op) = bare(json, op_script);
+
+    approve(&dir.path().join("data"), &root, &parse_env(json).unwrap()).expect("approve");
+
+    (dir, root, op)
+}
+
+pub(super) fn bare(json: &str, op_script: &str) -> (tempfile::TempDir, String, OsString) {
     let dir = tempfile::tempdir().expect("temp dir");
     let root = std::fs::canonicalize(dir.path()).expect("canonical");
     let op = root.join("op");
 
+    std::fs::create_dir_all(root.join("data")).expect("data");
     std::fs::write(root.join("markhor.json"), json).expect("json");
     std::fs::write(&op, format!("#!/bin/sh\n{op_script}\n")).expect("op");
     std::fs::set_permissions(&op, std::fs::Permissions::from_mode(0o755)).expect("chmod");
@@ -27,6 +37,10 @@ fn project(json: &str, op_script: &str) -> (tempfile::TempDir, String, OsString)
         root.to_string_lossy().into_owned(),
         op.into_os_string(),
     )
+}
+
+pub(super) fn data(dir: &tempfile::TempDir) -> std::path::PathBuf {
+    dir.path().join("data")
 }
 
 #[test]
@@ -54,7 +68,9 @@ fn reserved_and_bad_names_are_refused() {
 async fn stored_env_reaches_a_spawned_script_and_output_hides_it() {
     let json = r#"{"env":{"PLAIN":"keep","TOKEN":"op://Dev/Github/token"}}"#;
     let (_dir, root, op) = project(json, &format!("printf '%s' {SECRET}"));
-    let env = project_env_with(&root, &op, WAIT).await.expect("env");
+    let env = project_env_with(&root, Some(&data(&_dir)), &op, WAIT)
+        .await
+        .expect("env");
     let job = ScriptJob {
         run_id: ScriptRunId::new_v7(),
         origin: "chat-1".to_owned(),
@@ -89,7 +105,7 @@ async fn stored_env_reaches_a_spawned_script_and_output_hides_it() {
 async fn a_failed_read_names_the_variable_and_hides_the_value() {
     let json = r#"{"env":{"DB_PASS":"op://Dev/Db/password"}}"#;
     let (_dir, root, op) = project(json, &format!("echo {SECRET}; exit 1"));
-    let error = project_env_with(&root, &op, WAIT)
+    let error = project_env_with(&root, Some(&data(&_dir)), &op, WAIT)
         .await
         .unwrap_err()
         .to_string();
@@ -101,7 +117,7 @@ async fn a_failed_read_names_the_variable_and_hides_the_value() {
 async fn a_missing_cli_blocks_with_the_variable_name() {
     let json = r#"{"env":{"TOKEN":"op://Dev/Github/token"}}"#;
     let (_dir, root, _) = project(json, "exit 0");
-    let error = project_env_with(&root, "/nonexistent/op".as_ref(), WAIT)
+    let error = project_env_with(&root, Some(&data(&_dir)), "/nonexistent/op".as_ref(), WAIT)
         .await
         .unwrap_err();
 
@@ -113,7 +129,7 @@ async fn no_file_or_no_env_means_no_op_call() {
     let (_dir, root, op) = project(r#"{"scripts":[]}"#, "exit 1");
 
     assert_eq!(
-        project_env_with(&root, &op, WAIT)
+        project_env_with(&root, Some(&data(&_dir)), &op, WAIT)
             .await
             .unwrap()
             .pairs()

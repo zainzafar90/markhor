@@ -1,3 +1,9 @@
+#[path = "secrets-approvals.rs"]
+pub mod approvals;
+#[path = "secrets-env-cli.rs"]
+pub mod env_cli;
+#[path = "secrets-env-gate.rs"]
+pub mod env_gate;
 #[path = "secrets-env-parse.rs"]
 pub mod env_parse;
 #[cfg(test)]
@@ -5,6 +11,9 @@ pub mod env_parse;
 mod env_tests;
 #[path = "secrets-error.rs"]
 pub mod error;
+#[cfg(test)]
+#[path = "secrets-gate-tests.rs"]
+mod gate_tests;
 #[path = "secrets-project-env.rs"]
 pub mod project_env;
 #[path = "secrets-read.rs"]

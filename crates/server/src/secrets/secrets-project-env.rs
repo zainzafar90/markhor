@@ -1,33 +1,54 @@
 use std::ffi::OsStr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use markhor_contract::project_env::ProjectEnv;
 
+use super::approvals::{data_dir, is_approved};
 use super::env_parse::parse_env;
 use super::read::{READ_TIMEOUT, resolve_env};
 use super::reference::is_reference;
 use crate::op_error::OpError;
 use crate::project::file::{FileRead, read_text};
 
-/* resolved now, for one process; never kept */
+pub type Entries = Vec<(String, String)>;
+
+/* only an approved map is resolved; never kept */
 pub async fn project_env(root: &str) -> Result<ProjectEnv, OpError> {
-    project_env_with(root, OsStr::new("op"), READ_TIMEOUT).await
+    project_env_with(root, data_dir().ok(), OsStr::new("op"), READ_TIMEOUT).await
 }
 
-pub async fn project_env_with(
-    root: &str,
-    program: &OsStr,
-    timeout: Duration,
-) -> Result<ProjectEnv, OpError> {
+/* declared entries; empty when the file or key is absent */
+pub async fn declared_env(root: &str) -> Result<Entries, OpError> {
     let root = PathBuf::from(root);
     let read = tokio::task::spawn_blocking(move || read_text(&root))
         .await
         .map_err(|error| OpError::Persistence(format!("markhor.json read failed: {error}")))??;
-    let FileRead::Text(text) = read else {
+
+    match read {
+        FileRead::Text(text) => parse_env(&text).map_err(OpError::invalid),
+        _ => Ok(Vec::new()),
+    }
+}
+
+pub async fn project_env_with(
+    root: &str,
+    dir: Option<&Path>,
+    program: &OsStr,
+    timeout: Duration,
+) -> Result<ProjectEnv, OpError> {
+    let entries = declared_env(root).await?;
+
+    if entries.is_empty() {
         return Ok(ProjectEnv::default());
-    };
-    let entries = parse_env(&text).map_err(OpError::invalid)?;
+    }
+
+    let dir = dir.ok_or_else(|| OpError::invalid("the data folder is not known"))?;
+
+    if !approved(root, dir, &entries)? {
+        return Err(OpError::invalid(super::env_gate::refusal(root, &entries)));
+    }
+
     let references: Vec<bool> = entries.iter().map(|(_, v)| is_reference(v)).collect();
     let resolved = resolve_env(program, entries, timeout)
         .await
@@ -40,4 +61,20 @@ pub async fn project_env_with(
         .collect();
 
     Ok(ProjectEnv::new(resolved, hidden))
+}
+
+/* count of approved entries, without reading any secret */
+pub async fn approved_count(root: &str) -> Result<usize, OpError> {
+    let entries = declared_env(root).await?;
+    let dir = data_dir().map_err(OpError::invalid)?;
+
+    match approved(root, dir, &entries)? {
+        true => Ok(entries.len()),
+        false => Ok(0),
+    }
+}
+
+fn approved(root: &str, dir: &Path, entries: &Entries) -> Result<bool, OpError> {
+    is_approved(dir, root, entries)
+        .map_err(|error| OpError::invalid(format!("project env approvals unavailable: {error}")))
 }
