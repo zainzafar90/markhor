@@ -10,7 +10,13 @@ extension ChatViewController {
         let fetch: () async throws -> DiffView = {
             try await model.client(for: serverId).chatDiff(conversationId: chat, ticket: ticket)
         }
-        let sheet = DiffSheet(model: DiffModel(fetch: fetch), close: { [weak self] in self?.dismissTop() })
+        let diffModel = DiffModel(fetch: fetch)
+        let git = DiffGitModel(
+            commitAll: { try await model.client(for: serverId).chatCommitAll(conversationId: chat, message: $0, ticket: ticket) },
+            push: { try await model.client(for: serverId).chatPush(conversationId: chat, ticket: ticket) },
+            changed: { await diffModel.load() }
+        )
+        let sheet = DiffSheet(model: diffModel, git: git, close: { [weak self] in self?.dismissTop() })
 
         SheetPresenter.present(sheet, from: self, detents: [.large()])
     }

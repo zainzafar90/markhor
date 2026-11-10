@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DiffSheet: View {
     @StateObject var model: DiffModel
+    @StateObject var git: DiffGitModel
     let close: () -> Void
 
     var body: some View {
@@ -48,6 +49,7 @@ struct DiffSheet: View {
     @ViewBuilder
     private func ready(_ view: DiffView) -> some View {
         note(DiffText.summary(view), color: \.muted)
+        DiffGitBar(git: git)
 
         if let problem = model.problem {
             note(problem, color: \.failed)
