@@ -1,5 +1,5 @@
 use markhor_contract::ids::ConversationId;
-use tauri::{AppHandle, Manager, WebviewUrl};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow};
 
 use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
@@ -86,13 +86,21 @@ pub fn zoom(app: &AppHandle, change: Zoom) {
     }
 }
 
+fn focused_window(app: &AppHandle) -> Option<WebviewWindow> {
+    windows(app)
+        .into_iter()
+        .find(|window| window.is_focused().unwrap_or(false))
+}
+
+pub fn reload_focused(app: &AppHandle) {
+    if let Some(window) = focused_window(app) {
+        report(&window, "reload", window.reload());
+    }
+}
+
 /* page-owned menu item; fixed names only */
 pub fn page_command(app: &AppHandle, name: &str) {
-    let focused = windows(app)
-        .into_iter()
-        .find(|window| window.is_focused().unwrap_or(false));
-
-    if let Some(window) = focused {
+    if let Some(window) = focused_window(app) {
         let sent = window.eval(format!("window.__markhorShell?.command({name:?})"));
 
         report(&window, "run a menu command", sent);

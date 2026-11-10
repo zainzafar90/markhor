@@ -10,6 +10,7 @@ use crate::window::server_menu::{known_list, switch_submenu};
 
 pub(super) const CLOSE_WINDOW: &str = "close-window";
 pub(super) const SETTINGS: &str = "app-settings";
+pub(super) const RELOAD: &str = "reload-page";
 pub(super) const ZOOM_IN: &str = "zoom-in";
 pub(super) const ZOOM_OUT: &str = "zoom-out";
 pub(super) const ZOOM_RESET: &str = "zoom-reset";
@@ -94,6 +95,7 @@ fn build_menu_with<R: Runtime>(
         true,
         &[
             &MenuItem::with_id(app, TOGGLE_SIDEBAR, "Toggle Sidebar", true, None::<&str>)?,
+            &item(app, RELOAD, "Reload", "CmdOrCtrl+R")?,
             &separator()?,
             &item(app, ZOOM_RESET, "Actual Size", "CmdOrCtrl+0")?,
             &item(app, ZOOM_IN, "Zoom In", "CmdOrCtrl+=")?,

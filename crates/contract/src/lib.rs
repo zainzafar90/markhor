@@ -37,6 +37,8 @@ pub mod block;
 mod block_ids;
 #[path = "block-ran-by.rs"]
 pub mod block_ran_by;
+#[path = "block-summary.rs"]
+mod block_summary;
 pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]

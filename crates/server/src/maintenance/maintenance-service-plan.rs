@@ -71,3 +71,15 @@ pub fn launchd_state(print_output: &str) -> String {
         .find_map(|line| line.trim().strip_prefix("state = "))
         .map_or_else(|| "unknown".to_owned(), |state| state.trim().to_owned())
 }
+
+pub fn unit_path(home: &std::path::Path) -> PathBuf {
+    home.join(".config/systemd/user").join(UNIT)
+}
+
+pub fn disable_now_cmd() -> Cmd {
+    cmd("systemctl", &["--user", "disable", "--now", UNIT])
+}
+
+pub fn daemon_reload_cmd() -> Cmd {
+    cmd("systemctl", &["--user", "daemon-reload"])
+}
