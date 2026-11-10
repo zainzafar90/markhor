@@ -7,6 +7,9 @@ export const OFFICE_LIMITS = {
   unpackedBytes: 24 * 1024 * 1024,
 } as const;
 
+/* bounds inflate output per push */
+const CHUNK_BYTES = 4096;
+
 export class OfficeError extends Error {}
 
 /* backslash, drive, absolute and dot-dot names are refused */
@@ -31,10 +34,18 @@ type Collect = {
   failure: (error: OfficeError) => void;
 };
 
+const TOO_BIG = "The file unpacks to more than the preview limit.";
+
 function collect(file: UnzipFile, into: Collect): void {
   const { limits, state, sink, failure } = into;
   const parts: Uint8Array[] = [];
   let size = 0;
+
+  if ((file.originalSize ?? 0) > limits.entryBytes) {
+    failure(new OfficeError(TOO_BIG));
+
+    return;
+  }
 
   file.ondata = (error, chunk, final) => {
     if (error) {
@@ -48,7 +59,7 @@ function collect(file: UnzipFile, into: Collect): void {
     state.total += chunk.length;
 
     if (size > limits.entryBytes || state.total > limits.unpackedBytes) {
-      failure(new OfficeError("The file unpacks to more than the preview limit."));
+      failure(new OfficeError(TOO_BIG));
       file.terminate();
 
       return;
@@ -109,11 +120,17 @@ export function unzipWanted(
     }
   });
 
+  const failed = (): boolean => failure !== null;
+
   unzip.register(UnzipInflate);
   unzip.register(UnzipPassThrough);
 
   try {
-    unzip.push(bytes, true);
+    for (let at = 0; at < bytes.length && !failed(); at += CHUNK_BYTES) {
+      const end = Math.min(at + CHUNK_BYTES, bytes.length);
+
+      unzip.push(bytes.subarray(at, end), end === bytes.length);
+    }
   } catch {
     throw new OfficeError("This is not a readable zip file.");
   }
