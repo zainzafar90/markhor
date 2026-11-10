@@ -11,4 +11,15 @@
             android:targetClass="local.markhor.mobile.app.MainActivity"
             android:targetPackage="local.markhor.mobile" />
     </shortcut>
+    <shortcut
+        android:shortcutId="inbox"
+        android:enabled="true"
+        android:icon="@drawable/icon_inbox"
+        android:shortcutShortLabel="@string/shortcut_inbox">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="markhor://inbox"
+            android:targetClass="local.markhor.mobile.app.MainActivity"
+            android:targetPackage="local.markhor.mobile" />
+    </shortcut>
 </shortcuts>

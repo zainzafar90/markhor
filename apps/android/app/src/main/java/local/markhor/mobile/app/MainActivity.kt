@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         model.openLink(pairLinkOf(intent))
         openChatLink()
         openNewChatLink()
+        openInboxLink()
         intent.data = null
         setContent { MarkhorRoot(model, launch) }
     }
@@ -59,7 +60,12 @@ class MainActivity : ComponentActivity() {
         model.openLink(pairLinkOf(intent))
         openChatLink()
         openNewChatLink()
+        openInboxLink()
         intent.data = null
+    }
+
+    private fun openInboxLink() {
+        if (isInboxLink(intent?.data?.toString())) model.inboxRequests.request()
     }
 
     private fun openNewChatLink() {

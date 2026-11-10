@@ -89,12 +89,21 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     @discardableResult
     private func perform(_ item: UIApplicationShortcutItem) -> Bool {
-        guard item.type == "local.markhor.mobile.new-chat" else {
-            return false
+        switch item.type {
+        case "local.markhor.mobile.new-chat": openNewChat(nil)
+        case "local.markhor.mobile.inbox": openInbox()
+        default: return false
         }
 
-        openNewChat(nil)
         return true
+    }
+
+    private func openInbox() {
+        guard let model, model.connection.isPaired, let root = window?.rootViewController as? RootViewController else {
+            return
+        }
+
+        root.showInbox()
     }
 
     private func openNewChat(_ prefill: NewChatPrefill?) {
