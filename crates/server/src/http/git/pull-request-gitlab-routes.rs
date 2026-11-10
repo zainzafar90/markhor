@@ -8,8 +8,8 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::failure_error;
+use crate::pull_request::gitlab_args::{GitlabProject, LIST_PAGE, page_of, unsupported_filter};
 use crate::pull_request::gitlab_read::{checks, conversation, files, list, view};
-use crate::pull_request::list::fetch_limit;
 
 /* message_of names gh, so glab gets its own */
 fn glab_error(env: EnvironmentId, failed: PrFailure) -> ApiError {
@@ -28,33 +28,61 @@ pub async fn gitlab_list(
     env: EnvironmentId,
     id: ProjectId,
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     filter: &PrListFilter,
     cursor: usize,
 ) -> Result<PrList, ApiError> {
     let size = PR_LIST_PAGE as usize;
-    let mut rows = list(dir, project, filter, fetch_limit(cursor))
+
+    if let Some(message) = unsupported_filter(filter) {
+        return Err(ApiError::invalid(env, message));
+    }
+
+    if !cursor.is_multiple_of(size) {
+        return Err(ApiError::invalid(env, "cursor is not a page boundary"));
+    }
+
+    let (page, skip) = page_of(cursor);
+    let rows = list(dir, project, filter, LIST_PAGE, page)
         .await
         .map_err(|failed| glab_error(env, failed))?;
-    let more = rows.len() > cursor + size;
-
-    rows = rows.into_iter().skip(cursor).take(size).collect();
+    let end = skip + size;
+    let more = match rows.len() {
+        len if len > end => true,
+        LIST_PAGE if end == LIST_PAGE => probe_next(env, dir, project, filter, page).await?,
+        _ => false,
+    };
+    let rows = rows.into_iter().skip(skip).take(size).collect();
 
     Ok(PrList {
         environment_id: env,
         project_id: id,
-        repo: project.to_owned(),
+        repo: project.path.clone(),
         rows,
         next_cursor: more.then(|| (cursor + size).to_string()),
         stacks: Vec::new(),
     })
 }
 
+/* a full page may be the last one */
+async fn probe_next(
+    env: EnvironmentId,
+    dir: &Path,
+    project: &GitlabProject,
+    filter: &PrListFilter,
+    page: usize,
+) -> Result<bool, ApiError> {
+    list(dir, project, filter, 1, page + 1)
+        .await
+        .map(|rows| !rows.is_empty())
+        .map_err(|failed| glab_error(env, failed))
+}
+
 /* sections fail alone */
 pub async fn gitlab_detail(
     env: EnvironmentId,
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     number: u64,
 ) -> Result<PrDetail, ApiError> {
     let header = view(dir, project, number)

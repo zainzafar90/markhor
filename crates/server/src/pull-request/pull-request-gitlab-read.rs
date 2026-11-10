@@ -9,7 +9,8 @@ use crate::git::capped::{Ended, Flow, run_lines};
 use crate::git::command::{Tool, ToolError};
 use crate::pull_request::failure::{classify, failure};
 use crate::pull_request::gh::{JSON_CAP, limits};
-use crate::pull_request::gitlab::{header_of, list_args, rows_of, view_args};
+use crate::pull_request::gitlab::{header_of, rows_of};
+use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 use crate::pull_request::gitlab_files::files_of;
 use crate::pull_request::gitlab_sections::{
     checks_of, diffs_path, empty_checks, jobs_path, latest_pipeline, pipelines_path,
@@ -55,29 +56,30 @@ async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
 
 pub async fn list(
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     filter: &PrListFilter,
-    limit: usize,
+    per_page: usize,
+    page: usize,
 ) -> Result<Vec<PrListRow>, PrFailure> {
-    rows_of(&read_json(dir, &list_args(project, filter, limit)).await?)
+    rows_of(&read_json(dir, &list_args(project, filter, per_page, page)).await?)
 }
 
-pub async fn view(dir: &Path, project: &str, number: u64) -> Result<PrHeader, PrFailure> {
-    header_of(&read_json(dir, &view_args(project, number)).await?, project)
-}
-
-fn api(path: String) -> Vec<String> {
-    vec!["api".to_owned(), path]
+pub async fn view(dir: &Path, project: &GitlabProject, number: u64) -> Result<PrHeader, PrFailure> {
+    header_of(
+        &read_json(dir, &view_args(project, number)).await?,
+        &project.path,
+    )
 }
 
 /* jobs of the pipeline on this head */
 pub async fn checks(
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     number: u64,
     head: &str,
 ) -> Result<PrChecks, PrFailure> {
-    let text = read_json(dir, &api(pipelines_path(project, number))).await?;
+    let path = pipelines_path(&project.path, number);
+    let text = read_json(dir, &api_args(project, path)).await?;
     let Some((pipeline, sha)) = latest_pipeline(&text)? else {
         return Ok(empty_checks(head));
     };
@@ -86,24 +88,28 @@ pub async fn checks(
         return Ok(empty_checks(head));
     }
 
-    checks_of(
-        &read_json(dir, &api(jobs_path(project, pipeline))).await?,
-        head,
-    )
+    let jobs = jobs_path(&project.path, pipeline);
+
+    checks_of(&read_json(dir, &api_args(project, jobs)).await?, head)
 }
 
 pub async fn conversation(
     dir: &Path,
-    project: &str,
+    project: &GitlabProject,
     header: &PrHeader,
 ) -> Result<PrConversation, PrFailure> {
-    let text = read_json(dir, &api(discussions_path(project, header.number))).await?;
+    let path = discussions_path(&project.path, header.number);
+    let text = read_json(dir, &api_args(project, path)).await?;
 
     conversation_of(&text, &header.url)
 }
 
-pub async fn files(dir: &Path, project: &str, header: &PrHeader) -> Result<PrFiles, PrFailure> {
-    let args = api(diffs_path(project, header.number));
+pub async fn files(
+    dir: &Path,
+    project: &GitlabProject,
+    header: &PrHeader,
+) -> Result<PrFiles, PrFailure> {
+    let args = api_args(project, diffs_path(&project.path, header.number));
     let text = read_capped(dir, &args, DIFF_CAP).await?;
 
     files_of(&text, &header.head_sha, header.changed_files)
