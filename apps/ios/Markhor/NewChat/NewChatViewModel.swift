@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -10,7 +11,7 @@ final class NewChatViewModel: ObservableObject {
 
     private let model: AppModel
     @Published private(set) var serverId: String
-    private var ticket: String?
+    private(set) var ticket: String?
     @Published private(set) var load = Load.loading
     @Published private(set) var groups: [ServerProjects] = []
     @Published private(set) var agents: [AgentOption] = []
@@ -18,6 +19,8 @@ final class NewChatViewModel: ObservableObject {
     @Published private(set) var starting = false
     private var gate = NewChatStartGate()
     let choices: NewChatChoicesModel
+    let files: NewChatFiles
+    private var forwarding: AnyCancellable?
     @Published var projectId: String?
     @Published var agent: AgentKind?
     /* set only while the agent is ACP */
@@ -35,7 +38,9 @@ final class NewChatViewModel: ObservableObject {
     init(model: AppModel) {
         self.model = model
         choices = NewChatChoicesModel(model: model)
+        files = NewChatFiles(model: model)
         serverId = model.firstServerId
+        forwarding = files.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
     }
 
     func start() async {
@@ -167,7 +172,7 @@ final class NewChatViewModel: ObservableObject {
         do {
             let (id, note) = try await NewChatCreation.run(
                 model: model, server: server, ticket: ticket, projectId: projectId,
-                agent: agent, acpAgent: acpAgent, text: text, choices: picked
+                agent: agent, acpAgent: acpAgent, text: text, attachmentIds: files.ids, choices: picked
             )
 
             Haptics.send()

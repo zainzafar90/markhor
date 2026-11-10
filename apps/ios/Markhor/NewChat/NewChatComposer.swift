@@ -12,6 +12,10 @@ struct NewChatComposer: View {
                 NewChatBranchMenu(choices: viewModel.choices)
             }
             VStack(alignment: .leading, spacing: 10) {
+                if !viewModel.files.staged.isEmpty {
+                    NewChatStagedStrip(staged: viewModel.files.staged, remove: viewModel.unstageFile)
+                        .frame(height: 40)
+                }
                 TextField("Describe a task or ask a question", text: $viewModel.text, axis: .vertical)
                     .font(.r4(16))
                     .foregroundStyle(Color.r4(\.text))
@@ -19,6 +23,7 @@ struct NewChatComposer: View {
                     .focused(focused)
                     .accessibilityIdentifier("new-chat-message")
                 HStack {
+                    attachButton
                     agentPill
                     NewChatModelMenu(choices: viewModel.choices)
                     Spacer()
@@ -28,6 +33,23 @@ struct NewChatComposer: View {
             .padding(14)
             .r4Panel()
         }
+    }
+
+    private var attachButton: some View {
+        Button {
+            Haptics.tick()
+            focused.wrappedValue = false
+            viewModel.attachFiles()
+        } label: {
+            Image.lucide(.plus).resizable().frame(width: 18, height: 18)
+                .foregroundStyle(Color.r4(\.muted))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.fileScope == nil)
+        .accessibilityLabel("Attach")
+        .accessibilityIdentifier("new-chat-attach")
     }
 
     private var projectChip: some View {

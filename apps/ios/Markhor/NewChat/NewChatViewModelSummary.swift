@@ -37,6 +37,24 @@ extension NewChatViewModel {
             return false
         }
 
-        return !starting && agent != nil && (agent != .acp || acpAgent != nil) && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return !starting && agent != nil && (agent != .acp || acpAgent != nil) && files.uploading == 0
+            && (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.staged.isEmpty)
+    }
+
+    /* nil until the agent is chosen */
+    var fileScope: NewChatFileScope? {
+        guard let agent, ready else {
+            return nil
+        }
+
+        return NewChatFileScope(server: serverId, ticket: ticket, projectId: projectId, agent: agent, acpAgent: acpAgent, choices: choices.record)
+    }
+
+    func attachFiles() {
+        files.present(scope: { [weak self] in self?.fileScope }, onProblem: { [weak self] in self?.error = $0 })
+    }
+
+    func unstageFile(_ id: String) {
+        files.unstage(id) { [weak self] in self?.error = $0 }
     }
 }

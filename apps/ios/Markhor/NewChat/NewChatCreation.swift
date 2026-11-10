@@ -10,11 +10,12 @@ enum NewChatCreation {
         agent: AgentKind,
         acpAgent: String?,
         text: String,
+        attachmentIds: [String],
         choices: NewChatChoices
     ) async throws -> (id: String, note: String?) {
-        let (id, note) = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text, acpAgent] in
+        let (id, note) = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text, acpAgent, attachmentIds] in
             let client = try model.client(for: server, ticket: ticket)
-            let id = try await create(client, projectId: projectId, agent: agent, acpAgent: acpAgent, text: text, choices: choices)
+            let id = try await create(client, projectId: projectId, agent: agent, acpAgent: acpAgent, text: text, attachmentIds: attachmentIds, choices: choices)
 
             return (id, client.takeBaseNote(chatId: id))
         }
@@ -25,11 +26,11 @@ enum NewChatCreation {
     /* an ACP chat names its agent; the rest name a kind */
     private static func create(
         _ client: MarkhorClient, projectId: String?, agent: AgentKind, acpAgent: String?, text: String,
-        choices: NewChatChoices
+        attachmentIds: [String], choices: NewChatChoices
     ) async throws -> String {
         guard agent == .acp else {
             return try await client.createChatWith(
-                projectId: projectId, agent: agent, text: text, attachmentIds: [], choices: choices
+                projectId: projectId, agent: agent, text: text, attachmentIds: attachmentIds, choices: choices
             )
         }
 
@@ -38,7 +39,7 @@ enum NewChatCreation {
         }
 
         return try await client.createAcpChatWith(
-            projectId: projectId, acpAgent: acpAgent, text: text, attachmentIds: [], choices: choices
+            projectId: projectId, acpAgent: acpAgent, text: text, attachmentIds: attachmentIds, choices: choices
         )
     }
 }
