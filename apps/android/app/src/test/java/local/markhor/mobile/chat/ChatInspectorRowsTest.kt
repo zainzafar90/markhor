@@ -9,7 +9,7 @@ import org.junit.Test
 
 class ChatInspectorRowsTest {
     private val ask = PermissionOption(PermissionKind.ASK, "Ask first", "Asks before edits")
-    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "Opus", "high", PermissionKind.ASK, listOf(ask), true, null, null, 1uL, true)
+    private val view = ChatSettingsView(AgentKind.CLAUDE, null, "default", "Opus", "high", PermissionKind.ASK, listOf(ask), true, null, null, 1uL, true)
 
     @Test
     fun rowsNameSettingsWithoutHeader() {

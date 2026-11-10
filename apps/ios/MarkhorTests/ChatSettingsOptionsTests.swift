@@ -7,7 +7,7 @@ final class ChatSettingsOptionsTests: XCTestCase {
 
     private func draft(toggles: [OptionToggle]) -> ChatSettingsDraft {
         let view = ChatSettingsView(
-            agent: .claude, model: "opus", modelLabel: "Opus", effort: "default", permission: .ask,
+            agent: .claude, acpAgent: nil, model: "opus", modelLabel: "Opus", effort: "default", permission: .ask,
             permissionOptions: [], plan: false, fastMode: nil, thinking: nil, revision: 1, canChange: true
         )
 

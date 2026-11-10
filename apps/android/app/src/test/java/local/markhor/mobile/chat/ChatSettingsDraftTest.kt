@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatSettingsDraftTest {
-    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "Opus", "default", PermissionKind.ASK, emptyList(), false, null, null, 1uL, true)
+    private val view = ChatSettingsView(AgentKind.CLAUDE, null, "default", "Opus", "default", PermissionKind.ASK, emptyList(), false, null, null, 1uL, true)
 
     @Test
     fun unchangedDraftSendsNothing() {
