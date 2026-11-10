@@ -19,25 +19,25 @@ T3 leads 132 rows. 29 are heavy, so about 103 are worth porting.
 
 ## Port list, cheap first
 
-### Small (about 40): 26 done in wave 12, 6 in wave 13
+### Small (about 40): 26 done in wave 12, 6 in wave 13, 3 in wave 14
 
-- **Done:** contrast slider, font families, font sizes, font smoothing, chat width, tool-call display modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, send-key setting, reopen closed view, right-to-left text, list continuation on Enter, paste anywhere, `$` skills, chat-to-chat links, copy path on diff files, syntax colours in diffs, pull and fetch, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, DB compaction, `status` command. Wave 13: quit confirmation, `#` pull request trigger, open-in-editor links, usage chart on the phone apps, prompt deep link, spellcheck in the desktop menu.
-- **Left, look and chat:** glass opacity, per-project icons (contract change).
-- **Left, git and agents:** project file in the repo, Claude reset credits, typed plan item, agent can delete or run a schedule now.
+- **Done:** contrast slider, font families, font sizes, font smoothing, chat width, tool-call display modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, send-key setting, reopen closed view, right-to-left text, list continuation on Enter, paste anywhere, `$` skills, chat-to-chat links, copy path on diff files, syntax colours in diffs, pull and fetch, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, DB compaction, `status` command. Wave 13: quit confirmation, `#` pull request trigger, open-in-editor links, usage chart on the phone apps, prompt deep link, spellcheck in the desktop menu. Wave 14: per-project icons, project file in the repo (server only, no screen), typed plan item.
+- **Dropped:** glass opacity (no glass surfaces), Claude reset credits (needs the sign-in token and a network call).
+- **Left, git and agents:** agent can delete or run a schedule now.
 - **Left, ops:** Tailscale HTTPS set up from the app (Zain's OK).
 - **Left, phone and desktop:** foldable hinge (new dependency), home-screen quick actions.
 
-### Medium (about 40): 5 done in wave 13
+### Medium (about 40): 5 done in wave 13, 14 in wave 14
 
-- **Done:** auto-resume when a usage limit resets (wave 12), sidebar grouping and sort with move up and down, PR filters, label and reviewer pickers, `doctor` and `service` commands, a desktop section in settings.
+- **Done:** auto-resume when a usage limit resets (wave 12), sidebar grouping and sort with move up and down, PR filters, label and reviewer pickers, `doctor` and `service` commands, a desktop section in settings. Wave 14: in-app theme editor, sidebar sections with drag, panel shortcuts, mention chips with drag-drop, code block language picker, child-agent approvals in the parent chat (already there), text from attached documents for ACP agents, PR into a worktree dialog, clone by URL (already there), previews for CSV, notebook, font and audio, per-call peer limits, and on the phones slash commands, @ mentions, queued-message edit, more themes and text size.
 
-- **Look:** in-app theme editor, theme search (OpenVSX), sidebar sections, drag reorder, more shortcut commands.
-- **Chat:** mention chips with drag-drop, whole chat as context chip, child-agent approvals in the parent chat, sub-agents as rows with a stop button, composer code block with language picker.
-- **Agents:** text extraction for attached documents, Claude fast mode and thinking toggle, more usage readers, in-app Codex login.
-- **Git:** in-app host sign-in, PR into a worktree dialog, clone by URL, file previews (PDF, Office, CSV, notebook, font, audio).
-- **Phone:** slash commands, @ mentions and queued-message edit in the composer, more themes and text size, voice input, add a project from the phone, switch agent mid-chat, tablet inspector pane, more settings.
+- **Look:** theme search (OpenVSX, needs zip parsing).
+- **Chat:** sub-agents as rows with a stop button (needs a control channel). Dropped: whole chat as context chip (agent tokens).
+- **Agents:** Claude fast mode and thinking toggle (schema change), in-app Codex login (Zain's OK). Dropped: more usage readers (network calls).
+- **Git:** in-app host sign-in (Zain's OK), PDF and Office previews (new dependency).
+- **Phone:** voice input, add a project from the phone, switch agent mid-chat, tablet inspector pane, more settings.
 - **Desktop:** app self-update.
-- **Ops:** 1Password secrets, SSH-launched remote server, per-call peer limits, agents working across machines, Windows install.
+- **Ops:** 1Password secrets, SSH-launched remote server, agents working across machines, Windows install.
 
 ### Large (about 23)
 
