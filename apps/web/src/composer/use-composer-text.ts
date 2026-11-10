@@ -13,7 +13,7 @@ import {
 import { readDraft, writeDraft } from "./composer-draft.ts";
 import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
 import { historyStep } from "./undo/composer-history-step.ts";
-import { pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
+import { clearedHistory, pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
 import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
 import { isDismissed, type DismissedTrigger } from "./trigger/composer-dismissal.ts";
 
@@ -125,7 +125,7 @@ export function useComposerText(conversationId: string): ComposerText {
   }
 
   function clear(): void {
-    redo.current = [];
+    ({ undo: undo.current, redo: redo.current } = clearedHistory());
     show("");
     writeDraft(conversationId, "");
   }

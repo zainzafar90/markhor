@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  clearedHistory,
   isRedoKey,
   isUndoKey,
   popFor,
@@ -76,4 +77,11 @@ test("redo key is Mod+Shift+Z, and Ctrl+Y off macOS", () => {
   assert.equal(isRedoKey(y, "Win32"), true);
   assert.equal(isRedoKey(y, "MacIntel"), false);
   assert.equal(isRedoKey({ ...y, altKey: true }, "Win32"), false);
+});
+
+test("clearing history leaves nothing to undo or redo", () => {
+  const { undo, redo } = clearedHistory();
+
+  assert.equal(popFor(undo, "hi @a.ts "), null);
+  assert.equal(redo.length, 0);
 });
