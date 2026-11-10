@@ -1,15 +1,23 @@
+export type CaptureTarget = { envKey: string; conversationId: string };
+
 const requests = new EventTarget();
 const REQUEST = "capture";
 
-/* palette asks the composer to capture */
-export function requestWindowCapture(): void {
-  requests.dispatchEvent(new Event(REQUEST, { cancelable: true }));
+/* palette asks the selected chat's composer */
+export function requestWindowCapture(target: CaptureTarget): void {
+  requests.dispatchEvent(new CustomEvent(REQUEST, { cancelable: true, detail: target }));
 }
 
-/* first composer claims; side chat stays quiet */
-export function onWindowCaptureRequest(handler: () => void): () => void {
+/* only the targeted composer claims */
+export function onWindowCaptureRequest(self: CaptureTarget, handler: () => void): () => void {
   function claim(event: Event): void {
-    if (event.defaultPrevented) {
+    const target = (event as CustomEvent<CaptureTarget>).detail;
+
+    if (
+      event.defaultPrevented ||
+      target.envKey !== self.envKey ||
+      target.conversationId !== self.conversationId
+    ) {
       return;
     }
 

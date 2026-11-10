@@ -7,6 +7,7 @@ import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
 import type { PaletteInputs } from "./palette-inputs.ts";
+import { requestWindowCapture } from "../attachments/capture/window-capture-request.ts";
 import { runChatClick } from "./palette-click/palette-chat-clicks.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
 import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
@@ -136,9 +137,15 @@ export function paletteCommands(
         }
         case "find-in-chat":
         case "share-chat":
-        case "move-chat":
-        case "capture-window": {
+        case "move-chat": {
           runChatClick(action);
+          return;
+        }
+        case "capture-window": {
+          if (inputs.selected !== null && inputs.chatEnvKey !== null) {
+            requestWindowCapture({ envKey: inputs.chatEnvKey, conversationId: inputs.selected });
+          }
+
           return;
         }
         case "project-search": {

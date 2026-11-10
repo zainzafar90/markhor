@@ -33,7 +33,9 @@ export function ComposerBarDesk(props: {
     <div className="composer-bar composer-bar-desk">
       <AttachmentPicker onFiles={props.onFiles} />
       <ComposerMore
+        envKey={props.workspace.envKey}
         envLabel={props.workspace.envLabel}
+        conversationId={props.conversationId}
         draft={props.draft}
         stash={props.stash}
         steerMode={props.steerMode}
