@@ -2,33 +2,30 @@ use std::sync::Arc;
 
 use jiff::Timestamp;
 use markhor_contract::ids::{ConversationId, RunId};
-use markhor_contract::reply::ErrorCode;
-use markhor_contract::schedule_plan::{Schedule, ScheduleTarget};
-use markhor_contract::schedule_task::{
-    CreateScheduleTask, DEFAULT_CATCH_UP_MINUTES, DEFAULT_LIMIT_GUARD_PERCENT, ResumeAtReset,
-    ResumeOffer, ScheduleCreator, ScheduleTaskView,
-};
+use markhor_contract::schedule_task::{ArmedResume, ResumeAtReset, ResumeOffer, ScheduleTaskView};
+use markhor_contract::usage_limits::rfc3339_from_unix;
 use rusqlite::{Connection, OptionalExtension};
 
 use crate::account::store::stored_account;
 use crate::adapter_select::Adapters;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
-use crate::schedule::ops::create_in;
-use crate::schedule::task_row::{open_resume, task_view};
+use crate::schedule::resume_arm::resume_in;
+use crate::schedule::task_row::{TaskRow, open_resume};
 use crate::store::handle::Store;
 use crate::usage::limits_record::stored_limits;
 
-const RESUME_PROMPT: &str = "Continue where you left off.";
 const OFFER_AT_FRACTION: f64 = 0.95;
-const MAX_TITLE_CHARS: usize = 70;
 
-struct EndedTurn {
-    run_id: RunId,
-    seq: i64,
+pub struct EndedTurn {
+    pub run_id: RunId,
+    pub seq: i64,
 }
 
-fn ended_on_limit(conn: &Connection, chat: ConversationId) -> Result<Option<EndedTurn>, OpError> {
+pub fn ended_on_limit(
+    conn: &Connection,
+    chat: ConversationId,
+) -> Result<Option<EndedTurn>, OpError> {
     let row: Option<(i64, String, Option<String>)> = conn
         .query_row(
             "SELECT seq, run_id, json_extract(envelope, '$.data.reason') FROM journal
@@ -98,21 +95,27 @@ pub fn offer_for(
     let resets_at = Timestamp::from_second(reset)
         .map_err(|_| OpError::Persistence("reset time out of range".to_owned()))?;
 
+    let armed = open_resume(conn, chat.to_string(), turn.seq)?
+        .map(armed_of)
+        .transpose()?;
+
     Ok(Some(ResumeOffer {
         run_id: turn.run_id,
         resets_at: resets_at.to_string(),
+        armed,
     }))
 }
 
-fn resume_title(conn: &Connection, chat: ConversationId) -> Result<String, OpError> {
-    let title: String = conn.query_row(
-        "SELECT title FROM conversations WHERE conversation_id = ?1",
-        [chat.to_string()],
-        |row| row.get(0),
-    )?;
-    let clipped: String = title.chars().take(MAX_TITLE_CHARS).collect();
+fn armed_of(task: TaskRow) -> Result<ArmedResume, OpError> {
+    let resumes_at = task
+        .next_due_at
+        .and_then(rfc3339_from_unix)
+        .ok_or_else(|| OpError::Persistence("a waiting resume has no due time".to_owned()))?;
 
-    Ok(format!("Resume: {clipped}"))
+    Ok(ArmedResume {
+        task_id: task.task_id,
+        resumes_at,
+    })
 }
 
 pub async fn create_resume(
@@ -123,58 +126,6 @@ pub async fn create_resume(
     now: i64,
 ) -> Result<(ScheduleTaskView, bool), OpError> {
     store
-        .write(move |tx| {
-            let offer = offer_for(tx, chat, now)?;
-            let turn = ended_on_limit(tx, chat)?;
-            let (Some(offer), Some(turn)) = (offer, turn) else {
-                return Err(stale());
-            };
-
-            if offer.run_id != body.run_id {
-                return Err(stale());
-            }
-
-            if let Some(existing) = open_resume(tx, chat.to_string(), turn.seq)? {
-                return Ok((task_view(tx, &existing)?, true));
-            }
-
-            let reset: Timestamp = offer
-                .resets_at
-                .parse()
-                .map_err(|_| OpError::Persistence("offer time is unreadable".to_owned()))?;
-            let minute = Timestamp::from_second(reset.as_second().div_euclid(60) * 60 + 60)
-                .map_err(|_| OpError::invalid("that time is out of range"))?;
-            let request = CreateScheduleTask {
-                task_id: body.task_id,
-                name: resume_title(tx, chat)?,
-                prompt: RESUME_PROMPT.to_owned(),
-                schedule: Schedule::Once {
-                    at: minute.strftime("%Y-%m-%dT%H:%M").to_string(),
-                },
-                time_zone: "UTC".to_owned(),
-                target: ScheduleTarget::Chat {
-                    conversation_id: chat,
-                },
-                enabled: true,
-                catch_up_minutes: DEFAULT_CATCH_UP_MINUTES,
-                limit_guard_percent: DEFAULT_LIMIT_GUARD_PERCENT,
-            };
-
-            create_in(
-                tx,
-                &adapters,
-                &request,
-                ScheduleCreator::Person,
-                now,
-                Some(turn.seq),
-            )
-        })
+        .write(move |tx| resume_in(tx, &adapters, chat, &body, now))
         .await
-}
-
-fn stale() -> OpError {
-    OpError::rejected(
-        ErrorCode::RunMismatch,
-        "that turn is no longer the chat's last, or its limit has no reset time",
-    )
 }

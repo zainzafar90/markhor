@@ -65,5 +65,12 @@ export function resumeView(input: ResumeInput, timeZone?: string): ResumeView {
     return { kind: "hidden" };
   }
 
+  /* armed by any device or auto-resume */
+  if (input.offer.armed !== undefined) {
+    const label = `Resumes at ${formatClock(input.offer.armed.resumes_at, timeZone)}`;
+
+    return { kind: "scheduled", label, pending, error };
+  }
+
   return { kind: "offer", label: resumeLabel(input.offer, timeZone), pending, error };
 }

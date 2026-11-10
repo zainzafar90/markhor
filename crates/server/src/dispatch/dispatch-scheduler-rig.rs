@@ -59,6 +59,7 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
         checkpoints,
         active_runs: Arc::new(ActiveRuns::default()),
         barriers: Barriers::new(),
+        schedule_wake: Default::default(),
         recovering: Arc::new(Recovering::default()),
         attachments: AttachmentDir::open(root.path()).unwrap(),
         mcp,

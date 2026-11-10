@@ -36,6 +36,8 @@ pub enum NoticeKind {
     CompactionFailed,
     /* Allow could not be sent: no allow option */
     ApprovalRefused,
+    /* the loop bound or a refusal stopped it */
+    AutoResumeStopped,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

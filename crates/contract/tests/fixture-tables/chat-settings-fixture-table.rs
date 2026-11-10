@@ -20,4 +20,9 @@ pub const CHAT_SETTINGS_TYPED: &[FixtureCheck] = &[
     ("conversation-mark-seen", assert_round_trip::<MarkChange>),
     ("conversation-mark-snooze", assert_round_trip::<MarkChange>),
     ("reply-marks", assert_round_trip::<MarksReply>),
+    (
+        "conversation-mark-auto-resume",
+        assert_round_trip::<MarkChange>,
+    ),
+    ("reply-marks-auto-resume", assert_round_trip::<MarksReply>),
 ];

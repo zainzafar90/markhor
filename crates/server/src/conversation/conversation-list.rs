@@ -86,12 +86,12 @@ pub async fn list_conversations(
                     (
                         row.get::<_, i64>(17)?,
                         read_mark_columns(row, 18)?,
-                        row.get::<_, Option<String>>(22)?,
                         row.get::<_, Option<String>>(23)?,
                         row.get::<_, Option<String>>(24)?,
                         row.get::<_, Option<String>>(25)?,
-                        move_of(row, 26)?,
-                        row.get::<_, Option<String>>(31)?,
+                        row.get::<_, Option<String>>(26)?,
+                        move_of(row, 27)?,
+                        row.get::<_, Option<String>>(32)?,
                     ),
                 ))
             })?;

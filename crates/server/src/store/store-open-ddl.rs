@@ -8,6 +8,7 @@ use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_agent_updates::AGENT_UPDATES_DDL;
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
+use crate::store::schema_auto_resume::add_auto_resume;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_names::add_name_bytes;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -125,6 +126,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_project_defaults(tx)?;
     add_run_end_seq(tx)?;
     add_transfer_account(tx)?;
+    add_auto_resume(tx)?;
 
     Ok(())
 }

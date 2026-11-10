@@ -18,6 +18,8 @@ pub mod approval;
 pub mod approval_run;
 #[path = "test-attachment.rs"]
 pub mod attachment;
+#[path = "test-auto-resume.rs"]
+pub mod auto_resume;
 #[path = "test-binary.rs"]
 pub mod binary;
 #[path = "test-bookmark.rs"]
@@ -112,6 +114,8 @@ pub mod schema_undo_agent_mcp;
 pub mod schema_undo_agent_updates;
 #[path = "test-schema-undo-attachments.rs"]
 pub mod schema_undo_attachments;
+#[path = "test-schema-undo-auto-resume.rs"]
+pub mod schema_undo_auto_resume;
 #[path = "test-schema-undo-bookmarks.rs"]
 pub mod schema_undo_bookmarks;
 #[path = "test-schema-undo-checkpoint-recovery.rs"]

@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_transcript_boundary::V_TRANSCRIPT_BOUNDARY;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_auto_resume::V_AUTO_RESUME;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

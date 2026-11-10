@@ -1,3 +1,5 @@
+#[path = "schedule-auto-resume.rs"]
+pub mod auto_resume;
 #[path = "schedule-changes.rs"]
 pub mod changes;
 #[path = "schedule-claim.rs"]
@@ -24,6 +26,8 @@ pub mod pending;
 pub mod reads;
 #[path = "schedule-resume.rs"]
 pub mod resume;
+#[path = "schedule-resume-arm.rs"]
+pub mod resume_arm;
 #[path = "schedule-run-now.rs"]
 pub mod run_now;
 #[path = "schedule-run-row.rs"]
@@ -54,6 +58,9 @@ mod guard_account_tests;
 #[cfg(test)]
 #[path = "schedule-history-tests.rs"]
 mod history_tests;
+#[cfg(test)]
+#[path = "schedule-moved-on-tests.rs"]
+mod moved_on_tests;
 #[cfg(test)]
 #[path = "schedule-rules-tests.rs"]
 mod rules_tests;

@@ -15,6 +15,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "run-todos-explained-envelope.json": readEvent,
   "run-notice-compaction-failed-envelope.json": readEvent,
   "run-notice-approval-refused-envelope.json": readEvent,
+  "run-notice-auto-resume-stopped-envelope.json": readEvent,
 };
 
 /* absent unless message has send time or bookmark */

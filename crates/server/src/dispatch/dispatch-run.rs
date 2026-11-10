@@ -11,6 +11,7 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::queue::claim::Claim;
 use crate::run::record::{RunOutcome, RunScope, record_end};
+use crate::schedule::auto_resume::arm_after_end;
 
 #[path = "dispatch-launch.rs"]
 mod launch;
@@ -95,9 +96,24 @@ pub async fn finish(
 
     log_run_end(scope.run_id, &outcome);
 
-    ctx.store
-        .write(move |tx| record_end(tx, &scope, outcome))
+    let adapters = ctx.adapters.clone();
+    let now = ctx
+        .barriers
+        .clock()
+        .now_unix()
+        .map_err(OpError::Persistence)?;
+    let armed = ctx
+        .store
+        .write(move |tx| {
+            record_end(tx, &scope, outcome)?;
+            arm_after_end(tx, &adapters, &scope, now)
+        })
         .await?;
+
+    if armed {
+        ctx.schedule_wake.notify_one();
+    }
+
     ctx.checkpoints.run_settled(&scope).await;
 
     Ok(())

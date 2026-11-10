@@ -4,6 +4,7 @@ use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
 use crate::store::schema_approval_session::allow_approval_session;
+use crate::store::schema_auto_resume::{V_AUTO_RESUME, add_auto_resume};
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_missing_column, add_name_bytes};
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
@@ -117,4 +118,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_TRANSCRIPT_BOUNDARY, |conn, _| {
         Ok(conn.execute_batch(TRANSCRIPT_BOUNDARY_DDL)?)
     }),
+    (V_AUTO_RESUME, |conn, _| add_auto_resume(conn)),
 ];

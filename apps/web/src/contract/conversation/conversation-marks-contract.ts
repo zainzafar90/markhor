@@ -3,14 +3,20 @@ import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
 /* hidden until output after after_seq, or until */
 export type Snooze = { after_seq: number; until: string | null };
 
-/* per chat, shared by every paired device */
-export type ConversationMarks = { seen_seq: number; pinned: boolean; snooze: Snooze | null };
+/* shared by every device; auto_resume absent: off */
+export type ConversationMarks = {
+  seen_seq: number;
+  pinned: boolean;
+  snooze: Snooze | null;
+  auto_resume?: boolean;
+};
 
 export type MarkChange =
   | { mark: "seen"; seq: number }
   | { mark: "pin"; pinned: boolean }
   | { mark: "snooze"; until: string | null }
-  | { mark: "wake" };
+  | { mark: "wake" }
+  | { mark: "auto_resume"; auto_resume: boolean };
 
 export type MarksReply = {
   environment_id: string;
@@ -32,11 +38,14 @@ function readSnooze(value: unknown, path: string): Snooze | null {
 export function readConversationMarks(value: unknown, path: string): ConversationMarks {
   const marks = readExact(value, path, ["seen_seq", "pinned", "snooze"]);
 
-  return {
+  const read = {
     seen_seq: marks.uint("seen_seq"),
     pinned: marks.bool("pinned"),
     snooze: readSnooze(marks.raw("snooze"), `${path}.snooze`),
   };
+  const autoResume = marks.nullableBool("auto_resume");
+
+  return autoResume === null ? read : { ...read, auto_resume: autoResume };
 }
 
 export function readMarkChange(value: unknown): MarkChange {
@@ -58,6 +67,11 @@ export function readMarkChange(value: unknown): MarkChange {
     case "wake": {
       readExact(value, "mark_change", ["mark"]);
       return { mark };
+    }
+    case "auto_resume": {
+      const fields = readExact(value, "mark_change", ["mark", "auto_resume"]);
+
+      return { mark, auto_resume: fields.bool("auto_resume") };
     }
     default: {
       return fail("mark_change.mark", `unknown mark "${mark}"`);

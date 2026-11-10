@@ -7,6 +7,12 @@
   font-size: var(--text-xs);
 }
 
+.schedule-auto-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .schedule-resume-text {
   color: var(--text-muted);
   font-size: var(--text-sm);

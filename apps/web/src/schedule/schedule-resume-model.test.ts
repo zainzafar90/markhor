@@ -94,3 +94,15 @@ test("no offer and no task shows nothing", () => {
     kind: "hidden",
   });
 });
+
+test("a resume armed elsewhere or by auto-resume shows as scheduled at its own time", () => {
+  const armed = { ...OFFER, armed: { task_id: "t1", resumes_at: "2026-10-27T14:21:00Z" } };
+  const view = resumeView({ offer: armed, task: null, command: IDLE }, "UTC");
+
+  assert.deepEqual(view, {
+    kind: "scheduled",
+    label: "Resumes at 14:21",
+    pending: false,
+    error: null,
+  });
+});

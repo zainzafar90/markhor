@@ -19,6 +19,7 @@ fn seen(seen_seq: u64) -> ConversationMarks {
         seen_seq,
         pinned: false,
         snooze: None,
+        auto_resume: false,
     }
 }
 
@@ -78,7 +79,24 @@ fn wake_and_pin_leave_the_other_marks_alone() {
         ConversationMarks {
             seen_seq: 7,
             pinned: true,
-            snooze: None
+            snooze: None,
+            auto_resume: false,
         }
     );
+}
+
+#[test]
+fn auto_resume_turns_on_and_off_without_touching_the_other_marks() {
+    let pinned = next_marks(&seen(3), MarkChange::Pin { pinned: true }, &facts()).unwrap();
+    let on = next_marks(
+        &pinned,
+        MarkChange::AutoResume { auto_resume: true },
+        &facts(),
+    )
+    .unwrap();
+    let off = next_marks(&on, MarkChange::AutoResume { auto_resume: false }, &facts()).unwrap();
+
+    assert!(on.auto_resume);
+    assert!(on.pinned);
+    assert_eq!(off, pinned);
 }

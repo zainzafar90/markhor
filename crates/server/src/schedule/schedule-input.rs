@@ -14,7 +14,7 @@ use crate::schedule::time::{check_schedule, next_due, parse_zone};
 
 const MAX_NAME_CHARS: usize = 80;
 const MAX_PROMPT_CHARS: usize = 20_000;
-const MAX_CATCH_UP_MINUTES: u32 = 1_440;
+pub const MAX_CATCH_UP_MINUTES: u32 = 1_440;
 
 /* what a person may edit, before checks */
 #[derive(Debug, Clone)]
