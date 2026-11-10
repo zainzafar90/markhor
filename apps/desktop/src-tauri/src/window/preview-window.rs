@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_pop_out_command_is_wired_into_the_bridge_build_handler_and_capability() {
-        let bridge = include_str!("page-bridge.js");
+        let bridge = crate::window::bridge_source::PAGE_BRIDGE;
         let build = include_str!("../../build.rs");
         let app = include_str!("../desktop-app.rs");
         let connect = include_str!("../shell/server-attach.rs");

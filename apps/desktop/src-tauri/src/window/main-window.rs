@@ -11,7 +11,7 @@ use crate::window::external::may_open_outside;
 use crate::window::nav::main_windows;
 use crate::window::prefs;
 
-const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
+use crate::window::bridge_source::PAGE_BRIDGE;
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
 pub const PROBE_ENV: &str = "MARKHOR_DESKTOP_PROBE";
 const LOCAL_PAGE: &str = "index.html";

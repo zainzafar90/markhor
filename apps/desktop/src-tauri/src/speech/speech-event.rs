@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn the_page_bridge_defines_what_the_shell_calls_and_invokes() {
-        let bridge = include_str!("../window/page-bridge.js");
+        let bridge = crate::window::bridge_source::PAGE_BRIDGE;
         let app = include_str!("../desktop-app.rs");
         let build = include_str!("../../build.rs");
 
