@@ -17,6 +17,9 @@ struct NewChatProjectForm: View {
                 field("Repository URL", text: $model.url, id: "new-project-url")
             }
             field(model.kind == .clone ? "Folder name (optional)" : "Folder name", text: $model.name, id: "new-project-name")
+            if model.kind == .clone {
+                field("Parent folder (optional)", text: $model.parent, id: "new-project-parent")
+            }
             Text(hint).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).padding(.leading, 4)
             if let error = model.error {
                 Text(error).font(.r4(14)).foregroundStyle(Color.r4(\.failed)).accessibilityIdentifier("new-project-error")
@@ -36,7 +39,7 @@ struct NewChatProjectForm: View {
 
     private var hint: String {
         model.kind == .clone
-            ? "Use an https://, ssh:// or user@host:path address. Cloning can take a while."
+            ? "Use an https://, ssh:// or user@host:path address. The parent folder is a full path on the Mac; empty uses your projects folder."
             : "Makes a folder in your projects folder with git and an empty first commit."
     }
 

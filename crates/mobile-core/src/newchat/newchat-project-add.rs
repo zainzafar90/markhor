@@ -37,8 +37,9 @@ impl Session {
         self: &Arc<Self>,
         url: String,
         name: String,
+        parent: String,
     ) -> Result<ProjectOption, CoreError> {
-        let body = clone_body(ProjectId::new_v7(), &url, &name)?;
+        let body = clone_body(ProjectId::new_v7(), &url, &name, &parent)?;
 
         if self.demo {
             return Ok(demo_project(body.name.as_deref().unwrap_or("project")));

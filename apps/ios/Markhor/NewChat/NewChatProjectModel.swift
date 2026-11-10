@@ -13,6 +13,7 @@ final class NewChatProjectModel: ObservableObject {
     @Published var kind = NewProjectKind.folder
     @Published var name = ""
     @Published var url = ""
+    @Published var parent = ""
     @Published private(set) var working = false
     @Published private(set) var error: String?
 
@@ -53,7 +54,7 @@ final class NewChatProjectModel: ObservableObject {
 
             return kind == .folder
                 ? try await client.createProject(name: name)
-                : try await client.cloneProject(url: url, name: name)
+                : try await client.cloneProject(url: url, name: name, parent: parent)
         } catch {
             CoreLog.failed("new-chat-add-project", error)
             self.error = userMessage(for: error)

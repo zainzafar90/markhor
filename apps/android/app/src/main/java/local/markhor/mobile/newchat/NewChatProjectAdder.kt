@@ -17,14 +17,15 @@ enum class NewProjectKind(val title: String) {
 suspend fun MarkhorModel.createProject(server: ServerBinding, name: String): Result<ProjectOption> =
     call("create project", server) { it.createProject(name) }
 
-suspend fun MarkhorModel.cloneProject(server: ServerBinding, url: String, name: String): Result<ProjectOption> =
-    call("clone project", server) { it.cloneProject(url, name) }
+suspend fun MarkhorModel.cloneProject(server: ServerBinding, url: String, name: String, parent: String): Result<ProjectOption> =
+    call("clone project", server) { it.cloneProject(url, name, parent) }
 
 /* the core checks the input; errors show as text */
 class NewProjectAdder(private val model: MarkhorModel, private val server: ServerBinding) {
     var kind by mutableStateOf(NewProjectKind.Folder)
     var name by mutableStateOf("")
     var url by mutableStateOf("")
+    var parent by mutableStateOf("")
     var working by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
@@ -41,7 +42,7 @@ class NewProjectAdder(private val model: MarkhorModel, private val server: Serve
         working = true
         error = null
 
-        val result = if (kind == NewProjectKind.Folder) model.createProject(server, name) else model.cloneProject(server, url, name)
+        val result = if (kind == NewProjectKind.Folder) model.createProject(server, name) else model.cloneProject(server, url, name, parent)
 
         working = false
 
