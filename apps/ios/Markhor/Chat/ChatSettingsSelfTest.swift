@@ -40,7 +40,8 @@ enum ChatSettingsSelfTest {
         [
             ("one agent hides the panel", !draft([.claude]).showsAgents),
             ("two agents show the panel", draft([.claude, .codex]).showsAgents),
-            ("an acp chat hides the panel", !acpDraft().showsAgents),
+            ("an acp chat lists itself first", acpDraft().agents == [.acp, .claude, .codex]),
+            ("an acp chat can switch away", acpDraft().showsAgents),
             ("no edits do nothing", draft([.claude, .codex]).action == .none),
             ("another agent switches", switchAction() == .switchAgent(.codex, model: nil)),
             ("same agent changes", sameAgentAction()),
