@@ -6,7 +6,7 @@ import { useLongPress } from "../ui/use-long-press.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
-import { sectionMenuItems } from "./project-section-menu.ts";
+import { sectionMenuItems } from "./sections/project-section-menu.ts";
 import { useSections } from "../sidebar/sidebar-section-store.ts";
 import { projectDragProps } from "../sidebar/use-project-drag.ts";
 

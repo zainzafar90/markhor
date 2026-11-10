@@ -4,7 +4,7 @@ import { CaretIcon } from "../art/icon.tsx";
 import { ENV_STATUS_LABEL } from "../environments/environment-status.ts";
 import { ChatGroupRow } from "../chat-group/chat-group-row.tsx";
 import { ChatRowLine } from "./chat-row-line.tsx";
-import { SectionHeading } from "./section-heading.tsx";
+import { SectionHeading } from "./sections/section-heading.tsx";
 import { ProjectHeading } from "./project-heading.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { foldKey, type FoldKind, type HeadingSection, type SidebarItem } from "./sidebar-items.ts";

@@ -2,10 +2,10 @@ import type { ChatGroupView } from "../contract/conversation/chat-group-contract
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup, SectionRows, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
 import type { UserSection } from "../sidebar/sidebar-sections.ts";
-import { foldItems, rowItems, sectionRows } from "./sidebar-row-items.ts";
-import { projectItems } from "./sidebar-project-items.ts";
+import { foldItems, rowItems, sectionRows } from "./sections/sidebar-row-items.ts";
+import { projectItems } from "./sections/sidebar-project-items.ts";
 
-export { foldKey, sectionRows } from "./sidebar-row-items.ts";
+export { foldKey, sectionRows } from "./sections/sidebar-row-items.ts";
 
 export type SidebarFolds = {
   collapsed: ReadonlySet<string>;

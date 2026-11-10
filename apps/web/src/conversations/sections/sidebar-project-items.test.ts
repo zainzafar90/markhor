@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ago, env, NONE, NOW, project } from "./sidebar-groups-fixture.ts";
-import { sidebarGroups } from "./sidebar-groups.ts";
-import { sidebarItems } from "./sidebar-items.ts";
+import { ago, env, NONE, NOW, project } from "../sidebar-groups-fixture.ts";
+import { sidebarGroups } from "../sidebar-groups.ts";
+import { sidebarItems } from "../sidebar-items.ts";
 import { sectionFoldKey } from "./sidebar-project-items.ts";
 
 const a = project("1", ago(3_000));

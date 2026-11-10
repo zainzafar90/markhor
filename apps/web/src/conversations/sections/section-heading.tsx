@@ -1,13 +1,13 @@
 import { useRef, useState, type ReactElement } from "react";
 
-import { CaretIcon, DotsIcon } from "../art/icon.tsx";
-import type { SectionActions } from "../sidebar/use-section-actions.ts";
-import { sectionDragProps } from "../sidebar/use-section-drag.ts";
-import { Menu, type MenuItem } from "../ui/menu.tsx";
-import { useSidebarActions } from "./sidebar-actions.ts";
+import { CaretIcon, DotsIcon } from "../../art/icon.tsx";
+import type { SectionActions } from "../../sidebar/use-section-actions.ts";
+import { sectionDragProps } from "../../sidebar/use-section-drag.ts";
+import { Menu, type MenuItem } from "../../ui/menu.tsx";
+import { useSidebarActions } from "../sidebar-actions.ts";
 import { sectionFoldKey } from "./sidebar-project-items.ts";
-import { TitleEditor } from "./title-editor.tsx";
-import type { SidebarItem } from "./sidebar-items.ts";
+import { TitleEditor } from "../title-editor.tsx";
+import type { SidebarItem } from "../sidebar-items.ts";
 
 type SectionItem = Extract<SidebarItem, { kind: "section" }>;
 

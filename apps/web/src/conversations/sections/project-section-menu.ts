@@ -1,8 +1,7 @@
-import { sectionOf, type UserSection } from "../sidebar/sidebar-sections.ts";
-import type { SectionActions } from "../sidebar/use-section-actions.ts";
-import type { MenuItem } from "../ui/menu.tsx";
+import { sectionOf, type UserSection } from "../../sidebar/sidebar-sections.ts";
+import type { SectionActions } from "../../sidebar/use-section-actions.ts";
+import type { MenuItem } from "../../ui/menu.tsx";
 
-/* one row per other section, plus a way out */
 export function sectionMenuItems(
   key: string,
   actions: SectionActions,

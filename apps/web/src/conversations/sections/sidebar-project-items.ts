@@ -1,6 +1,6 @@
-import { bucketProjects, type UserSection } from "../sidebar/sidebar-sections.ts";
-import type { ProjectGroup, SidebarGroups } from "./sidebar-groups.ts";
-import type { SidebarFolds, SidebarItem } from "./sidebar-items.ts";
+import { bucketProjects, type UserSection } from "../../sidebar/sidebar-sections.ts";
+import type { ProjectGroup, SidebarGroups } from "../sidebar-groups.ts";
+import type { SidebarFolds, SidebarItem } from "../sidebar-items.ts";
 import { sectionRows } from "./sidebar-row-items.ts";
 
 export const sectionFoldKey = (id: string): string => `usersection:${id}`;

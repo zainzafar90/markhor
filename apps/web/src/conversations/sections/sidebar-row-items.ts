@@ -1,6 +1,6 @@
-import type { ChatRow } from "./sidebar-chat-rows.ts";
-import type { SectionRows } from "./sidebar-groups.ts";
-import type { FoldKind, SidebarFolds, SidebarItem } from "./sidebar-items.ts";
+import type { ChatRow } from "../sidebar-chat-rows.ts";
+import type { SectionRows } from "../sidebar-groups.ts";
+import type { FoldKind, SidebarFolds, SidebarItem } from "../sidebar-items.ts";
 
 /* snoozed folds share the settled fold store */
 export function foldKey(kind: FoldKind, section: string): string {
