@@ -5,6 +5,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     var actions: ComposerActions
     let field = ComposerTextView()
     let queue = ComposerQueueView()
+    let suggestions = ComposerSuggestView()
     let noticeLabel = UILabel()
     let setAside = UIButton(type: .system)
     let strip = ComposerStagedStrip()
@@ -21,12 +22,15 @@ final class ComposerBar: UIView, UITextViewDelegate {
     private var isCard = false
     private var hasContent = false
     private var quickAllowed = false
+    var trigger: ComposerTrigger?
+    var suggestTask: Task<Void, Never>?
 
     init(actions: ComposerActions) {
         self.actions = actions
         super.init(frame: .zero)
         field.delegate = self
         build()
+        installSuggestions()
         wire()
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (bar: ComposerBar, _) in
@@ -169,6 +173,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.resolve = { [weak self] in self?.actions.resolve($0, $1) }
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         queue.edit = { [weak self] in self?.edit($0) }
+        queue.editQueued = { [weak self] in self?.actions.editQueued($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in
