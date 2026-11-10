@@ -6,7 +6,7 @@ import { useFlash } from "../markdown/blocks/use-flash.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { MenuItem } from "../ui/menu.tsx";
-import { CANNOT_FORK, CANNOT_REWIND } from "./gate/fork-gate.ts";
+import { CANNOT_FORK } from "./gate/fork-gate.ts";
 import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
 import { LazyRewindDialog } from "./rewind-dialog-lazy.tsx";
 import { useChatGate } from "./use-chat-gate.ts";
@@ -32,7 +32,6 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
   const fork = useForkChat(store.conversationId, block.block_id);
   const agentForks = useAgentCanFork(store.conversationId);
   const continueChat = useContinueChat();
-  const rewindBlocked = agentForks ? gate : CANNOT_REWIND;
   const forkBlocked =
     (agentForks ? null : CANNOT_FORK) ??
     gate ??
@@ -44,7 +43,7 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
       {
         id: "rewind",
         label: "Rewind to here",
-        run: () => (rewindBlocked === null ? setOpen(true) : say(rewindBlocked)),
+        run: () => (gate === null ? setOpen(true) : say(gate)),
       },
       continueChat && !agentForks
         ? {
@@ -73,6 +72,7 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
           <LazyRewindDialog
             store={store}
             blockId={block.block_id}
+            agentForks={agentForks}
             onClose={() => setOpen(false)}
           />,
           document.body,
