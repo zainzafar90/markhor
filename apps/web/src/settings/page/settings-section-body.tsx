@@ -40,6 +40,10 @@ const Agents = lazyPane(
   () => import("../sections/agents-section.tsx"),
   (module) => module.AgentsSection,
 );
+const Schedules = lazyPane(
+  () => import("../sections/schedules/schedules-section.tsx"),
+  (module) => module.SchedulesSection,
+);
 const About = lazyPane(
   () => import("../sections/about-section.tsx"),
   (module) => module.AboutSection,
@@ -68,6 +72,8 @@ export function SettingsSectionBody(props: {
       return <Servers scope={props.scope} />;
     case "agents":
       return <Agents scope={props.scope} />;
+    case "schedules":
+      return <Schedules scope={props.scope} />;
     case "about":
       return <About />;
   }
