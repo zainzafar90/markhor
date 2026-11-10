@@ -34,6 +34,7 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
 
         val mine = generation
 
+        loadingMore = false
         refreshing = true
         model.call("pull requests", server) { it.pullRequests(projectId, null, server.ticket) }.fold(
             onSuccess = {
@@ -61,16 +62,20 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
 
         val mine = generation
 
-        model.call("pull requests more", server) { it.pullRequests(projectId, cursor, server.ticket) }.fold(
-            onSuccess = {
-                if (mine == generation) {
-                    moreFailure = null
-                    phase = PullRequestPhase.Loaded(PullRequestList(loaded.list.repo, loaded.list.rows + it.rows, it.nextCursor))
-                }
-            },
-            onFailure = { if (mine == generation) moreFailure = failureText(it) },
-        )
-        loadingMore = false
+        try {
+            model.call("pull requests more", server) { it.pullRequests(projectId, cursor, server.ticket) }.fold(
+                onSuccess = {
+                    if (mine == generation) {
+                        moreFailure = null
+                        phase = PullRequestPhase.Loaded(PullRequestList(loaded.list.repo, loaded.list.rows + it.rows, it.nextCursor))
+                    }
+                },
+                onFailure = { if (mine == generation) moreFailure = failureText(it) },
+            )
+        } finally {
+            /* a newer generation owns the flag */
+            if (mine == generation) loadingMore = false
+        }
     }
 
     /* one read when the sheet opens */
