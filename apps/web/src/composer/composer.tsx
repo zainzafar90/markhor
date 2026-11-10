@@ -37,6 +37,7 @@ import { usePasteToFocus } from "./paste/composer-paste-focus.ts";
 import { useComposerPlaceholder } from "./keys/use-composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { useMentionDrop } from "./mention/use-mention-drop.ts";
+import { AgentPreflightNotice } from "./preflight/agent-preflight-notice.tsx";
 import { ComposerNotices } from "./notices/composer-notices.tsx";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
@@ -174,6 +175,7 @@ export function Composer(props: {
           asFiles={imagesAsFiles}
           onAsFiles={setImagesAsFiles}
         />
+        <AgentPreflightNotice harness={props.harness} />
         <ComposerNotices
           submit={submit}
           error={shownError}
