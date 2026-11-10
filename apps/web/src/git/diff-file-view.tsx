@@ -61,7 +61,7 @@ export function DiffFileView(props: {
           <span className={`diff-status diff-status-${file.status}`} title={file.status}>
             {STATUS_MARK[file.status]}
           </span>
-          <span className="diff-path">
+          <span className="diff-path" title={file.path}>
             {file.old_path && <span className="muted">{file.old_path} → </span>}
             {file.path}
           </span>
