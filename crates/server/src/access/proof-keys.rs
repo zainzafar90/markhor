@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -11,7 +11,7 @@ use crate::sync::poison_lock::lock;
 
 /* loaded once; every bind goes through here */
 pub struct DeviceProofs {
-    keys: Mutex<HashMap<String, PublicKey>>,
+    keys: Arc<Mutex<HashMap<String, PublicKey>>>,
     pub recent: RecentProofs,
 }
 
@@ -20,7 +20,7 @@ impl DeviceProofs {
         let keys = store.read(|conn| all_keys(conn)).await?;
 
         Ok(Self {
-            keys: Mutex::new(keys),
+            keys: Arc::new(Mutex::new(keys)),
             recent: RecentProofs::default(),
         })
     }
@@ -38,13 +38,18 @@ impl DeviceProofs {
         now_unix: u64,
     ) -> Result<PublicKey, OpError> {
         let id = device_id.to_owned();
-        let stored = store
-            .write(move |tx| insert_first(tx, &id, &key, now_unix))
-            .await?;
+        let cache = Arc::clone(&self.keys);
+        let cached_id = id.clone();
 
-        lock(&self.keys).insert(device_id.to_owned(), stored);
-
-        Ok(stored)
+        /* cache follows commit, even on timeout */
+        store
+            .write_then(
+                move |tx| insert_first(tx, &id, &key, now_unix),
+                move |stored| {
+                    lock(&cache).insert(cached_id, *stored);
+                },
+            )
+            .await
     }
 }
 
@@ -95,3 +100,7 @@ fn to_key(bytes: Vec<u8>) -> Result<PublicKey, OpError> {
     PublicKey::try_from(bytes)
         .map_err(|_| OpError::Persistence("a stored device key has the wrong length".to_owned()))
 }
+
+#[cfg(test)]
+#[path = "proof-keys-tests.rs"]
+mod tests;
