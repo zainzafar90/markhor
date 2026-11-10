@@ -18,3 +18,12 @@ test("open in lists viewer then each editor and runs the pick", () => {
   items.forEach((item) => item.run?.());
   assert.deepEqual(calls, ["viewer", "vscode", "cursor", "zed"]);
 });
+
+test("open in lists only the offered editors", () => {
+  const items = openInItems({ viewer: () => {}, editor: () => {}, offered: ["zed"] });
+
+  assert.deepEqual(
+    items.map((item) => item.label),
+    ["Open in viewer", "Open in Zed"],
+  );
+});

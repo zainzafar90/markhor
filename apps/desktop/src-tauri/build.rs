@@ -19,6 +19,7 @@ fn main() {
         "preview_pop_out",
         "folder_reveal",
         "editor_open",
+        "editors_installed",
         "shell_shortcuts_read",
         "shell_shortcuts_write",
         "shell_shortcuts_hydrate",

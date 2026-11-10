@@ -134,7 +134,10 @@
   shell.folder = { reveal: (path) => call("folder_reveal", { path }) };
 
   /* editor links open under chat folder only */
-  shell.editor = { open: (url, root) => call("editor_open", { url, root }) };
+  shell.editor = {
+    open: (url, root) => call("editor_open", { url, root }),
+    installed: () => call("editors_installed", {}),
+  };
 
   /* shortcuts file on this Mac; Rust re-checks */
   shell.shortcutsFile = {
