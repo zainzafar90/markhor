@@ -44,3 +44,19 @@ test("a prompt that cannot be saved is kept and saves on retry", () => {
   retryHeldPrompt();
   assert.equal(storage.get(KEY), "fix the bug");
 });
+
+test("a held prompt retries into its own chat, not the open one", () => {
+  const storage = new Map<string, string>();
+  const refuse = { on: true };
+  const warn = console.warn;
+
+  console.warn = () => undefined;
+  fakeWindow(storage, refuse);
+  deliverPrompt("fix the bug");
+  Reflect.set(globalThis, "window", { location: { search: "?c=chat-2" } });
+  refuse.on = false;
+  retryHeldPrompt();
+  console.warn = warn;
+  assert.equal(storage.get(KEY), "fix the bug");
+  assert.equal(storage.get("markhor.draft:chat-2"), undefined);
+});

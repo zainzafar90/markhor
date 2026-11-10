@@ -3,11 +3,13 @@ import { useSyncExternalStore } from "react";
 import { insertSaved } from "../../composer/composer-insert.ts";
 import { openChatId } from "../../conversations/use-selected-conversation.ts";
 
-let held: string | null = null;
+type Held = { prompt: string; chat: string | null };
+
+let held: Held | null = null;
 const listeners = new Set<() => void>();
 
-function hold(prompt: string | null): void {
-  held = prompt;
+function hold(next: Held | null): void {
+  held = next;
   listeners.forEach((listener) => listener());
 }
 
@@ -18,8 +20,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /* the prompt stays held until the draft saves */
-export function deliverPrompt(prompt: string): void {
-  const chat = openChatId();
+export function deliverPrompt(prompt: string, chat: string | null = openChatId()): void {
   const result = chat === null ? null : insertSaved(chat, prompt);
 
   if (result?.kind === "inserted") {
@@ -28,7 +29,7 @@ export function deliverPrompt(prompt: string): void {
   }
 
   console.warn("could not prefill the new chat", result?.kind === "failed" ? result.error : "");
-  hold(prompt);
+  hold({ prompt, chat });
 }
 
 export function dismissHeldPrompt(): void {
@@ -37,10 +38,10 @@ export function dismissHeldPrompt(): void {
 
 export function retryHeldPrompt(): void {
   if (held !== null) {
-    deliverPrompt(held);
+    deliverPrompt(held.prompt, held.chat ?? openChatId());
   }
 }
 
 export function useHeldPrompt(): string | null {
-  return useSyncExternalStore(subscribe, () => held);
+  return useSyncExternalStore(subscribe, () => held?.prompt ?? null);
 }
