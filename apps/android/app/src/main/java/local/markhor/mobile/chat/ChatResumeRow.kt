@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.app.bind
 import local.markhor.mobile.app.call
+import local.markhor.mobile.app.ActionRow
 import local.markhor.mobile.app.ToggleRow
 import local.markhor.mobile.core.ResumeState
 import local.markhor.mobile.design.Design
@@ -44,6 +45,12 @@ fun resumeNote(state: ResumeState?, zone: ZoneId, locale: Locale): String? {
 suspend fun MarkhorModel.resumeState(ref: ChatRef): Result<ResumeState> =
     bind(ref.serverId).let { server -> call("resume state", server) { it.resumeState(ref.chatId, server.ticket) } }
 
+/* null: nothing waiting to cancel */
+fun cancelableTask(state: ResumeState?): String? = state?.armed?.taskId
+
+suspend fun MarkhorModel.cancelResume(taskId: String, ref: ChatRef): Result<Unit> =
+    bind(ref.serverId).let { server -> call("cancel resume", server) { it.cancelResume(taskId, server.ticket) } }
+
 suspend fun MarkhorModel.setAutoResume(ref: ChatRef, on: Boolean): Result<Unit> =
     bind(ref.serverId).let { server -> call("auto resume", server) { it.setAutoResume(ref.chatId, on, server.ticket) } }
 
@@ -65,6 +72,16 @@ fun ChatResumeRow(model: MarkhorModel, ref: ChatRef) {
             if (state != null) {
                 scope.launch {
                     model.setAutoResume(ref, next)
+                        .onSuccess { failure = null; model.resumeState(ref).onSuccess { state = it } }
+                        .onFailure { failure = failureMessage(it) }
+                }
+            }
+        }
+
+        cancelableTask(state)?.let { task ->
+            ActionRow("Cancel waiting resume") {
+                scope.launch {
+                    model.cancelResume(task, ref)
                         .onSuccess { failure = null; model.resumeState(ref).onSuccess { state = it } }
                         .onFailure { failure = failureMessage(it) }
                 }

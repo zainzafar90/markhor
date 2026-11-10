@@ -23,10 +23,26 @@ extension ChatViewController {
                 return await model.perform("apply-settings") { [core = viewModel.core] in _ = try await core.apply(change) }
             },
             switchAgent: { [weak self] agent, picked in await self?.switchAgent(agent, model: picked) },
+            resume: client.map(resumeActions),
             close: { [weak self] in self?.dismissTop() }
         )
 
         SheetPresenter.present(sheet, from: self, detents: [.large()])
+    }
+
+    private func resumeActions(_ client: MarkhorClient) -> ChatResumeActions {
+        let chat = viewModel.conversationId
+        let ticket = model.ticket(for: viewModel.serverId)
+
+        return ChatResumeActions(
+            load: { try await client.resumeState(conversationId: chat, ticket: ticket) },
+            setOn: { [model] on in
+                await model.perform("auto-resume") { try await client.setAutoResume(conversationId: chat, on: on, ticket: ticket) }
+            },
+            cancel: { [model] task in
+                await model.perform("cancel-resume") { try await client.cancelResume(taskId: task, ticket: ticket) }
+            }
+        )
     }
 
     private func switchAgent(_ agent: AgentKind, model picked: String?) async -> String? {

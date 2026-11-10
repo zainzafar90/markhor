@@ -2,6 +2,8 @@
 pub mod wire_api_chat;
 #[path = "wire-api-reads.rs"]
 pub mod wire_api_reads;
+#[path = "wire-api-resume.rs"]
+pub mod wire_api_resume;
 #[path = "wire-api-writes.rs"]
 pub mod wire_api_writes;
 #[path = "wire-backoff.rs"]
