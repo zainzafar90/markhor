@@ -70,7 +70,7 @@ final class DiffGitModel: ObservableObject {
         await attempt(.push, answer: .ask)
     }
 
-    /* reads the asked step before dialog dismissal clears it */
+    /* dismissal clears asked; read it first */
     func choose(_ choice: GitAnswer) {
         guard let step = asked else {
             return
