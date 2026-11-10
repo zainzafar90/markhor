@@ -1,3 +1,4 @@
+use axum::http::Method;
 use markhor_contract::ids::EnvironmentId;
 
 use crate::access::rate_limit::Admission;
@@ -6,12 +7,18 @@ use crate::peer::client::PeerClient;
 use crate::peer::route::{Forward, PUBLISH_DEADLINE};
 use crate::peer::store::Peer;
 
-/* one bucket per peer and call type */
-fn limit_key(peer_id: &str, rule: Forward) -> String {
+/* polling reads must not starve sends and interrupts */
+fn is_read(method: &Method) -> bool {
+    matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
+}
+
+/* one bucket per peer, call type and read or write */
+fn limit_key(peer_id: &str, rule: Forward, method: &Method) -> String {
     let kind = match rule {
         Forward::Stream(_) => "stream",
         Forward::Call(deadline) if deadline == PUBLISH_DEADLINE => "publish",
-        Forward::Call(_) => "call",
+        Forward::Call(_) if is_read(method) => "call",
+        Forward::Call(_) => "call-write",
     };
 
     format!("{peer_id}:{kind}")
@@ -22,8 +29,11 @@ pub fn refuse_if_limited(
     env: EnvironmentId,
     peer: &Peer,
     rule: Forward,
+    method: &Method,
 ) -> Result<(), ApiError> {
-    let Admission::Limited { retry_after_secs } = client.admit(&limit_key(&peer.name, rule)) else {
+    let Admission::Limited { retry_after_secs } =
+        client.admit(&limit_key(&peer.name, rule, method))
+    else {
         return Ok(());
     };
 
@@ -53,15 +63,31 @@ mod tests {
         let client = PeerClient::new();
 
         for _ in 0..120 {
-            assert_eq!(client.admit(&limit_key("mac", call)), Admission::Allowed);
+            assert_eq!(
+                client.admit(&limit_key("mac", call, &Method::GET)),
+                Admission::Allowed
+            );
         }
 
         assert!(matches!(
-            client.admit(&limit_key("mac", call)),
+            client.admit(&limit_key("mac", call, &Method::GET)),
             Admission::Limited { .. }
         ));
-        assert_eq!(client.admit(&limit_key("mac", stream)), Admission::Allowed);
-        assert_eq!(client.admit(&limit_key("mac", publish)), Admission::Allowed);
-        assert_eq!(client.admit(&limit_key("box", call)), Admission::Allowed);
+        assert_eq!(
+            client.admit(&limit_key("mac", stream, &Method::GET)),
+            Admission::Allowed
+        );
+        assert_eq!(
+            client.admit(&limit_key("mac", publish, &Method::GET)),
+            Admission::Allowed
+        );
+        assert_eq!(
+            client.admit(&limit_key("box", call, &Method::GET)),
+            Admission::Allowed
+        );
+        assert_eq!(
+            client.admit(&limit_key("mac", call, &Method::POST)),
+            Admission::Allowed
+        );
     }
 }

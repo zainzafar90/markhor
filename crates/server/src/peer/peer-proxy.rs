@@ -102,7 +102,7 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
         })?
         .ok_or_else(|| ApiError::new(Some(env), ErrorCode::NotFound, "no such peer"))?;
 
-    refuse_if_limited(&app.peer_client, env, &peer, rule)?;
+    refuse_if_limited(&app.peer_client, env, &peer, rule, request.method())?;
 
     let target = match request.uri().query() {
         Some(query) => format!("{}/v1/{rest}?{query}", peer.url),

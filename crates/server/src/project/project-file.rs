@@ -1,9 +1,11 @@
+use std::ffi::OsStr;
 use std::io::Read;
 use std::path::Path;
 
 use markhor_contract::ids::{EnvironmentId, ProjectId};
 use markhor_contract::project_file::{PROJECT_FILE_NAME, ProjectFile};
 
+use crate::files::write_fd::Dir;
 use crate::op_error::OpError;
 use crate::project::file_parse::parse_project_file;
 
@@ -15,18 +17,25 @@ enum FileRead {
     Refused(String),
 }
 
-/* a symlink could point outside the project */
+fn read_error(error: std::io::Error) -> OpError {
+    OpError::Persistence(format!("{PROJECT_FILE_NAME}: {error}"))
+}
+
+/* one no-follow open; checks and read share it */
 fn read_text(root: &Path) -> Result<FileRead, OpError> {
-    let path = root.join(PROJECT_FILE_NAME);
-    let meta = match std::fs::symlink_metadata(&path) {
-        Ok(meta) => meta,
+    let opened =
+        Dir::open_pinned(root).and_then(|dir| dir.open_read(OsStr::new(PROJECT_FILE_NAME)));
+    let file = match opened {
+        Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(FileRead::Missing),
-        Err(error) => {
-            return Err(OpError::Persistence(format!(
-                "{PROJECT_FILE_NAME}: {error}"
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
+            return Ok(FileRead::Refused(format!(
+                "{PROJECT_FILE_NAME} must be a plain file"
             )));
         }
+        Err(error) => return Err(read_error(error)),
     };
+    let meta = file.metadata().map_err(read_error)?;
 
     if !meta.is_file() {
         return Ok(FileRead::Refused(format!(
@@ -42,9 +51,9 @@ fn read_text(root: &Path) -> Result<FileRead, OpError> {
 
     let mut text = String::new();
 
-    std::fs::File::open(&path)
-        .and_then(|file| file.take(MAX_FILE_BYTES).read_to_string(&mut text))
-        .map_err(|error| OpError::Persistence(format!("{PROJECT_FILE_NAME}: {error}")))?;
+    file.take(MAX_FILE_BYTES)
+        .read_to_string(&mut text)
+        .map_err(read_error)?;
 
     Ok(FileRead::Text(text))
 }
@@ -139,5 +148,21 @@ mod tests {
         std::os::unix::fs::symlink(&target, dir.path().join("markhor.json")).unwrap();
 
         assert!(load(dir.path()).problem.is_some());
+    }
+}
+
+#[cfg(test)]
+mod fifo_tests {
+    use super::*;
+
+    #[test]
+    fn a_fifo_is_refused_without_blocking() {
+        let dir = tempfile::tempdir().unwrap();
+        let fifo =
+            std::ffi::CString::new(dir.path().join("markhor.json").to_str().unwrap()).unwrap();
+
+        /* SAFETY: fifo is a NUL-terminated path */
+        assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
+        assert!(matches!(read_text(dir.path()), Ok(FileRead::Refused(_))));
     }
 }

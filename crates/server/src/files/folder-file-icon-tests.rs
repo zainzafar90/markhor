@@ -37,3 +37,22 @@ fn a_candidate_that_is_not_an_image_is_skipped() {
 
     assert_eq!(path, "static/favicon.svg");
 }
+
+#[test]
+fn an_icon_grown_past_the_icon_cap_falls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut big = SVG.as_bytes().to_vec();
+
+    big.resize(usize::try_from(ICON_FILE_MAX_BYTES).unwrap() + 1, b' ');
+    std::fs::write(dir.path().join("big.svg"), &big).unwrap();
+    std::fs::write(dir.path().join("favicon.svg"), SVG).unwrap();
+
+    let choice = Some(IconChoice::File {
+        path: "big.svg".to_owned(),
+    });
+    let (path, _) = chosen_or_found(dir.path(), choice).unwrap().unwrap();
+
+    assert_eq!(path, "favicon.svg");
+    std::fs::remove_file(dir.path().join("favicon.svg")).unwrap();
+    assert_eq!(find_icon(dir.path()).unwrap(), None);
+}

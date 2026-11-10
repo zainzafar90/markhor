@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use markhor_contract::project_icon::IconChoice;
+use markhor_contract::project_icon::{ICON_FILE_MAX_BYTES, IconChoice};
 use markhor_contract::reply::ErrorCode;
 
 use crate::files::image::{ReadImage, read_image};
@@ -30,13 +30,27 @@ fn skippable(error: &OpError) -> bool {
     )
 }
 
+/* a file can grow after it was chosen */
+fn read_icon(root: &Path, path: &str) -> Result<ReadImage, OpError> {
+    let image = read_image(root, Pin::Trusted, &relative_file(path)?)?;
+
+    if image.size > ICON_FILE_MAX_BYTES {
+        return Err(OpError::rejected(
+            ErrorCode::FileTooLarge,
+            "the icon is over the 256 KiB limit",
+        ));
+    }
+
+    Ok(image)
+}
+
 /* broken choice falls back to search */
 pub fn chosen_or_found(
     root: &Path,
     chosen: Option<IconChoice>,
 ) -> Result<Option<(String, ReadImage)>, OpError> {
     if let Some(IconChoice::File { path }) = chosen {
-        match read_image(root, Pin::Trusted, &relative_file(&path)?) {
+        match read_icon(root, &path) {
             Ok(image) => return Ok(Some((path, image))),
             Err(error) if skippable(&error) => {}
             Err(error) => return Err(error),
@@ -48,7 +62,7 @@ pub fn chosen_or_found(
 
 pub fn find_icon(root: &Path) -> Result<Option<(String, ReadImage)>, OpError> {
     for candidate in CANDIDATES {
-        match read_image(root, Pin::Trusted, &relative_file(candidate)?) {
+        match read_icon(root, candidate) {
             Ok(image) => return Ok(Some((candidate.to_owned(), image))),
             Err(error) if skippable(&error) => {}
             Err(error) => return Err(error),
