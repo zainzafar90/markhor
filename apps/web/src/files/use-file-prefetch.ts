@@ -8,7 +8,7 @@ import { createDwell, type Timers } from "./file-prefetch-dwell.ts";
 import { createPrefetcher } from "./file-prefetch.ts";
 import type { PrefetchHandlers } from "./file-prefetch-handlers.ts";
 import { fileTextQuery } from "./files-queries.ts";
-import { viewerKind } from "./file-viewer-kind.ts";
+import { isBinaryKind, viewerKind } from "./file-viewer-kind.ts";
 
 const BROWSER_TIMERS: Timers = {
   set: (run, ms) => window.setTimeout(run, ms),
@@ -30,7 +30,7 @@ export function useFilePrefetch(
       function enter(): void {
         warmFileViewer();
 
-        if (viewerKind(path) !== "image") {
+        if (!isBinaryKind(viewerKind(path))) {
           dwell.enter(() => {
             prefetch(fileTextQuery(session, conversationId, path, rootId));
           });

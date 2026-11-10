@@ -1,0 +1,90 @@
+.file-preview-scroll {
+  max-height: min(70dvh, 720px);
+  overflow: auto;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.file-preview-scroll:focus-visible {
+  outline: 2px solid var(--focus-ring, currentColor);
+  outline-offset: 2px;
+}
+
+.file-csv {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.file-csv th,
+.file-csv td {
+  max-width: 28ch;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  border-bottom: var(--hairline) solid var(--border);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-csv th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-raised);
+  font-weight: 600;
+}
+
+.file-nb {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.file-nb-cell {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.file-nb-code,
+.file-nb-out {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.file-nb-img {
+  max-width: 100%;
+  height: auto;
+}
+
+.file-preview-stage {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.file-font-specimen {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.file-font-specimen p {
+  margin: 0;
+}
+
+.file-preview-audio {
+  width: 100%;
+}

@@ -7,7 +7,7 @@ pub const FULL_CAP_BYTES: u64 = 32 * 1024 * 1024;
 /* one ranged reply stops here */
 pub const RANGE_CAP_BYTES: u64 = 8 * 1024 * 1024;
 
-const TYPES: [(&str, &str); 12] = [
+const TYPES: [(&str, &str); 16] = [
     ("mp3", "audio/mpeg"),
     ("m4a", "audio/mp4"),
     ("aac", "audio/aac"),
@@ -20,6 +20,10 @@ const TYPES: [(&str, &str); 12] = [
     ("m4v", "video/mp4"),
     ("webm", "video/webm"),
     ("mov", "video/quicktime"),
+    ("ttf", "font/ttf"),
+    ("otf", "font/otf"),
+    ("woff", "font/woff"),
+    ("woff2", "font/woff2"),
 ];
 
 /* extension decides; bytes are never sniffed */
@@ -30,7 +34,12 @@ pub fn media_type(path: &str) -> Result<&'static str, OpError> {
         .iter()
         .find(|(known, _)| extension.is_some_and(|text| text.eq_ignore_ascii_case(known)))
         .map(|(_, media)| *media)
-        .ok_or_else(|| OpError::rejected(ErrorCode::Unsupported, "that file is not audio or video"))
+        .ok_or_else(|| {
+            OpError::rejected(
+                ErrorCode::Unsupported,
+                "that file is not audio, video or a font",
+            )
+        })
 }
 
 #[derive(Debug, PartialEq, Eq)]

@@ -1,11 +1,17 @@
 import type { FileIndex } from "../file-links/file-link-scan.ts";
 import { fileLanguage } from "./file-items.ts";
 
-export type ViewerKind = "image" | "markdown" | "text";
+export type ViewerKind = "image" | "markdown" | "text" | "csv" | "notebook" | "font" | "audio";
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"]);
 
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
+
+const CSV_EXTENSIONS = new Set(["csv", "tsv"]);
+
+const FONT_EXTENSIONS = new Set(["ttf", "otf", "woff", "woff2"]);
+
+const AUDIO_EXTENSIONS = new Set(["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus"]);
 
 /* name picks viewer; server still sniffs bytes */
 export function viewerKind(path: string): ViewerKind {
@@ -19,7 +25,28 @@ export function viewerKind(path: string): ViewerKind {
     return "markdown";
   }
 
-  return "text";
+  if (extension === "ipynb") {
+    return "notebook";
+  }
+
+  if (extension !== null && CSV_EXTENSIONS.has(extension)) {
+    return "csv";
+  }
+
+  if (extension !== null && FONT_EXTENSIONS.has(extension)) {
+    return "font";
+  }
+
+  return extension !== null && AUDIO_EXTENSIONS.has(extension) ? "audio" : "text";
+}
+
+/* these are fetched as bytes, never as text */
+export function isBinaryKind(kind: ViewerKind): boolean {
+  return kind === "image" || kind === "font" || kind === "audio";
+}
+
+export function hasSourceToggle(kind: ViewerKind): boolean {
+  return kind === "markdown" || kind === "csv" || kind === "notebook";
 }
 
 /* typed names start at the markdown file's folder */
