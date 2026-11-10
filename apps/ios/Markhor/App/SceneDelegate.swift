@@ -23,6 +23,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
         connectionOptions.urlContexts.forEach(open)
+
+        if let item = connectionOptions.shortcutItem {
+            perform(item)
+        }
+
         NotificationCenter.default.addObserver(
             self, selector: #selector(themeChanged), name: R4Theme.didChange, object: nil
         )
@@ -30,6 +35,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
         contexts.forEach(open)
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        completionHandler(perform(shortcutItem))
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -69,8 +82,27 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         switch context.url.host {
         case "pair": model?.receivePairLink(context.url.absoluteString)
         case "chat": openChat(context.url)
+        case "new": openNewChat(NewChatPrefill(url: context.url))
         default: break
         }
+    }
+
+    @discardableResult
+    private func perform(_ item: UIApplicationShortcutItem) -> Bool {
+        guard item.type == "local.markhor.mobile.new-chat" else {
+            return false
+        }
+
+        openNewChat(nil)
+        return true
+    }
+
+    private func openNewChat(_ prefill: NewChatPrefill?) {
+        guard let model, model.connection.isPaired, let root = window?.rootViewController as? RootViewController else {
+            return
+        }
+
+        root.showNewChat(prefill: prefill)
     }
 
     private func openChat(_ url: URL) {
