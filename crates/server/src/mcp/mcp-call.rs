@@ -24,7 +24,13 @@ struct Turned {
     journal: bool,
 }
 
-pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) -> ToolReply {
+pub async fn run_tool(
+    app: &Arc<App>,
+    scope: McpScope,
+    name: &str,
+    args: Value,
+    request_id: &Value,
+) -> ToolReply {
     let (outcome, target, reply) = match admit(app, scope, name).await {
         Err(turned) => {
             let reply = failure_reply(&turned.failure);
@@ -36,8 +42,13 @@ pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) 
             (McpOutcome::Refused, None, reply)
         }
         Ok(()) => {
-            let result =
-                still_allowed(app, scope, name, dispatch(app, scope, name, args).await).await;
+            let result = still_allowed(
+                app,
+                scope,
+                name,
+                dispatch(app, scope, name, args, request_id).await,
+            )
+            .await;
             let journaled = result.as_ref().is_ok_and(|output| output.journaled);
             let finished = finished(result);
 

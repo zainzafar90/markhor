@@ -3,6 +3,7 @@ use std::sync::Arc;
 use markhor_contract::ids::ScheduleTaskId;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{run_now_operation, task_id};
@@ -77,14 +78,19 @@ pub async fn delete_task_of_chat(
     Ok(ToolOutput::plain(json!({ "task_id": id, "deleted": true })).journaled())
 }
 
-pub async fn run_task_now(app: &Arc<App>, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
+pub async fn run_task_now(
+    app: &Arc<App>,
+    scope: McpScope,
+    args: Value,
+    request_id: &Value,
+) -> McpResult<ToolOutput> {
     let key = parse_key(args)?;
+    let operation = run_now_operation_of(scope, request_id, &key)?;
     let now = app
         .barriers
         .clock()
         .now_unix()
         .map_err(|error| McpFailure::from(OpError::Persistence(error)))?;
-    let operation = run_now_operation(scope.conversation_id, &key, now);
     let launcher = app.clone();
     let meta = app.store.meta();
 
@@ -109,4 +115,17 @@ pub async fn run_task_now(app: &Arc<App>, scope: McpScope, args: Value) -> McpRe
         "run_id": claim.run.run_id
     }))
     .journaled())
+}
+
+fn run_now_operation_of(scope: McpScope, request_id: &Value, key: &str) -> McpResult<Uuid> {
+    if request_id.is_null() {
+        return Err(McpFailure::refused("run_now needs a request id"));
+    }
+
+    Ok(run_now_operation(
+        scope.conversation_id,
+        scope.run_id,
+        &request_id.to_string(),
+        key,
+    ))
 }

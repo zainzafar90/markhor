@@ -46,7 +46,11 @@ impl McpClient {
     }
 
     pub async fn rpc(&self, method: &str, params: Value) -> Value {
-        let body = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
+        self.rpc_id(1, method, params).await
+    }
+
+    pub async fn rpc_id(&self, id: u64, method: &str, params: Value) -> Value {
+        let body = json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
         let reply = self.raw(&body).await;
 
         assert_eq!(reply.status, 200, "{}", reply.body);
@@ -67,6 +71,15 @@ impl McpClient {
                 .unwrap_or("")
                 .to_owned(),
         }
+    }
+
+    pub async fn ok_id(&self, id: u64, tool: &str, args: Value) -> Value {
+        let params = json!({ "name": tool, "arguments": args });
+        let reply = self.rpc_id(id, "tools/call", params).await;
+
+        assert_eq!(reply["result"]["isError"], json!(false), "{reply}");
+
+        serde_json::from_str(reply["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
     }
 
     pub async fn ok(&self, tool: &str, args: Value) -> Value {

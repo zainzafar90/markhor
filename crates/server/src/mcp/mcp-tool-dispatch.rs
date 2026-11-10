@@ -20,6 +20,7 @@ pub async fn dispatch(
     scope: McpScope,
     name: &str,
     args: Value,
+    request_id: &Value,
 ) -> McpResult<ToolOutput> {
     match name {
         "whoami" => whoami(app, scope).await,
@@ -30,7 +31,7 @@ pub async fn dispatch(
         "send_message" => send_message(app, scope, args).await,
         "wait_for_turn" => wait_for_turn(app, scope, args).await,
         "stop_chat" => stop_chat(app, scope, args).await,
-        "schedule_task" => schedule_task(app, scope, args).await,
+        "schedule_task" => schedule_task(app, scope, args, request_id).await,
         "list_scheduled_tasks" => list_scheduled_tasks(app, scope).await,
         _ => Err(McpFailure::refused("unknown tool")),
     }

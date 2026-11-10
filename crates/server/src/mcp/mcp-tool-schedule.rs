@@ -58,6 +58,7 @@ pub async fn schedule_task(
     app: &Arc<App>,
     scope: McpScope,
     mut args: Value,
+    request_id: &Value,
 ) -> McpResult<ToolOutput> {
     let action = args
         .as_object_mut()
@@ -67,7 +68,7 @@ pub async fn schedule_task(
     match action.as_str() {
         Some("create") => create_task(app, scope, args).await,
         Some("delete") => delete_task_of_chat(app, scope, args).await,
-        Some("run_now") => run_task_now(app, scope, args).await,
+        Some("run_now") => run_task_now(app, scope, args, request_id).await,
         _ => Err(McpFailure::refused("action is create, delete or run_now")),
     }
 }
