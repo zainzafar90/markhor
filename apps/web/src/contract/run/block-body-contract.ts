@@ -9,7 +9,7 @@ import {
   readCompactionBlockBody,
   type CompactionBlockBody,
 } from "../conversation/context-contract.ts";
-import { readRanBy, type RanBy } from "./block-ran-by-contract.ts";
+import { readRanBy, type RanBy } from "../block/block-ran-by-contract.ts";
 import { readUuid, type Reader } from "../contract-reader.ts";
 import { readHandoffFacts, type HandoffFacts } from "../transfer/handoff-event-contract.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";

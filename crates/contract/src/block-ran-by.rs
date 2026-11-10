@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 use crate::acp_agent::AcpAgentId;
 use crate::harness::Harness;
 
-/* the agent that ran the turn a message started */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RanBy {
     pub harness: Harness,

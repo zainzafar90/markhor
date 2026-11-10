@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readBlock } from "./block-contract.ts";
+import { readBlock } from "../run/block-contract.ts";
 
 function userBlock(extra: Record<string, unknown>): unknown {
   return {
