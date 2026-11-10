@@ -10,6 +10,7 @@ import { useRemoveFlow } from "../../connections/use-remove-flow.ts";
 import { useServerProbes } from "../../connections/use-server-probes.ts";
 import { DevicesSection } from "../../devices/devices-section.tsx";
 import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
+import { TailnetHttpsGroup } from "../../tailnet/tailnet-https-group.tsx";
 import { SettingsList } from "../page/settings-item.tsx";
 import { SettingsGroup, SettingsProblem } from "../page/settings-row.tsx";
 import type { SettingsScope } from "../page/settings-scope.ts";
@@ -62,6 +63,7 @@ export function ServersSection(props: { scope: SettingsScope }): ReactElement {
         </div>
       </SettingsGroup>
       <DevicesSection session={current} serverUrl={window.location.origin} />
+      <TailnetHttpsGroup session={current} />
       {removing && (
         <ServerRemoveDialog
           name={removing.name}

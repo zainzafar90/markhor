@@ -132,6 +132,8 @@ pub mod share_routes;
 pub mod stash_routes;
 #[path = "conversation/summary-wire.rs"]
 pub mod summary_wire;
+#[path = "gateway/tailnet-routes.rs"]
+pub mod tailnet_routes;
 #[path = "workspace/terminal-io-routes.rs"]
 pub mod terminal_io_routes;
 #[path = "workspace/terminal-routes.rs"]

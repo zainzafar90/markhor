@@ -40,6 +40,7 @@ import { createHttpPreviewApi } from "../preview/preview-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpRewindApi } from "../rewind/rewind-api.ts";
 import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
+import { createHttpTailnetApi } from "../tailnet/tailnet-api.ts";
 import { createHttpUpdateApi } from "../update/update-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
@@ -62,6 +63,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
     ...createHttpUpdateApi(call),
+    ...createHttpTailnetApi(call),
     ...createLazyClients(call),
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),

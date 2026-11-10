@@ -79,6 +79,8 @@ pub struct App {
     pub transfers: Running,
     pub worktrees: WorktreeCtx,
     pub updates: Arc<Updates>,
+    /* set once the listener is bound */
+    pub listen_addr: std::sync::OnceLock<std::net::SocketAddr>,
 }
 
 impl App {
