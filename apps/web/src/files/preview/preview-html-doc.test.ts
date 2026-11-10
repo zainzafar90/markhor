@@ -56,3 +56,24 @@ test("links target a blocked popup, not the frame", () => {
 
   assert.ok(srcdoc.indexOf('<base target="_blank">') < srcdoc.indexOf('<base target="_self">'));
 });
+
+test("scripts off: links, areas and refresh cannot navigate the frame", () => {
+  const text = [
+    '<a target="_self" href="https://x">a</a>',
+    "<A\n HREF='https://x'>b</A>",
+    '<svg><a xlink:href="https://x">c</a></svg>',
+    '<map><area href="https://x"></map>',
+    '<meta http-equiv="refresh" content="0;url=https://x">',
+    "<meta content='0;url=https://x' http-equiv=Refresh>",
+    '<a title="x > y" href="https://x">d</a>',
+  ].join("");
+  const { srcdoc } = frame(false, text);
+  const content = srcdoc.slice(srcdoc.indexOf('<base target="_blank">') + 22);
+
+  assert.ok(!/(?<![\w-])href\s*=/i.test(content), content);
+  assert.ok(!/http-equiv\s*=\s*["']?refresh/i.test(content), content);
+});
+
+test("scripts on: file links are left alone", () => {
+  assert.ok(frame(true, '<a href="https://x">x</a>').srcdoc.includes('<a href="https://x">'));
+});

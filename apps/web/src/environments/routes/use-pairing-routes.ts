@@ -3,7 +3,7 @@ import { useCallback, useMemo, type MutableRefObject } from "react";
 import type { Pairing } from "../environment-pairing.ts";
 import type { LivePairing } from "../environment-spec.ts";
 import { change } from "../pairing-edit.ts";
-import { addRoute, moveRoute, removeRoute, activeRoute, withLast } from "./pairing-routes.ts";
+import { addRouteTo, moveRoute, removeRoute, activeRoute, withLast } from "./pairing-routes.ts";
 import type { PairingResult, RouteControls } from "../environments-context.tsx";
 
 type Edit = (change: (current: readonly Pairing[]) => Pairing[]) => PairingResult;
@@ -30,23 +30,25 @@ export function usePairingRoutes(
 
   const add = useCallback(
     (url: string, text: string): string | null => {
-      const pairing = latest(url);
+      let problem: string | null = null;
+      const result = edit((current) => {
+        const checked = addRouteTo(current, url, text, window.location.origin);
 
-      if (pairing === undefined) {
-        return "That server is no longer saved.";
+        if (checked.kind === "invalid") {
+          problem = checked.reason;
+          return [...current];
+        }
+
+        return checked.pairings;
+      });
+
+      if (problem !== null) {
+        return problem;
       }
-
-      const checked = addRoute(pairing, text, window.location.origin);
-
-      if (checked.kind === "invalid") {
-        return checked.reason;
-      }
-
-      const result = edit((current) => change(current, url, () => checked.pairing));
 
       return result.kind === "saved" ? null : result.reason;
     },
-    [edit, latest],
+    [edit],
   );
 
   const remove = useCallback(

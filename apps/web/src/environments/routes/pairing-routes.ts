@@ -1,4 +1,5 @@
 import type { Pairing } from "../environment-pairing.ts";
+import { change } from "../pairing-edit.ts";
 
 const MAX_EXTRA = 4;
 
@@ -98,6 +99,28 @@ export function addRoute(pairing: Pairing, text: string, currentOrigin: string):
   }
 
   return { kind: "ok", pairing: withExtras(pairing, [...extras, checked.origin]) };
+}
+
+export type ListEdit = { kind: "ok"; pairings: Pairing[] } | { kind: "invalid"; reason: string };
+
+/* checks against the list as it is now */
+export function addRouteTo(
+  pairings: readonly Pairing[],
+  url: string,
+  text: string,
+  currentOrigin: string,
+): ListEdit {
+  const pairing = pairings.find((each) => each.url === url);
+
+  if (pairing === undefined) {
+    return { kind: "invalid", reason: "That server is no longer saved." };
+  }
+
+  const checked = addRoute(pairing, text, currentOrigin);
+
+  return checked.kind === "invalid"
+    ? checked
+    : { kind: "ok", pairings: change(pairings, url, () => checked.pairing) };
 }
 
 export function removeRoute(pairing: Pairing, route: string): Pairing {
