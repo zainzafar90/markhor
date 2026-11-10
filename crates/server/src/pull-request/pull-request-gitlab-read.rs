@@ -2,7 +2,7 @@ use std::path::Path;
 
 use markhor_contract::pull_request_conversation::PrConversation;
 use markhor_contract::pull_request_detail::{PrFiles, PrHeader};
-use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use markhor_contract::pull_request_facts::{PrCut, PrFailure, PrFailureClass};
 use markhor_contract::pull_request_list::{PrListFilter, PrListRow};
 
 use crate::git::capped::{Ended, Flow, run_lines};
@@ -10,6 +10,7 @@ use crate::git::command::{Tool, ToolError};
 use crate::pull_request::failure::{classify, failure};
 use crate::pull_request::gh::{JSON_CAP, limits};
 use crate::pull_request::gitlab::{header_of, rows_of};
+use crate::pull_request::gitlab_approvals::approvals;
 use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 use crate::pull_request::gitlab_files::files_of;
 use crate::pull_request::gitlab_patch::require_head;
@@ -78,15 +79,27 @@ pub async fn conversation(
     header: &PrHeader,
 ) -> Result<PrConversation, PrFailure> {
     let path = discussions_path(&project.path, header.number);
-    let text = read_json(dir, &api_args(project, path)).await?;
+    let talk = async {
+        let text = read_json(dir, &api_args(project, path)).await?;
+        let more = is_full_page(&text) && {
+            let probe = discussions_probe_path(&project.path, header.number);
 
-    let more = is_full_page(&text) && {
-        let probe = discussions_probe_path(&project.path, header.number);
+            has_rows(&read_json(dir, &api_args(project, probe)).await?)
+        };
 
-        has_rows(&read_json(dir, &api_args(project, probe)).await?)
+        conversation_of(&text, &header.url, &header.head_sha, more)
     };
+    let (talk, reviews) = tokio::join!(talk, approvals(dir, project, header.number));
+    let mut talk = talk?;
+    let reviews = reviews?;
 
-    conversation_of(&text, &header.url, &header.head_sha, more)
+    talk.reviews_cut = PrCut {
+        shown: u32::try_from(reviews.len()).unwrap_or(u32::MAX),
+        total: u32::try_from(reviews.len()).unwrap_or(u32::MAX),
+    };
+    talk.reviews = reviews;
+
+    Ok(talk)
 }
 
 pub async fn files(
