@@ -26,6 +26,10 @@ export type ActionId =
   | "voice.mode"
   | "panel.details"
   | "panel.reopen"
+  | "panel.terminal"
+  | "panel.diff"
+  | "panel.preview"
+  | "panel.files"
   | "settings.open"
   | "usage.island"
   | "deck.wall"
@@ -93,6 +97,10 @@ export const ACTIONS: readonly Action[] = [
   press("voice.mode", "Voice mode", "Voice", "global", "Mod+Shift+U"),
   press("panel.details", "Details panel", "Panels", "global", "Mod+I"),
   press("panel.reopen", "Reopen closed panel", "Panels", "global", "Mod+Alt+R"),
+  press("panel.terminal", "Toggle terminal", "Panels", "global", "Ctrl+Backquote"),
+  press("panel.diff", "Toggle diff", "Panels", "global", "Mod+Alt+C"),
+  press("panel.preview", "Toggle preview", "Panels", "global", "Mod+Alt+P"),
+  press("panel.files", "Toggle files", "Panels", "global", "Mod+Alt+E"),
   press("settings.open", "Settings", "Panels", "global", "Mod+Comma"),
   press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
   press("deck.wall", "Deck wall", "Panels", "global", "Mod+Shift+D"),

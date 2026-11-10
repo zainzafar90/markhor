@@ -46,6 +46,12 @@ function ScopedPalette(props: PaletteHostProps): ReactElement {
   const owners = { sessionFor: (key: string) => sessionFor(environments, key), startScript };
   const newChat = useShortcutHint("chat.new");
   const projectSearch = useShortcutHint("search.project");
+  const panelKeys = {
+    terminal: useShortcutHint("panel.terminal")?.cap,
+    diff: useShortcutHint("panel.diff")?.cap,
+    preview: useShortcutHint("panel.preview")?.cap,
+    files: useShortcutHint("panel.files")?.cap,
+  };
 
   return (
     <Suspense fallback={null}>
@@ -54,7 +60,11 @@ function ScopedPalette(props: PaletteHostProps): ReactElement {
         actions={paletteActionState(
           props.inputs,
           (id) => props.index.chat(id)?.summary.project_id ?? null,
-          { newChatKeys: newChat?.cap ?? "", projectSearchKeys: projectSearch?.cap ?? "" },
+          {
+            newChatKeys: newChat?.cap ?? "",
+            projectSearchKeys: projectSearch?.cap ?? "",
+            panelKeys,
+          },
         )}
         commands={paletteCommands(props.inputs, owners)}
         onClose={props.onClose}

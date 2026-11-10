@@ -167,6 +167,7 @@ export function AppShell(props: {
           showView,
           setDialog,
           togglePanel: panel.togglePanel,
+          toggleTab: panel.toggleTab,
           canReopen: panel.canReopen,
           reopenClosed: panel.reopenClosed,
           closeDrawer,
