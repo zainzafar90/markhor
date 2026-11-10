@@ -17,9 +17,13 @@ export function agentUpdateKey(envKey: string, harness: Harness): readonly unkno
   return [...agentsKey(envKey), "update", harness];
 }
 
+export function agentsListKey(envKey: string): readonly unknown[] {
+  return [...agentsKey(envKey), "list"];
+}
+
 export function agentsQuery(session: AppSession): UseQueryOptions<AgentCliList> {
   return {
-    queryKey: [...agentsKey(session.environment.key), "list"],
+    queryKey: agentsListKey(session.environment.key),
     queryFn: () => apiValue(session, session.api.listAgents(false)),
     refetchOnWindowFocus: false,
     staleTime: 0,
@@ -60,7 +64,7 @@ export function agentUpdateQuery(
 
 export function agentCardQuery(session: AppSession): UseQueryOptions<AgentCliList> {
   return {
-    queryKey: [...agentsKey(session.environment.key), "list", "latest"],
+    queryKey: agentsListKey(session.environment.key),
     queryFn: () => apiValue(session, session.api.listAgents(false, "with-latest")),
     refetchOnWindowFocus: false,
     staleTime: 0,
@@ -70,15 +74,15 @@ export function agentCardQuery(session: AppSession): UseQueryOptions<AgentCliLis
 export async function refreshAgentCard(session: AppSession, client: QueryClient): Promise<void> {
   const fresh = await apiValue(session, session.api.listAgents(true, "with-latest"));
 
-  client.setQueryData([...agentsKey(session.environment.key), "list", "latest"], fresh);
+  client.setQueryData(agentsListKey(session.environment.key), fresh);
 }
 
 export async function refreshAgents(session: AppSession, client: QueryClient): Promise<void> {
   const fresh = await apiValue(session, session.api.listAgents(true));
 
-  client.setQueryData([...agentsKey(session.environment.key), "list"], fresh);
+  client.setQueryData(agentsListKey(session.environment.key), fresh);
 }
 
 export function invalidateAgents(client: QueryClient, envKey: string): Promise<void> {
-  return client.invalidateQueries({ queryKey: [...agentsKey(envKey), "list"] });
+  return client.invalidateQueries({ queryKey: agentsListKey(envKey) });
 }
