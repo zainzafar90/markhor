@@ -44,3 +44,12 @@ export function PlusIcon(props: { size?: number }): ReactElement {
     </Icon>
   );
 }
+
+export function SplitIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M12 5v14" />
+    </Icon>
+  );
+}

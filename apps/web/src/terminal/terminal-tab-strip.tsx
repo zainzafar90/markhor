@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { CloseIcon, DotsIcon } from "../art/icon.tsx";
-import { PlusIcon } from "../art/panel-icons.tsx";
+import { PlusIcon, SplitIcon } from "../art/panel-icons.tsx";
 import { MAX_PER_CHAT, type TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import { Menu } from "../ui/menu.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
@@ -18,6 +18,9 @@ export function TerminalTabStrip(props: {
   isBusy(terminalId: string): Promise<boolean>;
   onClose(terminalId: string): void;
   onShowDevices(): void;
+  canSplit: boolean;
+  splitting: boolean;
+  onSplit(): void;
 }): ReactElement {
   const [asking, setAsking] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -76,6 +79,22 @@ export function TerminalTabStrip(props: {
             <PlusIcon size={16} />
           </button>
         </Tooltip>
+        {props.canSplit && (
+          <Tooltip
+            label={props.splitting ? "Back to one pane" : "Split side by side"}
+            prefer="below"
+          >
+            <button
+              type="button"
+              className="icon-button terminal-split-button"
+              aria-label={props.splitting ? "Unsplit terminal" : "Split terminal"}
+              aria-pressed={props.splitting}
+              onClick={props.onSplit}
+            >
+              <SplitIcon size={16} />
+            </button>
+          </Tooltip>
+        )}
         <span className="terminal-spacer" />
         <Tooltip label="More" prefer="below">
           <button

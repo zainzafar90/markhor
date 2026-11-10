@@ -3,10 +3,10 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import "../styles/terminal.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { firstShellStep } from "./terminal-first-shell.ts";
-import { endedLabel, OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
-import { shellLabel } from "./terminal-shell-model.ts";
+import { OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
 import { TerminalDevices } from "./terminal-devices.tsx";
-import { TerminalSurface } from "./terminal-surface.tsx";
+import { TerminalSplitPanes } from "./split/terminal-split-panes.tsx";
+import { useTerminalSplit } from "./split/use-terminal-split.ts";
 import { TerminalTabStrip } from "./terminal-tab-strip.tsx";
 import { useTerminalTabs, type TerminalTabs } from "./use-terminal-tabs.ts";
 
@@ -18,16 +18,16 @@ function Notice(props: { children: string; alert?: boolean }): ReactElement {
   );
 }
 
-/* ended shells keep their last output on screen */
 function Body(props: {
   conversationId: string;
   tabs: TerminalTabs;
+  splitId: string | null;
   kept: ReadonlySet<string>;
+  onClosePane(id: string): void;
   onEnded(terminalId: string): void;
   onOpenPreview(url: string): void;
 }): ReactElement {
   const { tabs } = props;
-  const active = tabs.tabs.find((tab) => tab.terminal_id === tabs.activeId);
 
   if (tabs.list.isPending) {
     return <Notice>Reading terminals…</Notice>;
@@ -37,26 +37,11 @@ function Body(props: {
     return <Notice alert>{`Terminals unavailable: ${tabs.list.error.message}`}</Notice>;
   }
 
-  if (!active) {
+  if (tabs.activeId === null) {
     return <Notice>Opening a shell…</Notice>;
   }
 
-  if (active.ended !== null && !props.kept.has(active.terminal_id)) {
-    return <Notice>{endedLabel(active.ended)}</Notice>;
-  }
-
-  return (
-    <TerminalSurface
-      key={active.terminal_id}
-      conversationId={props.conversationId}
-      label={shellLabel(tabs.tabs.indexOf(active), false)}
-      terminalId={active.terminal_id}
-      onGone={() => tabs.markGone(active)}
-      onOff={tabs.refreshAccess}
-      onEnded={() => props.onEnded(active.terminal_id)}
-      onOpenPreview={props.onOpenPreview}
-    />
-  );
+  return <TerminalSplitPanes {...props} activeId={tabs.activeId} />;
 }
 
 function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactElement {
@@ -113,6 +98,7 @@ export function TerminalPane(props: {
   const [showDevices, setShowDevices] = useState(false);
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const { list } = tabs;
+  const split = useTerminalSplit(tabs);
 
   useFirstShell(tabs, !props.hidden);
 
@@ -138,6 +124,9 @@ export function TerminalPane(props: {
             onOpen={tabs.open}
             isBusy={tabs.isBusy}
             onClose={tabs.close}
+            canSplit={split.canSplit}
+            splitting={split.splitId !== null}
+            onSplit={split.toggle}
           />
           {tabs.notice && (
             <p className="terminal-note terminal-note-error" role="alert">
@@ -147,6 +136,8 @@ export function TerminalPane(props: {
           <Body
             conversationId={props.conversationId}
             tabs={tabs}
+            splitId={split.splitId}
+            onClosePane={split.closePane}
             kept={kept}
             onEnded={onEnded}
             onOpenPreview={props.onOpenPreview}
