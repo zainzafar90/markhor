@@ -12,7 +12,7 @@ pub(crate) struct Claim<'a> {
 }
 
 impl<'a> Claim<'a> {
-    /* claims under the caller's guard, so no close slips between */
+    /* claims under the caller's guard */
     pub(crate) fn held(memo: &'a Mutex<Memo>, held: &mut Memo, chat: ConversationId) -> Self {
         held.claim(chat);
 
