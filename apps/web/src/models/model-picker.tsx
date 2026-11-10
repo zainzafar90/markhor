@@ -71,10 +71,13 @@ export function ModelPicker(props: {
   agentRail: AgentRailSource;
   /* the chat's project: OpenCode lists per folder */
   project?: string | null;
+  /* why a live model change is refused */
+  blocked?: string | null;
   /* desktop: agent trigger is folded into this chip */
   onSwitchAgent?(): void;
 }): ReactElement {
   const { chat, harness } = props;
+  const blocked = props.blocked ?? null;
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   /* desktop chip names its model, so needs list */
@@ -156,10 +159,10 @@ export function ModelPicker(props: {
           <ModelPickerPopover
             anchor={trigger}
             agent={HARNESS_LABEL[harness]}
-            rows={rowsFromItems(items)}
+            rows={rowsFromItems(items).map((row) => ({ ...row, disabled: blocked !== null }))}
             tabs={tabs}
             loading={list.kind === "loading"}
-            notes={pickerNotes(list, favourites.problem)}
+            notes={pickerNotes(list, favourites.problem, blocked)}
             effort={
               levels && {
                 options: levels,
@@ -175,7 +178,7 @@ export function ModelPicker(props: {
               refresh();
               favourites.refresh();
             }}
-            onUseId={chat.choose}
+            onUseId={blocked === null ? chat.choose : () => undefined}
             onClose={(refocus) => {
               setOpen(false);
 

@@ -6,9 +6,11 @@ import { useFlash } from "../markdown/blocks/use-flash.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { MenuItem } from "../ui/menu.tsx";
+import { CANNOT_FORK, CANNOT_REWIND } from "./gate/fork-gate.ts";
 import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
 import { LazyRewindDialog } from "./rewind-dialog-lazy.tsx";
 import { useChatGate } from "./use-chat-gate.ts";
+import { useAgentCanFork } from "./gate/use-agent-fork.ts";
 import { useForkChat } from "./use-fork-chat.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
@@ -26,8 +28,12 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
   const activeRun = useActiveRunId(store) !== null;
   const gate = useChatGate(store, activeRun);
   const fork = useForkChat(store.conversationId, block.block_id);
+  const agentForks = useAgentCanFork(store.conversationId);
+  const rewindBlocked = agentForks ? gate : CANNOT_REWIND;
   const forkBlocked =
-    gate ?? (canForkFrom(block) ? null : "Resolve this turn's unknown outcome before forking");
+    (agentForks ? null : CANNOT_FORK) ??
+    gate ??
+    (canForkFrom(block) ? null : "Resolve this turn's unknown outcome before forking");
   const items: MenuItem[] = [];
 
   if (canRewindTo(block)) {
@@ -35,7 +41,7 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
       {
         id: "rewind",
         label: "Rewind to here",
-        run: () => (gate === null ? setOpen(true) : say(gate)),
+        run: () => (rewindBlocked === null ? setOpen(true) : say(rewindBlocked)),
       },
       {
         id: "fork",

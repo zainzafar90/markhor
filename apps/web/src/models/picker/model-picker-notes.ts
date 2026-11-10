@@ -2,8 +2,12 @@ import { listNote, type ModelList } from "../model-choices.ts";
 import type { PickerNote } from "./model-picker-sections.ts";
 
 /* quiet lines under list; loading shows skeletons */
-export function pickerNotes(list: ModelList, favouritesProblem: string | null): PickerNote[] {
-  const notes: PickerNote[] = [];
+export function pickerNotes(
+  list: ModelList,
+  favouritesProblem: string | null,
+  blocked: string | null = null,
+): PickerNote[] {
+  const notes: PickerNote[] = blocked === null ? [] : [{ text: blocked, retry: false }];
   const note = list.kind === "loading" ? null : listNote(list);
 
   if (note !== null) {

@@ -18,6 +18,7 @@ export function ComposerControls(props: {
   agentRail: AgentRailSource;
   project?: string | null;
   desk?: boolean;
+  modelBlocked?: string | null;
 }): ReactElement {
   const { harness, chat, controls } = props;
   const desk = props.desk === true;
@@ -35,6 +36,7 @@ export function ComposerControls(props: {
             lastRun={props.lastRun}
             agentRail={props.agentRail}
             project={props.project ?? null}
+            blocked={props.modelBlocked ?? null}
             onSwitchAgent={openAgentPicker}
           />
         </span>
@@ -49,6 +51,7 @@ export function ComposerControls(props: {
             lastRun={props.lastRun}
             agentRail={props.agentRail}
             project={props.project ?? null}
+            blocked={props.modelBlocked ?? null}
           />
         </>
       )}

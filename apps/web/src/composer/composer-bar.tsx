@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
+import { modelSwitchBlock } from "../models/switch/model-switch-gate.ts";
 import { acpAgentOf, canSteerWith } from "../steer/steer-gate.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
@@ -77,6 +78,10 @@ export function ComposerBar(props: {
         controls={props.controls}
         lastRun={lastRun}
         desk
+        modelBlocked={modelSwitchBlock(
+          props.running,
+          acpAgentOf(acpAgent, environment?.acp_agents),
+        )}
         project={props.workspace.summary?.project_id ?? null}
         agentRail={agentRail}
         agent={<HandoffAgentMenu {...agentRail} />}
