@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
-import { BUILT_IN_THEMES } from "../theme-builtins.ts";
+import { BUILT_IN_THEMES, LIGHT_THEME } from "../theme-builtins.ts";
 import { themeStore } from "../theme-store.ts";
 import { useNamedThemes } from "../use-named-themes.ts";
 import { useThemeState } from "../use-theme-choice.ts";
@@ -38,7 +38,7 @@ export function ThemeEditorDialog(props: { onClose(): void }): ReactElement {
     () => startTheme(state.choice, all, matchMedia("(prefers-color-scheme: dark)").matches).name,
   );
   const [draft, setDraft] = useState<Draft>(() =>
-    draftFrom(all.find((each) => each.name === base) ?? BUILT_IN_THEMES[0]),
+    draftFrom(all.find((each) => each.name === base) ?? LIGHT_THEME),
   );
   const [error, setError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
