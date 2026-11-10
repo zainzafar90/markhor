@@ -14,6 +14,7 @@ use crate::updates::state::{
 };
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 
 pub struct UpdaterHandle {
     state: Mutex<UpdateState>,
@@ -135,7 +136,7 @@ pub async fn updater_install(
     page_only(&webview, &shell)?;
     ready_config(&shell)?.ok_or("updates are not set up")?;
 
-    let (version, update) = {
+    let (version, mut update) = {
         let mut state = lock(&handle.state);
         let next = begin_download(&state)?;
         let update = lock(&handle.offered)
@@ -149,6 +150,9 @@ pub async fn updater_install(
         *state = next;
         (version, update)
     };
+
+    /* plugin default is no timeout */
+    update.timeout = Some(DOWNLOAD_TIMEOUT);
 
     let done = update
         .download_and_install(|_, _| {}, || {})

@@ -74,8 +74,12 @@ fn install(spot: &Spot) -> Result<(), String> {
     }
 
     let entry = read_entry(&spot.link)?;
+    let source = fs::canonicalize(&spot.binary)
+        .map_err(|error| format!("cannot resolve {}: {error}", spot.binary.display()))?;
 
-    if classify(&spot.link, &entry, &spot.binary) == ShimState::Installed {
+    if classify(&spot.link, &entry, &spot.binary) == ShimState::Installed
+        || fs::canonicalize(&spot.link).is_ok_and(|resolved| resolved == source)
+    {
         return Ok(());
     }
 
@@ -173,5 +177,25 @@ mod tests {
         assert!(install(&spot).is_err());
         assert!(remove(&spot).is_err());
         assert_eq!(fs::read_to_string(&spot.link).expect("reads"), "mine");
+    }
+
+    #[test]
+    fn a_link_already_resolving_to_the_binary_is_kept() {
+        let dir = fs::canonicalize(scratch("same")).expect("canonical");
+        let mut spot = spot(&dir);
+        let real = spot.binary.clone();
+        let other = dir.join("other-name");
+
+        symlink(&real, &other).expect("links");
+        fs::create_dir_all(dir.join("bin")).expect("mkdir");
+        symlink(&other, &spot.link).expect("links");
+
+        install(&spot).expect("no change");
+        assert_eq!(fs::read_link(&spot.link).expect("link"), other);
+
+        spot.binary = spot.link.clone();
+        install(&spot).expect("self is fine");
+        assert_eq!(fs::read_link(&spot.link).expect("link"), other);
+        assert_eq!(fs::read_to_string(&real).expect("reads"), "x");
     }
 }
