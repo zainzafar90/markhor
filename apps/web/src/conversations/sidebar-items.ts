@@ -54,7 +54,7 @@ export function foldKey(kind: FoldKind, section: string): string {
 }
 
 function rowItems(rows: readonly ChatRow[], nested: boolean): SidebarItem[] {
-  return rows.map((row) => ({ kind: "row", key: `row:${row.id}`, row, nested }));
+  return rows.map((row) => ({ kind: "row", key: `row:${row.envKey}:${row.id}`, row, nested }));
 }
 
 function foldItems(
