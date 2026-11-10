@@ -4,7 +4,7 @@ use markhor_contract::pull_request_list::{PrListFilter, PrListState};
 
 use crate::pull_request::gitlab::{header_of, project_of_remote, rows_of};
 use crate::pull_request::gitlab_args::{
-    GitlabProject, api_args, list_args, page_of, unsupported_filter, view_args,
+    GitlabProject, api_args, list_args, page_of, probe_page, unsupported_filter, view_args,
 };
 
 /* hand-written from glab mr list/view -F json */
@@ -71,7 +71,7 @@ fn list_args_follow_the_filter() {
 
     assert_eq!(
         args[..4],
-        ["mr", "list", "--repo", "gitlab.example.com/g/app"]
+        ["mr", "list", "--repo", "https://gitlab.example.com/g/app"]
     );
     assert!(args.windows(2).any(|pair| pair == ["--per-page", "100"]));
     assert!(args.windows(2).any(|pair| pair == ["--page", "3"]));
@@ -84,7 +84,7 @@ fn every_call_pins_the_remote_host() {
     let view = view_args(&project(), 7);
 
     assert_eq!(view[2], "7");
-    assert_eq!(view[4], "gitlab.example.com/g/app");
+    assert_eq!(view[4], "https://gitlab.example.com/g/app");
     assert_eq!(
         api_args(&project(), "projects/g%2Fapp/x".to_owned()),
         [
@@ -157,4 +157,10 @@ fn a_viewed_merge_request_reads_as_a_header() {
 fn unreadable_json_is_a_failure_not_a_panic() {
     assert!(rows_of("not json").is_err());
     assert!(header_of(r#"{"iid":1}"#, "g/app").is_err());
+}
+
+#[test]
+fn the_probe_reads_the_first_row_after_the_page() {
+    assert_eq!(probe_page(1), 101);
+    assert_eq!(probe_page(2), 201);
 }
