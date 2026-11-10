@@ -66,6 +66,7 @@ pub async fn open_sign_in_terminal(
                 args: command.args.into_iter().map(OsString::from).collect(),
                 folder,
                 env,
+                hidden: Vec::new(),
                 cols: body.cols,
                 rows: body.rows,
             },

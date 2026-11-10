@@ -18,6 +18,8 @@ use crate::run::subagent_hold::SubagentHold;
 
 #[path = "dispatch-pump-apply.rs"]
 mod apply;
+#[path = "dispatch-pump-mask.rs"]
+mod mask;
 #[path = "dispatch-pump-write.rs"]
 mod write;
 
@@ -42,6 +44,7 @@ struct Pump<'a> {
     /* last command list this chat was told of */
     told_commands: Option<Vec<AgentCommand>>,
     subagents: SubagentHold,
+    mask: mask::AgentMask,
 }
 
 pub enum Pumped {
@@ -56,6 +59,7 @@ pub async fn pump_events(
     scope: &RunScope,
     handle: TurnHandle,
     interrupt: watch::Receiver<bool>,
+    hidden: &[String],
 ) -> Result<Pumped, OpError> {
     let mut pump = Pump {
         ctx,
@@ -72,6 +76,7 @@ pub async fn pump_events(
         exits: HashMap::new(),
         told_commands: None,
         subagents: SubagentHold::default(),
+        mask: mask::AgentMask::new(hidden),
     };
     let outcome = pump.run(handle, interrupt).await;
 
@@ -114,6 +119,7 @@ impl Pump<'_> {
                     }
                 }
                 () = sleep_until(give_up_at.unwrap_or_else(Instant::now)), if give_up_at.is_some() => {
+                    self.apply_held().await?;
                     self.flush().await?;
 
                     return Ok(RunOutcome::Ended {
@@ -127,15 +133,18 @@ impl Pump<'_> {
                 }
                 event = handle.events.recv() => {
                     let Some(event) = event else {
+                        self.apply_held().await?;
                         self.flush().await?;
 
                         return Ok(closed_outcome(self.saw_session || self.saw_output));
                     };
 
-                    if let Some(outcome) = self.apply(event).await? {
-                        self.flush().await?;
+                    for event in self.mask.event(event) {
+                        if let Some(outcome) = self.apply(event).await? {
+                            self.flush().await?;
 
-                        return Ok(outcome);
+                            return Ok(outcome);
+                        }
                     }
                 }
             }

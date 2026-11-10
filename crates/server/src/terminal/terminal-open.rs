@@ -95,6 +95,7 @@ async fn open_admitted(
                 args: vec!["-l".into()],
                 folder: place.folder,
                 env,
+                hidden: project_env.hidden().to_vec(),
                 cols: body.cols,
                 rows: body.rows,
             },

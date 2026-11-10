@@ -75,3 +75,33 @@ fn a_model_change_with_stored_options_needs_a_fresh_agent() {
 
     assert!(can_reuse(Some(&warm), &next, true));
 }
+
+#[test]
+fn a_changed_or_removed_project_env_needs_a_fresh_agent() {
+    use markhor_contract::project_env::ProjectEnv;
+
+    let pair = |value: &str| vec![("TOKEN".to_owned(), value.to_owned())];
+    let mut base = request();
+
+    base.spawn.env = ProjectEnv::new(pair("s3cret-old"), vec!["s3cret-old".into()]);
+
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+    let mut rotated = base.clone();
+    let mut removed = base.clone();
+
+    rotated.spawn.env = ProjectEnv::new(pair("s3cret-new"), vec!["s3cret-new".into()]);
+    removed.spawn.env = ProjectEnv::default();
+
+    assert!(can_reuse(
+        Some(&warm),
+        &WarmFingerprint::of(Harness::Claude, &base),
+        true
+    ));
+
+    for changed in [rotated, removed] {
+        let next = WarmFingerprint::of(Harness::Claude, &changed);
+
+        assert!(!can_reuse(Some(&warm), &next, true));
+        assert!(!format!("{next:?}").contains("s3cret"));
+    }
+}

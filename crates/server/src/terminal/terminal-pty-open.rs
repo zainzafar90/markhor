@@ -15,6 +15,8 @@ pub struct Launch {
     pub args: Vec<OsString>,
     pub folder: PathBuf,
     pub env: Vec<(OsString, OsString)>,
+    /* resolved secrets masked in output */
+    pub hidden: Vec<String>,
     pub cols: u16,
     pub rows: u16,
 }

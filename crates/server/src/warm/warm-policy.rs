@@ -1,5 +1,7 @@
 use std::collections::HashMap;
+use std::hash::{BuildHasher, RandomState};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use markhor_contract::acp_agent::AcpAgentId;
@@ -10,6 +12,7 @@ use markhor_contract::chat_settings::Subagents;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{ConversationId, NativeSessionId};
 use markhor_contract::project::ReferenceDir;
+use markhor_contract::project_env::ProjectEnv;
 
 use crate::warm::files_stamp::{FileStamp, file_stamp};
 use crate::warm::store::WarmProcess;
@@ -41,6 +44,8 @@ pub struct WarmFingerprint {
     session: NativeSessionId,
     /* edited tool or settings files force fresh */
     files: FileStamp,
+    /* keyed hash; a parked agent keeps old env */
+    env: u64,
 }
 
 impl WarmFingerprint {
@@ -60,6 +65,7 @@ impl WarmFingerprint {
             acp_agent: request.spawn.acp_agent.clone(),
             session: request.native_session_id.clone(),
             files: file_stamp(harness, &request.cwd, request.spawn.config_dir.as_deref()),
+            env: env_hash(&request.spawn.env),
         }
     }
 
@@ -100,6 +106,13 @@ impl WarmFingerprint {
             && !cleared(&self.model, &next.model)
             && !cleared(&self.effort, &next.effort)
     }
+}
+
+fn env_hash(env: &ProjectEnv) -> u64 {
+    static KEYS: OnceLock<RandomState> = OnceLock::new();
+
+    KEYS.get_or_init(RandomState::new)
+        .hash_one(env.pairs().collect::<Vec<_>>())
 }
 
 #[derive(Debug, Clone)]
