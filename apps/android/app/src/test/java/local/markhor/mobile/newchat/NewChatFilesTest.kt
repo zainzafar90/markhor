@@ -56,6 +56,15 @@ class NewChatFilesTest {
     }
 
     @Test
+    fun takingTheHomeClosesTheFilesSoLateUploadsAreNotAttached() {
+        val files = NewChatFiles()
+
+        assertFalse(files.closed)
+        files.takeHome()
+        assertTrue(files.closed)
+    }
+
+    @Test
     fun aFailedSendReturnsItsFilesAsReadyChipsOnce() {
         val files = NewChatFiles()
 

@@ -14,6 +14,10 @@ data class StagedHome(val server: ServerBinding, val chat: String)
 class NewChatFiles {
     val staged = mutableStateListOf<Staged>()
 
+    /* set once the form is gone; late uploads are archived */
+    var closed = false
+        private set
+
     /* the chat the files were uploaded into */
     var home: StagedHome? = null
 
@@ -44,6 +48,7 @@ class NewChatFiles {
     fun takeHome(): StagedHome? {
         val chat = home
 
+        closed = true
         home = null
         staged.clear()
 

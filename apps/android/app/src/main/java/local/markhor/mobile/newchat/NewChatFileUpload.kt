@@ -60,8 +60,21 @@ private fun frozenUpload(model: MarkhorModel, state: NewChatState): Upload {
     val input = state.input() ?: return noAgent
 
     return { path, name, mime, thumbnail ->
-        model.uploadForNewChat(server, input, path, name, mime, thumbnail).onSuccess { state.files.home = StagedHome(server, it.first) }.map { it.second }
+        model.uploadForNewChat(server, input, path, name, mime, thumbnail).mapCatching { (chat, id) -> own(model, state.files, StagedHome(server, chat), id) }
     }
+}
+
+/* a result for a closed form is archived, not attached */
+private suspend fun own(model: MarkhorModel, files: NewChatFiles, home: StagedHome, id: String): String {
+    if (!files.closed) {
+        files.home = home
+
+        return id
+    }
+
+    model.call("drop late staged chat", home.server) { it.dropStagedChat(home.chat, null, home.server.ticket) }.getOrThrow()
+
+    throw IllegalStateException("form closed")
 }
 
 fun removeNewChatFile(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, item: Staged) {
