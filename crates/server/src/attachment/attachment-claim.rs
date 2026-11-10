@@ -9,6 +9,7 @@ use markhor_contract::ids::{CommandId, ConversationId};
 use markhor_contract::turn_input::TurnImage;
 use rusqlite::Connection;
 
+use crate::attachment::document::{document_kind, read_document};
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::link::{claim_link, has_link, linked_claimed_by};
 use crate::attachment::row::{claim, claimed_by, load};
@@ -154,11 +155,20 @@ fn file_note(file: &TurnImage, delivery: FileDelivery, budget: &mut usize) -> St
         )
     };
 
-    if delivery == FileDelivery::ByPath || !is_text_like(&file.name, &file.mime) {
+    if delivery == FileDelivery::ByPath {
         return by_path();
     }
 
-    match read_text(&file.path, MAX_INLINE_BYTES.min(*budget)) {
+    let limit = MAX_INLINE_BYTES.min(*budget);
+    let read = if is_text_like(&file.name, &file.mime) {
+        read_text(&file.path, limit)
+    } else if let Some(kind) = document_kind(&file.name) {
+        read_document(&file.path, kind, limit)
+    } else {
+        return by_path();
+    };
+
+    match read {
         Ok(text) => {
             *budget -= text.len();
 

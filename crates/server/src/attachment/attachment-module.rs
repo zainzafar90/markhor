@@ -6,6 +6,8 @@ pub mod chunk;
 pub mod claim;
 #[path = "attachment-copy.rs"]
 pub mod copy;
+#[path = "attachment-document.rs"]
+pub mod document;
 #[path = "attachment-files.rs"]
 pub mod files;
 #[path = "attachment-input.rs"]
