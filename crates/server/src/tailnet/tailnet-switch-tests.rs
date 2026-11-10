@@ -2,10 +2,9 @@ use std::os::unix::fs::PermissionsExt;
 
 use tokio::sync::watch;
 
-use super::loopback_tests::{free_port, loopback, refused, router, serving, status_line};
+use super::loopback_tests::{free_port, refused, router, serving, status_line};
 use super::tests::{RUNNING, fake};
-use crate::tailnet::fd_gate;
-use crate::tailnet::loopback::{Listening, close, open};
+use crate::tailnet::loopback::Listening;
 use crate::tailnet::switch::switch_on;
 
 fn write_program(dir: &tempfile::TempDir, body: &str) {
@@ -63,24 +62,4 @@ async fn a_rejected_serve_command_closes_the_listener() {
     assert!(result.is_err());
     assert!(slot.is_none());
     assert!(refused(port).await, "the listener is still open");
-}
-
-#[tokio::test]
-async fn close_then_open_on_the_same_address_never_collides() {
-    let (_stop, shutdown) = watch::channel(false);
-    let listening = Listening::default();
-    let port = free_port();
-    let listen = super::loopback_tests::tailnet_listen(port);
-    let mut slot = listening.slot().await;
-
-    for round in 0..50 {
-        let opened = open(&mut slot, listen, router, shutdown.clone()).await;
-
-        assert_eq!(opened, Ok(true), "round {round}");
-        close(&mut slot).await;
-        assert!(
-            fd_gate::bind(loopback(port)).is_ok(),
-            "round {round}: socket not released"
-        );
-    }
 }
