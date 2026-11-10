@@ -6,7 +6,7 @@ pub struct UpdaterReady {
     pub pubkey: String,
 }
 
-/* baked at build; nothing at run time can change them */
+/* baked at build, never from settings */
 pub fn baked() -> Result<Option<UpdaterReady>, String> {
     resolve(
         option_env!("MARKHOR_DESKTOP_UPDATE_URL").unwrap_or_default(),

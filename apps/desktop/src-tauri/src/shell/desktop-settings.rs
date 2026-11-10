@@ -44,7 +44,7 @@ pub struct DesktopSettings {
     /* old files carry it; Keychain is always on */
     #[serde(rename = "keychain_tokens", skip_serializing)]
     pub retired_keychain_tokens: Option<bool>,
-    /* old files carry it; the update address is baked */
+    /* old files carry it; ignored */
     #[serde(rename = "updater", skip_serializing)]
     pub retired_updater: Option<serde_json::Value>,
 }
