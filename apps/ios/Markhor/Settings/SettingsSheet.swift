@@ -7,6 +7,7 @@ struct SettingsSheet: View {
     @State private var theme = R4Theme.theme
     @State private var roundness = R4Theme.roundness
     @State private var haptics = Haptics.enabled
+    @State private var textSize = ChatTextSize.current
 
     var body: some View {
         NavigationStack {
@@ -15,6 +16,8 @@ struct SettingsSheet: View {
                     header
                     group("Appearance") {
                         picker("Theme", ThemeChoice.allCases, $theme, title: \.title)
+                        RowDivider()
+                        picker("Chat text size", ChatTextSize.allCases, $textSize, title: \.title)
                         RowDivider()
                         picker("Roundness", RoundnessChoice.allCases, $roundness, title: \.title)
                         RowDivider()
@@ -50,6 +53,7 @@ struct SettingsSheet: View {
         }
         .onChange(of: theme) { _, value in R4Theme.theme = value }
         .onChange(of: roundness) { _, value in R4Theme.roundness = value }
+        .onChange(of: textSize) { _, value in ChatTextSize.current = value }
         .onChange(of: haptics) { _, value in Haptics.enabled = value }
     }
 

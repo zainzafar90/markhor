@@ -25,6 +25,16 @@ final class ChatTranscriptController: UIViewController {
         view.backgroundColor = .clear
         makeList()
         makePill()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(restyle), name: ChatTextSize.didChange, object: nil
+        )
+    }
+
+    @objc private func restyle() {
+        var snapshot = dataSource.snapshot()
+
+        snapshot.reconfigureItems(snapshot.itemIdentifiers)
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     override func viewDidLayoutSubviews() {

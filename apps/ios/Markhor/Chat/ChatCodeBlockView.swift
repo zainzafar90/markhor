@@ -43,6 +43,8 @@ final class ChatCodeBlockView: UIView {
     }
 
     func show(_ code: String) {
+        label.font = R4Font.mono(13 * ChatTextSize.current.factor, .regular, style: .footnote)
+
         guard shown != code else {
             return
         }
@@ -55,7 +57,6 @@ final class ChatCodeBlockView: UIView {
         layer.cornerRadius = R4Theme.radii.card
         layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         backgroundColor = .r4(\.panel)
-        label.font = R4Font.mono(13, .regular, style: .footnote)
         label.textColor = .r4(\.text)
     }
 }

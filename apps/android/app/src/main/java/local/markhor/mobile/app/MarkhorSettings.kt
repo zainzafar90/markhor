@@ -1,11 +1,13 @@
 package local.markhor.mobile.app
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import local.markhor.mobile.design.Appearance
 import local.markhor.mobile.design.Roundness
+import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
 
 private const val FILE = "settings"
@@ -18,17 +20,19 @@ class MarkhorSettings(context: Context) {
 
     fun update(next: Appearance) {
         state.value = next
-        prefs.edit()
-            .putString("theme", next.theme.name)
-            .putString("roundness", next.roundness.name)
-            .putBoolean("haptics", next.haptics)
-            .apply()
+        prefs.edit {
+            putString("theme", next.theme.name)
+            putString("roundness", next.roundness.name)
+            putBoolean("haptics", next.haptics)
+            putString("textSize", next.textSize.name)
+        }
     }
 
     private fun read() = Appearance(
         theme = choice(prefs.getString("theme", null), ThemeChoice.System),
         roundness = choice(prefs.getString("roundness", null), Roundness.Soft),
         haptics = prefs.getBoolean("haptics", true),
+        textSize = choice(prefs.getString("textSize", null), TextSize.Standard),
     )
 }
 
