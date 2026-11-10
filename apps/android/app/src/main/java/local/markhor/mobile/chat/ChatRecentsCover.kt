@@ -1,15 +1,14 @@
 package local.markhor.mobile.chat
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 
 /* X8: recents shows window background; API 33+ */
 @Composable
 fun ChatRecentsCover() {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
 
     DisposableEffect(activity) {
         if (Build.VERSION.SDK_INT >= 33) {

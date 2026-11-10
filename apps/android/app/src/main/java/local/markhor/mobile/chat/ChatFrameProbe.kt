@@ -1,6 +1,5 @@
 package local.markhor.mobile.chat
 
-import android.app.Activity
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -8,12 +7,12 @@ import android.util.Log
 import android.view.FrameMetrics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 
 /* emulator proxy for S15 frame times */
 @Composable
 fun ChatFrameProbe(enabled: Boolean) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
 
     DisposableEffect(activity, enabled) {
         if (!enabled || activity == null || Build.VERSION.SDK_INT < 24) {
