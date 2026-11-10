@@ -16,6 +16,7 @@ final class PullRequestListModel: ObservableObject {
     private let projectId: String
     private var generation = 0
     private var loadingMore = false
+    private var refreshing = false
 
     let projectName: String
 
@@ -30,8 +31,15 @@ final class PullRequestListModel: ObservableObject {
     /* one read on open and one per pull-to-refresh; no timer */
     func load() async {
         generation += 1
+        refreshing = true
 
         let mine = generation
+
+        defer {
+            if mine == generation {
+                refreshing = false
+            }
+        }
 
         do {
             let client = try model.client(for: serverId, ticket: ticket)
@@ -65,7 +73,7 @@ final class PullRequestListModel: ObservableObject {
 
     /* called when the end shows; one page per call, no timer */
     func loadMore() async {
-        guard case .loaded(let list) = phase, let cursor = list.nextCursor, !loadingMore else {
+        guard case .loaded(let list) = phase, let cursor = list.nextCursor, !loadingMore, !refreshing else {
             return
         }
 
@@ -83,7 +91,7 @@ final class PullRequestListModel: ObservableObject {
             }
 
             moreFailure = nil
-            phase = .loaded(PullRequestList(repo: list.repo, rows: list.rows + next.rows, nextCursor: next.nextCursor))
+            phase = .loaded(PullRequestList(repo: list.repo, rows: PullRequestListMerge.rows(list.rows, next.rows), nextCursor: next.nextCursor))
         } catch {
             guard mine == generation else {
                 return
