@@ -26,7 +26,11 @@ const val WaitForTurn = "Wait for the turn to end, or Stop it"
 
 data class TurnFacts(val offline: Boolean, val busy: Boolean)
 
-fun showsAgents(agents: List<AgentKind>, current: AgentKind): Boolean = agents.size > 1 && current != AgentKind.ACP
+/* an acp chat lists itself so it can leave */
+fun agentChoices(agents: List<AgentKind>, current: AgentKind): List<AgentKind> =
+    if (current == AgentKind.ACP && AgentKind.ACP !in agents) listOf(AgentKind.ACP) + agents else agents
+
+fun showsAgents(agents: List<AgentKind>): Boolean = agents.size > 1
 
 /* null: the agent may change */
 fun agentBlockReason(facts: TurnFacts): String? = when {

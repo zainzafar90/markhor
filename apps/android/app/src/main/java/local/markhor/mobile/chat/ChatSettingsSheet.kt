@@ -49,7 +49,7 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
     var page by remember { mutableStateOf(Page.Main) }
     var failure by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf(settings.agent) }
-    val agents = remember(serverId) { model.client(serverId)?.agents()?.map { it.agent }.orEmpty() }
+    val agents = remember(serverId) { agentChoices(model.client(serverId)?.agents()?.map { it.agent }.orEmpty(), settings.agent) }
     val blocked = agentBlockReason(turnFacts(chat))
     val toggles = if (picked == settings.agent) chat.handle.optionToggles(picked, draft.model) else emptyList()
     val models by rememberLoad(picked, { actions.models(picked) }, ::failureMessage)
@@ -81,7 +81,7 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
 
             when (page) {
                 Page.Main -> {
-                    if (showsAgents(agents, settings.agent)) {
+                    if (showsAgents(agents)) {
                         ChatSettingsAgents(agents, picked, blocked) { next ->
                             picked = next
                             draft = draft.copy(model = if (next == settings.agent) settings.model else "default")

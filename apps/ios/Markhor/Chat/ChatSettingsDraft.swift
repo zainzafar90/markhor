@@ -41,7 +41,8 @@ final class ChatSettingsDraft: ObservableObject {
         rules = toggles
         initial = settings
         self.models = models
-        self.agents = agents
+        /* an acp chat can leave, not be chosen */
+        self.agents = settings.agent == .acp && !agents.contains(.acp) ? [.acp] + agents : agents
         self.blockReason = blockReason
         pickedAgent = settings.agent
         model = settings.model
@@ -51,7 +52,7 @@ final class ChatSettingsDraft: ObservableObject {
     }
 
     var showsAgents: Bool {
-        agents.count > 1 && initial.agent != .acp
+        agents.count > 1
     }
 
     var isSwitching: Bool {

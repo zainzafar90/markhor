@@ -64,12 +64,13 @@ class ChatSettingsDraftTest {
     }
 
     @Test
-    fun agentPanelShowsForTwoAgentsExceptAcp() {
+    fun agentPanelShowsForTwoAgentsAndAcpCanLeave() {
         val two = listOf(AgentKind.CLAUDE, AgentKind.CODEX)
 
-        assertTrue(showsAgents(two, AgentKind.CLAUDE))
-        assertFalse(showsAgents(listOf(AgentKind.CLAUDE), AgentKind.CLAUDE))
-        assertFalse(showsAgents(two, AgentKind.ACP))
+        assertTrue(showsAgents(agentChoices(two, AgentKind.CLAUDE)))
+        assertFalse(showsAgents(agentChoices(listOf(AgentKind.CLAUDE), AgentKind.CLAUDE)))
+        assertEquals(listOf(AgentKind.ACP, AgentKind.CLAUDE), agentChoices(listOf(AgentKind.CLAUDE), AgentKind.ACP))
+        assertTrue(showsAgents(agentChoices(listOf(AgentKind.CLAUDE), AgentKind.ACP)))
     }
 
     @Test
