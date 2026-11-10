@@ -3,14 +3,17 @@ package local.markhor.mobile.app
 
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.IntentCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import local.markhor.mobile.newchat.newChatPrefill
+import local.markhor.mobile.newchat.sharedPrefill
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.servers.LinkScheme
 
@@ -37,6 +40,7 @@ class MainActivity : ComponentActivity() {
         openChatLink()
         openNewChatLink()
         openInboxLink()
+        if (savedInstanceState == null) openShare()
         intent.data = null
         setContent { MarkhorRoot(model, launch) }
     }
@@ -61,7 +65,22 @@ class MainActivity : ComponentActivity() {
         openChatLink()
         openNewChatLink()
         openInboxLink()
+        openShare()
         intent.data = null
+    }
+
+    /* handled once; never read as a link */
+    private fun openShare() {
+        val shared = intent ?: return
+        val uris = if (shared.action == Intent.ACTION_SEND_MULTIPLE) {
+            IntentCompat.getParcelableArrayListExtra(shared, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+        } else {
+            listOfNotNull(IntentCompat.getParcelableExtra(shared, Intent.EXTRA_STREAM, Uri::class.java))
+        }
+
+        sharedPrefill(shared.action, shared.getStringExtra(Intent.EXTRA_TEXT), uris.map { it.toString() })
+            ?.let { model.newChatRequests.request(it) }
+        shared.action = null
     }
 
     private fun openInboxLink() {
