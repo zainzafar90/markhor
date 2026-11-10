@@ -25,7 +25,7 @@ function without(pairing: Pairing, key: "name" | "off"): Pairing {
   return rest;
 }
 
-function change(
+export function change(
   pairings: readonly Pairing[],
   url: string,
   edit: (pairing: Pairing) => Pairing,

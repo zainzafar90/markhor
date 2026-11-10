@@ -6,6 +6,14 @@ import { environmentStatus, type EnvStatus } from "./environment-status.ts";
 
 export type PairingResult = { kind: "saved" } | { kind: "failed"; reason: string };
 
+/* extra addresses; same token for all */
+export type RouteControls = {
+  /* resolves to a problem, or null when saved */
+  add(url: string, text: string): string | null;
+  remove(url: string, route: string): PairingResult;
+  move(url: string, route: string, delta: -1 | 1): PairingResult;
+};
+
 export type PairingControls = {
   pairings: readonly Pairing[];
   problem: string | null;
@@ -16,6 +24,7 @@ export type PairingControls = {
   /* null goes back to the address label */
   rename(url: string, name: string | null): PairingResult;
   setOff(url: string, off: boolean): PairingResult;
+  routes: RouteControls;
 };
 
 /* the first session serves this page */

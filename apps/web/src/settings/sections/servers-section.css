@@ -162,3 +162,32 @@
     aspect-ratio: 1;
   }
 }
+
+.server-routes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.server-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-size: var(--settings-note-size);
+}
+
+.server-route-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.server-route-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  font-size: var(--settings-note-size);
+}

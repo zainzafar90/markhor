@@ -13,6 +13,7 @@ import { pairedSpec, type EnvironmentSpec } from "./environment-spec.ts";
 import { withName, withSwitchedOff } from "./pairing-edit.ts";
 import { pairingSpecs, type SpecCache } from "./pairing-specs.ts";
 import { editPairings } from "./pairing-store.ts";
+import { usePairingRoutes } from "./routes/use-pairing-routes.ts";
 import type { PairingControls, PairingResult } from "./environments-context.tsx";
 
 const browserStorage = (): Storage => window.localStorage;
@@ -46,11 +47,6 @@ export function usePairings(enabled: boolean): {
   const [specCache] = useState((): SpecCache => new Map());
   const held = useRef(state.pairings);
 
-  const specs = useMemo(
-    () => pairingSpecs(specCache, state.pairings, pairedSpec),
-    [specCache, state.pairings],
-  );
-
   const commit = useCallback((pairings: readonly Pairing[], problem: string | null): void => {
     held.current = pairings;
     setState({ pairings, problem });
@@ -70,6 +66,13 @@ export function usePairings(enabled: boolean): {
       return { kind: "saved" };
     },
     [commit],
+  );
+
+  const { routes, live } = usePairingRoutes(edit, held);
+
+  const specs = useMemo(
+    () => pairingSpecs(specCache, state.pairings, (pairing) => pairedSpec(pairing, live)),
+    [specCache, state.pairings, live],
   );
 
   const add = useCallback(
@@ -148,8 +151,16 @@ export function usePairings(enabled: boolean): {
   }, [commit, enabled]);
 
   const controls = useMemo(
-    () => ({ pairings: state.pairings, problem: state.problem, pair, unpair, rename, setOff }),
-    [pair, unpair, rename, setOff, state],
+    () => ({
+      pairings: state.pairings,
+      problem: state.problem,
+      pair,
+      unpair,
+      rename,
+      setOff,
+      routes,
+    }),
+    [pair, unpair, rename, setOff, routes, state],
   );
 
   return { specs, controls };
