@@ -64,7 +64,7 @@ export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
 
 type GitBranchBody = { name: string };
 
-/* fetch and pull take nothing; pull is fast-forward only */
+/* empty body; pull is fast-forward only */
 type GitSyncBody = Record<string, never>;
 
 export type GitActionRequest =

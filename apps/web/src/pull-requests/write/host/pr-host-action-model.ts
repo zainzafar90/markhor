@@ -1,5 +1,5 @@
-import type { PrState } from "../../contract/git/git-status-contract.ts";
-import type { PrHostActionKind } from "../../contract/git/pull-request-write-contract.ts";
+import type { PrState } from "../../../contract/git/git-status-contract.ts";
+import type { PrHostActionKind } from "../../../contract/git/pull-request-write-contract.ts";
 
 export type HostAction = {
   kind: PrHostActionKind;

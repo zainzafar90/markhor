@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from "react";
 
-import { usePrScope } from "../pane/pr-scope.ts";
+import { usePrScope } from "../../pane/pr-scope.ts";
 import { hostActions, type HostAction } from "./pr-host-action-model.ts";
-import { prWriteAllowed } from "./pr-write-allowed.ts";
-import type { PrWriter } from "./pr-write-state.ts";
+import { prWriteAllowed } from "../pr-write-allowed.ts";
+import type { PrWriter } from "../pr-write-state.ts";
 
 /* update, delete, revert and approve: explicit clicks only */
 export function PrHostActions(props: { writer: PrWriter }): ReactElement | null {

@@ -50,7 +50,7 @@ pub fn require_state(header: &PrHeader, allowed: &[PrState], rule: &str) -> Resu
     Err(OpError::invalid(rule))
 }
 
-/* a name that joins an api path; no dots-only parts */
+/* joins an api path; no dots-only parts */
 pub fn branch_ok(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255

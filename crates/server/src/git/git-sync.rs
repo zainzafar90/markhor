@@ -17,7 +17,7 @@ use crate::op_error::OpError;
 
 const OVERWRITE: &[&str] = &["would be overwritten", "commit your changes or stash"];
 
-/* the body is empty; it exists so the route validates */
+/* empty body so the route validates */
 pub async fn fetch_action(
     ctx: GitCtx<'_>,
     id: ConversationId,
@@ -53,7 +53,7 @@ pub async fn fetch_action(
     ))
 }
 
-/* fast-forward only; git refuses before touching a conflicting file */
+/* fast-forward only; git refuses conflicting files */
 pub async fn pull_action(
     ctx: GitCtx<'_>,
     id: ConversationId,
@@ -109,7 +109,7 @@ fn named_branch(facts: &StatusFacts) -> Result<String, OpError> {
     })
 }
 
-/* a leading dash would read as a merge option */
+/* a leading dash reads as a merge option */
 fn upstream_of(facts: &StatusFacts) -> Result<String, OpError> {
     match facts.upstream.as_deref() {
         Some(name) if !name.starts_with('-') => Ok(name.to_owned()),

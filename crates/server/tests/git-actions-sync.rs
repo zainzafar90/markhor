@@ -8,7 +8,7 @@ use support::git_actions::git_post;
 use support::git_world::{World, world};
 use support::workspace::{error_code, git, new_chat};
 
-/* a second clone lands one commit on the remote */
+/* a second clone lands a remote commit */
 fn remote_commit(world: &World, file: &str) {
     let root = world.repo.parent().unwrap();
     let other = root.join("other");

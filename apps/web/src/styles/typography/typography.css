@@ -1,5 +1,5 @@
 .composer-input {
-  font-family: var(--font-composer-user, ) var(--font-sans);
+  font-family: var(--font-composer-user,) var(--font-sans);
   font-size: var(--prompt-size, inherit);
 }
 

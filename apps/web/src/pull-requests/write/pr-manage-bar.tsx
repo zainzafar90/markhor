@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import { HeaderOverflow } from "../../shell/pane-header-overflow.tsx";
 import { PrEditPanel } from "./pr-edit-panel.tsx";
-import { PrHostActions } from "./pr-host-actions.tsx";
+import { PrHostActions } from "./host/pr-host-actions.tsx";
 import { PrMergeSection } from "./pr-merge-section.tsx";
 import { usePrScope } from "../pane/pr-scope.ts";
 import { PrCloseConfirm, PrStateMenuItems } from "./pr-state-actions.tsx";

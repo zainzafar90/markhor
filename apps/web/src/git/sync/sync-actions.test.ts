@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
+import type { GitStatusReply } from "../../contract/git/git-status-contract.ts";
 import { syncActions } from "./sync-actions.ts";
 
 function status(patch: Partial<GitStatusReply> = {}): GitStatusReply {

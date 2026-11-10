@@ -1,6 +1,6 @@
 import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { shipActions, type ShipActionId } from "../git/ship-actions.ts";
-import { syncActions, type SyncActionId } from "../git/sync-actions.ts";
+import { syncActions, type SyncActionId } from "../git/sync/sync-actions.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { stepActionId, type ShipStep } from "./next-ship-step.ts";
 

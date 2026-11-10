@@ -72,7 +72,7 @@ pub struct GitPushBody {
     pub branch_off: bool,
 }
 
-/* fetch and pull take nothing; pull is fast-forward only */
+/* empty body; pull is fast-forward only */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GitSyncBody {}

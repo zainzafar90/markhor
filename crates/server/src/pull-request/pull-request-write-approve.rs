@@ -12,7 +12,7 @@ use crate::pull_request::write_stop::WriteStop;
 const READ_CAP: usize = 16 * 1024;
 const RUNS_CAP: usize = 20;
 
-/* fork runs at this head that wait on a maintainer */
+/* fork runs here awaiting a maintainer */
 async fn waiting_runs(target: &Target<'_>, header: &PrHeader) -> Result<Vec<u64>, WriteStop> {
     if !valid_oid(&header.head_sha) {
         return Err(OpError::invalid("the pull request head is unknown").into());

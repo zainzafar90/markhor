@@ -6,7 +6,7 @@ import { useCommitDraft, type CommitDraft } from "./commit-draft.ts";
 import { progressLabel } from "./git-progress.ts";
 import { mergeRequest, type ConfirmWay, type ShipRequest } from "./ship-request.ts";
 import type { ShipActionId } from "./ship-actions.ts";
-import { isSyncAction, syncRequest, type SyncActionId } from "./sync-actions.ts";
+import { isSyncAction, syncRequest, type SyncActionId } from "./sync/sync-actions.ts";
 import { useGitAction, type ActionState } from "./use-git-action.ts";
 import { useGitProgress } from "./use-git-progress.ts";
 import type { GitBar } from "./use-git-status.ts";

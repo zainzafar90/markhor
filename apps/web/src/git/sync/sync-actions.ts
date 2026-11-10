@@ -1,5 +1,5 @@
-import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
-import type { ShipRequest } from "./ship-request.ts";
+import type { GitStatusReply } from "../../contract/git/git-status-contract.ts";
+import type { ShipRequest } from "../ship-request.ts";
 
 export type SyncActionId = "fetch" | "pull";
 
