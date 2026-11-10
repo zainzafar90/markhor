@@ -119,7 +119,7 @@ private fun ChatContent(
     ChatFrameProbe(probe)
     ChatFixture(fixture, chat, composer, listState)
 
-    CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, openHere)) {
+    CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, { sheet = ChatSheet.Files(ref.chatId, it) }, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
             ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
 

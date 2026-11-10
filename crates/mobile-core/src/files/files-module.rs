@@ -2,6 +2,8 @@
 pub mod files_client;
 #[path = "files-demo.rs"]
 pub mod files_demo;
+#[path = "files-link.rs"]
+pub mod files_link;
 #[path = "files-path.rs"]
 pub mod files_path;
 #[path = "files-session.rs"]

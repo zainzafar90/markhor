@@ -3,9 +3,9 @@ package local.markhor.mobile.chat
 import java.net.URI
 
 /* X7: only these schemes ever open */
-enum class LinkTarget { Browser, Chat, Blocked }
+enum class LinkTarget { Browser, Chat, File, Blocked }
 
-data class LinkDecision(val target: LinkTarget, val chatId: String? = null)
+data class LinkDecision(val target: LinkTarget, val chatId: String? = null, val path: String? = null)
 
 fun decideLink(raw: String): LinkDecision {
     val uri = try {
@@ -17,6 +17,7 @@ fun decideLink(raw: String): LinkDecision {
     return when (uri.scheme?.lowercase()) {
         "https", "http" -> LinkDecision(LinkTarget.Browser)
         "markhor" -> chatLink(uri)
+        null -> if (raw.isBlank()) LinkDecision(LinkTarget.Blocked) else LinkDecision(LinkTarget.File, path = raw)
         else -> LinkDecision(LinkTarget.Blocked)
     }
 }

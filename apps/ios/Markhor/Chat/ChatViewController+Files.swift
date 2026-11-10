@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 extension ChatViewController {
-    func showFiles() {
+    func showFiles(opening path: String? = nil) {
         let chat = viewModel.conversationId
         let serverId = viewModel.serverId
         let ticket = model.ticket(for: serverId)
@@ -12,6 +12,7 @@ extension ChatViewController {
                 listFolder: { try await model.client(for: serverId).chatFolder(conversationId: chat, folder: $0, ticket: ticket) },
                 readFile: { try await model.client(for: serverId).chatFile(conversationId: chat, path: $0, ticket: ticket) }
             ),
+            opening: path,
             close: { [weak self] in self?.dismissTop() }
         )
 
