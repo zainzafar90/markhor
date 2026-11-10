@@ -93,3 +93,16 @@ test("buckets list sections in order then the rest, keeping project order", () =
   );
   assert.equal(buckets.at(-1)?.section, null);
 });
+
+test("empty and duplicate section ids are dropped on read", () => {
+  const raw = JSON.stringify([
+    { id: "", name: "Blank", projects: [] },
+    { id: "a", name: "First", projects: [] },
+    { id: "a", name: "Again", projects: [] },
+  ]);
+
+  assert.deepEqual(
+    parseSections(raw).map((s) => s.name),
+    ["First"],
+  );
+});

@@ -15,10 +15,17 @@ function isSection(value: unknown): value is UserSection {
 
   return (
     typeof id === "string" &&
+    id !== "" &&
     typeof name === "string" &&
     Array.isArray(projects) &&
     projects.every((key) => typeof key === "string")
   );
+}
+
+function uniqueIds(sections: readonly UserSection[]): UserSection[] {
+  const ids = new Set<string>();
+
+  return sections.filter((section) => !ids.has(section.id) && ids.add(section.id) !== null);
 }
 
 /* a project lives in one section */
@@ -36,7 +43,7 @@ export function parseSections(raw: string | null): readonly UserSection[] {
     const parsed: unknown = JSON.parse(raw ?? "[]");
 
     if (Array.isArray(parsed)) {
-      return dedupe(parsed.filter(isSection).slice(0, MAX_SECTIONS));
+      return dedupe(uniqueIds(parsed.filter(isSection)).slice(0, MAX_SECTIONS));
     }
   } catch {
     /* unreadable sections read as none */
