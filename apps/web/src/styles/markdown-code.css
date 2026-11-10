@@ -85,58 +85,58 @@
   border-radius: 0;
 }
 
-.md-code .hljs-keyword,
-.md-code .hljs-literal,
-.md-code .hljs-selector-tag,
-.md-code .hljs-doctag {
+:is(.md-code, .diff-patch) .hljs-keyword,
+:is(.md-code, .diff-patch) .hljs-literal,
+:is(.md-code, .diff-patch) .hljs-selector-tag,
+:is(.md-code, .diff-patch) .hljs-doctag {
   --veil-ink: var(--syntax-keyword);
   color: var(--veil-ink);
 }
 
-.md-code .hljs-string,
-.md-code .hljs-regexp,
-.md-code .hljs-template-tag,
-.md-code .hljs-char {
+:is(.md-code, .diff-patch) .hljs-string,
+:is(.md-code, .diff-patch) .hljs-regexp,
+:is(.md-code, .diff-patch) .hljs-template-tag,
+:is(.md-code, .diff-patch) .hljs-char {
   --veil-ink: var(--syntax-string);
   color: var(--veil-ink);
 }
 
-.md-code .hljs-number,
-.md-code .hljs-symbol,
-.md-code .hljs-bullet {
+:is(.md-code, .diff-patch) .hljs-number,
+:is(.md-code, .diff-patch) .hljs-symbol,
+:is(.md-code, .diff-patch) .hljs-bullet {
   --veil-ink: var(--syntax-number);
   color: var(--veil-ink);
 }
 
-.md-code .hljs-comment,
-.md-code .hljs-quote {
+:is(.md-code, .diff-patch) .hljs-comment,
+:is(.md-code, .diff-patch) .hljs-quote {
   --veil-ink: var(--syntax-comment);
   color: var(--veil-ink);
   font-style: italic;
 }
 
-.md-code .hljs-title,
-.md-code .hljs-section,
-.md-code .hljs-name,
-.md-code .hljs-selector-id,
-.md-code .hljs-selector-class {
+:is(.md-code, .diff-patch) .hljs-title,
+:is(.md-code, .diff-patch) .hljs-section,
+:is(.md-code, .diff-patch) .hljs-name,
+:is(.md-code, .diff-patch) .hljs-selector-id,
+:is(.md-code, .diff-patch) .hljs-selector-class {
   --veil-ink: var(--syntax-title);
   color: var(--veil-ink);
 }
 
-.md-code .hljs-type,
-.md-code .hljs-built_in,
-.md-code .hljs-class {
+:is(.md-code, .diff-patch) .hljs-type,
+:is(.md-code, .diff-patch) .hljs-built_in,
+:is(.md-code, .diff-patch) .hljs-class {
   --veil-ink: var(--syntax-type);
   color: var(--veil-ink);
 }
 
-.md-code .hljs-attr,
-.md-code .hljs-attribute,
-.md-code .hljs-property,
-.md-code .hljs-variable,
-.md-code .hljs-template-variable,
-.md-code .hljs-meta {
+:is(.md-code, .diff-patch) .hljs-attr,
+:is(.md-code, .diff-patch) .hljs-attribute,
+:is(.md-code, .diff-patch) .hljs-property,
+:is(.md-code, .diff-patch) .hljs-variable,
+:is(.md-code, .diff-patch) .hljs-template-variable,
+:is(.md-code, .diff-patch) .hljs-meta {
   --veil-ink: var(--syntax-attr);
   color: var(--veil-ink);
 }

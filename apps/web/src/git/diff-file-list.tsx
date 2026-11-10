@@ -1,6 +1,18 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 
+import { isTestFile } from "./diff-test-file.ts";
 import { diffTargetIndex } from "./diff-target.ts";
+import { DiffViewBar, type ViewedCount } from "./diff-view-bar.tsx";
+import { useDiffViewPrefs } from "./diff-view-prefs.ts";
+import { visibleFiles } from "./diff-visible-files.ts";
 import { useProgressiveCount } from "./diff-progressive.ts";
 
 const FILES_PER_FRAME = 5;
@@ -14,10 +26,15 @@ export function DiffFileList<F extends { path: string }>(props: {
   renderFile(file: F, view: FileView): ReactElement;
   /* opened and scrolled to on mount */
   target?: string | undefined;
+  viewed?: ViewedCount;
 }): ReactElement {
-  const { files } = props;
+  const prefs = useDiffViewPrefs();
+  const files = useMemo(
+    () => visibleFiles(props.files, prefs.hideTests, props.target),
+    [props.files, prefs.hideTests, props.target],
+  );
   const { count: mounted, revealThrough } = useProgressiveCount(files.length, FILES_PER_FRAME);
-  const [open, setOpen] = useState(() => props.initialOpen(files));
+  const [open, setOpen] = useState(() => props.initialOpen(props.files));
   const target = useRef<string | null>(null);
   const jumped = useRef(false);
 
@@ -62,6 +79,10 @@ export function DiffFileList<F extends { path: string }>(props: {
 
   return (
     <>
+      <DiffViewBar
+        hasTests={props.files.some((file) => isTestFile(file.path))}
+        {...(props.viewed && { viewed: props.viewed })}
+      />
       <nav className="diff-files" aria-label="Changed files">
         {files.map((file, index) => (
           <a

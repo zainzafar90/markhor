@@ -64,6 +64,7 @@ import "./styles/publish.css";
 import "./styles/ship-bar.css";
 import "./styles/merge-split.css";
 import "./styles/diff.css";
+import "./styles/diff-view.css";
 import "./styles/turn-diff.css";
 import "./styles/right-pane-sheet.css";
 import "./styles/desktop-panels.css";
