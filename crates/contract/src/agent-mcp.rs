@@ -51,6 +51,8 @@ pub struct TurnSpawn {
     pub acp_agent: Option<AcpAgentId>,
     /* none: the agent's own default folder */
     pub config_dir: Option<std::path::PathBuf>,
+    /* project env from markhor.json */
+    pub env: crate::project_env::ProjectEnv,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

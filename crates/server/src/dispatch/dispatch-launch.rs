@@ -34,6 +34,21 @@ async fn settled(
     finish(ctx, scope, outcome).await.map(|()| Launch::Done)
 }
 
+async fn agent_env(
+    ctx: &Arc<Dispatcher>,
+    conversation: markhor_contract::ids::ConversationId,
+) -> Result<markhor_contract::project_env::ProjectEnv, OpError> {
+    let folder = ctx
+        .store
+        .read(move |conn| crate::conversation::folder::chat_folder(conn, conversation))
+        .await?;
+
+    match folder.project {
+        Some((_, root)) => crate::secrets::project_env::project_env(&root).await,
+        None => Ok(Default::default()),
+    }
+}
+
 /* dispatch step 2: start, pump, record end */
 pub(super) async fn launch(
     ctx: &Arc<Dispatcher>,
@@ -51,6 +66,7 @@ pub(super) async fn launch(
 
     spawn.acp_agent = claim.acp_agent.clone();
     spawn.config_dir = claim.config_dir.clone();
+    spawn.env = agent_env(ctx, conversation_id).await?;
 
     let account_dir = claim.config_dir.clone();
 

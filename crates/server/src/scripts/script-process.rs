@@ -22,6 +22,7 @@ pub struct ScriptJob {
     pub cwd: PathBuf,
     pub project_root: String,
     pub timeout: Duration,
+    pub env: markhor_contract::project_env::ProjectEnv,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,6 +67,7 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .env("MARKHOR_PROJECT_ROOT", &job.project_root)
         .env(ORIGIN_VAR, &job.origin)
         .env("NO_COLOR", "1")
+        .envs(job.env.pairs())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -127,6 +129,7 @@ mod tests {
             cwd: dir.path().to_path_buf(),
             project_root: dir.path().to_string_lossy().into_owned(),
             timeout: Duration::from_secs(10),
+            env: Default::default(),
         };
         let mut child = spawn_script(&job).unwrap();
         let group = child.id();

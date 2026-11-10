@@ -15,6 +15,8 @@ pub fn apply_spawn(command: &mut Command, spawn: &TurnSpawn, config: Option<&Mcp
         command.env(var, value);
     }
 
+    command.envs(spawn.env.pairs());
+
     if let (Some(config), Some(attach)) = (config, &spawn.mcp) {
         command.args(mcp_args(&config.path(), attach));
     }

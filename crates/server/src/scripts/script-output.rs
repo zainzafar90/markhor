@@ -6,6 +6,7 @@ pub struct OutputTail {
     bytes: Vec<u8>,
     truncated: bool,
     changed: bool,
+    hidden: Vec<String>,
 }
 
 impl OutputTail {
@@ -19,6 +20,10 @@ impl OutputTail {
             self.bytes.drain(..extra);
             self.truncated = true;
         }
+    }
+
+    pub fn hide(&mut self, values: &[String]) {
+        self.hidden = values.iter().filter(|v| !v.is_empty()).cloned().collect();
     }
 
     pub fn note(&mut self, line: &str) {
@@ -45,7 +50,11 @@ impl OutputTail {
             false => 0,
         };
 
-        String::from_utf8_lossy(&self.bytes[start..]).into_owned()
+        let text = String::from_utf8_lossy(&self.bytes[start..]).into_owned();
+
+        self.hidden
+            .iter()
+            .fold(text, |text, value| text.replace(value.as_str(), "***"))
     }
 }
 

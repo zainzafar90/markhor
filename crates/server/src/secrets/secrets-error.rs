@@ -9,9 +9,7 @@ pub enum SecretError {
     NotInstalled { name: String },
     #[error("{name}: 1Password did not answer within {} seconds, try again", .waited.as_secs())]
     TimedOut { name: String, waited: Duration },
-    #[error(
-        "{name}: 1Password could not read it (op exited with {code}), check you are signed in"
-    )]
+    #[error("{name}: 1Password could not read it (op exited with {code}), check you are signed in")]
     Refused { name: String, code: String },
     #[error("{name}: 1Password returned an empty or unreadable value")]
     Unusable { name: String },

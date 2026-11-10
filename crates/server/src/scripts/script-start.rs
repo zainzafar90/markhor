@@ -32,6 +32,7 @@ fn job_for(
         cwd: PathBuf::from(cwd),
         project_root: root.to_owned(),
         timeout: Duration::from_secs(u64::from(script.timeout_secs)),
+        env: Default::default(),
     }
 }
 

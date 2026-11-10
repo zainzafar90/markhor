@@ -7,6 +7,7 @@ use tokio::sync::watch;
 use crate::scripts::output::OutputTail;
 use crate::scripts::process::{Ending, ScriptJob, spawn_script, status_of};
 use crate::scripts::run_row::{Finish, finish_run};
+use crate::secrets::project_env::project_env;
 use crate::store::handle::Store;
 
 /* live runs only; the database holds every state */
@@ -73,17 +74,36 @@ impl ScriptRunner {
         }
     }
 
-    async fn run(self, job: ScriptJob, stopped: watch::Receiver<bool>) {
+    async fn start(
+        &self,
+        job: &ScriptJob,
+        tail: &mut OutputTail,
+        stopped: watch::Receiver<bool>,
+    ) -> Ending {
+        match spawn_script(job) {
+            Ok(child) => self.watch(job, child, tail, stopped).await,
+            Err(problem) => {
+                tail.note(&problem);
+                Ending::NotStarted
+            }
+        }
+    }
+
+    async fn run(self, mut job: ScriptJob, stopped: watch::Receiver<bool>) {
         let run_id = job.run_id;
         let mut tail = OutputTail::default();
 
         let ending = if *self.shutdown.borrow() {
             Ending::Stopped
         } else {
-            match spawn_script(&job) {
-                Ok(child) => self.watch(&job, child, &mut tail, stopped).await,
-                Err(problem) => {
-                    tail.note(&problem);
+            match project_env(&job.project_root).await {
+                Ok(env) => {
+                    tail.hide(env.hidden());
+                    job.env = env;
+                    self.start(&job, &mut tail, stopped).await
+                }
+                Err(error) => {
+                    tail.note(&error.to_string());
                     Ending::NotStarted
                 }
             }
