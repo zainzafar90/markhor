@@ -21,6 +21,12 @@ enum DiffBranchRules {
         }
     }
 
+    static func query(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     static func shown(fetched: String?, view: String?) -> String? {
         fetched ?? view
     }
@@ -34,19 +40,21 @@ enum DiffBranchRules {
 @MainActor
 final class DiffBranchModel: ObservableObject {
     @Published var newName = ""
+    @Published var search = ""
+    @Published private(set) var capped = false
     @Published private(set) var isOpen = false
     @Published private(set) var busy = false
     @Published private(set) var names: [String] = []
     @Published private(set) var current: String?
     @Published private(set) var notice: String?
     @Published private(set) var problem: String?
-    private let list: () async throws -> BranchChoices
+    private let list: (String?) async throws -> BranchChoices
     private let change: (DiffBranchStep) async throws -> GitOutcome
     private let idle: () -> Bool
     private let changed: () async -> Void
 
     init(
-        list: @escaping () async throws -> BranchChoices,
+        list: @escaping (String?) async throws -> BranchChoices,
         change: @escaping (DiffBranchStep) async throws -> GitOutcome,
         idle: @escaping () -> Bool,
         changed: @escaping () async -> Void
@@ -66,8 +74,17 @@ final class DiffBranchModel: ObservableObject {
         problem = nil
 
         if isOpen {
-            await fetch()
+            search = ""
+            await fetch(nil)
         }
+    }
+
+    func submitSearch() async {
+        guard !busy else {
+            return
+        }
+
+        await fetch(DiffBranchRules.query(search))
     }
 
     func run(_ step: DiffBranchStep) async {
@@ -100,15 +117,20 @@ final class DiffBranchModel: ObservableObject {
         await changed()
     }
 
-    private func fetch() async {
+    private func fetch(_ query: String?) async {
         busy = true
+        problem = nil
         defer { busy = false }
 
         do {
-            let choices = try await list()
+            let choices = try await list(query)
 
             names = choices.branches
             current = choices.current
+
+            if query == nil {
+                capped = choices.truncated
+            }
         } catch is CancellationError {
             return
         } catch {

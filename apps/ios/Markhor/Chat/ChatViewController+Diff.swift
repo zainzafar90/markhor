@@ -17,7 +17,7 @@ extension ChatViewController {
             changed: { await diffModel.load() }
         )
         let branch = DiffBranchModel(
-            list: { try await model.client(for: serverId).chatBranches(conversationId: chat, ticket: ticket) },
+            list: { try await model.client(for: serverId).chatBranches(conversationId: chat, search: $0, ticket: ticket) },
             change: { step in
                 let client = try await model.client(for: serverId)
 

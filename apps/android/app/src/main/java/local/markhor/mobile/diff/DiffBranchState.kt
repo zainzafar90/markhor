@@ -30,6 +30,9 @@ class DiffBranchState(
     var problem by mutableStateOf<String?>(null)
         private set
     var newName by mutableStateOf("")
+    var search by mutableStateOf("")
+    var capped by mutableStateOf(false)
+        private set
 
     fun toggle() {
         if (busy) {
@@ -39,7 +42,14 @@ class DiffBranchState(
         open = !open
         problem = null
         if (open) {
-            scope.launch { fetch() }
+            search = ""
+            scope.launch { fetch(null) }
+        }
+    }
+
+    fun submitSearch() {
+        if (!busy) {
+            scope.launch { fetch(branchQuery(search)) }
         }
     }
 
@@ -68,11 +78,13 @@ class DiffBranchState(
         }
     }
 
-    private suspend fun fetch() {
+    private suspend fun fetch(query: String?) {
         busy = true
-        model.loadBranches(ref).onSuccess {
+        problem = null
+        model.loadBranches(ref, query).onSuccess {
             names = it.branches
             current = it.current
+            if (query == null) capped = it.truncated
         }.onFailure { problem = failureMessage(it) }
         busy = false
     }

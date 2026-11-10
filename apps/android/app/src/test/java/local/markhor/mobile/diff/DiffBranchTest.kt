@@ -27,4 +27,10 @@ class DiffBranchTest {
         assertEquals("main", shownBranch(null, "main"))
         assertEquals(null, shownBranch(null, null))
     }
+
+    @Test
+    fun searchTextIsTrimmedAndBlankMeansNone() {
+        assertEquals(null, branchQuery(" \n"))
+        assertEquals("feat", branchQuery(" feat "))
+    }
 }

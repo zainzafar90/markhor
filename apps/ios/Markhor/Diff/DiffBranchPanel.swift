@@ -41,6 +41,22 @@ struct DiffBranchPanel: View {
 
     @ViewBuilder
     private var choices: some View {
+        if branch.capped {
+            Text("Showing the newest branches. Search to find others.")
+                .font(.r4(14)).foregroundStyle(Color.r4(\.muted))
+
+            TextField("Search branches…", text: $branch.search)
+                .font(.r4(16))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { Task { await branch.submitSearch() } }
+                .padding(12)
+                .overlay(RoundedRectangle(cornerRadius: R4Theme.radii.button).stroke(Color.r4(\.strongLine), lineWidth: 1))
+                .disabled(branch.busy)
+                .accessibilityLabel("Search branches")
+        }
+
         ForEach(branch.names, id: \.self) { name in
             Button(name == current ? "\(name) (current)" : name) {
                 Task { await branch.run(.switchTo(name)) }

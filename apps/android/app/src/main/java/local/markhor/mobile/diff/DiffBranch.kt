@@ -20,12 +20,16 @@ fun branchNotice(outcome: GitOutcome, step: BranchStep): String = when (outcome)
     GitOutcome.Done -> if (step is BranchStep.Create) "Created ${step.branch}." else "Switched to ${step.branch}."
 }
 
+fun branchQuery(text: String): String? = text.trim().ifEmpty { null }
+
 fun shownBranch(fetched: String?, view: String?): String? = fetched ?: view
 
 fun canCreateBranch(name: String, busy: Boolean): Boolean = !busy && name.isNotBlank()
 
-suspend fun MarkhorModel.loadBranches(ref: ChatRef): Result<BranchChoices> =
-    bind(ref.serverId).let { server -> call("list branches", server) { it.chatBranches(ref.chatId, server.ticket) } }
+suspend fun MarkhorModel.loadBranches(ref: ChatRef, search: String?): Result<BranchChoices> =
+    bind(ref.serverId).let { server ->
+        call("list branches", server) { it.chatBranches(ref.chatId, search, server.ticket) }
+    }
 
 suspend fun MarkhorModel.sendBranch(ref: ChatRef, step: BranchStep): Result<GitOutcome> =
     bind(ref.serverId).let { server ->

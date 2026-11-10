@@ -19,4 +19,9 @@ final class DiffBranchRulesTests: XCTestCase {
         XCTAssertEqual(DiffBranchRules.shown(fetched: nil, view: "main"), "main")
         XCTAssertNil(DiffBranchRules.shown(fetched: nil, view: nil))
     }
+
+    func testSearchTextIsTrimmedAndBlankMeansNone() {
+        XCTAssertNil(DiffBranchRules.query("  \n"))
+        XCTAssertEqual(DiffBranchRules.query(" feat "), "feat")
+    }
 }
