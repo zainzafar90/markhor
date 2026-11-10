@@ -13,6 +13,7 @@ use crate::pull_request::gitlab::{header_of, rows_of};
 use crate::pull_request::gitlab_approvals::approvals;
 use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 use crate::pull_request::gitlab_files::files_of;
+use crate::pull_request::gitlab_mr_pipeline::{MrPipeline, mr_pipeline_of};
 use crate::pull_request::gitlab_patch::require_head;
 use crate::pull_request::gitlab_sections::diffs_path;
 use crate::pull_request::gitlab_talk::{
@@ -67,10 +68,17 @@ pub async fn list(
 }
 
 pub async fn view(dir: &Path, project: &GitlabProject, number: u64) -> Result<PrHeader, PrFailure> {
-    header_of(
-        &read_json(dir, &view_args(project, number)).await?,
-        &project.path,
-    )
+    Ok(view_pipeline(dir, project, number).await?.0)
+}
+
+pub async fn view_pipeline(
+    dir: &Path,
+    project: &GitlabProject,
+    number: u64,
+) -> Result<(PrHeader, MrPipeline), PrFailure> {
+    let text = read_json(dir, &view_args(project, number)).await?;
+
+    Ok((header_of(&text, &project.path)?, mr_pipeline_of(&text)?))
 }
 
 pub async fn conversation(
@@ -91,12 +99,7 @@ pub async fn conversation(
     };
     let (talk, reviews) = tokio::join!(talk, approvals(dir, project, header.number));
     let mut talk = talk?;
-    /* approvals may be off; comments must survive */
-    let reviews = reviews.unwrap_or_else(|failed| {
-        tracing::warn!(number = header.number, class = ?failed.class, "gitlab approvals unread");
-
-        Vec::new()
-    });
+    let reviews = reviews?;
 
     talk.reviews_cut = PrCut {
         shown: u32::try_from(reviews.len()).unwrap_or(u32::MAX),

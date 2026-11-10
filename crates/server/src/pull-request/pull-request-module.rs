@@ -50,6 +50,8 @@ pub mod gitlab_checks;
 mod gitlab_checks_tests;
 #[path = "pull-request-gitlab-files.rs"]
 pub mod gitlab_files;
+#[path = "pull-request-gitlab-mr-pipeline.rs"]
+pub mod gitlab_mr_pipeline;
 #[path = "pull-request-gitlab-patch.rs"]
 pub mod gitlab_patch;
 #[path = "pull-request-gitlab-read.rs"]

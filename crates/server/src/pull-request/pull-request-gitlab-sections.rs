@@ -50,15 +50,15 @@ pub fn diffs_path(project: &str, number: u64) -> String {
 }
 
 #[derive(Deserialize)]
-struct Pipeline {
-    id: u64,
+pub struct Pipeline {
+    pub id: u64,
     #[serde(default)]
-    project_id: Option<u64>,
+    pub project_id: Option<u64>,
     #[serde(default)]
     sha: Option<String>,
 }
 
-/* newest only; merged-results shas never match */
+/* newest only; sha match */
 pub fn head_pipeline(text: &str, head: &str) -> Result<Option<(u64, Option<u64>)>, PrFailure> {
     let pipelines: Vec<Pipeline> =
         serde_json::from_str(text).map_err(|error| unreadable("mr pipelines", error))?;

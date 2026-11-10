@@ -6,10 +6,11 @@ use markhor_contract::pull_request_facts::PrFailure;
 
 use crate::pull_request::deadline::within;
 use crate::pull_request::gitlab_args::{GitlabProject, api_args};
+use crate::pull_request::gitlab_mr_pipeline::{MrPipeline, confirmed_pipeline};
 use crate::pull_request::gitlab_read::read_json;
 use crate::pull_request::gitlab_sections::{
-    CHECK_CAP, Next, checks_after, empty_checks, head_pipeline, job_rows, jobs_path,
-    jobs_probe_path, pipelines_path,
+    CHECK_CAP, Next, checks_after, empty_checks, job_rows, jobs_path, jobs_probe_path,
+    pipelines_path,
 };
 
 /* fits inside the client's 25 s detail deadline */
@@ -47,13 +48,14 @@ pub async fn checks(
     project: &GitlabProject,
     number: u64,
     head: &str,
+    named: MrPipeline,
     budget: Duration,
 ) -> Result<PrChecks, PrFailure> {
     within(
         async {
             let path = pipelines_path(&project.path, number);
             let text = read_json(dir, &api_args(project, path)).await?;
-            let Some((pipeline, owner)) = head_pipeline(&text, head)? else {
+            let Some((pipeline, owner)) = confirmed_pipeline(&text, head, named)? else {
                 return Ok(empty_checks(head));
             };
             let scope = pipeline_project(project, owner);
