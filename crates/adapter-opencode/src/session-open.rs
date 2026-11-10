@@ -53,7 +53,7 @@ impl From<std::io::Error> for OpenError {
     }
 }
 
-/* the connection, plus the private copy it reads, removed on drop */
+/* copy dir removed on drop */
 pub struct OpenedStore {
     conn: Connection,
     _copy: Option<tempfile::TempDir>,
@@ -125,7 +125,7 @@ fn sidecars(path: &Path) -> (bool, bool) {
     )
 }
 
-/* private copy of a WAL store that has no sidecars */
+/* copy of a sidecar-less WAL store */
 fn snapshot(
     path: &Path,
     cap: u64,
