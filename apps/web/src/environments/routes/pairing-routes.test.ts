@@ -6,6 +6,7 @@ import { loadPairings, savePairings } from "../environment-pairing.ts";
 import {
   activeRoute,
   addRoute,
+  addRouteTo,
   attemptOrder,
   moveRoute,
   parseRoute,
@@ -110,4 +111,15 @@ test("routes that are not a list of text make the saved list unreadable", () => 
   assert.equal(loadPairings(() => storage).kind, "unreadable");
   storage.setItem("markhor.environments.v2", JSON.stringify([{ ...MAC, routes: "x" }]));
   assert.equal(loadPairings(() => storage).kind, "unreadable");
+});
+
+test("an address is added to the current record, keeping newer edits", () => {
+  const fresh = [{ ...MAC, name: "Renamed", off: true }];
+  const result = addRouteTo(fresh, MAC.url, TAIL, HERE);
+
+  assert.equal(result.kind, "ok");
+  assert.deepEqual(result.kind === "ok" ? result.pairings : [], [
+    { ...MAC, name: "Renamed", off: true, routes: [TAIL] },
+  ]);
+  assert.equal(addRouteTo([], MAC.url, TAIL, HERE).kind, "invalid");
 });
