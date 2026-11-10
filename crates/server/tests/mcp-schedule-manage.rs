@@ -117,9 +117,11 @@ async fn a_retried_run_now_replays_the_same_run() {
         .await;
 
     let args = json!({ "action": "run_now", "key": "t1" });
-    let first = lead.mcp.ok("schedule_task", args.clone()).await;
-    let retry = lead.mcp.ok("schedule_task", args).await;
+    let first = lead.mcp.ok_id(7, "schedule_task", args.clone()).await;
+    let retry = lead.mcp.ok_id(7, "schedule_task", args.clone()).await;
+    let again = lead.mcp.ok_id(8, "schedule_task", args).await;
 
     assert_eq!(first["run_id"], retry["run_id"]);
+    assert_ne!(first["run_id"], again["run_id"]);
     world.server.stop();
 }

@@ -89,7 +89,7 @@ async fn call(app: &Arc<App>, scope: McpScope, id: Value, params: Value) -> Valu
         .get("arguments")
         .cloned()
         .unwrap_or_else(|| json!({}));
-    let reply = run_tool(app, scope, name, arguments).await;
+    let reply = run_tool(app, scope, name, arguments, &id).await;
 
     result(id, tool_result(reply.text, reply.is_error))
 }

@@ -48,13 +48,14 @@ fn derived_ids_are_stable() {
 }
 
 #[test]
-fn run_now_operations_hold_within_a_window_and_split_across_it() {
-    let at = |now| run_now_operation(parent(1), "k", now);
+fn run_now_operations_follow_the_request_id() {
+    let at = |id: &str, key| run_now_operation(parent(1), RunId(Uuid::from_u128(5)), id, key);
 
-    assert_eq!(
-        at(1_000),
-        at(1_000 + RUN_NOW_WINDOW - 1 - 1_000 % RUN_NOW_WINDOW)
+    assert_eq!(at("1", "k"), at("1", "k"));
+    assert_ne!(at("1", "k"), at("2", "k"));
+    assert_ne!(at("1", "k"), at("1", "j"));
+    assert_ne!(
+        at("1", "k"),
+        run_now_operation(parent(1), RunId(Uuid::from_u128(6)), "1", "k")
     );
-    assert_ne!(at(1_000), at(1_000 + RUN_NOW_WINDOW));
-    assert_ne!(at(1_000), run_now_operation(parent(1), "j", 1_000));
 }

@@ -1,4 +1,4 @@
-use markhor_contract::ids::{CommandId, ConversationId, ScheduleTaskId};
+use markhor_contract::ids::{CommandId, ConversationId, RunId, ScheduleTaskId};
 use uuid::Uuid;
 
 use crate::command::derived_id::uuid_from_digest;
@@ -35,15 +35,9 @@ pub fn task_id(parent: ConversationId, key: &str) -> ScheduleTaskId {
     ScheduleTaskId(derive("task", parent, &[key]))
 }
 
-/* a retried call lands in the same window */
-pub const RUN_NOW_WINDOW: i64 = 300;
-
-pub fn run_now_operation(parent: ConversationId, key: &str, now: i64) -> Uuid {
-    derive(
-        "run-now",
-        parent,
-        &[key, &(now / RUN_NOW_WINDOW).to_string()],
-    )
+/* request id is the retry-stable value */
+pub fn run_now_operation(parent: ConversationId, run: RunId, request_id: &str, key: &str) -> Uuid {
+    derive("run-now", parent, &[&run.to_string(), request_id, key])
 }
 
 #[cfg(test)]
