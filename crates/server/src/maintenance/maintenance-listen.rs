@@ -18,7 +18,7 @@ pub fn read_listen(data_dir: &Path) -> Option<String> {
     Some(addr.to_string())
 }
 
-/* a new lock owner drops the last owner's address */
+/* lock owners drop the last address */
 pub fn clear_listen(data_dir: &Path) -> Result<(), String> {
     let path = data_dir.join(LISTEN_FILE);
 

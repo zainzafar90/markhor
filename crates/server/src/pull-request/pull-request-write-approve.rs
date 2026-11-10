@@ -12,7 +12,7 @@ use crate::pull_request::write_stop::WriteStop;
 const READ_CAP: usize = 16 * 1024;
 const RUNS_CAP: usize = 20;
 
-/* fork runs of this pull request; forks may list none, so match branch */
+/* forks may list no pulls; match branch */
 fn runs_filter(number: u64, branch: &str) -> String {
     format!(
         r#".workflow_runs[] | select(.head_repository.full_name != .repository.full_name) | select(any(.pull_requests[]?; .number == {number}) or ((.pull_requests // [] | length) == 0 and .head_branch == "{branch}")) | .id"#

@@ -50,7 +50,7 @@ pub fn active_runs(conn: &Connection) -> Result<i64, String> {
 }
 
 pub fn read_status(data_dir: &Path) -> Result<StatusReport, String> {
-    /* only a server writes its address; offline jobs clear it */
+    /* offline jobs clear the address */
     let listening = read_listen(data_dir);
     let running = server_owns(data_dir)? && listening.is_some();
     let mut report = StatusReport {
