@@ -129,11 +129,13 @@ private fun FileBodyView(file: FileView, path: String, finding: Boolean) {
         is FileBody.TooLarge -> DiffNote("This file is too large to show here (${sizeText(body.bytes)}).", muted)
         is FileBody.Text -> {
             if (body.cut) DiffNote("Showing the first ${body.lines.size} lines.", muted)
-            val shown = remember(file, colors) { colouredLines(body.lines, path, colors) }
+            if (hasCutLines(body.lines)) DiffNote("Very long lines are cut at $MAX_LINE_CHARS characters.", muted)
+            val lines = remember(file) { capLines(body.lines) }
+            val shown = remember(file, colors) { colouredLines(lines, path, colors) }
             var query by remember(file) { mutableStateOf("") }
             var active by remember(file) { mutableStateOf(0) }
-            val matches = remember(file, query, finding) { if (finding) findMatches(body.lines, query) else emptyList() }
-            val current = matches.getOrNull(active)?.line
+            val matches = remember(file, query, finding) { if (finding) findMatches(lines, query) else emptyList() }
+            val current = matches.getOrNull(active)
 
             if (finding) {
                 FileFindBar(
@@ -151,7 +153,7 @@ private fun FileBodyView(file: FileView, path: String, finding: Boolean) {
 
 /* one shared scroll state keeps every row aligned */
 @Composable
-private fun FileLines(lines: List<AnnotatedString>, current: Int?) {
+private fun FileLines(lines: List<AnnotatedString>, current: FindMatch?) {
     val scroll = rememberScrollState()
     val listState = rememberLazyListState()
     val measurer = rememberTextMeasurer()
@@ -161,11 +163,18 @@ private fun FileLines(lines: List<AnnotatedString>, current: Int?) {
         with(density) { clampedRowPx(glyphPx, lines.maxOfOrNull { it.length } ?: 0, 24.dp.toPx()).toDp() }
     }
 
-    LaunchedEffect(current) { current?.let { listState.animateScrollToItem(it) } }
+    val paddingPx = with(density) { 12.dp.toPx() }
+
+    LaunchedEffect(current) {
+        current?.let {
+            listState.animateScrollToItem(it.line)
+            scroll.animateScrollTo(matchScrollPx(glyphPx, it.start, paddingPx))
+        }
+    }
 
     LazyColumn(Modifier.fillMaxWidth(), state = listState) {
         itemsIndexed(lines) { index, line ->
-            val mark = if (index == current) Modifier.background(Design.colors.card) else Modifier
+            val mark = if (index == current?.line) Modifier.background(Design.colors.card) else Modifier
 
             Row(Modifier.fillMaxWidth().then(mark).horizontalScroll(scroll)) {
                 BasicText(
