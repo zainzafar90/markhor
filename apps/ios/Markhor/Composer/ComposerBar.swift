@@ -167,7 +167,13 @@ final class ComposerBar: UIView, UITextViewDelegate {
         send.addAction(UIAction { [weak self] _ in self?.sendTapped() }, for: .touchUpInside)
     }
 
+    func stopDictation() {
+        dictation.stop(message: nil)
+    }
+
     private func sendTapped() {
+        stopDictation()
+
         if state?.running == true, !hasContent {
             actions.stop()
         } else {
