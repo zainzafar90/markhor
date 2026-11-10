@@ -10,7 +10,7 @@ function cleanTitle(title: string): string {
     .replace(/\s+/g, " ")
     .trim();
 
-  return flat === "" ? "Chat" : flat.slice(0, MAX_TITLE);
+  return flat === "" ? "Chat" : flat.slice(0, MAX_TITLE).replaceAll("\\", "\\\\");
 }
 
 export function chatSnippet(id: string, title: string, page: string): string | null {

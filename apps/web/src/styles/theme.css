@@ -128,3 +128,20 @@
 .theme-family-heading {
   padding: var(--space-2) var(--space-1) var(--space-1);
 }
+
+.theme-list-loading {
+  height: min(420px, 55dvh);
+  overflow: hidden;
+}
+
+.theme-skeleton {
+  flex: none;
+  height: 34px;
+  padding: 0 var(--space-3);
+}
+
+.theme-skeleton span {
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+}

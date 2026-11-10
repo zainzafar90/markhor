@@ -1,13 +1,15 @@
-import { useState, type ReactElement } from "react";
+import { useContext, useState, type ReactElement } from "react";
 
 import type { SubagentFacts } from "../../contract/subagent/subagent-facts-contract.ts";
 import { SubagentDialog } from "./subagent-dialog.tsx";
 import { subagentHeadline } from "./subagent-headline.ts";
+import { SubagentViewerContext } from "./subagent-viewer.tsx";
 
 /* latest step in view, the rest folded */
-export function SubagentProgress(props: { facts: SubagentFacts }): ReactElement {
+export function SubagentProgress(props: { facts: SubagentFacts; blockId: string }): ReactElement {
   const { facts } = props;
   const earlier = facts.steps.slice(0, -1);
+  const openInHost = useContext(SubagentViewerContext);
   const [viewing, setViewing] = useState(false);
 
   return (
@@ -28,7 +30,11 @@ export function SubagentProgress(props: { facts: SubagentFacts }): ReactElement 
           ))}
         </ol>
         {facts.steps.length > 0 && (
-          <button type="button" className="link-button" onClick={() => setViewing(true)}>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => (openInHost === null ? setViewing(true) : openInHost(props.blockId))}
+          >
             View all steps
           </button>
         )}

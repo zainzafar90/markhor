@@ -148,6 +148,10 @@ export function loadMoreThemes(): Promise<void> {
   return loading;
 }
 
+export function moreThemesLoaded(): boolean {
+  return all !== null;
+}
+
 const FEATURED = ["markhor"];
 
 export function featuredThemes(): readonly Theme[] {

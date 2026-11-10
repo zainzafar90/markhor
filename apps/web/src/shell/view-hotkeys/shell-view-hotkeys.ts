@@ -1,3 +1,4 @@
+import { askToLeave } from "../../file-editor/file-editor-leave.ts";
 import { useActionHotkey } from "../../shortcuts/use-action-hotkey.ts";
 import type { ChatWorkspace } from "../chat-workspace.ts";
 import type { MainView } from "../use-main-view.ts";
@@ -26,6 +27,18 @@ export function viewForAction(
   return projectId === null ? null : { kind: "prs", envKey: workspace.envKey, projectId };
 }
 
+export async function openViewGuarded(
+  view: MainView,
+  showView: (view: MainView) => void,
+  closeDrawer: () => void,
+  ask: () => Promise<boolean> = askToLeave,
+): Promise<void> {
+  if (await ask()) {
+    closeDrawer();
+    showView(view);
+  }
+}
+
 function useViewHotkey(
   action: ViewAction,
   showView: (view: MainView) => void,
@@ -36,12 +49,7 @@ function useViewHotkey(
 
   useActionHotkey(
     action,
-    view === null
-      ? null
-      : () => {
-          closeDrawer();
-          showView(view);
-        },
+    view === null ? null : () => void openViewGuarded(view, showView, closeDrawer),
   );
 }
 

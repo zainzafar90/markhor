@@ -26,3 +26,17 @@ test("previews are capped", () => {
 
   assert.equal(fencedBlocks(text).length, MAX_PREVIEW_BLOCKS);
 });
+
+test("an indented marker of four spaces does not close", () => {
+  const [block] = fencedBlocks("```\na\n    ```\nb\n```");
+
+  assert.equal(block?.code, "a\n    ```\nb");
+});
+
+test("a marker with three spaces closes", () => {
+  assert.equal(fencedBlocks("```\na\n   ```")[0]?.code, "a");
+});
+
+test("an indented opening of four spaces is not a fence", () => {
+  assert.deepEqual(fencedBlocks("    ```\na\n```"), []);
+});

@@ -6,7 +6,7 @@ import { themeFamily, type ThemeFamily } from "./family/theme-family.ts";
 import { clickPoint, revealTheme } from "./theme-reveal.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
-import { useNamedThemes } from "./use-named-themes.ts";
+import { useNamedThemeLoad } from "./use-named-themes.ts";
 
 export function ThemeSwatch(props: { theme: Theme }): ReactElement {
   const { colors } = props.theme;
@@ -56,6 +56,21 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
   );
 }
 
+const SKELETON_ROWS = ["52%", "38%", "60%", "44%", "56%", "40%"];
+
+/* holds the settled list's height */
+function ThemeListSkeleton(): ReactElement {
+  return (
+    <ul className="theme-list theme-list-loading" aria-busy="true" aria-label="Loading themes">
+      {SKELETON_ROWS.map((width) => (
+        <li key={width} className="theme-row theme-skeleton" aria-hidden="true">
+          <span style={{ width }} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function matchesTheme(theme: Theme, query: string, family: ThemeFamily | null): boolean {
   const needle = query.trim().toLowerCase();
   const textMatch =
@@ -71,7 +86,7 @@ export function ThemeList(props: {
   family?: ThemeFamily | null;
 }): ReactElement {
   const { choice, custom, published } = props.state;
-  const named = useNamedThemes();
+  const { themes: named, settled } = useNamedThemeLoad();
   const family = props.family ?? null;
   const chosen = choice.kind === "named" ? choice.name : null;
   const shownNamed = named.filter((theme) => matchesTheme(theme, props.query, family));
@@ -82,6 +97,10 @@ export function ThemeList(props: {
   const renderNamed = (theme: Theme): ReactElement => (
     <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
   );
+
+  if (grouped && !settled) {
+    return <ThemeListSkeleton />;
+  }
 
   if (shownNamed.length + shownCustom.length + shownShared.length === 0) {
     return <p className="modal-text">No theme matches.</p>;
