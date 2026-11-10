@@ -11,7 +11,9 @@ import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
 export function ComposerMore(props: {
+  envKey: string;
   envLabel: string;
+  conversationId: string;
   draft: ComposerText;
   stash: ComposerStash;
   steerMode: SteerMode | null;
@@ -23,7 +25,10 @@ export function ComposerMore(props: {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const flip = useShortcutHint("composer.flip")?.cap ?? null;
-  const capture = useWindowCapture(props.onFiles, props.onNotice);
+  const capture = useWindowCapture(props.onFiles, props.onNotice, {
+    envKey: props.envKey,
+    conversationId: props.conversationId,
+  });
   const items = composerMoreItems({
     envLabel: props.envLabel,
     recall: props.recall,

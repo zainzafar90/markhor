@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { problemText } from "./desktop-prefs.ts";
 import { keepBusy, updateAction, updatesPart, type UpdateState } from "./desktop-updates.ts";
 
 export function useUpdates(): { state: UpdateState | null; act(): void } {
   const [state, setState] = useState<UpdateState | null>(null);
+  const owned = useRef(false);
 
   useEffect(() => {
     function read(): void {
       updatesPart()
         ?.state()
         .then(
-          (next) => setState((prev) => keepBusy(prev, next)),
-          (error: unknown) => setState((prev) => keepBusy(prev, failure(error))),
+          (next) => setState((prev) => keepBusy(prev, next, owned.current)),
+          (error: unknown) => setState((prev) => keepBusy(prev, failure(error), owned.current)),
         );
     }
 
@@ -40,7 +41,12 @@ export function useUpdates(): { state: UpdateState | null; act(): void } {
         ? { kind: "checking" }
         : { kind: "downloading", version: state.kind === "available" ? state.version : "" },
     );
-    part[action]().then(setState, (error: unknown) => setState(failure(error)));
+    owned.current = true;
+    part[action]()
+      .then(setState, (error: unknown) => setState(failure(error)))
+      .finally(() => {
+        owned.current = false;
+      });
   }
 
   return { state, act };

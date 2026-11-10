@@ -31,11 +31,18 @@ test("notes name the version and the plain reason", () => {
 test("a refresh replaces idle states but not a check or download in flight", () => {
   const next = { kind: "up_to_date" } as const;
 
-  assert.equal(keepBusy(null, next), next);
-  assert.equal(keepBusy({ kind: "failed", reason: "x" }, next), next);
-  assert.deepEqual(keepBusy({ kind: "checking" }, next), { kind: "checking" });
-  assert.deepEqual(keepBusy({ kind: "downloading", version: "2" }, next), {
+  assert.equal(keepBusy(null, next, false), next);
+  assert.equal(keepBusy({ kind: "failed", reason: "x" }, next, true), next);
+  assert.deepEqual(keepBusy({ kind: "checking" }, next, true), { kind: "checking" });
+  assert.deepEqual(keepBusy({ kind: "downloading", version: "2" }, next, true), {
     kind: "downloading",
     version: "2",
   });
+});
+
+test("a busy state this window does not own takes the native refresh", () => {
+  const next = { kind: "up_to_date" } as const;
+
+  assert.equal(keepBusy({ kind: "checking" }, next, false), next);
+  assert.equal(keepBusy({ kind: "downloading", version: "2" }, next, false), next);
 });

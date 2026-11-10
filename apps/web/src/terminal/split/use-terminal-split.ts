@@ -1,9 +1,17 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { deviceStorage } from "../../settings/device-storage.ts";
 import { useActionHotkey } from "../../shortcuts/use-action-hotkey.ts";
 import { usePanelWidth } from "../../shell/use-shell-width.ts";
-import { loadSplit, pickSplit, reconcileSplit, runOnce, saveSplit } from "./terminal-split.ts";
+import {
+  isFreshPress,
+  loadSplit,
+  pickSplit,
+  reconcileSplit,
+  restorePrimary,
+  runOnce,
+  saveSplit,
+} from "./terminal-split.ts";
 import type { TerminalTabs } from "../use-terminal-tabs.ts";
 
 export type TerminalSplit = {
@@ -30,6 +38,23 @@ export function useTerminalSplit(
   const phone = usePanelWidth() === "phone";
   const shown = reconcileSplit(chosen, tabs.activeId, tabs.tabs);
   const splitId = phone ? null : shown;
+
+  const restored = useRef(false);
+  const { select } = tabs;
+
+  useEffect(() => {
+    if (restored.current || tabs.tabs.length === 0) {
+      return;
+    }
+
+    restored.current = true;
+
+    const primary = restorePrimary(chosen, tabs.activeId, tabs.tabs);
+
+    if (primary !== null) {
+      select(primary);
+    }
+  }, [chosen, tabs.activeId, tabs.tabs, select]);
 
   const creating = useRef(false);
   const [pending, setPending] = useState(false);
@@ -64,7 +89,9 @@ export function useTerminalSplit(
     split();
   }
 
-  useActionHotkey("terminal.split", hotkeyActive && canSplit ? toggle : null);
+  useActionHotkey("terminal.split", hotkeyActive && canSplit ? toggle : null, {
+    guard: isFreshPress,
+  });
 
   return {
     splitId,

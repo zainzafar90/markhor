@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { captureWindow, windowCaptureSupported } from "./window-capture.ts";
-import { onWindowCaptureRequest } from "./capture/window-capture-request.ts";
+import { onWindowCaptureRequest, type CaptureTarget } from "./capture/window-capture-request.ts";
 import { isCaptureCancel } from "./window-capture-rules.ts";
 
 export type WindowCapture = { supported: boolean; busy: boolean; capture(): void };
@@ -10,6 +10,7 @@ export type WindowCapture = { supported: boolean; busy: boolean; capture(): void
 export function useWindowCapture(
   onFiles: (files: File[]) => void,
   onNotice: (message: string) => void,
+  target: CaptureTarget,
 ): WindowCapture {
   const [supported] = useState(windowCaptureSupported);
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,12 @@ export function useWindowCapture(
   useEffect(() => {
     latest.current = run;
   });
-  useEffect(() => onWindowCaptureRequest(() => void latest.current()), []);
+  const { envKey, conversationId } = target;
+
+  useEffect(
+    () => onWindowCaptureRequest({ envKey, conversationId }, () => void latest.current()),
+    [envKey, conversationId],
+  );
 
   return { supported, busy, capture: () => void run() };
 }

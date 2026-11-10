@@ -20,6 +20,28 @@ export function reconcileSplit(
   return tabs.some((tab) => tab.terminal_id === splitId) ? splitId : null;
 }
 
+/* restored split needs another primary */
+export function restorePrimary(
+  splitId: string | null,
+  activeId: string | null,
+  tabs: readonly TerminalInfo[],
+): string | null {
+  if (
+    splitId === null ||
+    splitId !== activeId ||
+    !tabs.some((tab) => tab.terminal_id === splitId)
+  ) {
+    return null;
+  }
+
+  return pickSplit(tabs, splitId);
+}
+
+/* held key must not toggle again */
+export function isFreshPress(event: Pick<KeyboardEvent, "repeat">): boolean {
+  return !event.repeat;
+}
+
 const SPLIT_KEY = "markhor.terminal.split.";
 
 type SplitStorage = {
