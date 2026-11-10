@@ -95,6 +95,7 @@ pub fn fold_other(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                     attachments: Vec::new(),
                     sent_at: None,
                     bookmarked: false,
+                    ran_by: None,
                 },
                 ImportedRole::Assistant => BlockKind::AssistantText {
                     text: item.text.clone(),

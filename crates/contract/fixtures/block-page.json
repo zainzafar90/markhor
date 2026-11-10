@@ -54,7 +54,8 @@
       "status": "completed",
       "recovery": null,
       "sent_at": "2026-10-24T03:00:00Z",
-      "bookmarked": true
+      "bookmarked": true,
+      "ran_by": { "harness": "fake" }
     }
   ]
 }

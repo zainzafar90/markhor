@@ -9,7 +9,7 @@ import {
   readCompactionBlockBody,
   type CompactionBlockBody,
 } from "../conversation/context-contract.ts";
-import type { Harness } from "../agent/harness-contract.ts";
+import { readRanBy, type RanBy } from "./block-ran-by-contract.ts";
 import { readUuid, type Reader } from "../contract-reader.ts";
 import { readHandoffFacts, type HandoffFacts } from "../transfer/handoff-event-contract.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
@@ -29,8 +29,8 @@ export type BlockBody =
       sent_at?: string;
       /* absent unless bookmarked */
       bookmarked?: boolean;
-      /* from run.started only; pages never carry it */
-      ran_by?: { harness: Harness; acp_agent?: string };
+      /* absent until a run started it */
+      ran_by?: RanBy;
     }
   | { kind: "assistant_text"; text: string }
   | { kind: "reasoning"; text: string }
@@ -66,12 +66,17 @@ export type BlockBody =
   /* a fork's copied history ends here */
   | { kind: "fork_seam"; source_conversation_id: string; source_title: string };
 
-function readUserMarks(block: Reader): { sent_at?: string; bookmarked?: boolean } {
+function readUserMarks(block: Reader): {
+  sent_at?: string;
+  bookmarked?: boolean;
+  ran_by?: RanBy;
+} {
   const sentAt = block.raw("sent_at") === undefined ? undefined : block.str("sent_at");
 
   return {
     ...(sentAt !== undefined && { sent_at: sentAt }),
     ...(readOptionalFlag(block, "bookmarked") && { bookmarked: true }),
+    ...readRanBy(block),
   };
 }
 

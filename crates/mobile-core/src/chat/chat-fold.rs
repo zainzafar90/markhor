@@ -84,6 +84,7 @@ fn accepted(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
             attachments: command.attachments.clone(),
             sent_at: Some(receipt.accepted_at.clone()),
             bookmarked: false,
+            ran_by: None,
         },
     );
 

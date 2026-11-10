@@ -33,6 +33,8 @@ pub mod attachment;
 pub mod block;
 #[path = "block-ids.rs"]
 mod block_ids;
+#[path = "block-ran-by.rs"]
+pub mod block_ran_by;
 pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]
