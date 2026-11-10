@@ -189,6 +189,7 @@ impl TestServer {
 
         if let Some(thread) = self.thread.take() {
             thread.join().unwrap();
+            crate::support::lock_wait::wait_for_free_lock(&self.data_dir);
         }
     }
 }
