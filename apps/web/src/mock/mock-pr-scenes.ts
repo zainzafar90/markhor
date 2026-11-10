@@ -162,13 +162,13 @@ export function listRows(): PrListRow[] {
   return [
     row(BUSY, {
       title: "Add the share sheet",
-      labels: ["bug"],
+      labels: ["bug", "design", "needs review"],
       checks: "failing",
       review: "changes_requested",
       group: "needs_you",
       reason: "checks_failing",
     }),
-    row(PENDING, { title: "Checks still running", checks: "pending" }),
+    row(PENDING, { title: "Checks still running", checks: "pending", labels: ["chore"] }),
     row(BIG_PR, { title: "Rework the whole layout", additions: 9000, deletions: 4000 }),
     row(LOGGED_OUT, {
       title: "Bump the lockfile",
@@ -182,14 +182,15 @@ export function listRows(): PrListRow[] {
       deletions: null,
       group: "others",
     }),
-    row(RATE_LIMITED, { title: "Opens rate limited", group: "others" }),
+    row(RATE_LIMITED, { title: "Opens rate limited", author: "priya-k", group: "others" }),
     row(3, {
       title: "Fix a typo in the footer",
       author: "reviewer",
+      labels: ["docs"],
       review: "approved",
       group: "others",
       reason: "ready_to_merge",
     }),
-    row(4, { title: "Trim the changelog", state: "merged", group: "others" }),
+    row(4, { title: "Trim the changelog", author: "maya-dev", state: "merged", group: "others" }),
   ];
 }

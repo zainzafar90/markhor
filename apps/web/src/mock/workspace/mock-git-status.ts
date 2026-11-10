@@ -6,6 +6,7 @@ import type {
   PrState,
 } from "../../contract/git/git-status-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
+import { sceneOf } from "../mock-pr-scenes.ts";
 import { ok } from "../mock-reply.ts";
 import { gitTarget, type GitTarget } from "./mock-git.ts";
 import { liveWorktreeOf } from "./mock-workspace-state.ts";
@@ -46,7 +47,8 @@ export function gitExtra(journal: MockJournal, conversationId: string): MockGitE
     prState: "open",
     checks: "passing",
     prNumber: null,
-    head: "a".repeat(40),
+    head: sceneOf(liveWorktreeOf(journal.workspace, conversationId)?.pr_number ?? 0, 0).header
+      .head_sha,
   };
 
   all.set(conversationId, created);

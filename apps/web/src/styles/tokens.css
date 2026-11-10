@@ -177,7 +177,7 @@
   --deck-card-pad: 10px;
   --deck-card-gap: 4px;
   --deck-list-gap: 8px;
-  --chip-height: 28px;
+  --chip-height: calc(28px * var(--ui-scale, 1));
   --control-height: 30px;
   --control-height-sm: 24px;
   --badge-line: 18px;

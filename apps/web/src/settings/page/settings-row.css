@@ -1,7 +1,7 @@
 /* two sizes only: 13px rows, 12px notes */
 .settings-page {
-  --settings-row-size: 13px;
-  --settings-note-size: 12px;
+  --settings-row-size: calc(13px * var(--ui-scale, 1));
+  --settings-note-size: calc(12px * var(--ui-scale, 1));
 }
 
 .settings-group {
@@ -38,7 +38,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6);
-  min-height: 52px;
+  min-height: calc(52px * var(--ui-scale, 1));
   padding: var(--space-3) 0;
   border-bottom: var(--hairline) solid var(--border);
   font-size: var(--settings-row-size);

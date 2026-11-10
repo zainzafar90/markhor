@@ -15,7 +15,9 @@ export function PrManageBar(): ReactElement {
   const writer = usePrWriter();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const sending = writer.state.kind === "sending";
+  const failure = problem ?? (writer.state.kind === "failed" ? writer.state.message : null);
 
   return (
     <section className="pr-manage" aria-label="Manage pull request">
@@ -40,7 +42,7 @@ export function PrManageBar(): ReactElement {
         </div>
       </div>
       <PrHostActions writer={writer} />
-      <PrPeoplePanel writer={writer} />
+      <PrPeoplePanel writer={writer} onProblem={setProblem} />
       {confirming && <PrCloseConfirm writer={writer} onDone={() => setConfirming(false)} />}
       {editing && <PrEditPanel writer={writer} onClose={() => setEditing(false)} />}
       {sending && (
@@ -48,11 +50,13 @@ export function PrManageBar(): ReactElement {
           Waiting for GitHub…
         </p>
       )}
-      {writer.state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {writer.state.message}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {failure !== null && (
+          <p className="pr-failure" role="alert">
+            {failure}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
