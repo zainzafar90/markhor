@@ -101,13 +101,11 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
         match read_capped_line(&mut reader, &mut line).await {
             Ok(false) => return,
             Ok(true) => {
-                let text = String::from_utf8_lossy(&line);
-
-                tracing::debug!(agent, bytes = text.len(), "agent stderr line");
+                tracing::debug!(agent, bytes = line.len(), "agent stderr line");
 
                 match was_cut(&line) {
-                    true => tail.push_cut(&text),
-                    false => tail.push(&text),
+                    true => tail.push_cut(&String::from_utf8_lossy(whole_chars(&line))),
+                    false => tail.push(&String::from_utf8_lossy(&line)),
                 }
             }
             Err(error) => {
@@ -117,6 +115,16 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
             }
         }
     }
+}
+
+/* byte cut may split the last character */
+fn whole_chars(line: &[u8]) -> &[u8] {
+    let split = line
+        .utf8_chunks()
+        .last()
+        .map_or(0, |chunk| chunk.invalid().len());
+
+    &line[..line.len() - split]
 }
 
 fn kept_head(line: &str) -> Option<String> {
