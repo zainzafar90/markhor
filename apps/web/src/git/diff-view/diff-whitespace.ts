@@ -45,3 +45,30 @@ export function ignoreWhitespace(lines: readonly PatchLine[]): WhitespaceView {
 
   return { lines: out, hidden };
 }
+
+/* replacement row index -> hidden rows whose notes it carries */
+export function carriedBy(
+  base: readonly PatchLine[],
+  hidden: ReadonlySet<number>,
+): ReadonlyMap<number, readonly number[]> {
+  const carried = new Map<number, number[]>();
+
+  for (const index of hidden) {
+    let start = index;
+    let end = index;
+
+    while (base[start - 1]?.kind === "del") {
+      start -= 1;
+    }
+
+    while (base[end]?.kind === "del") {
+      end += 1;
+    }
+
+    const into = end + (index - start);
+
+    carried.set(into, [...(carried.get(into) ?? []), index]);
+  }
+
+  return carried;
+}
