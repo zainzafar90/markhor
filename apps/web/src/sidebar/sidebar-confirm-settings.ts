@@ -13,5 +13,5 @@ export const archiveConfirmSetting = createEnumSetting(
 export const unpinConfirmSetting = createEnumSetting(
   "markhor.sidebar.unpin-confirm",
   CONFIRM_CHOICES,
-  "ask",
+  "skip",
 );

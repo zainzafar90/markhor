@@ -9,8 +9,8 @@ test("archive confirm defaults to ask and rejects junk", () => {
   assert.equal(archiveConfirmSetting.parse("skip"), "skip");
 });
 
-test("unpin confirm defaults to ask and rejects junk", () => {
-  assert.equal(unpinConfirmSetting.parse(null), "ask");
-  assert.equal(unpinConfirmSetting.parse("nope"), "ask");
-  assert.equal(unpinConfirmSetting.parse("skip"), "skip");
+test("unpin confirm defaults to skip and rejects junk", () => {
+  assert.equal(unpinConfirmSetting.parse(null), "skip");
+  assert.equal(unpinConfirmSetting.parse("nope"), "skip");
+  assert.equal(unpinConfirmSetting.parse("ask"), "ask");
 });
