@@ -32,6 +32,8 @@ function useKeyboardInset(target: RefObject<HTMLElement | null>): void {
 export function ReplyCommentBox(props: {
   quote: string;
   error: string | null;
+  draft?: string;
+  onDraft?(text: string): void;
   onSave(text: string, send: boolean): void;
   onCancel(): void;
 }): ReactElement {
@@ -78,6 +80,8 @@ export function ReplyCommentBox(props: {
         placeholder="Comment (optional)"
         aria-label="Comment"
         enterKeyHint="done"
+        defaultValue={props.draft ?? ""}
+        onChange={(event) => props.onDraft?.(event.currentTarget.value)}
         onKeyDown={onKeyDown}
       />
       {props.error !== null && (
