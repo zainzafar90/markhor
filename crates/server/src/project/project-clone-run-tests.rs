@@ -111,3 +111,24 @@ async fn a_failed_clone_reports_git_stderr_and_a_good_one_succeeds() {
 
     assert!(good.is_ok(), "{good:?}");
 }
+
+#[tokio::test]
+async fn a_chatty_stdout_does_not_stall_the_clone() {
+    let held = tempfile::tempdir().expect("temp dir");
+    let dir = std::fs::canonicalize(held.path()).expect("dir");
+    let store = store_in(&dir).await;
+    let mut fake = crate::process::group_run::group_command("sh");
+
+    fake.args([
+        "-c",
+        "head -c 300000 /dev/zero; echo 'Receiving objects: 5% (1/2)' >&2",
+    ])
+    .current_dir(&dir)
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
+
+    let run = run_clone(&store, ProjectId(uuid::Uuid::nil()), &dir, fake);
+    let done = tokio::time::timeout(std::time::Duration::from_secs(20), run).await;
+
+    assert!(matches!(done, Ok(Ok(()))), "{done:?}");
+}
