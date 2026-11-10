@@ -28,6 +28,8 @@ import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.pullrequest.PullRequestFeed
+import local.markhor.mobile.pullrequest.PullRequestScreen
 import local.markhor.mobile.servers.ChatRef
 
 @Composable
@@ -160,11 +162,16 @@ private fun NewChatPages(
 ) {
     when (val page = state.page) {
         NewChatPage.Form -> NewChatForm(model, state, start)
-        NewChatPage.Projects -> NewChatProjectPicker(state, pick, onAddFolder = { state.page = NewChatPage.Folders(it) }, onNewProject = { state.page = NewChatPage.NewProject(it) })
+        NewChatPage.Projects -> NewChatProjectPicker(state, pick, onAddFolder = { state.page = NewChatPage.Folders(it) }, onNewProject = { state.page = NewChatPage.NewProject(it) }, onPullRequests = { server, id, name -> state.page = NewChatPage.PullRequests(server, id, name) })
         is NewChatPage.Folders -> {
             val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
 
             NewChatFolderPicker(browser, onBack = { state.page = NewChatPage.Projects }, onUse = { added(page.serverId, it) })
+        }
+        is NewChatPage.PullRequests -> {
+            val feed = remember(page) { PullRequestFeed(model, model.bind(page.serverId), page.projectId) }
+
+            PullRequestScreen(feed, page.name, onBack = { state.page = NewChatPage.Projects })
         }
         is NewChatPage.NewProject -> {
             val adder = remember(page.serverId) { NewProjectAdder(model, model.bind(page.serverId)) }
