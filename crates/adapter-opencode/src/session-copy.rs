@@ -57,7 +57,13 @@ fn create_private(to: &Path) -> std::io::Result<File> {
     options.open(to)
 }
 
-pub(crate) fn copy_within(from: &Path, to: &Path, deadline: Instant) -> std::io::Result<()> {
+/* `left` is the shared byte budget */
+pub(crate) fn copy_within(
+    from: &Path,
+    to: &Path,
+    deadline: Instant,
+    left: &mut u64,
+) -> std::io::Result<()> {
     let mut source = File::open(from)?;
     let mut target = create_private(to)?;
     let mut buffer = vec![0u8; CHUNK];
@@ -72,6 +78,10 @@ pub(crate) fn copy_within(from: &Path, to: &Path, deadline: Instant) -> std::io:
         if read == 0 {
             return target.flush();
         }
+
+        *left = left.checked_sub(read as u64).ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::FileTooLarge, "store over the size cap")
+        })?;
 
         target.write_all(&buffer[..read])?;
     }
