@@ -16,7 +16,19 @@ extension ChatViewController {
             push: { try await model.client(for: serverId).chatPush(conversationId: chat, answer: $0, ticket: ticket) },
             changed: { await diffModel.load() }
         )
-        let sheet = DiffSheet(model: diffModel, git: git, close: { [weak self] in self?.dismissTop() })
+        let branch = DiffBranchModel(
+            list: { try await model.client(for: serverId).chatBranches(conversationId: chat, ticket: ticket) },
+            change: { step in
+                let client = try await model.client(for: serverId)
+
+                switch step {
+                case .switchTo(let name): return try await client.chatSwitchBranch(conversationId: chat, name: name, ticket: ticket)
+                case .create(let name): return try await client.chatCreateBranch(conversationId: chat, name: name, ticket: ticket)
+                }
+            },
+            changed: { await diffModel.load() }
+        )
+        let sheet = DiffSheet(model: diffModel, git: git, branch: branch, close: { [weak self] in self?.dismissTop() })
 
         SheetPresenter.present(sheet, from: self, detents: [.large()])
     }
