@@ -26,7 +26,7 @@ private enum class Step { Idle, Writing, Confirming }
 
 /* one write at a time; a success reloads the detail once */
 @Composable
-fun PullRequestActions(feed: PullRequestFeed, number: ULong, onDone: () -> Unit) {
+fun PullRequestActions(feed: PullRequestFeed, number: ULong, head: String, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(Step.Idle) }
     var text by remember { mutableStateOf("") }
@@ -50,7 +50,7 @@ fun PullRequestActions(feed: PullRequestFeed, number: ULong, onDone: () -> Unit)
         val check = checkComment(text)
 
         when (val problem = commentProblem(check)) {
-            null -> run { feed.comment(number, (check as CommentCheck.Ready).text) }
+            null -> run { feed.comment(number, head, (check as CommentCheck.Ready).text) }
             else -> error = problem
         }
     }
@@ -72,7 +72,7 @@ fun PullRequestActions(feed: PullRequestFeed, number: ULong, onDone: () -> Unit)
                 }
                 Step.Confirming -> {
                     ZButton("Cancel", ButtonKind.Secondary, { step = Step.Idle; error = null }, Modifier.weight(1f), enabled)
-                    ZButton("Approve", ButtonKind.Primary, { run { feed.approve(number) } }, Modifier.weight(1f), enabled)
+                    ZButton("Approve", ButtonKind.Primary, { run { feed.approve(number, head) } }, Modifier.weight(1f), enabled)
                 }
             }
         }

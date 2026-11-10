@@ -43,7 +43,7 @@ fun PullRequestDetailSheet(feed: PullRequestFeed, row: PullRequestRow, onOpen: (
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             DetailBody(phase)
             (phase as? PullRequestPhaseOf.Loaded)?.takeIf { canWrite(it.detail.state) }?.let {
-                PullRequestActions(feed, row.number) { reloads++ }
+                PullRequestActions(feed, row.number, it.detail.headSha) { reloads++ }
             }
             ZText("Open in browser", TextKind.BodyStrong, Design.colors.text, Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 14.dp))
         }

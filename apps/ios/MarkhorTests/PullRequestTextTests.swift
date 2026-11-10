@@ -17,7 +17,7 @@ final class PullRequestTextTests: XCTestCase {
     }
 
     func testFactsLeaveOutWhatIsUnknown() {
-        let detail = PullRequestDetail(number: 12, url: "", title: "Fix", author: "sam", state: .open, headBranch: "fix", baseBranch: "main", checks: nil, review: .approved, reviewers: [])
+        let detail = PullRequestDetail(number: 12, url: "", title: "Fix", author: "sam", state: .open, headBranch: "fix", baseBranch: "main", headSha: "abc123", checks: nil, review: .approved, reviewers: [])
         let labels = PullRequestText.facts(detail).map { $0.0 }
 
         XCTAssertEqual(labels, ["State", "Author", "Branches", "Review"])
