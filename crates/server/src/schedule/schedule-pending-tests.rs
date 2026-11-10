@@ -148,3 +148,40 @@ async fn a_busy_run_past_its_catch_up_expires_while_the_server_runs() {
 
     assert_eq!((fresh, stale), (false, true));
 }
+
+#[tokio::test]
+async fn an_expired_resume_yields_the_missed_notice() {
+    let (_dir, store, adapters, chat) = rig().await;
+    let mut request = body(chat, true);
+
+    request.schedule = markhor_contract::schedule_plan::Schedule::Once {
+        at: "2027-01-15T08:01".to_owned(),
+    };
+    request.catch_up_minutes = 1_440;
+    let task = request.task_id;
+
+    crate::schedule::ops::create_task(
+        &store,
+        adapters,
+        request,
+        markhor_contract::schedule_task::ScheduleCreator::Person,
+        NOW,
+    )
+    .await
+    .unwrap();
+    let (fresh, stale) = store
+        .write(move |tx| {
+            let claim = crate::schedule::claim::claim_manual(tx, task, NOW, uuid::Uuid::now_v7())?;
+            let run = claim.run.run_id;
+            let notice = |now| crate::schedule::send::expiry_notice(tx, run, now);
+
+            tx.execute("UPDATE schedule_runs SET operation_id = NULL", [])?;
+
+            Ok((notice(NOW + 60)?, notice(NOW + 26 * 3600)?))
+        })
+        .await
+        .unwrap();
+
+    assert_eq!(fresh, None);
+    assert_eq!(stale, Some("Missed: late catch-up expired"));
+}

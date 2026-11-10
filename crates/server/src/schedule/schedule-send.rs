@@ -136,18 +136,31 @@ async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError>
     {
         let run = claim.run.run_id;
         let now = crate::schedule::timer::clock_now(app)?;
-        let expired = app
+        let notice = app
             .store
             .write(move |tx| {
                 crate::schedule::pending::mark_folder_busy(tx, run)?;
-                crate::schedule::pending::expire_if_overdue(tx, run, now)
+                expiry_notice(tx, run, now)
             })
             .await?;
 
-        if expired {
+        if let Some(body) = notice {
+            send_notice(app, claim, body).await;
+
             return Err(OpError::invalid("late catch-up expired"));
         }
     }
 
     result
+}
+
+/* the failure path cannot notice: the run is already missed */
+pub(super) fn expiry_notice(
+    conn: &rusqlite::Connection,
+    run: ScheduleRunId,
+    now: i64,
+) -> Result<Option<&'static str>, OpError> {
+    let expired = crate::schedule::pending::expire_if_overdue(conn, run, now)?;
+
+    Ok(expired.then_some("Missed: late catch-up expired"))
 }
