@@ -20,6 +20,7 @@ import local.markhor.mobile.core.coreVersion
 import local.markhor.mobile.design.CodeFont
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.SheetHeader
+import local.markhor.mobile.design.DiffColours
 import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
 import local.markhor.mobile.design.ToolDisplay
@@ -71,6 +72,9 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: 
             }
             MenuRow("Tool calls", ToolDisplay.entries, appearance.toolDisplay, { it.label }) {
                 model.settings.update(appearance.copy(toolDisplay = it))
+            }
+            MenuRow("Diff colours", DiffColours.entries, appearance.diffColours, { it.label }) {
+                model.settings.update(appearance.copy(diffColours = it))
             }
             SegmentedRow("Roundness", Roundness.entries, appearance.roundness, { it.label }) {
                 model.settings.update(appearance.copy(roundness = it))

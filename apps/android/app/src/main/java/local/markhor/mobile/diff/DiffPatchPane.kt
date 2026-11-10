@@ -26,6 +26,9 @@ import local.markhor.mobile.core.DiffLine
 import local.markhor.mobile.core.DiffLineKind
 import local.markhor.mobile.core.DiffPatchView
 import local.markhor.mobile.design.Design
+import local.markhor.mobile.design.LocalDiffColours
+import local.markhor.mobile.design.diffAdd
+import local.markhor.mobile.design.diffRemove
 import local.markhor.mobile.design.Icon
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
@@ -84,8 +87,8 @@ private fun DiffLines(lines: List<DiffLine>) {
 
 @Composable
 private fun foreground(kind: DiffLineKind): Color = when (kind) {
-    DiffLineKind.ADD -> Design.colors.done
-    DiffLineKind.REMOVE -> Design.colors.failed
+    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors.done)
+    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors.failed)
     DiffLineKind.HUNK -> Design.colors.working
     DiffLineKind.META -> Design.colors.muted
     DiffLineKind.CONTEXT -> Design.colors.text
@@ -93,7 +96,7 @@ private fun foreground(kind: DiffLineKind): Color = when (kind) {
 
 @Composable
 private fun tint(kind: DiffLineKind): Color = when (kind) {
-    DiffLineKind.ADD -> Design.colors.done.copy(alpha = 0.12f)
-    DiffLineKind.REMOVE -> Design.colors.failed.copy(alpha = 0.12f)
+    DiffLineKind.ADD -> diffAdd(LocalDiffColours.current, Design.colors.done).copy(alpha = 0.12f)
+    DiffLineKind.REMOVE -> diffRemove(LocalDiffColours.current, Design.colors.failed).copy(alpha = 0.12f)
     else -> Color.Transparent
 }
