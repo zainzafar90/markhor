@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import { CheckIcon, CloseIcon } from "../art/icon.tsx";
+import { themeFamily, type ThemeFamily } from "./family/theme-family.ts";
 import { clickPoint, revealTheme } from "./theme-reveal.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
@@ -54,25 +55,30 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
   );
 }
 
-function matchesTheme(theme: Theme, query: string): boolean {
+function matchesTheme(theme: Theme, query: string, family: ThemeFamily | null): boolean {
   const needle = query.trim().toLowerCase();
+  const textMatch =
+    needle === "" || theme.label.toLowerCase().includes(needle) || theme.scheme.includes(needle);
 
-  return (
-    needle === "" || theme.label.toLowerCase().includes(needle) || theme.scheme.includes(needle)
-  );
+  return textMatch && (family === null || themeFamily(theme) === family);
 }
 
 /* query narrows both lists */
-export function ThemeList(props: { state: ThemeState; query: string }): ReactElement {
+export function ThemeList(props: {
+  state: ThemeState;
+  query: string;
+  family?: ThemeFamily | null;
+}): ReactElement {
   const { choice, custom, published } = props.state;
   const named = useNamedThemes();
+  const family = props.family ?? null;
   const chosen = choice.kind === "named" ? choice.name : null;
-  const shownNamed = named.filter((theme) => matchesTheme(theme, props.query));
-  const shownCustom = custom.filter((theme) => matchesTheme(theme, props.query));
-  const shownShared = published && matchesTheme(published, props.query) ? [published] : [];
+  const shownNamed = named.filter((theme) => matchesTheme(theme, props.query, family));
+  const shownCustom = custom.filter((theme) => matchesTheme(theme, props.query, family));
+  const shownShared = published && matchesTheme(published, props.query, family) ? [published] : [];
 
   if (shownNamed.length + shownCustom.length + shownShared.length === 0) {
-    return <p className="modal-text">No theme matches "{props.query}".</p>;
+    return <p className="modal-text">No theme matches.</p>;
   }
 
   return (
