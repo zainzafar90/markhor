@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { uuidV7 } from "../api/uuid-v7.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { steerGate, type SteerGate } from "./steer-gate.ts";
@@ -71,6 +72,7 @@ function refusedState(reason: string): SteerState {
 export function useComposerSteer(input: {
   store: TranscriptStore;
   harness: Harness | null;
+  acpAgent?: AcpAgent | undefined;
   text: string;
   staged: number;
   /* the server stored this text */
@@ -92,6 +94,7 @@ export function useComposerSteer(input: {
   const gate = steerGate({
     turn,
     harness: input.harness,
+    acpAgent: input.acpAgent,
     steerHarnesses: environment?.steer_harnesses ?? [],
     stopping,
     offline: connection === "offline",

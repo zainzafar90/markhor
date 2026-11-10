@@ -1,6 +1,7 @@
 import { useId, useRef, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
+import { acpAgentOf } from "../steer/steer-gate.ts";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
 import { useImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
 import { ImagesNote } from "../attachments/images-note.tsx";
@@ -54,7 +55,7 @@ export function Composer(props: {
   controls: AgentControls | null;
   workspace: ChatWorkspace;
 }): ReactElement {
-  const { connection } = useSyncSnapshot();
+  const { connection, environment } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
   const pending = usePendingApprovals(props.store);
   const desktop = useDrawerScope() === null;
@@ -88,6 +89,7 @@ export function Composer(props: {
     store: props.store,
     blocked: handoff.refusal,
     harness: props.harness,
+    acpAgent: acpAgentOf(props.workspace.summary?.acp_agent, environment?.acp_agents),
     draft,
     model: chat.send,
     imagesAsFiles,
