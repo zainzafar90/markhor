@@ -41,16 +41,21 @@ import local.markhor.mobile.servers.ChatRef
 /* fetches on open, tap and pull-to-refresh only */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
+fun FilesSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, openPath: String? = null) {
     val scope = rememberCoroutineScope()
     var load by remember { mutableStateOf<Load<FolderView>>(Load.Loading) }
     var folder by remember { mutableStateOf("") }
-    var open by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf(openPath) }
+    val generation = remember { LoadGeneration() }
     var refreshing by remember { mutableStateOf(false) }
-    val reload: suspend () -> Unit = {
+    val reload: suspend () -> Boolean = {
+        val mine = generation.begin()
+
         model.chatFolder(ref, folder)
-            .onSuccess { load = Load.Ready(it) }
-            .onFailure { load = Load.Failed(failureMessage(it)) }
+            .onSuccess { if (generation.isLatest(mine)) load = Load.Ready(it) }
+            .onFailure { if (generation.isLatest(mine)) load = Load.Failed(failureMessage(it)) }
+
+        generation.isLatest(mine)
     }
 
     LaunchedEffect(ref, folder) { reload() }
@@ -65,7 +70,7 @@ fun FilesSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
         } else {
             PullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { scope.launch { refreshing = true; reload(); refreshing = false } },
+                onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
             ) {
                 FolderBody(load, { folder = it }, { open = it })

@@ -10,7 +10,7 @@ struct FileTextScreen: View {
             Text(path).font(.r4(14, .medium)).foregroundStyle(Color.r4(\.text))
                 .lineLimit(2).truncationMode(.head).padding(16)
             RowDivider()
-            ScrollView { content }
+            ScrollView { content }.refreshable { await model.reloadFile(path) }
         }
         .background(Color.r4(\.ground).ignoresSafeArea())
         .navigationTitle((path as NSString).lastPathComponent)
@@ -26,6 +26,7 @@ struct FileTextScreen: View {
         case .failure(let failure):
             note(failure.message, color: \.failed)
         case .success(let file):
+            if let problem = model.fileProblem { note(problem, color: \.failed) }
             body(file.body)
         }
     }
@@ -39,7 +40,7 @@ struct FileTextScreen: View {
             note("This file is too large to show here (\(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))).", color: \.muted)
         case .text(let lines, let cut):
             if cut { note("Showing the first \(lines.count) lines.", color: \.muted) }
-            FileLinesView(lines: lines)
+            FileLinesView(lines: model.shown)
         }
     }
 
@@ -49,15 +50,13 @@ struct FileTextScreen: View {
 }
 
 struct FileLinesView: View {
-    let lines: [String]
+    let lines: [AttributedString]
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: true) {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(line.isEmpty ? " " : line.replacingOccurrences(of: "\t", with: "    "))
-                        .font(.r4Mono(12)).foregroundStyle(Color.r4(\.text))
-                        .fixedSize().padding(.horizontal, 12)
+                    Text(line).fixedSize().padding(.horizontal, 12)
                 }
             }
         }

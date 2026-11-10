@@ -11,15 +11,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.ask.Load
 import local.markhor.mobile.chat.failureMessage
@@ -34,19 +39,35 @@ import local.markhor.mobile.design.styleOf
 import local.markhor.mobile.diff.DiffNote
 import local.markhor.mobile.diff.Hairline
 import local.markhor.mobile.diff.sizeText
-import local.markhor.mobile.diff.tabsToSpaces
 import local.markhor.mobile.servers.ChatRef
 
+/* fetches on open and on pull-to-refresh only */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> Unit) {
     val colors = Design.colors
+    val scope = rememberCoroutineScope()
+    val generation = remember(path) { LoadGeneration() }
     var load by remember(path) { mutableStateOf<Load<FileView>>(Load.Loading) }
+    var problem by remember(path) { mutableStateOf<String?>(null) }
+    var refreshing by remember(path) { mutableStateOf(false) }
+    val reload: suspend () -> Boolean = {
+        val mine = generation.begin()
 
-    LaunchedEffect(path) {
         model.chatFile(ref, path)
-            .onSuccess { load = Load.Ready(it) }
-            .onFailure { load = Load.Failed(failureMessage(it)) }
+            .onSuccess { if (generation.isLatest(mine)) { load = Load.Ready(it); problem = null } }
+            .onFailure { failure ->
+                val message = failureMessage(failure)
+
+                if (generation.isLatest(mine)) {
+                    if (load is Load.Ready) problem = message else load = Load.Failed(message)
+                }
+            }
+
+        generation.isLatest(mine)
     }
+
+    LaunchedEffect(path) { reload() }
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
         Row(
@@ -59,38 +80,50 @@ fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> 
 
         Hairline()
 
-        when (val state = load) {
-            Load.Loading -> DiffNote("Loading…", colors.muted)
-            is Load.Failed -> DiffNote(state.message, colors.failed)
-            is Load.Ready -> FileBodyView(state.value.body)
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+        ) {
+            when (val state = load) {
+                Load.Loading -> DiffNote("Loading…", colors.muted)
+                is Load.Failed -> DiffNote(state.message, colors.failed)
+                is Load.Ready -> {
+                    problem?.let { DiffNote(it, colors.failed) }
+                    FileBodyView(state.value, path)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun FileBodyView(body: FileBody) {
-    val muted = Design.colors.muted
+private fun FileBodyView(file: FileView, path: String) {
+    val colors = Design.colors
+    val muted = colors.muted
 
-    when (body) {
+    when (val body = file.body) {
         FileBody.Binary -> DiffNote("This file is not text, so it cannot be shown here.", muted)
         is FileBody.TooLarge -> DiffNote("This file is too large to show here (${sizeText(body.bytes)}).", muted)
         is FileBody.Text -> {
             if (body.cut) DiffNote("Showing the first ${body.lines.size} lines.", muted)
-            FileLines(body.lines)
+            val shown = remember(file, colors) { colouredLines(body.lines, path, colors) }
+
+            FileLines(shown)
         }
     }
 }
 
 /* one shared scroll state keeps every row aligned */
 @Composable
-private fun FileLines(lines: List<String>) {
+private fun FileLines(lines: List<AnnotatedString>) {
     val scroll = rememberScrollState()
 
     LazyColumn(Modifier.fillMaxWidth()) {
         itemsIndexed(lines) { _, line ->
             Row(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
                 BasicText(
-                    tabsToSpaces(line).ifEmpty { " " },
+                    line.ifEmpty { AnnotatedString(" ") },
                     Modifier.padding(horizontal = 12.dp),
                     style = styleOf(TextKind.MonoMeta, Design.colors.text),
                     softWrap = false,
