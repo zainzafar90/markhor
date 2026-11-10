@@ -8,6 +8,12 @@ import type { SteerTurn } from "./steer-gate.ts";
 /* the chat's agent, for rows below the composer */
 export const ChatHarnessContext = createContext<Harness | null>(null);
 
+export const ChatAcpAgentContext = createContext<string | undefined>(undefined);
+
+export function useChatAcpAgent(): string | undefined {
+  return useContext(ChatAcpAgentContext);
+}
+
 export function useChatHarness(): Harness | null {
   return useContext(ChatHarnessContext);
 }
