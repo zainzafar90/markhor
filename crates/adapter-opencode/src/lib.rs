@@ -145,6 +145,9 @@ mod session_store_bounds_tests;
 #[cfg(test)]
 #[path = "session-store-tests.rs"]
 mod session_store_tests;
+#[cfg(test)]
+#[path = "session-wal-tests.rs"]
+mod session_wal_tests;
 #[path = "opencode-setup.rs"]
 mod setup;
 #[path = "shell-live.rs"]

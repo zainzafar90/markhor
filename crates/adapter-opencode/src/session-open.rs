@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, OpenFlags};
 
-use crate::session_copy::{copy_within, private_dir, sidecars, stamp};
+use crate::session_copy::{copy_within, private_dir, sidecar, sidecars, stamp};
 
 /* a live OpenCode may hold the write lock */
 const BUSY: Duration = Duration::from_secs(2);
@@ -81,46 +81,70 @@ fn finish(
     Ok(OpenedStore { conn, _copy: copy })
 }
 
-/* copy of a sidecar-less WAL store */
+type Stamp = (u64, std::time::SystemTime);
+
+/* a vanished sidecar mid-copy is a change */
+fn stamps(path: &Path, with_wal: bool) -> Result<(Stamp, Option<Stamp>), OpenError> {
+    let wal = match with_wal {
+        true => Some(stamp(&sidecar(path, "-wal")).map_err(|_| OpenError::Changed)?),
+        false => None,
+    };
+
+    Ok((stamp(path)?, wal))
+}
+
+fn copy_budgeted(
+    from: &Path,
+    to: &Path,
+    deadline: Instant,
+    left: &mut u64,
+) -> Result<(), OpenError> {
+    match copy_within(from, to, deadline, left) {
+        Err(error) if error.kind() == std::io::ErrorKind::FileTooLarge => Err(OpenError::TooLarge),
+        other => Ok(other?),
+    }
+}
+
+/* copies the store and -wal, not -shm */
 fn snapshot(
     path: &Path,
     cap: u64,
     deadline: Instant,
     between: &dyn Fn(),
 ) -> Result<OpenedStore, OpenError> {
-    let before = stamp(path)?;
+    let shape = sidecars(path);
+    let with_wal = shape.0;
+    let before = stamps(path, with_wal)?;
 
-    if before.0 > cap {
+    if before.0.0 + before.1.map_or(0, |wal| wal.0) > cap {
         return Err(OpenError::TooLarge);
     }
 
     let dir = private_dir()?;
     let copy = dir.path().join("opencode.db");
+    let mut left = cap;
 
-    copy_within(path, &copy, deadline)?;
+    copy_budgeted(path, &copy, deadline, &mut left)?;
+
+    if with_wal {
+        let target = sidecar(&copy, "-wal");
+
+        copy_budgeted(&sidecar(path, "-wal"), &target, deadline, &mut left)?;
+    }
+
     between();
 
-    match (sidecars(path), stamp(path)?) {
-        ((false, false), after) if after == before => {
-            let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-
-            finish(
-                Connection::open_with_flags(&copy, flags)?,
-                deadline,
-                Some(dir),
-            )
-        }
-        _ => Err(OpenError::Changed),
-    }
-}
-
-/* a missing sidecar would make SQLite create one */
-fn open_live_wal(path: &Path, deadline: Instant) -> Result<OpenedStore, OpenError> {
-    if sidecars(path) != (true, true) {
+    if sidecars(path) != shape || stamps(path, with_wal)? != before {
         return Err(OpenError::Changed);
     }
 
-    open_live(path, deadline)
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+
+    finish(
+        Connection::open_with_flags(&copy, flags)?,
+        deadline,
+        Some(dir),
+    )
 }
 
 fn open_live(path: &Path, deadline: Instant) -> Result<OpenedStore, OpenError> {
@@ -134,7 +158,7 @@ fn open_with(path: &Path, cap: u64, between: &dyn Fn()) -> Result<OpenedStore, O
     let invalid = || rusqlite::Error::InvalidPath(path.to_owned());
 
     match sidecars(path) {
-        (true, true) => open_live_wal(path, deadline),
+        (true, true) => snapshot(path, cap, deadline, between),
         (false, false) if is_wal_mode(path).map_err(|_| invalid())? => {
             snapshot(path, cap, deadline, between)
         }
