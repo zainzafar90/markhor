@@ -56,7 +56,7 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
         val loaded = phase as? PullRequestPhase.Loaded ?: return
         val cursor = loaded.list.nextCursor ?: return
 
-        if (loadingMore) return
+        if (!canLoadMore(refreshing, loadingMore)) return
 
         loadingMore = true
 
@@ -67,7 +67,7 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
                 onSuccess = {
                     if (mine == generation) {
                         moreFailure = null
-                        phase = PullRequestPhase.Loaded(PullRequestList(loaded.list.repo, loaded.list.rows + it.rows, it.nextCursor))
+                        phase = PullRequestPhase.Loaded(PullRequestList(loaded.list.repo, mergePages(loaded.list.rows, it.rows), it.nextCursor))
                     }
                 },
                 onFailure = { if (mine == generation) moreFailure = failureText(it) },
