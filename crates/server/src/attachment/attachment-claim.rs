@@ -9,13 +9,11 @@ use markhor_contract::ids::{CommandId, ConversationId};
 use markhor_contract::turn_input::TurnImage;
 use rusqlite::Connection;
 
-use crate::attachment::document::{document_kind, read_document};
+use crate::attachment::file_note::file_note;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::link::{claim_link, has_link, linked_claimed_by};
 use crate::attachment::row::{claim, claimed_by, load};
-use crate::attachment::text::{
-    MAX_INLINE_BYTES, MAX_INLINE_TOTAL, inline_note, is_text_like, read_text, refused_note,
-};
+use crate::attachment::text::MAX_INLINE_TOTAL;
 use crate::op_error::OpError;
 
 /* in the accept transaction: all resolve or none */
@@ -144,42 +142,6 @@ pub fn turn_files(
     }
 
     Ok(files)
-}
-
-fn file_note(file: &TurnImage, delivery: FileDelivery, budget: &mut usize) -> String {
-    let by_path = || {
-        format!(
-            "[Attached file \"{}\" is saved at: {}]",
-            file.name,
-            file.path.display()
-        )
-    };
-
-    if delivery == FileDelivery::ByPath {
-        return by_path();
-    }
-
-    let limit = MAX_INLINE_BYTES.min(*budget);
-    let read = if is_text_like(&file.name, &file.mime) {
-        read_text(&file.path, limit)
-    } else if let Some(kind) = document_kind(&file.name) {
-        read_document(&file.path, kind, limit)
-    } else {
-        return by_path();
-    };
-
-    match read {
-        Ok(text) => {
-            *budget -= text.len();
-
-            inline_note(&file.name, &text)
-        }
-        Err(error) => {
-            tracing::warn!(name = %file.name, %error, "attached text not inlined");
-
-            refused_note(&file.name, &file.path, &error)
-        }
-    }
 }
 
 /* agent-only text; the stored message is unchanged */

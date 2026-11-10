@@ -4,7 +4,7 @@ import { afterEach, test } from "node:test";
 import type { ApiResult } from "../api/api-result.ts";
 import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
-import { openEditorUrl, openFileInEditor, type EditorOpenInput } from "./editor-open.ts";
+import { openFileInEditor, type EditorOpenInput } from "./editor-open.ts";
 import type { FileRef } from "./file-link-scan.ts";
 
 const REF: FileRef = { path: "src/a.ts", line: 12, endLine: null, column: 5 };
@@ -149,36 +149,6 @@ test("before the file list loads there is no folder to build a url from", async 
 });
 
 afterEach(() => Reflect.deleteProperty(globalThis, "window"));
-
-test("the desktop app gets the url and root, never a navigation", () => {
-  const calls: string[][] = [];
-  const navigated: string[] = [];
-
-  Reflect.set(globalThis, "window", {
-    __markhorShell: {
-      editor: {
-        open: (url: string, root: string) => {
-          calls.push([url, root]);
-
-          return Promise.resolve();
-        },
-      },
-    },
-  });
-  openEditorUrl("vscode://file/a/b.ts", "/a", (url) => navigated.push(url));
-
-  assert.deepEqual(calls, [["vscode://file/a/b.ts", "/a"]]);
-  assert.deepEqual(navigated, []);
-});
-
-test("a browser navigates to the editor url", () => {
-  const navigated: string[] = [];
-
-  Reflect.set(globalThis, "window", {});
-  openEditorUrl("vscode://file/a/b.ts", "/a", (url) => navigated.push(url));
-
-  assert.deepEqual(navigated, ["vscode://file/a/b.ts"]);
-});
 
 test("openFileInEditor sends the desktop app the url, so every caller works", async () => {
   const calls: string[][] = [];

@@ -2,6 +2,8 @@
 mod busy;
 #[path = "warm-chats.rs"]
 pub mod chats;
+#[path = "warm-evict.rs"]
+mod evict;
 #[path = "warm-files-stamp.rs"]
 mod files_stamp;
 #[path = "warm-folder-admission.rs"]
