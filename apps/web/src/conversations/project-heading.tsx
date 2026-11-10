@@ -16,7 +16,6 @@ type OpenMenu = "none" | "new" | "more" | "all";
 export function ProjectHeading(props: {
   group: ProjectGroup;
   collapsed: boolean;
-  inSection?: true;
   move: { up: string | null; down: string | null };
 }): ReactElement {
   const actions = useSidebarActions();
@@ -103,7 +102,7 @@ export function ProjectHeading(props: {
 
   return (
     <div
-      className={props.inSection ? "project-head in-section" : "project-head"}
+      className="project-head"
       data-offline={group.offline ? "true" : undefined}
       {...projectDragProps(group.key, actions.moveProject)}
     >

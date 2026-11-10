@@ -26,7 +26,6 @@ function projectLines(
       key: `project:${group.key}`,
       group,
       collapsed,
-      ...(section !== null ? { inSection: true as const } : {}),
       move: neighbours(keys, index),
     };
 

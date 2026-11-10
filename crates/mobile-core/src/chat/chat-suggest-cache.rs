@@ -13,7 +13,7 @@ const FRESH: Duration = Duration::from_secs(30);
 /* one slot: the chat in use */
 pub struct Slot<T> {
     inner: Mutex<Option<Held<T>>>,
-    /* one fetch at a time; waiters then hit the cache */
+    /* one fetch at a time; waiters hit cache */
     gate: tokio::sync::Mutex<()>,
 }
 
@@ -39,7 +39,7 @@ impl<T> Slot<T> {
             .map(|each| Arc::clone(&each.value))
     }
 
-    /* caches only if the key is still current after the fetch */
+    /* cached only if key still current */
     pub async fn load<E, F>(
         &self,
         now: impl Fn() -> Key,
