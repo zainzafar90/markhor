@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
 const MASKED: &[u8] = b"***";
+/* hold value meaning no more bytes come */
+const END: usize = usize::MAX;
 
 /* masks secrets in a stream split anywhere */
 #[derive(Clone, Default)]
@@ -42,7 +44,7 @@ impl SecretMask {
 
     /* the held tail, at the stream's end */
     pub fn finish(&mut self) -> Vec<u8> {
-        let out = self.scan(usize::MAX);
+        let out = self.scan(END);
 
         self.window.clear();
         self.sent = 0;
@@ -91,6 +93,12 @@ impl SecretMask {
             let rest = &self.window[at..];
 
             if let Some(len) = self.full_at(rest) {
+                if min_hold != END && self.starts_one(rest) {
+                    keep.get_or_insert(at);
+
+                    break;
+                }
+
                 if at + len > self.sent {
                     out.extend_from_slice(MASKED);
                 }
