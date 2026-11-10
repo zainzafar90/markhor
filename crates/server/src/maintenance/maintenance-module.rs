@@ -26,6 +26,10 @@ pub mod list;
 pub mod list_text;
 #[path = "maintenance-listen.rs"]
 pub mod listen;
+#[path = "maintenance-schedules.rs"]
+pub mod schedules;
+#[path = "maintenance-scripts.rs"]
+pub mod scripts;
 #[path = "maintenance-service.rs"]
 pub mod service;
 #[path = "maintenance-service-plan.rs"]
