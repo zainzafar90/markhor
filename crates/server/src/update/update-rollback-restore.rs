@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use crate::access::private_file::read_private_json;
 use crate::store::lock::lock_data_dir;
 use crate::store::open::DATABASE_FILE;
-use crate::store::restore::restore_locked;
+use crate::store::restore::{restore_locked, sync_dir};
 use crate::update::rollback_keep::{
-    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary, recover_rotation, sync_dir,
+    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary, recover_rotation,
 };
 use crate::update::service::UPDATE_DIR;
 

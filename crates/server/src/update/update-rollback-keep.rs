@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::access::private_file::write_private_json;
 use crate::store::backup::backup_database;
 use crate::store::open::DATABASE_FILE;
+use crate::store::restore::sync_dir;
 
 pub const KEPT_DIR: &str = "rollback";
 pub const KEPT_BINARY: &str = "markhor";
@@ -75,12 +76,6 @@ fn rename(from: &Path, to: &Path) -> Result<(), String> {
             to.display()
         )
     })
-}
-
-pub fn sync_dir(path: &Path) -> Result<(), String> {
-    File::open(path)
-        .and_then(|dir| dir.sync_all())
-        .map_err(|error| format!("cannot sync {}: {error}", path.display()))
 }
 
 fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {

@@ -57,16 +57,22 @@ pub fn restore_locked(
     };
     let previous = keep_aside(&current, &staged_ok.stamp)?;
 
+    /* link and sidecar removal durable before replacing */
+    sync_dir(data_dir)?;
     fs::rename(&staged, &current)
         .map_err(|error| format!("cannot install the restored database: {error}"))?;
-    File::open(data_dir)
-        .and_then(|dir| dir.sync_all())
-        .map_err(|error| format!("cannot sync {}: {error}", data_dir.display()))?;
+    sync_dir(data_dir)?;
 
     Ok(RestoreReport {
         generation: staged_ok.generation,
         previous,
     })
+}
+
+pub fn sync_dir(dir: &Path) -> Result<(), String> {
+    File::open(dir)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|error| format!("cannot sync {}: {error}", dir.display()))
 }
 
 fn sidecar(path: &Path, suffix: &str) -> PathBuf {
