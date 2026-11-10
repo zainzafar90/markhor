@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { openEditorUrl } from "./editor-open.ts";
+import { openEditorUrl } from "../editor-open.ts";
 
 afterEach(() => Reflect.deleteProperty(globalThis, "window"));
 
