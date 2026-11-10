@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 
 /* longer names are never real paths */
 pub const MAX_NAME_BYTES: usize = 4096;
@@ -17,6 +18,19 @@ pub fn from_hex(text: &str) -> Option<Vec<u8>> {
         .step_by(2)
         .map(|at| u8::from_str_radix(text.get(at..at + 2)?, 16).ok())
         .collect()
+}
+
+#[cfg(unix)]
+pub fn os_path(raw: &[u8]) -> Option<PathBuf> {
+    use std::os::unix::ffi::OsStrExt;
+
+    Some(PathBuf::from(std::ffi::OsStr::from_bytes(raw)))
+}
+
+/* only utf-8 names are paths off unix */
+#[cfg(not(unix))]
+pub fn os_path(raw: &[u8]) -> Option<PathBuf> {
+    std::str::from_utf8(raw).ok().map(PathBuf::from)
 }
 
 /* U+FFFD marks non-utf-8 name; bytes dropped */

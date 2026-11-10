@@ -101,7 +101,7 @@ pub async fn capture_in(
     let plan = untracked_plan(&at.toplevel, round.units?).await?;
 
     if !plan.accepted.is_empty() {
-        let input = plan.accepted.join("\0").into_bytes();
+        let input = plan.accepted.join(&0_u8);
         let args = ["update-index", "--add", "--remove", "-z", "--stdin"];
 
         env.ok(&args, Some(input), deadline).await?;

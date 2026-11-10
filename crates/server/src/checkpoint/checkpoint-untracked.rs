@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use crate::checkpoint::name_bytes::os_path;
+
 pub const MAX_FILE_BYTES: u64 = 8 * 1024 * 1024;
 pub const MAX_FILES: usize = 10_000;
 pub const MAX_TOTAL_BYTES: u64 = 256 * 1024 * 1024;
@@ -33,7 +35,7 @@ pub struct Skipped {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct UntrackedPlan {
-    pub accepted: Vec<String>,
+    pub accepted: Vec<Vec<u8>>,
     pub skipped: Vec<Skipped>,
     pub skipped_total: u64,
 }
@@ -50,11 +52,11 @@ pub enum Unit {
 
 struct Costed {
     path: String,
-    files: Vec<String>,
+    files: Vec<Vec<u8>>,
     bytes: u64,
 }
 
-type SizeOf<'a> = &'a dyn Fn(&str) -> Option<u64>;
+type SizeOf<'a> = &'a dyn Fn(&[u8]) -> Option<u64>;
 
 /* biggest units first, so source keeps showing */
 pub fn plan_untracked(units: Vec<Unit>, size_of: SizeOf) -> UntrackedPlan {
@@ -78,14 +80,19 @@ pub fn plan_untracked(units: Vec<Unit>, size_of: SizeOf) -> UntrackedPlan {
 }
 
 fn cost(unit: Unit, plan: &mut UntrackedPlan, size_of: SizeOf) -> Option<Costed> {
-    let (raw_path, listed) = match unit {
-        Unit::File(path) => (path.clone(), Some(vec![path])),
-        Unit::Dir { path, files } => (path, files),
+    let (raw_path, listed, folder) = match unit {
+        Unit::File(path) => (path.clone(), Some(vec![path]), false),
+        Unit::Dir { path, files } => (path, files, true),
     };
-    let Ok(path) = String::from_utf8(raw_path) else {
-        skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
+    let path = match String::from_utf8(raw_path.clone()) {
+        Ok(path) => path,
+        /* folder listings use text names */
+        Err(_) if folder => {
+            skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
 
-        return None;
+            return None;
+        }
+        Err(_) => shown(&raw_path),
     };
 
     if path.starts_with(".markhor-worktrees/") {
@@ -111,22 +118,22 @@ fn cost(unit: Unit, plan: &mut UntrackedPlan, size_of: SizeOf) -> Option<Costed>
 }
 
 fn keep_file(raw: Vec<u8>, unit: &mut Costed, plan: &mut UntrackedPlan, size_of: SizeOf) {
-    let Ok(file) = String::from_utf8(raw) else {
-        return skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
-    };
-
-    if file.ends_with('/') {
-        return skip(plan, file, SkipWhy::NestedRepo);
+    if raw.ends_with(b"/") {
+        return skip(plan, shown(&raw), SkipWhy::NestedRepo);
     }
 
-    match size_of(&file) {
+    match size_of(&raw) {
         None => {}
-        Some(size) if size > MAX_FILE_BYTES => skip(plan, file, SkipWhy::TooBig),
+        Some(size) if size > MAX_FILE_BYTES => skip(plan, shown(&raw), SkipWhy::TooBig),
         Some(size) => {
             unit.bytes += size;
-            unit.files.push(file);
+            unit.files.push(raw);
         }
     }
+}
+
+fn shown(raw: &[u8]) -> String {
+    String::from_utf8_lossy(raw).into_owned()
 }
 
 fn drop_biggest(
@@ -172,8 +179,8 @@ fn skip(plan: &mut UntrackedPlan, path: String, why: SkipWhy) {
 }
 
 /* symlink counts as own length; never followed */
-pub fn size_on_disk(root: &Path, relative: &str) -> Option<u64> {
-    std::fs::symlink_metadata(root.join(relative))
+pub fn size_on_disk(root: &Path, relative: &[u8]) -> Option<u64> {
+    std::fs::symlink_metadata(root.join(os_path(relative)?))
         .ok()
         .map(|meta| meta.len())
 }
