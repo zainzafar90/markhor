@@ -6,6 +6,7 @@ use crate::access::device_cli::{DeviceCommand, run_device};
 use crate::access::pair_terminal_choice::{ask_on_terminal, choice_of, grant_for};
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
 use crate::acp::cli::{AcpCommand, run_acp};
+use crate::maintenance::cli::{CompactArgs, StatusArgs, run_compact, run_status};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
@@ -31,6 +32,10 @@ pub enum AdminCommand {
     Acp(AcpCommand),
     #[command(about = "Rebuild blocks, states and search from the journal; server stopped")]
     Rebuild(RebuildArgs),
+    #[command(about = "Show whether the server runs, its store and chats; no secrets")]
+    Status(StatusArgs),
+    #[command(about = "Shrink the database file; server stopped, no runs active")]
+    Compact(CompactArgs),
 }
 
 #[derive(Debug, Args)]
@@ -86,6 +91,8 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Peer(command) => run_peer(command),
         AdminCommand::Acp(command) => run_acp(command),
         AdminCommand::Rebuild(args) => rebuild(args),
+        AdminCommand::Status(args) => run_status(args).map(|outcome| outcome.text),
+        AdminCommand::Compact(args) => run_compact(args),
     }
 }
 

@@ -66,6 +66,9 @@ mod queue;
 #[path = "handoff/handoff-module.rs"]
 mod handoff;
 
+#[path = "maintenance/maintenance-module.rs"]
+mod maintenance;
+
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
 
@@ -192,6 +195,7 @@ mod server_start_worktree;
 pub use adapter_select::{Adapters, select_adapters, select_adapters_with};
 pub use admin_cli::{AdminCommand, run_admin};
 pub use agent_cli::config::AgentCliConfig;
+pub use maintenance::cli::{StatusArgs, StatusOutcome, run_status};
 pub use project::paths::WorkspaceRoots;
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
@@ -201,8 +205,8 @@ pub use store::schema_agent_updates::V_AGENT_UPDATES;
 pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_create_fetch::V_CREATE_FETCH;
 pub use store::schema_project_defaults::V_PROJECT_DEFAULTS;
-pub use store::schema_run_retries::V_RUN_RETRIES;
 pub use store::schema_run_end_seq::V_RUN_END_SEQ;
+pub use store::schema_run_retries::V_RUN_RETRIES;
 pub use store::schema_run_spawns::V_RUN_SPAWNS;
 pub use store::schema_session_owners::V_SESSION_OWNERS;
 pub use store::schema_transcript_boundary::V_TRANSCRIPT_BOUNDARY;

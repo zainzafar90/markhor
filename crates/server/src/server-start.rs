@@ -158,6 +158,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let schedule_loop = spawn_background(&app, shutdown_rx.clone());
     let listeners = listen(app.clone(), listen_settings, shutdown_rx.clone()).await?;
 
+    crate::maintenance::listen::write_listen(&config.data_dir, listeners.addr)
+        .map_err(StartError::DataDir)?;
+
     let dispatcher = dispatcher_for(&app, boot.recovering, attachments);
 
     let workers = spawn_workers(
