@@ -135,6 +135,11 @@ class ComposerModel(
         }
     }
 
+    fun editQueued(id: String, text: String) {
+        error = null
+        appScope.launch { actions.editQueued(id, text).onFailure { error = failureMessage(it) } }
+    }
+
     fun sendNow(id: String, runId: String?) {
         error = null
         appScope.launch { actions.sendNow(id, runId).onFailure { error = failureMessage(it) } }

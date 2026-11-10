@@ -28,6 +28,7 @@ fun ComposerQueued(
     onResolve: (String, SendResolution) -> Unit,
     onSendNow: (String) -> Unit,
     onEdit: (QueuedMessage) -> Unit,
+    onEditQueued: (QueuedMessage) -> Unit,
 ) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
@@ -46,6 +47,10 @@ fun ComposerQueued(
 
                 if (canEdit(message)) {
                     Action("Edit") { onEdit(message) }
+                }
+
+                if (message.state == SendState.QUEUED) {
+                    Action("Edit") { onEditQueued(message) }
                 }
 
                 message.resolutions.forEach { action ->

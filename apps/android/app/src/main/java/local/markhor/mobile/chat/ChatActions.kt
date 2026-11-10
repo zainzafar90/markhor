@@ -10,6 +10,8 @@ import local.markhor.mobile.composer.THUMBNAIL_EDGE
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatHandle
+import local.markhor.mobile.core.ComposerTrigger
+import local.markhor.mobile.core.Suggestions
 import local.markhor.mobile.core.ChatSettingsView
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ModelsView
@@ -40,6 +42,12 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
 
     suspend fun sendNow(commandId: String, runId: String?): Result<Unit> =
         guard("send now") { handle.sendQueuedNow(commandId, runId) }
+
+    suspend fun suggestions(found: ComposerTrigger): Result<Suggestions> =
+        guard("suggestions") { handle.suggestions(found) }
+
+    suspend fun editQueued(commandId: String, text: String): Result<Unit> =
+        guard("edit queued") { handle.editQueued(commandId, text) }
 
     suspend fun stop(runId: String): Result<Unit> = guard("stop") { handle.stop(runId) }
 
