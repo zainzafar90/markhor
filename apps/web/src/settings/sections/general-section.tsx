@@ -16,6 +16,7 @@ import {
   ToolDisplayRow,
 } from "./feel/feel-chat-rows.tsx";
 import { DiffFlagRows } from "./diff/diff-flag-rows.tsx";
+import { FollowUpRow } from "./chat/follow-up-row.tsx";
 import { SlashSkillsRow } from "./diff/slash-skills-row.tsx";
 import { EditorRows } from "./editor-rows.tsx";
 import { SidebarViewRows } from "./sidebar/sidebar-view-rows.tsx";
@@ -138,6 +139,7 @@ export function GeneralSection(): ReactElement {
         <MathRow />
         <SnoozePresetsRow />
         <SlashSkillsRow />
+        <FollowUpRow />
       </SettingsGroup>
       <SettingsGroup title="Diffs and code">
         <DiffFlagRows />
