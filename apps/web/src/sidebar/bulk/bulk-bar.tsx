@@ -1,28 +1,27 @@
 import { useState, type ReactElement } from "react";
 
-import { chatRowKey, type SidebarItem } from "../../conversations/sidebar-items.ts";
-import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
+import type { SidebarGroups } from "../../conversations/sidebar-groups.ts";
 import { archiveConfirmSetting } from "../sidebar-confirm-settings.ts";
-import { bulkTargets, chatSelection, useChatSelection } from "./chat-selection.ts";
+import {
+  allGroupRows,
+  bulkTargets,
+  chatSelection,
+  heldRows,
+  useChatSelection,
+} from "./chat-selection.ts";
 import { useBulkChatActions } from "./use-bulk-chat-actions.ts";
 import "./bulk-bar.css";
-
-function selectedRows(items: readonly SidebarItem[], held: ReadonlySet<string>): ChatRow[] {
-  const rows = items.flatMap((item) => (item.kind === "row" ? [item.row] : []));
-
-  return rows.filter((row) => held.has(chatRowKey(row.envKey, row.id)));
-}
 
 function plural(count: number): string {
   return count === 1 ? "1 chat" : `${count} chats`;
 }
 
-export function BulkBar(props: { items: readonly SidebarItem[] }): ReactElement | null {
+export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
   const held = useChatSelection();
   const actions = useBulkChatActions();
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const rows = selectedRows(props.items, held);
+  const rows = heldRows(allGroupRows(props.groups), held);
   const archivable = bulkTargets(rows, "archive");
 
   if (held.size === 0) {

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { findSpans, MAX_SPANS_PER_LINE, positionLabel, stepIndex } from "./diff-find-match.ts";
+import {
+  findSpans,
+  keptIndex,
+  MAX_SPANS_PER_LINE,
+  positionLabel,
+  stepIndex,
+} from "./diff-find-match.ts";
 
 test("spans are literal, case-insensitive and non-overlapping", () => {
   assert.deepEqual(findSpans("Foo foo FOO", "foo"), [
@@ -34,4 +40,14 @@ test("the label reads count, none, or nothing", () => {
   assert.equal(positionLabel(1, 4, "x"), "2 of 4");
   assert.equal(positionLabel(-1, 0, "x"), "No matches");
   assert.equal(positionLabel(-1, 0, ""), "");
+});
+
+const same = (left: string, right: string): boolean => left === right;
+
+test("a grown list keeps the selected match, else starts at the first", () => {
+  assert.equal(keptIndex("c", ["a", "b", "c", "d"], same), 2);
+  assert.equal(keptIndex("c", ["x", "a", "b", "c"], same), 3);
+  assert.equal(keptIndex("gone", ["a", "b"], same), 0);
+  assert.equal(keptIndex(undefined, ["a"], same), 0);
+  assert.equal(keptIndex("a", [], same), -1);
 });

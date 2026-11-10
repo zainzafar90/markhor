@@ -81,11 +81,13 @@ export function PrEditPanel(props: { writer: PrWriter; onClose(): void }): React
       {opened.body_cut && (
         <p className="message-hint">The description is too long to edit here. Edit it on GitHub.</p>
       )}
-      {problem !== null && (
-        <p role="alert" className="message-error">
-          {problem}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {problem !== null && (
+          <p role="alert" className="message-error">
+            {problem}
+          </p>
+        )}
+      </div>
       <div className="pr-edit-actions">
         <button type="button" className="button small" disabled={sending} onClick={props.onClose}>
           Cancel

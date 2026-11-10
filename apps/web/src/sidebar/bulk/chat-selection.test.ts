@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { bulkTargets, chatSelection, toggledKey } from "./chat-selection.ts";
+import {
+  allGroupRows,
+  bulkTargets,
+  chatSelection,
+  heldRows,
+  toggledKey,
+} from "./chat-selection.ts";
 
 function row(id: string, over: Partial<ChatRow>): ChatRow {
   return { id, known: true, pinned: false, ...over } as ChatRow;
@@ -45,4 +51,24 @@ test("the store notifies and can drop keys", () => {
   chatSelection.clear();
   stop();
   assert.equal(calls, 4);
+});
+
+test("held chats are found in every group, folded or not", () => {
+  const section = (...ids: string[]) => ({
+    active: ids.map((id) => row(id, { envKey: "e" })),
+    settled: [],
+    snoozed: [],
+  });
+  const groups = {
+    pinned: section("p"),
+    projects: [{ ...section("a", "b"), key: "k" }],
+    chats: section("c"),
+    elsewhere: { active: [row("x", { envKey: "e" })], snoozed: [] },
+  } as unknown as Parameters<typeof allGroupRows>[0];
+  const held = new Set(["e\nb", "e\nx", "e\np", "e\ngone"]);
+
+  assert.deepEqual(
+    heldRows(allGroupRows(groups), held).map((item) => item.id),
+    ["p", "b", "x"],
+  );
 });

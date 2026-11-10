@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { isUndoKey, popFor, pushEntry, type UndoEntry } from "./composer-undo.ts";
+import {
+  isRedoKey,
+  isUndoKey,
+  popFor,
+  popRedoFor,
+  pushEntry,
+  pushRedo,
+  type UndoEntry,
+} from "./composer-undo.ts";
 
 const edit: UndoEntry = { before: "hi ", caret: 3, after: "hi @a.ts " };
 
@@ -39,4 +47,27 @@ test("undo key is Mod+Z without shift or alt", () => {
   assert.equal(isUndoKey(base), true);
   assert.equal(isUndoKey({ ...base, shiftKey: true }), false);
   assert.equal(isUndoKey({ ...base, metaKey: false }), false);
+});
+
+test("redo replays an undone edit once, only on its before text", () => {
+  const redo = pushRedo([], edit);
+
+  assert.equal(popRedoFor(redo, "hi x"), null);
+  assert.equal(popRedoFor([], "hi "), null);
+
+  const popped = popRedoFor(redo, "hi ");
+
+  assert.deepEqual(popped?.entry, edit);
+  assert.equal(popped?.stack.length, 0);
+});
+
+test("redo key is Mod+Shift+Z, and Ctrl+Y off macOS", () => {
+  const z = { key: "Z", metaKey: true, ctrlKey: false, shiftKey: true, altKey: false };
+  const y = { key: "y", metaKey: false, ctrlKey: true, shiftKey: false, altKey: false };
+
+  assert.equal(isRedoKey(z, "MacIntel"), true);
+  assert.equal(isRedoKey({ ...z, shiftKey: false }, "MacIntel"), false);
+  assert.equal(isRedoKey(y, "Win32"), true);
+  assert.equal(isRedoKey(y, "MacIntel"), false);
+  assert.equal(isRedoKey({ ...y, altKey: true }, "Win32"), false);
 });

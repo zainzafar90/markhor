@@ -12,7 +12,8 @@ import {
 
 import { readDraft, writeDraft } from "./composer-draft.ts";
 import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
-import { isUndoKey, popFor, pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
+import { historyStep } from "./undo/composer-history-step.ts";
+import { pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
 import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
 import { isDismissed, type DismissedTrigger } from "./trigger/composer-dismissal.ts";
 
@@ -39,7 +40,7 @@ export type ComposerText = {
     onBlur(): void;
     onCompositionStart(): void;
     onCompositionEnd(event: SyntheticEvent<HTMLTextAreaElement>): void;
-    /* Mod+Z undoes the last programmatic edit */
+    /* Mod+Z undoes, Mod+Shift+Z redoes */
     onUndoKey(event: KeyboardEvent<HTMLTextAreaElement>): void;
   };
 };
@@ -55,6 +56,7 @@ export function useComposerText(conversationId: string): ComposerText {
   const placeCaret = useRef<number | null>(null);
   const current = useRef(text);
   const undo = useRef<UndoEntry[]>([]);
+  const redo = useRef<UndoEntry[]>([]);
   /* latest set(), for long-lived registrations */
   const apply = useRef<(next: string) => void>(() => undefined);
   const revision = useRef(0);
@@ -110,6 +112,7 @@ export function useComposerText(conversationId: string): ComposerText {
   function set(next: string, at = next.length): void {
     const before = current.current;
 
+    redo.current = [];
     undo.current = pushEntry(undo.current, {
       before,
       caret: input.current?.selectionStart ?? before.length,
@@ -161,22 +164,25 @@ export function useComposerText(conversationId: string): ComposerText {
     handlers: {
       onChange(event) {
         revision.current += 1;
+        redo.current = [];
         setText(event.target.value);
         setCaret(event.target.selectionStart);
         current.current = event.target.value;
         writeDraft(conversationId, event.target.value);
       },
       onUndoKey(event) {
-        const popped = isUndoKey(event) ? popFor(undo.current, current.current) : null;
+        const stacks = { undo: undo.current, redo: redo.current };
+        const step = historyStep(stacks, current.current, event, navigator.platform);
 
-        if (!popped) {
+        if (!step) {
           return;
         }
 
         event.preventDefault();
-        undo.current = popped.stack;
-        show(popped.entry.before, popped.entry.caret);
-        writeDraft(conversationId, popped.entry.before);
+        undo.current = step.undo;
+        redo.current = step.redo;
+        show(step.text, step.caret);
+        writeDraft(conversationId, step.text);
       },
       onSelect: (event) => setCaret(event.currentTarget.selectionStart),
       onFocus: () => setFocused(true),
