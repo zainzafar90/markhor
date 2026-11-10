@@ -6,7 +6,7 @@ use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::get;
 use markhor_contract::ids::RunId;
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::update::asset::this_asset;
@@ -19,6 +19,10 @@ const NEWER: &str = "v0.1.0-800-gabcdef12";
 
 fn running() -> watch::Receiver<bool> {
     watch::channel(false).1
+}
+
+fn wake() -> Arc<Notify> {
+    Arc::new(Notify::new())
 }
 
 /* a fake releases repo on loopback */
@@ -118,7 +122,7 @@ async fn source_builds_never_ask_and_never_offer() {
     assert_eq!(status.current, None);
     assert!(!status.can_install);
     assert_eq!(
-        updates.start_install(Arc::new(ActiveRuns::default()), running()),
+        updates.start_install(Arc::new(ActiveRuns::default()), wake(), running()),
         Err(Refusal::SourceBuild)
     );
     assert_eq!(asks.load(Ordering::SeqCst), 0);
@@ -133,7 +137,7 @@ async fn a_running_chat_refuses_the_update() {
     updates.check(false).await;
 
     assert_eq!(
-        updates.start_install(runs, running()),
+        updates.start_install(runs, wake(), running()),
         Err(Refusal::RunsActive(1))
     );
     assert_eq!(updates.status(true).install, Install::Idle);
@@ -149,7 +153,7 @@ async fn a_package_that_fails_its_checksum_is_never_installed() {
 
     updates.check(false).await;
     updates
-        .start_install(Arc::new(ActiveRuns::default()), running())
+        .start_install(Arc::new(ActiveRuns::default()), wake(), running())
         .unwrap();
 
     let mut install = updates.status(true).install;

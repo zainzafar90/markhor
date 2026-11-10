@@ -10,8 +10,12 @@ pub(crate) mod download;
 mod install;
 #[path = "update-install-failure.rs"]
 mod install_failure;
+#[path = "update-install-outcome.rs"]
+mod install_outcome;
 #[path = "update-launch.rs"]
 mod launch;
+#[path = "update-rollback-destinations.rs"]
+mod rollback_destinations;
 #[path = "update-rollback-keep.rs"]
 mod rollback_keep;
 #[path = "update-rollback-restore.rs"]
