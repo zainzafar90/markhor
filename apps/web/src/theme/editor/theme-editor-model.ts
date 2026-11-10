@@ -15,7 +15,6 @@ export function draftFrom(theme: Theme): Draft {
   return { label: theme.label, colors: theme.colors };
 }
 
-/* the editor opens on the look the user is in */
 export function startTheme(
   choice: ThemeChoice,
   all: readonly Theme[],

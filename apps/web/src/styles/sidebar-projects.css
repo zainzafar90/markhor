@@ -215,7 +215,6 @@
   margin-left: var(--space-3);
 }
 
-/* same box as the label, so the list never jumps */
 .section-editor {
   flex: 1;
   justify-content: center;
