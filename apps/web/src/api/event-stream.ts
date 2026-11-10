@@ -22,7 +22,8 @@ type Cursor = { lastEventId: string | null };
 
 function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
   const headers = new Headers({
-    Accept: "text/event-stream; markhor-worktrees=1; markhor-live-output=1",
+    Accept:
+      "text/event-stream; markhor-worktrees=1; markhor-live-output=1; markhor-clone-progress=1",
   });
   const token = options.token();
 

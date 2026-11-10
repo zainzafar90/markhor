@@ -20,6 +20,11 @@ pub fn wants_live(headers: &HeaderMap) -> bool {
     accepts(headers, "markhor-live-output=1")
 }
 
+/* clone frames are unknown to older clients */
+pub fn wants_clone_progress(headers: &HeaderMap) -> bool {
+    accepts(headers, "markhor-clone-progress=1")
+}
+
 /* a frame joins its tool's held one */
 fn merge(held: &mut Vec<LiveOutput>, frame: LiveOutput) {
     let at = held

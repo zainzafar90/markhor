@@ -26,6 +26,8 @@ export type ComposerText = {
   /* null when closed or dismissed with Escape */
   trigger: ComposerTrigger | null;
   set(next: string, caret?: number): void;
+  /* after Send or stash: not undoable */
+  clear(): void;
   /* recalled or restored text opens no menu */
   restoreText(next: string): void;
   /* text already persisted: shows it, writes nothing */
@@ -122,6 +124,12 @@ export function useComposerText(conversationId: string): ComposerText {
     writeDraft(conversationId, next);
   }
 
+  function clear(): void {
+    redo.current = [];
+    show("");
+    writeDraft(conversationId, "");
+  }
+
   function closeMenu(next: string): void {
     const opened = findTrigger(next, next.length, false);
 
@@ -137,6 +145,7 @@ export function useComposerText(conversationId: string): ComposerText {
     revision: () => revision.current,
     trigger: isDismissed(found, dismissed) ? null : found,
     set,
+    clear,
     restoreText(next) {
       set(next);
       closeMenu(next);

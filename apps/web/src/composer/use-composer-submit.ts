@@ -66,7 +66,7 @@ export function useComposerSubmit(input: {
       );
 
       if (done.clearDraft) {
-        draft.set("");
+        draft.clear();
       }
 
       dropComments(conversationId, done.commentIds);

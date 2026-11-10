@@ -6,7 +6,7 @@ const LIMIT = 50;
 export function pushEntry(stack: UndoEntry[], entry: UndoEntry): UndoEntry[] {
   const top = stack[stack.length - 1];
 
-  if (entry.before === entry.after || entry.after === "") {
+  if (entry.before === entry.after) {
     return stack;
   }
 

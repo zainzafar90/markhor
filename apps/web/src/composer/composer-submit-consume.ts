@@ -8,7 +8,7 @@ export type Submitted = {
 
 export type ConsumeParts = {
   conversationId: string;
-  draft: { read(): string; revision(): number; set(next: string): void };
+  draft: { read(): string; revision(): number; clear(): void };
   staging: { take(conversationId: string, ids: readonly string[]): unknown };
   tray: { remove(conversationId: string, ids: readonly string[]): void };
 };
@@ -32,7 +32,7 @@ export function consumeSubmitted(parts: ConsumeParts, sent: Submitted): void {
   const { conversationId, draft } = parts;
 
   if (draft.read() === sent.draft && draft.revision() === sent.revision) {
-    draft.set("");
+    draft.clear();
   }
 
   parts.staging.take(conversationId, sent.tileIds);

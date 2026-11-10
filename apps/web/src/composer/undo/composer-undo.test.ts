@@ -25,10 +25,16 @@ test("typing after the edit leaves undo to the browser", () => {
   assert.equal(popFor(pushEntry([], edit), "hi @a.ts x"), null);
 });
 
-test("no-op, clearing and duplicates add nothing", () => {
+test("no-op and duplicates add nothing", () => {
   assert.equal(pushEntry([], { before: "a", caret: 1, after: "a" }).length, 0);
-  assert.equal(pushEntry([], { before: "a", caret: 1, after: "" }).length, 0);
   assert.equal(pushEntry(pushEntry([], edit), edit).length, 1);
+});
+
+test("removing the only mention is undoable", () => {
+  const emptied = { before: "@a.ts", caret: 5, after: "" };
+  const popped = popFor(pushEntry([], emptied), "");
+
+  assert.equal(popped?.entry.before, "@a.ts");
 });
 
 test("the stack is capped", () => {

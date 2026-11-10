@@ -1,8 +1,10 @@
 use std::path::Path;
+use std::process::Stdio;
 
 use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::ids::ProjectId;
 use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::process::Command;
 
 use crate::git::command::{CLONE_STEP, Tool, ToolError, command, kill_group, spawn_in};
 use crate::git::redact::redact;
@@ -113,7 +115,19 @@ pub async fn clone_with_progress(
     dir: &Path,
     args: &[&str],
 ) -> Result<(), ToolError> {
-    let mut child = spawn_in(Tool::Git, dir, command(Tool::Git, dir, args))?;
+    run_clone(store, project_id, dir, command(Tool::Git, dir, args)).await
+}
+
+async fn run_clone(
+    store: &Store,
+    project_id: ProjectId,
+    dir: &Path,
+    mut git: Command,
+) -> Result<(), ToolError> {
+    /* unread stdout pipe stalls git */
+    git.stdout(Stdio::null());
+
+    let mut child = spawn_in(Tool::Git, dir, git)?;
     let group = child.id();
     let stderr = child
         .stderr
