@@ -17,6 +17,8 @@ mod inbox;
 mod newchat;
 #[path = "pair/pair-module.rs"]
 mod pair;
+#[path = "pullrequest/pullrequest-module.rs"]
+mod pullrequest;
 #[path = "rich/rich-module.rs"]
 mod rich;
 #[path = "session/session-module.rs"]
