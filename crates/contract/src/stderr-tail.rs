@@ -49,7 +49,13 @@ impl StderrTail {
             return;
         }
 
-        let kept: String = redact_line(line).chars().take(KEEP_LINE_CHARS).collect();
+        let redacted = redact_line(line);
+        let mut kept: String = redacted.chars().take(KEEP_LINE_CHARS).collect();
+
+        if kept.len() < redacted.len() {
+            kept.push('…');
+        }
+
         let mut lines = self.lines.lock().unwrap_or_else(PoisonError::into_inner);
 
         if lines.len() == KEEP_LINES {
@@ -158,8 +164,19 @@ mod tests {
         let lines: Vec<&str> = text.lines().collect();
 
         assert_eq!(lines.len(), 2);
-        assert_eq!(lines[0].len(), KEEP_LINE_CHARS);
+        assert_eq!(lines[0], format!("{}…", "x".repeat(KEEP_LINE_CHARS)));
         assert_eq!(lines[1], "after");
+    }
+
+    #[test]
+    fn only_a_cut_line_ends_with_the_clip_mark() {
+        let tail = StderrTail::default();
+        let full = "y".repeat(KEEP_LINE_CHARS);
+
+        tail.push(&format!("{full}z"));
+        tail.push(&full);
+
+        assert_eq!(tail.text(), Some(format!("{full}…\n{full}")));
     }
 
     #[test]

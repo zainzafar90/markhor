@@ -45,3 +45,16 @@ fn a_cut_mark_masks_the_secret_start_before_it() {
 
     assert_eq!(cut, "echo ***\n… [truncated]");
 }
+
+#[test]
+fn a_cut_stderr_line_inside_the_text_hides_its_secret_start() {
+    let mask = SecretMask::new(&["s3cret".to_owned()], 1);
+    let mut ended = "exited 1\n\nagent stderr:\nkey=s3c…\nkey=s3cret\nlast s3…".to_owned();
+
+    mask_clipped(&mask, &mut ended);
+
+    assert_eq!(
+        ended,
+        "exited 1\n\nagent stderr:\nkey=***…\nkey=***\nlast ***…"
+    );
+}
