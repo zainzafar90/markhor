@@ -3,7 +3,9 @@ use markhor_contract::pull_request_facts::Mergeable;
 use markhor_contract::pull_request_list::{PrListFilter, PrListState};
 
 use crate::pull_request::gitlab::{header_of, project_of_remote, rows_of};
-use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, page_of, view_args};
+use crate::pull_request::gitlab_args::{
+    GitlabProject, api_args, list_args, page_of, unsupported_filter, view_args,
+};
 
 /* hand-written from glab mr list/view -F json */
 const LIST: &str = r#"[
@@ -62,6 +64,7 @@ fn list_args_follow_the_filter() {
     let filter = PrListFilter {
         state: PrListState::Merged,
         label: Some("bug".to_owned()),
+        draft: true,
         ..PrListFilter::default()
     };
     let args = list_args(&project(), &filter, 100, 3);
@@ -72,7 +75,7 @@ fn list_args_follow_the_filter() {
     );
     assert!(args.windows(2).any(|pair| pair == ["--per-page", "100"]));
     assert!(args.windows(2).any(|pair| pair == ["--page", "3"]));
-    assert!(args.contains(&"--merged".to_owned()));
+    assert!(args.contains(&"--merged".to_owned()) && args.contains(&"--draft".to_owned()));
     assert!(args.contains(&"--label=bug".to_owned()));
 }
 
@@ -99,6 +102,28 @@ fn cursors_map_to_pages_and_offsets() {
     assert_eq!(page_of(50), (1, 50));
     assert_eq!(page_of(100), (2, 0));
     assert_eq!(page_of(150), (2, 50));
+}
+
+#[test]
+fn unportable_filters_are_refused() {
+    let mine = PrListFilter {
+        mine: true,
+        ..PrListFilter::default()
+    };
+    let asked = PrListFilter {
+        review_requested: true,
+        ..PrListFilter::default()
+    };
+
+    assert!(unsupported_filter(&mine).is_some());
+    assert!(unsupported_filter(&asked).is_some());
+    assert!(
+        unsupported_filter(&PrListFilter {
+            draft: true,
+            ..PrListFilter::default()
+        })
+        .is_none()
+    );
 }
 
 #[test]

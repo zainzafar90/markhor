@@ -8,7 +8,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::failure_error;
-use crate::pull_request::gitlab_args::{GitlabProject, LIST_PAGE, page_of};
+use crate::pull_request::gitlab_args::{GitlabProject, LIST_PAGE, page_of, unsupported_filter};
 use crate::pull_request::gitlab_read::{checks, conversation, files, list, view};
 
 /* message_of names gh, so glab gets its own */
@@ -33,6 +33,10 @@ pub async fn gitlab_list(
     cursor: usize,
 ) -> Result<PrList, ApiError> {
     let size = PR_LIST_PAGE as usize;
+
+    if let Some(message) = unsupported_filter(filter) {
+        return Err(ApiError::invalid(env, message));
+    }
 
     if !cursor.is_multiple_of(size) {
         return Err(ApiError::invalid(env, "cursor is not a page boundary"));

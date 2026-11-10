@@ -14,6 +14,17 @@ impl GitlabProject {
     }
 }
 
+/* glab mr list has no portable @me filters */
+pub fn unsupported_filter(filter: &PrListFilter) -> Option<&'static str> {
+    if filter.mine {
+        return Some("the mine filter is not available for GitLab projects");
+    }
+
+    filter
+        .review_requested
+        .then_some("the review requested filter is not available for GitLab projects")
+}
+
 /* gitlab caps a page at 100 */
 pub const LIST_PAGE: usize = 100;
 
@@ -38,6 +49,10 @@ pub fn list_args(
         PrListState::Open => {}
         PrListState::Closed => args.push("--closed".to_owned()),
         PrListState::Merged => args.push("--merged".to_owned()),
+    }
+
+    if filter.draft {
+        args.push("--draft".to_owned());
     }
 
     if let Some(label) = filter.label.as_deref().filter(|label| !label.is_empty()) {
