@@ -8,7 +8,7 @@ import { SETTINGS_ROWS, canRestore, rowsOf } from "./settings-registry.ts";
 import { rowAnchor, settingRow } from "./settings-row-spec.ts";
 
 const SECTION_DIR = join(import.meta.dirname, "..", "sections");
-const SOURCE = readdirSync(SECTION_DIR)
+const SOURCE = readdirSync(SECTION_DIR, { recursive: true, encoding: "utf8" })
   .filter((name) => name.endsWith(".tsx"))
   .map((name) => readFileSync(join(SECTION_DIR, name), "utf8"))
   .join("\n");
@@ -33,7 +33,10 @@ test("every row names a real section and a title the section renders", () => {
 
   for (const row of SETTINGS_ROWS) {
     assert.ok(ids.includes(row.section), row.label);
-    assert.ok(SOURCE.includes(`title="${row.label}"`), `no row titled ${row.label}`);
+    assert.ok(
+      SOURCE.includes(`title="${row.label}"`) || SOURCE.includes(`title: "${row.label}"`),
+      `no row titled ${row.label}`,
+    );
   }
 });
 

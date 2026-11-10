@@ -1,4 +1,5 @@
 import { APPEARANCE_ROWS } from "./rows-appearance.ts";
+import { FEEL_APPEARANCE_ROWS, FEEL_GENERAL_ROWS } from "./rows-feel.ts";
 import { GENERAL_ROWS } from "./rows-general.ts";
 import {
   NOTIFICATION_ROWS,
@@ -7,12 +8,16 @@ import {
   VOICE_ROWS,
   WORKTREE_ROWS,
 } from "./rows-other.ts";
+import { TYPOGRAPHY_ROWS } from "./rows-typography.ts";
 import type { SettingRow } from "./settings-row-spec.ts";
 import type { SettingsSectionId } from "../page/settings-sections.ts";
 
 export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...GENERAL_ROWS,
+  ...FEEL_GENERAL_ROWS,
   ...APPEARANCE_ROWS,
+  ...FEEL_APPEARANCE_ROWS,
+  ...TYPOGRAPHY_ROWS,
   ...NOTIFICATION_ROWS,
   ...VOICE_ROWS,
   ...SHORTCUT_ROWS,
