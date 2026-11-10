@@ -2,13 +2,14 @@ import SwiftUI
 import UIKit
 
 enum SheetPresenter {
+    @discardableResult
     static func present<Content: View>(
         _ content: Content,
         from host: UIViewController,
         detents: [UISheetPresentationController.Detent] = [.large()],
         fullScreen: Bool = false,
         locked: Bool = false
-    ) {
+    ) -> UIViewController {
         let controller = UIHostingController(rootView: content)
 
         controller.view.backgroundColor = .r4(\.ground)
@@ -23,6 +24,8 @@ enum SheetPresenter {
         }
 
         top(of: host).present(controller, animated: true)
+
+        return controller
     }
 
     static func top(of host: UIViewController) -> UIViewController {
