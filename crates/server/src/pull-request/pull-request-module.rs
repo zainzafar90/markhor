@@ -34,6 +34,13 @@ pub mod event;
 pub mod failure;
 #[path = "pull-request-gh.rs"]
 pub mod gh;
+#[path = "pull-request-gitlab.rs"]
+pub mod gitlab;
+#[path = "pull-request-gitlab-read.rs"]
+pub mod gitlab_read;
+#[cfg(test)]
+#[path = "pull-request-gitlab-tests.rs"]
+mod gitlab_tests;
 #[path = "pull-request-graphql.rs"]
 pub mod graphql;
 #[path = "pull-request-json.rs"]

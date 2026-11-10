@@ -88,6 +88,8 @@ pub mod project_routes;
 pub mod project_search_routes;
 #[path = "git/pull-request-chat-routes.rs"]
 pub mod pull_request_chat_routes;
+#[path = "git/pull-request-gitlab-routes.rs"]
+pub mod pull_request_gitlab_routes;
 #[path = "git/pull-request-route-input.rs"]
 pub mod pull_request_route_input;
 #[path = "git/pull-request-routes.rs"]
