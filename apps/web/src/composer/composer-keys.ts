@@ -94,6 +94,10 @@ function matches(input: KeyInput, combo: Combo | null): boolean {
   return matchesCombo(matchEventOf(input), combo);
 }
 
+function isModEnter(input: KeyInput): boolean {
+  return input.key === "Enter" && !input.shift && !input.alt && (input.ctrl || input.meta);
+}
+
 function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
   if (input.key === "Escape") {
     return "menu-close";
@@ -166,6 +170,10 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
   }
 
   if (input.key === "Enter" && !input.shift && context.sendKey !== "mod-enter") {
+    return "send";
+  }
+
+  if (context.sendKey === "mod-enter" && isModEnter(input)) {
     return "send";
   }
 

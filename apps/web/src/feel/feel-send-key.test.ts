@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { composerChords, keyIntent, type KeyInput } from "../composer/composer-keys.ts";
 import { rebound } from "../shortcuts/shortcut-fixture.ts";
+import { secondSlot } from "../shortcuts/shortcut-actions.ts";
 import { sendKeySetting, type SendKey } from "./feel-send-key.ts";
 
 const ENTER: KeyInput = {
@@ -38,6 +39,25 @@ test("with mod-enter, plain Enter is a newline and Shift+Enter stays one", () =>
 test("with mod-enter, Cmd+Enter and Ctrl+Enter still send", () => {
   assert.equal(intent({ ...ENTER, meta: true }, "mod-enter"), "send-other");
   assert.equal(intent({ ...ENTER, ctrl: true }, "mod-enter"), "send-other");
+});
+
+test("with mod-enter and no flip chord, Cmd or Ctrl+Enter sends", () => {
+  const unbound = new Map(rebound("mac", "composer.flip", null));
+
+  unbound.set(secondSlot("composer.flip"), null);
+
+  const bare = (key: KeyInput): string =>
+    keyIntent(key, {
+      menuOpen: false,
+      menuShown: false,
+      canRecall: () => false,
+      sendKey: "mod-enter",
+      ...composerChords(unbound),
+    });
+
+  assert.equal(bare({ ...ENTER, meta: true }), "send");
+  assert.equal(bare({ ...ENTER, ctrl: true }), "send");
+  assert.equal(bare(ENTER), "none");
 });
 
 test("mod-enter never takes an open menu's Enter", () => {
