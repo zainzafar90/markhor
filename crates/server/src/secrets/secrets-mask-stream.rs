@@ -70,6 +70,24 @@ impl SecretMask {
         }
     }
 
+    /* both secret sets, a new stream */
+    pub fn joined(&self, other: &Self) -> Self {
+        let mut values = self.values.to_vec();
+
+        for value in other.values.iter() {
+            if !values.contains(value) {
+                values.push(value.clone());
+            }
+        }
+
+        Self {
+            values: values.into(),
+            min_hold: self.min_hold.max(other.min_hold),
+            window: Vec::new(),
+            sent: 0,
+        }
+    }
+
     /* one complete text, without touching this stream */
     pub fn whole(&self, text: &str) -> String {
         if self.is_empty() {

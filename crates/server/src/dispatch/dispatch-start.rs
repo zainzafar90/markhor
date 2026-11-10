@@ -11,6 +11,7 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::process::own::{ProcessIdentity, owned_process};
 use crate::process::spawn_attempt::record_spawn_attempt;
 use crate::run::record::RunOutcome;
+use crate::secrets::mask_fields::agent_secrets;
 
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -86,6 +87,13 @@ pub(super) async fn start_turn(
         ));
     };
     let run_id = request.run_id;
+
+    /* parked notes may come before the pump */
+    ctx.store.parked_masks().set(
+        request.conversation_id,
+        &agent_secrets(request.spawn.env.hidden()),
+    );
+
     let started = tokio::time::timeout(
         START_TIMEOUT,
         tokio::task::spawn_blocking(move || {
@@ -154,3 +162,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "dispatch-start-mask-tests.rs"]
+mod mask_tests;

@@ -82,10 +82,6 @@ impl AgentMask {
         }
     }
 
-    pub(super) fn secrets(&self) -> &SecretMask {
-        &self.base
-    }
-
     pub(super) fn drain(&mut self) -> Vec<AdapterEvent> {
         let mut out = held(&mut self.text, AdapterEvent::TextDelta);
 

@@ -2,7 +2,7 @@
 
 mod support;
 
-use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use markhor_contract::adapter::AdapterNote;
 use markhor_contract::block::{BlockKind, BlockPage};
 use markhor_contract::command::CommandStatus;
@@ -138,24 +138,29 @@ async fn a_child_ending_while_parked_reads_ended_after_reload() {
 async fn a_completion_before_the_tool_block_still_ends_completed_after_reload() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
-    let launched = agent_call()
+    let launched = Script::new()
+        .session()
+        .barrier(Point::MidStream)
+        .tool_call(CALL, "Agent", r#"{"description":"Child","prompt":"p"}"#)
         .subagent(update("Read", 1, SubagentStatus::Running))
         .tool_result(CALL, false, "launched");
 
     adapter.push_script(launched.completed());
+    adapter.barriers().arm(Point::MidStream);
 
     let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
     let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "go").await;
     let note = AdapterNote::ParkedSubagent {
         conversation_id: chat,
         update: update("Grep", 2, SubagentStatus::Completed),
     };
 
+    adapter.barriers().wait_reached(Point::MidStream).await;
     assert!(adapter.notes.send(note).await);
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
-
-    let command = send_new(&client, chat, "go").await;
+    adapter.barriers().release(Point::MidStream);
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
 
