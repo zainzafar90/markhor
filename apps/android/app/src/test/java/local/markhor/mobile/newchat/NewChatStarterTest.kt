@@ -55,6 +55,19 @@ class NewChatStarterTest {
     }
 
     @Test
+    fun aSendThatFailsAfterTheSheetClosedDropsItsStagedChat() {
+        val gate = CompletableDeferred<Result<String>>()
+        var dropped = 0
+
+        starter.begin(input) { gate.await() }
+        starter.orphan { dropped++ }
+        gate.complete(Result.failure(IllegalStateException("down")))
+
+        assertEquals(1, dropped)
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test
     fun aRestoredSheetShowsTheSavedStartAndRefusesANewOne() {
         val gate = CompletableDeferred<Result<String>>()
         val saved = ResumedNewChat("chat-9", "hello", "p", AgentKind.CLAUDE, emptyList(), null, null, null)

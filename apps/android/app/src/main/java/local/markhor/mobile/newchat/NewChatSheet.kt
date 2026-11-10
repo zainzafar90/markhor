@@ -133,7 +133,8 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
     val close = {
         if (phase !is StartPhase.Running) dropStagedChat(model, state, starter.scope, null)
 
-        starter.orphan()
+        /* a failed orphaned send archives its staged chat */
+        starter.orphan { dropStagedChat(model, state, starter.scope, null) }
         onClose()
     }
 
