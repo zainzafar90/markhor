@@ -12,6 +12,7 @@ pub enum ModelOutcome {
 #[derive(Default)]
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
+    staged: Option<(String, ConversationId)>,
     project: Option<(String, ProjectId)>,
     base_note: Option<(String, String)>,
     model_notes: HashMap<String, ModelOutcome>,
@@ -30,6 +31,44 @@ impl Memo {
         self.held = Some((key.to_owned(), ids.0, ids.1));
 
         ids
+    }
+
+    /* the chat that holds files added before the first message */
+    pub fn stage_chat(&mut self, scope: &str) -> ConversationId {
+        if let Some(chat) = self.staged_chat(scope) {
+            return chat;
+        }
+
+        let chat = ConversationId::new_v7();
+
+        self.staged = Some((scope.to_owned(), chat));
+
+        chat
+    }
+
+    pub fn has_staged(&self) -> bool {
+        self.staged.is_some()
+    }
+
+    pub fn staged_chat(&self, scope: &str) -> Option<ConversationId> {
+        self.staged
+            .as_ref()
+            .filter(|(held, _)| held == scope)
+            .map(|(_, chat)| *chat)
+    }
+
+    /* same as ids_for, on a chat that already holds files */
+    pub fn ids_on(&mut self, key: &str, chat: ConversationId) -> (ConversationId, CommandId) {
+        let ids = (chat, CommandId::new_v7());
+
+        match &self.held {
+            Some((held, kept_chat, command)) if held == key => (*kept_chat, *command),
+            _ => {
+                self.held = Some((key.to_owned(), ids.0, ids.1));
+
+                ids
+            }
+        }
     }
 
     /* lost reply: retry replays the same id */
@@ -53,6 +92,7 @@ impl Memo {
 
     pub fn forget(&mut self) {
         self.held = None;
+        self.staged = None;
     }
 
     pub fn note_base(&mut self, chat: &str, reason: String) {
