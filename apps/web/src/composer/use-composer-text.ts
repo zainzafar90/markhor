@@ -1,52 +1,15 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type RefObject,
-  type SyntheticEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import type { ComposerText } from "./text/composer-text-contract.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
 import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
 import { historyStep } from "./undo/composer-history-step.ts";
 import { pushTyped } from "./undo/composer-typing.ts";
 import { clearedHistory, pushEntry, type UndoEntry } from "./undo/composer-undo.ts";
-import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
+import { findTrigger } from "./trigger/composer-trigger.ts";
 import { isDismissed, type DismissedTrigger } from "./trigger/composer-dismissal.ts";
 
-export type ComposerText = {
-  input: RefObject<HTMLTextAreaElement | null>;
-  text: string;
-  /* the text now, for answers that arrive later */
-  read(): string;
-  revision(): number;
-  /* null when closed or dismissed with Escape */
-  trigger: ComposerTrigger | null;
-  set(next: string, caret?: number): void;
-  /* after Send or stash: not undoable */
-  clear(): void;
-  /* recalled or restored text opens no menu */
-  restoreText(next: string): void;
-  /* text already persisted: shows it, writes nothing */
-  showSaved(next: string): void;
-  replace(start: number, end: number, insert: string, keepOpen: boolean): void;
-  dismiss(): void;
-  handlers: {
-    onChange(event: ChangeEvent<HTMLTextAreaElement>): void;
-    onSelect(event: SyntheticEvent<HTMLTextAreaElement>): void;
-    /* menus show only for the focused box */
-    onFocus(): void;
-    onBlur(): void;
-    onCompositionStart(): void;
-    onCompositionEnd(event: SyntheticEvent<HTMLTextAreaElement>): void;
-    /* Mod+Z undoes, Mod+Shift+Z redoes */
-    onUndoKey(event: KeyboardEvent<HTMLTextAreaElement>): void;
-  };
-};
+export type { ComposerText };
 
 /* text, caret and the menu trigger they make */
 export function useComposerText(conversationId: string): ComposerText {
