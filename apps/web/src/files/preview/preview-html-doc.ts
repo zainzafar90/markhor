@@ -22,7 +22,7 @@ const isWord = (code: number): boolean =>
   code === 95 ||
   (code >= 97 && code <= 122);
 
-/* tag end per quote state, right to left: linear */
+/* linear: tag end per quote state */
 function tagEnds(html: string): Int32Array {
   const n = html.length;
   const plain = new Int32Array(n + 1).fill(-1);
