@@ -32,6 +32,9 @@ struct ApprovalSheet: View {
                 Spacer()
                 Text("\(detail.summaryBytes) bytes").font(.r4Mono(12)).foregroundStyle(Color.r4(\.faint))
             }
+            if let origin = detail.origin {
+                Text("From \(origin)").font(.r4(13)).foregroundStyle(Color.r4(\.muted))
+            }
             ApprovalSummaryView(text: detail.summary, reachedEnd: $viewModel.reachedEnd, overflows: $viewModel.overflows)
             ApprovalNotice(detail: detail, reachedEnd: viewModel.reachedEnd || !viewModel.overflows, connection: model.connection, error: viewModel.notice)
             Spacer(minLength: 0)

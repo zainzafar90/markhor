@@ -69,6 +69,7 @@ fun AskApprovalSheet(model: MarkhorModel, ref: ChatRef, title: String, project: 
 @Composable
 private fun ApprovalSummary(detail: ApprovalDetail, reached: ReachedEnd, error: String?) {
     ZText(detail.toolName, TextKind.MetaStrong, Design.colors.muted)
+    detail.origin?.let { ZText("From $it", TextKind.Meta, Design.colors.faint) }
     AskSummaryBox(detail.summary, reached.scroll)
     ApprovalNote(detail, reached.value, error)
 }

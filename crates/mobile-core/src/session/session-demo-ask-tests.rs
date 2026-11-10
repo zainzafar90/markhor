@@ -44,6 +44,7 @@ async fn an_approval_at_the_cap_is_deny_only() {
     let detail = session.approval_detail(&card.id, None).await.unwrap();
 
     assert_eq!(detail.summary_bytes, 4096);
+    assert_eq!(detail.origin.as_deref(), Some("Explore"));
     assert!(!detail.can_allow);
     assert_eq!(detail.allow_blocked, Some(AllowBlock::TooLong));
     assert!(
