@@ -58,3 +58,16 @@ fn a_cut_stderr_line_inside_the_text_hides_its_secret_start() {
         "exited 1\n\nagent stderr:\nkey=***…\nkey=***\nlast ***…"
     );
 }
+
+#[test]
+fn a_shorter_overlapping_secret_never_shows_the_longer_tail_at_a_cut() {
+    let mask = SecretMask::new(&["abcdef".to_owned(), "abcdefghi".to_owned()], 1);
+    let mut ended = "key=abcdefg…".to_owned();
+    let mut inner = "key=abcdefg…\nnext abcdef ok abcdefghi".to_owned();
+
+    mask_clipped(&mask, &mut ended);
+    mask_clipped(&mask, &mut inner);
+
+    assert_eq!(ended, "key=***…");
+    assert_eq!(inner, "key=***…\nnext *** ok ***");
+}
