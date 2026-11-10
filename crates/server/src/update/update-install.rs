@@ -11,7 +11,9 @@ use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, clear, record, remove_lef
 use crate::update::download::{download_verified, fetch_checksum_file};
 use crate::update::install_failure::Failure;
 use crate::update::launch::{restart_under_way, run_installer};
-use crate::update::rollback_keep::{discard_staged, promote_kept, stage_this_version};
+use crate::update::rollback_keep::{
+    discard_staged, promote_kept, restore_older, stage_this_version,
+};
 use crate::update::rollback_space::preflight;
 use crate::update::service::Updates;
 use crate::update::state::Install;
@@ -102,6 +104,26 @@ async fn install(
     }
 
     promote_kept(dir).map_err(Failure::Keep)?;
+
+    let installed = launch(updates, shutdown, &package, version, current).await;
+
+    if installed.is_err()
+        && let Err(error) = restore_older(dir)
+    {
+        tracing::error!(%error, "cannot bring back the older saved version");
+    }
+
+    installed
+}
+
+async fn launch(
+    updates: &Updates,
+    shutdown: watch::Receiver<bool>,
+    package: &Path,
+    version: String,
+    current: &str,
+) -> Result<(), Failure> {
+    let dir = &updates.dir;
 
     record(dir, &version).map_err(|_| Failure::Disk)?;
     updates.set_install(Install::Restarting {

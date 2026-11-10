@@ -111,6 +111,27 @@ fn an_interrupted_rotation_is_recovered_by_rollback() {
     assert!(!update_dir.join(STAGING_DIR).exists());
 }
 
+#[test]
+fn an_incomplete_kept_copy_yields_to_the_older_one() {
+    let install = installed();
+    let update_dir = &install.update_dir;
+    let kept = update_dir.join(KEPT_DIR);
+
+    keep(&install, "v0.1.0");
+    fs::write(&install.binary, b"new binary").unwrap();
+    fs::rename(&kept, update_dir.join(RETIRED_DIR)).unwrap();
+    fs::create_dir(&kept).unwrap();
+    fs::write(kept.join(KEPT_BINARY), b"half").unwrap();
+
+    let report = roll_back(&install).unwrap();
+
+    assert!(report.starts_with("rolled back to v0.1.0"), "{report}");
+    assert_eq!(fs::read(&install.binary).unwrap(), b"old binary");
+    assert!(kept_record(update_dir).contains("v0.1.0"));
+    assert!(!update_dir.join(RETIRED_DIR).exists());
+    assert!(!update_dir.join(STAGING_DIR).exists());
+}
+
 fn mark_in_wal_only(data_dir: &Path) {
     let (conn, _) = open_writer(&data_dir.join(DATABASE_FILE)).unwrap();
 

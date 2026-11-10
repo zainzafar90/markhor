@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::access::private_file::write_private_json;
 use crate::store::backup::backup_database;
 use crate::store::open::DATABASE_FILE;
+use crate::store::restore::sync_dir;
 
 pub const KEPT_DIR: &str = "rollback";
 pub const KEPT_BINARY: &str = "markhor";
@@ -77,12 +78,6 @@ fn rename(from: &Path, to: &Path) -> Result<(), String> {
     })
 }
 
-pub fn sync_dir(path: &Path) -> Result<(), String> {
-    File::open(path)
-        .and_then(|dir| dir.sync_all())
-        .map_err(|error| format!("cannot sync {}: {error}", path.display()))
-}
-
 fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     DirBuilder::new()
         .mode(0o700)
@@ -93,17 +88,46 @@ fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     write_private_json(&staging.join(KEPT_RECORD), kept)
 }
 
+/* the record is written last */
+fn complete(kept: &Path) -> Result<bool, String> {
+    present(&kept.join(KEPT_RECORD))
+}
+
+fn bring_back_older(update_dir: &Path) -> Result<(), String> {
+    let kept = update_dir.join(KEPT_DIR);
+
+    discard_staged(update_dir)?;
+
+    if present(&kept)? {
+        rename(&kept, &update_dir.join(STAGING_DIR))?;
+    }
+
+    rename(&update_dir.join(RETIRED_DIR), &kept)?;
+    sync_dir(update_dir)
+}
+
 /* a crash between promote's renames */
 pub fn recover_rotation(update_dir: &Path) -> Result<(), String> {
-    let kept = update_dir.join(KEPT_DIR);
-    let retired = update_dir.join(RETIRED_DIR);
-
-    if !present(&kept)? && present(&retired)? {
-        rename(&retired, &kept)?;
-        sync_dir(update_dir)?;
+    if present(&update_dir.join(RETIRED_DIR))? && !complete(&update_dir.join(KEPT_DIR))? {
+        bring_back_older(update_dir)?;
     }
 
     discard_staged(update_dir)
+}
+
+/* the update did not land */
+pub fn restore_older(update_dir: &Path) -> Result<(), String> {
+    if present(&update_dir.join(RETIRED_DIR))? {
+        bring_back_older(update_dir)?;
+    }
+
+    discard_staged(update_dir)
+}
+
+/* the new version started: one generation stays */
+pub fn retire_older(update_dir: &Path) -> Result<(), String> {
+    recover_rotation(update_dir)?;
+    remove_dir_if_present(&update_dir.join(RETIRED_DIR))
 }
 
 pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
@@ -114,7 +138,7 @@ pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
 pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
     let staging = update_dir.join(STAGING_DIR);
 
-    recover_rotation(update_dir)?;
+    restore_older(update_dir)?;
 
     if let Err(error) = fill(&staging, data_dir, kept) {
         if let Err(cleanup) = remove_dir_if_present(&staging) {
@@ -127,21 +151,20 @@ pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result
     Ok(())
 }
 
-/* only the kept copy is ever replaced */
+/* the older copy stays until the update lands */
 pub fn promote_kept(update_dir: &Path) -> Result<(), String> {
     let kept = update_dir.join(KEPT_DIR);
-    let retired = update_dir.join(RETIRED_DIR);
+    let staging = update_dir.join(STAGING_DIR);
 
-    remove_dir_if_present(&retired)?;
+    sync_dir(&staging)?;
 
-    if present(&kept)? {
-        rename(&kept, &retired)?;
+    match complete(&kept)? {
+        true => rename(&kept, &update_dir.join(RETIRED_DIR))?,
+        false => remove_dir_if_present(&kept)?,
     }
 
-    rename(&update_dir.join(STAGING_DIR), &kept)?;
-    sync_dir(&kept)?;
-    sync_dir(update_dir)?;
-    remove_dir_if_present(&retired)
+    rename(&staging, &kept)?;
+    sync_dir(update_dir)
 }
 
 pub async fn stage_this_version(update_dir: &Path, version: &str) -> Result<(), String> {

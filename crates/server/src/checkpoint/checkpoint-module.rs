@@ -103,7 +103,7 @@ mod snapshot_scope_tests;
 #[path = "checkpoint-snapshot-sparse-tests.rs"]
 mod snapshot_sparse_tests;
 #[path = "checkpoint-store.rs"]
-mod store;
+pub(crate) mod store;
 #[cfg(test)]
 #[path = "checkpoint-store-exclude-tests.rs"]
 mod store_exclude_tests;

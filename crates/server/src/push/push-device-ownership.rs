@@ -3,6 +3,7 @@ use std::path::Path;
 use rusqlite::{Connection, OpenFlags, params};
 
 use crate::access::device_store::list_devices;
+use crate::access::private_file::lock_private_shared;
 use crate::op_error::OpError;
 use crate::push::store::StoredSubscription;
 use crate::store::handle::Store;
@@ -15,6 +16,8 @@ pub fn revoke_subscriptions(data_dir: &Path, device: &str) -> Result<usize, Stri
         return Ok(0);
     }
 
+    /* restore swaps the file under the exclusive lock */
+    let _restore = lock_private_shared(&path)?;
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)
         .map_err(|error| format!("cannot revoke phone notifications: {error}"))?;
 

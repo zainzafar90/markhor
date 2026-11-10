@@ -5,11 +5,11 @@ use std::path::{Path, PathBuf};
 use crate::access::private_file::read_private_json;
 use crate::store::lock::lock_data_dir;
 use crate::store::open::DATABASE_FILE;
-use crate::store::restore::restore_locked;
-use crate::update::rollback_keep::{
-    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary, recover_rotation, sync_dir,
-};
+use crate::store::restore::{restore_locked, sync_dir};
+use crate::update::attempt::settle_rotation;
+use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary};
 use crate::update::service::UPDATE_DIR;
+use crate::update::version::built_release;
 
 /* rollback runs as the installed binary */
 fn installed_binary() -> Result<PathBuf, String> {
@@ -51,16 +51,20 @@ fn remove_staged(path: &Path) {
 }
 
 pub fn roll_back(data_dir: &Path) -> Result<String, String> {
-    roll_back_installed(data_dir, &installed_binary()?)
+    roll_back_installed(data_dir, &installed_binary()?, built_release())
 }
 
 /* database first: a newer binary migrates forward */
-pub fn roll_back_installed(data_dir: &Path, installed: &Path) -> Result<String, String> {
+pub fn roll_back_installed(
+    data_dir: &Path,
+    installed: &Path,
+    current: Option<&str>,
+) -> Result<String, String> {
     let held = lock_data_dir(data_dir)
         .map_err(|error| format!("{error}; stop that server before rolling back"))?;
     let update_dir = data_dir.join(UPDATE_DIR);
 
-    recover_rotation(&update_dir)?;
+    settle_rotation(&update_dir, current)?;
 
     let kept_dir = update_dir.join(KEPT_DIR);
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?

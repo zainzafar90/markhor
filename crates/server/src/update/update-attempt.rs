@@ -3,6 +3,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::access::private_file::{read_private_json, write_private_json};
+use crate::update::rollback_keep::{restore_older, retire_older};
 use crate::update::state::Install;
 
 const ATTEMPT_FILE: &str = "attempt.json";
@@ -53,8 +54,20 @@ pub fn remove_leftovers(dir: &Path) {
     }
 }
 
+/* drop the older copy once the update landed */
+pub fn settle_rotation(dir: &Path, current: Option<&str>) -> Result<(), String> {
+    match read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE))? {
+        Some(attempt) if current == Some(attempt.target.as_str()) => retire_older(dir),
+        _ => restore_older(dir),
+    }
+}
+
 /* at startup: the last attempt's outcome */
 pub fn settle(dir: &Path, current: Option<&str>) -> Install {
+    if let Err(error) = settle_rotation(dir, current) {
+        tracing::error!(%error, "cannot settle the saved versions");
+    }
+
     let read = read_private_json::<Attempt>(&dir.join(ATTEMPT_FILE));
 
     remove_leftovers(dir);
