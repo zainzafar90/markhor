@@ -58,9 +58,10 @@ pub async fn list(
     dir: &Path,
     project: &GitlabProject,
     filter: &PrListFilter,
-    limit: usize,
+    per_page: usize,
+    page: usize,
 ) -> Result<Vec<PrListRow>, PrFailure> {
-    rows_of(&read_json(dir, &list_args(project, filter, limit)).await?)
+    rows_of(&read_json(dir, &list_args(project, filter, per_page, page)).await?)
 }
 
 pub async fn view(dir: &Path, project: &GitlabProject, number: u64) -> Result<PrHeader, PrFailure> {

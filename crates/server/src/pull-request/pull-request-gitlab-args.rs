@@ -14,12 +14,25 @@ impl GitlabProject {
     }
 }
 
-pub fn list_args(project: &GitlabProject, filter: &PrListFilter, limit: usize) -> Vec<String> {
+/* gitlab caps a page at 100 */
+pub const LIST_PAGE: usize = 100;
+
+/* page number and skip count */
+pub fn page_of(cursor: usize) -> (usize, usize) {
+    (cursor / LIST_PAGE + 1, cursor % LIST_PAGE)
+}
+
+pub fn list_args(
+    project: &GitlabProject,
+    filter: &PrListFilter,
+    per_page: usize,
+    page: usize,
+) -> Vec<String> {
     let mut args = ["mr", "list", "--repo"].map(str::to_owned).to_vec();
 
     args.push(project.repo_arg());
     args.extend(["-F", "json", "--per-page"].map(str::to_owned));
-    args.push(limit.to_string());
+    args.extend([per_page.to_string(), "--page".to_owned(), page.to_string()]);
 
     match filter.state {
         PrListState::Open => {}
