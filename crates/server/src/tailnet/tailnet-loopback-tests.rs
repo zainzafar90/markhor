@@ -14,29 +14,29 @@ use crate::tailnet::loopback::{Listening, open};
 use crate::tailnet::state::Phase;
 use crate::tailnet::switch::{Serving, settle, switch_off, switch_on};
 
-fn free_port() -> u16 {
+pub(super) fn free_port() -> u16 {
     let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
 
     probe.local_addr().unwrap().port()
 }
 
 /* a tailnet bind, never bound in tests */
-fn tailnet_listen(port: u16) -> SocketAddr {
+pub(super) fn tailnet_listen(port: u16) -> SocketAddr {
     SocketAddr::from(([100, 64, 0, 9], port))
 }
 
-fn loopback(port: u16) -> SocketAddr {
+pub(super) fn loopback(port: u16) -> SocketAddr {
     SocketAddr::from(([127, 0, 0, 1], port))
 }
 
-fn router() -> Router {
+pub(super) fn router() -> Router {
     Router::new().route("/hi", get(|| async { "hi" })).route(
         "/peer",
         get(|ConnectInfo(peer): ConnectInfo<SocketAddr>| async move { peer.to_string() }),
     )
 }
 
-fn serving<'a>(
+pub(super) fn serving<'a>(
     tailscale: &'a Tailscale,
     port: u16,
     shutdown: &watch::Receiver<bool>,
@@ -48,7 +48,7 @@ fn serving<'a>(
     }
 }
 
-async fn status_line(port: u16, path: &str) -> String {
+pub(super) async fn status_line(port: u16, path: &str) -> String {
     let mut stream = TcpStream::connect(loopback(port)).await.unwrap();
     let head = format!(
         "GET {path} HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 127.0.0.1\r\nTailscale-User-Login: owner@x\r\nConnection: close\r\n\r\n"
@@ -64,7 +64,7 @@ async fn status_line(port: u16, path: &str) -> String {
     reply.lines().next().unwrap_or_default().to_owned()
 }
 
-async fn refused(port: u16) -> bool {
+pub(super) async fn refused(port: u16) -> bool {
     for _ in 0..40 {
         if TcpStream::connect(loopback(port)).await.is_err() {
             return true;

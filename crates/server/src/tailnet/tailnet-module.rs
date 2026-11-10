@@ -16,5 +16,8 @@ pub mod state;
 #[path = "tailnet-switch.rs"]
 pub mod switch;
 #[cfg(test)]
+#[path = "tailnet-switch-tests.rs"]
+mod switch_tests;
+#[cfg(test)]
 #[path = "tailnet-tests.rs"]
 mod tests;
