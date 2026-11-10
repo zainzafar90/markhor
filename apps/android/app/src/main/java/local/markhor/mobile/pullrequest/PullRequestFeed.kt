@@ -21,6 +21,10 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
         private set
     var refreshing by mutableStateOf(false)
         private set
+    var moreFailure by mutableStateOf<String?>(null)
+        private set
+
+    private var loadingMore = false
 
     private var generation = 0
 
@@ -30,13 +34,41 @@ class PullRequestFeed(private val model: MarkhorModel, private val server: Serve
         val mine = generation
 
         refreshing = true
-        model.call("pull requests", server) { it.pullRequests(projectId, server.ticket) }.fold(
-            onSuccess = { if (mine == generation) phase = PullRequestPhase.Loaded(it) },
+        model.call("pull requests", server) { it.pullRequests(projectId, null, server.ticket) }.fold(
+            onSuccess = {
+                if (mine == generation) {
+                    moreFailure = null
+                    phase = PullRequestPhase.Loaded(it)
+                }
+            },
             onFailure = { if (mine == generation) phase = PullRequestPhase.Failed(failureText(it)) },
         )
 
         if (mine == generation) {
             refreshing = false
         }
+    }
+
+    /* called when the end shows; one page per call, no timer */
+    suspend fun loadMore() {
+        val loaded = phase as? PullRequestPhase.Loaded ?: return
+        val cursor = loaded.list.nextCursor ?: return
+
+        if (loadingMore) return
+
+        loadingMore = true
+
+        val mine = generation
+
+        model.call("pull requests more", server) { it.pullRequests(projectId, cursor, server.ticket) }.fold(
+            onSuccess = {
+                if (mine == generation) {
+                    moreFailure = null
+                    phase = PullRequestPhase.Loaded(PullRequestList(loaded.list.repo, loaded.list.rows + it.rows, it.nextCursor))
+                }
+            },
+            onFailure = { if (mine == generation) moreFailure = failureText(it) },
+        )
+        loadingMore = false
     }
 }

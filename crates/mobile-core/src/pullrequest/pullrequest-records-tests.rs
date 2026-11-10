@@ -59,6 +59,6 @@ fn a_cursor_means_more_rows_wait() {
     };
     let mapped = PullRequestList::from(list);
 
-    assert!(mapped.has_more);
+    assert_eq!(mapped.next_cursor.as_deref(), Some("30"));
     assert_eq!(mapped.rows.len(), 1);
 }

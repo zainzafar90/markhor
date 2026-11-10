@@ -31,7 +31,8 @@ pub struct PullRequestRow {
 pub struct PullRequestList {
     pub repo: String,
     pub rows: Vec<PullRequestRow>,
-    pub has_more: bool,
+    /* pass back to load the next page */
+    pub next_cursor: Option<String>,
 }
 
 fn state_of(state: PrState) -> PullRequestState {
@@ -75,7 +76,7 @@ impl From<PrList> for PullRequestList {
     fn from(list: PrList) -> Self {
         Self {
             repo: list.repo,
-            has_more: list.next_cursor.is_some(),
+            next_cursor: list.next_cursor,
             rows: list.rows.into_iter().map(Into::into).collect(),
         }
     }

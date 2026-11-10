@@ -9,11 +9,13 @@ final class PullRequestListModel: ObservableObject {
     }
 
     @Published private(set) var phase = Phase.loading
+    @Published private(set) var moreFailure: String?
     private let model: AppModel
     private let serverId: String
     private let ticket: String?
     private let projectId: String
     private var generation = 0
+    private var loadingMore = false
 
     let projectName: String
 
@@ -33,12 +35,13 @@ final class PullRequestListModel: ObservableObject {
 
         do {
             let client = try model.client(for: serverId, ticket: ticket)
-            let list = try await client.pullRequests(projectId: projectId, ticket: ticket)
+            let list = try await client.pullRequests(projectId: projectId, cursor: nil, ticket: ticket)
 
             guard mine == generation else {
                 return
             }
 
+            moreFailure = nil
             phase = .loaded(list)
         } catch {
             guard mine == generation else {
@@ -47,6 +50,37 @@ final class PullRequestListModel: ObservableObject {
 
             CoreLog.failed("pull-requests", error)
             phase = .failed(userMessage(for: error))
+        }
+    }
+
+    /* called when the end shows; one page per call, no timer */
+    func loadMore() async {
+        guard case .loaded(let list) = phase, let cursor = list.nextCursor, !loadingMore else {
+            return
+        }
+
+        loadingMore = true
+        defer { loadingMore = false }
+
+        let mine = generation
+
+        do {
+            let client = try model.client(for: serverId, ticket: ticket)
+            let next = try await client.pullRequests(projectId: projectId, cursor: cursor, ticket: ticket)
+
+            guard mine == generation else {
+                return
+            }
+
+            moreFailure = nil
+            phase = .loaded(PullRequestList(repo: list.repo, rows: list.rows + next.rows, nextCursor: next.nextCursor))
+        } catch {
+            guard mine == generation else {
+                return
+            }
+
+            CoreLog.failed("pull-requests-more", error)
+            moreFailure = userMessage(for: error)
         }
     }
 }

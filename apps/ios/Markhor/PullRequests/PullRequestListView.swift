@@ -53,10 +53,24 @@ struct PullRequestListView: View {
                     PullRequestRowView(row: row) { open(row) }
                     RowDivider()
                 }
-                if list.hasMore {
-                    note("Showing the first pull requests. Open the rest on GitHub.")
+                if list.nextCursor != nil {
+                    moreFooter
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var moreFooter: some View {
+        if let failure = model.moreFailure {
+            Button {
+                Task { await model.loadMore() }
+            } label: {
+                note("\(failure) Tap to try again.").foregroundStyle(Color.r4(\.failed))
+            }
+            .buttonStyle(.plain)
+        } else {
+            note("Loading more").task { await model.loadMore() }
         }
     }
 

@@ -3,6 +3,7 @@ package local.markhor.mobile.pullrequest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.chat.ChatUriHandler
 import local.markhor.mobile.core.PullRequestRow
@@ -53,15 +55,16 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
 
         PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = { scope.launch { feed.load() } }, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp).verticalScroll(rememberScrollState())) {
-                PullRequestBody(feed.phase) { links.openUri(it.url) }
+                PullRequestBody(feed, scope) { links.openUri(it.url) }
             }
         }
     }
 }
 
 @Composable
-private fun PullRequestBody(phase: PullRequestPhase, open: (PullRequestRow) -> Unit) {
+private fun PullRequestBody(feed: PullRequestFeed, scope: CoroutineScope, open: (PullRequestRow) -> Unit) {
     val colors = Design.colors
+    val phase = feed.phase
 
     when (phase) {
         PullRequestPhase.Loading -> Note("Loading pull requests", colors.muted)
@@ -78,11 +81,26 @@ private fun PullRequestBody(phase: PullRequestPhase, open: (PullRequestRow) -> U
                 Hairline()
             }
 
-            if (phase.list.hasMore) {
-                Note("Showing the first pull requests. Open the rest on GitHub.", colors.muted)
+            if (phase.list.nextCursor != null) {
+                MoreFooter(feed, scope)
             }
         }
     }
+}
+
+@Composable
+private fun MoreFooter(feed: PullRequestFeed, scope: CoroutineScope) {
+    val failure = feed.moreFailure
+
+    if (failure != null) {
+        Box(Modifier.clickable(role = Role.Button) { scope.launch { feed.loadMore() } }) {
+            Note("$failure Tap to try again.", Design.colors.failed)
+        }
+        return
+    }
+
+    LaunchedEffect(feed.phase) { feed.loadMore() }
+    Note("Loading more", Design.colors.muted)
 }
 
 @Composable
