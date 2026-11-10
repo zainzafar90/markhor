@@ -1,3 +1,4 @@
+import { captureActionItem } from "./capture/palette-capture-action.ts";
 import { chatActionItems } from "./palette-chat-actions.ts";
 import { SETTINGS_ROWS } from "../settings/registry/settings-registry.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
@@ -14,6 +15,7 @@ export type ActionState = {
   panel: PanelAvailability;
   canReopen?: boolean;
   sideOpen?: boolean;
+  canCapture?: boolean;
   newChatKeys: string;
   projectSearchKeys: string;
   panelKeys?: PanelKeys;
@@ -178,6 +180,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     ...chatActionItems(chatOpen, state.canReopen === true, state.sideOpen === true),
+    ...(state.canCapture === true ? [captureActionItem(chatOpen)] : []),
     ...panelTabItems(state.panel, state.panelKeys),
     paletteItem(
       "action:toggle-panel",

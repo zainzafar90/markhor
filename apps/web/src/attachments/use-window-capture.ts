@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { captureWindow, windowCaptureSupported } from "./window-capture.ts";
+import { onWindowCaptureRequest } from "./capture/window-capture-request.ts";
 import { isCaptureCancel } from "./window-capture-rules.ts";
 
 export type WindowCapture = { supported: boolean; busy: boolean; capture(): void };
@@ -14,6 +15,10 @@ export function useWindowCapture(
   const [busy, setBusy] = useState(false);
 
   async function run(): Promise<void> {
+    if (busy) {
+      return;
+    }
+
     setBusy(true);
 
     try {
@@ -27,6 +32,13 @@ export function useWindowCapture(
       setBusy(false);
     }
   }
+
+  const latest = useRef(run);
+
+  useEffect(() => {
+    latest.current = run;
+  });
+  useEffect(() => onWindowCaptureRequest(() => void latest.current()), []);
 
   return { supported, busy, capture: () => void run() };
 }

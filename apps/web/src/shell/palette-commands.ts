@@ -1,14 +1,13 @@
+import { windowCaptureSupported } from "../attachments/window-capture.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { compactChat } from "../context/compact-chat.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
-import { clickFindButton } from "../find/find-button.ts";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
-import { clickShareButton } from "../share/share-open.ts";
-import { clickMoveButton } from "../transfer/transfer-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
 import type { PaletteInputs } from "./palette-inputs.ts";
+import { runChatClick } from "./palette-click/palette-chat-clicks.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
 import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
 import type { PanelTab } from "./panel-memory.ts";
@@ -43,6 +42,7 @@ export function paletteActionState(
     panel,
     canReopen: inputs.canReopen,
     sideOpen: sideChat.get() !== null,
+    canCapture: windowCaptureSupported(),
     ...keys,
     chat,
   };
@@ -134,16 +134,11 @@ export function paletteCommands(
           openAgentPicker();
           return;
         }
-        case "find-in-chat": {
-          clickFindButton();
-          return;
-        }
-        case "share-chat": {
-          clickShareButton();
-          return;
-        }
-        case "move-chat": {
-          clickMoveButton();
+        case "find-in-chat":
+        case "share-chat":
+        case "move-chat":
+        case "capture-window": {
+          runChatClick(action);
           return;
         }
         case "project-search": {

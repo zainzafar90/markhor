@@ -31,6 +31,7 @@ export type ActionId =
   | "find-in-chat"
   | "share-chat"
   | "move-chat"
+  | "capture-window"
   | "project-search"
   | "close-side-chat";
 
