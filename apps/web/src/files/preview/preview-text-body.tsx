@@ -5,6 +5,7 @@ import { FileBody } from "../file-viewer-body.tsx";
 import type { ViewerKind } from "../file-viewer-kind.ts";
 import { FileMarkdownView } from "../file-viewer-markdown.tsx";
 import { FileCsvView } from "./preview-csv-view.tsx";
+import { FileHtmlView } from "./preview-html-view.tsx";
 import { FileNotebookView } from "./preview-notebook-view.tsx";
 
 export function FileTextBody(props: {
@@ -19,6 +20,10 @@ export function FileTextBody(props: {
 
   if (!props.source && kind === "markdown") {
     return <FileMarkdownView conversationId={props.conversationId} file={file} />;
+  }
+
+  if (!props.source && kind === "html") {
+    return <FileHtmlView file={file} />;
   }
 
   if (!props.source && kind === "csv") {

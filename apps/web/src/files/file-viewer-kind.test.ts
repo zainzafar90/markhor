@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { resolveFileRef } from "../file-links/file-link-scan.ts";
-import { folderIndex, viewerKind } from "./file-viewer-kind.ts";
+import { folderIndex, hasSourceToggle, viewerKind } from "./file-viewer-kind.ts";
 
 test("image names open as images, whatever their case", () => {
   for (const path of ["a.png", "b/C.JPG", "d.jpeg", "e.gif", "f.webp", "g.avif", "h.svg"]) {
@@ -55,4 +55,10 @@ test("a markdown file at the root sees every file by its listed name", () => {
 
   assert.equal(resolveFileRef("docs/a.md", index)?.path, "docs/a.md");
   assert.equal(index.rootPrefix, "/repo/");
+});
+
+test("html and htm open as html with a source toggle", () => {
+  assert.equal(viewerKind("a/index.html"), "html");
+  assert.equal(viewerKind("a/old.HTM"), "html");
+  assert.ok(hasSourceToggle("html"));
 });

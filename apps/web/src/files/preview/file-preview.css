@@ -88,3 +88,19 @@
 .file-preview-audio {
   width: 100%;
 }
+
+.file-html-scripts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.file-html-frame {
+  width: 100%;
+  height: min(70dvh, 720px);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
