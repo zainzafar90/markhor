@@ -1,81 +1,9 @@
-use std::io::Read;
-use std::path::Path;
-use std::time::{Duration, Instant};
-
 use markhor_contract::session_lines::LINE_CAP;
-use rusqlite::{Connection, OpenFlags, params};
+use rusqlite::{Connection, params};
 
-/* a live OpenCode may hold the write lock */
-const BUSY: Duration = Duration::from_secs(2);
-/* under the server's read timeout */
-const DEADLINE: Duration = Duration::from_secs(8);
-const PROGRESS_STEP: i32 = 1000;
 const TITLE_CHARS: usize = 256;
 
-fn sidecar(path: &Path, suffix: &str) -> std::path::PathBuf {
-    let mut name = path.as_os_str().to_owned();
-
-    name.push(suffix);
-
-    name.into()
-}
-
-#[derive(Debug)]
-pub enum OpenError {
-    Sqlite(rusqlite::Error),
-    /* reading would create sidecars beside OpenCode's store */
-    WalNeedsSidecars,
-}
-
-impl std::fmt::Display for OpenError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Sqlite(error) => error.fmt(f),
-            Self::WalNeedsSidecars => f.write_str("the store is in WAL mode without sidecars"),
-        }
-    }
-}
-
-impl From<rusqlite::Error> for OpenError {
-    fn from(error: rusqlite::Error) -> Self {
-        Self::Sqlite(error)
-    }
-}
-
-/* header byte 18 is 2 in WAL mode */
-fn is_wal_mode(path: &Path) -> std::io::Result<bool> {
-    let mut header = [0u8; 20];
-
-    std::fs::File::open(path)?.read_exact(&mut header)?;
-
-    Ok(header[18] == 2)
-}
-
-/* read-only, never creates or writes beside OpenCode's files */
-pub fn open_read_only(path: &Path) -> Result<Connection, OpenError> {
-    let wal = sidecar(path, "-wal").exists();
-    let shm = sidecar(path, "-shm").exists();
-    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-
-    /* normal locking, no immutable bypass */
-    let conn = match (wal, shm) {
-        (true, true) => Connection::open_with_flags(path, flags)?,
-        (false, false)
-            if is_wal_mode(path).map_err(|_| rusqlite::Error::InvalidPath(path.to_owned()))? =>
-        {
-            return Err(OpenError::WalNeedsSidecars);
-        }
-        (false, false) => Connection::open_with_flags(path, flags)?,
-        _ => return Err(rusqlite::Error::InvalidPath(path.to_owned()).into()),
-    };
-    let deadline = Instant::now() + DEADLINE;
-
-    conn.busy_timeout(BUSY)?;
-    conn.pragma_update(None, "query_only", true)?;
-    conn.progress_handler(PROGRESS_STEP, Some(move || Instant::now() >= deadline));
-
-    Ok(conn)
-}
+pub use crate::session_open::{OpenError, open_read_only};
 
 /* oversized ids and paths are skipped, not truncated */
 const BOUNDED: &str = "length(CAST(id AS BLOB)) <= 128 AND length(CAST(directory AS BLOB)) <= 4096";
