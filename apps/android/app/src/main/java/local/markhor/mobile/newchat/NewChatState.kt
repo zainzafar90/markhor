@@ -51,6 +51,7 @@ class NewChatState {
     var lostServer by mutableStateOf<String?>(null)
     var baseNote by mutableStateOf<BaseNote?>(null)
     val picks = NewChatPicks()
+    val files = NewChatFiles()
 
     val several: Boolean get() = groups.size > 1
 
@@ -60,7 +61,7 @@ class NewChatState {
 
     val chip: String get() = chipTitle(project?.name, group?.name, several)
 
-    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && (agent != AgentKind.ACP || acpAgent != null) && text.isNotBlank() && lostServer == null
+    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && (agent != AgentKind.ACP || acpAgent != null) && (text.isNotBlank() || files.readyIds.isNotEmpty()) && !files.uploading && lostServer == null
 
     val modelsScope: List<Any?> get() = listOf(server.serverId, agent, acpAgent, projectId)
 
@@ -116,7 +117,7 @@ class NewChatState {
         return held
     }
 
-    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text, picks.modelId, picks.branch, acpAgent) }
+    fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text, picks.modelId, picks.branch, acpAgent, files.readyIds) }
 
     /* the first online server opens the sheet */
     fun loaded(found: List<ServerProjects>, first: ServerBinding, offered: List<AgentOption>, acp: List<AcpAgentOption> = emptyList()) {

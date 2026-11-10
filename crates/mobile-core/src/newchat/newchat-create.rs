@@ -143,14 +143,7 @@ impl Session {
         }
 
         let key = input.key(&facts.pairing_id);
-        let (chat, command) = match self.saved_ids(&facts, &key) {
-            Some(ids) => ids,
-            None => self
-                .new_chat
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .ids_for(&key),
-        };
+        let (chat, command) = self.new_chat_ids(&facts, &input, &key)?;
         let record = self.save_intent(&input, (chat, command), &facts)?;
 
         if let Err(fail) = self.run_create(&record, facts.pairing_gen).await {

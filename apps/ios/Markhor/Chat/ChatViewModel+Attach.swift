@@ -5,7 +5,7 @@ extension ChatViewModel {
         for item in items {
             Task { @MainActor in
                 do {
-                    let id = try await BackgroundWork.run("upload") { [core] in try await upload(item, core: core) }
+                    let id = try await BackgroundWork.run("upload") { [core] in try await uploadPicked(item, core: core) }
 
                     let target = current
 
@@ -24,13 +24,13 @@ extension ChatViewModel {
         refreshComposer()
         run("remove-attachment") { [core] in try await core.removeAttachment(id) }
     }
+}
 
-    private func upload(_ item: ComposerPickedItem, core: ChatCore) async throws -> String {
-        switch item {
-        case .bytes(let data, let name, let mime):
-            try await core.upload(bytes: data, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(data: data) : nil)
-        case .file(let url, let name, let mime):
-            try await core.upload(path: url.path, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(url: url) : nil)
-        }
+func uploadPicked(_ item: ComposerPickedItem, core: ChatCore) async throws -> String {
+    switch item {
+    case .bytes(let data, let name, let mime):
+        try await core.upload(bytes: data, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(data: data) : nil)
+    case .file(let url, let name, let mime):
+        try await core.upload(path: url.path, name: name, mime: mime, thumbnail: mime.hasPrefix("image/") ? ComposerThumbnail.jpeg(url: url) : nil)
     }
 }

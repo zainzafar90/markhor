@@ -22,6 +22,11 @@ pub mod newchat_demo;
 mod newchat_discard_archive_tests;
 #[path = "newchat-early-models.rs"]
 mod newchat_early_models;
+#[path = "newchat-files.rs"]
+pub mod newchat_files;
+#[cfg(test)]
+#[path = "newchat-files-tests.rs"]
+mod newchat_files_tests;
 #[path = "newchat-folders.rs"]
 pub mod newchat_folders;
 #[cfg(test)]

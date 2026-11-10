@@ -1,0 +1,41 @@
+package local.markhor.mobile.newchat
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.setValue
+import local.markhor.mobile.composer.Staged
+
+/* files added before the first message; they live in the made chat */
+class NewChatFiles {
+    val staged = mutableStateListOf<Staged>()
+
+    /* the chat the files were uploaded into */
+    var home: String? = null
+
+    val readyIds: List<String> get() = staged.mapNotNull { it.id }
+
+    val uploading: Boolean get() = staged.any { it.id == null && !it.failed }
+
+    fun stage(item: Staged) {
+        staged.add(item)
+    }
+
+    /* the problem text, when the upload failed */
+    fun finish(localId: Long, result: Result<String>): Throwable? {
+        val at = staged.indexOfFirst { it.localId == localId }
+
+        if (at < 0) {
+            return null
+        }
+
+        result
+            .onSuccess { staged[at] = staged[at].copy(id = it) }
+            .onFailure { staged[at] = staged[at].copy(failed = true) }
+
+        return result.exceptionOrNull()
+    }
+
+    fun remove(item: Staged) {
+        staged.remove(item)
+    }
+}
