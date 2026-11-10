@@ -62,6 +62,11 @@ pub fn remove_dir_if_present(path: &Path) -> Result<(), String> {
     }
 }
 
+fn present(path: &Path) -> Result<bool, String> {
+    path.try_exists()
+        .map_err(|error| format!("cannot stat {}: {error}", path.display()))
+}
+
 fn rename(from: &Path, to: &Path) -> Result<(), String> {
     fs::rename(from, to).map_err(|error| {
         format!(
@@ -70,6 +75,12 @@ fn rename(from: &Path, to: &Path) -> Result<(), String> {
             to.display()
         )
     })
+}
+
+pub fn sync_dir(path: &Path) -> Result<(), String> {
+    File::open(path)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|error| format!("cannot sync {}: {error}", path.display()))
 }
 
 fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
@@ -82,6 +93,19 @@ fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     write_private_json(&staging.join(KEPT_RECORD), kept)
 }
 
+/* a crash between promote's renames */
+pub fn recover_rotation(update_dir: &Path) -> Result<(), String> {
+    let kept = update_dir.join(KEPT_DIR);
+    let retired = update_dir.join(RETIRED_DIR);
+
+    if !present(&kept)? && present(&retired)? {
+        rename(&retired, &kept)?;
+        sync_dir(update_dir)?;
+    }
+
+    discard_staged(update_dir)
+}
+
 pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
     remove_dir_if_present(&update_dir.join(STAGING_DIR))
 }
@@ -90,7 +114,7 @@ pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
 pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
     let staging = update_dir.join(STAGING_DIR);
 
-    remove_dir_if_present(&staging)?;
+    recover_rotation(update_dir)?;
 
     if let Err(error) = fill(&staging, data_dir, kept) {
         if let Err(cleanup) = remove_dir_if_present(&staging) {
@@ -110,11 +134,13 @@ pub fn promote_kept(update_dir: &Path) -> Result<(), String> {
 
     remove_dir_if_present(&retired)?;
 
-    if kept.exists() {
+    if present(&kept)? {
         rename(&kept, &retired)?;
     }
 
     rename(&update_dir.join(STAGING_DIR), &kept)?;
+    sync_dir(&kept)?;
+    sync_dir(update_dir)?;
     remove_dir_if_present(&retired)
 }
 

@@ -6,7 +6,9 @@ use crate::access::private_file::read_private_json;
 use crate::store::lock::lock_data_dir;
 use crate::store::open::DATABASE_FILE;
 use crate::store::restore::restore_locked;
-use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary};
+use crate::update::rollback_keep::{
+    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary, recover_rotation, sync_dir,
+};
 use crate::update::service::UPDATE_DIR;
 
 /* rollback runs as the installed binary */
@@ -56,7 +58,11 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
 pub fn roll_back_installed(data_dir: &Path, installed: &Path) -> Result<String, String> {
     let held = lock_data_dir(data_dir)
         .map_err(|error| format!("{error}; stop that server before rolling back"))?;
-    let kept_dir = data_dir.join(UPDATE_DIR).join(KEPT_DIR);
+    let update_dir = data_dir.join(UPDATE_DIR);
+
+    recover_rotation(&update_dir)?;
+
+    let kept_dir = update_dir.join(KEPT_DIR);
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?
         .ok_or("no previous version is kept; nothing to roll back")?;
 
@@ -85,6 +91,12 @@ pub fn roll_back_installed(data_dir: &Path, installed: &Path) -> Result<String, 
             installed.display()
         ));
     }
+
+    let binary_dir = installed
+        .parent()
+        .ok_or("the installed markhor has no folder")?;
+
+    sync_dir(binary_dir)?;
 
     let previous = restored.previous.map_or_else(
         || "there was no current database".to_owned(),
