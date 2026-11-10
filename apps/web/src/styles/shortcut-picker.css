@@ -1,6 +1,6 @@
 .shortcut-picker {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr minmax(72px, auto) minmax(72px, auto) 3rem;
   align-items: center;
   gap: var(--space-1) var(--space-2);
 }
@@ -53,6 +53,7 @@
 }
 
 .shortcut-reset {
+  grid-column: 4;
   border: 0;
   background: transparent;
   color: var(--text-muted);
