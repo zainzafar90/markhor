@@ -10,7 +10,6 @@ import {
 import type { SettingRow } from "./settings-row-spec.ts";
 import type { SettingsSectionId } from "../page/settings-sections.ts";
 
-/* add a row to its section's file; nothing else */
 export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...GENERAL_ROWS,
   ...APPEARANCE_ROWS,

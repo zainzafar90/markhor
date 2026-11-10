@@ -10,7 +10,6 @@ export const toolDisplaySetting = createEnumSetting("markhor.tool-display", TOOL
 
 type Lookup = { get(blockId: string): Block | undefined };
 
-/* plans and failures always show; running calls hide only in hide-all */
 function hidden(block: Block | undefined, mode: ToolDisplay): boolean {
   if (block?.kind !== "tool" || isPlanBlock(block) || block.is_error === true) {
     return false;

@@ -1,6 +1,5 @@
 import { useState, type ReactElement } from "react";
 
-/* commits on blur or Enter; bad text snaps back */
 export function FontSizeField(props: {
   label: string;
   value: number;

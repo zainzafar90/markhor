@@ -7,7 +7,6 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
-/* the row to scroll to once its section shows */
 export function aimAtRow(anchor: string): void {
   aimed = anchor;
   notify();
@@ -23,7 +22,6 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/* true once per aim, for the matching row only */
 export function takeRowAim(anchor: string): boolean {
   if (aimed !== anchor) {
     return false;
@@ -36,7 +34,6 @@ export function takeRowAim(anchor: string): boolean {
 
 export const ROW_ID_PREFIX = "setting-";
 
-/* scrolls the row into view and flags it for the highlight */
 export function useRowAim(anchor: string, row: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     function reveal(): void {

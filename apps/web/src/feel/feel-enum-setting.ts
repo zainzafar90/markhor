@@ -12,7 +12,6 @@ export type EnumSetting<T extends string> = {
   use(): T;
 };
 
-/* one device value out of a fixed list; unknown reads as the fallback */
 export function createEnumSetting<T extends string>(
   key: string,
   values: readonly T[],

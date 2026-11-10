@@ -92,7 +92,7 @@ function slashAt(text: string, caret: number): ComposerTrigger | null {
   };
 }
 
-/* "$name" at a word start; "a$b" and "$5.00" are not skills */
+/* "a$b" and "$5.00" are not skills */
 function skillAt(text: string, caret: number): ComposerTrigger | null {
   let start = caret;
 

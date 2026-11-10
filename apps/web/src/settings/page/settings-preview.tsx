@@ -10,7 +10,6 @@ const SAMPLE = [
   "```",
 ].join("\n");
 
-/* the real reply renderer, so theme and type changes show as they happen */
 export function SettingsPreview(): ReactElement {
   return (
     <section className="settings-preview" aria-label="Preview">

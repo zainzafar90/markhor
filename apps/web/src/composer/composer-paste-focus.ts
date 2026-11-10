@@ -2,7 +2,6 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { transferFiles } from "../attachments/attachment-intake.ts";
 
-/* fields, dialogs and the terminal keep their own pastes */
 const OWNS_PASTE =
   "input, textarea, select, [contenteditable], dialog, [role='dialog'], [aria-modal='true'], .xterm, [data-terminal]";
 
@@ -24,7 +23,6 @@ function insertAtCaret(box: HTMLTextAreaElement, text: string): void {
   }
 }
 
-/* one listener; a paste on bare page goes to the composer */
 export function usePasteToFocus(
   input: RefObject<HTMLTextAreaElement | null>,
   onFiles: (files: readonly File[]) => void,

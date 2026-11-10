@@ -38,7 +38,7 @@ export type KeyContext = Chords & {
   menuShown: boolean;
   /* a run is active; absent counts as idle */
   running?: boolean;
-  /* absent counts as Enter; mod-enter leaves plain Enter a newline */
+  /* absent counts as Enter */
   sendKey?: SendKey;
   /* asked lazily: it measures the caret */
   canRecall(direction: "back" | "forward"): boolean;

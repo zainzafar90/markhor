@@ -10,7 +10,6 @@ export const panelMotionSetting = createEnumSetting(
   "normal",
 );
 
-/* before first paint; the css scales the motion tokens */
 export function applyPanelMotion(root: Pick<Element, "setAttribute">): void {
   root.setAttribute("data-panel-motion", panelMotionSetting.get());
   panelMotionSetting.subscribe(() =>

@@ -16,7 +16,6 @@ type EnterKey = {
   isComposing: boolean;
 };
 
-/* send, menu and IME keep Enter; only a newline key continues */
 export function continuesList(event: EnterKey): boolean {
   return (
     event.key === "Enter" &&

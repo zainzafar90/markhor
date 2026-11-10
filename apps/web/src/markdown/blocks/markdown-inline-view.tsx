@@ -34,7 +34,6 @@ function ExternalLink(props: { href: string; children: ReactNode }): ReactElemen
   );
 }
 
-/* plain click opens in app; modified clicks keep the browser's */
 function ChatLink(props: { id: string; children: ReactNode }): ReactElement {
   function onClick(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {

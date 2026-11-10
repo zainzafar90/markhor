@@ -100,7 +100,6 @@ function menuTitle(trigger: ComposerTrigger | null): string {
   return trigger?.kind === "skill" ? "Skills" : "Commands";
 }
 
-/* one menu for /, $ and @; input focused */
 export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const { draft } = inputs;
   const trigger = draft.trigger;

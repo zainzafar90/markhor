@@ -12,7 +12,6 @@ const BACKOFF = [1, 0.75, 0.5, 0.25, 0];
 
 export type ContrastChanges = Partial<Record<ThemeRole, string>>;
 
-/* -0.5 at 50%, 0 at 100%, 1 at 200% */
 export function contrastShift(level: number): number {
   const clamped = Math.min(MAX_CONTRAST_LEVEL, Math.max(MIN_CONTRAST_LEVEL, level));
 
@@ -27,7 +26,7 @@ function target(colors: ThemeColors, scheme: ThemeScheme, shift: number): string
   return scheme === "dark" ? "#ffffff" : "#000000";
 }
 
-/* a text colour may never fall under the pair floor it already met */
+/* never drop below an already-met floor */
 function holdsFloor(colors: ThemeColors, role: ThemeRole, candidate: string): boolean {
   return TEXT_PAIRS.filter((pair) => pair.fg === role).every((pair) => {
     const before = contrastRatio(colors[role], colors[pair.bg]) ?? 0;
@@ -57,7 +56,6 @@ function shifted(
   return colors[role];
 }
 
-/* only text and border roles move; the rest keep the theme's pairs */
 export function adjustContrast(
   colors: ThemeColors,
   scheme: ThemeScheme,

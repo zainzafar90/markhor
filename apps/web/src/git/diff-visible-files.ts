@@ -1,6 +1,5 @@
 import { isTestFile } from "./diff-test-file.ts";
 
-/* the jump target stays even when it is a test */
 export function visibleFiles<F extends { path: string }>(
   files: readonly F[],
   hideTests: boolean,

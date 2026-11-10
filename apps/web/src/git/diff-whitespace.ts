@@ -6,7 +6,7 @@ function squeeze(text: string): string {
   return text.replaceAll(/\s+/g, "");
 }
 
-/* same length as input so line indexes stay valid */
+/* same length keeps line indexes valid */
 export function ignoreWhitespace(lines: readonly PatchLine[]): WhitespaceView {
   const out = [...lines];
   const hidden = new Set<number>();

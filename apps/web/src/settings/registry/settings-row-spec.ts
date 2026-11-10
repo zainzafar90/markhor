@@ -20,7 +20,6 @@ export function rowAnchor(label: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/* one line per row; label must equal the row's title */
 export function settingRow(
   section: SettingsSectionId,
   label: string,

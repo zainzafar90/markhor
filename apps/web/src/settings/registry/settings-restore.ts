@@ -1,6 +1,6 @@
 import type { SettingRow } from "./settings-row-spec.ts";
 
-/* labels that would not reset; one failure never stops the rest */
+/* one failure never stops the rest */
 export async function restoreRows(rows: readonly SettingRow[]): Promise<string[]> {
   const failed: string[] = [];
 

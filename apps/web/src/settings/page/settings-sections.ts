@@ -14,7 +14,6 @@ export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
 type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/* nav order; every section sits in exactly one group */
 export const SETTINGS_GROUPS: readonly {
   heading: string;
   sections: readonly SettingsSectionId[];

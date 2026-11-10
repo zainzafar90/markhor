@@ -42,7 +42,6 @@ export function applyContrast(target: ThemeTarget, applied: AppliedTheme): void 
   }
 }
 
-/* system theme flips with the device; inline roles must follow */
 export function watchSchemeForContrast(reapply: () => void): void {
   window.matchMedia(DARK_QUERY).addEventListener("change", reapply);
 }

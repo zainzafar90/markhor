@@ -2,7 +2,6 @@ export type ListEdit = { text: string; caret: number };
 
 const ITEM = /^([ \t]*)(?:([-*])|(\d{1,9})\.)( \[[ xX]\])? /;
 
-/* Enter at the end of a list item: next marker, or end the list */
 export function continueList(text: string, start: number, end: number): ListEdit | null {
   if (start !== end) {
     return null;

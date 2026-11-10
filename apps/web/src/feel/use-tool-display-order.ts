@@ -5,7 +5,6 @@ import { sameIds, toolDisplaySetting, visibleOrder } from "./feel-tool-display.t
 
 const NEVER = (): (() => void) => () => undefined;
 
-/* block order minus the tool rows the device chose to hide */
 export function useToolDisplayOrder(
   store: TranscriptStore,
   order: readonly string[],
