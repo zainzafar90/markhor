@@ -8,8 +8,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::failure_error;
-use crate::pull_request::failure::failure;
-use crate::pull_request::gitlab_read::{list, view};
+use crate::pull_request::gitlab_read::{checks, conversation, files, list, view};
 use crate::pull_request::list::fetch_limit;
 
 /* message_of names gh, so glab gets its own */
@@ -51,7 +50,7 @@ pub async fn gitlab_list(
     })
 }
 
-/* header only, sections unread */
+/* sections fail alone */
 pub async fn gitlab_detail(
     env: EnvironmentId,
     dir: &Path,
@@ -61,13 +60,24 @@ pub async fn gitlab_detail(
     let header = view(dir, project, number)
         .await
         .map_err(|failed| glab_error(env, failed))?;
-    let unread = || failure(PrFailureClass::GhUnreachable);
+    let (checks, conversation, files) = tokio::join!(
+        checks(dir, project, number, &header.head_sha),
+        conversation(dir, project, &header),
+        files(dir, project, &header),
+    );
 
     Ok(PrDetail {
         environment_id: env,
+        checks: section(checks),
+        conversation: section(conversation),
+        files: section(files),
         header,
-        checks: PrSection::Failed(unread()),
-        conversation: PrSection::Failed(unread()),
-        files: PrSection::Failed(unread()),
     })
+}
+
+fn section<T>(read: Result<T, PrFailure>) -> PrSection<T> {
+    match read {
+        Ok(value) => PrSection::Ready(value),
+        Err(failed) => PrSection::Failed(failed),
+    }
 }
