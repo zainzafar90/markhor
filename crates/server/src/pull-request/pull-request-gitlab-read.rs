@@ -91,7 +91,12 @@ pub async fn conversation(
     };
     let (talk, reviews) = tokio::join!(talk, approvals(dir, project, header.number));
     let mut talk = talk?;
-    let reviews = reviews?;
+    /* approvals may be off; comments must survive */
+    let reviews = reviews.unwrap_or_else(|failed| {
+        tracing::warn!(number = header.number, class = ?failed.class, "gitlab approvals unread");
+
+        Vec::new()
+    });
 
     talk.reviews_cut = PrCut {
         shown: u32::try_from(reviews.len()).unwrap_or(u32::MAX),
