@@ -1,3 +1,4 @@
+import type { SendKey } from "../feel/feel-send-key.ts";
 import { slotAction, type Bindings } from "../shortcuts/shortcut-actions.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { combosOf, matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
@@ -37,6 +38,8 @@ export type KeyContext = Chords & {
   menuShown: boolean;
   /* a run is active; absent counts as idle */
   running?: boolean;
+  /* absent counts as Enter; mod-enter leaves plain Enter a newline */
+  sendKey?: SendKey;
   /* asked lazily: it measures the caret */
   canRecall(direction: "back" | "forward"): boolean;
 };
@@ -162,7 +165,7 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     return "none";
   }
 
-  if (input.key === "Enter" && !input.shift) {
+  if (input.key === "Enter" && !input.shift && context.sendKey !== "mod-enter") {
     return "send";
   }
 

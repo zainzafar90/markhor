@@ -22,6 +22,7 @@ import { isFocused, RowBody } from "./transcript-row-body.tsx";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
 import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
+import { useToolDisplayOrder } from "../../feel/use-tool-display-order.ts";
 import { useGroupSlots, useTranscriptRows, useTurnFolds } from "../fold/use-transcript-rows.ts";
 import { useRewoundFold } from "../fold/use-rewound-fold.ts";
 import { useRunCommand } from "../tool/use-run-command.ts";
@@ -92,7 +93,7 @@ export function TranscriptView(props: {
   trailing?: ReactNode;
 }): ReactElement {
   const { store, find } = props;
-  const order = useBlockOrder(store);
+  const order = useToolDisplayOrder(store, useBlockOrder(store));
   const phase = useTranscriptPhase(store);
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;

@@ -47,3 +47,20 @@ test("older days show day and month, and the year only when it differs", () => {
 test("an unreadable time gives no label rather than a wrong one", () => {
   assert.equal(messageTime("not a time", NOW.getTime(), "en-GB"), null);
 });
+
+function labelIn(sent: Date, format: "12h" | "24h"): string | null {
+  return messageTime(sent.toISOString(), NOW.getTime(), "en-US", format);
+}
+
+test("12 and 24 hour formats skip the relative words", () => {
+  assert.equal(labelIn(at(2026, 10, 25, 14, 29, 30), "12h"), "02:29 PM");
+  assert.equal(labelIn(at(2026, 10, 25, 14, 29, 30), "24h"), "14:29");
+});
+
+test("24 hour keeps midnight as 00", () => {
+  assert.equal(labelIn(at(2026, 10, 25, 0, 5, 0), "24h"), "00:05");
+});
+
+test("yesterday takes the chosen clock", () => {
+  assert.equal(labelIn(at(2026, 10, 24, 21, 3, 0), "12h"), "Yesterday 09:03 PM");
+});
