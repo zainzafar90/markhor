@@ -83,3 +83,23 @@ async fn a_corrupt_or_open_approvals_file_fails_closed() {
     );
     assert!(!std::path::Path::new(&root).join("ran").exists());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_held_approvals_lock_fails_closed_within_the_budget() {
+    let (dir, root, op) = project(OP_ENV, "touch ran; printf x");
+    let file = data(&dir).join("project-env-approvals.json");
+    let held = crate::access::private_file::lock_private(&file).unwrap();
+    let data_dir = data(&dir);
+    let started = std::time::Instant::now();
+    let lookup =
+        tokio::spawn(async move { project_env_with(&root, Some(&data_dir), &op, WAIT).await });
+    let looked = tokio::time::timeout(WAIT, lookup).await;
+
+    drop(held);
+
+    let error = looked.expect("lookup hung").unwrap().unwrap_err();
+
+    assert!(error.to_string().contains("stayed locked"), "{error}");
+    assert!(started.elapsed() < WAIT);
+    assert!(!dir.path().join("ran").exists());
+}

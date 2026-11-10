@@ -1,7 +1,8 @@
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -63,12 +64,49 @@ pub fn lock_private_shared(path: &Path) -> Result<PrivateLock, String> {
     lock_file(path, Hold::Shared)
 }
 
+pub fn lock_private_shared_within(path: &Path, wait: Duration) -> Result<PrivateLock, String> {
+    let (file, lock_path) = open_lock(path)?;
+    let deadline = Instant::now() + wait;
+
+    loop {
+        match file.try_lock_shared() {
+            Ok(()) => return Ok(PrivateLock { _file: file }),
+            Err(TryLockError::WouldBlock) if Instant::now() < deadline => {
+                std::thread::sleep(LOCK_RETRY);
+            }
+            Err(TryLockError::WouldBlock) => {
+                return Err(format!(
+                    "{} stayed locked for {wait:?}",
+                    lock_path.display()
+                ));
+            }
+            Err(TryLockError::Error(error)) => {
+                return Err(format!("cannot lock {}: {error}", lock_path.display()));
+            }
+        }
+    }
+}
+
+const LOCK_RETRY: Duration = Duration::from_millis(20);
+
 enum Hold {
     Shared,
     Exclusive,
 }
 
 fn lock_file(path: &Path, hold: Hold) -> Result<PrivateLock, String> {
+    let (file, lock_path) = open_lock(path)?;
+    let locked = match hold {
+        Hold::Shared => file.lock_shared(),
+        Hold::Exclusive => file.lock(),
+    };
+
+    locked.map_err(|error| format!("cannot lock {}: {error}", lock_path.display()))?;
+
+    Ok(PrivateLock { _file: file })
+}
+
+fn open_lock(path: &Path) -> Result<(File, PathBuf), String> {
     let lock_path = sibling(path, "lock");
     let file = OpenOptions::new()
         .create(true)
@@ -78,14 +116,7 @@ fn lock_file(path: &Path, hold: Hold) -> Result<PrivateLock, String> {
         .open(&lock_path)
         .map_err(|error| format!("cannot open {}: {error}", lock_path.display()))?;
 
-    let locked = match hold {
-        Hold::Shared => file.lock_shared(),
-        Hold::Exclusive => file.lock(),
-    };
-
-    locked.map_err(|error| format!("cannot lock {}: {error}", lock_path.display()))?;
-
-    Ok(PrivateLock { _file: file })
+    Ok((file, lock_path))
 }
 
 fn sibling(path: &Path, suffix: &str) -> PathBuf {

@@ -45,7 +45,7 @@ pub async fn project_env_with(
 
     let dir = dir.ok_or_else(|| OpError::invalid("the data folder is not known"))?;
 
-    if !approved(root, dir, &entries)? {
+    if !approved(root, dir, &entries).await? {
         return Err(OpError::invalid(super::env_gate::refusal(root, &entries)));
     }
 
@@ -68,13 +68,17 @@ pub async fn approved_count(root: &str) -> Result<usize, OpError> {
     let entries = declared_env(root).await?;
     let dir = data_dir().map_err(OpError::invalid)?;
 
-    match approved(root, dir, &entries)? {
+    match approved(root, dir, &entries).await? {
         true => Ok(entries.len()),
         false => Ok(0),
     }
 }
 
-fn approved(root: &str, dir: &Path, entries: &Entries) -> Result<bool, OpError> {
-    is_approved(dir, root, entries)
+async fn approved(root: &str, dir: &Path, entries: &Entries) -> Result<bool, OpError> {
+    let (root, dir, entries) = (root.to_owned(), dir.to_path_buf(), entries.clone());
+
+    tokio::task::spawn_blocking(move || is_approved(&dir, &root, &entries))
+        .await
+        .map_err(|error| OpError::Persistence(format!("approval check failed: {error}")))?
         .map_err(|error| OpError::invalid(format!("project env approvals unavailable: {error}")))
 }
