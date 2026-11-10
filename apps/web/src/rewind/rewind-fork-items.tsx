@@ -11,6 +11,8 @@ import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
 import { LazyRewindDialog } from "./rewind-dialog-lazy.tsx";
 import { useChatGate } from "./use-chat-gate.ts";
 import { useAgentCanFork } from "./gate/use-agent-fork.ts";
+import { useContinueChat } from "./handoff/continue-chat-context.ts";
+import { handoffTextUpTo } from "./handoff/handoff-store-text.ts";
 import { useForkChat } from "./use-fork-chat.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
@@ -29,6 +31,7 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
   const gate = useChatGate(store, activeRun);
   const fork = useForkChat(store.conversationId, block.block_id);
   const agentForks = useAgentCanFork(store.conversationId);
+  const continueChat = useContinueChat();
   const rewindBlocked = agentForks ? gate : CANNOT_REWIND;
   const forkBlocked =
     (agentForks ? null : CANNOT_FORK) ??
@@ -43,11 +46,17 @@ export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindF
         label: "Rewind to here",
         run: () => (rewindBlocked === null ? setOpen(true) : say(rewindBlocked)),
       },
-      {
-        id: "fork",
-        label: "Fork from here",
-        run: () => (forkBlocked === null ? fork.start() : say(forkBlocked)),
-      },
+      continueChat && !agentForks
+        ? {
+            id: "continue",
+            label: "Continue in a new chat",
+            run: () => continueChat(handoffTextUpTo(store, block.block_id)),
+          }
+        : {
+            id: "fork",
+            label: "Fork from here",
+            run: () => (forkBlocked === null ? fork.start() : say(forkBlocked)),
+          },
     );
   }
 
