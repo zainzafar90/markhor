@@ -7,6 +7,7 @@ import { useAppSession } from "../../app/app-context.tsx";
 import { createRefresh } from "../../conversations/conversation-create-refresh.ts";
 import { selectConversation } from "../../conversations/use-selected-conversation.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
+import { PrOpenChatDialog } from "./pr-open-chat-dialog.tsx";
 import { OPEN_CHAT_NOTE, openPrChat } from "./pr-open-chat.ts";
 import "../../styles/pr-manage.css";
 
@@ -14,11 +15,12 @@ type OpenState = { kind: "idle" } | { kind: "opening" } | { kind: "failed"; mess
 
 /* failed open keeps its chat id */
 export function PrOpenChatButton(): ReactElement {
-  const { projectId, number, head, envLabel, online } = usePrScope();
+  const { projectId, number, head, envLabel, online, detail } = usePrScope();
   const session = useAppSession();
   const client = useQueryClient();
   const chatId = useRef(uuidV7());
   const [state, setState] = useState<OpenState>({ kind: "idle" });
+  const [asking, setAsking] = useState(false);
   const opening = state.kind === "opening";
 
   async function open(): Promise<void> {
@@ -38,6 +40,7 @@ export function PrOpenChatButton(): ReactElement {
         predicate: createRefresh(session.environment.key, projectId, id),
       });
       setState({ kind: "idle" });
+      setAsking(false);
       selectConversation(id);
 
       return;
@@ -60,15 +63,19 @@ export function PrOpenChatButton(): ReactElement {
         className="button small"
         disabled={!online || opening}
         title={online ? undefined : `${envLabel} is offline.`}
-        onClick={() => void open()}
+        onClick={() => setAsking(true)}
       >
-        {opening ? "Opening…" : "Open in a worktree chat"}
+        Open in a worktree chat
       </button>
       <span className="panel-muted">{OPEN_CHAT_NOTE}</span>
-      {state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {state.message}
-        </p>
+      {asking && (
+        <PrOpenChatDialog
+          header={detail.header}
+          opening={opening}
+          failure={state.kind === "failed" ? state.message : null}
+          onOpen={() => void open()}
+          onClose={() => setAsking(false)}
+        />
       )}
     </div>
   );
