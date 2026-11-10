@@ -33,13 +33,13 @@ export function ImageGallery(props: {
         <img className="image-viewer-image" src={image?.src} alt={image?.alt} />
         {many && (
           <div className="image-gallery-bar">
-            <button type="button" className="button" onClick={() => step(-1)}>
+            <button type="button" className="button small" onClick={() => step(-1)}>
               Previous
             </button>
             <span className="muted tabular" aria-live="polite">
               {index + 1} of {images.length}
             </span>
-            <button type="button" className="button" onClick={() => step(1)}>
+            <button type="button" className="button small" onClick={() => step(1)}>
               Next
             </button>
           </div>
