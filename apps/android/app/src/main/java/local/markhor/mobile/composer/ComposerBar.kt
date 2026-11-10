@@ -100,6 +100,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 }
             },
             action = {
+                ComposerMicButton(model)
+
                 if (showsStop(running, hasContent, stopId)) {
                     ComposerActionButton(ActionKind.Stop, true) { stopId?.let { onSheet(ChatSheet.Stop(it)) } }
                 } else {
