@@ -65,3 +65,19 @@ fn text_without_a_cut_mark_keeps_a_secret_like_tail() {
 
     assert!(shown.contains("ghp_01234"), "{shown}");
 }
+
+#[test]
+fn clipped_json_with_overlapping_secrets_hides_the_longer_tail() {
+    let secrets = ["abcdef".to_owned(), "abcdefghi".to_owned()];
+    let mut mask = AgentMask::new(agent_secrets(&secrets));
+    let shown = format!(
+        "{:?}",
+        mask.event(AdapterEvent::ToolCall {
+            tool_id: "t".into(),
+            name: "Bash".into(),
+            input: "{\"command\":\"echo abcdefg\n[output cut]".into(),
+        })
+    );
+
+    assert!(shown.contains(r#"echo ***\n[output cut]"#), "{shown}");
+}

@@ -4,7 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 
 use super::Pump;
 use crate::op_error::OpError;
-use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_json_text, mask_subagent};
+use crate::secrets::mask_fields::{mask_clipped, mask_json_text, mask_subagent, push_clipped};
 use crate::secrets::mask_stream::SecretMask;
 
 /* agent output masked before journal, blobs or live */
@@ -36,14 +36,17 @@ impl AgentMask {
             AdapterEvent::TextDelta(text) => {
                 let mut out = held(&mut self.reasoning, AdapterEvent::ReasoningDelta);
 
-                out.extend(shown(self.text.push_text(&text), AdapterEvent::TextDelta));
+                out.extend(shown(
+                    push_clipped(&mut self.text, &text),
+                    AdapterEvent::TextDelta,
+                ));
                 out
             }
             AdapterEvent::ReasoningDelta(text) => {
                 let mut out = held(&mut self.text, AdapterEvent::TextDelta);
 
                 out.extend(shown(
-                    self.reasoning.push_text(&text),
+                    push_clipped(&mut self.reasoning, &text),
                     AdapterEvent::ReasoningDelta,
                 ));
                 out
@@ -63,7 +66,7 @@ impl AgentMask {
                     .or_insert_with(|| self.base.fresh());
 
                 vec![AdapterEvent::ToolOutput {
-                    delta: stream.push_text(&delta),
+                    delta: push_clipped(stream, &delta),
                     tool_id,
                     replace,
                 }]
@@ -87,7 +90,6 @@ impl AgentMask {
 
     fn whole(&mut self, mut event: AdapterEvent) -> AdapterEvent {
         let base = &self.base;
-        let mask = |text: &mut String| mask_in(base, text);
         let clip = |text: &mut String| mask_clipped(base, text);
 
         match &mut event {
@@ -95,7 +97,6 @@ impl AgentMask {
             | AdapterEvent::ToolUpdate { name, input, .. } => {
                 clip(name);
                 *input = mask_json_text(base, input);
-                clip(input);
             }
             AdapterEvent::ToolResult {
                 tool_id, output, ..
@@ -109,25 +110,25 @@ impl AgentMask {
                 origin,
                 ..
             } => {
-                mask(tool_name);
+                clip(tool_name);
                 clip(summary);
                 origin.iter_mut().for_each(clip);
             }
             AdapterEvent::QuestionAsked { questions, .. } => {
                 for question in questions {
-                    mask(&mut question.header);
-                    mask(&mut question.question);
+                    clip(&mut question.header);
+                    clip(&mut question.question);
                     question.options.iter_mut().for_each(|option| {
-                        mask(&mut option.label);
-                        mask(&mut option.description);
+                        clip(&mut option.label);
+                        clip(&mut option.description);
                     });
                 }
             }
             AdapterEvent::SteerRefused { reason, .. }
-            | AdapterEvent::SteerUnknown { reason, .. } => mask(reason),
+            | AdapterEvent::SteerUnknown { reason, .. } => clip(reason),
             AdapterEvent::Commands(commands) => commands
                 .iter_mut()
-                .for_each(|command| command.description.iter_mut().for_each(mask)),
+                .for_each(|command| command.description.iter_mut().for_each(clip)),
             AdapterEvent::Subagent(update) => mask_subagent(base, update),
             AdapterEvent::Notice(notice) => clip(&mut notice.text),
             AdapterEvent::Ended { error, .. } => error.iter_mut().for_each(clip),
