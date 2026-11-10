@@ -73,7 +73,7 @@ struct PullRequestListView: View {
             }
             .buttonStyle(.plain)
         } else {
-            note("Loading more").task { await model.loadMore() }
+            note("Loading more").task(id: model.refreshing) { await model.loadMore() }
         }
     }
 

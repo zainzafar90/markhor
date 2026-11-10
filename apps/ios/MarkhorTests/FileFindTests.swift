@@ -36,6 +36,9 @@ final class FileFindTests: XCTestCase {
 
         XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 0, start: 90), lines: lines), UnitPoint(x: 0.9, y: 0.5))
         XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 0, start: 0), lines: lines), UnitPoint(x: 0, y: 0.5))
+        let tabbed = [String(repeating: "\t", count: 40) + "needle"]
+
+        XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 0, start: 40), lines: tabbed).x, 160.0 / 166.0, accuracy: 0.0001)
         XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 5, start: 3), lines: lines), .center)
     }
 }

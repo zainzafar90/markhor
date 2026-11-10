@@ -35,4 +35,12 @@ class FileLineCapTest {
         assertEquals(0, matchScrollPx(7f, 2, 0f))
         assertEquals(7 * 96 + 12, matchScrollPx(7f, 100, 12f))
     }
+
+    @Test
+    fun displayColumnExpandsTabsBeforeTheMatch() {
+        val line = "\t".repeat(40) + "needle"
+
+        assertEquals(160, displayColumn(line, 40))
+        assertEquals(3, displayColumn("abcdef", 3))
+    }
 }
