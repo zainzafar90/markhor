@@ -8,9 +8,9 @@ pub struct GitlabProject {
 }
 
 impl GitlabProject {
-    /* glab's HOST/OWNER/REPO form pins the instance */
+    /* full URL pins the instance */
     pub fn repo_arg(&self) -> String {
-        format!("{}/{}", self.host, self.path)
+        format!("https://{}/{}", self.host, self.path)
     }
 }
 
@@ -31,6 +31,11 @@ pub const LIST_PAGE: usize = 100;
 /* page number and skip count */
 pub fn page_of(cursor: usize) -> (usize, usize) {
     (cursor / LIST_PAGE + 1, cursor % LIST_PAGE)
+}
+
+/* per_page=1 page holding the row after this page */
+pub fn probe_page(page: usize) -> usize {
+    page * LIST_PAGE + 1
 }
 
 pub fn list_args(
