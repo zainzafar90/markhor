@@ -19,12 +19,13 @@ fun mentionLabel(chip: MentionChip): String = (if (chip.folder) "${chip.name}/" 
 
 /* files named with @ in the draft; tap drops one */
 @Composable
-fun ComposerMentionRow(model: ComposerModel) {
+fun ComposerMentionRow(model: ComposerModel, beforeDrop: () -> Unit) {
     val chips = remember(model.text) { mentionChips(model.text) }
 
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEach { chip ->
             ComposerChip(mentionLabel(chip), {
+                beforeDrop()
                 val next = removeMention(model.text, chip.path)
 
                 model.change(TextFieldValue(next, TextRange(next.length)))

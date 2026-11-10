@@ -9,7 +9,7 @@ enum ChatSettingsAction: Equatable {
 /* edits stay local until Done */
 @MainActor
 final class ChatSettingsDraft: ObservableObject {
-    let initial: ChatSettingsView
+    private(set) var initial: ChatSettingsView
     @Published var models: ModelsView?
     @Published var model: String
     @Published var effort: String
@@ -49,6 +49,12 @@ final class ChatSettingsDraft: ObservableObject {
         effort = settings.effort
         permission = settings.permission
         plan = settings.plan
+    }
+
+    /* a retry compares against what the server holds */
+    func rebase(on settings: ChatSettingsView) {
+        objectWillChange.send()
+        initial = settings
     }
 
     var showsAgents: Bool {

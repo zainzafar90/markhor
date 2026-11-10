@@ -3,6 +3,7 @@ use std::sync::Arc;
 use markhor_contract::agent_options::AgentOptionsChange;
 
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_live_reply::apply_reply;
 use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_options::OptionsChange;
@@ -28,9 +29,9 @@ impl ChatCtx {
         let mut state = self.lock();
         let settings = &mut state.settings;
 
-        settings.revision = reply.settings_revision;
         settings.fast_mode = reply.agent_options.fast_mode;
         settings.thinking = reply.agent_options.thinking;
+        apply_reply(settings, reply);
 
         let shown = settings.clone();
 

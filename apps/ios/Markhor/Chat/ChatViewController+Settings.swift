@@ -18,10 +18,13 @@ extension ChatViewController {
             pending: { [core = viewModel.core] in try await core.pendingSwitch() },
             save: { [weak self] change in
                 guard let self else {
-                    return nil
+                    return (nil, nil)
                 }
 
-                return await model.perform("apply-settings") { [core = viewModel.core] in _ = try await core.apply(change) }
+                var view: ChatSettingsView?
+                let problem = await model.perform("apply-settings") { [core = viewModel.core] in view = try await core.apply(change) }
+
+                return (view, problem)
             },
             saveOptions: { [weak self] change in
                 guard let self else {

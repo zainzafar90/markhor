@@ -23,7 +23,7 @@ impl Session {
     }
 
     /* only a lost reply keeps the id */
-    fn settle_project<T>(&self, result: &Result<T, CoreError>) {
+    fn settle_project<T>(&self, key: &str, id: ProjectId, result: &Result<T, CoreError>) {
         if matches!(result, Err(CoreError::Offline { .. })) {
             return;
         }
@@ -31,7 +31,7 @@ impl Session {
         self.new_chat
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .forget_project();
+            .forget_project(key, id);
     }
 
     /* creates a git folder under projects root */
@@ -41,7 +41,9 @@ impl Session {
     ) -> Result<ProjectOption, CoreError> {
         let mut body = create_body(ProjectId::new_v7(), &name)?;
 
-        body.project_id = self.project_id(&format!("create|{}", body.name));
+        let key = format!("create|{}", body.name);
+
+        body.project_id = self.project_id(&key);
 
         if self.demo {
             return Ok(demo_project(&body.name));
@@ -50,7 +52,7 @@ impl Session {
         let transport = self.transport()?;
         let reply = self.guard(&transport, api::create_project(&transport, &body).await);
 
-        self.settle_project(&reply);
+        self.settle_project(&key, body.project_id, &reply);
 
         option_of(reply?)
     }
@@ -74,7 +76,7 @@ impl Session {
         let transport = self.transport()?;
         let reply = self.guard(&transport, api::clone_project(&transport, &body).await);
 
-        self.settle_project(&reply);
+        self.settle_project(&key, body.project_id, &reply);
 
         option_of(reply?)
     }
