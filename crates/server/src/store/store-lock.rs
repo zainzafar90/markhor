@@ -1,6 +1,8 @@
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::Path;
 
+use crate::maintenance::listen::clear_listen;
+
 const LOCK_FILE: &str = "markhor.lock";
 
 /* flock; OS releases it when the process dies */
@@ -18,7 +20,7 @@ pub fn lock_data_dir(data_dir: &Path) -> Result<DataDirLock, String> {
         .map_err(|error| format!("cannot open lock file {}: {error}", path.display()))?;
 
     match file.try_lock() {
-        Ok(()) => Ok(DataDirLock { _file: file }),
+        Ok(()) => clear_listen(data_dir).map(|()| DataDirLock { _file: file }),
         Err(TryLockError::WouldBlock) => Err(format!(
             "another markhor server already owns the data folder {}",
             data_dir.display()
