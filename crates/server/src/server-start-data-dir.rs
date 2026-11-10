@@ -13,3 +13,9 @@ pub fn prepare_data_dir(dir: &Path) -> Result<PathBuf, StartError> {
 pub fn load_file_edits(dir: &Path) -> Result<FileEdits, StartError> {
     FileEdits::load(dir).map_err(|error| StartError::DataDir(format!("file edits switch: {error}")))
 }
+
+/* after the lock; set once per process */
+pub fn use_data_dir(dir: &Path) {
+    markhor_run_cgroup::use_data_dir(dir);
+    crate::secrets::approvals::use_data_dir(dir);
+}

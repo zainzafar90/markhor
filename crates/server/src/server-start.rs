@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, watch};
 
-use crate::access::proof_keys::DeviceProofs;
-use crate::access::{device_seen::SeenBook, token::load_or_create_token};
+use crate::access::{device_seen::SeenBook, proof_keys::DeviceProofs, token::load_or_create_token};
 use crate::access::{rate_limit::RateLimiter, rate_limit_keyed::KeyedLimiter};
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
@@ -24,7 +23,7 @@ use crate::server_app::App;
 use crate::server_running::{ServerTasks, shutdown_drains};
 use crate::server_start_background::{spawn_background, spawn_workers};
 use crate::server_start_bind::{ListenSettings, listen};
-use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
+use crate::server_start_data_dir::{load_file_edits, prepare_data_dir, use_data_dir};
 use crate::server_start_dispatcher::dispatcher_for;
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
@@ -40,8 +39,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
 
-    markhor_run_cgroup::use_data_dir(&config.data_dir);
-    crate::secrets::approvals::use_data_dir(&config.data_dir);
+    use_data_dir(&config.data_dir);
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
 
     let attachments = AttachmentDir::open(&config.data_dir)
