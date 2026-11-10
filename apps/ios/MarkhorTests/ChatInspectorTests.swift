@@ -6,7 +6,7 @@ final class ChatInspectorTests: XCTestCase {
         ChatSettingsView(
             agent: .claude, model: "default", modelLabel: "Opus", effort: "high", permission: .ask,
             permissionOptions: [PermissionOption(kind: .ask, label: "Ask first", detail: "")],
-            plan: plan, revision: 1, canChange: true
+            plan: plan, fastMode: nil, thinking: nil, revision: 1, canChange: true
         )
     }
 
