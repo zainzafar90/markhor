@@ -18,7 +18,7 @@ use crate::pull_request::view::{
     Label, Requested, label_names, mergeable_of, repo_of_url, review_of, reviewer_logins, state_of,
 };
 
-const FIELDS: &str = "number,url,title,author,headRefName,baseRefName,isDraft,statusCheckRollup,reviewDecision,reviewRequests,state,labels,mergeable,additions,deletions,updatedAt";
+const FIELDS: &str = "number,url,title,author,headRefName,baseRefName,isCrossRepository,isDraft,statusCheckRollup,reviewDecision,reviewRequests,state,labels,mergeable,additions,deletions,updatedAt";
 
 #[derive(Deserialize)]
 struct Raw {

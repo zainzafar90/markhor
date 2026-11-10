@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::git_status::{ChecksSummary, PrState};
 use crate::ids::{EnvironmentId, ProjectId};
 use crate::pull_request_facts::{PrGroup, PrReason, ReviewDecision};
+use crate::pull_request_stack::PrStack;
 
 /* null means unknown */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,6 +34,9 @@ pub struct PrList {
     pub repo: String,
     pub rows: Vec<PrListRow>,
     pub next_cursor: Option<String>,
+    /* absent from old servers */
+    #[serde(default)]
+    pub stacks: Vec<PrStack>,
 }
 
 /* open when the client names no state */

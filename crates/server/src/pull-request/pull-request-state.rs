@@ -6,6 +6,7 @@ use markhor_contract::pull_request_conversation::PrConversation;
 use markhor_contract::pull_request_detail::{PrCheckState, PrHeader};
 use markhor_contract::pull_request_facts::{PrFailure, PrPart};
 use markhor_contract::pull_request_list::PrListRow;
+use markhor_contract::pull_request_stack::PrStack;
 use serde_json::Value;
 
 use crate::pull_request::cache::TtlCache;
@@ -42,6 +43,7 @@ pub struct ListRead {
     pub repo: String,
     pub rows: Vec<PrListRow>,
     pub next_cursor: Option<String>,
+    pub stacks: Vec<PrStack>,
 }
 
 pub struct PrCaches {

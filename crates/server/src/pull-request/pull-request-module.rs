@@ -59,6 +59,8 @@ pub mod repo_marked;
 #[cfg(test)]
 #[path = "pull-request-repo-marked-tests.rs"]
 mod repo_marked_tests;
+#[path = "pull-request-stack.rs"]
+pub mod stack;
 #[path = "pull-request-state.rs"]
 pub mod state;
 #[path = "pull-request-teams.rs"]

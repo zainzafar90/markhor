@@ -40,5 +40,13 @@
       "reason": null
     }
   ],
-  "next_cursor": "50"
+  "next_cursor": "50",
+  "stacks": [
+    {
+      "items": [
+        { "number": 9, "title": "Bump the lockfile", "state": "draft" },
+        { "number": 12, "title": "Add the share sheet", "state": "open" }
+      ]
+    }
+  ]
 }

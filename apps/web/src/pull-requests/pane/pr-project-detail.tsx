@@ -7,12 +7,16 @@ import { CommentTargetContext } from "../../reply-comments/comment-target-contex
 import { SelectField } from "../../ui/select-field.tsx";
 import { PrDetailView } from "../detail/pr-detail-view.tsx";
 import { projectPrChats } from "./pr-project-chats.ts";
+import { PrStackView } from "./stack/pr-stack-view.tsx";
+import type { PrStack } from "../../contract/git/stack/pull-request-stack-contract.ts";
 
 export function PrProjectDetail(props: {
   projectId: string;
   number: number;
   envLabel: string;
   online: boolean;
+  stack: PrStack | null;
+  onOpenPr(number: number): void;
   onBack(): void;
 }): ReactElement {
   const query = useConversations();
@@ -25,6 +29,7 @@ export function PrProjectDetail(props: {
       <button type="button" className="button small quiet" onClick={props.onBack}>
         <BackIcon size={12} /> Back to the list
       </button>
+      <PrStackView stack={props.stack} current={props.number} onOpen={props.onOpenPr} />
       <div className="pr-toolbar">
         <div className="pr-field">
           <span>Chat for agent actions</span>
