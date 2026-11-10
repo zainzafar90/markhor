@@ -20,6 +20,20 @@ export function reconcileSplit(
   return tabs.some((tab) => tab.terminal_id === splitId) ? splitId : null;
 }
 
+/* cached tabs alone never consume a restore */
+export function restoreStep(
+  fetched: boolean,
+  splitId: string | null,
+  activeId: string | null,
+  tabs: readonly TerminalInfo[],
+): { consumed: boolean; primary: string | null } {
+  if (!fetched || tabs.length === 0) {
+    return { consumed: false, primary: null };
+  }
+
+  return { consumed: true, primary: restorePrimary(splitId, activeId, tabs) };
+}
+
 /* restored split needs another primary */
 export function restorePrimary(
   splitId: string | null,
