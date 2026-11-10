@@ -23,7 +23,7 @@ pub struct PullRequestRow {
     pub title: String,
     pub author: String,
     pub state: PullRequestState,
-    /* none when unknown or the repo has no checks */
+    /* none when unknown or repo has none */
     pub checks: Option<PullRequestChecks>,
 }
 
@@ -54,7 +54,7 @@ fn checks_of(checks: Option<ChecksSummary>) -> Option<PullRequestChecks> {
 
 impl From<PrListRow> for PullRequestRow {
     fn from(row: PrListRow) -> Self {
-        /* a draft flag wins over a stale open state */
+        /* draft flag beats a stale open state */
         let state = match (row.draft, state_of(row.state)) {
             (true, PullRequestState::Open) => PullRequestState::Draft,
             (_, state) => state,

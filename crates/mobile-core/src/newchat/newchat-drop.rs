@@ -46,7 +46,7 @@ impl Session {
             return Ok(());
         };
 
-        /* a send in flight or saved owns the chat */
+        /* an in-flight or saved send owns it */
         if claimed || self.owned_by_saved_send(chat) {
             return Ok(());
         }
