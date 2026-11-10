@@ -104,7 +104,11 @@ final class ChatSettingsDraft: ObservableObject {
             return initial.model
         }
 
-        return isUndo(pick) ? pending?.model ?? "default" : "default"
+        guard let pending, AgentPick(pending) == pick else {
+            return "default"
+        }
+
+        return pending.model
     }
 
     var action: ChatSettingsAction {
