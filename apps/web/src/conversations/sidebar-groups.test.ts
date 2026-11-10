@@ -98,6 +98,31 @@ test("the limit hides idle projects but never busy ones", () => {
   assert.equal(groups.moreProjects, true);
 });
 
+test("chats of limit-hidden projects stay reachable as hidden rows", () => {
+  const shown = project("1", ago(1_000));
+  const hidden = project("2", ago(2_000));
+  const groups = sidebarGroups(
+    [
+      env({
+        projects: [shown, hidden],
+        chats: [chat("old", hidden.project_id, OLD), chat("in", shown.project_id, ago(10))],
+      }),
+    ],
+    NONE,
+    NOW,
+    1,
+  );
+
+  assert.deepEqual(
+    groups.projects.map((group) => group.project.name),
+    ["p1"],
+  );
+  assert.deepEqual(
+    groups.hiddenRows.map((row) => row.id),
+    ["old"],
+  );
+});
+
 test("an offline environment shows as offline, never as an error", () => {
   const cached = project("1", ago(0));
   const groups = sidebarGroups(

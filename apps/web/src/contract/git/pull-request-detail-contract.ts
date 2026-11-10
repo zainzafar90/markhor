@@ -21,6 +21,7 @@ import {
   type PrSection,
   type ReviewDecision,
 } from "./pull-request-facts-contract.ts";
+import { readReviewTeams, type PrReviewTeam } from "./team/pull-request-team-contract.ts";
 
 /* null means unknown, never zero */
 export type PrHeader = {
@@ -40,6 +41,7 @@ export type PrHeader = {
   auto_merge: boolean;
   labels: string[];
   reviewers: string[];
+  review_teams: PrReviewTeam[];
   additions: number | null;
   deletions: number | null;
   changed_files: number | null;
@@ -119,6 +121,7 @@ function readHeader(value: unknown, path: string): PrHeader {
     auto_merge: header.bool("auto_merge"),
     labels: readNames(header, "labels"),
     reviewers: readNames(header, "reviewers"),
+    review_teams: readReviewTeams(header.raw("review_teams"), "header.review_teams"),
     additions: header.nullableUint("additions"),
     deletions: header.nullableUint("deletions"),
     changed_files: header.nullableUint("changed_files"),

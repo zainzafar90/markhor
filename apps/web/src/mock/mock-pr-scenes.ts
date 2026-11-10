@@ -72,6 +72,7 @@ function header(number: number, over: Partial<PrHeader>): PrHeader {
     auto_merge: false,
     labels: [],
     reviewers: [],
+    review_teams: [{ slug: "zain/core", name: "Core crew" }],
     additions: 12,
     deletions: 3,
     changed_files: number === BIG_PR ? BIG_TOTAL : files.files.length,
