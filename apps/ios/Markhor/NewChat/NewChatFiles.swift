@@ -18,6 +18,7 @@ final class NewChatFiles: ObservableObject {
     let picker = ComposerAttachmentPicker()
     private let model: AppModel
     private var home: (server: String, ticket: String?, chat: String)?
+    private var closed = false
 
     init(model: AppModel) {
         self.model = model
@@ -51,6 +52,11 @@ final class NewChatFiles: ObservableObject {
                 do {
                     let (id, chat) = try await BackgroundWork.run("upload") { [model] in try await Self.upload(item, scope: scope, model: model) }
 
+                    guard !closed else {
+                        drop(chat: chat, server: scope.server, ticket: scope.ticket, keeping: nil)
+                        return
+                    }
+
                     home = (scope.server, scope.ticket, chat)
                     staged.append(StagedAttachment(id: id, name: item.name, isImage: item.mime.hasPrefix("image/"), thumbnail: item.thumbnail))
                 } catch {
@@ -71,17 +77,22 @@ final class NewChatFiles: ObservableObject {
     }
 
     func discard(keeping used: String?) {
+        closed = true
+
         guard let home else {
             return
         }
 
         self.home = nil
         staged = []
+        drop(chat: home.chat, server: home.server, ticket: home.ticket, keeping: used)
+    }
 
+    private func drop(chat: String, server: String, ticket: String?, keeping used: String?) {
         Task { [model] in
             do {
-                try await model.client(for: home.server, ticket: home.ticket)
-                    .dropStagedChat(staged: home.chat, used: used, ticket: home.ticket)
+                try await model.client(for: server, ticket: ticket)
+                    .dropStagedChat(staged: chat, used: used, ticket: ticket)
             } catch {
                 CoreLog.failed("new-chat-drop-staged", error)
             }
