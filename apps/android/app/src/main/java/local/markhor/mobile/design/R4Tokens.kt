@@ -78,6 +78,125 @@ object R4 {
         failed = 0xBF3428L,
     )
 
+    val mocha = R4Palette(
+        ground = 0x181825L,
+        panel = 0x1E1E2EL,
+        card = 0x242436L,
+        raised = 0x2A2B3CL,
+        line = 0x303042L,
+        strongLine = 0x3E3F52L,
+        text = 0xCDD6F4L,
+        muted = 0xA6ADC8L,
+        faint = 0x999FB9L,
+        accent = 0xCBA6F7L,
+        working = 0x89B4FAL,
+        needsYou = 0xF9E2AFL,
+        done = 0xA6E3A1L,
+        failed = 0xF38BA8L,
+    )
+
+    val latte = R4Palette(
+        ground = 0xE6E9EFL,
+        panel = 0xEFF1F5L,
+        card = 0xF7F8FAL,
+        raised = 0xE7E9EEL,
+        line = 0xDDDFE6L,
+        strongLine = 0xCBCDD6L,
+        text = 0x4C4F69L,
+        muted = 0x5C5F77L,
+        faint = 0x60637BL,
+        accent = 0x8036E1L,
+        working = 0x1A5AD8L,
+        needsYou = 0x8C5912L,
+        done = 0x2D721FL,
+        failed = 0xC10E34L,
+    )
+
+    val tokyoNight = R4Palette(
+        ground = 0x16161EL,
+        panel = 0x1A1B26L,
+        card = 0x1F2335L,
+        raised = 0x262734L,
+        line = 0x2B2D3BL,
+        strongLine = 0x383B4BL,
+        text = 0xC0CAF5L,
+        muted = 0x9AA5CEL,
+        faint = 0x9199C0L,
+        accent = 0x7AA2F7L,
+        working = 0x7AA2F7L,
+        needsYou = 0xE0AF68L,
+        done = 0x9ECE6AL,
+        failed = 0xF7768EL,
+    )
+
+    val tokyoDay = R4Palette(
+        ground = 0xCBCCD1L,
+        panel = 0xD5D6DBL,
+        card = 0xE1E2E7L,
+        raised = 0xCDCED5L,
+        line = 0xC3C5CDL,
+        strongLine = 0xB2B4BEL,
+        text = 0x343B59L,
+        muted = 0x425372L,
+        faint = 0x4B536CL,
+        accent = 0x335389L,
+        working = 0x335287L,
+        needsYou = 0x724B11L,
+        done = 0x2F5B55L,
+        failed = 0x813E4BL,
+    )
+
+    val dracula = R4Palette(
+        ground = 0x21222CL,
+        panel = 0x282A36L,
+        card = 0x2D303EL,
+        raised = 0x373843L,
+        line = 0x3D3F49L,
+        strongLine = 0x4D4F58L,
+        text = 0xF8F8F2L,
+        muted = 0xC5C8C6L,
+        faint = 0xB1B2BCL,
+        accent = 0xC6A2FAL,
+        working = 0xC6A2FAL,
+        needsYou = 0xF1FA8CL,
+        done = 0x50FA7BL,
+        failed = 0xFF9494L,
+    )
+
+    val githubDark = R4Palette(
+        ground = 0x010409L,
+        panel = 0x0D1117L,
+        card = 0x161B22L,
+        raised = 0x1C2026L,
+        line = 0x23272DL,
+        strongLine = 0x34393FL,
+        text = 0xE6EDF3L,
+        muted = 0x8C959FL,
+        faint = 0x8D959FL,
+        accent = 0x4E94F8L,
+        working = 0x58A6FFL,
+        needsYou = 0xD29922L,
+        done = 0x3FB950L,
+        failed = 0xF9625BL,
+    )
+
+    val githubLight = R4Palette(
+        ground = 0xF6F8FAL,
+        panel = 0xFFFFFFL,
+        card = 0xFFFFFFL,
+        raised = 0xF4F4F4L,
+        line = 0xE6E7E7L,
+        strongLine = 0xCECFD0L,
+        text = 0x1F2328L,
+        muted = 0x626A73L,
+        faint = 0x626A74L,
+        accent = 0x0965D1L,
+        working = 0x0965D1L,
+        needsYou = 0x8F6000L,
+        done = 0x197934L,
+        failed = 0xCB212DL,
+    )
+
     val sharp = R4Radii(
         card = 4,
         chip = 4,

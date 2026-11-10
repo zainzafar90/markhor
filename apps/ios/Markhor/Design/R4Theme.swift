@@ -5,9 +5,40 @@ enum ThemeChoice: String, CaseIterable {
     case night
     case paper
     case dusk
+    case mocha, latte, tokyoNight, tokyoDay, dracula, githubDark, githubLight
 
     var title: String {
-        rawValue.capitalized
+        switch self {
+        case .mocha: "Catppuccin Mocha"
+        case .latte: "Catppuccin Latte"
+        case .tokyoNight: "Tokyo Night"
+        case .tokyoDay: "Tokyo Day"
+        case .githubDark: "GitHub Dark"
+        case .githubLight: "GitHub Light"
+        default: rawValue.capitalized
+        }
+    }
+
+    var palette: (dark: R4Palette, light: R4Palette) {
+        switch self {
+        case .system, .night, .paper: (R4.night, R4.paper)
+        case .dusk: (R4.dusk, R4.paper)
+        case .mocha: (R4.mocha, R4.mocha)
+        case .latte: (R4.latte, R4.latte)
+        case .tokyoNight: (R4.tokyoNight, R4.tokyoNight)
+        case .tokyoDay: (R4.tokyoDay, R4.tokyoDay)
+        case .dracula: (R4.dracula, R4.dracula)
+        case .githubDark: (R4.githubDark, R4.githubDark)
+        case .githubLight: (R4.githubLight, R4.githubLight)
+        }
+    }
+
+    var style: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .night, .dusk, .mocha, .tokyoNight, .dracula, .githubDark: .dark
+        case .paper, .latte, .tokyoDay, .githubLight: .light
+        }
     }
 }
 
@@ -37,7 +68,11 @@ enum R4Theme {
     }
 
     static var darkPalette: R4Palette {
-        theme == .dusk ? R4.dusk : R4.night
+        theme.palette.dark
+    }
+
+    static var lightPalette: R4Palette {
+        theme.palette.light
     }
 
     static var radii: R4Radii {
@@ -49,11 +84,7 @@ enum R4Theme {
     }
 
     static var interfaceStyle: UIUserInterfaceStyle {
-        switch theme {
-        case .system: .unspecified
-        case .night, .dusk: .dark
-        case .paper: .light
-        }
+        theme.style
     }
 
     private static func store(_ value: String, _ key: String) {

@@ -78,6 +78,125 @@ enum R4 {
         failed: 0xBF3428
     )
 
+    static let mocha = R4Palette(
+        ground: 0x181825,
+        panel: 0x1E1E2E,
+        card: 0x242436,
+        raised: 0x2A2B3C,
+        line: 0x303042,
+        strongLine: 0x3E3F52,
+        text: 0xCDD6F4,
+        muted: 0xA6ADC8,
+        faint: 0x999FB9,
+        accent: 0xCBA6F7,
+        working: 0x89B4FA,
+        needsYou: 0xF9E2AF,
+        done: 0xA6E3A1,
+        failed: 0xF38BA8
+    )
+
+    static let latte = R4Palette(
+        ground: 0xE6E9EF,
+        panel: 0xEFF1F5,
+        card: 0xF7F8FA,
+        raised: 0xE7E9EE,
+        line: 0xDDDFE6,
+        strongLine: 0xCBCDD6,
+        text: 0x4C4F69,
+        muted: 0x5C5F77,
+        faint: 0x60637B,
+        accent: 0x8036E1,
+        working: 0x1A5AD8,
+        needsYou: 0x8C5912,
+        done: 0x2D721F,
+        failed: 0xC10E34
+    )
+
+    static let tokyoNight = R4Palette(
+        ground: 0x16161E,
+        panel: 0x1A1B26,
+        card: 0x1F2335,
+        raised: 0x262734,
+        line: 0x2B2D3B,
+        strongLine: 0x383B4B,
+        text: 0xC0CAF5,
+        muted: 0x9AA5CE,
+        faint: 0x9199C0,
+        accent: 0x7AA2F7,
+        working: 0x7AA2F7,
+        needsYou: 0xE0AF68,
+        done: 0x9ECE6A,
+        failed: 0xF7768E
+    )
+
+    static let tokyoDay = R4Palette(
+        ground: 0xCBCCD1,
+        panel: 0xD5D6DB,
+        card: 0xE1E2E7,
+        raised: 0xCDCED5,
+        line: 0xC3C5CD,
+        strongLine: 0xB2B4BE,
+        text: 0x343B59,
+        muted: 0x425372,
+        faint: 0x4B536C,
+        accent: 0x335389,
+        working: 0x335287,
+        needsYou: 0x724B11,
+        done: 0x2F5B55,
+        failed: 0x813E4B
+    )
+
+    static let dracula = R4Palette(
+        ground: 0x21222C,
+        panel: 0x282A36,
+        card: 0x2D303E,
+        raised: 0x373843,
+        line: 0x3D3F49,
+        strongLine: 0x4D4F58,
+        text: 0xF8F8F2,
+        muted: 0xC5C8C6,
+        faint: 0xB1B2BC,
+        accent: 0xC6A2FA,
+        working: 0xC6A2FA,
+        needsYou: 0xF1FA8C,
+        done: 0x50FA7B,
+        failed: 0xFF9494
+    )
+
+    static let githubDark = R4Palette(
+        ground: 0x010409,
+        panel: 0x0D1117,
+        card: 0x161B22,
+        raised: 0x1C2026,
+        line: 0x23272D,
+        strongLine: 0x34393F,
+        text: 0xE6EDF3,
+        muted: 0x8C959F,
+        faint: 0x8D959F,
+        accent: 0x4E94F8,
+        working: 0x58A6FF,
+        needsYou: 0xD29922,
+        done: 0x3FB950,
+        failed: 0xF9625B
+    )
+
+    static let githubLight = R4Palette(
+        ground: 0xF6F8FA,
+        panel: 0xFFFFFF,
+        card: 0xFFFFFF,
+        raised: 0xF4F4F4,
+        line: 0xE6E7E7,
+        strongLine: 0xCECFD0,
+        text: 0x1F2328,
+        muted: 0x626A73,
+        faint: 0x626A74,
+        accent: 0x0965D1,
+        working: 0x0965D1,
+        needsYou: 0x8F6000,
+        done: 0x197934,
+        failed: 0xCB212D
+    )
+
     static let sharp = R4Radii(
         card: 4,
         chip: 4,
