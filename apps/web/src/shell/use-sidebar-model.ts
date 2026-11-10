@@ -17,6 +17,7 @@ import { saveSections, useSections } from "../sidebar/sidebar-section-store.ts";
 import { assignProject, sectionOf } from "../sidebar/sidebar-sections.ts";
 import { useSectionActions, type SectionActions } from "../sidebar/use-section-actions.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
+import { pinnedFirst, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
 import { withWorkingShelf, workingShelfSetting } from "../sidebar/shelf/working-shelf.ts";
 import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
@@ -49,6 +50,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();
+  const projectPins = useProjectPins();
   const shelf = workingShelfSetting.use() === "on" && grouping !== "status";
   const sections = useSections();
   const sectionActions = useSectionActions(sections);
@@ -57,8 +59,11 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
     const shown = grouping === "project" ? projectLimit : Number.MAX_SAFE_INTEGER;
     const built = sidebarGroups(index.envs, creations, now, shown, rowCompare(sort));
 
-    return { ...built, projects: orderByKeys(built.projects, projectOrder) };
-  }, [index.envs, creations, now, projectLimit, sort, grouping, projectOrder]);
+    return {
+      ...built,
+      projects: pinnedFirst(orderByKeys(built.projects, projectOrder), projectPins),
+    };
+  }, [index.envs, creations, now, projectLimit, sort, grouping, projectOrder, projectPins]);
   const chatGroups = useChatGroups();
   const items = useMemo(() => {
     const compare = rowCompare(sort);

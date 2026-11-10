@@ -6,7 +6,6 @@ export type WorktreeGroup = {
   worktrees: WorktreeStatus[];
 };
 
-/* groups lead in the order of their first sorted worktree */
 export function groupWorktrees(
   sorted: readonly WorktreeStatus[],
   titleOf: (projectId: string) => string,
