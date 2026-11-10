@@ -9,7 +9,7 @@ final class NewChatViewModel: ObservableObject {
         case failed(String)
     }
 
-    private let model: AppModel
+    let model: AppModel
     @Published private(set) var serverId: String
     private(set) var ticket: String?
     @Published private(set) var load = Load.loading
@@ -24,7 +24,7 @@ final class NewChatViewModel: ObservableObject {
     @Published var projectId: String?
     @Published var agent: AgentKind?
     /* set only while the agent is ACP */
-    @Published private(set) var acpAgent: String?
+    @Published var acpAgent: String?
     @Published var text = ""
     @Published var error: String?
     /* why the branch may be old */
@@ -89,7 +89,7 @@ final class NewChatViewModel: ObservableObject {
     }
 
     /* native default first; an ACP-only server starts on its first */
-    private func adopt(_ found: [AgentOption], acp: [AcpAgentOption]) {
+    func adopt(_ found: [AgentOption], acp: [AcpAgentOption]) {
         agents = found
         acpAgents = acp
         agent = found.first { $0.isDefault }?.agent
@@ -99,31 +99,6 @@ final class NewChatViewModel: ObservableObject {
             agent = .acp
             acpAgent = first.id
         }
-    }
-
-    /* agents arrive with the server's first sync */
-    func awaitAgents() async {
-        while agents.isEmpty, acpAgents.isEmpty, !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(1))
-            offerAgents()
-        }
-    }
-
-    private func offerAgents() {
-        guard let client = try? model.client(for: serverId, ticket: ticket) else {
-            return
-        }
-
-        let found = client.agents()
-        let acp = client.acpAgents()
-
-        guard !found.isEmpty || !acp.isEmpty else {
-            return
-        }
-
-        adopt(found, acp: acp)
-        followProjectDefault()
-        followChoices()
     }
 
     func choose(server id: String, project: String?) {
@@ -190,36 +165,16 @@ final class NewChatViewModel: ObservableObject {
         }
     }
 
+    /* drops an unused staged chat */
+    func leave() {
+        files.discard(keeping: opened?.id)
+    }
+
     func openCreated() {
         baseNote = nil
 
         if let opened {
             onCreated(opened.server, opened.id)
         }
-    }
-
-    func choose(agent next: AgentKind) {
-        agent = next
-        acpAgent = nil
-        followChoices()
-    }
-
-    func choose(acp id: String) {
-        agent = .acp
-        acpAgent = id
-        followChoices()
-    }
-
-    private func followChoices() {
-        choices.follow(NewChatScope(serverId: serverId, ticket: ticket, agent: agent, acpAgent: acpAgent, projectId: projectId))
-    }
-
-    private func followProjectDefault() {
-        guard let wanted = project?.defaultAgent, agents.contains(where: { $0.agent == wanted }) else {
-            return
-        }
-
-        agent = wanted
-        acpAgent = nil
     }
 }
