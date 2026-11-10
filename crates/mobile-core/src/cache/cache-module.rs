@@ -20,23 +20,23 @@ pub mod cache_outbox;
 mod cache_outbox_clear;
 #[path = "cache-outbox-create.rs"]
 pub mod cache_outbox_create;
-#[path = "cache-outbox-names.rs"]
-mod cache_outbox_names;
-#[path = "cache-outbox-reject.rs"]
-mod cache_outbox_reject;
 #[cfg(test)]
 #[path = "cache-outbox-discard-tests.rs"]
 mod cache_outbox_discard_tests;
+#[path = "cache-outbox-names.rs"]
+mod cache_outbox_names;
 #[path = "cache-outbox-ops.rs"]
 pub mod cache_outbox_ops;
 #[cfg(test)]
 #[path = "cache-outbox-pairing-tests.rs"]
 mod cache_outbox_pairing_tests;
+#[path = "cache-outbox-record.rs"]
+pub mod cache_outbox_record;
+#[path = "cache-outbox-reject.rs"]
+mod cache_outbox_reject;
 #[cfg(test)]
 #[path = "cache-outbox-trace.rs"]
 pub(crate) mod cache_outbox_trace;
-#[path = "cache-outbox-record.rs"]
-pub mod cache_outbox_record;
 #[path = "cache-parts.rs"]
 pub mod cache_parts;
 #[path = "cache-retried.rs"]

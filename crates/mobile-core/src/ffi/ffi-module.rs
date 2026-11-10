@@ -8,6 +8,8 @@ pub mod ffi_client_away;
 pub mod ffi_client_chat;
 #[path = "ffi-client-newchat.rs"]
 pub mod ffi_client_newchat;
+#[path = "ffi-client-resume.rs"]
+pub mod ffi_client_resume;
 #[path = "ffi-error.rs"]
 pub mod ffi_error;
 #[path = "ffi-fleet.rs"]
@@ -28,6 +30,8 @@ pub mod ffi_records_composer;
 pub mod ffi_records_inbox;
 #[path = "ffi-records-newchat.rs"]
 pub mod ffi_records_newchat;
+#[path = "ffi-records-resume.rs"]
+pub mod ffi_records_resume;
 #[path = "ffi-records-settings.rs"]
 pub mod ffi_records_settings;
 #[path = "ffi-records-usage.rs"]

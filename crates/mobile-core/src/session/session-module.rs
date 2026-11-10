@@ -76,6 +76,11 @@ pub mod session_question;
 mod session_restart_401_tests;
 #[path = "session-restore.rs"]
 pub mod session_restore;
+#[path = "session-resume.rs"]
+pub mod session_resume;
+#[cfg(test)]
+#[path = "session-resume-tests.rs"]
+mod session_resume_tests;
 #[path = "session-run.rs"]
 pub mod session_run;
 #[path = "session-shared-lock.rs"]
