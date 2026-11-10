@@ -8,6 +8,7 @@ use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;
 use crate::pull_request::gh::{GH_DEADLINE, read_text};
 use crate::pull_request::write_approve::approve;
+use crate::pull_request::write_lease::{delete_leased, lease_remote};
 use crate::pull_request::write_people::{request_reviewers, set_labels};
 use crate::pull_request::write_reaction::node_id_of;
 use crate::pull_request::write_run::gh_write;
@@ -137,6 +138,13 @@ async fn delete_branch(target: &Target<'_>, header: &PrHeader) -> Result<(), Wri
         return Err(OpError::invalid("the branch has new commits since the merge").into());
     }
 
+    let dir = target.scope.dir;
+
+    if let Some(remote) = lease_remote(dir, repo).await? {
+        return delete_leased(dir, &remote, branch, &header.head_sha).await;
+    }
+
+    /* no matching remote: unleased, races a push */
     let path = format!("repos/{repo}/git/refs/heads/{branch}");
     let args = ["api", path.as_str(), "--method", "DELETE"];
 

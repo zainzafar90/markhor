@@ -89,6 +89,8 @@ pub mod write_people;
 pub mod write_payload;
 #[path = "pull-request-write-host.rs"]
 pub mod write_host;
+#[path = "pull-request-write-lease.rs"]
+pub mod write_lease;
 #[path = "pull-request-write-reaction.rs"]
 pub mod write_reaction;
 #[path = "pull-request-write-remark.rs"]
