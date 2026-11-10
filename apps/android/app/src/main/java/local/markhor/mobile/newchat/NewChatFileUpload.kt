@@ -5,6 +5,7 @@ import local.markhor.mobile.app.call
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.composer.Staged
+import local.markhor.mobile.composer.Upload
 import local.markhor.mobile.composer.UploadTarget
 import local.markhor.mobile.core.NewChatChoices
 import local.markhor.mobile.core.CoreException
@@ -47,13 +48,21 @@ fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget 
         finish = { id, result ->
             files.finish(id, result)?.let { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." }
         },
-        upload = { path, name, mime, thumbnail ->
-            when (val input = state.input()) {
-                null -> Result.failure(IllegalStateException("pick an agent first"))
-                else -> model.uploadForNewChat(state.server, input, path, name, mime, thumbnail).onSuccess { files.home = it.first }.map { it.second }
-            }
-        },
+        upload = noAgent,
+        bind = { frozenUpload(model, state) },
     )
+}
+
+private val noAgent: Upload = { _, _, _, _ -> Result.failure(IllegalStateException("pick an agent first")) }
+
+/* server and choices are read once, at pick time */
+private fun frozenUpload(model: MarkhorModel, state: NewChatState): Upload {
+    val server = state.server
+    val input = state.input() ?: return noAgent
+
+    return { path, name, mime, thumbnail ->
+        model.uploadForNewChat(server, input, path, name, mime, thumbnail).onSuccess { state.files.home = it.first }.map { it.second }
+    }
 }
 
 fun removeNewChatFile(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, item: Staged) {
