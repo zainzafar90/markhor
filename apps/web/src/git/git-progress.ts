@@ -15,6 +15,8 @@ const PHASE_LABEL: Record<GitProgress["phase"], string> = {
   push: "Pushing…",
   pr: "Opening the PR…",
   merge: "Merging…",
+  fetch: "Fetching…",
+  pull: "Pulling…",
 };
 
 export function progressLabel(note: ProgressNote | null, nowMs: number): string | null {

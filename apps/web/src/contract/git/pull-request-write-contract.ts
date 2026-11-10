@@ -28,6 +28,15 @@ export type PrLineComment = {
   body: string;
 };
 
+export const PR_HOST_ACTIONS = [
+  "update_branch",
+  "delete_branch",
+  "revert",
+  "approve_workflows",
+] as const;
+
+export type PrHostActionKind = (typeof PR_HOST_ACTIONS)[number];
+
 /* bodies go on stdin; never retried */
 export type PrWrite =
   | { kind: "comment"; body: string }
@@ -42,6 +51,7 @@ export type PrWrite =
   | { kind: "ready"; ready: boolean }
   | { kind: "edit"; title: string | null; body: string | null }
   | { kind: "rerun" }
+  | { kind: PrHostActionKind }
   | { kind: "open"; open: boolean }
   | { kind: "react"; comment_id: string; content: PrReaction }
   | { kind: "reaction"; subject: PrReactionSubject; content: PrReaction; on: boolean }

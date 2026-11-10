@@ -76,6 +76,12 @@ export function runningLabel(request: ShipRequest): string {
     case "branch": {
       return "Creating the branch…";
     }
+    case "fetch": {
+      return "Fetching…";
+    }
+    case "pull": {
+      return "Pulling…";
+    }
   }
 }
 
@@ -119,6 +125,12 @@ export function doneLabel(action: ShipRequest["action"], facts: DoneFacts): stri
     }
     case "branch": {
       return `Created ${facts.branch ?? "the branch"}.`;
+    }
+    case "fetch": {
+      return "Fetched.";
+    }
+    case "pull": {
+      return facts.done ? "Pulled." : "Already up to date.";
     }
   }
 }

@@ -9,6 +9,12 @@ printf '%s\n' "gh $*" >> "$dir/writes.log"
 case "$*" in
   *"--jq .node_id"*) echo "NODE_${2##*/}"; exit 0 ;;
 esac
+# reads of the host-action writes answer from files the test saves
+case "$*" in
+  *"--jq .object.sha"*) cat "$dir/ref-sha.txt" 2>/dev/null || exit 1; exit 0 ;;
+  *"default_branch"*) cat "$dir/pr-meta.txt" 2>/dev/null || exit 1; exit 0 ;;
+  *"--jq .workflow_runs"*) cat "$dir/waiting-runs.txt" 2>/dev/null || exit 1; exit 0 ;;
+esac
 cat > "$dir/stdin-$n.txt"
 cp "$dir/stdin-$n.txt" "$dir/last-stdin.txt"
 
@@ -26,6 +32,9 @@ case "$1 $2" in
   *)
     case "$*" in
       *"--method PATCH"*) kind=patch ;;
+      *"--method PUT"*) kind=update ;;
+      *"--method DELETE"*) kind=delete ;;
+      *"/approve"*) kind=approve ;;
       *) kind=review ;;
     esac
     ;;

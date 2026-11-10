@@ -16,11 +16,13 @@ const GIT_ACTION_KINDS = [
   "publish",
   "switch",
   "new_branch",
+  "fetch",
+  "pull",
 ] as const;
 
 export type GitActionKind = (typeof GIT_ACTION_KINDS)[number];
 
-const GIT_PHASES = ["branch", "commit", "push", "pr", "merge"] as const;
+const GIT_PHASES = ["branch", "commit", "push", "pr", "merge", "fetch", "pull"] as const;
 
 export type GitPhase = (typeof GIT_PHASES)[number];
 
@@ -62,6 +64,9 @@ export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
 
 type GitBranchBody = { name: string };
 
+/* fetch and pull take nothing; pull is fast-forward only */
+type GitSyncBody = Record<string, never>;
+
 export type GitActionRequest =
   | { action: "commit"; body: GitCommitBody }
   | { action: "push"; body: GitPushBody }
@@ -69,7 +74,8 @@ export type GitActionRequest =
   | { action: "merge"; body: GitMergeBody }
   /* local merge; base is the one shown */
   | { action: "merge-base"; body: { base: string } }
-  | { action: "switch" | "branch"; body: GitBranchBody };
+  | { action: "switch" | "branch"; body: GitBranchBody }
+  | { action: "fetch" | "pull"; body: GitSyncBody };
 
 /* done false means there was nothing to do */
 export type GitActionReply = {
@@ -167,6 +173,12 @@ export function readGitMergeOptions(value: unknown): GitMergeOptions {
 
 export function readGitBranchBody(value: unknown): GitBranchBody {
   return { name: readExact(value, "git_branch", ["name"]).str("name") };
+}
+
+export function readGitSyncBody(value: unknown): GitSyncBody {
+  readExact(value, "git_sync", []);
+
+  return {};
 }
 
 export function readGitActionReply(value: unknown): GitActionReply {

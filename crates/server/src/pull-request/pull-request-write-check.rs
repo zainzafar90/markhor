@@ -159,6 +159,10 @@ pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
         PrWrite::Ready { .. }
         | PrWrite::Rerun {}
         | PrWrite::Open { .. }
+        | PrWrite::UpdateBranch {}
+        | PrWrite::DeleteBranch {}
+        | PrWrite::Revert {}
+        | PrWrite::ApproveWorkflows {}
         | PrWrite::AutoMerge { .. } => Ok(()),
     }
 }

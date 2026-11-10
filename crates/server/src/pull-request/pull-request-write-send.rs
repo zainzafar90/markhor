@@ -105,6 +105,10 @@ pub async fn send(target: &Target<'_>, write: &PrWrite) -> Result<(), WriteStop>
         PrWrite::React { .. }
         | PrWrite::Reaction { .. }
         | PrWrite::EditComment { .. }
+        | PrWrite::UpdateBranch {}
+        | PrWrite::DeleteBranch {}
+        | PrWrite::Revert {}
+        | PrWrite::ApproveWorkflows {}
         | PrWrite::AutoMerge { .. } => Err(OpError::invalid("that write has its own path").into()),
     }
 }

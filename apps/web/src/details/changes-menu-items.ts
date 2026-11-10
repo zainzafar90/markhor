@@ -1,5 +1,6 @@
 import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { shipActions, type ShipActionId } from "../git/ship-actions.ts";
+import { syncActions, type SyncActionId } from "../git/sync-actions.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { stepActionId, type ShipStep } from "./next-ship-step.ts";
 
@@ -14,7 +15,7 @@ export type MenuArgs = {
   busy: boolean;
   canSwitch: boolean;
   step: ShipStep | null;
-  press(id: ShipActionId): void;
+  press(id: ShipActionId | SyncActionId): void;
   openPr(): void;
   openTray(tray: Tray): void;
 };
@@ -46,6 +47,16 @@ export function changesMenuItems(args: MenuArgs): MenuItem[] {
 
   if (viewPr !== null) {
     items.unshift(viewPr);
+  }
+
+  for (const each of syncActions(args.status)) {
+    items.push({
+      id: each.id,
+      label: each.label,
+      hint: each.reason ?? undefined,
+      disabled: each.reason !== null || args.busy || !args.online,
+      run: () => args.press(each.id),
+    });
   }
 
   if (args.canSwitch) {

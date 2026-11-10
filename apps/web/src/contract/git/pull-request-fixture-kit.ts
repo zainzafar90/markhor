@@ -69,7 +69,11 @@ function readWrite(value: unknown, path: string): PrWrite {
 
       return { kind, title: edit.nullableStr("title"), body: edit.nullableStr("body") };
     }
-    case "rerun": {
+    case "rerun":
+    case "update_branch":
+    case "delete_branch":
+    case "revert":
+    case "approve_workflows": {
       only([]);
 
       return { kind };
@@ -142,6 +146,10 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-ready.json": readPrWriteRequest,
   "pr-write-edit.json": readPrWriteRequest,
   "pr-write-rerun.json": readPrWriteRequest,
+  "pr-write-update-branch.json": readPrWriteRequest,
+  "pr-write-delete-branch.json": readPrWriteRequest,
+  "pr-write-revert.json": readPrWriteRequest,
+  "pr-write-approve-workflows.json": readPrWriteRequest,
   "pr-write-open.json": readPrWriteRequest,
   "pr-write-react.json": readPrWriteRequest,
   "pr-write-reaction.json": readPrWriteRequest,

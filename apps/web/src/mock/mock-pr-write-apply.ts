@@ -114,6 +114,16 @@ export function apply(write: PrWrite, overlay: PrOverlay, revision?: number): Pr
 
       return ["checks"];
     }
+    case "update_branch": {
+      return ["header", "checks"];
+    }
+    case "delete_branch":
+    case "revert": {
+      return ["header"];
+    }
+    case "approve_workflows": {
+      return ["checks"];
+    }
     case "open": {
       overlay.state = write.open ? "open" : "closed";
 

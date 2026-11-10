@@ -23,6 +23,19 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-ready", assert_round_trip::<PrWriteRequest>),
     ("pr-write-edit", assert_round_trip::<PrWriteRequest>),
     ("pr-write-rerun", assert_round_trip::<PrWriteRequest>),
+    (
+        "pr-write-update-branch",
+        assert_round_trip::<PrWriteRequest>,
+    ),
+    (
+        "pr-write-delete-branch",
+        assert_round_trip::<PrWriteRequest>,
+    ),
+    ("pr-write-revert", assert_round_trip::<PrWriteRequest>),
+    (
+        "pr-write-approve-workflows",
+        assert_round_trip::<PrWriteRequest>,
+    ),
     ("pr-write-open", assert_round_trip::<PrWriteRequest>),
     ("pr-write-react", assert_round_trip::<PrWriteRequest>),
     ("pr-write-reaction", assert_round_trip::<PrWriteRequest>),

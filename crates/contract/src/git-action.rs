@@ -17,6 +17,8 @@ pub enum GitActionKind {
     Publish,
     Switch,
     NewBranch,
+    Fetch,
+    Pull,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,6 +29,8 @@ pub enum GitPhase {
     Push,
     Pr,
     Merge,
+    Fetch,
+    Pull,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -67,6 +71,11 @@ pub struct GitPushBody {
     #[serde(default, skip_serializing_if = "is_false")]
     pub branch_off: bool,
 }
+
+/* fetch and pull take nothing; pull is fast-forward only */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GitSyncBody {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

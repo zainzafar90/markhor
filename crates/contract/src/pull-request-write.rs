@@ -98,6 +98,14 @@ pub enum PrWrite {
         comment_id: String,
         body: String,
     },
+    /* merges the base in; open PRs only */
+    UpdateBranch {},
+    /* merged PRs only; the host branch goes */
+    DeleteBranch {},
+    /* opens a revert PR of a merged one */
+    Revert {},
+    /* fork runs waiting on a maintainer */
+    ApproveWorkflows {},
     /* none: the remembered or default method */
     AutoMerge {
         enabled: bool,
