@@ -36,6 +36,8 @@ pub struct ModelsView {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ChatSettingsView {
     pub agent: AgentKind,
+    /* the acp agent id when agent is acp */
+    pub acp_agent: Option<String>,
     /* the id; "default" means the agent's own default */
     pub model: String,
     /* default resolved to the default model's label */
@@ -62,6 +64,7 @@ pub struct SwitchedAgent {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct PendingSwitchView {
     pub agent: AgentKind,
+    pub acp_agent: Option<String>,
     pub model: String,
 }
 

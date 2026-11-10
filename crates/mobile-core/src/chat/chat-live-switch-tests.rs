@@ -43,7 +43,7 @@ async fn a_switch_posts_agent_model_and_ordinal() {
 
     add_user_block(&rig, 7);
     rig.ctx
-        .switch_real(AgentKind::Codex, Some("gpt-5.5".into()))
+        .switch_real(AgentKind::Codex, None, Some("gpt-5.5".into()))
         .await
         .unwrap();
 
@@ -64,7 +64,10 @@ async fn a_switch_names_the_agent_the_chat_was_on() {
     summary.harness = markhor_contract::harness::Harness::Claude;
     summary.default_model = "opus".to_owned();
     rig.session.lock().chats = vec![summary];
-    rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+    rig.ctx
+        .switch_real(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     let expected = &body_of(&rig)["expected_agent"];
 
@@ -77,7 +80,7 @@ async fn the_default_model_is_left_out() {
     let rig = rig(|_, _| ok(SWITCHED));
 
     rig.ctx
-        .switch_real(AgentKind::Codex, Some("default".into()))
+        .switch_real(AgentKind::Codex, None, Some("default".into()))
         .await
         .unwrap();
 
@@ -88,7 +91,10 @@ async fn the_default_model_is_left_out() {
 async fn no_loaded_blocks_sends_ordinal_zero() {
     let rig = rig(|_, _| ok(SWITCHED));
 
-    rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+    rig.ctx
+        .switch_real(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     assert_eq!(body_of(&rig)["last_ordinal"], 0);
 }
@@ -96,7 +102,11 @@ async fn no_loaded_blocks_sends_ordinal_zero() {
 #[tokio::test(start_paused = true)]
 async fn a_reply_updates_the_chats_settings() {
     let rig = rig(|_, _| ok(SWITCHED));
-    let done = rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+    let done = rig
+        .ctx
+        .switch_real(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     assert_eq!(done.settings.agent, AgentKind::Codex);
     assert_eq!(done.settings.model, "gpt-5.5");
@@ -114,7 +124,7 @@ async fn a_stale_switch_shows_the_server_message() {
     let rig = rig(|_, _| refused(STALE));
     let failure = rig
         .ctx
-        .switch_real(AgentKind::Codex, None)
+        .switch_real(AgentKind::Codex, None, None)
         .await
         .unwrap_err();
 
@@ -129,14 +139,24 @@ async fn a_stale_switch_shows_the_server_message() {
 async fn a_running_chat_shows_the_server_message() {
     let rig = rig(|_, _| refused(RUNNING));
 
-    assert!(rig.ctx.switch_real(AgentKind::Codex, None).await.is_err());
+    assert!(
+        rig.ctx
+            .switch_real(AgentKind::Codex, None, None)
+            .await
+            .is_err()
+    );
 }
 
 #[tokio::test(start_paused = true)]
 async fn an_acp_agent_cannot_be_picked() {
     let rig = rig(|_, _| ok(SWITCHED));
 
-    assert!(rig.ctx.switch_real(AgentKind::Acp, None).await.is_err());
+    assert!(
+        rig.ctx
+            .switch_real(AgentKind::Acp, None, None)
+            .await
+            .is_err()
+    );
     assert!(rig.seen.lock().unwrap().is_empty());
 }
 
@@ -182,7 +202,10 @@ async fn an_older_server_gets_the_switch_without_the_expected_agent() {
 
     summary.conversation_id = crate::session::session_ids::conversation_id(CHAT).unwrap();
     rig.session.lock().chats = vec![summary];
-    rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+    rig.ctx
+        .switch_real(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     let seen = rig.seen.lock().unwrap();
     let switches: Vec<_> = seen.iter().filter(|r| r.path.ends_with("/agent")).collect();

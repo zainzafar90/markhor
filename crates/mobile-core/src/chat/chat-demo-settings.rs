@@ -50,6 +50,7 @@ pub fn settings_of(
 ) -> ChatSettingsView {
     ChatSettingsView {
         agent: agent_kind(summary.harness),
+        acp_agent: summary.acp_agent.as_ref().map(ToString::to_string),
         model: summary.default_model.clone(),
         model_label: models.map_or_else(
             || shown_id(agent_kind(summary.harness), &summary.default_model),
@@ -161,6 +162,7 @@ pub fn label_of(models: &ModelsView, id: &str) -> String {
 pub fn unknown_settings() -> ChatSettingsView {
     ChatSettingsView {
         agent: AgentKind::Claude,
+        acp_agent: None,
         model: "default".to_owned(),
         model_label: "Agent default".to_owned(),
         effort: "default".to_owned(),

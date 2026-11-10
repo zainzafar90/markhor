@@ -93,7 +93,10 @@ async fn a_claude_chat_moved_to_codex_keeps_its_history() {
     reply_with(&chat, "OK", 0).await;
 
     let before = assistant_texts(&chat).len();
-    let done = chat.switch_agent(AgentKind::Codex, None).await.unwrap();
+    let done = chat
+        .switch_agent(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     assert_eq!(done.settings.agent, AgentKind::Codex);
 
