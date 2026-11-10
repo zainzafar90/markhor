@@ -7,6 +7,7 @@ use crate::update::state::Refusal;
 pub enum Failure {
     Download(DownloadError),
     ChecksumFile,
+    Signature,
     Disk,
     LowDisk(String),
     Keep(String),
@@ -24,6 +25,9 @@ impl Failure {
         match self {
             Self::Download(DownloadError::Checksum) | Self::ChecksumFile => {
                 "The download did not match its checksum; nothing was installed".into()
+            }
+            Self::Signature => {
+                "The update is not signed with this build's key; nothing was installed".into()
             }
             Self::Download(DownloadError::Disk) | Self::Disk => {
                 "Could not write the update to the data folder; nothing was installed".into()

@@ -140,11 +140,38 @@ only needed for a DMG or the App Store.
 The script also bakes that name into the server (`MARKHOR_RELEASE_TAG`), so installs from a release can update
 themselves. Once a day the server reads the latest release; when it is newer, the web UI shows "Markhor vX is out"
 with What's new, the install command and, on owner devices, Update. Update refuses while a chat is running. It
-downloads this OS's package from markhor-releases, checks its SHA-256 and runs the packaged installer with no flags,
-so settings, data and pairings stay; the server restarts and open pages reload. The installer's errors go to
-`~/.markhor/update/install.log`. Builds from source never offer an update. To test against a local fake release,
-set `MARKHOR_RELEASES_URL=http://127.0.0.1:<port>` (loopback only) in `markhor.env`; it serves
-`/releases/latest` and `/releases/latest/download/<file>`.
+downloads this OS's checksum file, checks its signature against the key baked into the build, then downloads the
+package, checks its SHA-256 and runs the packaged installer with no flags, so settings, data and pairings stay; the
+server restarts and open pages reload. The installer's errors go to `~/.markhor/update/install.log`. Builds from
+source never offer an update, and a build with no signing key shows new releases but never installs them. To test
+against a local fake release, set `MARKHOR_RELEASES_URL=http://127.0.0.1:<port>` (loopback only) in `markhor.env`;
+it serves `/releases/latest` and `/releases/latest/download/<file>`, including the `.sha256.sig` files.
+
+### Signed updates
+
+Only you hold the private key. Make it once, somewhere outside the repo (a password manager or an encrypted disk):
+
+```bash
+deploy/release/update-key-create.sh ~/keys/markhor-update.pem
+```
+
+It writes the private key with mode 600 and prints only the public key, one line of base64. The public key is not
+secret. Set both when you build a release:
+
+```bash
+export MARKHOR_UPDATE_KEY='<the public key line>'
+export MARKHOR_UPDATE_SIGNING_KEY=~/keys/markhor-update.pem
+scripts/release/release.sh --publish
+```
+
+The public key is baked into the server, so nothing at run time can swap it. The script checks that the private key
+matches it, signs each `markhor-*.tar.gz.sha256` into a `.sha256.sig` next to it, and uploads the signatures with
+the packages. To sign by hand: `deploy/release/update-sign.sh <private key> <file>.sha256...`. Releases are read from
+markhor-releases on GitHub; to serve them from your own site instead, also set `MARKHOR_UPDATE_URL=https://...`
+(https only) to a folder laid out like the fake release above.
+
+Keep the same key. A server only installs releases signed by the key it was built with, so after a new key, or if
+the key is lost, every install needs the install command once more.
 
 ## Desktop app
 

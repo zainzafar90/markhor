@@ -37,7 +37,9 @@ async fn post_check(
 fn refused(app: &App, refusal: Refusal) -> ApiError {
     let code = match refusal {
         Refusal::RunsActive(_) | Refusal::Busy => ErrorCode::RunActive,
-        Refusal::SourceBuild | Refusal::NothingNewer | Refusal::NoPackage => ErrorCode::Unsupported,
+        Refusal::SourceBuild | Refusal::NothingNewer | Refusal::NoPackage | Refusal::Unsigned => {
+            ErrorCode::Unsupported
+        }
     };
 
     ApiError::new(Some(app.environment_id()), code, refusal.message())

@@ -3,30 +3,58 @@ use std::net::IpAddr;
 use reqwest::Url;
 use reqwest::header::HeaderValue;
 
+use crate::update::signing::{UpdateKey, baked_key};
+
 const REPO: &str = "zainzafar90/markhor-releases";
 const API_BASE: &str = "https://api.github.com/repos";
 const WEB_BASE: &str = "https://github.com";
+/* set by scripts/release/release.sh; absent = GitHub */
+const BAKED_ADDRESS: Option<&str> = option_env!("MARKHOR_UPDATE_URL");
 
 /* test hook: a local fake releases repo */
 pub const OVERRIDE_VAR: &str = "MARKHOR_RELEASES_URL";
 
-/* GitHub, or a loopback fake shaped alike */
+/* GitHub, or a base shaped alike */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReleaseSource {
-    fake: Option<String>,
+    base: Option<String>,
+    key: Option<UpdateKey>,
 }
 
 impl ReleaseSource {
     pub fn github() -> Self {
-        Self { fake: None }
+        Self {
+            base: None,
+            key: None,
+        }
     }
 
     pub fn from_process() -> Result<Self, String> {
-        from_override(std::env::var(OVERRIDE_VAR).ok().as_deref())
+        let source = match std::env::var(OVERRIDE_VAR).ok().filter(|v| !v.is_empty()) {
+            Some(value) => from_override(Some(&value))?,
+            None => from_address(BAKED_ADDRESS)?,
+        };
+
+        let key = baked_key()?;
+
+        Ok(Self { key, ..source })
+    }
+
+    #[cfg(test)]
+    pub fn with_key(self, key: UpdateKey) -> Self {
+        Self {
+            key: Some(key),
+            ..self
+        }
+    }
+
+    /* None: unsigned build, never installs */
+    pub fn key(&self) -> Option<&UpdateKey> {
+        self.key.as_ref()
     }
 
     pub fn latest_url(&self) -> String {
-        match &self.fake {
+        match &self.base {
             Some(base) => format!("{base}/releases/latest"),
             None => format!("{API_BASE}/{REPO}/releases/latest"),
         }
@@ -43,7 +71,7 @@ impl ReleaseSource {
     }
 
     fn web_base(&self) -> String {
-        match &self.fake {
+        match &self.base {
             Some(base) => base.clone(),
             None => format!("{WEB_BASE}/{REPO}"),
         }
@@ -65,74 +93,53 @@ fn is_loopback(url: &Url) -> bool {
     host == "localhost" || bare.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
 }
 
-/* loopback http only: production never leaves the repo */
-pub fn from_override(value: Option<&str>) -> Result<ReleaseSource, String> {
-    let Some(value) = value.filter(|value| !value.is_empty()) else {
-        return Ok(ReleaseSource::github());
-    };
-    let refuse = || format!("{OVERRIDE_VAR} must be a loopback http:// address, got {value}");
-    let url = Url::parse(value).map_err(|_| refuse())?;
-    let plain = url.username().is_empty()
+/* a host, and no login, query or fragment */
+fn plain_url(value: &str, scheme: &str) -> Option<Url> {
+    let url = Url::parse(value).ok()?;
+    let plain = url.scheme() == scheme
+        && url.host_str().is_some()
+        && url.username().is_empty()
         && url.password().is_none()
         && url.query().is_none()
         && url.fragment().is_none();
 
-    if url.scheme() != "http" || !is_loopback(&url) || !plain {
-        return Err(refuse());
-    }
+    plain.then_some(url)
+}
 
-    Ok(ReleaseSource {
-        fake: Some(url.as_str().trim_end_matches('/').to_owned()),
-    })
+fn at(url: &Url) -> ReleaseSource {
+    ReleaseSource {
+        base: Some(url.as_str().trim_end_matches('/').to_owned()),
+        key: None,
+    }
+}
+
+/* loopback http only: a test hook */
+pub fn from_override(value: Option<&str>) -> Result<ReleaseSource, String> {
+    let Some(value) = value.filter(|value| !value.is_empty()) else {
+        return Ok(ReleaseSource::github());
+    };
+
+    match plain_url(value, "http") {
+        Some(url) if is_loopback(&url) => Ok(at(&url)),
+        _ => Err(format!(
+            "{OVERRIDE_VAR} must be a loopback http:// address, got {value}"
+        )),
+    }
+}
+
+pub fn from_address(value: Option<&str>) -> Result<ReleaseSource, String> {
+    let Some(value) = value.filter(|value| !value.is_empty()) else {
+        return Ok(ReleaseSource::github());
+    };
+
+    match plain_url(value, "https") {
+        Some(url) => Ok(at(&url)),
+        None => Err(format!(
+            "MARKHOR_UPDATE_URL must be an https:// address, got {value}"
+        )),
+    }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn without_an_override_everything_comes_from_the_releases_repo() {
-        let source = from_override(None).unwrap();
-
-        assert_eq!(source, from_override(Some("")).unwrap());
-        assert_eq!(
-            source.latest_url(),
-            "https://api.github.com/repos/zainzafar90/markhor-releases/releases/latest"
-        );
-        assert_eq!(
-            source.download_url("markhor-linux-x86_64.tar.gz"),
-            "https://github.com/zainzafar90/markhor-releases/releases/latest/download/markhor-linux-x86_64.tar.gz"
-        );
-        assert_eq!(
-            source.notes_url("v0.2.0"),
-            "https://github.com/zainzafar90/markhor-releases/releases/tag/v0.2.0"
-        );
-    }
-
-    #[test]
-    fn a_loopback_fake_serves_the_same_layout() {
-        let source = from_override(Some("http://127.0.0.1:8765/")).unwrap();
-
-        assert_eq!(source.latest_url(), "http://127.0.0.1:8765/releases/latest");
-        assert_eq!(
-            source.download_url("a.tar.gz"),
-            "http://127.0.0.1:8765/releases/latest/download/a.tar.gz"
-        );
-        assert!(from_override(Some("http://localhost:9000")).is_ok());
-        assert!(from_override(Some("http://[::1]:9000")).is_ok());
-    }
-
-    #[test]
-    fn any_other_override_is_refused() {
-        for value in [
-            "https://127.0.0.1:8765",
-            "http://example.com",
-            "http://10.0.0.5:8765",
-            "http://user:pw@127.0.0.1:8765",
-            "http://127.0.0.1:8765/?x=1",
-            "not a url",
-        ] {
-            assert!(from_override(Some(value)).is_err(), "{value}");
-        }
-    }
-}
+#[path = "update-source-tests.rs"]
+mod tests;
