@@ -4,6 +4,7 @@ import { SettingsRow } from "../../page/settings-row.tsx";
 import { WorkingShelfRow } from "./working-shelf-row.tsx";
 import { SidebarSettleRow } from "./sidebar-settle-row.tsx";
 import { SidebarConfirmRow } from "./sidebar-confirm-row.tsx";
+import { UnpinConfirmRow } from "./unpin-confirm-row.tsx";
 import { SettingsSelect } from "../../page/settings-select.tsx";
 import { saveProjectOrder, useProjectOrder } from "../../../sidebar/sidebar-project-order.ts";
 import {
@@ -86,6 +87,7 @@ export function SidebarViewRows(): ReactElement {
       <WorkingShelfRow />
       <SidebarSettleRow />
       <SidebarConfirmRow />
+      <UnpinConfirmRow />
     </>
   );
 }

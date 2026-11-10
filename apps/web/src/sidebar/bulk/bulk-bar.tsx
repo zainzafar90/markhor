@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import type { SidebarGroups } from "../../conversations/sidebar-groups.ts";
-import { archiveConfirmSetting } from "../sidebar-confirm-settings.ts";
+import { archiveConfirmSetting, unpinConfirmSetting } from "../sidebar-confirm-settings.ts";
 import {
   allGroupRows,
   bulkTargets,
@@ -17,13 +17,19 @@ function plural(count: number): string {
   return count === 1 ? "1 chat" : `${count} chats`;
 }
 
+type Confirming = "archive" | "unpin" | null;
+
 function countText(
-  confirming: boolean,
-  archiving: number,
+  confirming: Confirming,
+  targets: number,
   count: { found: number; missing: number },
 ): string {
-  if (confirming) {
-    return `Archive ${plural(archiving)}? Worktrees stay.`;
+  if (confirming === "archive") {
+    return `Archive ${plural(targets)}? Worktrees stay.`;
+  }
+
+  if (confirming === "unpin") {
+    return `Unpin ${plural(targets)}?`;
   }
 
   return count.missing > 0
@@ -34,11 +40,13 @@ function countText(
 export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
   const held = useChatSelection();
   const actions = useBulkChatActions();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<Confirming>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const rows = heldRows(allGroupRows(props.groups), held);
   const { found, missing } = selectionCount(rows, held);
   const archivable = bulkTargets(rows, "archive");
+  const pinnable = bulkTargets(rows, "pin");
+  const unpinnable = bulkTargets(rows, "unpin");
 
   if (held.size === 0) {
     return null;
@@ -47,13 +55,13 @@ export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
   async function run(work: Promise<number>, verb: string): Promise<void> {
     const failed = await work;
 
-    setConfirming(false);
+    setConfirming(null);
     setProblem(failed === 0 ? null : `${plural(failed)} could not be ${verb}.`);
   }
 
   function archive(): void {
-    if (archiveConfirmSetting.get() === "ask" && !confirming) {
-      setConfirming(true);
+    if (archiveConfirmSetting.get() === "ask" && confirming !== "archive") {
+      setConfirming("archive");
 
       return;
     }
@@ -61,13 +69,23 @@ export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
     void run(actions.archive(archivable), "archived");
   }
 
-  const pinnable = bulkTargets(rows, "pin");
-  const unpinnable = bulkTargets(rows, "unpin");
+  function unpin(): void {
+    if (unpinConfirmSetting.get() === "ask" && confirming !== "unpin") {
+      setConfirming("unpin");
+
+      return;
+    }
+
+    void run(actions.pin(unpinnable, false), "unpinned");
+  }
 
   return (
     <div className="bulk-bar" role="toolbar" aria-label="Selected chats">
       <p className="bulk-count tabular" role="status">
-        {countText(confirming, archivable.length, { found, missing })}
+        {countText(confirming, confirming === "unpin" ? unpinnable.length : archivable.length, {
+          found,
+          missing,
+        })}
       </p>
       {problem !== null && (
         <p className="form-error" role="alert">
@@ -75,7 +93,7 @@ export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
         </p>
       )}
       <div className="bulk-actions">
-        {!confirming && pinnable.length > 0 && (
+        {confirming === null && pinnable.length > 0 && (
           <button
             type="button"
             className="button small"
@@ -84,16 +102,12 @@ export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
             Pin
           </button>
         )}
-        {!confirming && unpinnable.length > 0 && (
-          <button
-            type="button"
-            className="button small"
-            onClick={() => void run(actions.pin(unpinnable, false), "unpinned")}
-          >
+        {confirming !== "archive" && unpinnable.length > 0 && (
+          <button type="button" className="button small" onClick={unpin}>
             Unpin
           </button>
         )}
-        {archivable.length > 0 && (
+        {confirming !== "unpin" && archivable.length > 0 && (
           <button type="button" className="button small" onClick={archive}>
             Archive
           </button>
@@ -102,14 +116,14 @@ export function BulkBar(props: { groups: SidebarGroups }): ReactElement | null {
           type="button"
           className="button small"
           onClick={() => {
-            if (confirming) {
-              setConfirming(false);
+            if (confirming !== null) {
+              setConfirming(null);
             } else {
               chatSelection.clear();
             }
           }}
         >
-          {confirming ? "Keep" : "Clear"}
+          {confirming !== null ? "Keep" : "Clear"}
         </button>
       </div>
     </div>
