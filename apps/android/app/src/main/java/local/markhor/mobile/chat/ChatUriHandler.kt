@@ -15,12 +15,17 @@ class ChatUriHandler(
     private val openChat: (String) -> Unit,
 ) : UriHandler {
     override fun openUri(uri: String) {
+        chatFileLink(uri)?.let {
+            openFile(it)
+            return
+        }
+
         val decision = decideLink(uri)
 
         when (decision.target) {
             LinkTarget.Browser -> browse(uri)
             LinkTarget.Chat -> decision.chatId?.let(openChat)
-            LinkTarget.File -> decision.path?.let(::chatFileLink)?.let(openFile) ?: Log.w("MarkhorChat", "blocked file link")
+            LinkTarget.File -> Log.w("MarkhorChat", "blocked file link")
             LinkTarget.Blocked -> Log.w("MarkhorChat", "blocked link scheme")
         }
     }
