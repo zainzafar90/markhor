@@ -39,3 +39,53 @@ pub fn register_shortcut(app: &AppHandle, combo: Option<&str>) {
         );
     }
 }
+
+/* a bare key would steal typing everywhere */
+pub fn parse_combo(combo: &str) -> Result<Shortcut, String> {
+    let shortcut: Shortcut = combo
+        .trim()
+        .parse()
+        .map_err(|error| format!("{combo} is not a shortcut: {error}"))?;
+
+    if shortcut.mods.is_empty() {
+        return Err(format!("{combo} needs a modifier key such as Cmd or Alt"));
+    }
+
+    Ok(shortcut)
+}
+
+/* a refused new key keeps the old */
+pub fn swap_shortcut(app: &AppHandle, old: Option<&str>, new: Option<&str>) -> Result<(), String> {
+    let next = new.map(parse_combo).transpose()?;
+    let global = app.global_shortcut();
+
+    if let Some(old) = old.map(parse_combo).transpose()? {
+        global
+            .unregister(old)
+            .map_err(|error| format!("cannot release the old shortcut: {error}"))?;
+    }
+
+    let Some(next) = next else {
+        return Ok(());
+    };
+
+    global
+        .on_shortcut(next, |app, _shortcut, event| {
+            if event.state() == ShortcutState::Pressed {
+                focus_composer(app);
+            }
+        })
+        .map_err(|error| format!("{} is taken by another app ({error})", next.into_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_combo;
+
+    #[test]
+    fn a_shortcut_needs_a_modifier() {
+        assert!(parse_combo("Alt+Space").is_ok());
+        assert!(parse_combo("Space").is_err());
+        assert!(parse_combo("nonsense+").is_err());
+    }
+}

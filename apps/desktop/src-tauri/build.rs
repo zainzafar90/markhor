@@ -22,6 +22,8 @@ fn main() {
         "shell_shortcuts_read",
         "shell_shortcuts_write",
         "shell_shortcuts_hydrate",
+        "desktop_prefs_read",
+        "desktop_prefs_write",
         "mobile_pair",
         "mobile_page_token",
         "mobile_store_token",

@@ -1,10 +1,11 @@
 use std::sync::atomic::{AtomicU64, Ordering};
-use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Runtime};
 
 use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, QUIT};
+use crate::window::prefs::spellcheck_on;
 use crate::window::server_menu::{known_list, switch_submenu};
 
 pub(super) const CLOSE_WINDOW: &str = "close-window";
@@ -15,6 +16,7 @@ pub(super) const ZOOM_RESET: &str = "zoom-reset";
 pub(super) const GO_BACK: &str = "go-back";
 pub(super) const GO_FORWARD: &str = "go-forward";
 pub(super) const GO_NEW_CHAT: &str = "go-new-chat";
+pub(super) const SPELLCHECK: &str = "toggle-spellcheck";
 pub(super) const TOGGLE_SIDEBAR: &str = "toggle-sidebar";
 
 fn item<R: Runtime>(
@@ -74,6 +76,15 @@ fn build_menu_with<R: Runtime>(
             &PredefinedMenuItem::copy(app, None)?,
             &PredefinedMenuItem::paste(app, None)?,
             &PredefinedMenuItem::select_all(app, None)?,
+            &separator()?,
+            &CheckMenuItem::with_id(
+                app,
+                SPELLCHECK,
+                "Check Spelling While Typing",
+                true,
+                spellcheck_on(app),
+                None::<&str>,
+            )?,
         ],
     )?;
 

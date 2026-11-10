@@ -24,6 +24,10 @@ const Shortcuts = lazyPane(
   () => import("../sections/shortcuts-section.tsx"),
   (module) => module.ShortcutsSection,
 );
+const Desktop = lazyPane(
+  () => import("../desktop/desktop-section.tsx"),
+  (module) => module.DesktopSection,
+);
 const Worktrees = lazyPane(
   () => import("../sections/worktrees-section.tsx"),
   (module) => module.WorktreesSection,
@@ -56,6 +60,8 @@ export function SettingsSectionBody(props: {
       return <Voice />;
     case "shortcuts":
       return <Shortcuts />;
+    case "desktop":
+      return <Desktop />;
     case "worktrees":
       return <Worktrees scope={props.scope} />;
     case "servers":

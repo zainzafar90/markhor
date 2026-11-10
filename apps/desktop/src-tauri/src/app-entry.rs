@@ -16,12 +16,12 @@ mod server {
 mod platform {
     #[path = "keychain-token.rs"]
     pub mod keychain;
-    #[path = "shortcuts-file.rs"]
-    pub mod shortcuts_file;
     #[path = "notify-waiting.rs"]
     pub mod notify;
     #[path = "global-shortcut.rs"]
     pub mod shortcut;
+    #[path = "shortcuts-file.rs"]
+    pub mod shortcuts_file;
     #[path = "speech-out.rs"]
     pub mod speech_out;
     #[path = "speech-out-commands.rs"]
@@ -162,18 +162,20 @@ mod window {
     pub mod menu_events;
     #[path = "server-nav.rs"]
     pub mod nav;
+    #[path = "desktop-prefs.rs"]
+    pub mod prefs;
     #[path = "preview-window.rs"]
     pub mod preview;
     #[path = "probe-actions.rs"]
     pub mod probe;
-    #[path = "shortcuts-commands.rs"]
-    pub mod shortcuts_commands;
     #[path = "quit-guard.rs"]
     pub mod quit;
     #[path = "renderer-crash.rs"]
     pub mod renderer;
     #[path = "server-menu.rs"]
     pub mod server_menu;
+    #[path = "shortcuts-commands.rs"]
+    pub mod shortcuts_commands;
 }
 
 /* the one entry for desktop, iOS and Android */

@@ -9,6 +9,7 @@ use crate::speech::lifecycle::{end_for_window, end_when_destroyed};
 use crate::window::chat_delivery::{page_finished, page_started};
 use crate::window::external::may_open_outside;
 use crate::window::nav::main_windows;
+use crate::window::prefs;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
@@ -108,6 +109,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
         builder = builder.initialization_script(FIRST_ROWS_PROBE);
     }
 
+    builder = builder.initialization_script(prefs::init_script(prefs::spellcheck_on(app)));
     let window = builder
         .build()
         .map_err(|error| format!("cannot open a window: {error}"))?;

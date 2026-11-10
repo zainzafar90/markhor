@@ -100,11 +100,12 @@ impl Shell {
             .map(|server| server.origin.clone())
     }
 
-    pub fn running_runs(&self) -> Option<usize> {
+    /* (running, waiting on you); None when not live */
+    pub fn busy_chats(&self) -> Option<(usize, usize)> {
         let inner = self.lock();
 
         match (&inner.tray.link, &inner.tray.counts) {
-            (Link::Live, Some(Counts { running, .. })) => Some(*running),
+            (Link::Live, Some(Counts { running, waiting })) => Some((*running, waiting.len())),
             _ => None,
         }
     }
