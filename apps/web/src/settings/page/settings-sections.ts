@@ -7,6 +7,7 @@ export const SETTINGS_SECTIONS = [
   { id: "shortcuts", label: "Shortcuts", about: "Every Markhor key." },
   { id: "worktrees", label: "Worktrees", about: "Where worktrees live and when they go." },
   { id: "servers", label: "Servers and devices", about: "The machines this device uses." },
+  { id: "schedules", label: "Schedules", about: "Tasks that run on a server by themselves." },
   { id: "agents", label: "Agents", about: "Agent CLIs on a server." },
   { id: "about", label: "About", about: "Versions, updates and first-run setup." },
 ] as const;
@@ -23,7 +24,7 @@ export const SETTINGS_GROUPS: readonly {
     heading: "Preferences",
     sections: ["general", "appearance", "notifications", "voice", "shortcuts", "desktop"],
   },
-  { heading: "Code", sections: ["worktrees", "agents"] },
+  { heading: "Code", sections: ["worktrees", "agents", "schedules"] },
   { heading: "Connections", sections: ["servers"] },
   { heading: "Markhor", sections: ["about"] },
 ];
