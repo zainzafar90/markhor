@@ -89,6 +89,7 @@ impl Session {
         let mut memo = self.new_chat.lock().unwrap_or_else(PoisonError::into_inner);
 
         match memo.staged_chat(&input.files_scope(&facts.pairing_id)) {
+            Some(_) if !memo.owns_files(&input.attachments) => Err(CoreError::invalid(CHANGED)),
             Some(chat) if !input.attachments.is_empty() => Ok(memo.ids_on(key, chat)),
             None if memo.has_staged() && !input.attachments.is_empty() => {
                 Err(CoreError::invalid(CHANGED))
