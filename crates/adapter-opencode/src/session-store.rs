@@ -12,7 +12,7 @@ use rusqlite::Connection;
 
 use crate::launch::is_native_id;
 use crate::session_sql::{
-    SessionHead, each_text, first_prompt, head, heads, open_read_only, size_bytes,
+    OpenError, SessionHead, each_text, first_prompt, head, heads, open_read_only, size_bytes,
 };
 
 pub const UNTITLED: &str = "Imported session";
@@ -58,6 +58,10 @@ impl OpenCodeSessions {
 
         match open_read_only(path) {
             Ok(conn) => Ok(Some(conn)),
+            Err(OpenError::WalNeedsSidecars) => Err(SessionError::Unreadable(
+                "OpenCode's store needs OpenCode to open it once; start OpenCode, then retry"
+                    .to_owned(),
+            )),
             Err(error) => {
                 tracing::warn!(%error, "opencode session store is not readable");
 
