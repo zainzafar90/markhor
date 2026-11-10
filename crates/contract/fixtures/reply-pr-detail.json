@@ -17,6 +17,7 @@
     "auto_merge": false,
     "labels": ["bug"],
     "reviewers": ["ada"],
+    "review_teams": [{ "slug": "zain/core", "name": "Core" }],
     "additions": 120,
     "deletions": 14,
     "changed_files": 3,
