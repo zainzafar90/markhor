@@ -10,6 +10,7 @@ use crate::maintenance::cli::{CompactArgs, StatusArgs, run_compact, run_status};
 use crate::maintenance::doctor::{DoctorArgs, run_doctor};
 use crate::maintenance::list::{ChatsArgs, ProjectsArgs, run_chats, run_projects};
 use crate::maintenance::service::{ServiceCommand, run_service};
+use crate::maintenance::show::{ChatArgs, WorktreesArgs, run_chat, run_worktrees};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
@@ -45,6 +46,10 @@ pub enum AdminCommand {
     Chats(ChatsArgs),
     #[command(about = "List projects: id, name and folder; read only")]
     Projects(ProjectsArgs),
+    #[command(about = "Show one chat: state and its latest messages; read only")]
+    Chat(ChatArgs),
+    #[command(about = "List live worktrees: id, branch, state, folder and chat; read only")]
+    Worktrees(WorktreesArgs),
     #[command(
         subcommand,
         about = "Status, start, stop or restart the background service"
@@ -110,6 +115,8 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Doctor(args) => run_doctor(args).map(|outcome| outcome.text),
         AdminCommand::Chats(args) => run_chats(args),
         AdminCommand::Projects(args) => run_projects(args),
+        AdminCommand::Chat(args) => run_chat(args),
+        AdminCommand::Worktrees(args) => run_worktrees(args),
         AdminCommand::Service(command) => run_service(command).map(|outcome| outcome.text),
     }
 }

@@ -42,6 +42,10 @@ pub mod service_uninstall;
 #[cfg(test)]
 #[path = "maintenance-service-uninstall-tests.rs"]
 mod service_uninstall_tests;
+#[path = "maintenance-show.rs"]
+pub mod show;
+#[path = "maintenance-show-text.rs"]
+pub mod show_text;
 #[path = "maintenance-status.rs"]
 pub mod status;
 #[cfg(test)]
