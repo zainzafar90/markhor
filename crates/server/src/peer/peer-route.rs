@@ -6,7 +6,7 @@ const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
 const CALL_DEADLINE: Duration = Duration::from_secs(90);
 /* past the browser's 8 min publish budget */
-const PUBLISH_DEADLINE: Duration = Duration::from_secs(9 * 60);
+pub const PUBLISH_DEADLINE: Duration = Duration::from_secs(9 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Forward {

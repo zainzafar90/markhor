@@ -4,6 +4,8 @@ pub mod body;
 pub mod cli;
 #[path = "peer-client.rs"]
 pub mod client;
+#[path = "peer-limit.rs"]
+pub mod limit;
 #[path = "peer-proxy.rs"]
 pub mod proxy;
 #[path = "peer-route.rs"]

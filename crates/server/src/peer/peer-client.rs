@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
@@ -7,6 +8,9 @@ use hyper_rustls::{HttpsConnector, HttpsConnectorBuilder};
 use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::rt::{TokioExecutor, TokioTimer};
+
+use crate::access::rate_limit::Admission;
+use crate::access::rate_limit_keyed::KeyedLimiter;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const POOL_IDLE: Duration = Duration::from_secs(30);
@@ -23,6 +27,7 @@ pub enum PeerFailure {
 #[derive(Clone)]
 pub struct PeerClient {
     client: Client<HttpsConnector<HttpConnector>, Body>,
+    limiter: Arc<KeyedLimiter>,
 }
 
 impl PeerClient {
@@ -49,7 +54,14 @@ impl PeerClient {
                     .wrap_connector(connector),
             );
 
-        Self { client }
+        Self {
+            client,
+            limiter: Arc::new(KeyedLimiter::new()),
+        }
+    }
+
+    pub fn admit(&self, key: &str) -> Admission {
+        self.limiter.check(key)
     }
 
     pub async fn send(
