@@ -48,20 +48,20 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
     var draft by remember { mutableStateOf(draftOf(settings)) }
     var page by remember { mutableStateOf(Page.Main) }
     var failure by remember { mutableStateOf<String?>(null) }
-    var picked by remember { mutableStateOf(settings.agent) }
-    val agents = remember(serverId) { agentChoices(model.client(serverId)?.agents()?.map { it.agent }.orEmpty(), settings.agent) }
+    var picked by remember { mutableStateOf(currentPick(settings)) }
+    val agents = remember(serverId) { pickRows(model.client(serverId)?.agents()?.map { it.agent }.orEmpty(), model.client(serverId)?.acpAgents().orEmpty(), settings) }
     val blocked = agentBlockReason(turnFacts(chat))
-    val toggles = if (picked == settings.agent) chat.handle.optionToggles(picked, draft.model) else emptyList()
-    val models by rememberLoad(picked, { actions.models(picked) }, ::failureMessage)
+    val toggles = if (picked == currentPick(settings)) chat.handle.optionToggles(picked.agent, draft.model) else emptyList()
+    val models by rememberLoad(picked, { loadPickModels(model, serverId, actions, picked) }, ::failureMessage)
 
     ZSheet(onClose) {
         SettingsHeader(page != Page.Main, onCancel = { if (page == Page.Main) onClose() else page = Page.Main }) {
             val change = changeOf(settings, draft)
             val options = optionsChangeOf(settings, toggles, draft)
 
-            if (picked != settings.agent) {
+            if (picked != currentPick(settings)) {
                 scope.launch {
-                    actions.switchAgent(picked, switchModel(draft.model))
+                    actions.switchAgent(picked.agent, picked.acp, switchModel(draft.model))
                         .onSuccess { haptics.play(Haptic.Tick); onClose() }
                         .onFailure { failure = failureMessage(it) }
                 }
@@ -84,11 +84,11 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
                     if (showsAgents(agents)) {
                         ChatSettingsAgents(agents, picked, blocked) { next ->
                             picked = next
-                            draft = draft.copy(model = if (next == settings.agent) settings.model else "default")
+                            draft = draft.copy(model = if (next == currentPick(settings)) settings.model else "default")
                         }
                     }
 
-                    ChatSettingsModels(picked, models, draft.model) { draft = draft.copy(model = it) }
+                    ChatSettingsModels(picked.agent, picked.label, models, draft.model) { draft = draft.copy(model = it) }
                     ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }, toggles = toggles, onToggle = { draft = draft.copy(picked = draft.picked + (it.field to !shownToggle(it, draft))) }) { draft = draft.copy(plan = it) }
                     chat.header?.let { ChatResumeRow(model, ChatRef(serverId, it.conversationId)) }
                 }

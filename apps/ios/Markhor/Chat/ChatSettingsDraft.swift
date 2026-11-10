@@ -3,7 +3,7 @@ import SwiftUI
 enum ChatSettingsAction: Equatable {
     case none
     case change(SettingsChange)
-    case switchAgent(AgentKind, model: String?)
+    case switchAgent(AgentPick, model: String?)
 }
 
 /* edits stay local until Done */
@@ -20,12 +20,12 @@ final class ChatSettingsDraft: ObservableObject {
     @Published var saving = false
     @Published var problem: String?
     @Published var modelsNote: String?
-    @Published private(set) var pickedAgent: AgentKind
+    @Published private(set) var choice: AgentPick
     @Published var pending: PendingSwitchView?
-    let agents: [AgentKind]
+    let picks: [AgentPick]
     let blockReason: String?
     private let rules: (AgentKind, String) -> [OptionToggle]
-    private var known: [AgentKind: ModelsView] = [:]
+    private var known: [AgentPick: ModelsView] = [:]
 
     static let waitForTurn = "Wait for the turn to end, or Stop it"
 
@@ -37,14 +37,13 @@ final class ChatSettingsDraft: ObservableObject {
         return busy ? waitForTurn : nil
     }
 
-    init(settings: ChatSettingsView, models: ModelsView?, agents: [AgentKind], blockReason: String?, toggles: @escaping (AgentKind, String) -> [OptionToggle] = { _, _ in [] }) {
+    init(settings: ChatSettingsView, models: ModelsView?, agents: [AgentKind], acp: [AcpAgentOption] = [], blockReason: String?, toggles: @escaping (AgentKind, String) -> [OptionToggle] = { _, _ in [] }) {
         rules = toggles
         initial = settings
         self.models = models
-        /* an acp chat can leave, not be chosen */
-        self.agents = settings.agent == .acp && !agents.contains(.acp) ? [.acp] + agents : agents
+        picks = AgentPick.rows(agents: agents, acp: acp, current: settings)
         self.blockReason = blockReason
-        pickedAgent = settings.agent
+        choice = AgentPick(settings)
         model = settings.model
         effort = settings.effort
         permission = settings.permission
@@ -57,26 +56,33 @@ final class ChatSettingsDraft: ObservableObject {
         initial = settings
     }
 
+    var agents: [AgentKind] { picks.map(\.agent) }
+    var pickedAgent: AgentKind { choice.agent }
+
     var showsAgents: Bool {
-        agents.count > 1
+        picks.count > 1
     }
 
     var isSwitching: Bool {
-        pickedAgent != initial.agent
+        choice != AgentPick(initial)
     }
 
-    func isUndo(_ agent: AgentKind) -> Bool {
-        pending?.agent == agent && agent != pickedAgent
+    func isUndo(_ pick: AgentPick) -> Bool {
+        pending.map(AgentPick.init) == pick && pick != choice
+    }
+
+    func pick(agent: AgentKind) {
+        pick(AgentPick(agent: agent))
     }
 
     /* nothing moves until Done */
-    func pick(agent next: AgentKind) {
-        guard next != pickedAgent, blockReason == nil else {
+    func pick(_ next: AgentPick) {
+        guard next != choice, blockReason == nil else {
             return
         }
 
-        known[pickedAgent] = models
-        pickedAgent = next
+        known[choice] = models
+        choice = next
         models = known[next]
         query = ""
         model = startingModel(for: next)
@@ -93,17 +99,17 @@ final class ChatSettingsDraft: ObservableObject {
         effort = option.efforts.first ?? effort
     }
 
-    private func startingModel(for agent: AgentKind) -> String {
-        if agent == initial.agent {
+    private func startingModel(for pick: AgentPick) -> String {
+        if pick == AgentPick(initial) {
             return initial.model
         }
 
-        return pending?.agent == agent ? pending?.model ?? "default" : "default"
+        return isUndo(pick) ? pending?.model ?? "default" : "default"
     }
 
     var action: ChatSettingsAction {
         if isSwitching {
-            return .switchAgent(pickedAgent, model: ComposerLabels.isPlaceholder(model) ? nil : model)
+            return .switchAgent(choice, model: ComposerLabels.isPlaceholder(model) ? nil : model)
         }
 
         return change.map(ChatSettingsAction.change) ?? .none

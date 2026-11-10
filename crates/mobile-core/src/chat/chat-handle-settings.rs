@@ -53,6 +53,7 @@ fn demo_switch(ctx: &crate::chat::chat_ctx::ChatCtx, agent: AgentKind) -> Switch
     let mut state = ctx.lock();
 
     state.settings.agent = agent;
+    state.settings.acp_agent = None;
     state.settings.model = "default".to_owned();
     state.settings.model_label = label_of(&known, "default");
 
@@ -111,6 +112,7 @@ impl ChatHandle {
     pub async fn switch_agent(
         &self,
         agent: AgentKind,
+        acp_agent: Option<String>,
         model: Option<String>,
     ) -> Result<SwitchedAgent, CoreError> {
         let ctx = Arc::clone(&self.ctx);
@@ -120,7 +122,7 @@ impl ChatHandle {
                 return Ok(demo_switch(&ctx, agent));
             }
 
-            ctx.switch_real(agent, model).await
+            ctx.switch_real(agent, acp_agent, model).await
         })
         .await
     }

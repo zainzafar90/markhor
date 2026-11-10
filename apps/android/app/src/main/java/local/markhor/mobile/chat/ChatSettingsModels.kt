@@ -35,18 +35,17 @@ import local.markhor.mobile.design.Icon
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
-import local.markhor.mobile.design.agentLabel
 import local.markhor.mobile.design.styleOf
 
 @Composable
-fun ChatSettingsModels(agent: AgentKind, load: Load<ModelsView>, selected: String, onPick: (String) -> Unit) {
+fun ChatSettingsModels(agent: AgentKind, title: String, load: Load<ModelsView>, selected: String, onPick: (String) -> Unit) {
     val colors = Design.colors
     var query by remember { mutableStateOf("") }
     val all = (load as? Load.Ready)?.value?.models.orEmpty()
 
     Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AgentMark(agent)
-        ZText(agentLabel(agent), TextKind.MetaStrong, colors.muted)
+        ZText(title, TextKind.MetaStrong, colors.muted)
     }
 
     when (load) {

@@ -59,8 +59,8 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     suspend fun applyOptions(change: OptionsChange): Result<ChatSettingsView> =
         guard("apply agent options") { handle.applyAgentOptions(change) }
 
-    suspend fun switchAgent(agent: AgentKind, model: String?): Result<SwitchedAgent> =
-        guard("switch agent") { handle.switchAgent(agent, model) }
+    suspend fun switchAgent(agent: AgentKind, acpAgent: String?, model: String?): Result<SwitchedAgent> =
+        guard("switch agent") { handle.switchAgent(agent, acpAgent, model) }
 
     suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> =
         guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail) }

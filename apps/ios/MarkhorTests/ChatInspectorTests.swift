@@ -4,7 +4,7 @@ import XCTest
 final class ChatInspectorTests: XCTestCase {
     private func settings(plan: Bool = true) -> ChatSettingsView {
         ChatSettingsView(
-            agent: .claude, model: "default", modelLabel: "Opus", effort: "high", permission: .ask,
+            agent: .claude, acpAgent: nil, model: "default", modelLabel: "Opus", effort: "high", permission: .ask,
             permissionOptions: [PermissionOption(kind: .ask, label: "Ask first", detail: "")],
             plan: plan, fastMode: nil, thinking: nil, revision: 1, canChange: true
         )

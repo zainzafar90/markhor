@@ -84,7 +84,11 @@ async fn a_switched_chat_runs_its_next_message_on_the_new_agent() {
     rig.codex
         .push_script(Script::new().session().text("codex reply").completed());
 
-    let done = rig.chat.switch_agent(AgentKind::Codex, None).await.unwrap();
+    let done = rig
+        .chat
+        .switch_agent(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     assert_eq!(done.settings.agent, AgentKind::Codex);
     assert_eq!(rig.chat.settings().agent, AgentKind::Codex);
@@ -105,14 +109,17 @@ async fn a_switched_chat_runs_its_next_message_on_the_new_agent() {
 async fn picking_the_old_agent_undoes_the_switch() {
     let rig = rig().await;
 
-    rig.chat.switch_agent(AgentKind::Codex, None).await.unwrap();
+    rig.chat
+        .switch_agent(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     let pending = rig.chat.pending_switch().await.unwrap().unwrap();
 
     assert_eq!(pending.agent, AgentKind::Claude);
 
     rig.chat
-        .switch_agent(pending.agent, Some(pending.model))
+        .switch_agent(pending.agent, pending.acp_agent, Some(pending.model))
         .await
         .unwrap();
 
@@ -124,7 +131,10 @@ async fn picking_the_old_agent_undoes_the_switch() {
 async fn settings_save_after_a_switch() {
     let rig = rig().await;
 
-    rig.chat.switch_agent(AgentKind::Codex, None).await.unwrap();
+    rig.chat
+        .switch_agent(AgentKind::Codex, None, None)
+        .await
+        .unwrap();
 
     let change = markhor_mobile::SettingsChange {
         model: Some("gpt-test".into()),

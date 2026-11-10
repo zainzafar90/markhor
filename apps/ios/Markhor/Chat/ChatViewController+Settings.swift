@@ -8,13 +8,24 @@ extension ChatViewController {
             settings: viewModel.settings,
             models: viewModel.models,
             agents: client?.agents().map(\.agent) ?? [],
+            acp: client?.acpAgents() ?? [],
             blockReason: ChatSettingsDraft.reason(offline: viewModel.composer.offline, busy: busy),
             toggles: { [core = viewModel.core] agent, picked in core.optionToggles(agent, picked) }
         )
         let sheet = ChatSettingsSheet(
             draft: draft,
-            load: { [core = viewModel.core] agent in try await core.models(agent) },
-            saved: { agent in client?.savedNewChatModels(agent: agent) },
+            load: { [core = viewModel.core] pick in
+                guard let id = pick.acp else {
+                    return try await core.models(pick.agent)
+                }
+
+                guard let client else {
+                    throw CoreError.Invalid(reason: "This server is offline.")
+                }
+
+                return try await client.newChatAcpModels(acpAgent: id)
+            },
+            saved: { pick in pick.acp == nil ? client?.savedNewChatModels(agent: pick.agent) : nil },
             pending: { [core = viewModel.core] in try await core.pendingSwitch() },
             save: { [weak self] change in
                 guard let self else {
@@ -33,7 +44,7 @@ extension ChatViewController {
 
                 return await model.perform("apply-agent-options") { [core = viewModel.core] in _ = try await core.applyOptions(change) }
             },
-            switchAgent: { [weak self] agent, picked in await self?.switchAgent(agent, model: picked) },
+            switchAgent: { [weak self] pick, picked in await self?.switchAgent(pick, model: picked) },
             resume: client.map(resumeActions),
             close: { [weak self] in self?.dismissTop() }
         )
@@ -56,10 +67,10 @@ extension ChatViewController {
         )
     }
 
-    private func switchAgent(_ agent: AgentKind, model picked: String?) async -> String? {
+    private func switchAgent(_ pick: AgentPick, model picked: String?) async -> String? {
         var note: String?
         let problem = await model.perform("switch-agent") { [core = viewModel.core] in
-            note = try await core.switchAgent(agent, model: picked).modeNote
+            note = try await core.switchAgent(pick, model: picked).modeNote
         }
 
         if let note {

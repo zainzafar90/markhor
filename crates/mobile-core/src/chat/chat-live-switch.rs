@@ -13,9 +13,24 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_settings::{PendingSwitchView, SwitchedAgent};
 use crate::inbox::inbox_agent::agent_kind;
+use crate::newchat::newchat_acp::agent_id;
 use crate::newchat::newchat_options::harness_of;
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_result::{ApiResult, Failure};
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::harness::Harness;
+
+/* an acp id goes only with acp */
+fn target(
+    agent: AgentKind,
+    acp_agent: Option<String>,
+) -> Result<(Harness, Option<AcpAgentId>), CoreError> {
+    match (agent, acp_agent) {
+        (AgentKind::Acp, Some(text)) => Ok((Harness::Acp, Some(agent_id(&text)?))),
+        (_, Some(_)) => Err(CoreError::invalid("that agent has no acp id")),
+        (agent, None) => Ok((harness_of(agent)?, None)),
+    }
+}
 
 impl ChatCtx {
     /* the server refuses a stale ordinal */
@@ -34,14 +49,15 @@ impl ChatCtx {
     pub async fn switch_real(
         self: &Arc<Self>,
         agent: AgentKind,
+        acp_agent: Option<String>,
         model: Option<String>,
     ) -> Result<SwitchedAgent, CoreError> {
-        let harness = harness_of(agent)?;
+        let (harness, acp_agent) = target(agent, acp_agent)?;
         let transport = self.pinned()?;
         let chat = self.chat_id()?;
         let body = SwitchAgentRequest {
             harness,
-            acp_agent: None,
+            acp_agent,
             account: None,
             model: model.filter(|id| id != "default"),
             effort: None,
@@ -95,9 +111,12 @@ impl ChatCtx {
 
     /* another device can move this chat */
     pub(crate) fn follow_agent(&self) {
-        let moved = self
-            .summary()
-            .is_some_and(|summary| agent_kind(summary.harness) != self.lock().settings.agent);
+        let moved = self.summary().is_some_and(|summary| {
+            let settings = &self.lock().settings;
+
+            agent_kind(summary.harness) != settings.agent
+                || summary.acp_agent.as_ref().map(ToString::to_string) != settings.acp_agent
+        });
 
         if moved {
             adopt_summary(self);
@@ -110,6 +129,7 @@ impl ChatCtx {
         let settings = &mut state.settings;
 
         settings.agent = agent_kind(switched.agent.harness);
+        settings.acp_agent = switched.agent.acp_agent.as_ref().map(ToString::to_string);
         settings.model.clone_from(&switched.agent.model);
         settings.model_label = shown_id(settings.agent, &switched.agent.model);
         settings.effort.clone_from(&switched.controls.effort);
@@ -131,6 +151,7 @@ impl ChatCtx {
 
         Ok(preview.pending.map(|pending| PendingSwitchView {
             agent: agent_kind(pending.from.harness),
+            acp_agent: pending.from.acp_agent.as_ref().map(ToString::to_string),
             model: pending.from.model,
         }))
     }
@@ -152,3 +173,7 @@ fn unknown_to_server<T>(result: &ApiResult<T>) -> bool {
             if error.error == ErrorCode::Invalid && error.message.contains("expected_agent")
     )
 }
+
+#[cfg(test)]
+#[path = "chat-live-switch-acp-tests.rs"]
+mod acp_tests;

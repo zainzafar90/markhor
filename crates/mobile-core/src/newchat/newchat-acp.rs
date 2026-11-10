@@ -13,7 +13,7 @@ use crate::newchat::newchat_create::NewChat;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_chat as chat_api;
 
-fn agent_id(text: &str) -> Result<AcpAgentId, CoreError> {
+pub(crate) fn agent_id(text: &str) -> Result<AcpAgentId, CoreError> {
     AcpAgentId::parse(text).map_err(|_| CoreError::invalid("that agent name is not valid"))
 }
 

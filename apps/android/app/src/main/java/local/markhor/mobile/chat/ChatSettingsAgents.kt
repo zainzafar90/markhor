@@ -20,7 +20,6 @@ import local.markhor.mobile.design.Icon
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
-import local.markhor.mobile.design.agentLabel
 
 const val WaitForTurn = "Wait for the turn to end, or Stop it"
 
@@ -30,7 +29,7 @@ data class TurnFacts(val offline: Boolean, val busy: Boolean)
 fun agentChoices(agents: List<AgentKind>, current: AgentKind): List<AgentKind> =
     if (current == AgentKind.ACP && AgentKind.ACP !in agents) listOf(AgentKind.ACP) + agents else agents
 
-fun showsAgents(agents: List<AgentKind>): Boolean = agents.size > 1
+fun showsAgents(agents: List<*>): Boolean = agents.size > 1
 
 /* null: the agent may change */
 fun agentBlockReason(facts: TurnFacts): String? = when {
@@ -43,7 +42,7 @@ fun agentBlockReason(facts: TurnFacts): String? = when {
 fun switchModel(model: String): String? = model.takeUnless { it.isBlank() || it.equals("default", true) }
 
 @Composable
-fun ChatSettingsAgents(agents: List<AgentKind>, picked: AgentKind, blockReason: String?, onPick: (AgentKind) -> Unit) {
+fun ChatSettingsAgents(agents: List<AgentPick>, picked: AgentPick, blockReason: String?, onPick: (AgentPick) -> Unit) {
     val colors = Design.colors
 
     ZText("Agent", TextKind.MetaStrong, colors.muted, Modifier.padding(start = 4.dp, top = 8.dp))
@@ -56,8 +55,8 @@ fun ChatSettingsAgents(agents: List<AgentKind>, picked: AgentKind, blockReason: 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                AgentMark(agent)
-                ZText(agentLabel(agent), TextKind.Body, colors.text, maxLines = 1)
+                AgentMark(agent.agent)
+                ZText(agent.label, TextKind.Body, colors.text, maxLines = 1)
                 Spacer(Modifier.weight(1f))
 
                 if (agent == picked) {

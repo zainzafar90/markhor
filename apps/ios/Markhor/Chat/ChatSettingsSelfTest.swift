@@ -19,6 +19,7 @@ enum ChatSettingsSelfTest {
     private static func settings(_ agent: AgentKind = .claude) -> ChatSettingsView {
         ChatSettingsView(
             agent: agent,
+            acpAgent: nil,
             model: "default",
             modelLabel: "Sonnet 5.5",
             effort: "default",
@@ -42,13 +43,15 @@ enum ChatSettingsSelfTest {
             ("two agents show the panel", draft([.claude, .codex]).showsAgents),
             ("an acp chat lists itself first", acpDraft().agents == [.acp, .claude, .codex]),
             ("an acp chat can switch away", acpDraft().showsAgents),
+            ("installed acp agents follow the built-in ones", acpRows()),
+            ("an acp pick sends its id", acpPick()),
             ("no edits do nothing", draft([.claude, .codex]).action == .none),
-            ("another agent switches", switchAction() == .switchAgent(.codex, model: nil)),
+            ("another agent switches", switchAction() == .switchAgent(AgentPick(agent: .codex), model: nil)),
             ("same agent changes", sameAgentAction()),
             ("going back cancels the switch", backAction() == .none),
             ("a blocked sheet cannot pick", blockedPick()),
             ("the old agent offers undo", undoRow()),
-            ("undo sends the old model", undoAction() == .switchAgent(.claude, model: "opus")),
+            ("undo sends the old model", undoAction() == .switchAgent(AgentPick(agent: .claude), model: "opus")),
             ("browsing another agent keeps the effort", keptEffort()),
             ("the reason names a turn", ChatSettingsDraft.reason(offline: false, busy: true) == ChatSettingsDraft.waitForTurn),
             ("no reason when idle", ChatSettingsDraft.reason(offline: false, busy: false) == nil),
@@ -83,6 +86,22 @@ enum ChatSettingsSelfTest {
 
     private static func acpDraft() -> ChatSettingsDraft {
         ChatSettingsDraft(settings: settings(.acp), models: nil, agents: [.claude, .codex], blockReason: nil)
+    }
+
+    private static func acpRows() -> Bool {
+        let acp = [AcpAgentOption(id: "gemini", label: "Gemini")]
+        let draft = ChatSettingsDraft(settings: settings(), models: nil, agents: [.claude, .codex], acp: acp, blockReason: nil)
+
+        return draft.picks.map(\.label) == ["Claude", "Codex", "Gemini"]
+    }
+
+    private static func acpPick() -> Bool {
+        let acp = [AcpAgentOption(id: "gemini", label: "Gemini")]
+        let draft = ChatSettingsDraft(settings: settings(), models: nil, agents: [.claude], acp: acp, blockReason: nil)
+
+        draft.pick(AgentPick(agent: .acp, acp: "gemini"))
+
+        return draft.action == .switchAgent(AgentPick(agent: .acp, acp: "gemini"), model: nil)
     }
 
     private static func switchAction() -> ChatSettingsAction {
@@ -125,15 +144,15 @@ enum ChatSettingsSelfTest {
     private static func undoRow() -> Bool {
         let draft = draft([.claude, .codex])
 
-        draft.pending = PendingSwitchView(agent: .codex, model: "gpt-5.5")
+        draft.pending = PendingSwitchView(agent: .codex, acpAgent: nil, model: "gpt-5.5")
 
-        return draft.isUndo(.codex) && !draft.isUndo(.claude)
+        return draft.isUndo(AgentPick(agent: .codex)) && !draft.isUndo(AgentPick(agent: .claude))
     }
 
     private static func undoAction() -> ChatSettingsAction {
         let moved = ChatSettingsDraft(settings: settings(.codex), models: nil, agents: [.claude, .codex], blockReason: nil)
 
-        moved.pending = PendingSwitchView(agent: .claude, model: "opus")
+        moved.pending = PendingSwitchView(agent: .claude, acpAgent: nil, model: "opus")
         moved.pick(agent: .claude)
 
         return moved.action

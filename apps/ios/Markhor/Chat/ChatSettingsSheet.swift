@@ -2,12 +2,12 @@ import SwiftUI
 
 struct ChatSettingsSheet: View {
     @ObservedObject var draft: ChatSettingsDraft
-    let load: (AgentKind) async throws -> ModelsView
-    let saved: (AgentKind) -> ModelsView?
+    let load: (AgentPick) async throws -> ModelsView
+    let saved: (AgentPick) -> ModelsView?
     let pending: () async throws -> PendingSwitchView?
     let save: (SettingsChange) async -> (view: ChatSettingsView?, problem: String?)
     let saveOptions: (OptionsChange) async -> String?
-    let switchAgent: (AgentKind, String?) async -> String?
+    let switchAgent: (AgentPick, String?) async -> String?
     let resume: ChatResumeActions?
     let close: () -> Void
 
@@ -33,7 +33,7 @@ struct ChatSettingsSheet: View {
             }
         }
         .background(Color.r4(\.ground).ignoresSafeArea())
-        .task(id: draft.pickedAgent) { await loadModels() }
+        .task(id: draft.choice) { await loadModels() }
         .task { await loadPending() }
     }
 
@@ -116,7 +116,7 @@ struct ChatSettingsSheet: View {
             return
         }
 
-        let agent = draft.pickedAgent
+        let agent = draft.choice
 
         draft.models = saved(agent)
         draft.modelsNote = nil
@@ -124,7 +124,7 @@ struct ChatSettingsSheet: View {
         do {
             let found = try await load(agent)
 
-            if draft.pickedAgent == agent, !found.models.isEmpty || draft.models == nil {
+            if draft.choice == agent, !found.models.isEmpty || draft.models == nil {
                 draft.models = found
             }
         } catch {
