@@ -1,7 +1,6 @@
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
-use crate::shell::state::Shell;
 use crate::updates::commands::{UpdaterHandle, begin_check, ready_config, run_check};
 use crate::updates::state::UpdateState;
 
@@ -33,9 +32,8 @@ fn show(app: &AppHandle, state: &UpdateState) {
 
 async fn check(app: &AppHandle) -> UpdateState {
     let handle = app.state::<UpdaterHandle>();
-    let shell = app.state::<Shell>();
 
-    match ready_config(&shell) {
+    match ready_config() {
         Ok(None) => UpdateState::NotSetUp,
         Err(reason) => UpdateState::Failed { reason },
         Ok(Some(ready)) => match begin_check(&handle) {

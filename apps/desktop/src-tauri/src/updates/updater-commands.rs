@@ -4,11 +4,10 @@ use std::time::Duration;
 use tauri::{AppHandle, State, Webview};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use crate::shell::settings;
 use crate::shell::state::Shell;
 use crate::speech::commands::from_server_page;
 use crate::sync::poison_lock::lock;
-use crate::updates::config::{UpdaterReady, resolve};
+use crate::updates::config::{UpdaterReady, baked};
 use crate::updates::state::{
     UpdateState, begin_download, can_check, failed, finish_check, finish_download,
 };
@@ -30,10 +29,8 @@ impl Default for UpdaterHandle {
     }
 }
 
-pub(super) fn ready_config(shell: &Shell) -> Result<Option<UpdaterReady>, String> {
-    let loaded = settings::load(&shell.settings_path)?;
-
-    resolve(loaded.updater.as_ref())
+pub(super) fn ready_config() -> Result<Option<UpdaterReady>, String> {
+    baked()
 }
 
 fn page_only(webview: &Webview, shell: &Shell) -> Result<(), String> {
@@ -44,8 +41,8 @@ fn page_only(webview: &Webview, shell: &Shell) -> Result<(), String> {
     Err("updates are only for Markhor's own page".to_owned())
 }
 
-fn visible_state(handle: &UpdaterHandle, shell: &Shell) -> UpdateState {
-    match ready_config(shell) {
+fn visible_state(handle: &UpdaterHandle) -> UpdateState {
+    match ready_config() {
         Ok(None) => UpdateState::NotSetUp,
         Err(reason) => failed("Updates are set up wrongly", &reason),
         Ok(Some(_)) => lock(&handle.state).clone(),
@@ -93,8 +90,8 @@ pub(super) async fn run_check(
 }
 
 /* once at launch; silent when not set up */
-pub async fn launch_check(app: AppHandle, handle: &UpdaterHandle, shell: &Shell) {
-    match ready_config(shell) {
+pub async fn launch_check(app: AppHandle, handle: &UpdaterHandle) {
+    match ready_config() {
         Ok(Some(ready)) if begin_check(handle).is_ok() => {
             run_check(&app, handle, ready).await;
         }
@@ -110,7 +107,7 @@ pub fn updater_state(
     handle: State<'_, UpdaterHandle>,
 ) -> Result<UpdateState, String> {
     page_only(&webview, &shell)?;
-    Ok(visible_state(&handle, &shell))
+    Ok(visible_state(&handle))
 }
 
 #[tauri::command]
@@ -122,7 +119,7 @@ pub async fn updater_check(
 ) -> Result<UpdateState, String> {
     page_only(&webview, &shell)?;
 
-    let Some(ready) = ready_config(&shell)? else {
+    let Some(ready) = ready_config()? else {
         return Ok(UpdateState::NotSetUp);
     };
 
@@ -138,7 +135,7 @@ pub async fn updater_install(
     handle: State<'_, UpdaterHandle>,
 ) -> Result<UpdateState, String> {
     page_only(&webview, &shell)?;
-    ready_config(&shell)?.ok_or("updates are not set up")?;
+    ready_config()?.ok_or("updates are not set up")?;
 
     let (version, mut update) = {
         let mut state = lock(&handle.state);

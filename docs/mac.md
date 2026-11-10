@@ -170,6 +170,10 @@ the packages. To sign by hand: `deploy/release/update-sign.sh <private key> <fil
 markhor-releases on GitHub; to serve them from your own site instead, also set `MARKHOR_UPDATE_URL=https://...`
 (https only) to a folder laid out like the fake release above.
 
+The desktop app updates the same way but has its own two build-time values: `MARKHOR_DESKTOP_UPDATE_URL` (https
+address of the update manifest) and `MARKHOR_DESKTOP_UPDATE_KEY` (the minisign public key Tauri checks). Both are
+baked in and no setting can change them; with neither set, or only one, the desktop updater stays off.
+
 Keep the same key. A server only installs releases signed by the key it was built with, so after a new key, or if
 the key is lost, every install needs the install command once more.
 

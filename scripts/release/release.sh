@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #   scripts/release/release.sh [--publish]
 # needs: brew install zig cargo-zigbuild
-# publishing needs MARKHOR_UPDATE_KEY and MARKHOR_UPDATE_SIGNING_KEY (docs/mac.md)
+# publishing needs MARKHOR_UPDATE_KEY, MARKHOR_UPDATE_SIGNING_KEY and the
+# MARKHOR_DESKTOP_UPDATE_URL/_KEY pair (docs/mac.md)
 set -euo pipefail
 
 releases_repo="zainzafar90/markhor-releases"
@@ -36,6 +37,9 @@ update_key="${MARKHOR_UPDATE_KEY:-}"
 signing_key="${MARKHOR_UPDATE_SIGNING_KEY:-}"
 [[ "$publish" == false || ( -n "$update_key" && -n "$signing_key" ) ]] ||
   fail "publishing needs MARKHOR_UPDATE_KEY and MARKHOR_UPDATE_SIGNING_KEY; see docs/mac.md"
+[[ "$publish" == false || ( -n "${MARKHOR_DESKTOP_UPDATE_URL:-}" && -n "${MARKHOR_DESKTOP_UPDATE_KEY:-}" ) ]] ||
+  fail "publishing needs MARKHOR_DESKTOP_UPDATE_URL and MARKHOR_DESKTOP_UPDATE_KEY; see docs/mac.md"
+[[ -z "${MARKHOR_DESKTOP_UPDATE_URL:-}" || "$MARKHOR_DESKTOP_UPDATE_URL" == https://* ]] || fail "MARKHOR_DESKTOP_UPDATE_URL must start with https://"
 [[ -z "${MARKHOR_UPDATE_URL:-}" || "$MARKHOR_UPDATE_URL" == https://* ]] || fail "MARKHOR_UPDATE_URL must start with https://"
 if [[ -n "$update_key" ]]; then
   key_text="$(printf '%s' "$update_key" | openssl base64 -d -A | openssl pkey -pubin -inform DER -noout -text)" ||

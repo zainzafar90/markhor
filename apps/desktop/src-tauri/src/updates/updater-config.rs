@@ -1,13 +1,4 @@
-use serde::{Deserialize, Serialize};
 use url::Url;
-
-/* both come from Zain; absent means off */
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct UpdaterSettings {
-    pub endpoint: String,
-    pub pubkey: String,
-}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UpdaterReady {
@@ -15,20 +6,25 @@ pub struct UpdaterReady {
     pub pubkey: String,
 }
 
+/* baked at build; nothing at run time can change them */
+pub fn baked() -> Result<Option<UpdaterReady>, String> {
+    resolve(
+        option_env!("MARKHOR_DESKTOP_UPDATE_URL").unwrap_or_default(),
+        option_env!("MARKHOR_DESKTOP_UPDATE_KEY").unwrap_or_default(),
+    )
+}
+
 /* Ok(None): not set up, no request */
-pub fn resolve(settings: Option<&UpdaterSettings>) -> Result<Option<UpdaterReady>, String> {
-    let Some(settings) = settings else {
-        return Ok(None);
-    };
-    let endpoint = settings.endpoint.trim();
-    let pubkey = settings.pubkey.trim();
+pub fn resolve(endpoint: &str, pubkey: &str) -> Result<Option<UpdaterReady>, String> {
+    let endpoint = endpoint.trim();
+    let pubkey = pubkey.trim();
 
     if endpoint.is_empty() && pubkey.is_empty() {
         return Ok(None);
     }
 
     if endpoint.is_empty() || pubkey.is_empty() {
-        return Err("updater needs both an endpoint and a public key".to_owned());
+        return Err("updater needs both an address and a key".to_owned());
     }
 
     let endpoint =
@@ -48,23 +44,16 @@ pub fn resolve(settings: Option<&UpdaterSettings>) -> Result<Option<UpdaterReady
 mod tests {
     use super::*;
 
-    fn set(endpoint: &str, pubkey: &str) -> UpdaterSettings {
-        UpdaterSettings {
-            endpoint: endpoint.to_owned(),
-            pubkey: pubkey.to_owned(),
-        }
-    }
-
     #[test]
-    fn missing_or_blank_settings_are_not_set_up() {
-        assert_eq!(resolve(None), Ok(None));
-        assert_eq!(resolve(Some(&set(" ", ""))), Ok(None));
+    fn nothing_baked_is_not_set_up() {
+        assert_eq!(resolve("", ""), Ok(None));
+        assert_eq!(resolve(" ", " "), Ok(None));
     }
 
     #[test]
     fn half_set_is_refused() {
-        assert!(resolve(Some(&set("https://example.com/u.json", ""))).is_err());
-        assert!(resolve(Some(&set("", "key"))).is_err());
+        assert!(resolve("https://example.com/u.json", "").is_err());
+        assert!(resolve("", "key").is_err());
     }
 
     #[test]
@@ -75,10 +64,10 @@ mod tests {
             "ftp://example.com/u",
             "not a url",
         ] {
-            assert!(resolve(Some(&set(bad, "key"))).is_err(), "{bad}");
+            assert!(resolve(bad, "key").is_err(), "{bad}");
         }
 
-        let ready = resolve(Some(&set(" https://example.com/u.json ", " key ")));
+        let ready = resolve(" https://example.com/u.json ", " key ");
 
         assert_eq!(
             ready.map(|r| r.map(|r| r.pubkey)),
