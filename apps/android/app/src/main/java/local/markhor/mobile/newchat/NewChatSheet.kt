@@ -153,11 +153,16 @@ private fun NewChatPages(
 ) {
     when (val page = state.page) {
         NewChatPage.Form -> NewChatForm(state, start)
-        NewChatPage.Projects -> NewChatProjectPicker(state, pick) { state.page = NewChatPage.Folders(it) }
+        NewChatPage.Projects -> NewChatProjectPicker(state, pick, onAddFolder = { state.page = NewChatPage.Folders(it) }, onNewProject = { state.page = NewChatPage.NewProject(it) })
         is NewChatPage.Folders -> {
             val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
 
             NewChatFolderPicker(browser, onBack = { state.page = NewChatPage.Projects }, onUse = { added(page.serverId, it) })
+        }
+        is NewChatPage.NewProject -> {
+            val adder = remember(page.serverId) { NewProjectAdder(model, model.bind(page.serverId)) }
+
+            NewChatProjectForm(adder, onBack = { state.page = NewChatPage.Projects }, onDone = { added(page.serverId, it) })
         }
     }
 }

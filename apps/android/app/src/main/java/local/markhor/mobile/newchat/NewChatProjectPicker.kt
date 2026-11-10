@@ -27,7 +27,7 @@ import local.markhor.mobile.servers.groupHeader
 
 /* offline servers have no rows */
 @Composable
-fun NewChatProjectPicker(state: NewChatState, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit) {
+fun NewChatProjectPicker(state: NewChatState, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit, onNewProject: (String) -> Unit) {
     Column(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -36,18 +36,19 @@ fun NewChatProjectPicker(state: NewChatState, onPick: (String, String?) -> Unit,
             groupHeader(group, state.several)?.let { ZText(it, TextKind.MetaStrong, Design.colors.muted, Modifier.padding(start = 4.dp, top = 4.dp)) }
 
             if (group.online) {
-                GroupRows(state, group, onPick, onAddFolder)
+                GroupRows(state, group, onPick, onAddFolder, onNewProject)
             }
         }
     }
 }
 
 @Composable
-private fun GroupRows(state: NewChatState, group: ServerProjects, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit) {
+private fun GroupRows(state: NewChatState, group: ServerProjects, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit, onNewProject: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().flatPanel(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
         PickerRow(state, group.serverId, null, "No project", "A scratch folder", onPick)
         group.projects.forEach { PickerRow(state, group.serverId, it.id, it.name, it.pathLabel, onPick) }
-        AddFolderRow { onAddFolder(group.serverId) }
+        AddFolderRow("Add a folder") { onAddFolder(group.serverId) }
+        AddFolderRow("New project") { onNewProject(group.serverId) }
     }
 }
 
@@ -71,7 +72,7 @@ private fun PickerRow(state: NewChatState, serverId: String, id: String?, name: 
 }
 
 @Composable
-private fun AddFolderRow(onClick: () -> Unit) {
+private fun AddFolderRow(title: String, onClick: () -> Unit) {
     val colors = Design.colors
 
     Row(
@@ -80,6 +81,6 @@ private fun AddFolderRow(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ZIcon(Icon.Plus, colors.text, size = 16.dp)
-        ZText("Add a folder", TextKind.BodyStrong, colors.text, maxLines = 1)
+        ZText(title, TextKind.BodyStrong, colors.text, maxLines = 1)
     }
 }

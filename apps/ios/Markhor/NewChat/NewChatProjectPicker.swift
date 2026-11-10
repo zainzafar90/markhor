@@ -5,6 +5,7 @@ struct NewChatProjectPicker: View {
     let done: () -> Void
     @State private var search = ""
     @State private var addingTo: String?
+    @State private var creatingIn: String?
 
     private func shown(_ group: ServerProjects) -> [ProjectOption] {
         let wanted = search.trimmingCharacters(in: .whitespaces)
@@ -46,10 +47,19 @@ struct NewChatProjectPicker: View {
                 NewChatFolderPicker(model: viewModel.folders(server: server)) { finishAdding($0, server: server) }
             }
         }
+        .navigationDestination(isPresented: isCreating) {
+            if let server = creatingIn {
+                NewChatProjectForm(model: viewModel.projectCreator(server: server)) { finishAdding($0, server: server) }
+            }
+        }
     }
 
     private var isAdding: Binding<Bool> {
         Binding(get: { addingTo != nil }, set: { if !$0 { addingTo = nil } })
+    }
+
+    private var isCreating: Binding<Bool> {
+        Binding(get: { creatingIn != nil }, set: { if !$0 { creatingIn = nil } })
     }
 
     @ViewBuilder
@@ -71,6 +81,8 @@ struct NewChatProjectPicker: View {
                     RowDivider()
                 }
                 addRow(group)
+                RowDivider()
+                createRow(group)
             }
             .r4Panel()
         }
@@ -102,9 +114,28 @@ struct NewChatProjectPicker: View {
         .accessibilityIdentifier("new-chat-add-folder")
     }
 
+    private func createRow(_ group: ServerProjects) -> some View {
+        Button {
+            Haptics.tick()
+            creatingIn = group.serverId
+        } label: {
+            HStack(spacing: 10) {
+                Image.lucide(.plus).resizable().frame(width: 16, height: 16)
+                Text("New project").font(.r4(16, .medium))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Color.r4(\.text))
+            .padding(14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("new-chat-new-project")
+    }
+
     private func finishAdding(_ project: ProjectOption, server: String) {
         viewModel.added(project, server: server)
         addingTo = nil
+        creatingIn = nil
         done()
     }
 
