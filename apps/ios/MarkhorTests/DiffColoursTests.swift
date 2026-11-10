@@ -18,3 +18,26 @@ final class DiffColoursTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: "markhor.diffColours")
     }
 }
+
+final class DiffContrastTests: XCTestCase {
+    private let lightGrounds: [UInt32] = [R4.paper, R4.latte, R4.tokyoDay, R4.githubLight].map(\.ground)
+
+    func testLightVariantsReadOnEveryLightTheme() throws {
+        let mode = DiffColours.blueOrange
+
+        for ground in lightGrounds {
+            XCTAssertGreaterThanOrEqual(DiffContrast.tintContrast(text: try XCTUnwrap(mode.addLightHex), ground: ground), 4.5)
+            XCTAssertGreaterThanOrEqual(DiffContrast.tintContrast(text: try XCTUnwrap(mode.removeLightHex), ground: ground), 4.5)
+        }
+    }
+
+    func testOldValuesFailOnPaper() {
+        XCTAssertLessThan(DiffContrast.tintContrast(text: 0x4C8DFF, ground: R4.paper.ground), 4.5)
+    }
+
+    func testGroundsSplitLightFromDark() {
+        XCTAssertTrue(lightGrounds.allSatisfy(DiffContrast.isLight))
+        XCTAssertFalse(DiffContrast.isLight(R4.night.ground))
+        XCTAssertFalse(DiffContrast.isLight(R4.githubDark.ground))
+    }
+}
