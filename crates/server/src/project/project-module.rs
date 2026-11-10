@@ -8,6 +8,10 @@ pub mod create;
 pub mod cursor;
 #[path = "project-defaults.rs"]
 pub mod defaults;
+#[path = "project-file.rs"]
+pub mod file;
+#[path = "project-file-parse.rs"]
+pub mod file_parse;
 #[path = "project-input.rs"]
 pub mod input;
 #[path = "project-list.rs"]
