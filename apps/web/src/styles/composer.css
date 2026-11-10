@@ -112,9 +112,15 @@
   top: var(--space-1);
   right: var(--space-2);
   z-index: 1;
+  width: 96px;
+}
+
+.composer .composer-field:has(.code-language) .composer-input {
+  padding-right: calc(96px + var(--space-2) * 2);
 }
 
 .code-language select {
+  width: 100%;
   height: var(--control-height-sm);
   padding: 0 var(--space-1) 0 var(--space-2);
   border: var(--hairline) solid var(--border-strong);
