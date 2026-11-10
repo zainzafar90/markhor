@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -45,7 +49,7 @@ import local.markhor.mobile.diff.Hairline
 import local.markhor.mobile.diff.sizeText
 import local.markhor.mobile.servers.ChatRef
 
-/* fetches on open and on pull-to-refresh only */
+/* fetches on open, refresh and pull only */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> Unit) {
@@ -55,6 +59,7 @@ fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> 
     var load by remember(path) { mutableStateOf<Load<FileView>>(Load.Loading) }
     var problem by remember(path) { mutableStateOf<String?>(null) }
     var refreshing by remember(path) { mutableStateOf(false) }
+    var finding by remember(path) { mutableStateOf(false) }
     val reload: suspend () -> Boolean = {
         val mine = generation.begin()
 
@@ -74,12 +79,18 @@ fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> 
     LaunchedEffect(path) { reload() }
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClick = onBack).padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ZIcon(Icon.ChevronLeft, colors.text, size = 18.dp)
-            ZText(path, TextKind.MetaStrong, colors.text, Modifier.padding(start = 8.dp), maxLines = 2)
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).clickable(onClick = onBack).padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ZIcon(Icon.ChevronLeft, colors.text, size = 18.dp)
+                ZText(path, TextKind.MetaStrong, colors.text, Modifier.padding(start = 8.dp), maxLines = 2)
+            }
+            HeaderAction(Icon.Search, "Find in file") { finding = !finding }
+            HeaderAction(Icon.Refresh, "Refresh file") {
+                if (!refreshing) scope.launch { refreshing = true; if (reload()) refreshing = false }
+            }
         }
 
         Hairline()
@@ -94,7 +105,7 @@ fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> 
                 is Load.Failed -> DiffNote(state.message, colors.failed)
                 is Load.Ready -> {
                     problem?.let { DiffNote(it, colors.failed) }
-                    FileBodyView(state.value, path)
+                    FileBodyView(state.value, path, finding)
                 }
             }
         }
@@ -102,7 +113,14 @@ fun FileTextPane(model: MarkhorModel, ref: ChatRef, path: String, onBack: () -> 
 }
 
 @Composable
-private fun FileBodyView(file: FileView, path: String) {
+private fun HeaderAction(icon: Icon, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(44.dp).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
+        ZIcon(icon, Design.colors.text, size = 18.dp)
+    }
+}
+
+@Composable
+private fun FileBodyView(file: FileView, path: String, finding: Boolean) {
     val colors = Design.colors
     val muted = colors.muted
 
@@ -112,24 +130,44 @@ private fun FileBodyView(file: FileView, path: String) {
         is FileBody.Text -> {
             if (body.cut) DiffNote("Showing the first ${body.lines.size} lines.", muted)
             val shown = remember(file, colors) { colouredLines(body.lines, path, colors) }
+            var query by remember(file) { mutableStateOf("") }
+            var active by remember(file) { mutableStateOf(0) }
+            val matches = remember(file, query, finding) { if (finding) findMatches(body.lines, query) else emptyList() }
+            val current = matches.getOrNull(active)?.line
 
-            FileLines(shown)
+            if (finding) {
+                FileFindBar(
+                    query, matches.size, active,
+                    onQuery = { query = it; active = 0 },
+                    onNext = { active = nextMatch(active, matches.size) },
+                    onPrevious = { active = previousMatch(active, matches.size) },
+                )
+            }
+
+            FileLines(shown, current)
         }
     }
 }
 
 /* one shared scroll state keeps every row aligned */
 @Composable
-private fun FileLines(lines: List<AnnotatedString>) {
+private fun FileLines(lines: List<AnnotatedString>, current: Int?) {
     val scroll = rememberScrollState()
+    val listState = rememberLazyListState()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val glyph = remember(density) { with(density) { measurer.measure("0", styleOf(TextKind.MonoMeta, Color.Black)).size.width.toDp() } }
-    val rowWidth = remember(lines, glyph) { glyph * ((lines.maxOfOrNull { it.length } ?: 0) + 2) + 24.dp }
+    val glyphPx = remember(density) { measurer.measure("0", styleOf(TextKind.MonoMeta, Color.Black)).size.width.toFloat() }
+    val rowWidth = remember(lines, glyphPx, density) {
+        with(density) { clampedRowPx(glyphPx, lines.maxOfOrNull { it.length } ?: 0, 24.dp.toPx()).toDp() }
+    }
 
-    LazyColumn(Modifier.fillMaxWidth()) {
-        itemsIndexed(lines) { _, line ->
-            Row(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
+    LaunchedEffect(current) { current?.let { listState.animateScrollToItem(it) } }
+
+    LazyColumn(Modifier.fillMaxWidth(), state = listState) {
+        itemsIndexed(lines) { index, line ->
+            val mark = if (index == current) Modifier.background(Design.colors.card) else Modifier
+
+            Row(Modifier.fillMaxWidth().then(mark).horizontalScroll(scroll)) {
                 BasicText(
                     line.ifEmpty { AnnotatedString(" ") },
                     Modifier.width(rowWidth).padding(horizontal = 12.dp),
