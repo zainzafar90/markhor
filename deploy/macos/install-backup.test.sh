@@ -26,6 +26,8 @@ check() {
 check "a backup agent plist is written" "grep -q 'would write $HOME/Library/LaunchAgents/local.markhor.backup.plist' $tmp/out"
 check "the backup runs daily" "grep -q '<key>StartCalendarInterval</key>' $tmp/out"
 check "the backup agent is loaded" "grep -q 'launchctl bootstrap .*local.markhor.backup.plist' $tmp/out"
+check "the staged binary is flushed before the rename" "grep -q 'markhor.new sync-path .*markhor.new' $tmp/out"
+check "the bin folder is flushed after the rename" "grep -q 'bin/markhor sync-path ' $tmp/out"
 
 (cd "$tmp/repo" && bash deploy/macos/install.sh --dry-run --uninstall) > "$tmp/out" 2>&1
 check "uninstall removes the backup agent" "grep -q 'rm -f $HOME/Library/LaunchAgents/local.markhor.backup.plist' $tmp/out"

@@ -65,11 +65,10 @@ fn publish(temp: &Path, to: &Path) -> Result<(), String> {
             Ok(())
         }
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Err(exists(to)),
-        /* exFAT and FAT have no hard links */
-        Err(error) if links_unsupported(&error) && fs::symlink_metadata(to).is_err() => {
-            fs::rename(temp, to)
-                .map_err(|error| format!("cannot move backup into {}: {error}", to.display()))
-        }
+        Err(error) if links_unsupported(&error) => Err(format!(
+            "{} does not support safe backup publication; pick another folder",
+            folder_of(to).display()
+        )),
         Err(error) => Err(format!("cannot publish {}: {error}", to.display())),
     }
 }
@@ -157,5 +156,15 @@ mod tests {
         publish(&temp, &to).unwrap();
         assert_eq!(fs::read(&to).unwrap(), b"slower");
         assert!(!temp.exists());
+    }
+
+    #[test]
+    fn unsupported_links_are_classified_not_renamed() {
+        assert!(links_unsupported(&io::Error::from(
+            io::ErrorKind::Unsupported
+        )));
+        assert!(!links_unsupported(&io::Error::from(
+            io::ErrorKind::NotFound
+        )));
     }
 }

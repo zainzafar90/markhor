@@ -13,6 +13,7 @@ use crate::maintenance::schedules::{SchedulesArgs, run_schedules};
 use crate::maintenance::scripts::{ScriptsArgs, run_scripts};
 use crate::maintenance::service::{ServiceCommand, run_service};
 use crate::maintenance::show::{ChatArgs, WorktreesArgs, run_chat, run_worktrees};
+use crate::maintenance::sync_path::{SyncPathArgs, run_sync_path};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::secrets::env_cli::{ProjectEnvCommand, run_project_env};
@@ -73,6 +74,12 @@ pub enum AdminCommand {
         about = "Status, start, stop or restart the background service"
     )]
     Service(ServiceCommand),
+    #[command(
+        name = "sync-path",
+        hide = true,
+        about = "Flush files or folders to disk"
+    )]
+    SyncPath(SyncPathArgs),
 }
 
 #[derive(Debug, Args)]
@@ -142,6 +149,7 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Schedules(args) => run_schedules(args),
         AdminCommand::Scripts(args) => run_scripts(args),
         AdminCommand::Service(command) => run_service(command).map(|outcome| outcome.text),
+        AdminCommand::SyncPath(args) => run_sync_path(args),
     }
 }
 
