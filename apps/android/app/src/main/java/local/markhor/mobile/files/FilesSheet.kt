@@ -48,14 +48,15 @@ fun FilesSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, openPath:
     var open by remember { mutableStateOf(openPath) }
     val generation = remember { LoadGeneration() }
     var refreshing by remember { mutableStateOf(false) }
-    val reload: suspend () -> Boolean = {
+    val reload: suspend () -> Unit = {
         val mine = generation.begin()
 
         model.chatFolder(ref, folder)
             .onSuccess { if (generation.isLatest(mine)) load = Load.Ready(it) }
             .onFailure { if (generation.isLatest(mine)) load = Load.Failed(failureMessage(it)) }
 
-        generation.isLatest(mine)
+        /* the latest load clears the spinner */
+        if (generation.isLatest(mine)) refreshing = false
     }
 
     LaunchedEffect(ref, folder) { reload() }
@@ -70,7 +71,7 @@ fun FilesSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, openPath:
         } else {
             PullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
+                onRefresh = { refreshing = true; scope.launch { reload() } },
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
             ) {
                 FolderBody(load, { folder = it }, { open = it })
