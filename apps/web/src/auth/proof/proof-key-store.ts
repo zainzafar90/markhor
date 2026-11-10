@@ -34,28 +34,36 @@ function settled(pending: IDBRequest): Promise<unknown> {
   });
 }
 
-function portFor(db: IDBDatabase): KeyPort {
-  const store = (mode: IDBTransactionMode): IDBObjectStore =>
-    db.transaction(STORE, mode).objectStore(STORE);
+/* resolves on commit; abort means nothing was stored */
+export function addKey(db: IDBDatabase, deviceId: string, pair: CryptoKeyPair): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    let request: IDBRequest | undefined;
 
+    tx.addEventListener("complete", () => resolve(true));
+    tx.addEventListener("abort", () => {
+      const cause = tx.error ?? request?.error ?? null;
+
+      if (cause instanceof DOMException && cause.name === "ConstraintError") {
+        resolve(false);
+      } else {
+        reject(cause ?? new Error("the key transaction aborted"));
+      }
+    });
+    request = tx.objectStore(STORE).add(pair, deviceId);
+  });
+}
+
+function portFor(db: IDBDatabase): KeyPort {
   return {
     async read(deviceId) {
-      const value = await settled(store("readonly").get(deviceId));
+      const value = await settled(
+        db.transaction(STORE, "readonly").objectStore(STORE).get(deviceId),
+      );
 
       return isPair(value) ? value : null;
     },
-    async add(deviceId, pair) {
-      try {
-        await settled(store("readwrite").add(pair, deviceId));
-        return true;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "ConstraintError") {
-          return false;
-        }
-
-        throw error;
-      }
-    },
+    add: (deviceId, pair) => addKey(db, deviceId, pair),
   };
 }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { withDeviceProof } from "./proof-fetch.ts";
-import { browserProofKey } from "./proof-key-store.ts";
+import { addKey, browserProofKey } from "./proof-key-store.ts";
 
 const TOKEN = `markhor_a1b2c3d4e5f6_${"ab".repeat(32)}`;
 
@@ -38,4 +38,39 @@ test("without SubtleCrypto the device stays unbound and requests still go out", 
     Reflect.deleteProperty(globalThis, "window");
     Object.defineProperty(globalThis, "crypto", saved!);
   }
+});
+
+function fakeDb(finish: (tx: EventTarget & { error: DOMException | null }) => void): IDBDatabase {
+  const tx = Object.assign(new EventTarget(), { error: null as DOMException | null });
+  const objectStore = () => ({ add: () => (queueMicrotask(() => finish(tx)), {}) });
+
+  return { transaction: () => Object.assign(tx, { objectStore }) } as unknown as IDBDatabase;
+}
+
+const PAIR = {} as CryptoKeyPair;
+
+test("add resolves only when the transaction completes", async () => {
+  let done = false;
+  const db = fakeDb((tx) => setTimeout(() => tx.dispatchEvent(new Event("complete")), 5));
+  const pending = addKey(db, "d", PAIR).then((value) => ((done = true), value));
+
+  await new Promise((resolve) => setTimeout(resolve, 1));
+  assert.equal(done, false);
+  assert.equal(await pending, true);
+});
+
+test("an aborted transaction rejects instead of reporting a stored key", async () => {
+  const db = fakeDb((tx) => tx.dispatchEvent(new Event("abort")));
+
+  await assert.rejects(addKey(db, "d", PAIR));
+});
+
+test("a constraint abort means another tab won", async () => {
+  const db = fakeDb((tx) => {
+    tx.dispatchEvent(new Event("error"));
+    tx.error = new DOMException("dup", "ConstraintError");
+    tx.dispatchEvent(new Event("abort"));
+  });
+
+  assert.equal(await addKey(db, "d", PAIR), false);
 });
