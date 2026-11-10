@@ -90,3 +90,33 @@
 .diff-patch-alt .diff-line-del {
   background: var(--tone-amber-bg);
 }
+
+.diff-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+}
+
+.diff-find .input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.diff-find-count {
+  min-width: 4.5rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* paints over text; never moves or changes it */
+::highlight(diff-find) {
+  background-color: var(--tone-amber-bg);
+  color: var(--text);
+}
+
+::highlight(diff-find-current) {
+  background-color: var(--tone-amber);
+  color: var(--bg-raised);
+}

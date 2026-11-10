@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+
+import { positionLabel, stepIndex } from "./diff-find-match.ts";
+import { clearRanges, collectRanges, MAX_MATCHES, paintRanges } from "./diff-find-paint.ts";
+
+function reveal(range: Range | undefined): void {
+  range?.startContainer.parentElement?.scrollIntoView({ block: "center" });
+}
+
+/* searches the lines the sibling files have mounted */
+export function DiffFindBar(): ReactElement {
+  const bar = useRef<HTMLDivElement>(null);
+  const ranges = useRef<Range[]>([]);
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState({ count: 0, current: -1 });
+
+  useEffect(() => clearRanges, []);
+
+  function search(next: string): void {
+    const root = bar.current?.parentElement ?? null;
+
+    ranges.current = root === null ? [] : collectRanges(root, next);
+
+    const current = stepIndex(-1, ranges.current.length, 1);
+
+    setQuery(next);
+    setState({ count: ranges.current.length, current });
+    paintRanges(ranges.current, current);
+    reveal(ranges.current[current]);
+  }
+
+  function step(direction: 1 | -1): void {
+    const current = stepIndex(state.current, ranges.current.length, direction);
+
+    setState({ count: ranges.current.length, current });
+    paintRanges(ranges.current, current);
+    reveal(ranges.current[current]);
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      step(event.shiftKey ? -1 : 1);
+    }
+
+    if (event.key === "Escape" && query !== "") {
+      event.preventDefault();
+      search("");
+    }
+  }
+
+  const capped = state.count >= MAX_MATCHES;
+
+  return (
+    <div ref={bar} className="diff-find" role="search">
+      <input
+        type="search"
+        className="input"
+        aria-label="Search in diff"
+        placeholder="Search in diff"
+        value={query}
+        onChange={(event) => search(event.target.value)}
+        onKeyDown={onKeyDown}
+      />
+      <span className="diff-find-count tabular" aria-live="polite">
+        {positionLabel(state.current, state.count, query)}
+        {capped ? "+" : ""}
+      </span>
+      <button
+        type="button"
+        className="button small"
+        aria-label="Previous match"
+        disabled={state.count === 0}
+        onClick={() => step(-1)}
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        className="button small"
+        aria-label="Next match"
+        disabled={state.count === 0}
+        onClick={() => step(1)}
+      >
+        Next
+      </button>
+    </div>
+  );
+}
