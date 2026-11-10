@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import type { ListGroup } from "./filter/pr-review-group.ts";
+
 import { ArrowIcon } from "../../art/arrow-icons.tsx";
 import type { ChecksSummary } from "../../contract/git/git-status-contract.ts";
 import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts";
@@ -63,5 +65,35 @@ export function PrListRowView(props: {
         )}
       </button>
     </li>
+  );
+}
+
+export function PrListGroups(props: {
+  groups: readonly ListGroup[];
+  now: number;
+  selected: number | null;
+  onOpen(number: number): void;
+}): ReactElement {
+  return (
+    <>
+      {props.groups.map((group) => (
+        <div key={group.key} className="pr-group">
+          <h3 className="label">
+            {group.label} <span className="tabular">{group.rows.length}</span>
+          </h3>
+          <ul className="pr-rows">
+            {group.rows.map((row) => (
+              <PrListRowView
+                key={row.number}
+                row={row}
+                now={props.now}
+                selected={row.number === props.selected}
+                onOpen={() => props.onOpen(row.number)}
+              />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
   );
 }

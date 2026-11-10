@@ -27,7 +27,9 @@ const FLAGS: readonly { flag: Flag; label: string }[] = [
 export function PrFilterBar(props: {
   filter: PrListFilter;
   labels: readonly string[];
+  grouped: boolean;
   onChange(filter: PrListFilter): void;
+  onGroupedChange(grouped: boolean): void;
 }): ReactElement {
   const { filter } = props;
   const choices = [
@@ -54,6 +56,14 @@ export function PrFilterBar(props: {
           {label}
         </button>
       ))}
+      <button
+        type="button"
+        className="button small pr-filter-toggle"
+        aria-pressed={props.grouped}
+        onClick={() => props.onGroupedChange(!props.grouped)}
+      >
+        Group by review
+      </button>
       <SelectField
         label="Label"
         compact
