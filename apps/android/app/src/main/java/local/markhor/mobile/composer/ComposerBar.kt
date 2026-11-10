@@ -49,6 +49,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = state?.queued?.firstOrNull { it.commandId == editingId }
     val suggest = rememberSuggest(model.value, actions)
+    val dictate = rememberDictationControl(model)
 
     LaunchedEffect(model.text) {
         delay(400)
@@ -56,7 +57,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ComposerSuggestions(suggest.result) { suggest.pick(it)?.let(model::change) }
+        ComposerSuggestions(suggest.result) { dictate.stop(); suggest.pick(it)?.let(model::change) }
         editing?.let { ComposerQueueEdit(it, { editingId = null }) { id, text -> model.editQueued(id, text) } }
         state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editingId = it.commandId }) }
 
@@ -88,7 +89,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
             },
             leading = { ComposerAttachButton(model, actions) },
             field = { modifier ->
-                ComposerField(model.value, hintFor(running, picked, state?.steer), { model.change(it); model.error = null }, { focused = it }, modifier)
+                ComposerField(model.value, hintFor(running, picked, state?.steer), { if (it.text != model.text) dictate.stop(); model.change(it); model.error = null }, { focused = it }, modifier)
             },
             controls = {
                 ComposerModelChip(settings.agent, chipLabel(settings.modelLabel, settings.agent), settings.canChange, { onSheet(ChatSheet.Settings) })
@@ -100,12 +101,12 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 }
             },
             action = {
-                ComposerMicButton(model)
+                ComposerMicButton(dictate)
 
                 if (showsStop(running, hasContent, stopId)) {
                     ComposerActionButton(ActionKind.Stop, true) { stopId?.let { onSheet(ChatSheet.Stop(it)) } }
                 } else {
-                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading && !model.recovering) { model.send(picked, onSent) }
+                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading && !model.recovering) { dictate.stop(); model.send(picked, onSent) }
                 }
             },
         )
