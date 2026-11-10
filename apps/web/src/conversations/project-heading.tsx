@@ -9,6 +9,7 @@ import type { ProjectGroup } from "./sidebar-groups.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
 import { sectionMenuItems } from "./sections/project-section-menu.ts";
 import { useSections } from "../sidebar/sidebar-section-store.ts";
+import { toggleProjectPin, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
 import { projectDragProps } from "../sidebar/use-project-drag.ts";
 
 type OpenMenu = "none" | "new" | "more" | "all";
@@ -20,6 +21,7 @@ export function ProjectHeading(props: {
 }): ReactElement {
   const actions = useSidebarActions();
   const sections = useSections();
+  const pinned = useProjectPins().includes(props.group.key);
   const [menu, setMenu] = useState<OpenMenu>("none");
   const toggle = useRef<HTMLButtonElement>(null);
   const newButton = useRef<HTMLButtonElement>(null);
@@ -91,6 +93,15 @@ export function ProjectHeading(props: {
           envKey: group.envKey,
           projectId: group.project.project_id,
         }),
+    },
+    {
+      id: "pin-project",
+      label: pinned ? "Unpin project" : "Pin project",
+      run: () => {
+        if (!toggleProjectPin(group.key)) {
+          console.warn("markhor: project pin not saved");
+        }
+      },
     },
     ...moveItems,
     ...sectionItems,

@@ -38,6 +38,6 @@ export const FEEL_APPEARANCE_ROWS = [
   settingRow("appearance", "Panel animation", "motion speed fast off reduced", async () => {
     const { panelMotionSetting } = await import("../../feel/feel-panel-motion.ts");
 
-    return panelMotionSetting.set("normal");
+    return panelMotionSetting.set("200");
   }),
 ];

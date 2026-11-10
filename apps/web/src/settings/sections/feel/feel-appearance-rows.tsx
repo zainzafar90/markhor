@@ -1,6 +1,5 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
-import { Segmented, type SegmentOption } from "../../../ui/segmented.tsx";
 import { MAX_CONTRAST_LEVEL, MIN_CONTRAST_LEVEL } from "../../../feel/feel-contrast-adjust.ts";
 import {
   CONTRAST_STEP,
@@ -9,24 +8,16 @@ import {
   saveContrastLevel,
 } from "../../../feel/feel-contrast-setting.ts";
 import {
-  PANEL_MOTIONS,
+  MAX_PANEL_MS,
+  MIN_PANEL_MS,
+  PANEL_MS_STEP,
+  panelMotionMs,
   panelMotionSetting,
-  type PanelMotion,
+  savePanelMotionMs,
 } from "../../../feel/feel-panel-motion.ts";
 import { themeStore } from "../../../theme/theme-store.ts";
 import { SettingsRow } from "../../page/settings-row.tsx";
 import "./feel-appearance-rows.css";
-
-const MOTION_LABELS: Record<PanelMotion, string> = {
-  normal: "Normal",
-  fast: "Fast",
-  off: "Off",
-};
-
-const MOTION_OPTIONS: readonly SegmentOption<PanelMotion>[] = PANEL_MOTIONS.map((value) => ({
-  value,
-  label: MOTION_LABELS[value],
-}));
 
 export function ContrastRow(): ReactElement {
   const level = useSyncExternalStore(contrastSetting.subscribe, contrastLevel);
@@ -60,23 +51,30 @@ export function ContrastRow(): ReactElement {
 }
 
 export function PanelMotionRow(): ReactElement {
-  const value = panelMotionSetting.use();
+  const ms = useSyncExternalStore(panelMotionSetting.subscribe, panelMotionMs);
 
   return (
     <SettingsRow
       title="Panel animation"
-      note="Speed of panels and menus. Your device's reduced motion setting always wins."
+      note="Duration of panels and menus. Your device's reduced motion setting always wins."
+      htmlFor="feel-panel-motion"
     >
-      <Segmented
-        label="Panel animation"
-        options={MOTION_OPTIONS}
-        value={value}
-        onChange={(next) => {
-          if (!panelMotionSetting.set(next)) {
+      <input
+        id="feel-panel-motion"
+        className="feel-slider"
+        type="range"
+        min={MIN_PANEL_MS}
+        max={MAX_PANEL_MS}
+        step={PANEL_MS_STEP}
+        value={ms}
+        aria-valuetext={ms === 0 ? "No animation" : `${ms} milliseconds`}
+        onChange={(event) => {
+          if (!savePanelMotionMs(Number(event.currentTarget.value))) {
             console.warn("markhor: panel animation setting not saved");
           }
         }}
       />
+      <span className="settings-unit">{ms === 0 ? "Off" : `${ms} ms`}</span>
     </SettingsRow>
   );
 }
