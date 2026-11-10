@@ -1,11 +1,21 @@
 import type { FileIndex } from "../file-links/file-link-scan.ts";
 import { fileLanguage } from "./file-items.ts";
 
-export type ViewerKind = "image" | "markdown" | "text" | "csv" | "notebook" | "font" | "audio";
+export type ViewerKind =
+  | "image"
+  | "markdown"
+  | "text"
+  | "csv"
+  | "notebook"
+  | "font"
+  | "audio"
+  | "html";
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"]);
 
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
+
+const HTML_EXTENSIONS = new Set(["html", "htm"]);
 
 const CSV_EXTENSIONS = new Set(["csv", "tsv"]);
 
@@ -23,6 +33,10 @@ export function viewerKind(path: string): ViewerKind {
 
   if (extension !== null && MARKDOWN_EXTENSIONS.has(extension)) {
     return "markdown";
+  }
+
+  if (extension !== null && HTML_EXTENSIONS.has(extension)) {
+    return "html";
   }
 
   if (extension === "ipynb") {
@@ -46,7 +60,7 @@ export function isBinaryKind(kind: ViewerKind): boolean {
 }
 
 export function hasSourceToggle(kind: ViewerKind): boolean {
-  return kind === "markdown" || kind === "csv" || kind === "notebook";
+  return kind === "markdown" || kind === "html" || kind === "csv" || kind === "notebook";
 }
 
 /* typed names start at the markdown file's folder */
