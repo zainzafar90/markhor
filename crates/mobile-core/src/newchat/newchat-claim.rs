@@ -1,0 +1,43 @@
+use std::sync::{Mutex, PoisonError};
+
+use markhor_contract::ids::ConversationId;
+
+use crate::newchat::newchat_memo::Memo;
+
+/* released on drop unless the intent was saved */
+pub(crate) struct Claim<'a> {
+    memo: &'a Mutex<Memo>,
+    chat: ConversationId,
+    saved: bool,
+}
+
+impl<'a> Claim<'a> {
+    pub(crate) fn take(memo: &'a Mutex<Memo>, chat: ConversationId) -> Self {
+        memo.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .claim(chat);
+
+        Self {
+            memo,
+            chat,
+            saved: false,
+        }
+    }
+
+    pub(crate) fn commit(mut self) {
+        self.saved = true;
+    }
+}
+
+impl Drop for Claim<'_> {
+    fn drop(&mut self) {
+        if self.saved {
+            return;
+        }
+
+        self.memo
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .release_claim(self.chat);
+    }
+}

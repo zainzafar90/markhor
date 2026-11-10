@@ -12,18 +12,33 @@ final class DiffModel: ObservableObject {
     @Published private(set) var phase = Phase.loading
     @Published private(set) var problem: String?
     private let fetch: () async throws -> DiffView
+    private var generation = 0
 
     init(fetch: @escaping () async throws -> DiffView) {
         self.fetch = fetch
     }
 
     func load() async {
+        generation += 1
+
+        let mine = generation
+
         do {
-            phase = .ready(try await fetch())
+            let view = try await fetch()
+
+            guard mine == generation else {
+                return
+            }
+
+            phase = .ready(view)
             problem = nil
         } catch is CancellationError {
             return
         } catch {
+            guard mine == generation else {
+                return
+            }
+
             let message = Self.message(error)
 
             if case .ready = phase {

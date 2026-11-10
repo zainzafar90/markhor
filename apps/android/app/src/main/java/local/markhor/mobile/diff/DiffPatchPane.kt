@@ -66,7 +66,7 @@ private fun DiffLines(lines: List<DiffLine>) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val glyph = remember(density) { with(density) { measurer.measure("0", styleOf(TextKind.MonoMeta, Color.Black)).size.width.toDp() } }
-    val rowWidth = remember(lines, glyph) { glyph * ((lines.maxOfOrNull { it.text.length } ?: 0) + 2) + 24.dp }
+    val rowWidth = remember(lines, glyph) { glyph * ((lines.maxOfOrNull { tabsToSpaces(it.text).length } ?: 0) + 2) + 24.dp }
 
     LazyColumn(Modifier.fillMaxWidth()) {
         itemsIndexed(lines) { _, line ->

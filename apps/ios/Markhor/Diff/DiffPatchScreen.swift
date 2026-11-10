@@ -56,7 +56,7 @@ struct DiffLinesView: View {
     }
 
     private var width: CGFloat {
-        let longest = lines.reduce(0) { max($0, $1.text.count) }
+        let longest = lines.reduce(0) { max($0, DiffText.tabsToSpaces($1.text).count) }
 
         return CGFloat(longest) * Self.glyph + 24
     }

@@ -4,6 +4,7 @@ use markhor_contract::ids::{CommandId, ConversationId};
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
+use crate::newchat::newchat_claim::Claim;
 use crate::newchat::newchat_create::NewChat;
 use crate::newchat::newchat_intent::Facts;
 use crate::session::session_core::{Session, stale_pairing};
@@ -81,9 +82,9 @@ impl Session {
         facts: &Facts,
         input: &NewChat,
         key: &str,
-    ) -> Result<(ConversationId, CommandId), CoreError> {
+    ) -> Result<((ConversationId, CommandId), Option<Claim<'_>>), CoreError> {
         if let Some(ids) = self.saved_ids(facts, key) {
-            return Ok(ids);
+            return Ok((ids, None));
         }
 
         let mut memo = self.new_chat.lock().unwrap_or_else(PoisonError::into_inner);
@@ -91,14 +92,16 @@ impl Session {
         match memo.staged_chat(&input.files_scope(&facts.pairing_id)) {
             Some(_) if !memo.owns_files(&input.attachments) => Err(CoreError::invalid(CHANGED)),
             Some(chat) if !input.attachments.is_empty() => {
-                memo.claim(chat);
+                let ids = memo.ids_on(key, chat);
 
-                Ok(memo.ids_on(key, chat))
+                drop(memo);
+
+                Ok((ids, Some(Claim::take(&self.new_chat, chat))))
             }
             None if memo.has_staged() && !input.attachments.is_empty() => {
                 Err(CoreError::invalid(CHANGED))
             }
-            _ => Ok(memo.ids_for(key)),
+            _ => Ok((memo.ids_for(key), None)),
         }
     }
 }

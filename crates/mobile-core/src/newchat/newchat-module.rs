@@ -11,6 +11,8 @@ pub mod newchat_choices_kit;
 #[cfg(test)]
 #[path = "newchat-choices-tests.rs"]
 mod newchat_choices_tests;
+#[path = "newchat-claim.rs"]
+pub(crate) mod newchat_claim;
 #[path = "newchat-create.rs"]
 pub mod newchat_create;
 #[path = "newchat-created.rs"]
