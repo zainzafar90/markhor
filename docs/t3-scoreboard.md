@@ -48,8 +48,8 @@ Partial (47), by what is missing:
 - Shell: OpenVSX theme search; chat drag reorder; more browser settings; secrets settings page;
   channel artwork.
 - Chat: sub-agent stop (adapters only stop a whole turn); canvas layout.
-- Phone and desktop: math, diagrams and media in the transcript; share-in and more viewers; speech out; commit,
-  push and branch on the phone; provider accounts; diff and terminal themes; schedule on/off on the phone (the list is built); signed auto-update;
+- Phone and desktop: math, diagrams and media in the transcript; share-in and more viewers; branch create
+  and switch on the phone; provider accounts; diff and terminal themes; signed auto-update;
   screen capture permission.
 - Remote and ops: merged projects across machines; per-call peer scope; Windows install and channel
   pinning; more CLI commands; update rollback; OS sandbox; general outbound filter; inbound webhooks.
@@ -396,7 +396,7 @@ Note: docs/android.md still describes the old Tauri Android shell; the real Andr
 | Diffs / code review on phone | Native diff view module, review sheet, file visibility, inline review comments, highlighting (features/review, features/diffs, modules/t3-review-diff) | None. Tool detail sheet shows tool input/output only (Chat/ChatToolDetailSheet.swift); `+added -removed` on Done card | T3 only | L | Needs a native diff renderer + syntax highlighter on both platforms |
 | Terminal on phone | Native terminal surface (libghostty-based), tab menu, paste, themes, prefs (features/terminal, modules/t3-terminal) | None (spec skip; terminal is per-device opt-in on server only for web/desktop) | T3 only | L | `heavy` if kept per-session PTY stream open; lighter if on demand only |
 | File browser / preview | Workspace file tree, source file view, md/csv/zip/image/video preview (features/files) | None on phone | T3 only | L | |
-| Git / PRs on phone | Git branches/commit/overview sheets, PR list, discussion, files, labels, inline comments, edit, filters (features/pull-requests ~100 files, threads/git) | None beyond chat commands; branch picker in New chat (NewChat/NewChatBranchMenu.swift) | T3 only | L | |
+| Git / PRs on phone | Git branches/commit/overview sheets, PR list, discussion, files, labels, inline comments, edit, filters (features/pull-requests ~100 files, threads/git) | Commit all and Push in the diff sheet (Diff/DiffGitBar.swift, diff/DiffGitBar.kt); branch picker in New chat (NewChat/NewChatBranchMenu.swift) | T3 leads | L | Left: branch create/switch, PR screens, default-branch confirm |
 | Browser / device preview | Live browser stream and device (simulator) stream in a webview, shake to open (features/browser, features/devices) | None | T3 only | L | `heavy`: streams frames from server while open |
 | New chat flow | Draft route with project/env/branch/context pickers, add project (local, clone, new), prompt deep links `t3code://new?prompt=` (features/threads/NewTask*, projects) | New chat sheet: project, folder browser, agent chips, model/branch menus, start gate (NewChat/*, newchat/*) | both, T3 better | M | T3 also has env and context pickers. Markhor adds a project from the picker (new folder or clone by URL, no parent-folder choice) and takes `markhor://new?prompt=` links. |
 | Agent / model / mode settings | Thread settings sheet, provider accounts, Claude accounts, follow-up settings, agents sheet (features/threads/ThreadSettingsSheet, settings/*) | Chat settings sheet: model by agent group, effort, permission mode, plan, fast mode, thinking, agent switch (Chat/ChatSettings*.swift) | both, T3 better | M | Markhor switches agent mid-chat on both phones, except to an ACP agent. T3 adds provider accounts and follow-up settings. |
