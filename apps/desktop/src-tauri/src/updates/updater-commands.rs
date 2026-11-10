@@ -30,7 +30,7 @@ impl Default for UpdaterHandle {
     }
 }
 
-fn ready_config(shell: &Shell) -> Result<Option<UpdaterReady>, String> {
+pub(super) fn ready_config(shell: &Shell) -> Result<Option<UpdaterReady>, String> {
     let loaded = settings::load(&shell.settings_path)?;
 
     resolve(loaded.updater.as_ref())
@@ -65,7 +65,7 @@ async fn find_update(app: &AppHandle, ready: UpdaterReady) -> Result<Option<Upda
     updater.check().await.map_err(|error| error.to_string())
 }
 
-fn begin_check(handle: &UpdaterHandle) -> Result<(), String> {
+pub(super) fn begin_check(handle: &UpdaterHandle) -> Result<(), String> {
     let mut state = lock(&handle.state);
 
     can_check(&state)?;
@@ -73,7 +73,11 @@ fn begin_check(handle: &UpdaterHandle) -> Result<(), String> {
     Ok(())
 }
 
-async fn run_check(app: &AppHandle, handle: &UpdaterHandle, ready: UpdaterReady) -> UpdateState {
+pub(super) async fn run_check(
+    app: &AppHandle,
+    handle: &UpdaterHandle,
+    ready: UpdaterReady,
+) -> UpdateState {
     let found = find_update(app, ready).await;
     let summary = found
         .as_ref()

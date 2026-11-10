@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS, UPDATE};
+use crate::updates::menu::{CHECK_UPDATES, check_from_menu};
 use crate::window::actions::{
     Zoom, close_window, new_window, open_chat, page_command, reload_focused, zoom,
 };
@@ -75,6 +76,7 @@ pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
         NEW_WINDOW => new_window(app),
         CLOSE_WINDOW => close_window(app),
         QUIT => request_quit(app),
+        CHECK_UPDATES => check_from_menu(app),
         SETTINGS => open_settings(app),
         SPELLCHECK => toggle_spellcheck(app),
         RELOAD => reload_focused(app),

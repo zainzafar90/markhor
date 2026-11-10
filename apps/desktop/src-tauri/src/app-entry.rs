@@ -148,6 +148,8 @@ mod updates {
     pub mod commands;
     #[path = "updater-config.rs"]
     pub mod config;
+    #[path = "updater-menu.rs"]
+    pub mod menu;
     #[path = "updater-state.rs"]
     pub mod state;
 }

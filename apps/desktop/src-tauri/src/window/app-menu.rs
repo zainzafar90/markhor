@@ -5,6 +5,7 @@ use tauri::{AppHandle, Manager, Runtime};
 use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, QUIT};
+use crate::updates::menu::CHECK_UPDATES;
 use crate::window::prefs::spellcheck_on;
 use crate::window::server_menu::{known_list, switch_submenu};
 
@@ -53,6 +54,7 @@ fn build_menu_with<R: Runtime>(
         true,
         &[
             &PredefinedMenuItem::about(app, Some("About Markhor"), Some(about))?,
+            &MenuItem::with_id(app, CHECK_UPDATES, "Check for Updates…", true, None::<&str>)?,
             &separator()?,
             &MenuItem::with_id(app, SETTINGS, "Desktop Settings File…", true, None::<&str>)?,
             &switch_submenu(app, servers)?,
