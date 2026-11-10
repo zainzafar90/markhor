@@ -19,3 +19,38 @@ export function reconcileSplit(
 
   return tabs.some((tab) => tab.terminal_id === splitId) ? splitId : null;
 }
+
+const SPLIT_KEY = "markhor.terminal.split.";
+
+type SplitStorage = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+};
+
+/* null: storage blocked or nothing saved */
+export function loadSplit(storage: SplitStorage | null, conversationId: string): string | null {
+  try {
+    const saved = storage?.getItem(SPLIT_KEY + conversationId);
+
+    return saved === null || saved === undefined || saved === "" ? null : saved;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSplit(
+  storage: SplitStorage | null,
+  conversationId: string,
+  splitId: string | null,
+): void {
+  try {
+    if (splitId === null) {
+      storage?.removeItem(SPLIT_KEY + conversationId);
+    } else {
+      storage?.setItem(SPLIT_KEY + conversationId, splitId);
+    }
+  } catch (error) {
+    console.warn("markhor: terminal split not saved", error);
+  }
+}

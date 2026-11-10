@@ -98,7 +98,7 @@ export function TerminalPane(props: {
   const [showDevices, setShowDevices] = useState(false);
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const { list } = tabs;
-  const split = useTerminalSplit(tabs);
+  const split = useTerminalSplit(tabs, props.conversationId, !props.hidden);
 
   useFirstShell(tabs, !props.hidden);
 

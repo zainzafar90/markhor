@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TerminalInfo } from "../../contract/workspace/terminal-contract.ts";
-import { pickSplit, reconcileSplit } from "./terminal-split.ts";
+import { loadSplit, pickSplit, reconcileSplit, saveSplit } from "./terminal-split.ts";
 
 function shell(id: string, ended: TerminalInfo["ended"] = null): TerminalInfo {
   return { terminal_id: id, ended } as TerminalInfo;
@@ -30,4 +30,20 @@ test("a shown shell that closes drops back to one pane", () => {
 test("selecting the split shell as active leaves one pane", () => {
   assert.equal(reconcileSplit("b", "b", TABS), null);
   assert.equal(reconcileSplit(null, "a", TABS), null);
+});
+
+test("the split shell is saved per chat and cleared on one pane", () => {
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
+  };
+
+  saveSplit(storage, "c1", "b");
+  assert.equal(loadSplit(storage, "c1"), "b");
+  assert.equal(loadSplit(storage, "c2"), null);
+  saveSplit(storage, "c1", null);
+  assert.equal(loadSplit(storage, "c1"), null);
+  assert.equal(loadSplit(null, "c1"), null);
 });
