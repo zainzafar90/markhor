@@ -47,6 +47,7 @@ fn spec(id: TerminalId, folder: &Path) -> OpenSpec {
             args: vec!["-l".into()],
             folder: folder.to_path_buf(),
             env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
+            hidden: Vec::new(),
             cols: 80,
             rows: 24,
         },

@@ -10,6 +10,7 @@ fn launch(dir: &std::path::Path) -> Launch {
         args: vec!["-l".into()],
         folder: dir.to_path_buf(),
         env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
+        hidden: Vec::new(),
         cols: 80,
         rows: 24,
     }

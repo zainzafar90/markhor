@@ -41,6 +41,7 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
                 args: vec!["-l".into()],
                 folder: elsewhere.path().to_path_buf(),
                 env: Vec::new(),
+                hidden: Vec::new(),
                 cols: 80,
                 rows: 24,
             },

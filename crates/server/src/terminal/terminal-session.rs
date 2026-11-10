@@ -54,13 +54,14 @@ pub struct Session {
 impl Session {
     pub fn start(args: StartArgs) -> Result<Running, String> {
         let size = (args.launch.cols, args.launch.rows);
+        let shared = Shared::new(&args.launch.hidden);
         let (pty, child) = open_pty(args.launch)?;
         let (stop, stopped) = watch::channel(None);
         let session = Arc::new(Self {
             id: args.id,
             conversation: args.conversation,
             owner: args.owner,
-            shared: Shared::new(),
+            shared,
             pty,
             idle_limit: args.idle_limit,
             tracked: Tracked::default(),

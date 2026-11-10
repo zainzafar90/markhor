@@ -148,6 +148,7 @@ pub(super) async fn launch(
 
     ctx.barriers.reach(Point::AfterCeilingCheck).await;
 
+    let hidden = request.spawn.env.hidden().to_vec();
     let started = start_turn(ctx, harness, request).await;
 
     drop(gate);
@@ -171,7 +172,7 @@ pub(super) async fn launch(
         handle.steers.clone(),
     );
 
-    let pumped = pump_events(ctx, scope, handle, interrupt.clone()).await;
+    let pumped = pump_events(ctx, scope, handle, interrupt.clone(), &hidden).await;
     let (outcome, parked) = match pumped {
         Ok(Pumped::Ended { outcome, parked }) => (outcome, parked),
         Ok(Pumped::ResumeLost) => return Ok(Launch::ResumeLost),

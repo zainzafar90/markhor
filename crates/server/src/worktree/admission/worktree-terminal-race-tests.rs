@@ -26,6 +26,7 @@ async fn open_elsewhere(world: &crate::worktree::move_test_world::World) -> Term
                 args: vec!["-l".into()],
                 folder: world.project.clone(),
                 env: Vec::new(),
+                hidden: Vec::new(),
                 cols: 80,
                 rows: 24,
             },

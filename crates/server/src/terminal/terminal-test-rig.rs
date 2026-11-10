@@ -26,6 +26,7 @@ pub fn start_with(idle_limit: Duration) -> Rig {
         args: vec!["-l".into()],
         folder: dir.path().to_path_buf(),
         env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
+        hidden: Vec::new(),
         cols: 80,
         rows: 24,
     };

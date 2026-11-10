@@ -50,6 +50,7 @@ pub async fn open_login_terminal(
                 args: vec!["-l".into()],
                 folder,
                 env,
+                hidden: Vec::new(),
                 cols: body.cols,
                 rows: body.rows,
             },
