@@ -146,14 +146,14 @@ private fun FileBodyView(file: FileView, path: String, finding: Boolean) {
                 )
             }
 
-            FileLines(shown, current)
+            FileLines(shown, current, current?.let { displayColumn(lines[it.line], it.start) } ?: 0)
         }
     }
 }
 
 /* one shared scroll state keeps every row aligned */
 @Composable
-private fun FileLines(lines: List<AnnotatedString>, current: FindMatch?) {
+private fun FileLines(lines: List<AnnotatedString>, current: FindMatch?, column: Int) {
     val scroll = rememberScrollState()
     val listState = rememberLazyListState()
     val measurer = rememberTextMeasurer()
@@ -168,7 +168,7 @@ private fun FileLines(lines: List<AnnotatedString>, current: FindMatch?) {
     LaunchedEffect(current) {
         current?.let {
             listState.animateScrollToItem(it.line)
-            scroll.animateScrollTo(matchScrollPx(glyphPx, it.start, paddingPx))
+            scroll.animateScrollTo(matchScrollPx(glyphPx, column, paddingPx))
         }
     }
 

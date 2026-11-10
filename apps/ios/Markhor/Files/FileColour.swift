@@ -5,6 +5,10 @@ import UIKit
 enum FileColour {
     static let tabWidth = "    "
 
+    static func expandTabs(_ line: String) -> String {
+        line.replacingOccurrences(of: "\t", with: tabWidth)
+    }
+
     static func language(_ path: String) -> String? {
         let ext = (path as NSString).pathExtension
 
@@ -16,7 +20,7 @@ enum FileColour {
             return []
         }
 
-        let plain = lines.map { $0.replacingOccurrences(of: "\t", with: tabWidth) }
+        let plain = lines.map(expandTabs)
         let spans = ChatCodeColour.spans(plain.joined(separator: "\n"), language: language(path))
         let perLine = split(spans, over: plain)
         let font = R4Font.mono(12)

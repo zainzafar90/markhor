@@ -41,7 +41,9 @@ enum FileFind {
             return .center
         }
 
-        let fraction = Double(match.start) / Double(lines[match.line].count)
+        let line = lines[match.line]
+        let shownStart = FileColour.expandTabs(String(line.prefix(match.start))).count
+        let fraction = Double(shownStart) / Double(FileColour.expandTabs(line).count)
 
         return UnitPoint(x: min(max(fraction, 0), 1), y: 0.5)
     }
