@@ -69,6 +69,8 @@ pub mod chat_find;
 pub mod chat_place;
 #[path = "pull-request-chat-replay.rs"]
 pub mod chat_replay;
+#[path = "pull-request-list-filter.rs"]
+pub mod list_filter;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-approve.rs"]
@@ -81,6 +83,8 @@ pub mod write_check;
 pub mod write_drafts;
 #[path = "pull-request-write-drafts-check.rs"]
 pub mod write_drafts_check;
+#[path = "pull-request-write-people.rs"]
+pub mod write_people;
 #[path = "pull-request-write-payload.rs"]
 pub mod write_payload;
 #[path = "pull-request-write-host.rs"]

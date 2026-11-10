@@ -13,6 +13,8 @@ function row(number: number, over: Partial<PrListRow> = {}): PrListRow {
     head_branch: `feature/${number}`,
     base_branch: "main",
     draft: false,
+    state: "open",
+    labels: [],
     checks: null,
     review: null,
     additions: null,

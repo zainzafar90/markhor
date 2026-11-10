@@ -15,6 +15,8 @@
     "review": "changes_requested",
     "mergeable": "clean",
     "auto_merge": false,
+    "labels": ["bug"],
+    "reviewers": ["ada"],
     "additions": 120,
     "deletions": 14,
     "changed_files": 3,

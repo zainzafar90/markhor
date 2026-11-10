@@ -23,6 +23,9 @@ pub struct PrHeader {
     pub review: Option<ReviewDecision>,
     pub mergeable: Mergeable,
     pub auto_merge: bool,
+    /* reviewer logins only; teams are left out */
+    pub labels: Vec<String>,
+    pub reviewers: Vec<String>,
     pub additions: Option<u32>,
     pub deletions: Option<u32>,
     pub changed_files: Option<u32>,

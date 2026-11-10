@@ -3,9 +3,10 @@ import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import type { PrDetail, PrPatchReply } from "../contract/git/pull-request-detail-contract.ts";
 import type { PrPart, PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { PR_LIST_PAGE } from "../contract/git/pull-request-facts-contract.ts";
-import type { PrList } from "../contract/git/pull-request-list-contract.ts";
+import type { PrList, PrListFilter } from "../contract/git/pull-request-list-contract.ts";
 import type { PrApi } from "../pull-requests/pane/pr-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import { rowMatches } from "../pull-requests/pane/filter/pr-filter-model.ts";
 import { announcePr } from "./mock-pr-announce.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
 import { applyOverlay } from "./mock-pr-write-state.ts";
@@ -48,9 +49,16 @@ function detailOf(journal: MockJournal, number: number): PrDetail {
   };
 }
 
-function listOf(journal: MockJournal, projectId: string, cursor: string | null): PrList {
+function listOf(
+  journal: MockJournal,
+  projectId: string,
+  cursor: string | null,
+  filter: PrListFilter,
+): PrList {
   const start = cursor === null ? 0 : Number(cursor);
-  const rows = listRows().slice(start, start + PR_LIST_PAGE);
+  const rows = listRows()
+    .filter((row) => rowMatches(row, filter))
+    .slice(start, start + PR_LIST_PAGE);
 
   return {
     environment_id: journal.environmentId,
@@ -99,7 +107,8 @@ function rateLimited(journal: MockJournal): ApiResult<PrDetail> {
 
 export function mockPrApi(journal: MockJournal, read: Run): PrApi {
   return {
-    getPrList: (projectId, cursor) => read(() => ok(200, listOf(journal, projectId, cursor))),
+    getPrList: (projectId, cursor, _refresh, filter) =>
+      read(() => ok(200, listOf(journal, projectId, cursor, filter))),
     getPrDetail: (_projectId, number, refresh) =>
       read(() => {
         if (number === RATE_LIMITED) {

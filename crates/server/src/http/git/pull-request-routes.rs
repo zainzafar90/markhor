@@ -36,10 +36,17 @@ pub async fn get_pr_list(
             .parse::<usize>()
             .map_err(|_| ApiError::invalid(env, "cursor must be a number"))?,
     };
+    let filter = params.filter(env)?;
     let project = project_scope(&app, env, &project_id).await?;
-    let read = read_list(project.scope(), &app.pull_requests, cursor, params.force())
-        .await
-        .map_err(|failure| failure_error(env, failure))?;
+    let read = read_list(
+        project.scope(),
+        &app.pull_requests,
+        &filter,
+        cursor,
+        params.force(),
+    )
+    .await
+    .map_err(|failure| failure_error(env, failure))?;
 
     Ok(Json(PrList {
         environment_id: env,

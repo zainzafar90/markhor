@@ -1,15 +1,21 @@
-import { CHECKS_SUMMARIES, type ChecksSummary } from "./git-status-contract.ts";
+import {
+  CHECKS_SUMMARIES,
+  PR_STATES,
+  type ChecksSummary,
+  type PrState,
+} from "./git-status-contract.ts";
 import { readExact, readUuid } from "../contract-reader.ts";
 import {
   PR_GROUPS,
   PR_REASONS,
   REVIEW_DECISIONS,
+  readNames,
   type PrGroup,
   type PrReason,
   type ReviewDecision,
 } from "./pull-request-facts-contract.ts";
 
-/* open PRs only; null means unknown */
+/* null means unknown */
 export type PrListRow = {
   number: number;
   url: string;
@@ -18,6 +24,8 @@ export type PrListRow = {
   head_branch: string;
   base_branch: string;
   draft: boolean;
+  state: PrState;
+  labels: string[];
   checks: ChecksSummary | null;
   review: ReviewDecision | null;
   additions: number | null;
@@ -44,6 +52,8 @@ function readRow(value: unknown, path: string): PrListRow {
     "head_branch",
     "base_branch",
     "draft",
+    "state",
+    "labels",
     "checks",
     "review",
     "additions",
@@ -61,6 +71,8 @@ function readRow(value: unknown, path: string): PrListRow {
     head_branch: row.str("head_branch"),
     base_branch: row.str("base_branch"),
     draft: row.bool("draft"),
+    state: row.oneOf("state", PR_STATES),
+    labels: readNames(row, "labels"),
     checks: row.nullableOneOf("checks", CHECKS_SUMMARIES),
     review: row.nullableOneOf("review", REVIEW_DECISIONS),
     additions: row.nullableUint("additions"),
@@ -88,3 +100,23 @@ export function readPrList(value: unknown): PrList {
     next_cursor: list.nullableStr("next_cursor"),
   };
 }
+
+export const PR_LIST_STATES = ["open", "closed", "merged"] as const;
+
+export type PrListState = (typeof PR_LIST_STATES)[number];
+
+export type PrListFilter = {
+  state: PrListState;
+  mine: boolean;
+  review_requested: boolean;
+  draft: boolean;
+  label: string | null;
+};
+
+export const NO_PR_FILTER: PrListFilter = {
+  state: "open",
+  mine: false,
+  review_requested: false,
+  draft: false,
+  label: null,
+};

@@ -4,7 +4,8 @@ import type { AppSession } from "../../app/app-session.ts";
 import type { PrChecks } from "../../contract/git/pull-request-checks-contract.ts";
 import type { PrDetail, PrPatchReply } from "../../contract/git/pull-request-detail-contract.ts";
 import type { PrSection } from "../../contract/git/pull-request-facts-contract.ts";
-import type { PrList } from "../../contract/git/pull-request-list-contract.ts";
+import type { PrList, PrListFilter } from "../../contract/git/pull-request-list-contract.ts";
+import { filterKey } from "./filter/pr-filter-model.ts";
 import {
   prChecksKey,
   prDetailKey,
@@ -94,6 +95,7 @@ export function prChecksQuery(
 export function prListQuery(
   session: PrSession,
   projectId: string,
+  filter: PrListFilter,
 ): Omit<ReadOptions<PrListLoad>, "queryFn"> & {
   queryFn: (
     context: QueryFunctionContext<readonly unknown[], string | null>,
@@ -102,13 +104,13 @@ export function prListQuery(
   getNextPageParam: (last: PrListLoad) => string | null | undefined;
 } {
   return {
-    queryKey: prListKey(session.environment.key, projectId),
+    queryKey: prListKey(session.environment.key, projectId, filterKey(filter)),
     staleTime: DETAIL_STALE_MS,
     initialPageParam: FIRST_PAGE,
     queryFn: async (
       context: QueryFunctionContext<readonly unknown[], string | null>,
     ): Promise<PrListLoad> => {
-      const result = await session.api.getPrList(projectId, context.pageParam, false);
+      const result = await session.api.getPrList(projectId, context.pageParam, false, filter);
 
       return settled(session, result, (list) => ({ kind: "ok", list }));
     },
@@ -161,11 +163,12 @@ export async function refreshList(
   session: PrSession,
   client: QueryClient,
   projectId: string,
+  filter: PrListFilter,
 ): Promise<void> {
-  const result = await session.api.getPrList(projectId, null, true);
+  const result = await session.api.getPrList(projectId, null, true, filter);
   const load: PrListLoad = settled(session, result, (list) => ({ kind: "ok", list }));
 
-  client.setQueryData(prListKey(session.environment.key, projectId), {
+  client.setQueryData(prListKey(session.environment.key, projectId, filterKey(filter)), {
     pages: [load],
     pageParams: [null],
   });

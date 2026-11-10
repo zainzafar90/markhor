@@ -13,6 +13,7 @@ import {
   PR_REASONS,
   REVIEW_DECISIONS,
   readCut,
+  readNames,
   readSection,
   type Mergeable,
   type PrCut,
@@ -37,6 +38,8 @@ export type PrHeader = {
   review: ReviewDecision | null;
   mergeable: Mergeable;
   auto_merge: boolean;
+  labels: string[];
+  reviewers: string[];
   additions: number | null;
   deletions: number | null;
   changed_files: number | null;
@@ -90,6 +93,8 @@ function readHeader(value: unknown, path: string): PrHeader {
     "review",
     "mergeable",
     "auto_merge",
+    "labels",
+    "reviewers",
     "additions",
     "deletions",
     "changed_files",
@@ -112,6 +117,8 @@ function readHeader(value: unknown, path: string): PrHeader {
     review: header.nullableOneOf("review", REVIEW_DECISIONS),
     mergeable: header.oneOf("mergeable", MERGEABLE_STATES),
     auto_merge: header.bool("auto_merge"),
+    labels: readNames(header, "labels"),
+    reviewers: readNames(header, "reviewers"),
     additions: header.nullableUint("additions"),
     deletions: header.nullableUint("deletions"),
     changed_files: header.nullableUint("changed_files"),

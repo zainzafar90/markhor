@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use markhor_contract::ids::{EnvironmentId, ProjectId};
 use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use markhor_contract::pull_request_list::{PrListFilter, PrListState};
 use serde::Deserialize;
 
 use crate::git::gh::signed_out_message;
@@ -9,6 +10,7 @@ use crate::http::error::ApiError;
 use crate::http::write_routes::parse_id;
 use crate::project::row::live_project;
 use crate::pull_request::failure::error_code;
+use crate::pull_request::list_filter::check_filter;
 use crate::pull_request::repo::{Scope, resolve_repo};
 use crate::server_app::App;
 
@@ -18,6 +20,16 @@ pub struct ReadParams {
     pub cursor: Option<String>,
     #[serde(default)]
     pub refresh: Option<String>,
+    #[serde(default)]
+    pub state: Option<PrListState>,
+    #[serde(default)]
+    pub mine: Option<String>,
+    #[serde(default)]
+    pub review_requested: Option<String>,
+    #[serde(default)]
+    pub draft: Option<String>,
+    #[serde(default)]
+    pub label: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -29,6 +41,23 @@ pub struct PatchParams {
 impl ReadParams {
     pub fn force(&self) -> bool {
         self.refresh.as_deref() == Some("1")
+    }
+
+    /* flags are "1"; an empty label means none */
+    pub fn filter(&self, env: EnvironmentId) -> Result<PrListFilter, ApiError> {
+        let flag = |value: &Option<String>| value.as_deref() == Some("1");
+        let some = |value: &Option<String>| value.clone().filter(|text| !text.is_empty());
+        let filter = PrListFilter {
+            state: self.state.unwrap_or_default(),
+            mine: flag(&self.mine),
+            review_requested: flag(&self.review_requested),
+            draft: flag(&self.draft),
+            label: some(&self.label),
+        };
+
+        check_filter(&filter).map_err(|error| ApiError::from_op(env, error))?;
+
+        Ok(filter)
     }
 }
 

@@ -118,8 +118,15 @@ function prFamilyKey(key: string): readonly unknown[] {
   return familyKey(key, "pr");
 }
 
-export function prListKey(key: string, projectId: string): readonly unknown[] {
-  return [...prFamilyKey(key), projectId, "list"];
+/* a filter's own slot sits after "list" */
+export function prListKey(
+  key: string,
+  projectId: string,
+  filterKey: string | null = null,
+): readonly unknown[] {
+  const base = [...prFamilyKey(key), projectId, "list"];
+
+  return filterKey === null ? base : [...base, filterKey];
 }
 
 export function prDetailKey(key: string, projectId: string, number: number): readonly unknown[] {
