@@ -4,7 +4,7 @@
         android:shortcutId="new_chat"
         android:enabled="true"
         android:icon="@drawable/icon_plus"
-        android:shortcutShortLabel="New chat">
+        android:shortcutShortLabel="@string/shortcut_new_chat">
         <intent
             android:action="android.intent.action.VIEW"
             android:data="markhor://new"
