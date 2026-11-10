@@ -9,6 +9,8 @@ export type ViewerKind =
   | "notebook"
   | "font"
   | "audio"
+  | "pdf"
+  | "office"
   | "html";
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"]);
@@ -20,6 +22,8 @@ const HTML_EXTENSIONS = new Set(["html", "htm"]);
 const CSV_EXTENSIONS = new Set(["csv", "tsv"]);
 
 const FONT_EXTENSIONS = new Set(["ttf", "otf", "woff", "woff2"]);
+
+const OFFICE_EXTENSIONS = new Set(["docx", "xlsx", "pptx"]);
 
 const AUDIO_EXTENSIONS = new Set(["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus"]);
 
@@ -51,12 +55,22 @@ export function viewerKind(path: string): ViewerKind {
     return "font";
   }
 
+  if (extension === "pdf") {
+    return "pdf";
+  }
+
+  if (extension !== null && OFFICE_EXTENSIONS.has(extension)) {
+    return "office";
+  }
+
   return extension !== null && AUDIO_EXTENSIONS.has(extension) ? "audio" : "text";
 }
 
 /* these are fetched as bytes, never as text */
 export function isBinaryKind(kind: ViewerKind): boolean {
-  return kind === "image" || kind === "font" || kind === "audio";
+  return (
+    kind === "image" || kind === "font" || kind === "audio" || kind === "pdf" || kind === "office"
+  );
 }
 
 export function hasSourceToggle(kind: ViewerKind): boolean {

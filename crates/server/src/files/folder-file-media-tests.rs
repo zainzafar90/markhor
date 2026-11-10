@@ -8,6 +8,10 @@ fn media_types_come_from_the_extension_only() {
     assert_eq!(media_type("clip.webm").unwrap(), "video/webm");
     assert_eq!(media_type("Fonts/A.WOFF2").unwrap(), "font/woff2");
     assert_eq!(media_type("a.ttf").unwrap(), "font/ttf");
+    assert_eq!(media_type("a/Doc.PDF").unwrap(), "application/pdf");
+    assert!(media_type("b.docx").unwrap().contains("wordprocessingml"));
+    assert!(media_type("b.xlsx").unwrap().contains("spreadsheetml"));
+    assert!(media_type("b.pptx").unwrap().contains("presentationml"));
     assert_eq!(
         media_type("notes.txt").unwrap_err().code(),
         ErrorCode::Unsupported

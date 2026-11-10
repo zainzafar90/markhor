@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { resolveFileRef } from "../file-links/file-link-scan.ts";
-import { folderIndex, hasSourceToggle, viewerKind } from "./file-viewer-kind.ts";
+import { folderIndex, hasSourceToggle, isBinaryKind, viewerKind } from "./file-viewer-kind.ts";
 
 test("image names open as images, whatever their case", () => {
   for (const path of ["a.png", "b/C.JPG", "d.jpeg", "e.gif", "f.webp", "g.avif", "h.svg"]) {
@@ -61,4 +61,14 @@ test("html and htm open as html with a source toggle", () => {
   assert.equal(viewerKind("a/index.html"), "html");
   assert.equal(viewerKind("a/old.HTM"), "html");
   assert.ok(hasSourceToggle("html"));
+});
+
+test("pdf and office names open as their own kinds and read as bytes", () => {
+  assert.equal(viewerKind("a/Report.PDF"), "pdf");
+
+  for (const path of ["a.docx", "b.XLSX", "c.pptx"]) {
+    assert.equal(viewerKind(path), "office", path);
+  }
+
+  assert.equal(isBinaryKind("pdf") && isBinaryKind("office"), true);
 });

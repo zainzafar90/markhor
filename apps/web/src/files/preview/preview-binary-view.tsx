@@ -6,6 +6,9 @@ import { FileImageView } from "../file-viewer-image.tsx";
 import type { ViewerKind } from "../file-viewer-kind.ts";
 import { AudioPlayer } from "./preview-audio-view.tsx";
 import { FontSpecimen } from "./preview-font-view.tsx";
+import { officeKind } from "./office/office-kind.ts";
+import { OfficeView } from "./office/preview-office-view.tsx";
+import { PdfView } from "./office/preview-pdf-view.tsx";
 import { usePreviewBlob } from "./use-preview-blob.ts";
 import "./file-preview.css";
 
@@ -43,6 +46,16 @@ function BlobView(props: Props): ReactElement {
         alert
       />
     );
+  }
+
+  if (props.kind === "pdf") {
+    return <PdfView blob={blob.data} name={props.path} />;
+  }
+
+  const office = props.kind === "office" ? officeKind(props.path) : null;
+
+  if (office !== null) {
+    return <OfficeView blob={blob.data} kind={office} />;
   }
 
   return props.kind === "font" ? (

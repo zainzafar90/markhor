@@ -1,5 +1,5 @@
 import type { FileEdit, ReadOnlyReason } from "../contract/workspace/folder-files-contract.ts";
-import type { ViewerKind } from "../files/file-viewer-kind.ts";
+import { isBinaryKind, type ViewerKind } from "../files/file-viewer-kind.ts";
 
 const NOTES: Record<ReadOnlyReason, string> = {
   edits_disabled: "File edits are turned off for this server. Turn them on in Settings.",
@@ -19,5 +19,5 @@ export function editNote(edit: FileEdit): string | null {
 }
 
 export function canEdit(edit: FileEdit, kind: ViewerKind): boolean {
-  return edit.kind === "editable" && kind !== "image" && kind !== "font" && kind !== "audio";
+  return edit.kind === "editable" && !isBinaryKind(kind);
 }
