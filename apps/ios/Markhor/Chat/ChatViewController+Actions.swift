@@ -99,7 +99,7 @@ extension ChatViewController {
     }
 
     func open(link: URL) {
-        if link.scheme == nil, let path = chatFileLink(target: link.relativeString) {
+        if let path = chatFileLink(target: link.relativeString) {
             showFiles(opening: path)
             return
         }

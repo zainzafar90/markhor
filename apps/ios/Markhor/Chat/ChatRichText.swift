@@ -14,8 +14,12 @@ enum ChatRichText {
     }
 
     static func isSafe(_ url: URL) -> Bool {
+        if chatFileLink(target: url.relativeString) != nil {
+            return true
+        }
+
         guard let scheme = url.scheme?.lowercased() else {
-            return chatFileLink(target: url.relativeString) != nil
+            return false
         }
 
         return ["https", "http", "markhor"].contains(scheme)
