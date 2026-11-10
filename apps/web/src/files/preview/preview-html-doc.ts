@@ -11,6 +11,20 @@ const BASE_CSP =
 /* sandbox blocks popups, so links go nowhere */
 const LINKS_OUT = '<base target="_blank">';
 
+/* quote-aware tag match */
+const tag = (name: string): RegExp => new RegExp(`<${name}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, "gi");
+const LINK_TAGS = tag("(?:a|area)");
+const META_TAGS = tag("meta");
+const HREF = /(?<![\w-])href(?=\s*=)/gi;
+const REFRESH = /http-equiv\s*=\s*["']?\s*refresh/i;
+
+/* CSP cannot stop self-navigation */
+function withoutNavigation(html: string): string {
+  return html
+    .replace(META_TAGS, (each) => (REFRESH.test(each) ? "" : each))
+    .replace(LINK_TAGS, (each) => each.replace(HREF, "data-href"));
+}
+
 function policy(scripts: boolean): string {
   return scripts ? `${BASE_CSP}; script-src 'unsafe-inline'` : BASE_CSP;
 }
@@ -37,7 +51,7 @@ export function buildHtmlPreview(input: {
 
   return {
     kind: "frame",
-    srcdoc: `<!doctype html>${meta}${LINKS_OUT}${input.text}`,
+    srcdoc: `<!doctype html>${meta}${LINKS_OUT}${input.scripts ? input.text : withoutNavigation(input.text)}`,
     sandbox: sandboxFor(input.scripts),
   };
 }
