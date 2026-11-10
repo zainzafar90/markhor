@@ -20,7 +20,11 @@ class UploadTarget(
     val stage: (Staged) -> Unit,
     val finish: (Long, Result<String>) -> Unit,
     val upload: suspend (path: String, name: String, mime: String, thumbnail: ByteArray?) -> Result<String>,
+    /* set when uploads outlive the form */
+    val scope: CoroutineScope? = null,
 )
+
+fun uploadScope(target: UploadTarget, local: CoroutineScope): CoroutineScope = target.scope ?: local
 
 fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload)
 
@@ -32,7 +36,7 @@ fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: Coroutine
     val item = Staged(nextLocalId(), picked, null)
 
     target.stage(item)
-    scope.launch {
+    uploadScope(target, scope).launch {
         val result = withContext(Dispatchers.IO) {
             copyToCache(context, uri).mapCatching { file -> withThumbnail(shrunk(context, file, picked, pickedMime)) }
         }
