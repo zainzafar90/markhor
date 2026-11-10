@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
+import { settingsEntryView } from "./use-settings-entry.ts";
 import { changeBaseView, parseMainView, settingsView } from "./use-main-view.ts";
 
 test("usage links name their server, so one without it opens chat", () => {
@@ -88,4 +89,12 @@ test("an ordinary New chat (mode null) gets the link only when the saved default
   );
   assert.equal(changeBaseView(ordinary, "in_folder"), null);
   assert.equal(changeBaseView(ordinary, null), null);
+});
+
+test("settings opens on the open chat's server and project", () => {
+  assert.deepEqual(
+    settingsEntryView("env-a", "proj-1"),
+    settingsView(null, { envKey: "env-a", projectId: "proj-1" }),
+  );
+  assert.deepEqual(settingsEntryView(null, null), settingsView(null));
 });

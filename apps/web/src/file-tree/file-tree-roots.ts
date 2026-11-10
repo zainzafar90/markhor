@@ -22,7 +22,7 @@ export function treeRoots(references: readonly ReferenceDir[]): TreeRoot[] {
   return roots;
 }
 
-/* null: a reference root not yet known; drops accept it after */
+/* null: root unknown; registers it for drops */
 export function treeMention(root: string | null, rootId: RootId, path: string): string | null {
   if (rootId === null || root === null) {
     return rootId === null ? path : null;

@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { dismissHeldPrompt, retryHeldPrompt, useHeldPrompt } from "./prompt-link-held.ts";
 import "./prompt-link-notice.css";
 
-/* shown only when a link's prompt could not be saved */
 export function PromptLinkNotice(): ReactElement | null {
   if (useHeldPrompt() === null) {
     return null;

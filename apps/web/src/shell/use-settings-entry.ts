@@ -4,7 +4,7 @@ import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { settingsView, type MainView } from "./use-main-view.ts";
 
-/* settings opens on the open chat's server and project */
+/* opens on the open chat's project */
 export function settingsEntryView(envKey: string | null, projectId: string | null): MainView {
   return settingsView(null, { envKey, projectId });
 }
