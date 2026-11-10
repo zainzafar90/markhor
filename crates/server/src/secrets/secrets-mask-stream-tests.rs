@@ -75,3 +75,27 @@ fn no_secrets_passes_bytes_through_and_debug_hides_values() {
     assert_eq!(some.whole(&format!("x{SECRET}")), "x***");
     assert!(!format!("{some:?}").contains("sk-"));
 }
+
+#[test]
+fn a_secret_that_prefixes_another_never_leaks_the_longer_tail() {
+    let values = ["sk-1".to_owned(), "sk-1234".to_owned()];
+    let text = "a sk-1234 b sk-1 c sk-12x";
+
+    for cut in 0..=text.len() {
+        let mut mask = SecretMask::new(&values, 1);
+        let out = stream(&mut mask, &[&text[..cut], &text[cut..]]);
+
+        assert_eq!(out, "a *** b *** c ***2x", "cut {cut}");
+
+        let mut mask = SecretMask::new(&values, 4);
+        let out = stream(&mut mask, &[&text[..cut], &text[cut..]]);
+
+        assert!(!out.contains("234"), "cut {cut} hold 4: {out}");
+    }
+
+    let mut mask = SecretMask::new(&values, 1);
+    let bytes: Vec<String> = text.chars().map(String::from).collect();
+    let refs: Vec<&str> = bytes.iter().map(String::as_str).collect();
+
+    assert_eq!(stream(&mut mask, &refs), "a *** b *** c ***2x");
+}

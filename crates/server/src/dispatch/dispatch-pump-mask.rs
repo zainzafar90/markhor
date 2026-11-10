@@ -4,6 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 
 use super::Pump;
 use crate::op_error::OpError;
+use crate::secrets::mask_fields::{mask_in, mask_json_text, mask_subagent, with_json_forms};
 use crate::secrets::mask_stream::SecretMask;
 
 /* agent output masked before journal, blobs or live */
@@ -17,7 +18,7 @@ pub(super) struct AgentMask {
 
 impl AgentMask {
     pub(super) fn new(hidden: &[String]) -> Self {
-        let base = SecretMask::new(hidden, 1);
+        let base = SecretMask::new(&with_json_forms(hidden), 1);
 
         Self {
             text: base.fresh(),
@@ -69,13 +70,18 @@ impl AgentMask {
                     replace,
                 }]
             }
-            other => {
+            other if ends_text(&other) => {
                 let mut out = self.drain();
 
                 out.push(self.whole(other));
                 out
             }
+            other => vec![self.whole(other)],
         }
+    }
+
+    pub(super) fn secrets(&self) -> &SecretMask {
+        &self.base
     }
 
     pub(super) fn drain(&mut self) -> Vec<AdapterEvent> {
@@ -86,11 +92,14 @@ impl AgentMask {
     }
 
     fn whole(&mut self, mut event: AdapterEvent) -> AdapterEvent {
-        let mask = |text: &mut String| *text = self.base.whole(text);
+        let base = &self.base;
+        let mask = |text: &mut String| mask_in(base, text);
 
         match &mut event {
-            AdapterEvent::ToolCall { input, .. } | AdapterEvent::ToolUpdate { input, .. } => {
-                mask(input)
+            AdapterEvent::ToolCall { name, input, .. }
+            | AdapterEvent::ToolUpdate { name, input, .. } => {
+                mask(name);
+                *input = mask_json_text(base, input);
             }
             AdapterEvent::ToolResult {
                 tool_id, output, ..
@@ -98,7 +107,16 @@ impl AgentMask {
                 mask(output);
                 self.tools.remove(tool_id.as_str());
             }
-            AdapterEvent::ApprovalRequested { summary, .. } => mask(summary),
+            AdapterEvent::ApprovalRequested {
+                tool_name,
+                summary,
+                origin,
+                ..
+            } => {
+                mask(tool_name);
+                mask(summary);
+                origin.iter_mut().for_each(mask);
+            }
             AdapterEvent::QuestionAsked { questions, .. } => {
                 for question in questions {
                     mask(&mut question.header);
@@ -109,11 +127,12 @@ impl AgentMask {
                     });
                 }
             }
-            AdapterEvent::Subagent(update) => {
-                mask(&mut update.description);
-                update.summary.iter_mut().for_each(mask);
-                update.last_tool.iter_mut().for_each(mask);
-            }
+            AdapterEvent::SteerRefused { reason, .. }
+            | AdapterEvent::SteerUnknown { reason, .. } => mask(reason),
+            AdapterEvent::Commands(commands) => commands
+                .iter_mut()
+                .for_each(|command| command.description.iter_mut().for_each(mask)),
+            AdapterEvent::Subagent(update) => mask_subagent(base, update),
             AdapterEvent::Notice(notice) => mask(&mut notice.text),
             AdapterEvent::Ended { error, .. } => error.iter_mut().for_each(mask),
             _ => {}
@@ -121,6 +140,22 @@ impl AgentMask {
 
         event
     }
+}
+
+/* events that end the pump's text block */
+fn ends_text(event: &AdapterEvent) -> bool {
+    matches!(
+        event,
+        AdapterEvent::ToolCall { .. }
+            | AdapterEvent::ToolResult { .. }
+            | AdapterEvent::ApprovalRequested { .. }
+            | AdapterEvent::QuestionAsked { .. }
+            | AdapterEvent::Compacted(_)
+            | AdapterEvent::SteerDelivered { .. }
+            | AdapterEvent::Notice(_)
+            | AdapterEvent::ResumeLost
+            | AdapterEvent::Ended { .. }
+    )
 }
 
 fn held(stream: &mut SecretMask, wrap: fn(String) -> AdapterEvent) -> Vec<AdapterEvent> {

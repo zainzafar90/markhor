@@ -1,0 +1,30 @@
+use serde_json::json;
+
+use super::{mask_json_text, with_json_forms};
+use crate::secrets::mask_stream::SecretMask;
+
+#[test]
+fn json_forms_add_an_escaped_copy_only_when_it_differs() {
+    let forms = with_json_forms(&["plain".to_owned(), "a\"b\nc".to_owned()]);
+
+    assert_eq!(forms, ["plain", "a\"b\nc", "a\\\"b\\nc"]);
+}
+
+#[test]
+fn untouched_json_keeps_its_original_text() {
+    let mask = SecretMask::new(&["s3cret".to_owned()], 1);
+    let text = r#"{"z": 1, "a": [2, "x"]}"#;
+
+    assert_eq!(mask_json_text(&mask, text), text);
+    assert_eq!(mask_json_text(&mask, "not json s3cret"), "not json ***");
+}
+
+#[test]
+fn nested_keys_and_values_are_masked_after_decoding() {
+    let secret = "q\\w\te";
+    let mask = SecretMask::new(&[secret.to_owned()], 1);
+    let text = json!({ "a": [{ secret: format!("x{secret}") }] }).to_string();
+    let out: serde_json::Value = serde_json::from_str(&mask_json_text(&mask, &text)).unwrap();
+
+    assert_eq!(out, json!({ "a": [{ "***": "x***" }] }));
+}

@@ -1,0 +1,78 @@
+use markhor_contract::subagent_update::SubagentUpdate;
+use serde_json::Value;
+
+use crate::secrets::mask_stream::SecretMask;
+
+/* each value plus its JSON-escaped form */
+pub fn with_json_forms(hidden: &[String]) -> Vec<String> {
+    let escaped = hidden.iter().filter_map(|value| {
+        let quoted = Value::from(value.as_str()).to_string();
+        let inner = &quoted[1..quoted.len() - 1];
+
+        (inner != value).then(|| inner.to_owned())
+    });
+
+    hidden.iter().cloned().chain(escaped).collect()
+}
+
+pub fn mask_in(mask: &SecretMask, text: &mut String) {
+    *text = mask.whole(text);
+}
+
+pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
+    mask_in(mask, &mut update.description);
+    update
+        .summary
+        .iter_mut()
+        .for_each(|text| mask_in(mask, text));
+    update
+        .last_tool
+        .iter_mut()
+        .for_each(|text| mask_in(mask, text));
+}
+
+/* decoded strings first, so escapes cannot hide */
+pub fn mask_json_text(mask: &SecretMask, text: &str) -> String {
+    let walked = match serde_json::from_str::<Value>(text) {
+        Ok(mut value) => match mask_value(mask, &mut value) {
+            true => value.to_string(),
+            false => text.to_owned(),
+        },
+        Err(_) => text.to_owned(),
+    };
+
+    mask.whole(&walked)
+}
+
+fn mask_value(mask: &SecretMask, value: &mut Value) -> bool {
+    match value {
+        Value::String(text) => changed(mask, text),
+        Value::Array(items) => items
+            .iter_mut()
+            .fold(false, |seen, item| mask_value(mask, item) | seen),
+        Value::Object(map) => {
+            let mut seen = false;
+
+            for (mut key, mut item) in std::mem::take(map) {
+                seen |= mask_value(mask, &mut item) | changed(mask, &mut key);
+                map.insert(key, item);
+            }
+
+            seen
+        }
+        Value::Null | Value::Bool(_) | Value::Number(_) => false,
+    }
+}
+
+fn changed(mask: &SecretMask, text: &mut String) -> bool {
+    let clean = mask.whole(text);
+    let differs = clean != *text;
+
+    *text = clean;
+
+    differs
+}
+
+#[cfg(test)]
+#[path = "secrets-mask-fields-tests.rs"]
+mod tests;

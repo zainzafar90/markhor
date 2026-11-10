@@ -1,5 +1,7 @@
 #[path = "notes-listen.rs"]
 pub mod listen;
+#[path = "notes-parked-masks.rs"]
+pub mod parked_masks;
 #[path = "notes-parked-pending.rs"]
 pub mod parked_pending;
 #[path = "notes-parked-reply.rs"]
