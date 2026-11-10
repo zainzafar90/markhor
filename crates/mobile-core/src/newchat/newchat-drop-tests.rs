@@ -141,3 +141,33 @@ async fn a_chat_owned_by_a_saved_failed_send_is_not_archived() {
     assert_eq!(rig.session.uncreated().len(), 1);
     assert_eq!(record.conversation_id, chat.to_string());
 }
+
+#[tokio::test(start_paused = true)]
+async fn closing_while_the_send_is_in_flight_keeps_the_chat() {
+    let rig = answers();
+    let chat = rig
+        .session
+        .new_chat_for_files(files_input(PROJECT))
+        .await
+        .unwrap();
+    let file = markhor_contract::ids::AttachmentId(FILE.parse().unwrap());
+
+    rig.session
+        .new_chat
+        .lock()
+        .unwrap()
+        .note_file(ConversationId(chat.parse().unwrap()), file);
+
+    let facts = rig.session.pairing_facts().unwrap();
+    let input = with_file();
+    let key = input.key(&facts.pairing_id);
+
+    /* ids assigned, intent not yet saved */
+    rig.session.new_chat_ids(&facts, &input, &key).unwrap();
+    rig.session
+        .drop_staged_chat(&chat, None, None)
+        .await
+        .unwrap();
+
+    assert!(archived(&rig).is_empty());
+}

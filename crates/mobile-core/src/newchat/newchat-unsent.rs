@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{CommandId, ConversationId};
@@ -107,7 +107,10 @@ impl Session {
     /* only a current refusal drops the intent */
     pub(crate) fn settle_failed_create(self: &Arc<Self>, record: &StoredSend, fail: &CreateFail) {
         match fail {
-            CreateFail::Failed(_) => self.drop_intent(record),
+            CreateFail::Failed(_) => {
+                self.release_claim(record);
+                self.drop_intent(record);
+            }
             /* only the user resends after the failure */
             CreateFail::Exhausted(_) => {
                 self.outbox.end_attempt(&record.id());
@@ -115,6 +118,15 @@ impl Session {
                 self.wake_delivery();
             }
             CreateFail::Stale | CreateFail::Unpaired => self.release_attempt(record),
+        }
+    }
+
+    fn release_claim(&self, record: &StoredSend) {
+        if let Ok(chat) = conversation_id(&record.conversation_id) {
+            self.new_chat
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .release_claim(chat);
         }
     }
 

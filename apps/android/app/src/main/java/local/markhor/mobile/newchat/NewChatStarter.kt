@@ -38,6 +38,7 @@ val StartPhase.input: StartInput?
 class NewChatStarter(val scope: CoroutineScope, private val openChat: (ChatRef) -> Unit) {
     private val state = MutableStateFlow<StartPhase>(StartPhase.Idle)
     private var orphaned = false
+    private var afterOrphanFailure: () -> Unit = {}
 
     val phase: StateFlow<StartPhase> = state.asStateFlow()
 
@@ -52,9 +53,12 @@ class NewChatStarter(val scope: CoroutineScope, private val openChat: (ChatRef) 
     }
 
     /* user closed sheet: created chat opens itself */
-    fun orphan() {
+    fun orphan(onFailure: () -> Unit = {}) {
         when (state.value) {
-            is StartPhase.Running -> orphaned = true
+            is StartPhase.Running -> {
+                orphaned = true
+                afterOrphanFailure = onFailure
+            }
             is StartPhase.Created, is StartPhase.Failed -> state.value = StartPhase.Idle
             StartPhase.Idle -> Unit
         }
@@ -72,7 +76,7 @@ class NewChatStarter(val scope: CoroutineScope, private val openChat: (ChatRef) 
 
         if (orphaned) {
             state.value = StartPhase.Idle
-            chatId?.let { openChat(ChatRef(input.serverId, it)) }
+            chatId?.let { openChat(ChatRef(input.serverId, it)) } ?: afterOrphanFailure()
         } else {
             state.value = chatId?.let { StartPhase.Created(input, it) }
                 ?: StartPhase.Failed(input, result.exceptionOrNull() ?: IllegalStateException("start failed"))

@@ -128,3 +128,20 @@ async fn files_from_an_earlier_scope_are_refused_before_anything_is_sent() {
     assert_eq!(rig.creates().len(), creates);
     assert!(rig.commands().is_empty());
 }
+
+#[tokio::test(start_paused = true)]
+async fn two_files_picked_together_share_one_staged_chat() {
+    let rig = answers();
+    let (first, second) = tokio::join!(
+        rig.session.new_chat_for_files(files_input(PROJECT)),
+        rig.session.new_chat_for_files(files_input(PROJECT)),
+    );
+    let (first, second) = (first.unwrap(), second.unwrap());
+
+    assert_eq!(first, second);
+    assert!(
+        rig.creates()
+            .iter()
+            .all(|body| body["conversation_id"] == first.as_str())
+    );
+}
