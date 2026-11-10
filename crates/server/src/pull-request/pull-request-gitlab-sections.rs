@@ -54,16 +54,24 @@ struct Pipeline {
     id: u64,
     #[serde(default)]
     project_id: Option<u64>,
+    #[serde(default)]
+    sha: Option<String>,
 }
 
-/* newest first; merged-results sha differs from the head */
-pub fn head_pipeline(text: &str) -> Result<Option<(u64, Option<u64>)>, PrFailure> {
+/* newest only; merged-results shas never match */
+pub fn head_pipeline(text: &str, head: &str) -> Result<Option<(u64, Option<u64>)>, PrFailure> {
     let pipelines: Vec<Pipeline> =
         serde_json::from_str(text).map_err(|error| unreadable("mr pipelines", error))?;
 
     Ok(pipelines
         .into_iter()
         .next()
+        .filter(|pipeline| {
+            pipeline
+                .sha
+                .as_deref()
+                .is_some_and(|sha| sha.eq_ignore_ascii_case(head))
+        })
         .map(|pipeline| (pipeline.id, pipeline.project_id)))
 }
 

@@ -41,10 +41,29 @@ fn the_probe_reads_the_row_after_a_full_page() {
 }
 
 #[test]
-fn the_pipeline_keeps_its_project_and_ignores_the_sha() {
-    let text = r#"[{"id":7,"project_id":42,"sha":"ffffffffffffffffffffffffffffffffffffffff"}]"#;
+fn the_pipeline_keeps_its_project_when_the_head_matches() {
+    let head = "ffffffffffffffffffffffffffffffffffffffff";
+    let text = format!(r#"[{{"id":7,"project_id":42,"sha":"{head}"}}]"#);
 
-    assert_eq!(head_pipeline(text).unwrap(), Some((7, Some(42))));
-    assert_eq!(head_pipeline(r#"[{"id":8}]"#).unwrap(), Some((8, None)));
-    assert_eq!(head_pipeline("[]").unwrap(), None);
+    assert_eq!(head_pipeline(&text, head).unwrap(), Some((7, Some(42))));
+    assert_eq!(
+        head_pipeline(&text, &head.to_uppercase()).unwrap(),
+        Some((7, Some(42)))
+    );
+}
+
+#[test]
+fn a_pipeline_from_an_older_head_is_ignored() {
+    let stale = r#"[{"id":7,"project_id":42,"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]"#;
+
+    assert_eq!(
+        head_pipeline(stale, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").unwrap(),
+        None
+    );
+    assert_eq!(head_pipeline(r#"[{"id":8}]"#, "bbbb").unwrap(), None);
+}
+
+#[test]
+fn an_empty_pipeline_list_has_no_head_pipeline() {
+    assert_eq!(head_pipeline("[]", "bbbb").unwrap(), None);
 }
