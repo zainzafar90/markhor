@@ -85,10 +85,7 @@ fn a_merged_result_pipeline_the_mr_names_is_the_head_pipeline() {
 
 #[test]
 fn a_pipeline_the_mr_does_not_name_is_ignored() {
-    assert_eq!(
-        confirmed_pipeline(MERGED, HEAD, MrPipeline::Id(8)).unwrap(),
-        None
-    );
+    assert!(confirmed_pipeline(MERGED, HEAD, MrPipeline::Id(8)).is_err());
     assert_eq!(
         confirmed_pipeline(MERGED, HEAD, MrPipeline::Absent).unwrap(),
         None
