@@ -6,6 +6,11 @@ import {
   savePreviewWidth,
   usePreviewWidth,
 } from "../../../preview/width/preview-width-store.ts";
+import {
+  PREVIEW_ZOOMS,
+  savePreviewZoom,
+  usePreviewZoom,
+} from "../../../preview/zoom/preview-zoom-store.ts";
 import { deviceStorage } from "../../device-storage.ts";
 import { BrowserFlagRows } from "./browser-flag-rows.tsx";
 import { BrowserHomeRow } from "./browser-home-row.tsx";
@@ -23,8 +28,14 @@ const CHOICES: readonly SelectChoice<PreviewWidth>[] = PREVIEW_WIDTHS.map((value
   label: LABELS[value],
 }));
 
+const ZOOM_CHOICES: readonly SelectChoice<string>[] = PREVIEW_ZOOMS.map((value) => ({
+  value: String(value),
+  label: `${value}%`,
+}));
+
 export function BrowserSection(): ReactElement {
   const width = usePreviewWidth();
+  const zoom = usePreviewZoom();
 
   return (
     <SettingsGroup title="Preview">
@@ -39,6 +50,20 @@ export function BrowserSection(): ReactElement {
           onChange={(next) => {
             if (!savePreviewWidth(deviceStorage(), next)) {
               console.warn("markhor: preview width not saved");
+            }
+          }}
+        />
+      </SettingsRow>
+      <SettingsRow title="Default preview zoom" note="How large pages look in the preview.">
+        <SettingsSelect
+          label="Default preview zoom"
+          choices={ZOOM_CHOICES}
+          value={String(zoom)}
+          onChange={(next) => {
+            const picked = PREVIEW_ZOOMS.find((value) => String(value) === next);
+
+            if (picked !== undefined && !savePreviewZoom(deviceStorage(), picked)) {
+              console.warn("markhor: preview zoom not saved");
             }
           }}
         />

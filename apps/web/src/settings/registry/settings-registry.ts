@@ -5,6 +5,7 @@ import { DIFF_ROWS } from "./rows/rows-w22.ts";
 import { REST_ROWS } from "./rows/rows-w23-settings.ts";
 import { BROWSER_ROWS } from "./rows/rows-browser.ts";
 import { BROWSER_MORE_ROWS } from "./rows/rows-browser-more.ts";
+import { BROWSER_ZOOM_ROWS } from "./rows/rows-browser-zoom.ts";
 import { W24_ROWS } from "./rows/rows-w24-settings.ts";
 import { GENERAL_ROWS } from "./rows-general.ts";
 import {
@@ -30,6 +31,7 @@ export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...W24_ROWS,
   ...BROWSER_ROWS,
   ...BROWSER_MORE_ROWS,
+  ...BROWSER_ZOOM_ROWS,
   ...SIDEBAR_ROWS,
   ...WEB_SIDEBAR_ROWS,
   ...APPEARANCE_ROWS,
