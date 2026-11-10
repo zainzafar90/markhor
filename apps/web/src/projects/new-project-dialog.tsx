@@ -29,9 +29,15 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
       submit((projectId) =>
         session.api.createProject({ project_id: projectId, name, default_harness: harness }),
       ),
-    onClone: (url: string, name: string | null) =>
+    onClone: (url: string, name: string | null, parent: string | null) =>
       submit((projectId) =>
-        session.api.cloneProject({ project_id: projectId, url, name, default_harness: null }),
+        session.api.cloneProject({
+          project_id: projectId,
+          url,
+          name,
+          default_harness: null,
+          parent_path: parent,
+        }),
       ),
   };
 

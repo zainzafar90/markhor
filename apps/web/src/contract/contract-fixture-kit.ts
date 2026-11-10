@@ -181,7 +181,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "reply-chat-usage.json": ["context", "mcp_servers"],
   "project-create.json": ["default_harness"],
   "project-open.json": ["name", "default_harness"],
-  "project-clone.json": ["name", "default_harness"],
+  "project-clone.json": ["name", "default_harness", "parent_path"],
   "project-update.json": ["name", "default_harness", "references"],
   "project-update-defaults.json": [
     "name",

@@ -130,6 +130,7 @@ export function createLazyClients(call: HttpCall): LazyClients {
     ...createLazyApi<ScriptsApi>(
       {
         getProjectScripts: true,
+        getProjectFile: true,
         setProjectScripts: true,
         listScriptRuns: true,
         startScriptRun: true,

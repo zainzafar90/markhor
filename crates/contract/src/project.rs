@@ -82,6 +82,9 @@ pub struct CloneProject {
     pub name: Option<String>,
     #[serde(default)]
     pub default_harness: Option<Harness>,
+    /* absolute folder under home; none: projects root */
+    #[serde(default)]
+    pub parent_path: Option<String>,
 }
 
 /* None leaves a field unchanged; defaults: null clears */

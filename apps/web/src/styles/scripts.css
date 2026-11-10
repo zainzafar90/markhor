@@ -148,3 +148,25 @@
     grid-row: 2;
   }
 }
+
+.project-file-scripts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-file-scripts li {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.project-file-name {
+  font-family: var(--font-mono);
+}
+
+.project-file-command {
+  overflow-wrap: anywhere;
+}

@@ -27,10 +27,19 @@ export function cloneMockProject(
   const urlProblem = cloneUrlProblem(body.url);
   const name = body.name ?? cloneFolderName(body.url);
   const nameProblem = folderNameProblem(name);
-  const path = `${journal.workspace.projectsRoot}/${name}`;
+  const parent = body.parent_path ?? journal.workspace.projectsRoot;
+  const path = `${parent}/${name}`;
 
   if (urlProblem !== null || nameProblem !== null) {
     return rejection(journal, "invalid", urlProblem ?? nameProblem ?? "invalid");
+  }
+
+  if (body.parent_path != null && relativeToHome(journal.workspace, parent) === null) {
+    return rejection(journal, "path_outside_home", "path resolves outside the home folder");
+  }
+
+  if (body.parent_path != null && !isMockDir(journal.workspace, parent)) {
+    return rejection(journal, "path_not_found", "no folder at that path");
   }
 
   if (!journal.workspace.projects.has(body.project_id) && isMockDir(journal.workspace, path)) {

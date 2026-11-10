@@ -28,7 +28,8 @@ pub async fn create_project(
 ) -> Result<ProjectReply, OpError> {
     let name = folder_name(&body.name)?;
     let harness = chosen_harness(ctx.adapters, body.default_harness)?;
-    let (path, facts) = new_folder_facts(ctx, body.project_id, &name, harness)?;
+    let parent = ctx.roots.ensure_projects_root()?;
+    let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
     if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
         return Ok(reply);
@@ -68,7 +69,8 @@ pub async fn clone_project(
         None => name_from_url(&body.url)?,
     };
     let harness = chosen_harness(ctx.adapters, body.default_harness)?;
-    let (path, facts) = new_folder_facts(ctx, body.project_id, &name, harness)?;
+    let parent = clone_parent(ctx, body.parent_path.as_deref())?;
+    let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
     if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
         return Ok(reply);
@@ -117,13 +119,21 @@ pub async fn open_project(
     record_new(ctx.store, facts).await
 }
 
+/* same rules as opening a folder */
+fn clone_parent(ctx: &ProjectContext<'_>, parent: Option<&str>) -> Result<PathBuf, OpError> {
+    match parent {
+        Some(text) => ctx.roots.folder(text),
+        None => ctx.roots.ensure_projects_root(),
+    }
+}
+
 fn new_folder_facts(
-    ctx: &ProjectContext<'_>,
+    parent: &Path,
     project_id: ProjectId,
     name: &str,
     harness: Harness,
 ) -> Result<(PathBuf, ProjectFacts), OpError> {
-    let path = ctx.roots.ensure_projects_root()?.join(name);
+    let path = parent.join(name);
     let facts = ProjectFacts {
         project_id,
         name: name.to_owned(),
