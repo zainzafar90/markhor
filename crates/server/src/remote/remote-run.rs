@@ -73,7 +73,7 @@ async fn tunnel(host: &str, local_port: u16, target: SocketAddr) -> Result<(), R
     }
 
     println!("Markhor on {host} is at http://127.0.0.1:{local_port}");
-    println!("Pair a device with: ssh -- {host} markhor pair");
+    println!("Pair a device with: ssh -- {host} markhor pair --host 127.0.0.1:{local_port}");
 
     tokio::select! {
         _ = tokio::signal::ctrl_c() => {}
