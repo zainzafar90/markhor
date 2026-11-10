@@ -63,7 +63,7 @@ pub async fn read_reference(
     }
 }
 
-/* only op:// values change; the first failure stops the run */
+/* only op:// values change; the first failure stops */
 pub async fn resolve_env(
     program: &OsStr,
     env: Vec<(String, String)>,
