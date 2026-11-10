@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use markhor_contract::turn_input::TurnImage;
 
-use super::{TurnFiles, with_files};
+use super::{FileDelivery, TurnFiles, file_note, with_files};
 
 fn image() -> TurnImage {
     TurnImage {
@@ -44,4 +44,57 @@ fn files_ride_as_saved_paths_after_the_text() {
 #[test]
 fn a_message_without_attachments_is_untouched() {
     assert_eq!(with_files("hi".to_owned(), &TurnFiles::default()), "hi");
+}
+
+fn stored(name: &str, mime: &str, bytes: &[u8]) -> (tempfile::TempDir, TurnImage) {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("1");
+
+    std::fs::write(&path, bytes).unwrap();
+
+    let file = TurnImage {
+        path,
+        mime: mime.to_owned(),
+        name: name.to_owned(),
+    };
+
+    (dir, file)
+}
+
+#[test]
+fn inline_delivery_sends_text_and_spends_the_budget() {
+    let (_dir, file) = stored("a.csv", "text/csv", b"x,y");
+    let mut budget = 10;
+    let note = file_note(&file, FileDelivery::InlineText, &mut budget);
+
+    assert!(note.contains("--- begin a.csv ---\nx,y\n"));
+    assert_eq!(budget, 7);
+}
+
+#[test]
+fn by_path_delivery_and_documents_without_text_stay_a_path() {
+    let (_dir, csv) = stored("a.csv", "text/csv", b"x,y");
+    let (_pdf, pdf) = stored("a.pdf", "application/pdf", b"%PDF");
+    let mut budget = 100;
+
+    for (file, delivery) in [
+        (&csv, FileDelivery::ByPath),
+        (&pdf, FileDelivery::InlineText),
+    ] {
+        let note = file_note(file, delivery, &mut budget);
+
+        assert!(note.contains("is saved at:") && !note.contains("not inlined"));
+    }
+
+    assert_eq!(budget, 100);
+}
+
+#[test]
+fn text_over_the_message_budget_says_why_and_keeps_the_path() {
+    let (_dir, file) = stored("big.txt", "text/plain", &[b'a'; 20]);
+    let mut budget = 10;
+    let note = file_note(&file, FileDelivery::InlineText, &mut budget);
+
+    assert!(note.contains("is saved at:") && note.contains("text not inlined: larger than"));
+    assert_eq!(budget, 10);
 }

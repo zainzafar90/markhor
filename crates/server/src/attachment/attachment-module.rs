@@ -25,5 +25,7 @@ pub mod sweep;
 #[cfg(test)]
 #[path = "attachment-test-kit.rs"]
 pub mod test_kit;
+#[path = "attachment-text.rs"]
+pub mod text;
 #[path = "attachment-upload.rs"]
 pub mod upload;

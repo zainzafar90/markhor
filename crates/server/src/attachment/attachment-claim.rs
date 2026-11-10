@@ -12,6 +12,9 @@ use rusqlite::Connection;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::link::{claim_link, has_link, linked_claimed_by};
 use crate::attachment::row::{claim, claimed_by, load};
+use crate::attachment::text::{
+    MAX_INLINE_BYTES, MAX_INLINE_TOTAL, inline_note, is_text_like, read_text, refused_note,
+};
 use crate::op_error::OpError;
 
 /* in the accept transaction: all resolve or none */
@@ -100,10 +103,18 @@ pub struct TurnFiles {
     pub all_images: bool,
 }
 
+/* InlineText: agent cannot open saved paths */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileDelivery {
+    ByPath,
+    InlineText,
+}
+
 pub fn turn_files(
     conn: &Connection,
     dir: &AttachmentDir,
     command_id: CommandId,
+    delivery: FileDelivery,
 ) -> Result<TurnFiles, OpError> {
     let mut rows = claimed_by(conn, command_id)?;
 
@@ -115,6 +126,8 @@ pub fn turn_files(
         ..TurnFiles::default()
     };
 
+    let mut budget = MAX_INLINE_TOTAL;
+
     for row in rows {
         let image = TurnImage {
             path: dir.stored(row.reference.attachment_id),
@@ -125,15 +138,38 @@ pub fn turn_files(
         match (row.reference.kind, row.as_file) {
             (AttachmentKind::Image, false) => files.images.push(image),
             (AttachmentKind::Image, true) => files.notes.push(image.path_note()),
-            (AttachmentKind::File, _) => files.notes.push(format!(
-                "[Attached file \"{}\" is saved at: {}]",
-                image.name,
-                image.path.display()
-            )),
+            (AttachmentKind::File, _) => files.notes.push(file_note(&image, delivery, &mut budget)),
         }
     }
 
     Ok(files)
+}
+
+fn file_note(file: &TurnImage, delivery: FileDelivery, budget: &mut usize) -> String {
+    let by_path = || {
+        format!(
+            "[Attached file \"{}\" is saved at: {}]",
+            file.name,
+            file.path.display()
+        )
+    };
+
+    if delivery == FileDelivery::ByPath || !is_text_like(&file.name, &file.mime) {
+        return by_path();
+    }
+
+    match read_text(&file.path, MAX_INLINE_BYTES.min(*budget)) {
+        Ok(text) => {
+            *budget -= text.len();
+
+            inline_note(&file.name, &text)
+        }
+        Err(error) => {
+            tracing::warn!(name = %file.name, %error, "attached text not inlined");
+
+            refused_note(&file.name, &file.path, &error)
+        }
+    }
 }
 
 /* agent-only text; the stored message is unchanged */
