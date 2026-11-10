@@ -105,13 +105,13 @@
   --md-inline-pad: 1px 4px;
   --md-cell-max: 320px;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --space-1: calc(4px * var(--ui-scale, 1));
+  --space-2: calc(8px * var(--ui-scale, 1));
+  --space-3: calc(12px * var(--ui-scale, 1));
+  --space-4: calc(16px * var(--ui-scale, 1));
+  --space-5: calc(20px * var(--ui-scale, 1));
+  --space-6: calc(24px * var(--ui-scale, 1));
+  --space-8: calc(32px * var(--ui-scale, 1));
 
   --radius-field: 8px;
   --radius-card: 10px;
