@@ -1,14 +1,17 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
 use crate::access::private_file::{
-    lock_private, lock_private_shared, read_private_json, write_private_json,
+    lock_private, lock_private_shared_within, read_private_json, write_private_json,
 };
 
 const FILE: &str = "project-env-approvals.json";
+/* a paused approve must not hang lookups */
+const LOCK_WAIT: Duration = Duration::from_secs(2);
 static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /* set once at server start */
@@ -52,7 +55,7 @@ type Approvals = BTreeMap<String, String>;
 /* corrupt file errors, never approves */
 pub fn is_approved(dir: &Path, root: &str, entries: &[(String, String)]) -> Result<bool, String> {
     let path = dir.join(FILE);
-    let _lock = lock_private_shared(&path)?;
+    let _lock = lock_private_shared_within(&path, LOCK_WAIT)?;
     let approvals: Approvals = read_private_json(&path)?.unwrap_or_default();
 
     Ok(approvals.get(&canonical(root)?) == Some(&digest(entries)))

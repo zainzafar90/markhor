@@ -21,11 +21,15 @@ pub async fn read_capped_line<R: AsyncBufRead + Unpin>(
         return Ok(false);
     }
 
-    if line.len() == MAX_LINE_BYTES && line.last() != Some(&b'\n') {
+    if was_cut(line) {
         skip_line(reader).await?;
     }
 
     Ok(true)
+}
+
+pub fn was_cut(line: &[u8]) -> bool {
+    line.len() == MAX_LINE_BYTES && line.last() != Some(&b'\n')
 }
 
 async fn skip_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> io::Result<()> {

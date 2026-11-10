@@ -102,25 +102,6 @@ impl SecretMask {
         out
     }
 
-    /* cut text: a trailing secret start is masked */
-    pub fn clipped(&self, text: &str) -> String {
-        if self.is_empty() {
-            return text.to_owned();
-        }
-
-        let mut fresh = self.fresh();
-
-        fresh.window.extend_from_slice(text.as_bytes());
-
-        let mut out = fresh.scan(1);
-
-        if !fresh.window.is_empty() {
-            out.extend_from_slice(MASKED);
-        }
-
-        String::from_utf8_lossy(&out).into_owned()
-    }
-
     fn scan(&mut self, min_hold: usize) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.window.len());
         let mut keep = None;
@@ -191,6 +172,9 @@ impl std::fmt::Debug for SecretMask {
             .finish()
     }
 }
+
+#[path = "secrets-mask-cut.rs"]
+mod cut;
 
 #[cfg(test)]
 #[path = "secrets-mask-stream-tests.rs"]

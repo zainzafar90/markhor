@@ -6,7 +6,7 @@ use std::time::Duration;
 use tokio::io::{AsyncRead, BufReader};
 use tokio::sync::watch;
 
-use crate::stderr_line::read_capped_line;
+use crate::stderr_line::{read_capped_line, was_cut};
 use crate::stderr_redact::redact_line;
 
 const KEEP_LINES: usize = 12;
@@ -43,19 +43,22 @@ impl StderrTail {
     }
 
     pub fn push(&self, line: &str) {
-        let line = line.trim_end();
-
-        if line.trim().is_empty() {
-            return;
+        if let Some(kept) = kept_head(line) {
+            self.keep(kept);
         }
+    }
 
-        let redacted = redact_line(line);
-        let mut kept: String = redacted.chars().take(KEEP_LINE_CHARS).collect();
+    fn push_cut(&self, line: &str) {
+        if let Some(mut kept) = kept_head(line) {
+            if !kept.ends_with('…') {
+                kept.push('…');
+            }
 
-        if kept.len() < redacted.len() {
-            kept.push('…');
+            self.keep(kept);
         }
+    }
 
+    fn keep(&self, kept: String) {
         let mut lines = self.lines.lock().unwrap_or_else(PoisonError::into_inner);
 
         if lines.len() == KEEP_LINES {
@@ -101,7 +104,11 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
                 let text = String::from_utf8_lossy(&line);
 
                 tracing::debug!(agent, bytes = text.len(), "agent stderr line");
-                tail.push(&text);
+
+                match was_cut(&line) {
+                    true => tail.push_cut(&text),
+                    false => tail.push(&text),
+                }
             }
             Err(error) => {
                 tracing::debug!(agent, %error, "agent stderr read failed");
@@ -110,6 +117,23 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
             }
         }
     }
+}
+
+fn kept_head(line: &str) -> Option<String> {
+    let line = line.trim_end();
+
+    if line.trim().is_empty() {
+        return None;
+    }
+
+    let redacted = redact_line(line);
+    let mut kept: String = redacted.chars().take(KEEP_LINE_CHARS).collect();
+
+    if kept.len() < redacted.len() {
+        kept.push('…');
+    }
+
+    Some(kept)
 }
 
 pub fn exit_text(status: Option<ExitStatus>) -> String {
@@ -134,67 +158,5 @@ pub fn exit_text(status: Option<ExitStatus>) -> String {
 mod log_tests;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn invalid_utf8_never_stops_the_drain() {
-        let bytes: &[u8] = b"first \xff\xfe line\nsecond line\n";
-        let tail = StderrTail::default();
-
-        drain_stderr(bytes, tail.clone(), "test").await;
-
-        assert_eq!(
-            tail.text().as_deref(),
-            Some("first \u{fffd}\u{fffd} line\nsecond line")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_huge_line_keeps_its_head_and_the_next_line_survives() {
-        let mut bytes = vec![b'x'; 2 * 1024 * 1024];
-
-        bytes.extend_from_slice(b"\nafter\n");
-
-        let tail = StderrTail::default();
-
-        drain_stderr(&bytes[..], tail.clone(), "test").await;
-
-        let text = tail.text().unwrap_or_default();
-        let lines: Vec<&str> = text.lines().collect();
-
-        assert_eq!(lines.len(), 2);
-        assert_eq!(lines[0], format!("{}…", "x".repeat(KEEP_LINE_CHARS)));
-        assert_eq!(lines[1], "after");
-    }
-
-    #[test]
-    fn only_a_cut_line_ends_with_the_clip_mark() {
-        let tail = StderrTail::default();
-        let full = "y".repeat(KEEP_LINE_CHARS);
-
-        tail.push(&format!("{full}z"));
-        tail.push(&full);
-
-        assert_eq!(tail.text(), Some(format!("{full}…\n{full}")));
-    }
-
-    #[test]
-    fn the_tail_keeps_only_the_last_lines() {
-        let tail = StderrTail::default();
-
-        for index in 0..20 {
-            tail.push(&format!("line {index}"));
-        }
-
-        let text = tail.text().unwrap_or_default();
-
-        assert_eq!(text.lines().count(), KEEP_LINES);
-        assert!(text.starts_with("line 8"));
-        assert_eq!(
-            tail.explain("boom"),
-            format!("boom\n\nagent stderr:\n{text}")
-        );
-        assert_eq!(StderrTail::default().explain("boom"), "boom");
-    }
-}
+#[path = "stderr-tail-tests.rs"]
+mod tests;
