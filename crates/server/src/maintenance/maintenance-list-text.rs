@@ -15,7 +15,7 @@ pub struct ProjectLine {
     pub path: String,
 }
 
-/* one line per row; control characters would break it */
+/* control chars would break rows */
 fn cell(text: &str) -> String {
     text.chars()
         .map(|c| if c.is_control() { ' ' } else { c })
