@@ -37,7 +37,7 @@ export function createSyncSession(options: SyncOptions) {
   const { api } = options;
   const stores = new Map<string, TranscriptStore>();
   let recent: string[] = [];
-  let viewed: string | null = null;
+  const held = new Map<string, number>();
   const listeners = new Set<() => void>();
   let snapshot: SyncSnapshot = { connection: "connecting", retryAt: null, environment: null };
   let stopStream: StopStream | null = null;
@@ -160,7 +160,7 @@ export function createSyncSession(options: SyncOptions) {
   }
 
   function warm(conversationId: string): [TranscriptStore, Promise<void>] {
-    const touched = touchWarm(recent, conversationId, viewed);
+    const touched = touchWarm(recent, conversationId, held);
     let store = stores.get(conversationId);
     let loading = Promise.resolve();
 
@@ -204,8 +204,21 @@ export function createSyncSession(options: SyncOptions) {
     },
     /* opens a chat; loads it unless warm */
     view(conversationId: string): TranscriptStore {
-      viewed = conversationId;
       return warm(conversationId)[0];
+    },
+    /* mounted chats stay warm until released */
+    hold(conversationId: string): () => void {
+      held.set(conversationId, (held.get(conversationId) ?? 0) + 1);
+
+      return () => {
+        const count = (held.get(conversationId) ?? 1) - 1;
+
+        if (count > 0) {
+          held.set(conversationId, count);
+        } else {
+          held.delete(conversationId);
+        }
+      };
     },
     preload: (conversationId: string): Promise<void> => warm(conversationId)[1],
     reload(conversationId: string): void {

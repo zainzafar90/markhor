@@ -11,7 +11,7 @@ test("the viewed chat plus 4 recent ones stay warm", () => {
   const evicted: string[] = [];
 
   for (const id of ["a", "b", "c", "d", "e", "f"]) {
-    const touched = touchWarm(recent, id, id);
+    const touched = touchWarm(recent, id, new Set([id]));
 
     recent = touched.recent;
     evicted.push(...touched.evicted);
@@ -23,16 +23,44 @@ test("the viewed chat plus 4 recent ones stay warm", () => {
 });
 
 test("touching a warm chat makes it most recent without evicting", () => {
-  const touched = touchWarm(["c", "b", "a"], "a", "a");
+  const touched = touchWarm(["c", "b", "a"], "a", new Set(["a"]));
 
   assert.deepEqual(touched, { recent: ["a", "c", "b"], evicted: [] });
 });
 
 test("a preload never evicts the viewed chat", () => {
-  const touched = touchWarm(["e", "d", "c", "b", "a"], "x", "a");
+  const touched = touchWarm(["e", "d", "c", "b", "a"], "x", new Set(["a"]));
 
   assert.deepEqual(touched.recent, ["x", "e", "d", "c", "a"]);
   assert.deepEqual(touched.evicted, ["b"]);
+});
+
+test("every held chat survives preloads", () => {
+  const touched = touchWarm(["e", "d", "c", "b", "a"], "x", new Set(["a", "b", "c", "d", "e"]));
+
+  assert.deepEqual(touched.recent, ["e", "d", "c", "b", "a"]);
+  assert.deepEqual(touched.evicted, ["x"]);
+});
+
+test("a held chat keeps its transcript until released", () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const ids = Array.from({ length: 7 }, (_, index) => seedConversation(api, `Chat ${index}`, []));
+  const sync = createSyncSession({
+    api,
+    onCommandAccepted: () => {},
+    onConversationsChanged: () => {},
+    onUnauthorized: () => assert.fail("unexpected 401"),
+  });
+  const [main, side] = [sync.view(ids[0] ?? ""), sync.view(ids[1] ?? "")];
+  const releases = [sync.hold(ids[0] ?? ""), sync.hold(ids[1] ?? "")];
+
+  ids.slice(2, 6).forEach((id) => void sync.preload(id));
+
+  assert.equal(sync.peek(ids[0] ?? ""), main);
+  assert.equal(sync.peek(ids[1] ?? ""), side);
+  releases.forEach((release) => release());
+  void sync.preload(ids[6] ?? "");
+  assert.equal(sync.peek(ids[0] ?? ""), undefined);
 });
 
 test("an evicted transcript is disposed with no listeners left", async () => {

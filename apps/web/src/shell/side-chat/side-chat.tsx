@@ -1,4 +1,4 @@
-import { useMemo, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useMemo, type KeyboardEvent, type ReactElement } from "react";
 
 import { AppSessionContext, useAppSession } from "../../app/app-context.tsx";
 import { CloseIcon } from "../../art/icon.tsx";
@@ -7,6 +7,7 @@ import { TranscriptView } from "../../transcript/view/transcript-view.tsx";
 import { Tooltip } from "../../ui/tooltip.tsx";
 import type { ChatWorkspace } from "../chat-workspace.ts";
 import { ConversationComposer } from "../conversation-composer.tsx";
+import { ChatHarnessContext } from "../../steer/use-steer-turn.ts";
 import { useMarkSeen } from "../use-mark-seen.ts";
 import { sideChat } from "./side-chat-store.ts";
 
@@ -28,6 +29,8 @@ function SideChatBody(props: { conversationId: string; workspace: ChatWorkspace 
   const { conversationId, workspace } = props;
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(conversationId), [sync, conversationId]);
+
+  useEffect(() => sync.hold(conversationId), [sync, conversationId]);
   const { summary } = workspace;
 
   useMarkSeen(workspace.envKey, conversationId, summary, store);
@@ -47,7 +50,9 @@ function SideChatBody(props: { conversationId: string; workspace: ChatWorkspace 
           </button>
         </Tooltip>
       </header>
-      <TranscriptView store={store} find={null} />
+      <ChatHarnessContext value={summary?.harness ?? null}>
+        <TranscriptView store={store} find={null} />
+      </ChatHarnessContext>
       <ConversationComposer
         store={store}
         conversationId={conversationId}
