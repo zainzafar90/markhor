@@ -11,7 +11,11 @@ import { folderIndex } from "./file-viewer-kind.ts";
 import { useFolderListing } from "./use-folder-files.ts";
 
 /* relative images resolve against this file's folder */
-function useFolderLinks(conversationId: string, path: string, rootId: RootId): FileLinks | null {
+export function useFolderLinks(
+  conversationId: string,
+  path: string,
+  rootId: RootId,
+): FileLinks | null {
   const outer = use(FileLinksContext);
   const { api } = useAppSession();
   const listing = useFolderListing(conversationId, true, rootId);
