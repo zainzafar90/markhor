@@ -59,6 +59,30 @@ fn a_cursor_means_more_rows_wait() {
     };
     let mapped = PullRequestList::from(list);
 
-    assert!(mapped.has_more);
+    assert_eq!(mapped.next_cursor.as_deref(), Some("30"));
     assert_eq!(mapped.rows.len(), 1);
+}
+
+#[test]
+fn a_stacked_row_carries_its_place() {
+    use markhor_contract::pull_request_stack::{PrStack, PrStackItem};
+
+    let item = |number| PrStackItem {
+        number,
+        title: "t".to_owned(),
+        state: PrState::Open,
+    };
+    let list = PrList {
+        environment_id: EnvironmentId::new_v7(),
+        project_id: ProjectId::new_v7(),
+        repo: "a/b".to_owned(),
+        rows: vec![row(false, PrState::Open, None)],
+        next_cursor: None,
+        stacks: vec![PrStack {
+            items: vec![item(6), item(7)],
+        }],
+    };
+    let place = PullRequestList::from(list).rows[0].stack.unwrap();
+
+    assert_eq!((place.position, place.total), (2, 2));
 }

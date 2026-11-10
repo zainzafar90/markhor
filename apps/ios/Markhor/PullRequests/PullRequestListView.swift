@@ -3,7 +3,7 @@ import SwiftUI
 struct PullRequestListView: View {
     @StateObject var model: PullRequestListModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
+    @State private var selected: PullRequestRow?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,6 +18,9 @@ struct PullRequestListView: View {
         .background(Color.r4(\.ground).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await model.load() }
+        .sheet(item: $selected) { row in
+            PullRequestDetailView(row: row, model: model.detailModel(for: row))
+        }
     }
 
     private var header: some View {
@@ -50,13 +53,27 @@ struct PullRequestListView: View {
             LazyVStack(spacing: 0) {
                 RowDivider()
                 ForEach(list.rows, id: \.number) { row in
-                    PullRequestRowView(row: row) { open(row) }
+                    PullRequestRowView(row: row) { selected = row }
                     RowDivider()
                 }
-                if list.hasMore {
-                    note("Showing the first pull requests. Open the rest on GitHub.")
+                if list.nextCursor != nil {
+                    moreFooter
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var moreFooter: some View {
+        if let failure = model.moreFailure {
+            Button {
+                Task { await model.loadMore() }
+            } label: {
+                note("\(failure) Tap to try again.").foregroundStyle(Color.r4(\.failed))
+            }
+            .buttonStyle(.plain)
+        } else {
+            note("Loading more").task { await model.loadMore() }
         }
     }
 
@@ -66,15 +83,6 @@ struct PullRequestListView: View {
             .foregroundStyle(Color.r4(\.muted))
             .padding(.vertical, 14)
             .accessibilityIdentifier("pull-requests-note")
-    }
-
-    private func open(_ row: PullRequestRow) {
-        guard let url = PullRequestText.link(row.url) else {
-            CoreLog.failed("pull-request-open", URLError(.badURL))
-            return
-        }
-
-        openURL(url)
     }
 }
 
@@ -97,7 +105,7 @@ struct PullRequestRowView: View {
     }
 
     private var detail: String {
-        [PullRequestText.byline(row), PullRequestText.state(row.state), PullRequestText.checks(row.checks)]
+        [PullRequestText.byline(row), PullRequestText.state(row.state), PullRequestText.checks(row.checks), PullRequestText.stack(row.stack)]
             .compactMap { $0 }
             .joined(separator: " \u{00B7} ")
     }

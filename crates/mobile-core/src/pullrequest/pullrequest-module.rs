@@ -1,8 +1,16 @@
 #[path = "pullrequest-client.rs"]
 pub mod pullrequest_client;
+#[path = "pullrequest-detail-client.rs"]
+pub mod pullrequest_detail_client;
+#[path = "pullrequest-detail-records.rs"]
+pub mod pullrequest_detail_records;
+#[path = "pullrequest-detail-session.rs"]
+pub mod pullrequest_detail_session;
 #[path = "pullrequest-failure.rs"]
 pub mod pullrequest_failure;
 #[path = "pullrequest-records.rs"]
 pub mod pullrequest_records;
 #[path = "pullrequest-session.rs"]
 pub mod pullrequest_session;
+#[path = "pullrequest-stack.rs"]
+pub mod pullrequest_stack;

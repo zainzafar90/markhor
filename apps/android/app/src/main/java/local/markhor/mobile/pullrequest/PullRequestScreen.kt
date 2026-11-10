@@ -3,6 +3,7 @@ package local.markhor.mobile.pullrequest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,12 +18,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.chat.ChatUriHandler
 import local.markhor.mobile.core.PullRequestRow
@@ -32,7 +38,7 @@ import local.markhor.mobile.design.IconTap
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* read-only; a tap opens the pull request in the browser */
+/* read-only; a tap opens the detail sheet */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> Unit) {
@@ -40,7 +46,13 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
     val context = LocalContext.current
     val links = ChatUriHandler(context) {}
 
+    var selected by remember { mutableStateOf<PullRequestRow?>(null) }
+
     LaunchedEffect(feed) { feed.load() }
+
+    selected?.let { row ->
+        PullRequestDetailSheet(feed, row, onOpen = { links.openUri(row.url) }, onClose = { selected = null })
+    }
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -53,15 +65,16 @@ fun PullRequestScreen(feed: PullRequestFeed, projectName: String, onBack: () -> 
 
         PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = { scope.launch { feed.load() } }, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp).verticalScroll(rememberScrollState())) {
-                PullRequestBody(feed.phase) { links.openUri(it.url) }
+                PullRequestBody(feed, scope) { selected = it }
             }
         }
     }
 }
 
 @Composable
-private fun PullRequestBody(phase: PullRequestPhase, open: (PullRequestRow) -> Unit) {
+private fun PullRequestBody(feed: PullRequestFeed, scope: CoroutineScope, open: (PullRequestRow) -> Unit) {
     val colors = Design.colors
+    val phase = feed.phase
 
     when (phase) {
         PullRequestPhase.Loading -> Note("Loading pull requests", colors.muted)
@@ -78,11 +91,26 @@ private fun PullRequestBody(phase: PullRequestPhase, open: (PullRequestRow) -> U
                 Hairline()
             }
 
-            if (phase.list.hasMore) {
-                Note("Showing the first pull requests. Open the rest on GitHub.", colors.muted)
+            if (phase.list.nextCursor != null) {
+                MoreFooter(feed, scope)
             }
         }
     }
+}
+
+@Composable
+private fun MoreFooter(feed: PullRequestFeed, scope: CoroutineScope) {
+    val failure = feed.moreFailure
+
+    if (failure != null) {
+        Box(Modifier.clickable(role = Role.Button) { scope.launch { feed.loadMore() } }) {
+            Note("$failure Tap to try again.", Design.colors.failed)
+        }
+        return
+    }
+
+    LaunchedEffect(feed.phase) { feed.loadMore() }
+    Note("Loading more", Design.colors.muted)
 }
 
 @Composable
