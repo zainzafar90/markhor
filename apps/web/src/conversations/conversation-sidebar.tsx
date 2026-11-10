@@ -7,12 +7,14 @@ import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
 import { SearchIcon } from "../art/icon.tsx";
 import { PlusIcon, SidebarRail } from "./sidebar-rail.tsx";
+import type { SidebarGroups } from "./sidebar-groups.ts";
 import type { SidebarItem } from "./sidebar-items.ts";
 import { BulkBar } from "../sidebar/bulk/bulk-bar.tsx";
 import { UpdateNotices } from "../update/update-notice.tsx";
 
 export type SidebarProps = {
   items: readonly SidebarItem[];
+  groups: SidebarGroups;
   load: ChatsLoad;
   settingsOpen: boolean;
   archivedOpen: boolean;
@@ -77,7 +79,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           </button>
           {props.filter.open && <ProjectFilter filter={props.filter} />}
           <ConversationList items={props.items} load={props.load} />
-          <BulkBar items={props.items} />
+          <BulkBar groups={props.groups} />
         </div>
         <UpdateNotices />
       </nav>

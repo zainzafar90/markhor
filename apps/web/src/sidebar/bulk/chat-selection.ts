@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
+import { chatRowKey } from "../../conversations/sidebar-items.ts";
+import type { SectionRows, SidebarGroups } from "../../conversations/sidebar-groups.ts";
 
 export type BulkKind = "pin" | "unpin" | "archive";
 
@@ -12,6 +14,27 @@ export function toggledKey(held: ReadonlySet<string>, key: string): ReadonlySet<
   }
 
   return next;
+}
+
+const sectionRows = (section: SectionRows): ChatRow[] => [
+  ...section.active,
+  ...section.settled,
+  ...section.snoozed,
+];
+
+/* every row, folded groups included */
+export function allGroupRows(groups: SidebarGroups): ChatRow[] {
+  return [
+    ...sectionRows(groups.pinned),
+    ...groups.projects.flatMap(sectionRows),
+    ...sectionRows(groups.chats),
+    ...groups.elsewhere.active,
+    ...groups.elsewhere.snoozed,
+  ];
+}
+
+export function heldRows(rows: readonly ChatRow[], held: ReadonlySet<string>): ChatRow[] {
+  return rows.filter((row) => held.has(chatRowKey(row.envKey, row.id)));
 }
 
 export function bulkTargets(rows: readonly ChatRow[], kind: BulkKind): ChatRow[] {

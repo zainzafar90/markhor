@@ -118,6 +118,7 @@ export function AppShell(props: {
         deck={deck}
         sidebar={{
           items: sidebar.items,
+          groups: sidebar.groups,
           load: sidebar.index.currentChats,
           settingsOpen: settings.open,
           archivedOpen: view.kind === "archived",
