@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { FileIcon, FolderIcon } from "../../art/icon.tsx";
 import { mentionLabel } from "./mention-chips.tsx";
 import { uniqueMentions } from "./mention-tokens.ts";
-import { uniqueMentions } from "./mention-sent.ts";
 
 export function SentMentionChips(props: { text: string }): ReactElement | null {
   const tokens = uniqueMentions(props.text);
