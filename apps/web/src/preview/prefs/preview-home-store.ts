@@ -40,7 +40,9 @@ export function checkHome(input: string): HomeCheck {
     return { kind: "invalid", reason: "Add a port, such as 3000." };
   }
 
-  const stop = { port: parsed.port, path: parsed.path };
+  /* re-reading adds the slash, so store it */
+  const path = parsed.path.startsWith("/") ? parsed.path : `/${parsed.path}`;
+  const stop = { port: parsed.port, path };
 
   if (homeText(stop).length > MAX_LENGTH) {
     return { kind: "invalid", reason: "That address is too long." };
