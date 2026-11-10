@@ -52,6 +52,10 @@ fn confirm_enabled(shell: &Shell) -> bool {
 
 /* never stops a server or run */
 pub fn request_quit(app: &AppHandle) {
+    if !crate::window::quit_twice::passes(app) {
+        return;
+    }
+
     let shell = app.state::<Shell>();
     /* unknown or none busy: quitting harms nothing */
     let (running, waiting, started_here) = match shell.busy_chats() {

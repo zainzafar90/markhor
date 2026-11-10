@@ -14,6 +14,7 @@ use crate::window::nav::main_windows;
 pub struct Prefs {
     pub global_shortcut: Option<String>,
     pub confirm_quit: bool,
+    pub quit_twice: bool,
     pub spellcheck: bool,
 }
 
@@ -37,6 +38,7 @@ fn of(settings: &DesktopSettings) -> Prefs {
     Prefs {
         global_shortcut: settings.global_shortcut.clone(),
         confirm_quit: settings.confirm_quit,
+        quit_twice: settings.quit_twice,
         spellcheck: settings.spellcheck,
     }
 }
@@ -92,6 +94,7 @@ pub fn write(app: &AppHandle, wanted: Prefs) -> Result<Prefs, String> {
     let saved = update(&path, |loaded| {
         loaded.global_shortcut = wanted.global_shortcut.clone();
         loaded.confirm_quit = wanted.confirm_quit;
+        loaded.quit_twice = wanted.quit_twice;
         loaded.spellcheck = wanted.spellcheck;
         Ok(())
     });
@@ -145,6 +148,7 @@ mod tests {
         Prefs {
             global_shortcut: shortcut.map(str::to_owned),
             confirm_quit: true,
+            quit_twice: false,
             spellcheck: true,
         }
     }

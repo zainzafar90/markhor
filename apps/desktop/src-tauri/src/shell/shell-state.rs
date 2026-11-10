@@ -44,6 +44,7 @@ pub struct Inner {
     pub windows_opened: u32,
     pub zoom: f64,
     pub quitting: bool,
+    pub last_quit_press: Option<std::time::Instant>,
     pub keychain_tokens: bool,
     pub allowed_origins: Vec<String>,
     /* reload after paired window gets token */
@@ -77,6 +78,7 @@ impl Shell {
             windows_opened: 0,
             zoom: 1.0,
             quitting: false,
+            last_quit_press: None,
             keychain_tokens: false,
             allowed_origins: Vec::new(),
             pair_followers: Vec::new(),

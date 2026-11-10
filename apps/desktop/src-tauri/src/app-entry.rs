@@ -174,6 +174,8 @@ mod window {
     pub mod probe;
     #[path = "quit-guard.rs"]
     pub mod quit;
+    #[path = "quit-twice.rs"]
+    pub mod quit_twice;
     #[path = "renderer-crash.rs"]
     pub mod renderer;
     #[path = "server-menu.rs"]

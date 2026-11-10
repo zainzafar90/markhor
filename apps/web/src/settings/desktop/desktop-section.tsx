@@ -44,6 +44,16 @@ export function DesktopSection(): ReactElement {
         />
       </SettingsRow>
       <SettingsRow
+        title="Press quit twice"
+        note="The first press shows a hint. A second press within a moment quits."
+      >
+        <SettingsSwitch
+          label="Press quit twice"
+          checked={prefs.quit_twice}
+          onChange={(quit_twice) => change({ quit_twice })}
+        />
+      </SettingsRow>
+      <SettingsRow
         title="Check spelling while typing"
         note="Underlines misspelt words in text boxes."
       >

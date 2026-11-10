@@ -3,6 +3,7 @@ import { shellPart } from "../../shell/shell-bridge.ts";
 export type DesktopPrefs = {
   global_shortcut: string | null;
   confirm_quit: boolean;
+  quit_twice: boolean;
   spellcheck: boolean;
 };
 
