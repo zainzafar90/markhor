@@ -10,6 +10,7 @@ use crate::maintenance::cli::{CompactArgs, StatusArgs, run_compact, run_status};
 use crate::maintenance::doctor::{DoctorArgs, run_doctor};
 use crate::maintenance::list::{ChatsArgs, ProjectsArgs, run_chats, run_projects};
 use crate::maintenance::schedules::{SchedulesArgs, run_schedules};
+use crate::maintenance::scripts::{ScriptsArgs, run_scripts};
 use crate::maintenance::service::{ServiceCommand, run_service};
 use crate::maintenance::show::{ChatArgs, WorktreesArgs, run_chat, run_worktrees};
 use crate::peer::cli::{PeerCommand, run_peer};
@@ -53,6 +54,8 @@ pub enum AdminCommand {
     Worktrees(WorktreesArgs),
     #[command(about = "List scheduled tasks: id, name, on or off, next due in UTC; read only")]
     Schedules(SchedulesArgs),
+    #[command(about = "List project scripts: project, name, timeout and command; read only")]
+    Scripts(ScriptsArgs),
     #[command(
         subcommand,
         about = "Status, start, stop or restart the background service"
@@ -121,6 +124,7 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Chat(args) => run_chat(args),
         AdminCommand::Worktrees(args) => run_worktrees(args),
         AdminCommand::Schedules(args) => run_schedules(args),
+        AdminCommand::Scripts(args) => run_scripts(args),
         AdminCommand::Service(command) => run_service(command).map(|outcome| outcome.text),
     }
 }
