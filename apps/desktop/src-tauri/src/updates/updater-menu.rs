@@ -45,7 +45,7 @@ async fn check(app: &AppHandle) -> UpdateState {
     }
 }
 
-/* one check per click; no network unless set up */
+/* no network unless updates are set up */
 pub fn check_from_menu(app: &AppHandle) {
     let app = app.clone();
 
