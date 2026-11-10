@@ -26,9 +26,9 @@ use crate::project::browse::{BrowseQuery, browse_folder};
 use crate::project::create::{ProjectContext, clone_project, create_project, open_project};
 use crate::project::file::load_project_file;
 use crate::project::icon::root_and_icon;
-use crate::project::row::live_project;
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
+use crate::project::row::live_project;
 use crate::project::update::update_project;
 use crate::server_app::App;
 
