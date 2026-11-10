@@ -62,6 +62,7 @@ final class ChatViewController: UIViewController {
 
     /* one live chat at a time */
     func shutDown() {
+        SpeechReader.shared.stop()
         viewModel.stopListening()
     }
 

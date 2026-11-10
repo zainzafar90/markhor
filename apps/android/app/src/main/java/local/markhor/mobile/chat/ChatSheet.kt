@@ -9,7 +9,7 @@ sealed interface ChatSheet {
     data class Files(val chatId: String, val path: String? = null) : ChatSheet
     data class Tool(val key: String) : ChatSheet
     data class Image(val id: String, val name: String) : ChatSheet
-    data class Copy(val text: String) : ChatSheet
+    data class Copy(val text: String, val speech: String? = null) : ChatSheet
     data class Approval(val chatId: String) : ChatSheet
     data class Question(val chatId: String) : ChatSheet
 }
