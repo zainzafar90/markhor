@@ -57,9 +57,9 @@ export function updateAction(state: UpdateState): "check" | "install" | "restart
   }
 }
 
-/* refresh must not undo work in flight */
-export function keepBusy(prev: UpdateState | null, next: UpdateState): UpdateState {
-  return prev?.kind === "checking" || prev?.kind === "downloading" ? prev : next;
+/* refresh must not undo work this window started */
+export function keepBusy(prev: UpdateState | null, next: UpdateState, owned: boolean): UpdateState {
+  return owned && (prev?.kind === "checking" || prev?.kind === "downloading") ? prev : next;
 }
 
 export const ACTION_LABEL = {
