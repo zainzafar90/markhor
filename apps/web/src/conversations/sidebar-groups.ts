@@ -22,6 +22,8 @@ export type SidebarGroups = {
   pinned: SectionRows;
   projects: ProjectGroup[];
   hiddenProjects: number;
+  /* chats of projects the limit folds away */
+  hiddenRows: ChatRow[];
   moreProjects: boolean;
   chats: SectionRows;
   elsewhere: Pick<SectionRows, "active" | "snoozed">;
@@ -104,6 +106,7 @@ export function sidebarGroups(
     ({ index, group }) =>
       index < limit || group.active.length > 0 || pinnedProjects.includes(group.key),
   );
+  const hidden = groups.filter((each) => !shown.includes(each));
   const loadedKeys = new Set(groups.map(({ group }) => group.key));
   const elsewhere = [...byProject]
     .filter(([key]) => !loadedKeys.has(key))
@@ -117,7 +120,12 @@ export function sidebarGroups(
       compare,
     ),
     projects: shown.map(({ group }) => group),
-    hiddenProjects: groups.length - shown.length,
+    hiddenProjects: hidden.length,
+    hiddenRows: hidden.flatMap(({ group }) => [
+      ...group.active,
+      ...group.settled,
+      ...group.snoozed,
+    ]),
     moreProjects: envs.some((env) => env.moreProjects),
     chats: split(
       unpinned.filter((row) => row.projectId === null),

@@ -22,12 +22,13 @@ const sectionRows = (section: SectionRows): ChatRow[] => [
   ...section.snoozed,
 ];
 
-/* every row, folded groups included */
+/* every row, folded and limit-hidden groups included */
 export function allGroupRows(groups: SidebarGroups): ChatRow[] {
   return [
     ...sectionRows(groups.pinned),
     ...groups.projects.flatMap(sectionRows),
     ...sectionRows(groups.chats),
+    ...groups.hiddenRows,
     ...groups.elsewhere.active,
     ...groups.elsewhere.snoozed,
   ];
@@ -35,6 +36,14 @@ export function allGroupRows(groups: SidebarGroups): ChatRow[] {
 
 export function heldRows(rows: readonly ChatRow[], held: ReadonlySet<string>): ChatRow[] {
   return rows.filter((row) => held.has(chatRowKey(row.envKey, row.id)));
+}
+
+/* missing: held keys with no loaded row */
+export function selectionCount(
+  rows: readonly ChatRow[],
+  held: ReadonlySet<string>,
+): { found: number; missing: number } {
+  return { found: rows.length, missing: Math.max(0, held.size - rows.length) };
 }
 
 export function bulkTargets(rows: readonly ChatRow[], kind: BulkKind): ChatRow[] {

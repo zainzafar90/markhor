@@ -7,6 +7,7 @@ import {
   bulkTargets,
   chatSelection,
   heldRows,
+  selectionCount,
   toggledKey,
 } from "./chat-selection.ts";
 
@@ -62,6 +63,7 @@ test("held chats are found in every group, folded or not", () => {
   const groups = {
     pinned: section("p"),
     projects: [{ ...section("a", "b"), key: "k" }],
+    hiddenRows: [],
     chats: section("c"),
     elsewhere: { active: [row("x", { envKey: "e" })], snoozed: [] },
   } as unknown as Parameters<typeof allGroupRows>[0];
@@ -71,4 +73,22 @@ test("held chats are found in every group, folded or not", () => {
     heldRows(allGroupRows(groups), held).map((item) => item.id),
     ["p", "b", "x"],
   );
+});
+
+test("hidden project rows are held and counted; unknown keys are missing", () => {
+  const groups = {
+    pinned: { active: [], settled: [], snoozed: [] },
+    projects: [],
+    hiddenRows: [row("h", { envKey: "e" })],
+    chats: { active: [], settled: [], snoozed: [] },
+    elsewhere: { active: [], snoozed: [] },
+  } as unknown as Parameters<typeof allGroupRows>[0];
+  const held = new Set(["e\nh", "e\ngone"]);
+  const rows = heldRows(allGroupRows(groups), held);
+
+  assert.deepEqual(
+    rows.map((item) => item.id),
+    ["h"],
+  );
+  assert.deepEqual(selectionCount(rows, held), { found: 1, missing: 1 });
 });
