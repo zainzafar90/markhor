@@ -49,7 +49,7 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
     var refreshing by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
     val generation = remember { IntArray(1) }
-    val reload: suspend () -> Unit = {
+    val reload: suspend () -> Boolean = {
         generation[0] += 1
 
         val mine = generation[0]
@@ -63,6 +63,8 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
                     if (load is Load.Ready) problem = message else load = Load.Failed(message)
                 }
             }
+
+        mine == generation[0]
     }
 
     LaunchedEffect(ref) { reload() }
@@ -72,7 +74,7 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
 
         PullToRefreshBox(
             isRefreshing = refreshing,
-            onRefresh = { scope.launch { refreshing = true; reload(); refreshing = false } },
+            onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {
             DiffBody(load, problem, open, { open = it })
