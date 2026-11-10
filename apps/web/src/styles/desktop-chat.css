@@ -1,6 +1,6 @@
 @media (width >= 1024px) {
   .transcript-column {
-    width: min(100%, 740px);
+    width: min(100%, calc(var(--column-width) - 20px));
   }
 
   .user-message {

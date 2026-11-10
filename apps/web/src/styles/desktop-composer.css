@@ -7,7 +7,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 8px;
-    width: min(100% - 2 * var(--space-4), 740px);
+    width: min(100% - 2 * var(--space-4), calc(var(--column-width) - 20px));
     min-height: var(--quick-chip-height);
     margin: var(--space-2) auto 0;
   }
@@ -39,7 +39,7 @@
   }
 
   :root .composer {
-    width: min(100% - 2 * var(--space-4), 740px);
+    width: min(100% - 2 * var(--space-4), calc(var(--column-width) - 20px));
     margin: var(--space-2) auto var(--space-4);
     padding: 12px 12px 8px calc(var(--space-5) - var(--hairline));
     overflow: visible;
