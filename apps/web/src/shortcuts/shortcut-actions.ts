@@ -1,9 +1,17 @@
 /* ported from T3 Code (MIT): packages/shared/src/keybindings.ts */
+import { scriptAction } from "../scripts/hotkey/shortcut-script-action.ts";
 import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 
 export type Scope = "global" | "composer" | "terminal" | "editor" | "palette";
 
-export type Group = "Chats" | "Composer" | "Search" | "Panels" | "Voice" | "Desktop app";
+export type Group =
+  | "Chats"
+  | "Composer"
+  | "Search"
+  | "Panels"
+  | "Voice"
+  | "Desktop app"
+  | "Scripts";
 
 type Digit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
@@ -35,7 +43,8 @@ export type ActionId =
   | "deck.wall"
   | "nav.back"
   | "nav.forward"
-  | "sidebar.toggle";
+  | "sidebar.toggle"
+  | `script.${string}`;
 
 export type Action = {
   id: ActionId;
@@ -118,7 +127,7 @@ export function scopesOverlap(a: Scope, b: Scope): boolean {
 }
 
 export function actionById(id: string): Action | undefined {
-  return ACTIONS.find((action) => action.id === id);
+  return ACTIONS.find((action) => action.id === id) ?? scriptAction(id);
 }
 
 const SECOND = "#2";

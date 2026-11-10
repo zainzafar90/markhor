@@ -1,5 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { useId, useState, type ReactElement } from "react";
 
+import { useAppSession } from "../../app/app-context.tsx";
+import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
+import { projectScriptsQuery } from "../../scripts/script-queries.ts";
+import { scriptAction, scriptActionId } from "../../scripts/hotkey/shortcut-script-action.ts";
+import type { SettingsScope } from "../page/settings-scope.ts";
 import { isTouchOnly } from "../../file-links/touch-device.ts";
 import { slotAction } from "../../shortcuts/shortcut-actions.ts";
 import { ShortcutFixedList } from "../../shortcuts/shortcut-fixed-list.tsx";
@@ -11,12 +17,22 @@ import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-ro
 import "./shortcuts-section.css";
 
 /* saved at once, on this device only */
-export function ShortcutsSection(): ReactElement {
+export function ShortcutsSection(props: { scope: SettingsScope }): ReactElement {
+  const environments = useEnvironments();
+  const current = useAppSession();
+  const session = sessionFor(environments, props.scope.envKey ?? "") ?? current;
+  const scripts = useQuery({
+    ...projectScriptsQuery(session, props.scope.projectId),
+    enabled: props.scope.projectId !== null,
+  });
+  const extra = (scripts.data ?? []).flatMap(
+    (script) => scriptAction(scriptActionId(script.name)) ?? [],
+  );
   const searchId = useId();
   const { bindings, problems } = useShortcutBindings();
   const [query, setQuery] = useState("");
   const env = currentShortcutEnv();
-  const groups = groupRows(filterRows(shortcutRows(bindings, env), query));
+  const groups = groupRows(filterRows(shortcutRows(bindings, env, extra), query));
   const unusable = problems.filter((problem) => !slotAction(problem.id));
 
   /* iPad with a keyboard still gets the list */

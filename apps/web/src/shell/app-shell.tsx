@@ -11,6 +11,7 @@ import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { useDeckState, useNextUpHotkey } from "../deck/state/use-deck-state.ts";
 import { DeckWallHost } from "../deck/wall/deck-wall-host.tsx";
 import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
+import { ScriptHotkeysHost } from "../scripts/hotkey/script-hotkeys-host.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
@@ -174,6 +175,7 @@ export function AppShell(props: {
         }}
         onClose={() => setPaletteOpen(false)}
       />
+      <ScriptHotkeysHost selected={view.kind === "chat" ? selected : null} workspace={workspace} />
       <DeckWallHost deck={deck} openId={selected} now={sidebar.now} onOpen={open} />
       <AppDialogs
         dialog={dialog}

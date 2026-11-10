@@ -14,7 +14,7 @@ function Toggle(props: { label: string; on: boolean; flag: FlagStore }): ReactEl
   return (
     <button
       type="button"
-      className="button small quiet"
+      className="button small"
       aria-pressed={props.on}
       onClick={() => props.flag.set(!props.on)}
     >

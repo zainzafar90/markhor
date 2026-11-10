@@ -1,4 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+
+import { archiveNow } from "../archive/archive-now.ts";
+import { archiveConfirmSetting } from "../sidebar/sidebar-confirm-settings.ts";
 
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
@@ -23,6 +27,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
   const environments = useEnvironments();
   const rename = useConversationRename();
   const marker = useChatMarks();
+  const queryClient = useQueryClient();
   const { selected, sidebar, creator, open, showView, setDialog, closeDrawer } = inputs;
   const { showMoreProjects, moveProject, sections, now } = sidebar;
   const { setCollapsed, setSettledOpen } = sidebar.folds;
@@ -42,14 +47,27 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       leave: (row) => sessionFor(environments, row.envKey)?.preloader.leave(row.id),
       rename,
       mark: (row, change) => void marker(row.envKey, row.id, change),
-      archive: (row) =>
-        setDialog({
+      archive: (row) => {
+        const dialog: ShellDialog = {
           kind: "archive",
           envKey: row.envKey,
           conversationId: row.id,
           title: row.title,
           hasWorktree: row.worktree !== null && row.worktree !== "removed",
-        }),
+        };
+        const session = sessionFor(environments, row.envKey);
+
+        if (archiveConfirmSetting.get() === "ask" || !session) {
+          setDialog(dialog);
+          return;
+        }
+
+        void archiveNow(session, queryClient, row.id).then((done) => {
+          if (!done) {
+            setDialog(dialog);
+          }
+        });
+      },
       setCollapsed,
       setSettledOpen,
       newChat: (group, mode) => {
@@ -101,6 +119,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       environments,
       rename,
       marker,
+      queryClient,
       setDialog,
       setCollapsed,
       setSettledOpen,

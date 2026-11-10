@@ -59,7 +59,7 @@ export function SettingsSectionBody(props: {
     case "voice":
       return <Voice />;
     case "shortcuts":
-      return <Shortcuts />;
+      return <Shortcuts scope={props.scope} />;
     case "desktop":
       return <Desktop />;
     case "worktrees":
