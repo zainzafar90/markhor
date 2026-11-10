@@ -2,16 +2,27 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
+import type { SubagentFacts } from "../../contract/subagent/subagent-facts-contract.ts";
 import { subagentOfBlock } from "./subagent-of-block.ts";
 
-const facts = { status: "running", steps: ["a"], tool_uses: 1 };
+const facts: SubagentFacts = { status: "running", steps: ["a"], tool_uses: 1, total_tokens: 0 };
 
-function tool(blockId: string, subagent: unknown): Block {
+const base = { ordinal: 1, command_id: null, run_id: null };
+
+function tool(blockId: string, subagent: SubagentFacts | undefined): Block {
   return {
+    ...base,
     block_id: blockId,
     kind: "tool",
+    tool_id: "t",
+    name: "Agent",
+    input_preview: "{}",
+    input_blob_id: null,
+    is_error: null,
+    output_preview: null,
+    blob_id: null,
     facts: { kind: "other", target: null, added: null, removed: null, subagent },
-  } as unknown as Block;
+  };
 }
 
 test("facts follow the block id, not the newest row", () => {
@@ -22,7 +33,7 @@ test("facts follow the block id, not the newest row", () => {
 test("a missing or non-tool block has no facts", () => {
   assert.equal(subagentOfBlock(undefined), undefined);
   assert.equal(
-    subagentOfBlock({ block_id: "x", kind: "assistant_text" } as unknown as Block),
+    subagentOfBlock({ ...base, block_id: "x", kind: "assistant_text", text: "hi" }),
     undefined,
   );
 });
