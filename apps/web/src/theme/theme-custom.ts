@@ -40,7 +40,7 @@ function readColors(value: unknown): ThemeColors | null {
 }
 
 /* stored data is untrusted; roles must be hex */
-function readCustomTheme(value: unknown): Theme | null {
+export function readCustomTheme(value: unknown): Theme | null {
   if (!isJson(value)) {
     return null;
   }

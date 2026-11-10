@@ -40,7 +40,13 @@ const ROUNDNESS: readonly SegmentOption<Roundness>[] = [
   { value: "round", label: "Round" },
 ];
 
-type Dialog = "more" | "import" | null;
+const ThemeEditorDialog = lazy(() =>
+  import("../../theme/editor/theme-editor-dialog.tsx").then((module) => ({
+    default: module.ThemeEditorDialog,
+  })),
+);
+
+type Dialog = "more" | "import" | "design" | null;
 
 function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
   const state = useThemeState();
@@ -77,6 +83,14 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
       <SettingsRow title="Import a theme" note="Bring a VS Code colour theme from a file or paste.">
         <button type="button" className="button small" onClick={() => props.onDialog("import")}>
           Import…
+        </button>
+      </SettingsRow>
+      <SettingsRow
+        title="Design a theme"
+        note="Start from any theme, change its colours, then save, export or import it."
+      >
+        <button type="button" className="button small" onClick={() => props.onDialog("design")}>
+          Design…
         </button>
       </SettingsRow>
       {state.unsaved && (
@@ -125,6 +139,7 @@ export function AppearanceSection(): ReactElement {
       </SettingsGroup>
       <Suspense fallback={null}>
         {dialog === "more" && <ThemeMoreDialog onClose={() => setDialog(null)} />}
+        {dialog === "design" && <ThemeEditorDialog onClose={() => setDialog(null)} />}
         {dialog === "import" && <ThemeImportDialog onClose={() => setDialog(null)} />}
       </Suspense>
     </>

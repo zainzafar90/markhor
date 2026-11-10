@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { DARK_THEME } from "./theme-builtins.ts";
 import { readThemeChoice, type ThemeTarget } from "./theme-choice.ts";
 import { CUSTOM_THEMES_KEY, MAX_CUSTOM_THEMES, parseCustomThemes } from "./theme-custom.ts";
-import { namedThemes } from "./theme-named.ts";
+import { loadMoreThemes, namedThemes } from "./theme-named.ts";
 import { createThemeStore } from "./theme-store.ts";
 
 /* quota: the longest value it will store */
@@ -197,4 +197,22 @@ test("an old light or dark choice boots even when the stale colour cache is brok
   storage.items.set("markhor.theme", "dark");
   storage.items.set("markhor.theme-vars", "{broken");
   assert.equal(quiet(() => boot(storage)).attrs.get("data-theme"), "dark");
+});
+
+test("a saved custom theme with bad colours falls back to the default theme", async () => {
+  const storage = memory();
+  const bad = [{ ...DARK_THEME, name: "custom-bad", label: "Bad", colors: { bg: "url(x)" } }];
+
+  storage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(bad));
+  storage.setItem("markhor.theme", JSON.stringify({ choice: "named:custom-bad", vars: null }));
+
+  const root = fakeRoot();
+  const store = createThemeStore({ storage, root });
+
+  store.applySaved();
+  await loadMoreThemes();
+  await new Promise((done) => setTimeout(done, 0));
+  assert.deepEqual(store.state().choice, { kind: "named", name: "markhor" });
+  assert.ok(root.attrs.has("data-theme"));
+  assert.equal(store.state().custom.length, 0);
 });

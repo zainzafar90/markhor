@@ -2,6 +2,7 @@ import { applyContrast } from "../feel/feel-contrast-apply.ts";
 import { BUILT_IN_THEMES } from "./theme-builtins.ts";
 import {
   applyThemeChoice,
+  DEFAULT_THEME_NAME,
   deviceStorage,
   readThemeChoice,
   writeThemeChoice,
@@ -65,7 +66,12 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
     const applied = applyThemeChoice(host.root, choice, choice.kind === "named" ? themes() : []);
 
     if (applied.kind === "missing") {
-      console.warn(`theme: "${applied.name}" is not installed; following the system`);
+      console.error(`theme: "${applied.name}" is not installed; using the default theme`);
+
+      if (choice.kind === "named" && choice.name !== DEFAULT_THEME_NAME) {
+        state = { ...current(), choice: { kind: "named", name: DEFAULT_THEME_NAME } };
+        return apply(state.choice);
+      }
     }
 
     applyContrast(host.root, applied);
