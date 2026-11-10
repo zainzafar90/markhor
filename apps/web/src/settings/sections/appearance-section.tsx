@@ -8,6 +8,7 @@ import {
   useRoundnessState,
   type Roundness,
 } from "../../theme/roundness-store.ts";
+import { usePublishedTheme } from "../../theme/published/use-published-theme.ts";
 import { revealTheme } from "../../theme/theme-reveal.ts";
 import { themeStore } from "../../theme/theme-store.ts";
 import { useNamedThemes } from "../../theme/use-named-themes.ts";
@@ -51,11 +52,14 @@ type Dialog = "more" | "import" | "design" | null;
 function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
   const state = useThemeState();
   const named = useNamedThemes();
+  const sharing = usePublishedTheme();
   const value = serializeThemeChoice(state.choice);
   const { choice } = state;
   const chosen =
     choice.kind === "named"
-      ? [...named, ...state.custom].find((theme) => theme.name === choice.name)
+      ? [...named, ...state.custom, ...(state.published ? [state.published] : [])].find(
+          (theme) => theme.name === choice.name,
+        )
       : null;
 
   return (
@@ -93,6 +97,35 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
           Design…
         </button>
       </SettingsRow>
+      <SettingsRow
+        title="Share a theme"
+        note={
+          state.published
+            ? `${state.published.label} is offered on every device paired to this server.`
+            : "Offer one of your custom themes on every device paired to this server."
+        }
+      >
+        <button
+          type="button"
+          className="button small"
+          disabled={sharing.saving || sharing.local === null}
+          title={sharing.local === null ? "Choose a custom theme first" : undefined}
+          onClick={() => sharing.local && sharing.share(sharing.local)}
+        >
+          Share this theme
+        </button>
+        {state.published && (
+          <button
+            type="button"
+            className="button small"
+            disabled={sharing.saving}
+            onClick={sharing.stop}
+          >
+            Stop sharing
+          </button>
+        )}
+      </SettingsRow>
+      {sharing.problem && <SettingsProblem>{sharing.problem}</SettingsProblem>}
       {state.unsaved && (
         <SettingsProblem>
           This device would not save the theme; it lasts until reload.

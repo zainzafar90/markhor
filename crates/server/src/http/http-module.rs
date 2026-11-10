@@ -134,6 +134,8 @@ pub mod terminal_routes;
 pub mod terminal_settings_routes;
 #[path = "workspace/terminal-sign-in-routes.rs"]
 pub mod terminal_sign_in_routes;
+#[path = "workspace/theme-routes.rs"]
+pub mod theme_routes;
 #[path = "transfer/transfer-routes.rs"]
 pub mod transfer_routes;
 #[path = "transfer/transfer-source-routes.rs"]

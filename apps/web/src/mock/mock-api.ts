@@ -13,6 +13,7 @@ import { mockFavouritesApi } from "./mock-favourites.ts";
 import { mockFileEditorApi } from "./mock-file-editor.ts";
 import { mockFilesApi } from "./mock-files.ts";
 import { mockProjectIconApi } from "../projects/icon/project-icon-mock.ts";
+import { mockPublishedThemeApi } from "../theme/published/published-theme-mock.ts";
 import { mockBookmarkApi } from "./mock-bookmarks.ts";
 import { mockFindApi } from "./mock-find.ts";
 import { mockHandoffApi } from "./mock-handoff.ts";
@@ -102,6 +103,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPreviewApi(server.journal, read, write),
     ...mockFilesApi(server.journal, read),
     ...mockProjectIconApi(server.journal, read, write),
+    ...mockPublishedThemeApi(server.journal, read, write),
     ...mockFileEditorApi(server.journal, read, write),
     ...mockFindApi(server.journal, read),
     ...mockProjectSearchApi(server.journal, read),

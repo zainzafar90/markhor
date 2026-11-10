@@ -133,7 +133,7 @@ function themeLabel(raw: Json, fileName: string | null): string {
   return clean === "" ? "Imported theme" : clean;
 }
 
-function contrastWarnings(theme: Theme): string[] {
+export function contrastWarnings(theme: Theme): string[] {
   return contrastFailures(theme.colors).map(
     (each) => `${each.fg} on ${each.bg} is ${each.ratio.toFixed(2)}:1; needs ${each.minimum}:1`,
   );

@@ -112,6 +112,8 @@ pub mod project_merge_method;
 pub mod project_script;
 #[path = "project-search.rs"]
 pub mod project_search;
+#[path = "published-theme.rs"]
+pub mod published_theme;
 #[path = "pull-request-chat.rs"]
 pub mod pull_request_chat;
 #[path = "pull-request-conversation.rs"]

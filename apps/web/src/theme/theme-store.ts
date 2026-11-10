@@ -17,12 +17,15 @@ import {
   saveCustomTheme,
   type CustomSave,
 } from "./theme-custom.ts";
+import { PUBLISHED_THEME_NAME } from "./published/published-theme-contract.ts";
 import { loadMoreThemes, namedThemes } from "./theme-named.ts";
 import type { Theme } from "./theme-roles.ts";
 
 export type ThemeState = {
   readonly choice: ThemeChoice;
   readonly custom: readonly Theme[];
+  /* server-shared; null until read */
+  readonly published: Theme | null;
   /* storage refused; the choice lasts this page only */
   readonly unsaved: boolean;
 };
@@ -41,17 +44,29 @@ type ThemeStore = {
   endPreview(): void;
   addCustom(theme: Theme): CustomSave;
   removeCustom(name: string): boolean;
+  setPublished(theme: Theme | null): void;
 };
 
 export function createThemeStore(host: ThemeHost): ThemeStore {
   const listeners = new Set<() => void>();
   let custom: readonly Theme[] | null = null;
   let state: ThemeState | null = null;
+  let published: Theme | null = null;
 
   const customThemes = (): readonly Theme[] => (custom ??= readCustomThemes(host.storage));
-  const themes = (): readonly Theme[] => [...BUILT_IN_THEMES, ...namedThemes(), ...customThemes()];
+  const themes = (): readonly Theme[] => [
+    ...BUILT_IN_THEMES,
+    ...namedThemes(),
+    ...customThemes(),
+    ...(published ? [published] : []),
+  ];
   const current = (): ThemeState =>
-    (state ??= { choice: readThemeChoice(host.storage), custom: customThemes(), unsaved: false });
+    (state ??= {
+      choice: readThemeChoice(host.storage),
+      custom: customThemes(),
+      published,
+      unsaved: false,
+    });
 
   function set(next: ThemeState): void {
     state = next;
@@ -90,6 +105,11 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
   function applySaved(): void {
     const { choice } = current();
 
+    /* boot colours stand until the server answers */
+    if (choice.kind === "named" && choice.name === PUBLISHED_THEME_NAME && !published) {
+      return;
+    }
+
     if (choice.kind !== "named" || themes().some((theme) => theme.name === choice.name)) {
       apply(choice);
       return;
@@ -126,6 +146,20 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
       }
 
       return result;
+    },
+    setPublished(theme) {
+      published = theme;
+      set({ ...current(), published: theme });
+
+      const chosen = current().choice;
+
+      if (chosen.kind === "named" && chosen.name === PUBLISHED_THEME_NAME) {
+        if (theme) {
+          apply(chosen);
+        } else {
+          choose({ kind: "system" });
+        }
+      }
     },
     removeCustom(name) {
       const left = removeCustomTheme(host.storage, customThemes(), name);

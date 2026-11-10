@@ -30,6 +30,7 @@ import { createHttpStashApi } from "../composer/stash/stash-api.ts";
 import { createHttpChatGroupApi } from "../chat-group/chat-group-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpProjectIconApi } from "../projects/icon/project-icon-api.ts";
+import { createHttpPublishedThemeApi } from "../theme/published/published-theme-api.ts";
 import { createHttpMediaApi } from "../media/media-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
 import { createHttpProjectSearchApi } from "../project-search/project-search-api.ts";
@@ -73,6 +74,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpPreviewApi(call),
     ...createHttpFilesApi(call),
     ...createHttpProjectIconApi(call),
+    ...createHttpPublishedThemeApi(call),
     ...createHttpMediaApi(blobCall),
     ...createHttpFindApi(call),
     ...createHttpProjectSearchApi(call),
