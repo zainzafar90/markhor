@@ -45,6 +45,9 @@ mod history;
 mod launch;
 #[path = "claude-lease.rs"]
 mod lease;
+#[cfg(test)]
+#[path = "log-capture-tests.rs"]
+mod log_capture;
 #[path = "mcp-config.rs"]
 mod mcp_config;
 #[path = "model-arg.rs"]

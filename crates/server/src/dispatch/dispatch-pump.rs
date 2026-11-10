@@ -15,6 +15,7 @@ use crate::op_error::OpError;
 use crate::run::coalesce::{BlockCursor, Coalescer};
 use crate::run::record::{RunOutcome, RunScope};
 use crate::run::subagent_hold::SubagentHold;
+use crate::secrets::mask_stream::SecretMask;
 
 #[path = "dispatch-pump-apply.rs"]
 mod apply;
@@ -59,8 +60,10 @@ pub async fn pump_events(
     scope: &RunScope,
     handle: TurnHandle,
     interrupt: watch::Receiver<bool>,
-    hidden: &[String],
+    hidden: &SecretMask,
 ) -> Result<Pumped, OpError> {
+    let known = ctx.store.parked_masks();
+
     let mut pump = Pump {
         ctx,
         scope: *scope,
@@ -76,7 +79,7 @@ pub async fn pump_events(
         exits: HashMap::new(),
         told_commands: None,
         subagents: SubagentHold::default(),
-        mask: mask::AgentMask::new(hidden),
+        mask: mask::AgentMask::new(known.with_known(scope.conversation_id, hidden)),
     };
 
     let outcome = pump.run(handle, interrupt).await;

@@ -54,16 +54,28 @@ pub fn mask_in(mask: &SecretMask, text: &mut String) {
 /* the endings adapters leave on cut text */
 const CLIP_MARKS: [&str; 3] = ["\n… [truncated]", "\n[output cut]", "…"];
 
-/* a secret start at the cut is masked */
+/* a cut stderr line inside the text */
+const LINE_CUT: &str = "…\n";
+
+/* a secret start at any cut is masked */
 pub fn mask_clipped(mask: &SecretMask, text: &mut String) {
+    *text = mask
+        .whole(text)
+        .split_inclusive(LINE_CUT)
+        .map(|piece| clipped_piece(mask, piece))
+        .collect();
+}
+
+fn clipped_piece(mask: &SecretMask, piece: &str) -> String {
     let marked = CLIP_MARKS
         .iter()
-        .find_map(|mark| text.strip_suffix(mark).map(|cut| (cut, *mark)));
+        .chain([&LINE_CUT])
+        .find_map(|mark| piece.strip_suffix(mark).map(|cut| (cut, *mark)));
 
-    *text = match marked {
+    match marked {
         Some((cut, mark)) => format!("{}{mark}", mask.clipped(cut)),
-        None => mask.whole(text),
-    };
+        None => piece.to_owned(),
+    }
 }
 
 pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {

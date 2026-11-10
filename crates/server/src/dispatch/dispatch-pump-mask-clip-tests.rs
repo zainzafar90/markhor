@@ -2,11 +2,12 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::adapter::TurnEndStatus;
 
 use super::AgentMask;
+use crate::secrets::mask_fields::agent_secrets;
 
 const SECRET: &str = "ghp_0123456789abcdef";
 
 fn shown(event: AdapterEvent) -> String {
-    let mut mask = AgentMask::new(&[SECRET.to_owned()]);
+    let mut mask = AgentMask::new(agent_secrets(&[SECRET.to_owned()]));
 
     format!("{:?}", mask.event(event))
 }

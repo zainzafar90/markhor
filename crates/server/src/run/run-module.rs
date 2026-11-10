@@ -28,6 +28,8 @@ pub mod reconcile_pending;
 pub mod record;
 #[path = "run-recovery.rs"]
 pub mod recovery;
+#[path = "run-recovery-secrets.rs"]
+pub mod recovery_secrets;
 #[path = "run-recovery-tools.rs"]
 pub mod recovery_tools;
 #[path = "run-steer.rs"]

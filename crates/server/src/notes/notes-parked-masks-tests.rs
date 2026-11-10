@@ -110,3 +110,19 @@ fn the_previous_runs_secrets_stay_masked_after_a_new_run() {
     assert!(!shown.contains("0123"), "{shown}");
     assert_eq!(shown.matches("***").count(), 2, "{shown}");
 }
+
+#[test]
+fn a_rotated_secret_stays_masked_for_the_chat() {
+    let (chat, other) = (ConversationId::new_v7(), ConversationId::new_v7());
+    let masks = ParkedMasks::default();
+    let new = agent_secrets(&["ghp_rotated987654321".to_owned()]);
+
+    masks.set(chat, &agent_secrets(&[SECRET.to_owned()]));
+
+    let shown = masks
+        .with_known(chat, &new)
+        .whole(&format!("{SECRET} ghp_rotated987654321"));
+
+    assert_eq!(shown, "*** ***");
+    assert_eq!(masks.with_known(other, &new).whole(SECRET), SECRET);
+}

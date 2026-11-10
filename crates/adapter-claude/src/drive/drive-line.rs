@@ -13,7 +13,7 @@ impl Driver {
         let frame = match parse_frame(line) {
             Ok(frame) => frame,
             Err(error) => {
-                tracing::debug!(%error, "ignored unparsable claude stdout line");
+                tracing::debug!(kind = ?error.classify(), "ignored unparsable claude stdout line");
 
                 return None;
             }

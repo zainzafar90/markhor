@@ -176,7 +176,7 @@ impl Driver {
             Ok(_) => sent[at].accepted = true,
             Err(error) => {
                 if let Some(steer) = sent.remove(at) {
-                    tracing::warn!(command_id = %steer.command_id, %error, "codex refused a steer");
+                    tracing::warn!(command_id = %steer.command_id, code = ?error.code, "codex refused a steer");
 
                     return SteerReply::Refused(
                         steer.command_id,

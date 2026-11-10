@@ -17,12 +17,16 @@ impl ParkedMasks {
     /* before start; queued older notes keep theirs */
     pub fn set(&self, conversation_id: ConversationId, mask: &SecretMask) {
         let mut masks = self.masks.lock().unwrap_or_else(PoisonError::into_inner);
-        let joined = match masks.get(&conversation_id) {
-            Some(known) => known.joined(mask),
-            None => mask.fresh(),
-        };
+        let joined = known_and(&masks, conversation_id, mask);
 
         masks.insert(conversation_id, joined);
+    }
+
+    /* a resumed session may repeat old secrets */
+    pub fn with_known(&self, conversation_id: ConversationId, mask: &SecretMask) -> SecretMask {
+        let masks = self.masks.lock().unwrap_or_else(PoisonError::into_inner);
+
+        known_and(&masks, conversation_id, mask)
     }
 
     /* none: no mask registered, so never shown */
@@ -40,6 +44,17 @@ impl ParkedMasks {
                 None
             }
         }
+    }
+}
+
+fn known_and(
+    masks: &HashMap<ConversationId, SecretMask>,
+    conversation_id: ConversationId,
+    mask: &SecretMask,
+) -> SecretMask {
+    match masks.get(&conversation_id) {
+        Some(known) => known.joined(mask),
+        None => mask.fresh(),
     }
 }
 

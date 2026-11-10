@@ -4,9 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 
 use super::Pump;
 use crate::op_error::OpError;
-use crate::secrets::mask_fields::{
-    agent_secrets, mask_clipped, mask_in, mask_json_text, mask_subagent,
-};
+use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_json_text, mask_subagent};
 use crate::secrets::mask_stream::SecretMask;
 
 /* agent output masked before journal, blobs or live */
@@ -19,9 +17,7 @@ pub(super) struct AgentMask {
 }
 
 impl AgentMask {
-    pub(super) fn new(hidden: &[String]) -> Self {
-        let base = agent_secrets(hidden);
-
+    pub(super) fn new(base: SecretMask) -> Self {
         Self {
             text: base.fresh(),
             reasoning: base.fresh(),
