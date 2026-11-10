@@ -1,5 +1,6 @@
 /* ported from T3 Code (MIT): packages/shared/src/keybindings.ts */
 import { scriptAction } from "../scripts/hotkey/shortcut-script-action.ts";
+import { CHAT_ACTIONS } from "./chat/shortcut-chat-actions.ts";
 import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 
 export type Scope = "global" | "composer" | "terminal" | "editor" | "palette";
@@ -13,7 +14,7 @@ export type Group =
   | "Desktop app"
   | "Scripts";
 
-type Digit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+export type Digit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
 export type ActionId =
   | "chat.new"
@@ -22,6 +23,8 @@ export type ActionId =
   | "chat.above"
   | "chat.below"
   | "chat.next-up"
+  | "chat.pin"
+  | "chat.archive"
   | `chat.jump.${Digit}`
   | "palette.open"
   | "find.chat"
@@ -67,25 +70,13 @@ export type SlotId = ActionId | `${ActionId}#2`;
 /* a missing slot is unassigned */
 export type Bindings = ReadonlyMap<SlotId, Combo | null>;
 
-const DIGITS: readonly Digit[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
-
 function press(id: ActionId, label: string, group: Group, scope: Scope, fallback: string): Action {
   return { id, label, group, scope, hold: false, fallback };
 }
 
-const JUMPS: readonly Action[] = DIGITS.map((digit): Action =>
-  press(`chat.jump.${digit}`, `Chat ${digit}`, "Chats", "global", `Mod+${digit}`),
-);
-
 /* one row per key a Markhor handler owns */
 export const ACTIONS: readonly Action[] = [
-  press("chat.new", "New chat", "Chats", "global", "Mod+N"),
-  press("chat.recent.next", "Next recent chat", "Chats", "global", "Ctrl+Tab"),
-  press("chat.recent.previous", "Previous recent chat", "Chats", "global", "Ctrl+Shift+Tab"),
-  press("chat.above", "Chat above", "Chats", "global", "Mod+ArrowUp"),
-  press("chat.below", "Chat below", "Chats", "global", "Mod+ArrowDown"),
-  press("chat.next-up", "Next up", "Chats", "global", "Mod+J"),
-  ...JUMPS,
+  ...CHAT_ACTIONS,
   press("palette.open", "Command palette", "Search", "global", "Mod+K"),
   press("find.chat", "Find in chat", "Search", "global", "Mod+F"),
   press("search.project", "Search project", "Search", "global", "Mod+Shift+F"),
