@@ -16,7 +16,7 @@ use tokio::sync::watch;
 
 use crate::http::error::ApiError;
 use crate::http::event_stream_cursor::{cursor_from, resync_reason};
-use crate::http::event_stream_live::{CloneFeed, LiveFeed, wants_live};
+use crate::http::event_stream_live::{CloneFeed, LiveFeed, wants_clone_progress, wants_live};
 use crate::http::query_number::empty_as_none;
 use crate::http::worktree_wire::{modern, visible_event};
 use crate::journal::read::{StoredEvent, events_after};
@@ -76,7 +76,7 @@ pub async fn get_events(
         done: false,
         modern: modern(&headers),
         live: LiveFeed::open(&app.store, wants_live(&headers)),
-        clones: CloneFeed::open(&app.store, wants_live(&headers)),
+        clones: CloneFeed::open(&app.store, wants_clone_progress(&headers)),
     };
     let retry = SseEvent::default().retry(Duration::from_millis(STREAM_RETRY_MS));
     let stream = futures::stream::once(std::future::ready(Ok(retry)))

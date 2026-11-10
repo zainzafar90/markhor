@@ -113,7 +113,7 @@ async fn a_flood_of_tiny_deltas_makes_one_frame_per_window() {
 }
 
 #[tokio::test]
-async fn clone_progress_reaches_only_live_viewers() {
+async fn clone_progress_reaches_only_asking_viewers() {
     let dir = tempfile::tempdir().expect("temp dir");
     let store = Store::open(&dir.path().join("markhor.db"))
         .await
@@ -133,4 +133,22 @@ async fn clone_progress_reaches_only_live_viewers() {
             .await
             .is_err()
     );
+}
+
+#[test]
+fn clone_progress_needs_its_own_parameter() {
+    let live = header_map("text/event-stream; markhor-live-output=1");
+    let asked = header_map("text/event-stream; markhor-clone-progress=1");
+
+    assert!(!wants_clone_progress(&live));
+    assert!(wants_clone_progress(&asked));
+    assert!(!wants_clone_progress(&HeaderMap::new()));
+}
+
+fn header_map(accept: &'static str) -> HeaderMap {
+    let mut headers = HeaderMap::new();
+
+    headers.insert("accept", axum::http::HeaderValue::from_static(accept));
+
+    headers
 }
