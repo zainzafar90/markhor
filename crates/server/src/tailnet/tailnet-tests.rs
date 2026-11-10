@@ -5,7 +5,7 @@ use std::time::Duration;
 use tempfile::TempDir;
 
 use crate::tailnet::cli::{CliError, Tailscale};
-use crate::tailnet::serve_config::{Fronting, fronting, local_target};
+use crate::tailnet::serve_config::{Fronting, fronting, local_target, needs_loopback};
 use crate::tailnet::service::{read, turn_off, turn_on};
 use crate::tailnet::state::{Node, Phase, read_node};
 
@@ -20,14 +20,14 @@ case "$1 $2" in
 esac
 "#;
 
-const RUNNING: &str =
+pub(super) const RUNNING: &str =
     r#"{"BackendState":"Running","Self":{"DNSName":"box.tail1.ts.net.","CapMap":{"https":null}}}"#;
 
 fn listen() -> SocketAddr {
     "100.64.0.9:7420".parse().unwrap()
 }
 
-fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
+pub(super) fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
     let dir = tempfile::tempdir().unwrap();
     let program = dir.path().join("tailscale");
 
@@ -39,7 +39,7 @@ fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
     (dir, Tailscale::at(program))
 }
 
-fn logged(dir: &TempDir) -> String {
+pub(super) fn logged(dir: &TempDir) -> String {
     std::fs::read_to_string(dir.path().join("log")).unwrap_or_default()
 }
 
@@ -74,7 +74,7 @@ fn node_states_are_told_apart() {
 
 #[test]
 fn serve_fronting_reads_port_443_only() {
-    let ours = r#"{"Web":{"a.ts.net:443":{"Handlers":{"/":{"Proxy":"http://100.64.0.9:7420"}}}}}"#;
+    let ours = r#"{"Web":{"a.ts.net:443":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:7420"}}}}}"#;
     let other = r#"{"Web":{"a.ts.net:443":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:3000"}}}}}"#;
     let plain = r#"{"Web":{"a.ts.net:7420":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:3000"}}}}}"#;
 
@@ -98,7 +98,11 @@ fn every_interface_bind_targets_loopback() {
         local_target("[::]:7420".parse().unwrap()),
         "http://127.0.0.1:7420"
     );
-    assert_eq!(local_target(listen()), "http://100.64.0.9:7420");
+    assert_eq!(local_target(listen()), "http://127.0.0.1:7420");
+    assert!(needs_loopback(listen()));
+    assert!(needs_loopback("[::1]:7420".parse().unwrap()));
+    assert!(!needs_loopback("127.0.0.1:7420".parse().unwrap()));
+    assert!(!needs_loopback("0.0.0.0:7420".parse().unwrap()));
 }
 
 #[tokio::test]
@@ -121,7 +125,7 @@ async fn turns_on_then_off_with_the_right_argv() {
     assert_eq!(on.phase, Phase::On);
     assert_eq!(
         logged(&dir).trim(),
-        "serve --bg --https=443 http://100.64.0.9:7420"
+        "serve --bg --https=443 http://127.0.0.1:7420"
     );
 
     let again = turn_on(Some(&tailscale), listen()).await.unwrap();

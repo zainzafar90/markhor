@@ -1,4 +1,4 @@
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 pub const HTTPS_PORT: &str = "443";
 
@@ -10,15 +10,19 @@ pub enum Fronting {
     Elsewhere,
 }
 
-/* the loopback address when bound to every interface */
-pub fn local_target(listen: SocketAddr) -> String {
-    let ip = match listen.ip() {
-        IpAddr::V4(ip) if ip.is_unspecified() => IpAddr::from([127, 0, 0, 1]),
-        IpAddr::V6(ip) if ip.is_unspecified() => IpAddr::from([127, 0, 0, 1]),
-        ip => ip,
-    };
+/* App Store Tailscale proxies to loopback only */
+pub fn loopback_addr(listen: SocketAddr) -> SocketAddr {
+    SocketAddr::new(Ipv4Addr::LOCALHOST.into(), listen.port())
+}
 
-    format!("http://{}", SocketAddr::new(ip, listen.port()))
+pub fn needs_loopback(listen: SocketAddr) -> bool {
+    let ip = listen.ip();
+
+    !(ip == IpAddr::from(Ipv4Addr::LOCALHOST) || ip.is_unspecified())
+}
+
+pub fn local_target(listen: SocketAddr) -> String {
+    format!("http://{}", loopback_addr(listen))
 }
 
 pub fn fronting(text: &str, listen: SocketAddr) -> Result<Fronting, String> {
