@@ -31,7 +31,7 @@ fun AskQuestionItem(item: QuestionItem, pick: Pick, onOption: (String) -> Unit, 
         }
 
         if (item.allowOther) {
-            AskOtherField(pick.other, onOther)
+            AskOtherField(pick.other, onChange = onOther)
         }
     }
 }

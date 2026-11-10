@@ -10,6 +10,6 @@ export const WEB_SIDEBAR_ROWS = [
   settingRow("general", "Confirm before unpinning", "ask unpin chats bulk skip", async () => {
     const { unpinConfirmSetting } = await import("../../../sidebar/sidebar-confirm-settings.ts");
 
-    return unpinConfirmSetting.set("ask");
+    return unpinConfirmSetting.set("skip");
   }),
 ];
