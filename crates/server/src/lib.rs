@@ -119,6 +119,9 @@ mod schedule;
 #[path = "scripts/script-module.rs"]
 mod scripts;
 
+#[path = "secrets/secrets-module.rs"]
+pub mod secrets;
+
 #[path = "share/share-module.rs"]
 mod share;
 
