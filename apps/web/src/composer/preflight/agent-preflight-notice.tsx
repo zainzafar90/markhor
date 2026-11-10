@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { agentsQuery } from "../../agents/agents-queries.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { Harness } from "../../contract/agent/harness-contract.ts";
+import { askToLeave } from "../../file-editor/file-editor-leave.ts";
 import { settingsView, useMainView } from "../../shell/use-main-view.ts";
 import { agentPreflight } from "./agent-preflight-model.ts";
 
@@ -24,7 +25,12 @@ export function AgentPreflightNotice(props: { harness: Harness | null }): ReactE
       <button
         type="button"
         className="link-button"
-        onClick={() => showView(settingsView("agents", { envKey: session.environment.key }))}
+        onClick={() =>
+          void askToLeave().then(
+            (leave) =>
+              leave && showView(settingsView("agents", { envKey: session.environment.key })),
+          )
+        }
       >
         Open agent settings
       </button>
