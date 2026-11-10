@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { DiffFindBar } from "./find/diff-find-bar.tsx";
 import type { FlagStore } from "../../markdown/rich/rich-flag-store.ts";
 import {
   diffAltColorsFlag,
@@ -30,19 +31,22 @@ export function DiffViewBar(props: { hasTests: boolean; viewed?: ViewedCount }):
   const prefs = useDiffViewPrefs();
 
   return (
-    <div className="diff-view-bar" role="toolbar" aria-label="Diff view">
-      {props.viewed && (
-        <span className="diff-view-count tabular" aria-live="polite">
-          Viewed {props.viewed.viewed}/{props.viewed.total}
-        </span>
-      )}
-      <Toggle label="Split" on={prefs.split} flag={diffSplitFlag} />
-      <Toggle label="Wrap" on={prefs.wrap} flag={diffWrapFlag} />
-      <Toggle label="Ignore whitespace" on={prefs.ignoreSpace} flag={diffIgnoreSpaceFlag} />
-      <Toggle label="Blue and orange" on={prefs.altColors} flag={diffAltColorsFlag} />
-      {(props.hasTests || prefs.hideTests) && (
-        <Toggle label="Hide tests" on={prefs.hideTests} flag={diffHideTestsFlag} />
-      )}
-    </div>
+    <>
+      <DiffFindBar />
+      <div className="diff-view-bar" role="toolbar" aria-label="Diff view">
+        {props.viewed && (
+          <span className="diff-view-count tabular" aria-live="polite">
+            Viewed {props.viewed.viewed}/{props.viewed.total}
+          </span>
+        )}
+        <Toggle label="Split" on={prefs.split} flag={diffSplitFlag} />
+        <Toggle label="Wrap" on={prefs.wrap} flag={diffWrapFlag} />
+        <Toggle label="Ignore whitespace" on={prefs.ignoreSpace} flag={diffIgnoreSpaceFlag} />
+        <Toggle label="Blue and orange" on={prefs.altColors} flag={diffAltColorsFlag} />
+        {(props.hasTests || prefs.hideTests) && (
+          <Toggle label="Hide tests" on={prefs.hideTests} flag={diffHideTestsFlag} />
+        )}
+      </div>
+    </>
   );
 }

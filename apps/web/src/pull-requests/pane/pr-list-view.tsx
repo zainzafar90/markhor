@@ -17,6 +17,14 @@ import { NO_PR_FILTER, type PrListFilter } from "../../contract/git/pull-request
 import { prListKey } from "../../environments/env-query-keys.ts";
 import { PrFilterBar } from "./filter/pr-filter-bar.tsx";
 import { cachedRows, filterActive, seenLabels } from "./filter/pr-filter-model.ts";
+import { PrRowFilterBar } from "./filter/pr-row-filter-bar.tsx";
+import {
+  applyRowFilter,
+  NO_ROW_FILTER,
+  rowFilterActive,
+  seenAuthors,
+  type PrRowFilter,
+} from "./filter/pr-row-filter.ts";
 import { prListQuery, refreshList, type PrListLoad } from "./pr-queries.ts";
 import { filterRows, groupRows, GROUP_LABELS } from "./pr-rows.ts";
 import "../../styles/pr.css";
@@ -42,17 +50,19 @@ function List(
   const now = useNow();
   const [filter, setFilter] = useState("");
   const [listFilter, setListFilter] = useState<PrListFilter>(NO_PR_FILTER);
+  const [rowFilter, setRowFilter] = useState<PrRowFilter>(NO_ROW_FILTER);
   const [selected, setSelected] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const query = useInfiniteQuery(prListQuery(session, props.projectId, listFilter));
   const pages = query.data?.pages ?? [];
   const rows = pages.flatMap((page) => (page.kind === "ok" ? page.list.rows : []));
-  const groups = groupRows(filterRows(rows, filter));
+  const groups = groupRows(filterRows(applyRowFilter(rows, rowFilter), filter));
   const failed = failedPage(pages);
   const known = cachedRows(
     client.getQueriesData({ queryKey: prListKey(session.environment.key, props.projectId) }),
   );
   const labels = seenLabels(known, listFilter.label);
+  const authors = seenAuthors(known, rowFilter.author);
   const repo = pages.find((page) => page.kind === "ok");
 
   async function refresh(): Promise<void> {
@@ -87,6 +97,7 @@ function List(
           </button>
         </div>
         <PrFilterBar filter={listFilter} labels={labels} onChange={setListFilter} />
+        <PrRowFilterBar filter={rowFilter} authors={authors} onChange={setRowFilter} />
         {repo?.kind === "ok" && <p className="panel-muted panel-mono">{repo.list.repo}</p>}
         {query.isPending && <p className="view-note">Reading GitHub…</p>}
         {failed?.kind === "failed" && (
@@ -105,7 +116,11 @@ function List(
           </p>
         )}
         {rows.length > 0 && groups.length === 0 && (
-          <p className="view-note">No pull request matches that filter.</p>
+          <p className="view-note">
+            {rowFilterActive(rowFilter)
+              ? "No pull request matches these filters."
+              : "No pull request matches that filter."}
+          </p>
         )}
         {groups.map((group) => (
           <div key={group.group} className="pr-group">
