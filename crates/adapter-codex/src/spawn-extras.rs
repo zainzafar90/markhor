@@ -42,6 +42,8 @@ pub fn app_server_command<S: AsRef<OsStr>>(
         command.env(var, value);
     }
 
+    command.envs(spawn.env.pairs());
+
     command
 }
 

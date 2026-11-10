@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::scripts::rules::check_scripts;
 
-const KNOWN_TOP: [&str; 2] = ["$schema", "scripts"];
+const KNOWN_TOP: [&str; 3] = ["$schema", "scripts", "env"];
 const KNOWN_SCRIPT: [&str; 3] = ["name", "command", "timeout_secs"];
 const DEFAULT_TIMEOUT_SECS: u32 = 600;
 

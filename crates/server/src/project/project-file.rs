@@ -11,7 +11,7 @@ use crate::project::file_parse::parse_project_file;
 
 const MAX_FILE_BYTES: u64 = 64 * 1024;
 
-enum FileRead {
+pub(crate) enum FileRead {
     Missing,
     Text(String),
     Refused(String),
@@ -22,7 +22,7 @@ fn read_error(error: std::io::Error) -> OpError {
 }
 
 /* one no-follow open; checks and read share it */
-fn read_text(root: &Path) -> Result<FileRead, OpError> {
+pub(crate) fn read_text(root: &Path) -> Result<FileRead, OpError> {
     let opened =
         Dir::open_pinned(root).and_then(|dir| dir.open_read(OsStr::new(PROJECT_FILE_NAME)));
     let file = match opened {

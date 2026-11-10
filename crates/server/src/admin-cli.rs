@@ -15,6 +15,7 @@ use crate::maintenance::service::{ServiceCommand, run_service};
 use crate::maintenance::show::{ChatArgs, WorktreesArgs, run_chat, run_worktrees};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
+use crate::secrets::env_cli::{ProjectEnvCommand, run_project_env};
 use crate::serve_cli::resolve_data_dir;
 use crate::store::backup::backup_database;
 use crate::store::restore::restore_database;
@@ -61,6 +62,12 @@ pub enum AdminCommand {
     Schedules(SchedulesArgs),
     #[command(about = "List project scripts: project, name, timeout and command; read only")]
     Scripts(ScriptsArgs),
+    #[command(
+        subcommand,
+        name = "project-env",
+        about = "Approve or revoke the env a project's markhor.json asks for"
+    )]
+    ProjectEnv(ProjectEnvCommand),
     #[command(
         subcommand,
         about = "Status, start, stop or restart the background service"
@@ -123,6 +130,7 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Device(command) => run_device(command),
         AdminCommand::Peer(command) => run_peer(command),
         AdminCommand::Acp(command) => run_acp(command),
+        AdminCommand::ProjectEnv(command) => run_project_env(command),
         AdminCommand::Rebuild(args) => rebuild(args),
         AdminCommand::Status(args) => run_status(args).map(|outcome| outcome.text),
         AdminCommand::Compact(args) => run_compact(args),

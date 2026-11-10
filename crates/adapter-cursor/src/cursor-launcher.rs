@@ -51,6 +51,8 @@ pub fn cursor_command(
         .stderr(Stdio::piped())
         .process_group(0);
 
+    command.envs(request.spawn.env.pairs());
+
     if let Some(origin) = &request.spawn.origin {
         command.env(ORIGIN_VAR, origin);
     }

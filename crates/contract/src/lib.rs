@@ -104,6 +104,8 @@ pub mod peer;
 pub mod plan_item;
 pub mod preview;
 pub mod project;
+#[path = "project-env.rs"]
+pub mod project_env;
 #[path = "project-file.rs"]
 pub mod project_file;
 #[path = "project-icon.rs"]

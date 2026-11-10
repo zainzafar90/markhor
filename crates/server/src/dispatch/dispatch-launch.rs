@@ -34,6 +34,34 @@ async fn settled(
     finish(ctx, scope, outcome).await.map(|()| Launch::Done)
 }
 
+async fn agent_env(
+    ctx: &Arc<Dispatcher>,
+    conversation: markhor_contract::ids::ConversationId,
+    harness: markhor_contract::harness::Harness,
+) -> Result<markhor_contract::project_env::ProjectEnv, OpError> {
+    use markhor_contract::harness::Harness;
+
+    use crate::secrets::project_env::{approved_count, project_env};
+
+    let folder = ctx
+        .store
+        .read(move |conn| crate::conversation::folder::chat_folder(conn, conversation))
+        .await?;
+
+    match folder.project {
+        Some((_, root)) if matches!(harness, Harness::Pi | Harness::Opencode | Harness::Acp) => {
+            match approved_count(&root).await? {
+                0 => Ok(Default::default()),
+                count => Err(OpError::invalid(format!(
+                    "this agent cannot receive the {count} approved env variable(s) from markhor.json; use Claude, Codex or Cursor, or revoke the approval"
+                ))),
+            }
+        }
+        Some((_, root)) => project_env(&root).await,
+        None => Ok(Default::default()),
+    }
+}
+
 /* dispatch step 2: start, pump, record end */
 pub(super) async fn launch(
     ctx: &Arc<Dispatcher>,
@@ -51,6 +79,7 @@ pub(super) async fn launch(
 
     spawn.acp_agent = claim.acp_agent.clone();
     spawn.config_dir = claim.config_dir.clone();
+    spawn.env = agent_env(ctx, conversation_id, harness).await?;
 
     let account_dir = claim.config_dir.clone();
 

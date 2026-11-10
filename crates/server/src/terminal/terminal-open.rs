@@ -8,6 +8,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::conversation::folder::chat_folder;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::secrets::project_env::project_env;
 use crate::store::handle::Store;
 use crate::terminal::env::{EnvSpec, shell_env};
 use crate::terminal::pty::Launch;
@@ -26,6 +27,7 @@ pub fn check_size(cols: u16, rows: u16) -> Result<(), OpError> {
 struct ChatPlace {
     folder: PathBuf,
     project_root: String,
+    has_project: bool,
     started_at: String,
 }
 
@@ -67,7 +69,11 @@ async fn open_admitted(
     }
 
     let config = terminals.config();
-    let env = shell_env(
+    let project_env = match place.has_project {
+        true => project_env(&place.project_root).await?,
+        false => Default::default(),
+    };
+    let mut env = shell_env(
         config.env.clone(),
         &EnvSpec {
             project_root: place.project_root,
@@ -75,6 +81,8 @@ async fn open_admitted(
             origin: conversation.to_string(),
         },
     );
+
+    env.extend(project_env.pairs().map(|(n, v)| (n.into(), v.into())));
 
     terminals
         .open(OpenSpec {
@@ -111,6 +119,7 @@ fn chat_place(conn: &Connection, conversation: ConversationId) -> Result<ChatPla
     }
 
     Ok(ChatPlace {
+        has_project: folder.project.is_some(),
         project_root: folder
             .project
             .map(|(_, path)| path)
