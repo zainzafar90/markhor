@@ -3,6 +3,7 @@ use std::sync::Arc;
 use markhor_contract::git_action::{GitActionReply, GitCommitBody, GitPushBody};
 use markhor_contract::ids::ConversationId;
 
+use crate::diff::diff_git_outcome::{GitAnswer, GitOutcome, flags, outcome};
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Session;
@@ -32,21 +33,28 @@ async fn commit(
     transport: &Transport,
     id: ConversationId,
     message: String,
+    answer: GitAnswer,
 ) -> ApiResult<GitActionReply> {
+    let (confirmed, branch_off) = flags(answer);
     let body = GitCommitBody {
         message: Some(message),
         files: None,
-        confirmed: false,
-        branch_off: false,
+        confirmed,
+        branch_off,
     };
 
     post_json(transport, chat_path(id, "git/commit"), &body).await
 }
 
-async fn push(transport: &Transport, id: ConversationId) -> ApiResult<GitActionReply> {
+async fn push(
+    transport: &Transport,
+    id: ConversationId,
+    answer: GitAnswer,
+) -> ApiResult<GitActionReply> {
+    let (confirmed, branch_off) = flags(answer);
     let body = GitPushBody {
-        confirmed: false,
-        branch_off: false,
+        confirmed,
+        branch_off,
     };
 
     post_json(transport, chat_path(id, "git/push"), &body).await
@@ -57,58 +65,68 @@ impl Session {
         self: &Arc<Self>,
         chat: &str,
         message: String,
+        answer: GitAnswer,
         ticket: Option<&str>,
-    ) -> Result<bool, CoreError> {
+    ) -> Result<GitOutcome, CoreError> {
         let id = conversation_id(chat)?;
         let transport = self.pinned_with_ticket(ticket)?;
 
-        self.guard(&transport, commit(&transport, id, message).await)
-            .map(|reply| reply.done)
+        let result = outcome(commit(&transport, id, message, answer).await);
+
+        self.guard(&transport, result)
     }
 
     async fn git_push(
         self: &Arc<Self>,
         chat: &str,
+        answer: GitAnswer,
         ticket: Option<&str>,
-    ) -> Result<bool, CoreError> {
+    ) -> Result<GitOutcome, CoreError> {
         let id = conversation_id(chat)?;
         let transport = self.pinned_with_ticket(ticket)?;
 
-        self.guard(&transport, push(&transport, id).await)
-            .map(|reply| reply.done)
+        let result = outcome(push(&transport, id, answer).await);
+
+        self.guard(&transport, result)
     }
 }
 
 #[uniffi::export]
 impl MarkhorClient {
-    /* commits every change; false means nothing to commit */
+    /* commits every change; NeedsConfirm on the default branch */
     pub async fn chat_commit_all(
         &self,
         conversation_id: String,
         message: String,
+        answer: GitAnswer,
         ticket: Option<String>,
-    ) -> Result<bool, CoreError> {
+    ) -> Result<GitOutcome, CoreError> {
         let session = self.session.clone();
         let message = commit_message(&message)?;
 
         self.run(async move {
             session
-                .git_commit(&conversation_id, message, ticket.as_deref())
+                .git_commit(&conversation_id, message, answer, ticket.as_deref())
                 .await
         })
         .await
     }
 
-    /* false means nothing to push */
+    /* Nothing means nothing to push */
     pub async fn chat_push(
         &self,
         conversation_id: String,
+        answer: GitAnswer,
         ticket: Option<String>,
-    ) -> Result<bool, CoreError> {
+    ) -> Result<GitOutcome, CoreError> {
         let session = self.session.clone();
 
-        self.run(async move { session.git_push(&conversation_id, ticket.as_deref()).await })
-            .await
+        self.run(async move {
+            session
+                .git_push(&conversation_id, answer, ticket.as_deref())
+                .await
+        })
+        .await
     }
 }
 

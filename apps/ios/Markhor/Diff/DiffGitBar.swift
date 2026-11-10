@@ -35,5 +35,14 @@ struct DiffGitBar: View {
         } message: {
             Text("This sends the current branch to its remote.")
         }
+        .confirmationDialog(
+            git.question ?? "",
+            isPresented: Binding(get: { git.question != nil }, set: { if !$0 { git.dismissQuestion() } }),
+            titleVisibility: .visible
+        ) {
+            Button("Continue on this branch") { Task { await git.answer(.confirmed) } }
+            Button("Branch off first") { Task { await git.answer(.branchOff) } }
+            Button("Cancel", role: .cancel) { git.dismissQuestion() }
+        }
     }
 }
