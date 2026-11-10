@@ -1,4 +1,8 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::context_window::ContextFill;
+use markhor_contract::ids::CommandId;
+use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
+use serde_json::json;
 
 use super::AgentMask;
 
@@ -81,4 +85,71 @@ fn without_secrets_events_pass_unchanged() {
 
     assert_eq!(mask.event(event.clone()), vec![event]);
     assert!(mask.drain().is_empty());
+}
+
+fn child(description: &str) -> SubagentUpdate {
+    SubagentUpdate {
+        tool_id: "t9".into(),
+        task_id: "k9".into(),
+        status: SubagentStatus::Running,
+        description: description.into(),
+        summary: None,
+        last_tool: None,
+        tool_uses: 0,
+        total_tokens: 0,
+    }
+}
+
+#[test]
+fn metadata_between_text_deltas_keeps_the_held_prefix() {
+    let out = masked(vec![
+        AdapterEvent::TextDelta("token ghp_0123".into()),
+        AdapterEvent::Subagent(child("working")),
+        AdapterEvent::Context(ContextFill {
+            used_tokens: 1,
+            window_tokens: None,
+        }),
+        AdapterEvent::TextDelta("456789abcdef ok".into()),
+    ]);
+    let shown = text(&out);
+
+    assert!(!shown.contains("456789"), "{shown}");
+    assert!(shown.contains("T:*** ok|"), "{shown}");
+}
+
+const ODD: &str = "zq\"xv\\jk\nwy";
+
+#[test]
+fn a_secret_with_json_escapes_is_masked_in_inputs_summaries_and_origins() {
+    let input = json!({ "command": format!("echo {ODD}"), ODD: 1 }).to_string();
+    let mut mask = AgentMask::new(&[ODD.to_owned()]);
+    let mut out = mask.event(AdapterEvent::ToolCall {
+        tool_id: "t1".into(),
+        name: "Bash".into(),
+        input: input.clone(),
+    });
+
+    out.extend(mask.event(AdapterEvent::ApprovalRequested {
+        native_id: "n1".into(),
+        tool_name: "Bash".into(),
+        summary: input[..input.len() - 3].to_owned(),
+        can_allow_session: false,
+        origin: Some(format!("child {ODD}")),
+    }));
+    out.extend(mask.event(AdapterEvent::SteerRefused {
+        command_id: CommandId::new_v7(),
+        reason: format!("busy {ODD}"),
+    }));
+    let shown = text(&out);
+
+    for part in ["zq", "xv", "jk", "wy"] {
+        assert!(!shown.contains(part), "{shown}");
+    }
+
+    let AdapterEvent::ToolCall { input, .. } = &out[0] else {
+        panic!("{shown}");
+    };
+    let value: serde_json::Value = serde_json::from_str(input).unwrap();
+
+    assert_eq!(value, json!({ "command": "echo ***", "***": 1 }));
 }
