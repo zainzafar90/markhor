@@ -19,23 +19,25 @@ T3 leads 132 rows. 29 are heavy, so about 103 are worth porting.
 
 ## Port list, cheap first
 
-### Small (about 40): 26 done in wave 12
+### Small (about 40): 26 done in wave 12, 6 in wave 13
 
-- **Done:** contrast slider, font families, font sizes, font smoothing, chat width, tool-call display modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, send-key setting, reopen closed view, right-to-left text, list continuation on Enter, paste anywhere, `$` skills, chat-to-chat links, copy path on diff files, syntax colours in diffs, pull and fetch, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, DB compaction, `status` command.
-- **Left, look and chat:** glass opacity, per-project icons (contract change), quit confirmation, `#` pull request trigger, open-in-editor links.
+- **Done:** contrast slider, font families, font sizes, font smoothing, chat width, tool-call display modes, diff colours and layout and wrap, panel animation speed, timestamp format, editable snooze presets, send-key setting, reopen closed view, right-to-left text, list continuation on Enter, paste anywhere, `$` skills, chat-to-chat links, copy path on diff files, syntax colours in diffs, pull and fetch, PR update-branch / revert / delete-branch / approve-workflows, "files viewed" marks, diff whitespace and split toggles, hide test files, DB compaction, `status` command. Wave 13: quit confirmation, `#` pull request trigger, open-in-editor links, usage chart on the phone apps, prompt deep link, spellcheck in the desktop menu.
+- **Left, look and chat:** glass opacity, per-project icons (contract change).
 - **Left, git and agents:** project file in the repo, Claude reset credits, typed plan item, agent can delete or run a schedule now.
 - **Left, ops:** Tailscale HTTPS set up from the app (Zain's OK).
-- **Left, phone and desktop:** foldable hinge, usage chart, home-screen quick actions, prompt deep link, spellcheck in the desktop menu.
+- **Left, phone and desktop:** foldable hinge (new dependency), home-screen quick actions.
 
-### Medium (about 40)
+### Medium (about 40): 5 done in wave 13
 
-- **Look:** in-app theme editor, theme search (OpenVSX), sidebar grouping and sort and sections, drag reorder, more shortcut commands.
+- **Done:** auto-resume when a usage limit resets (wave 12), sidebar grouping and sort with move up and down, PR filters, label and reviewer pickers, `doctor` and `service` commands, a desktop section in settings.
+
+- **Look:** in-app theme editor, theme search (OpenVSX), sidebar sections, drag reorder, more shortcut commands.
 - **Chat:** mention chips with drag-drop, whole chat as context chip, child-agent approvals in the parent chat, sub-agents as rows with a stop button, composer code block with language picker.
-- **Agents:** auto-resume when a usage limit resets (done in wave 12), text extraction for attached documents, Claude fast mode and thinking toggle, more usage readers, in-app Codex login.
-- **Git:** in-app host sign-in, PR filters, label and reviewer pickers, PR into a worktree dialog, clone by URL, file previews (PDF, Office, CSV, notebook, font, audio).
+- **Agents:** text extraction for attached documents, Claude fast mode and thinking toggle, more usage readers, in-app Codex login.
+- **Git:** in-app host sign-in, PR into a worktree dialog, clone by URL, file previews (PDF, Office, CSV, notebook, font, audio).
 - **Phone:** slash commands, @ mentions and queued-message edit in the composer, more themes and text size, voice input, add a project from the phone, switch agent mid-chat, tablet inspector pane, more settings.
-- **Desktop:** settings screen (now a JSON file), app self-update.
-- **Ops:** `doctor` and `service` commands, 1Password secrets, SSH-launched remote server, per-call peer limits, agents working across machines, Windows install.
+- **Desktop:** app self-update.
+- **Ops:** 1Password secrets, SSH-launched remote server, per-call peer limits, agents working across machines, Windows install.
 
 ### Large (about 23)
 
