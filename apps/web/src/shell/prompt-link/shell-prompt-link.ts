@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 
-import { updateComposer, withSnippet } from "../../composer/composer-insert.ts";
-import { openChatId } from "../../conversations/use-selected-conversation.ts";
 import { useLatest } from "../../ui/use-latest.ts";
+import { deliverPrompt } from "./prompt-link-held.ts";
 import { shellGlobal } from "../shell-global.ts";
 
 const EVENT = "markhor:new-chat-prompt";
@@ -22,20 +21,6 @@ export function takeShellPrompt(): string | null {
   return typeof prompt === "string" && prompt !== "" ? prompt : null;
 }
 
-function prefill(prompt: string): void {
-  const chat = openChatId();
-
-  if (chat === null) {
-    return;
-  }
-
-  try {
-    updateComposer(chat, (now) => withSnippet(now, prompt));
-  } catch (error) {
-    console.warn("could not prefill the new chat", error);
-  }
-}
-
 /* prefills a new chat, never sends */
 export function useShellPrompt(createChat: () => void): void {
   const latest = useLatest(createChat);
@@ -46,7 +31,7 @@ export function useShellPrompt(createChat: () => void): void {
 
       if (prompt !== null) {
         latest.current();
-        prefill(prompt);
+        deliverPrompt(prompt);
       }
     };
 
