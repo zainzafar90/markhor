@@ -14,6 +14,8 @@ import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts
 import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
+import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.ts";
+import { chatRowKey } from "./sidebar-items.ts";
 import { snoozePresetStore } from "./snooze/snooze-presets.ts";
 import { SnoozeCustomDialog } from "./snooze/snooze-custom-dialog.tsx";
 import { snoozeMenu, type SnoozeSpec } from "./snooze/snooze-spec.ts";
@@ -122,8 +124,10 @@ export function ChatRowLine(props: {
   const actions = useSidebarActions();
   const presets = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
   const [customOpen, setCustomOpen] = useState(false);
+  const held = useChatSelection();
   const { row } = props;
   const current = row.id === actions.selected;
+  const key = chatRowKey(row.envKey, row.id);
   const { environment } = useSyncSnapshot();
   const meta = metaText(row, props.nested, props.agentChild, environment?.acp_agents ?? []);
 
@@ -143,11 +147,15 @@ export function ChatRowLine(props: {
           () => setCustomOpen(true),
         )}
         onSelect={() => actions.select(row.id)}
+        onToggleSelect={row.known ? () => chatSelection.toggle(key) : null}
+        selected={held.has(key)}
+        selecting={held.size > 0}
         onPreload={() => actions.preload(row)}
         onLeave={() => actions.leave(row)}
       >
         <span className="row-line">
           <span className="conversation-title">{row.title}</span>
+          {held.has(key) && <span className="visually-hidden">, selected</span>}
           <RowSignal row={row} current={current} />
         </span>
         <span className="row-line row-meta">

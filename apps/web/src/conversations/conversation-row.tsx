@@ -18,6 +18,11 @@ type ConversationRowProps = {
   /* pin and snooze, between rename and archive */
   marks: readonly MenuItem[];
   onSelect(): void;
+  /* null: not selectable yet */
+  onToggleSelect: (() => void) | null;
+  selected: boolean;
+  /* any chat is selected, so a click toggles */
+  selecting: boolean;
   onPreload(): void;
   onLeave(): void;
   children: ReactNode;
@@ -75,9 +80,18 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         data-conversation-id={props.id}
         title={props.hint}
         aria-current={props.current ? "page" : undefined}
+        data-selected={props.selected ? "true" : undefined}
         aria-keyshortcuts={onRename ? "F2" : undefined}
         {...hold}
-        onClick={props.onSelect}
+        onClick={(event) => {
+          const toggle = props.onToggleSelect;
+
+          if (toggle && (event.metaKey || event.ctrlKey || props.selecting)) {
+            toggle();
+          } else {
+            props.onSelect();
+          }
+        }}
         onDoubleClick={() => {
           if (onRename) {
             setMode("edit");
