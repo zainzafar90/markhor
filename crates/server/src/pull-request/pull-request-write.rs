@@ -45,6 +45,8 @@ pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
         | PrWrite::Revert {}
         | PrWrite::Ready { .. }
         | PrWrite::Open { .. }
+        | PrWrite::Labels { .. }
+        | PrWrite::Reviewers { .. }
         | PrWrite::AutoMerge { .. } => vec![PrPart::Header],
         PrWrite::Rerun {} => vec![PrPart::Checks],
     }

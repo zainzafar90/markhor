@@ -106,6 +106,16 @@ pub enum PrWrite {
     Revert {},
     /* fork runs waiting on a maintainer */
     ApproveWorkflows {},
+    /* the host rejects unknown names */
+    Labels {
+        add: Vec<String>,
+        remove: Vec<String>,
+    },
+    /* false withdraws the request */
+    Reviewers {
+        logins: Vec<String>,
+        on: bool,
+    },
     /* none: the remembered or default method */
     AutoMerge {
         enabled: bool,

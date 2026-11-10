@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import { HeaderOverflow } from "../../shell/pane-header-overflow.tsx";
 import { PrEditPanel } from "./pr-edit-panel.tsx";
+import { PrPeoplePanel } from "./people/pr-people-panel.tsx";
 import { PrHostActions } from "./host/pr-host-actions.tsx";
 import { PrMergeSection } from "./pr-merge-section.tsx";
 import { usePrScope } from "../pane/pr-scope.ts";
@@ -39,6 +40,7 @@ export function PrManageBar(): ReactElement {
         </div>
       </div>
       <PrHostActions writer={writer} />
+      <PrPeoplePanel writer={writer} />
       {confirming && <PrCloseConfirm writer={writer} onDone={() => setConfirming(false)} />}
       {editing && <PrEditPanel writer={writer} onClose={() => setEditing(false)} />}
       {sending && (

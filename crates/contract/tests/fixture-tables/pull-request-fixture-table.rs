@@ -41,6 +41,8 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-reaction", assert_round_trip::<PrWriteRequest>),
     ("pr-write-edit-comment", assert_round_trip::<PrWriteRequest>),
     ("pr-write-auto-merge", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-labels", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-reviewers", assert_round_trip::<PrWriteRequest>),
     ("pr-chat-open", assert_round_trip::<OpenPrChat>),
     ("reply-pr-write", assert_round_trip::<PrWriteReply>),
     ("reply-pr-drafts", assert_round_trip::<PrDraftList>),

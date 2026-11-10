@@ -1,6 +1,7 @@
 use markhor_contract::pull_request_write::{PrLineComment, PrReactionSubject, PrVerdict, PrWrite};
 
 use crate::op_error::OpError;
+use crate::pull_request::write_people::{check_labels, check_reviewers};
 
 pub const TEXT_CAP: usize = 64 * 1024;
 pub const TITLE_CAP: usize = 256;
@@ -156,6 +157,8 @@ pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
             check_comment_id(comment_id)?;
             required("the comment", body)
         }
+        PrWrite::Labels { add, remove } => check_labels(add, remove),
+        PrWrite::Reviewers { logins, .. } => check_reviewers(logins),
         PrWrite::Ready { .. }
         | PrWrite::Rerun {}
         | PrWrite::Open { .. }

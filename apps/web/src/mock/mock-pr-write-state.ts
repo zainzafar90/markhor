@@ -26,6 +26,9 @@ export type PrOverlay = {
   /* comment id to its new body */
   edits: Map<string, string>;
   autoMerge: boolean;
+  /* applied in order */
+  labelEdits: { add: string[]; remove: string[] }[];
+  reviewerEdits: { logins: string[]; on: boolean }[];
   /* reactions set, in order, per subject */
   reactions: Map<string, [PrReaction, boolean][]>;
 };
@@ -55,6 +58,8 @@ export function overlayOf(journal: MockJournal, number: number): PrOverlay {
     drafts: [],
     edits: new Map(),
     autoMerge: false,
+    labelEdits: [],
+    reviewerEdits: [],
     reactions: new Map(),
   };
 
@@ -126,6 +131,17 @@ export function applyOverlay(journal: MockJournal, number: number, scene: Scene)
       body: overlay.body ?? header.body,
       state: overlay.state ?? header.state,
       auto_merge: overlay.autoMerge || header.auto_merge,
+      labels: overlay.labelEdits.reduce(
+        (all, edit) => [...all.filter((name) => !edit.remove.includes(name)), ...edit.add],
+        header.labels,
+      ),
+      reviewers: overlay.reviewerEdits.reduce(
+        (all, edit) => [
+          ...all.filter((login) => !edit.logins.includes(login)),
+          ...(edit.on ? edit.logins : []),
+        ],
+        header.reviewers,
+      ),
     },
     checks: overlay.rerun
       ? {

@@ -109,6 +109,8 @@ pub async fn send(target: &Target<'_>, write: &PrWrite) -> Result<(), WriteStop>
         | PrWrite::DeleteBranch {}
         | PrWrite::Revert {}
         | PrWrite::ApproveWorkflows {}
+        | PrWrite::Labels { .. }
+        | PrWrite::Reviewers { .. }
         | PrWrite::AutoMerge { .. } => Err(OpError::invalid("that write has its own path").into()),
     }
 }
