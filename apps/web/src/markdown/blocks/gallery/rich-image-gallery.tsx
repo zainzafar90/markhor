@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactElement } from "react";
 
-import { ModalDialog } from "../../shell/modal-dialog.tsx";
+import { ModalDialog } from "../../../shell/modal-dialog.tsx";
 import { stepIndex, type GalleryImage } from "./rich-image-gallery.ts";
 
 export function ImageGallery(props: {
@@ -18,7 +18,7 @@ export function ImageGallery(props: {
   }
 
   function onKeyDown(event: KeyboardEvent): void {
-    if (!many || event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+    if (!many || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) {
       return;
     }
 

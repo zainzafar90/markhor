@@ -1,8 +1,8 @@
 import { memo, useRef, useState, type ReactElement } from "react";
 
 import "../../styles/rich-image.css";
-import { ImageGallery } from "./rich-image-gallery.tsx";
-import { replyImages, startIndex, type GalleryImage } from "./rich-image-gallery.ts";
+import { ImageGallery } from "./gallery/rich-image-gallery.tsx";
+import { replyImages, startIndex, type GalleryImage } from "./gallery/rich-image-gallery.ts";
 import { useLocalImage } from "./rich-image-hooks.ts";
 import { LocalMedia } from "../../media/rich-media-view.tsx";
 import { mediaKind } from "../../media/rich-media-rules.ts";
