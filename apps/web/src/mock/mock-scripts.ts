@@ -155,6 +155,17 @@ export function mockScriptsApi(journal: MockJournal, read: Run, write: Run): Scr
           scripts: scriptsOf(journal, projectId),
         }),
       ),
+    getProjectFile: (projectId) =>
+      read(() =>
+        ok(200, {
+          environment_id: env,
+          project_id: projectId,
+          found: false,
+          scripts: [],
+          ignored: [],
+          problem: null,
+        }),
+      ),
     setProjectScripts: (projectId, body) =>
       write(() => {
         state(journal).scripts.set(projectId, body.scripts);

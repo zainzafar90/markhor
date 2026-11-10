@@ -10,6 +10,7 @@ import type {
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";
+import { ProjectFileBlock } from "../scripts/project-file/project-file-block.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectIconPicker } from "./icon/project-icon-picker.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
@@ -163,6 +164,7 @@ function SettingsForm(props: {
           <AgentToolsSetting session={session} projectId={project.project_id} />
           <ProjectIconPicker session={session} projectId={project.project_id} />
           <ScriptEditor session={session} projectId={project.project_id} />
+          <ProjectFileBlock session={session} projectId={project.project_id} />
         </div>
       </details>
       {state.kind === "failed" && (

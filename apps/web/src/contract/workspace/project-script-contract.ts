@@ -50,7 +50,7 @@ export type StartScriptRun = { run_id: string; name: string };
 
 export type ScriptRunReply = { environment_id: string; replayed: boolean; run: ScriptRun };
 
-function readScript(value: unknown, path: string): ProjectScript {
+export function readScript(value: unknown, path: string): ProjectScript {
   const script = readExact(value, path, ["name", "command", "timeout_secs"]);
 
   return {
