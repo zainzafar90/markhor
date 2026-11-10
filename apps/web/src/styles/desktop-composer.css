@@ -49,8 +49,7 @@
     display: none;
   }
 
-  .composer .mention-chips,
-  .composer .code-language {
+  .composer .mention-chips {
     padding-right: 0;
     padding-left: 0;
   }

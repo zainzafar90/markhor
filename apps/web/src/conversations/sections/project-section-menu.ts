@@ -22,7 +22,7 @@ export function sectionMenuItems(
         ...targets,
         {
           id: "out-of-section",
-          label: "Move to no section",
+          label: "Remove from section",
           run: () => actions.assign(key, null),
         },
       ];

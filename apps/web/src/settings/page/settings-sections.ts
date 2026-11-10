@@ -4,7 +4,7 @@ export const SETTINGS_SECTIONS = [
   { id: "notifications", label: "Notifications", about: "When Markhor tells you a run needs you." },
   { id: "voice", label: "Voice and dictation", about: "Speak to Markhor instead of typing." },
   { id: "desktop", label: "Desktop app", about: "Quit, spelling and a shortcut, on this Mac." },
-  { id: "shortcuts", label: "Shortcuts", about: "Every Markhor key, saved on this device." },
+  { id: "shortcuts", label: "Shortcuts", about: "Every Markhor key." },
   { id: "worktrees", label: "Worktrees", about: "Where worktrees live and when they go." },
   { id: "servers", label: "Servers and devices", about: "The machines this device uses." },
   { id: "agents", label: "Agents", about: "Agent CLIs on a server." },
