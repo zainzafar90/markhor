@@ -57,3 +57,5 @@ pub mod status;
 mod status_tests;
 #[path = "maintenance-status-text.rs"]
 pub mod status_text;
+#[path = "maintenance-sync-path.rs"]
+pub mod sync_path;
