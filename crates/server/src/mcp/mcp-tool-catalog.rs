@@ -64,7 +64,7 @@ pub const TOOLS: [ToolSpec; 10] = [
     },
     ToolSpec {
         name: "schedule_task",
-        description: "Propose a scheduled task for this project. It is saved paused until a person turns it on. At most 5 a day.",
+        description: "Propose a scheduled task for this project. It is saved paused until a person turns it on. At most 5 a day. action delete or run_now takes only the key.",
         read_only: false,
         schema: schedule_task,
     },

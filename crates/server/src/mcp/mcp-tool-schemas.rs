@@ -81,6 +81,7 @@ pub fn schedule_task() -> Value {
     json!({
         "type": "object",
         "properties": {
+            "action": { "type": "string", "enum": ["create", "delete", "run_now"], "default": "create" },
             "key": { "type": "string", "description": KEY_NOTE },
             "name": { "type": "string", "description": "1 to 80 characters." },
             "prompt": { "type": "string", "description": "What each run sends, up to 20000 characters." },
@@ -99,7 +100,7 @@ pub fn schedule_task() -> Value {
             "model": { "type": "string", "description": "For new_chat; from list_agents." },
             "effort": { "type": "string", "description": "For new_chat; omit for the agent's default." }
         },
-        "required": ["key", "name", "prompt", "schedule", "time_zone"],
+        "required": ["key"],
         "additionalProperties": false
     })
 }

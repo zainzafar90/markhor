@@ -58,6 +58,8 @@ pub mod tool_output;
 pub mod tool_read_chat;
 #[path = "mcp-tool-schedule.rs"]
 pub mod tool_schedule;
+#[path = "mcp-tool-schedule-manage.rs"]
+pub mod tool_schedule_manage;
 #[path = "mcp-tool-schemas.rs"]
 pub mod tool_schemas;
 #[path = "mcp-tool-wait.rs"]

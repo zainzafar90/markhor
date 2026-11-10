@@ -4,6 +4,8 @@ use markhor_contract::schedule_task::{
     CreateScheduleTask, DEFAULT_CATCH_UP_MINUTES, DEFAULT_LIMIT_GUARD_PERCENT, ScheduleCreator,
 };
 use markhor_contract::write::ConversationMode;
+use std::sync::Arc;
+
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -15,6 +17,7 @@ use crate::mcp::scoped::write_in_scope;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args};
 use crate::mcp::tool_output::ToolOutput;
+use crate::mcp::tool_schedule_manage::{delete_task_of_chat, run_task_now};
 use crate::op_error::OpError;
 use crate::schedule::ops::create_in;
 use crate::schedule::task_row::find_task;
@@ -51,7 +54,25 @@ fn names_an_agent(args: &Args) -> bool {
 }
 
 /* always saved paused: a person turns it on */
-pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
+pub async fn schedule_task(
+    app: &Arc<App>,
+    scope: McpScope,
+    mut args: Value,
+) -> McpResult<ToolOutput> {
+    let action = args
+        .as_object_mut()
+        .and_then(|map| map.remove("action"))
+        .unwrap_or_else(|| json!("create"));
+
+    match action.as_str() {
+        Some("create") => create_task(app, scope, args).await,
+        Some("delete") => delete_task_of_chat(app, scope, args).await,
+        Some("run_now") => run_task_now(app, scope, args).await,
+        _ => Err(McpFailure::refused("action is create, delete or run_now")),
+    }
+}
+
+async fn create_task(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: Args = parse_args(args)?;
 
     check_key(&args.key)?;
