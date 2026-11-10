@@ -1,9 +1,7 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import type { AppSession } from "../app/app-session.ts";
 import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
-import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { archivedQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
@@ -13,12 +11,15 @@ import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { PaneHeader } from "../shell/pane-header.tsx";
 import { MovedAwayActions } from "../transfer/moved-away-actions.tsx";
 import { chatMoveNote } from "../transfer/transfer-chat-state.ts";
-
-type Entry = { session: AppSession; chat: ConversationSummary };
+import { ArchivedBulkBar } from "./archived-bulk-bar.tsx";
+import { toggledKey } from "../sidebar/bulk/chat-selection.ts";
+import { isRestorable, type ArchivedEntry } from "./archived-selection.ts";
 
 function ArchivedRow(props: {
-  entry: Entry;
+  entry: ArchivedEntry;
   multi: boolean;
+  checked: boolean | null;
+  onToggle(): void;
   now: number;
   onOpen(id: string): void;
 }) {
@@ -47,6 +48,14 @@ function ArchivedRow(props: {
 
   return (
     <li className="archived-item">
+      {props.checked !== null && (
+        <input
+          type="checkbox"
+          aria-label={`Select ${chat.title}`}
+          checked={props.checked}
+          onChange={props.onToggle}
+        />
+      )}
       <span className="archived-title">{chat.title}</span>
       {props.multi && <span className="env-tag">{session.environment.label}</span>}
       <span className="muted tabular">{relativeTime(chat.last_activity_at, props.now)}</span>
@@ -80,6 +89,7 @@ export function ArchivedView(props: {
 }): ReactElement {
   const { sessions } = useEnvironments();
   const now = useNow();
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const queries = useQueries({ queries: sessions.map(archivedQuery) });
   const entries = sessions
     .flatMap((session, index) => (queries[index]?.data ?? []).map((chat) => ({ session, chat })))
@@ -104,17 +114,22 @@ export function ArchivedView(props: {
         {entries.length === 0 && queries.every((query) => !query.isPending) ? (
           <StateArt art={ZEN_GARDEN} title="Nothing archived" className="view-state" />
         ) : (
-          <ul className="archived-list">
-            {entries.map((entry) => (
-              <ArchivedRow
-                key={entry.chat.conversation_id}
-                entry={entry}
-                multi={sessions.length > 1}
-                now={now}
-                onOpen={props.onOpen}
-              />
-            ))}
-          </ul>
+          <>
+            <ArchivedBulkBar entries={entries} chosen={chosen} onChosen={setChosen} />
+            <ul className="archived-list">
+              {entries.map((entry) => (
+                <ArchivedRow
+                  key={entry.chat.conversation_id}
+                  entry={entry}
+                  multi={sessions.length > 1}
+                  now={now}
+                  onOpen={props.onOpen}
+                  checked={isRestorable(entry) ? chosen.has(entry.chat.conversation_id) : null}
+                  onToggle={() => setChosen(toggledKey(chosen, entry.chat.conversation_id))}
+                />
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </>
