@@ -26,6 +26,7 @@ enum LucideIcon: String {
     case wrench = "lucide-wrench"
     case copy = "lucide-copy"
     case plus = "lucide-plus"
+    case mic = "lucide-mic"
     case laptop = "lucide-laptop"
     case server = "lucide-server"
     case gitBranch = "lucide-git-branch"

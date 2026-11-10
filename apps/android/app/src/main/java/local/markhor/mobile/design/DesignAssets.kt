@@ -33,6 +33,7 @@ enum class Icon(@DrawableRes val res: Int) {
     Shield(R.drawable.icon_shield),
     Help(R.drawable.icon_help),
     Plus(R.drawable.icon_plus),
+    Mic(R.drawable.icon_mic),
     Search(R.drawable.icon_search),
     Laptop(R.drawable.icon_laptop),
     Server(R.drawable.icon_server),

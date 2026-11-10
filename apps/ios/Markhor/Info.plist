@@ -42,5 +42,9 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Markhor listens only while you dictate a message, and never sends it for you.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Markhor turns your voice into text in the message box. This happens on your phone.</string>
 </dict>
 </plist>
