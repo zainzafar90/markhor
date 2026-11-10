@@ -7,6 +7,8 @@ use crate::access::pair_terminal_choice::{ask_on_terminal, choice_of, grant_for}
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
 use crate::acp::cli::{AcpCommand, run_acp};
 use crate::maintenance::cli::{CompactArgs, StatusArgs, run_compact, run_status};
+use crate::maintenance::doctor::{DoctorArgs, run_doctor};
+use crate::maintenance::service::{ServiceCommand, run_service};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
@@ -36,6 +38,13 @@ pub enum AdminCommand {
     Status(StatusArgs),
     #[command(about = "Shrink the database file; server stopped, no runs active")]
     Compact(CompactArgs),
+    #[command(about = "Check the data folder, store, disk and the tools Markhor uses; read only")]
+    Doctor(DoctorArgs),
+    #[command(
+        subcommand,
+        about = "Status, start, stop or restart the background service"
+    )]
+    Service(ServiceCommand),
 }
 
 #[derive(Debug, Args)]
@@ -93,6 +102,8 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Rebuild(args) => rebuild(args),
         AdminCommand::Status(args) => run_status(args).map(|outcome| outcome.text),
         AdminCommand::Compact(args) => run_compact(args),
+        AdminCommand::Doctor(args) => run_doctor(args).map(|outcome| outcome.text),
+        AdminCommand::Service(command) => run_service(command).map(|outcome| outcome.text),
     }
 }
 

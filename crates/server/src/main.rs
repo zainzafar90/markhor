@@ -2,7 +2,8 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use markhor_server::{
-    AdminCommand, Cli, CliCommand, run_admin, run_status, serve_config, start_server,
+    AdminCommand, Cli, CliCommand, CodedOutcome, run_admin, run_doctor, run_service, run_status,
+    serve_config, start_server,
 };
 use tokio::signal::unix::{SignalKind, signal};
 use tracing_subscriber::EnvFilter;
@@ -19,6 +20,10 @@ async fn main() -> ExitCode {
     let args = match Cli::parse().command {
         CliCommand::Serve(args) => args,
         CliCommand::Admin(AdminCommand::Status(status)) => return report_status(status),
+        CliCommand::Admin(AdminCommand::Doctor(args)) => return report_coded(run_doctor(args)),
+        CliCommand::Admin(AdminCommand::Service(command)) => {
+            return report_coded(run_service(command));
+        }
         CliCommand::Admin(admin) => return report(run_admin(admin)),
     };
 
@@ -43,6 +48,18 @@ fn report(result: Result<String, String>) -> ExitCode {
 
             ExitCode::FAILURE
         }
+    }
+}
+
+/* the command picks the exit code */
+fn report_coded(result: Result<CodedOutcome, String>) -> ExitCode {
+    match result {
+        Ok(outcome) => {
+            println!("{}", outcome.text);
+
+            ExitCode::from(outcome.code)
+        }
+        Err(error) => report(Err(error)),
     }
 }
 

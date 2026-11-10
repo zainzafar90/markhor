@@ -7,8 +7,30 @@ pub mod compact;
 mod compact_tests;
 #[path = "maintenance-disk.rs"]
 pub mod disk;
+#[path = "maintenance-doctor.rs"]
+pub mod doctor;
+#[path = "maintenance-doctor-check.rs"]
+pub mod doctor_check;
+#[path = "maintenance-doctor-data.rs"]
+pub mod doctor_data;
+#[cfg(test)]
+#[path = "maintenance-doctor-tests.rs"]
+mod doctor_tests;
+#[path = "maintenance-doctor-tools.rs"]
+pub mod doctor_tools;
 #[path = "maintenance-listen.rs"]
 pub mod listen;
+#[path = "maintenance-service.rs"]
+pub mod service;
+#[path = "maintenance-service-plan.rs"]
+pub mod service_plan;
+#[path = "maintenance-service-run.rs"]
+pub mod service_run;
+#[path = "maintenance-service-status.rs"]
+pub mod service_status;
+#[cfg(test)]
+#[path = "maintenance-service-tests.rs"]
+mod service_tests;
 #[path = "maintenance-status.rs"]
 pub mod status;
 #[cfg(test)]
