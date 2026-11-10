@@ -12,6 +12,8 @@ pub mod cli_shim_plan;
 pub mod commands;
 #[path = "editor-bridge.rs"]
 pub mod editor;
+#[path = "editor-bridge-path.rs"]
+pub mod editor_path;
 #[path = "editor-probe.rs"]
 pub mod editor_probe;
 #[path = "external-links.rs"]
