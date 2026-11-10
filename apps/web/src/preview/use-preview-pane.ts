@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import { parseAddress } from "./preview-address.ts";
+import { usePreviewAutoOpen } from "./prefs/use-preview-auto-open.ts";
 import { copyAddress, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
 import { previewScanQuery } from "./preview-queries.ts";
 import { goneSlot } from "./preview-gone-slot.ts";
@@ -63,10 +64,6 @@ export function usePreviewPane(
     },
     [pace, refetch, reopenView],
   );
-  const found = scan.data?.servers.servers ?? [];
-  const soleServer =
-    found.length === 1 && scan.data?.slots.slots.length === 0 ? found[0] : undefined;
-  const solePort = soleServer?.port ?? null;
 
   const say = useCallback(
     (text: string | null) => setSaid(text === null ? null : { text, during: view }),
@@ -133,11 +130,7 @@ export function usePreviewPane(
     [openPort, visit],
   );
 
-  useEffect(() => {
-    if (view.kind === "idle" && solePort !== null && !dismissed.current) {
-      openServer(solePort);
-    }
-  }, [view.kind, solePort, openServer]);
+  usePreviewAutoOpen(scan.data, view.kind === "idle", dismissed, visit);
 
   useEffect(() => {
     if (intent === null) {
