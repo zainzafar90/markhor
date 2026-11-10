@@ -26,7 +26,7 @@ fn check_label(label: &str) -> Result<(), OpError> {
     Ok(())
 }
 
-/* input from a device: exact role set, hex only */
+/* untrusted: exact roles, hex only */
 pub fn check_theme(theme: &PublishedThemeBody) -> Result<(), OpError> {
     check_label(&theme.label)?;
 

@@ -64,13 +64,14 @@ function matchesTheme(theme: Theme, query: string): boolean {
 
 /* query narrows both lists */
 export function ThemeList(props: { state: ThemeState; query: string }): ReactElement {
-  const { choice, custom } = props.state;
+  const { choice, custom, published } = props.state;
   const named = useNamedThemes();
   const chosen = choice.kind === "named" ? choice.name : null;
   const shownNamed = named.filter((theme) => matchesTheme(theme, props.query));
   const shownCustom = custom.filter((theme) => matchesTheme(theme, props.query));
+  const shownShared = published && matchesTheme(published, props.query) ? [published] : [];
 
-  if (shownNamed.length + shownCustom.length === 0) {
+  if (shownNamed.length + shownCustom.length + shownShared.length === 0) {
     return <p className="modal-text">No theme matches "{props.query}".</p>;
   }
 
@@ -78,6 +79,14 @@ export function ThemeList(props: { state: ThemeState; query: string }): ReactEle
     <ul className="theme-list" aria-label="Named themes">
       {shownNamed.map((theme) => (
         <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
+      ))}
+      {shownShared.map((theme) => (
+        <ThemeRow
+          key={theme.name}
+          theme={{ ...theme, label: `${theme.label} (shared)` }}
+          chosen={theme.name === chosen}
+          custom={false}
+        />
       ))}
       {shownCustom.map((theme) => (
         <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom />

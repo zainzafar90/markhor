@@ -42,7 +42,7 @@ function nativeResult(source: string, version: unknown): ImportResult {
   };
 }
 
-/* Markhor files import as they are; the rest read as VS Code */
+/* Markhor files first; else VS Code */
 export function importTheme(
   source: string,
   fileName: string | null,
