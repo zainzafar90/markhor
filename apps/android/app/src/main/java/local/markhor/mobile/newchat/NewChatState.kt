@@ -27,6 +27,7 @@ sealed interface NewChatPage {
     data object Projects : NewChatPage
     data class Folders(val serverId: String) : NewChatPage
     data class NewProject(val serverId: String) : NewChatPage
+    data class PullRequests(val serverId: String, val projectId: String, val name: String) : NewChatPage
 }
 
 data class BaseNote(val text: String, val chat: ChatRef)

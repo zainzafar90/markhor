@@ -6,6 +6,7 @@ struct NewChatProjectPicker: View {
     @State private var search = ""
     @State private var addingTo: String?
     @State private var creatingIn: String?
+    @State private var pullRequestsFor: PullRequestTarget?
 
     private func shown(_ group: ServerProjects) -> [ProjectOption] {
         let wanted = search.trimmingCharacters(in: .whitespaces)
@@ -46,6 +47,9 @@ struct NewChatProjectPicker: View {
             if let server = addingTo {
                 NewChatFolderPicker(model: viewModel.folders(server: server)) { finishAdding($0, server: server) }
             }
+        }
+        .navigationDestination(item: $pullRequestsFor) { target in
+            PullRequestListView(model: viewModel.pullRequests(target))
         }
         .navigationDestination(isPresented: isCreating) {
             if let server = creatingIn {
@@ -140,6 +144,26 @@ struct NewChatProjectPicker: View {
     }
 
     private func row(_ group: ServerProjects, id: String?, name: String, path: String) -> some View {
+        HStack(spacing: 0) {
+            chooseButton(group, id: id, name: name, path: path)
+            if let id {
+                pullRequestsButton(PullRequestTarget(serverId: group.serverId, projectId: id, name: name))
+            }
+        }
+    }
+
+    private func pullRequestsButton(_ target: PullRequestTarget) -> some View {
+        Button {
+            Haptics.tick()
+            pullRequestsFor = target
+        } label: {
+            Text("PRs").font(.r4(13, .medium)).foregroundStyle(Color.r4(\.muted)).padding(.horizontal, 14).frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Pull requests for \(target.name)")
+    }
+
+    private func chooseButton(_ group: ServerProjects, id: String?, name: String, path: String) -> some View {
         Button {
             Haptics.tick()
             viewModel.choose(server: group.serverId, project: id)
