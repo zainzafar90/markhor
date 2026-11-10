@@ -18,6 +18,7 @@ import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { DevPanels } from "./dev-panels.tsx";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
+import { useChatMarkHotkeys } from "./chat-marks/use-chat-mark-hotkeys.ts";
 import { useChromeCommands } from "./use-chrome-commands.ts";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
@@ -93,6 +94,7 @@ export function AppShell(props: {
     setDialog,
     closeDrawer,
   });
+  useChatMarkHotkeys(actions, sidebar);
   const { workspace, searchProject } = useShellChatWorkspace({
     view,
     selected,
