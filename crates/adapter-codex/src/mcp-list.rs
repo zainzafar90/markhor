@@ -70,7 +70,7 @@ impl Driver {
         let events = match outcome {
             Ok(result) => mcp_list_events(&result),
             Err(error) => {
-                tracing::debug!(%error, "codex mcp status list failed");
+                tracing::debug!(code = ?error.code, "codex mcp status list failed");
 
                 Vec::new()
             }

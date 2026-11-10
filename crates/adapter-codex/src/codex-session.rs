@@ -119,7 +119,7 @@ impl Session {
             Some(CONFIG_READ_ID) => "config/read",
             Some(MODEL_LIST_ID) => "model/list",
             _ => {
-                tracing::debug!(?id, ?outcome, "ignored codex response");
+                tracing::debug!(?id, ok = outcome.is_ok(), "ignored codex response");
 
                 return Advance::Ignore;
             }

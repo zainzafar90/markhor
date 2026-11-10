@@ -70,7 +70,10 @@ impl Session {
             return reject(format!("codex thread/resume failed: {error}"));
         }
 
-        tracing::warn!(%error, "codex thread is gone; the server restarts it");
+        tracing::warn!(
+            bytes = error.len(),
+            "codex thread is gone; the server restarts it"
+        );
 
         Advance::ResumeLost
     }

@@ -55,7 +55,7 @@ pub fn result_error_text(result: &ResultFrame) -> String {
             let diagnostic = is_internal_diagnostic(message);
 
             if diagnostic {
-                tracing::debug!(%message, "claude diagnostic not surfaced");
+                tracing::debug!(bytes = message.len(), "claude diagnostic not surfaced");
             }
 
             !diagnostic
@@ -99,6 +99,18 @@ mod tests {
 
         assert!(result_failed(&frame));
         assert_eq!(result_error_text(&frame), "Real failure");
+    }
+
+    #[test]
+    fn a_dropped_diagnostic_is_never_logged() {
+        let frame = result(
+            r#"{"type":"result","subtype":"error_during_execution","errors":["[ede_diagnostic] ghp_fake0123456789"]}"#,
+        );
+        let logged = crate::log_capture::logged(|| {
+            result_error_text(&frame);
+        });
+
+        assert!(!logged.contains("ghp_fake"), "{logged}");
     }
 
     #[test]

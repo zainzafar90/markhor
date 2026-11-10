@@ -148,7 +148,10 @@ impl Rpc {
         match listed {
             Ok(Ok(result)) => states_of(&result),
             other => {
-                tracing::debug!(?other, "codex mcp status after sign-in unreadable");
+                tracing::debug!(
+                    timed_out = other.is_err(),
+                    "codex mcp status after sign-in unreadable"
+                );
 
                 Vec::new()
             }

@@ -62,7 +62,7 @@ impl Driver {
         }
 
         if let Err(error) = outcome {
-            tracing::warn!(%error, "codex refused the interrupt; stopping the process");
+            tracing::warn!(code = ?error.code, "codex refused the interrupt; stopping the process");
             self.escalation = Some(Escalation::Terminate(Instant::now()));
         }
 
