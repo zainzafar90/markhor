@@ -1,6 +1,7 @@
 use std::path::Path;
 
-use markhor_contract::pull_request_detail::PrHeader;
+use markhor_contract::pull_request_conversation::PrConversation;
+use markhor_contract::pull_request_detail::{PrChecks, PrFiles, PrHeader};
 use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use markhor_contract::pull_request_list::{PrListFilter, PrListRow};
 
@@ -9,10 +10,17 @@ use crate::git::command::{Tool, ToolError};
 use crate::pull_request::failure::{classify, failure};
 use crate::pull_request::gh::{JSON_CAP, limits};
 use crate::pull_request::gitlab::{header_of, list_args, rows_of, view_args};
+use crate::pull_request::gitlab_files::files_of;
+use crate::pull_request::gitlab_sections::{
+    checks_of, diffs_path, empty_checks, jobs_path, latest_pipeline, pipelines_path,
+};
+use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
 use crate::pull_request::json::unreadable;
 
+const DIFF_CAP: usize = 8 * 1024 * 1024;
+
 /* same deadline and failure classes as gh reads */
-async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
+async fn read_capped(dir: &Path, args: &[String], cap: usize) -> Result<String, PrFailure> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut out = Vec::new();
     let mut sink = |line: &[u8]| {
@@ -21,7 +29,7 @@ async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
 
         Flow::Continue
     };
-    let ended = run_lines(Tool::Glab, dir, &args, limits(JSON_CAP), &mut sink)
+    let ended = run_lines(Tool::Glab, dir, &args, limits(cap), &mut sink)
         .await
         .map_err(|error| match error {
             ToolError::Missing(_) => failure(PrFailureClass::GhMissing),
@@ -41,6 +49,10 @@ async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
     }
 }
 
+async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
+    read_capped(dir, args, JSON_CAP).await
+}
+
 pub async fn list(
     dir: &Path,
     project: &str,
@@ -52,4 +64,47 @@ pub async fn list(
 
 pub async fn view(dir: &Path, project: &str, number: u64) -> Result<PrHeader, PrFailure> {
     header_of(&read_json(dir, &view_args(project, number)).await?, project)
+}
+
+fn api(path: String) -> Vec<String> {
+    vec!["api".to_owned(), path]
+}
+
+/* jobs of the pipeline on this head */
+pub async fn checks(
+    dir: &Path,
+    project: &str,
+    number: u64,
+    head: &str,
+) -> Result<PrChecks, PrFailure> {
+    let text = read_json(dir, &api(pipelines_path(project, number))).await?;
+    let Some((pipeline, sha)) = latest_pipeline(&text)? else {
+        return Ok(empty_checks(head));
+    };
+
+    if sha != head {
+        return Ok(empty_checks(head));
+    }
+
+    checks_of(
+        &read_json(dir, &api(jobs_path(project, pipeline))).await?,
+        head,
+    )
+}
+
+pub async fn conversation(
+    dir: &Path,
+    project: &str,
+    header: &PrHeader,
+) -> Result<PrConversation, PrFailure> {
+    let text = read_json(dir, &api(discussions_path(project, header.number))).await?;
+
+    conversation_of(&text, &header.url)
+}
+
+pub async fn files(dir: &Path, project: &str, header: &PrHeader) -> Result<PrFiles, PrFailure> {
+    let args = api(diffs_path(project, header.number));
+    let text = read_capped(dir, &args, DIFF_CAP).await?;
+
+    files_of(&text, &header.head_sha, header.changed_files)
 }
