@@ -9,6 +9,7 @@ import {
   pickerValue,
   roleGroups,
   setRole,
+  startTheme,
   withAlpha,
 } from "./theme-editor-model.ts";
 import { THEME_ROLES } from "../theme-roles.ts";
@@ -50,4 +51,15 @@ test("every role sits in exactly one group", () => {
   const grouped = roleGroups().flatMap((group) => group.roles);
 
   assert.deepEqual(grouped.toSorted(), THEME_ROLES.toSorted());
+});
+
+test("startTheme opens on the current appearance", () => {
+  const none: never[] = [];
+
+  assert.equal(startTheme({ kind: "light" }, none, true), LIGHT_THEME);
+  assert.equal(startTheme({ kind: "dark" }, none, false), DARK_THEME);
+  assert.equal(startTheme({ kind: "system" }, none, true), DARK_THEME);
+  assert.equal(startTheme({ kind: "system" }, none, false), LIGHT_THEME);
+  assert.equal(startTheme({ kind: "named", name: "gone" }, none, false), LIGHT_THEME);
+  assert.equal(startTheme({ kind: "named", name: "light" }, [DARK_THEME], false), LIGHT_THEME);
 });

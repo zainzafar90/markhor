@@ -34,6 +34,8 @@
 .form-field input,
 .pair-form input,
 .reference-item input,
+.script-draft input,
+.project-icon-fields input,
 .input {
   height: var(--control-height);
   padding: 0 var(--space-2);
@@ -60,6 +62,8 @@
   .form-field input,
   .pair-form input,
   .reference-item input,
+  .script-draft input,
+  .project-icon-fields input,
   .input {
     height: var(--tap-height);
   }

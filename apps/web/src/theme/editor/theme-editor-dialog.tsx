@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
-import { DARK_THEME } from "../theme-builtins.ts";
+import { BUILT_IN_THEMES, LIGHT_THEME } from "../theme-builtins.ts";
 import { themeStore } from "../theme-store.ts";
 import { useNamedThemes } from "../use-named-themes.ts";
 import { useThemeState } from "../use-theme-choice.ts";
@@ -13,6 +13,7 @@ import {
   draftTheme,
   MAX_LABEL,
   setRole,
+  startTheme,
   type Draft,
 } from "./theme-editor-model.ts";
 import {
@@ -32,8 +33,13 @@ const SAVE_ERROR = {
 export function ThemeEditorDialog(props: { onClose(): void }): ReactElement {
   const state = useThemeState();
   const named = useNamedThemes();
-  const all = useMemo(() => [...named, ...state.custom], [named, state.custom]);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(DARK_THEME));
+  const all = useMemo(() => [...BUILT_IN_THEMES, ...named, ...state.custom], [named, state.custom]);
+  const [base, setBase] = useState(
+    () => startTheme(state.choice, all, matchMedia("(prefers-color-scheme: dark)").matches).name,
+  );
+  const [draft, setDraft] = useState<Draft>(() =>
+    draftFrom(all.find((each) => each.name === base) ?? LIGHT_THEME),
+  );
   const [error, setError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const baseId = useId();
@@ -46,12 +52,13 @@ export function ThemeEditorDialog(props: { onClose(): void }): ReactElement {
   useEffect(() => () => themeStore.endPreview(), []);
 
   function startFrom(name: string): void {
-    const base = all.find((each) => each.name === name);
+    const picked = all.find((each) => each.name === name);
 
-    if (base) {
+    if (picked) {
+      setBase(name);
       setDraft({
-        label: state.custom.includes(base) ? base.label : `${base.label} copy`,
-        colors: base.colors,
+        label: state.custom.includes(picked) ? picked.label : `${picked.label} copy`,
+        colors: picked.colors,
       });
     }
   }
@@ -106,6 +113,7 @@ export function ThemeEditorDialog(props: { onClose(): void }): ReactElement {
         <select
           id={baseId}
           className="theme-editor-base"
+          value={base}
           onChange={(event) => startFrom(event.target.value)}
         >
           {all.map((each) => (

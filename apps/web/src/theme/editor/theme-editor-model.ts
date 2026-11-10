@@ -1,3 +1,5 @@
+import { DARK_THEME, LIGHT_THEME } from "../theme-builtins.ts";
+import type { ThemeChoice } from "../theme-choice.ts";
 import { contrastFailures } from "../theme-contrast.ts";
 import { normalizeHex } from "../theme-mix.ts";
 import { THEME_ROLES, type Theme, type ThemeColors, type ThemeRole } from "../theme-roles.ts";
@@ -11,6 +13,24 @@ const SHOWN_WARNINGS = 4;
 
 export function draftFrom(theme: Theme): Draft {
   return { label: theme.label, colors: theme.colors };
+}
+
+export function startTheme(
+  choice: ThemeChoice,
+  all: readonly Theme[],
+  prefersDark: boolean,
+): Theme {
+  if (choice.kind === "named") {
+    const named = all.find((each) => each.name === choice.name);
+
+    if (named) {
+      return named;
+    }
+  }
+
+  const dark = choice.kind === "dark" || (choice.kind !== "light" && prefersDark);
+
+  return dark ? DARK_THEME : LIGHT_THEME;
 }
 
 /* a bad value leaves the draft unchanged */

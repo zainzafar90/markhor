@@ -49,6 +49,12 @@
     display: none;
   }
 
+  .composer .mention-chips,
+  .composer .code-language {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
   .composer .composer-input {
     min-height: 44px;
     padding: 0;
