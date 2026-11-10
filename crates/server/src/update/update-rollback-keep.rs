@@ -1,6 +1,6 @@
-use std::fs::{self, DirBuilder, File};
+use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io;
-use std::os::unix::fs::DirBuilderExt;
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -31,16 +31,27 @@ pub fn paths(update_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
     Ok((data_dir.to_path_buf(), exe))
 }
 
+/* exclusive: never writes through a planted link */
 pub fn copy_binary(from: &Path, to: &Path) -> Result<(), String> {
-    fs::copy(from, to)
-        .and_then(|_| File::open(to)?.sync_all())
-        .map_err(|error| {
-            format!(
-                "cannot copy {} to {}: {error}",
-                from.display(),
-                to.display()
-            )
-        })
+    let failed = |error: io::Error| {
+        format!(
+            "cannot copy {} to {}: {error}",
+            from.display(),
+            to.display()
+        )
+    };
+    let mut source = File::open(from).map_err(failed)?;
+    let mut target = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o700)
+        .open(to)
+        .map_err(failed)?;
+
+    io::copy(&mut source, &mut target)
+        .and_then(|_| target.set_permissions(source.metadata()?.permissions()))
+        .and_then(|()| target.sync_all())
+        .map_err(failed)
 }
 
 pub fn remove_dir_if_present(path: &Path) -> Result<(), String> {

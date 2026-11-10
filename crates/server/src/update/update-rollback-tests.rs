@@ -14,6 +14,7 @@ const MB: u64 = 1024 * 1024;
 
 pub(super) struct Install {
     _temp: tempfile::TempDir,
+    pub(super) root: PathBuf,
     pub(super) data_dir: PathBuf,
     pub(super) update_dir: PathBuf,
     pub(super) binary: PathBuf,
@@ -33,6 +34,7 @@ pub(super) fn installed() -> Install {
 
     Install {
         _temp: temp,
+        root,
         data_dir,
         update_dir,
         binary,

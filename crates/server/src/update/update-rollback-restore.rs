@@ -1,4 +1,5 @@
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::access::private_file::read_private_json;
@@ -22,9 +23,17 @@ fn checked_target(binary: &Path) -> Result<PathBuf, String> {
     Ok(binary.to_path_buf())
 }
 
+fn remove_stale(path: &Path) -> Result<(), String> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("cannot remove {}: {error}", path.display())),
+    }
+}
+
 fn remove_staged(path: &Path) {
-    if let Err(error) = fs::remove_file(path) {
-        tracing::warn!(path = %path.display(), %error, "cannot remove the staged binary");
+    if let Err(error) = remove_stale(path) {
+        tracing::warn!(%error, "cannot remove the staged binary");
     }
 }
 
@@ -39,6 +48,7 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
     let target = checked_target(&kept.binary)?;
     let staged = target.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()));
 
+    remove_stale(&staged)?;
     copy_binary(&kept_dir.join(KEPT_BINARY), &staged)?;
 
     let restored = match restore_locked(data_dir, &kept_dir.join(DATABASE_FILE), &held) {

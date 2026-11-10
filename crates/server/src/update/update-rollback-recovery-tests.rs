@@ -7,7 +7,29 @@ use rusqlite::Connection;
 use rusqlite::config::DbConfig;
 
 use crate::store::open::{DATABASE_FILE, open_writer, read_only_flags};
+use crate::update::rollback_keep::KEPT_BINARY;
 use crate::update::rollback_tests::{has_mark, installed, keep, roll_back};
+
+fn staging_path(binary: &Path) -> PathBuf {
+    binary.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()))
+}
+
+#[test]
+fn a_planted_staging_link_is_not_written_through() {
+    let install = installed();
+    let victim = install.root.join("victim");
+
+    keep(&install, "v0.1.0");
+    fs::write(&install.binary, b"new binary").unwrap();
+    fs::write(&victim, b"victim").unwrap();
+    std::os::unix::fs::symlink(&victim, staging_path(&install.binary)).unwrap();
+
+    roll_back(&install).unwrap();
+
+    assert_eq!(fs::read(&victim).unwrap(), b"victim");
+    assert_eq!(fs::read(&install.binary).unwrap(), b"old binary");
+    assert!(!staging_path(&install.binary).exists());
+}
 
 fn mark_in_wal_only(data_dir: &Path) {
     let (conn, _) = open_writer(&data_dir.join(DATABASE_FILE)).unwrap();
