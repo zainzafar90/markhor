@@ -1,6 +1,6 @@
 import type { HomeStop } from "./preview-home-store.ts";
 
-/* the home server if it runs, else a lone server */
+/* home first, then a lone server */
 export function autoOpenStop(
   home: HomeStop | null,
   ports: readonly number[],

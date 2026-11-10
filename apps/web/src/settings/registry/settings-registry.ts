@@ -4,7 +4,7 @@ import { W17_ROWS } from "./rows-w17.ts";
 import { DIFF_ROWS } from "./rows/rows-w22.ts";
 import { REST_ROWS } from "./rows/rows-w23-settings.ts";
 import { BROWSER_ROWS } from "./rows/rows-browser.ts";
-import { BROWSER_MORE_ROWS } from "./rows-browser-more.ts";
+import { BROWSER_MORE_ROWS } from "./rows/rows-browser-more.ts";
 import { W24_ROWS } from "./rows/rows-w24-settings.ts";
 import { GENERAL_ROWS } from "./rows-general.ts";
 import {

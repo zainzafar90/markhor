@@ -7,7 +7,7 @@ import { autoOpenStop } from "./preview-auto-open.ts";
 import { loneHoldFlag } from "./preview-flags.ts";
 import { useHome } from "./preview-home-store.ts";
 
-/* opens the home server, else a lone one, once idle */
+/* home first, then a lone server */
 export function usePreviewAutoOpen(
   scan: PreviewScan | undefined,
   idle: boolean,

@@ -14,7 +14,7 @@ export type HomeCheck =
   | { kind: "empty" }
   | { kind: "invalid"; reason: string };
 
-/* http and https only, and only a local server */
+/* http(s) local servers only */
 export function checkHome(input: string): HomeCheck {
   const text = input.trim();
 
@@ -47,7 +47,7 @@ export function homeText(stop: HomeStop): string {
   return `localhost:${stop.port}${stop.path === "/" ? "" : stop.path}`;
 }
 
-/* an unreadable or bad stored value reads as none */
+/* bad stored value reads as none */
 export function readHome(storage: SettingStorage | null): HomeStop | null {
   const check = checkHome(readKey(storage, HOME_KEY) ?? "");
 

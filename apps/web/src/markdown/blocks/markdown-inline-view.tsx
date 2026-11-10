@@ -1,9 +1,11 @@
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 
+import { useFlag } from "../rich/rich-flag-store.ts";
 import { selectConversation } from "../../conversations/use-selected-conversation.ts";
 
 import { FilePathLink, InlineCode, WithoutFileLinks } from "../../file-links/linked-text.tsx";
 import { previewTarget } from "../../preview/preview-address.ts";
+import { linkInPaneFlag, opensInPane } from "../../preview/prefs/preview-flags.ts";
 import { usePreviewOpener } from "../../preview/preview-opener.ts";
 import { chatLinkId } from "../parse/chat-link/markdown-chat-link.ts";
 import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
@@ -19,10 +21,22 @@ import {
 function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
   const open = usePreviewOpener();
   const target = open === null ? null : previewTarget(props.href);
+  const inPane = useFlag(linkInPaneFlag);
 
   return (
     <>
-      <a className="md-link" href={props.href} target="_blank" rel="noopener noreferrer">
+      <a
+        className="md-link"
+        href={props.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(event) => {
+          if (open !== null && target !== null && opensInPane(inPane, event)) {
+            event.preventDefault();
+            open(target);
+          }
+        }}
+      >
         {props.children}
       </a>
       {open !== null && target !== null && (
