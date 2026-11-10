@@ -11,6 +11,7 @@ use markhor_contract::ids::ProjectId;
 use markhor_contract::project::{
     CloneProject, CreateProject, OpenProject, ProjectList, ProjectReply, UpdateProject,
 };
+use markhor_contract::project_file::ProjectFile;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::OkReply;
 use serde::Deserialize;
@@ -23,6 +24,7 @@ use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
 use crate::project::browse::{BrowseQuery, browse_folder};
 use crate::project::create::{ProjectContext, clone_project, create_project, open_project};
+use crate::project::file::load_project_file;
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
 use crate::project::row::live_project;
@@ -195,4 +197,22 @@ pub async fn get_project_icon(
         media_type: image.media_type,
         data: Base64::encode_string(&image.bytes),
     }))
+}
+
+pub async fn get_project_file(
+    State(app): State<Arc<App>>,
+    Path(project_id): Path<String>,
+) -> Result<Json<ProjectFile>, ApiError> {
+    let env = app.environment_id();
+    let project_id = ProjectId(parse_id(env, &project_id)?);
+    let root = app
+        .store
+        .read(move |conn| live_project(conn, project_id).map(|project| project.path))
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    blocking(move || load_project_file(env, project_id, std::path::Path::new(&root)))
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
 }

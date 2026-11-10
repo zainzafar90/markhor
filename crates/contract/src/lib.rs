@@ -94,6 +94,8 @@ pub mod model_list;
 pub mod peer;
 pub mod preview;
 pub mod project;
+#[path = "project-file.rs"]
+pub mod project_file;
 #[path = "project-merge-method.rs"]
 pub mod project_merge_method;
 #[path = "project-script.rs"]
