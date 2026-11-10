@@ -14,6 +14,8 @@ mod launch;
 mod rollback_keep;
 #[path = "update-rollback-restore.rs"]
 pub mod rollback_restore;
+#[path = "update-rollback-space.rs"]
+mod rollback_space;
 #[path = "update-schedule.rs"]
 pub mod schedule;
 #[path = "update-service.rs"]

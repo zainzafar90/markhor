@@ -32,6 +32,7 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
     let kept_dir = data_dir.join(UPDATE_DIR).join(KEPT_DIR);
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?
         .ok_or("no previous version is kept; nothing to roll back")?;
+
     let target = checked_target(&kept.binary)?;
     let staged = target.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()));
 

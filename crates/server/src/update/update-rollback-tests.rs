@@ -5,10 +5,9 @@ use std::path::{Path, PathBuf};
 
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{DATABASE_FILE, open_writer};
-use crate::update::rollback_keep::{
-    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, check_space, keep_previous, space_needed,
-};
+use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, keep_previous};
 use crate::update::rollback_restore::roll_back;
+use crate::update::rollback_space::{check_space, space_needed};
 use crate::update::service::UPDATE_DIR;
 
 const MB: u64 = 1024 * 1024;
