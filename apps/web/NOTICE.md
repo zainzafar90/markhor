@@ -60,3 +60,4 @@
 - `src/contract/workspace/project-contract.ts`, `src/projects/project-chat-defaults.tsx`: the project default agent and account fields and their set or clear shape (from T3 Code `packages/contracts/src/project.ts`, `defaultModelSelection`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `src/git/diff-view/diff-test-file.ts` ports the test and generated file path rules of `packages/shared/src/changedFileKind.ts` from T3 Code, Copyright (c) 2026 T3 Tools Inc., MIT License.
 - The markdown-aware paste, the document text worker and the snooze presets follow T3 Code `apps/web/src/markdown-clipboard.ts`, `apps/server/src/provider/documentTextWorker.ts` and `packages/client-runtime/src/state/threadSettled.ts`, Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `src/theme/openvsx/`: searching OpenVSX and installing a VS Code theme (from T3 Code `apps/web/src/openVsxThemes.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
