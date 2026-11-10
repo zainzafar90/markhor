@@ -1,15 +1,25 @@
 import { useEffect, useState } from "react";
 
 import { problemText } from "./desktop-prefs.ts";
-import { updateAction, updatesPart, type UpdateState } from "./desktop-updates.ts";
+import { keepBusy, updateAction, updatesPart, type UpdateState } from "./desktop-updates.ts";
 
 export function useUpdates(): { state: UpdateState | null; act(): void } {
   const [state, setState] = useState<UpdateState | null>(null);
 
   useEffect(() => {
-    updatesPart()
-      ?.state()
-      .then(setState, (error: unknown) => setState(failure(error)));
+    function read(): void {
+      updatesPart()
+        ?.state()
+        .then(
+          (next) => setState((prev) => keepBusy(prev, next)),
+          (error: unknown) => setState((prev) => keepBusy(prev, failure(error))),
+        );
+    }
+
+    read();
+    window.addEventListener("focus", read);
+
+    return () => window.removeEventListener("focus", read);
   }, []);
 
   function act(): void {
