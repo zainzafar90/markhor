@@ -7,4 +7,9 @@ export const WEB_SIDEBAR_ROWS = [
 
     return settleDaysSetting.set("3");
   }),
+  settingRow("general", "Confirm before unpinning", "ask unpin chats bulk skip", async () => {
+    const { unpinConfirmSetting } = await import("../../../sidebar/sidebar-confirm-settings.ts");
+
+    return unpinConfirmSetting.set("ask");
+  }),
 ];
