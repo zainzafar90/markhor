@@ -7,16 +7,33 @@ use crate::pull_request::gitlab_sections::encoded;
 use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 
-/* one extra row marks a cut */
+/* GitLab caps a page at 100 */
 pub const DISCUSSION_CAP: usize = 100;
 const BODY_CAP: usize = 16 * 1024;
 
 pub fn discussions_path(project: &str, number: u64) -> String {
     format!(
-        "projects/{}/merge_requests/{number}/discussions?per_page={}",
+        "projects/{}/merge_requests/{number}/discussions?per_page={DISCUSSION_CAP}",
+        encoded(project)
+    )
+}
+
+/* one row past a full page */
+pub fn discussions_probe_path(project: &str, number: u64) -> String {
+    format!(
+        "projects/{}/merge_requests/{number}/discussions?per_page=1&page={}",
         encoded(project),
         DISCUSSION_CAP + 1
     )
+}
+
+pub fn is_full_page(text: &str) -> bool {
+    serde_json::from_str::<Vec<serde::de::IgnoredAny>>(text)
+        .is_ok_and(|rows| rows.len() >= DISCUSSION_CAP)
+}
+
+pub fn has_rows(text: &str) -> bool {
+    serde_json::from_str::<Vec<serde::de::IgnoredAny>>(text).is_ok_and(|rows| !rows.is_empty())
 }
 
 #[derive(Deserialize)]
@@ -36,6 +53,8 @@ struct Position {
     new_line: Option<u32>,
     #[serde(default)]
     old_line: Option<u32>,
+    #[serde(default)]
+    head_sha: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -77,7 +96,7 @@ fn comment_of(note: &Note, url: &str) -> PrComment {
     }
 }
 
-fn thread_of(discussion: &Discussion, url: &str) -> Option<PrThread> {
+fn thread_of(discussion: &Discussion, url: &str, head: &str) -> Option<PrThread> {
     let position = discussion.notes.first()?.position.as_ref()?;
     let path = position
         .new_path
@@ -101,7 +120,7 @@ fn thread_of(discussion: &Discussion, url: &str) -> Option<PrThread> {
         } else {
             PrSide::Left
         },
-        outdated: false,
+        outdated: position.head_sha.as_deref().is_some_and(|sha| sha != head),
         resolved: discussion.notes[0].resolved.unwrap_or(false),
         can_resolve: false,
         comments,
@@ -113,15 +132,19 @@ fn thread_of(discussion: &Discussion, url: &str) -> Option<PrThread> {
 }
 
 /* system notes skipped */
-pub fn conversation_of(text: &str, url: &str) -> Result<PrConversation, PrFailure> {
+pub fn conversation_of(
+    text: &str,
+    url: &str,
+    head: &str,
+    more: bool,
+) -> Result<PrConversation, PrFailure> {
     let all: Vec<Discussion> =
         serde_json::from_str(text).map_err(|error| unreadable("mr discussions", error))?;
-    let more = all.len() > DISCUSSION_CAP;
     let mut comments = Vec::new();
     let mut threads = Vec::new();
 
     for discussion in all.iter().take(DISCUSSION_CAP) {
-        if let Some(thread) = thread_of(discussion, url) {
+        if let Some(thread) = thread_of(discussion, url, head) {
             threads.push(thread);
         } else {
             comments.extend(

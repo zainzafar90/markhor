@@ -15,7 +15,9 @@ use crate::pull_request::gitlab_files::files_of;
 use crate::pull_request::gitlab_sections::{
     checks_of, diffs_path, empty_checks, jobs_path, latest_pipeline, pipelines_path,
 };
-use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
+use crate::pull_request::gitlab_talk::{
+    conversation_of, discussions_path, discussions_probe_path, has_rows, is_full_page,
+};
 use crate::pull_request::json::unreadable;
 
 const DIFF_CAP: usize = 8 * 1024 * 1024;
@@ -101,7 +103,13 @@ pub async fn conversation(
     let path = discussions_path(&project.path, header.number);
     let text = read_json(dir, &api_args(project, path)).await?;
 
-    conversation_of(&text, &header.url)
+    let more = is_full_page(&text) && {
+        let probe = discussions_probe_path(&project.path, header.number);
+
+        has_rows(&read_json(dir, &api_args(project, probe)).await?)
+    };
+
+    conversation_of(&text, &header.url, &header.head_sha, more)
 }
 
 pub async fn files(
