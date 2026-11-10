@@ -77,13 +77,15 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
             onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {
-            DiffBody(load, problem, open, { open = it })
+            DiffBody(load, problem, open, { open = it }, gitBar = { DiffGitBar(model, ref) { reload() } })
         }
     }
 }
 
 @Composable
-private fun DiffBody(load: Load<DiffView>, problem: String?, open: String?, onOpen: (String?) -> Unit) {
+private fun DiffBody(
+    load: Load<DiffView>, problem: String?, open: String?, onOpen: (String?) -> Unit, gitBar: @Composable () -> Unit,
+) {
     val colors = Design.colors
 
     when (load) {
@@ -95,18 +97,19 @@ private fun DiffBody(load: Load<DiffView>, problem: String?, open: String?, onOp
             if (file != null) {
                 DiffPatchPane(file, problem) { onOpen(null) }
             } else {
-                DiffFileList(load.value, problem, onOpen)
+                DiffFileList(load.value, problem, onOpen, gitBar)
             }
         }
     }
 }
 
 @Composable
-private fun DiffFileList(view: DiffView, problem: String?, onOpen: (String?) -> Unit) {
+private fun DiffFileList(view: DiffView, problem: String?, onOpen: (String?) -> Unit, gitBar: @Composable () -> Unit) {
     val colors = Design.colors
 
     LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
         item { DiffNote(diffSummary(view), colors.muted) }
+        item { gitBar() }
         problem?.let { item { DiffNote(it, colors.failed) } }
 
         if (view.files.isEmpty()) {
