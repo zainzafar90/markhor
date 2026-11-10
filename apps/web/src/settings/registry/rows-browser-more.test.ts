@@ -3,8 +3,13 @@ import { test } from "node:test";
 
 import { BROWSER_MORE_ROWS } from "./rows-browser-more.ts";
 
-test("the home address row clears its saved value", async () => {
-  const data = new Map<string, string>([["markhor.preview.home", "localhost:3000"]]);
+const KEYS: Record<string, string> = {
+  "Preview home address": "markhor.preview.home",
+  "Open a lone server automatically": "markhor.preview.lone-hold",
+};
+
+test("browser rows clear their own saved value", async () => {
+  const data = new Map<string, string>();
   const storage = {
     getItem: (key: string) => data.get(key) ?? null,
     setItem: (key: string, value: string) => void data.set(key, value),
@@ -20,10 +25,15 @@ test("the home address row clears its saved value", async () => {
   });
 
   try {
-    const row = BROWSER_MORE_ROWS[0];
+    assert.equal(BROWSER_MORE_ROWS.length, Object.keys(KEYS).length);
 
-    assert.equal(await row?.reset?.(), true);
-    assert.equal(data.has("markhor.preview.home"), false);
+    for (const row of BROWSER_MORE_ROWS) {
+      const key = KEYS[row.label] ?? "missing";
+
+      data.set(key, "1");
+      assert.equal(await row.reset?.(), true, row.label);
+      assert.equal(data.has(key), false, row.label);
+    }
   } finally {
     Reflect.deleteProperty(globalThis, "window");
   }

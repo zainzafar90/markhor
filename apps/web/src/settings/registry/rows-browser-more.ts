@@ -12,4 +12,14 @@ export const BROWSER_MORE_ROWS = [
       return saveHome(deviceStorage(), null);
     },
   ),
+  settingRow(
+    "browser",
+    "Open a lone server automatically",
+    "browser preview auto open single dev server",
+    async () => {
+      const { loneHoldFlag } = await import("../../preview/prefs/preview-flags.ts");
+
+      return loneHoldFlag.set(false);
+    },
+  ),
 ];
