@@ -24,6 +24,7 @@ use crate::speech::session::Speech;
 use crate::tracker::run::Tracker;
 use crate::tray::menu::build_tray;
 use crate::window::actions::{open_chat, wake_pages};
+use crate::window::cli_shim;
 use crate::window::commands;
 use crate::window::editor;
 use crate::window::folder;
@@ -171,7 +172,10 @@ pub fn run() -> tauri::Result<()> {
             shortcuts::shell_shortcuts_write,
             shortcuts::shell_shortcuts_hydrate,
             prefs::desktop_prefs_read,
-            prefs::desktop_prefs_write
+            prefs::desktop_prefs_write,
+            cli_shim::cli_shim_state,
+            cli_shim::cli_shim_install,
+            cli_shim::cli_shim_remove
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;

@@ -149,6 +149,13 @@
     write: (prefs) => call("desktop_prefs_write", { prefs }),
   };
 
+  /* link the markhor command; Rust checks paths */
+  shell.cliShim = {
+    state: () => call("cli_shim_state"),
+    install: () => call("cli_shim_install"),
+    remove: () => call("cli_shim_remove"),
+  };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

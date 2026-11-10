@@ -115,7 +115,7 @@ pub fn write(app: &AppHandle, wanted: Prefs) -> Result<Prefs, String> {
     Ok(wanted)
 }
 
-fn page_only(webview: &Webview, shell: &Shell) -> Result<(), String> {
+pub fn page_only(webview: &Webview, shell: &Shell) -> Result<(), String> {
     if from_server_page(webview, shell) {
         return Ok(());
     }
