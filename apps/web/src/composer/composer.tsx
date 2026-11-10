@@ -100,7 +100,7 @@ export function Composer(props: {
     }),
     planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
-  usePasteToFocus(input, intake.add);
+  usePasteToFocus(input, intake);
   const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
   const shownError = submit.error ?? settingError ?? handoff.agent.failure;

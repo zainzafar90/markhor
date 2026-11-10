@@ -4,7 +4,6 @@ import {
   useState,
   type ClipboardEvent,
   type DragEvent,
-  type KeyboardEvent,
   type RefObject,
 } from "react";
 
@@ -17,14 +16,18 @@ type AttachmentIntake = {
   add(files: readonly File[]): void;
   notify(message: string): void;
   /* Mod+Shift+V pastes the next text inline */
-  onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void;
+  onKeyDown(event: InlineKey): void;
   onPaste(event: ClipboardEvent<HTMLTextAreaElement>): void;
+  /* true: attached, so the caller inserts nothing */
+  paste(data: DataTransfer | null): boolean;
   drop: {
     onDragOver(event: DragEvent<HTMLElement>): void;
     onDragLeave(event: DragEvent<HTMLElement>): void;
     onDrop(event: DragEvent<HTMLElement>): void;
   };
 };
+
+type InlineKey = Pick<KeyboardEvent, "metaKey" | "ctrlKey" | "shiftKey" | "key">;
 
 const INLINE_WINDOW_MS = 1_000;
 
@@ -64,10 +67,37 @@ export function useAttachmentIntake(
     return () => box.removeEventListener("beforeinput", onBeforeInput);
   }, [conversationId, input, staging]);
 
+  function paste(data: DataTransfer | null): boolean {
+    const inline = Date.now() < inlineUntil.current;
+    const intake = pasteIntake(
+      { files: transferFiles(data), text: data?.getData("text") ?? "" },
+      inline,
+      Date.now(),
+    );
+
+    inlineUntil.current = 0;
+
+    if (intake.kind === "inline") {
+      setNotice(intake.notice);
+      return false;
+    }
+
+    if (intake.kind === "files") {
+      add(intake.files);
+      return true;
+    }
+
+    staging.add(conversationId, [intake.file]);
+    setNotice("Long paste attached as a text file. Cmd/Ctrl+Shift+V pastes it inline.");
+
+    return true;
+  }
+
   return {
     dragging,
     notice,
     add,
+    paste,
     notify: setNotice,
     onKeyDown(event) {
       const mod = event.metaKey || event.ctrlKey;
@@ -77,29 +107,9 @@ export function useAttachmentIntake(
       }
     },
     onPaste(event) {
-      const inline = Date.now() < inlineUntil.current;
-      const intake = pasteIntake(
-        { files: transferFiles(event.clipboardData), text: event.clipboardData.getData("text") },
-        inline,
-        Date.now(),
-      );
-
-      inlineUntil.current = 0;
-
-      if (intake.kind === "inline") {
-        setNotice(intake.notice);
-        return;
+      if (paste(event.clipboardData)) {
+        event.preventDefault();
       }
-
-      event.preventDefault();
-
-      if (intake.kind === "files") {
-        add(intake.files);
-        return;
-      }
-
-      staging.add(conversationId, [intake.file]);
-      setNotice("Long paste attached as a text file. Cmd/Ctrl+Shift+V pastes it inline.");
     },
     drop: {
       onDragOver(event) {
