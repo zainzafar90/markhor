@@ -17,6 +17,14 @@ pub(crate) fn chat_to_drop(
 }
 
 impl Session {
+    fn owned_by_saved_send(&self, chat: ConversationId) -> bool {
+        let id = chat.to_string();
+
+        self.uncreated()
+            .iter()
+            .any(|each| each.conversation_id == id)
+    }
+
     /* no empty chat left behind */
     pub async fn drop_staged_chat(
         self: &Arc<Self>,
@@ -35,6 +43,11 @@ impl Session {
         let Some(chat) = chat_to_drop(staged, used) else {
             return Ok(());
         };
+
+        /* a saved first message still owns the chat */
+        if self.owned_by_saved_send(chat) {
+            return Ok(());
+        }
         let transport = self.pinned_with_ticket(ticket)?;
 
         match writes::archive_chat(&transport, chat).await {
