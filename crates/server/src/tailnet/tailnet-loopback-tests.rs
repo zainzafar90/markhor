@@ -14,11 +14,12 @@ use crate::tailnet::loopback::{Listening, open};
 use crate::tailnet::state::Phase;
 use crate::tailnet::switch::{Serving, settle, switch_off, switch_on};
 
+/* a probe socket could leak into children */
 pub(super) fn free_port() -> u16 {
-    let _gate = crate::tailnet::fd_gate::spawning();
-    let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let step = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
-    probe.local_addr().unwrap().port()
+    (20_000 + (std::process::id() % 200 * 100 + step) % 20_000) as u16
 }
 
 /* a tailnet bind, never bound in tests */
