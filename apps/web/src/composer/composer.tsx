@@ -92,6 +92,7 @@ export function Composer(props: {
     draft,
     conversationId: props.conversationId,
     folder: `${props.workspace.summary?.project_id}:${props.workspace.summary?.worktree_id}`,
+    projectId: props.workspace.summary?.project_id ?? null,
     offline: connection === "offline",
     runMarkhor: markhorRunner({
       openModel: openModelPicker,

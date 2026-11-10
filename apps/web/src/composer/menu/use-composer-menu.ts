@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
 import { fileDir, fileName } from "../../files/file-items.ts";
+import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts";
 import { mentionInsert, type MentionEntry } from "../mention/mention-index.ts";
 import { useMentionRows } from "../mention/use-mention-rows.ts";
 import {
@@ -9,6 +10,8 @@ import {
   type SlashItem,
   type MarkhorCommandId,
 } from "../slash/slash-items.ts";
+import { prInsert } from "../pull/pr-items.ts";
+import { usePrRows } from "../pull/use-pr-rows.ts";
 import { useAgentCommands } from "../slash/use-agent-commands.ts";
 import type { ComposerTrigger } from "../trigger/composer-trigger.ts";
 import type { ComposerText } from "../use-composer-text.ts";
@@ -45,6 +48,7 @@ type MenuInputs = {
   conversationId: string;
   /* changes when the chat moves folder */
   folder: string;
+  projectId: string | null;
   offline: boolean;
   runMarkhor(id: MarkhorCommandId): void;
   planSupported: boolean;
@@ -92,9 +96,23 @@ function mentionOption(
   };
 }
 
+function prOption(row: PrListRow, trigger: ComposerTrigger, draft: ComposerText): MenuOption {
+  return {
+    key: `pr:${row.number}`,
+    label: `#${row.number} ${row.title}`,
+    detail: row.head_branch,
+    tag: row.draft ? "Draft" : null,
+    pick: () => draft.replace(trigger.start, trigger.end, prInsert(row), false),
+  };
+}
+
 function menuTitle(trigger: ComposerTrigger | null): string {
   if (trigger?.kind === "mention") {
     return "Files and folders";
+  }
+
+  if (trigger?.kind === "pr") {
+    return "Pull requests";
   }
 
   return trigger?.kind === "skill" ? "Skills" : "Commands";
@@ -107,6 +125,11 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const agent = useAgentCommands(inputs.conversationId, inputs.folder);
   const mentionQuery = trigger?.kind === "mention" ? trigger.query : null;
   const mention = useMentionRows(inputs.conversationId, mentionQuery, inputs.offline);
+  const pr = usePrRows(
+    inputs.projectId,
+    trigger?.kind === "pr" ? trigger.query : null,
+    inputs.offline,
+  );
   /* keyed by row so late rows keep it */
   const [highlight, setHighlight] = useState({ key: "", option: "" });
   let options: MenuOption[] = [];
@@ -125,6 +148,9 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   } else if (trigger?.kind === "mention") {
     options = mention.entries.map((entry) => mentionOption(entry, trigger, draft));
     note = mention.note;
+  } else if (trigger?.kind === "pr") {
+    options = pr.rows.map((row) => prOption(row, trigger, draft));
+    note = pr.note;
   }
 
   const key = trigger ? `${trigger.kind}:${trigger.start}:${trigger.query}` : "";
@@ -134,7 +160,9 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   return {
     open: options.length > 0,
     visible: trigger !== null && (options.length > 0 || note !== null),
-    waiting: trigger?.kind === "mention" && mention.waiting && options.length === 0,
+    waiting:
+      options.length === 0 &&
+      ((trigger?.kind === "mention" && mention.waiting) || (trigger?.kind === "pr" && pr.waiting)),
     title: menuTitle(trigger),
     query: trigger?.query ?? "",
     listId,
