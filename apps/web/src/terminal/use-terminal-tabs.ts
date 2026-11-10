@@ -24,6 +24,8 @@ export type TerminalTabs = {
   opening: boolean;
   select(terminalId: string): void;
   open(): void;
+  /* new shell, not made active */
+  create(): Promise<string | null>;
   /* fresh server state so busy shells aren't missed */
   isBusy(terminalId: string): Promise<boolean>;
   close(terminalId: string): void;
@@ -61,7 +63,7 @@ export function useTerminalTabs(conversationId: string): TerminalTabs {
     void client.invalidateQueries({ queryKey: terminalAccessKey(envKey), exact: true });
   }, [client, envKey]);
 
-  async function open(): Promise<void> {
+  async function create(): Promise<string | null> {
     const body = { terminal_id: uuidV7(), ...FIRST_SIZE };
 
     setOpening(true);
@@ -82,11 +84,20 @@ export function useTerminalTabs(conversationId: string): TerminalTabs {
         refreshAccess();
       }
 
-      return;
+      return null;
     }
 
-    setChosen(result.value.terminal.terminal_id);
     await client.invalidateQueries({ queryKey: listKey, exact: true });
+
+    return result.value.terminal.terminal_id;
+  }
+
+  async function open(): Promise<void> {
+    const id = await create();
+
+    if (id !== null) {
+      setChosen(id);
+    }
   }
 
   async function isBusy(terminalId: string): Promise<boolean> {
@@ -119,6 +130,7 @@ export function useTerminalTabs(conversationId: string): TerminalTabs {
     opening,
     select: setChosen,
     open: () => void open(),
+    create,
     isBusy,
     close: (terminalId) => void close(terminalId),
     markGone: (info) =>
