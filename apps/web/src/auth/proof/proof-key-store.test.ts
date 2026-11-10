@@ -67,6 +67,7 @@ test("an aborted transaction rejects instead of reporting a stored key", async (
 
 test("a constraint abort means another tab won", async () => {
   const db = fakeDb((tx) => {
+    tx.dispatchEvent(new Event("error"));
     tx.error = new DOMException("dup", "ConstraintError");
     tx.dispatchEvent(new Event("abort"));
   });

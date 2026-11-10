@@ -41,7 +41,6 @@ export function addKey(db: IDBDatabase, deviceId: string, pair: CryptoKeyPair): 
     let request: IDBRequest | undefined;
 
     tx.addEventListener("complete", () => resolve(true));
-    tx.addEventListener("error", () => reject(tx.error ?? request?.error));
     tx.addEventListener("abort", () => {
       const cause = tx.error ?? request?.error ?? null;
 
