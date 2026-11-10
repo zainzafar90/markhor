@@ -6,7 +6,7 @@ use crate::newchat::newchat_create::NewChat;
 
 #[uniffi::export]
 impl MarkhorClient {
-    /* open this chat to upload; send the first message into it */
+    /* the first message sends into this chat */
     pub async fn new_chat_for_files(
         &self,
         project_id: Option<String>,

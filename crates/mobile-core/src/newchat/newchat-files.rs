@@ -31,7 +31,7 @@ impl NewChat {
         })
     }
 
-    /* what the created chat is made from; files stay with it */
+    /* files stay with this scope */
     pub(crate) fn files_scope(&self, pairing_id: &str) -> String {
         serde_json::json!([
             pairing_id,
@@ -45,7 +45,7 @@ impl NewChat {
 }
 
 impl Session {
-    /* files need a chat to upload into: make it before the first message */
+    /* uploads need a chat first */
     pub async fn new_chat_for_files(self: &Arc<Self>, input: NewChat) -> Result<String, CoreError> {
         if self.demo {
             return Err(CoreError::invalid("files are not available in the demo"));
@@ -75,7 +75,7 @@ impl Session {
         Ok(chat.to_string())
     }
 
-    /* files send into the chat they were uploaded to */
+    /* files send into their upload chat */
     pub(crate) fn new_chat_ids(
         &self,
         facts: &Facts,

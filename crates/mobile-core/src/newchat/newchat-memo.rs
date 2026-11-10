@@ -33,7 +33,7 @@ impl Memo {
         ids
     }
 
-    /* the chat that holds files added before the first message */
+    /* holds files added before the first message */
     pub fn stage_chat(&mut self, scope: &str) -> ConversationId {
         if let Some(chat) = self.staged_chat(scope) {
             return chat;
@@ -57,7 +57,7 @@ impl Memo {
             .map(|(_, chat)| *chat)
     }
 
-    /* same as ids_for, on a chat that already holds files */
+    /* ids_for, on a chat holding files */
     pub fn ids_on(&mut self, key: &str, chat: ConversationId) -> (ConversationId, CommandId) {
         let ids = (chat, CommandId::new_v7());
 
