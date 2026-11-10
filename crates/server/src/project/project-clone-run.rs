@@ -10,6 +10,7 @@ use crate::store::handle::Store;
 
 const MAX_PHASE: usize = 32;
 const KEPT_ERROR_BYTES: usize = 4096;
+const MAX_LINE: usize = 64 * 1024;
 
 pub fn parse_progress(line: &str) -> Option<(String, u8)> {
     let line = line.trim().trim_start_matches("remote:").trim_start();
@@ -82,7 +83,14 @@ async fn follow(
 
         buffer.extend_from_slice(&chunk[..read]);
 
-        for line in drain_lines(&mut buffer) {
+        let lines = drain_lines(&mut buffer);
+
+        /* a remote can send one endless line */
+        if buffer.len() > MAX_LINE {
+            buffer.clear();
+        }
+
+        for line in lines {
             match parse_progress(&line) {
                 Some(seen) if last.as_ref() != Some(&seen) => {
                     store.live_outputs().clone_progress(CloneProgress {
