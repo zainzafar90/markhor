@@ -67,6 +67,15 @@ pub fn retry_pending(conn: &Connection, now: i64) -> Result<Vec<Claim>, OpError>
     Ok(claims)
 }
 
+pub fn expire_if_overdue(conn: &Connection, run: ScheduleRunId, now: i64) -> Result<bool, OpError> {
+    let run =
+        run_by_id(conn, run.0)?.ok_or_else(|| OpError::not_found("pending run disappeared"))?;
+    let task = find_task(conn, run.task_id)?
+        .ok_or_else(|| OpError::not_found("pending task disappeared"))?;
+
+    expire_overdue(conn, &task, &run, now)
+}
+
 /* timer slots keep their catch-up deadline */
 fn expire_overdue(
     conn: &Connection,

@@ -110,3 +110,41 @@ async fn an_overdue_pending_resume_expires_as_missed_after_restart() {
 
     assert_eq!((fresh, stale), (1, 0));
 }
+
+#[tokio::test]
+async fn a_busy_run_past_its_catch_up_expires_while_the_server_runs() {
+    let (_dir, store, adapters, chat) = rig().await;
+    let mut request = body(chat, true);
+
+    request.schedule = markhor_contract::schedule_plan::Schedule::Once {
+        at: "2027-01-15T08:01".to_owned(),
+    };
+    request.catch_up_minutes = 1_440;
+    let task = request.task_id;
+
+    crate::schedule::ops::create_task(
+        &store,
+        adapters,
+        request,
+        markhor_contract::schedule_task::ScheduleCreator::Person,
+        NOW,
+    )
+    .await
+    .unwrap();
+    let (fresh, stale) = store
+        .write(move |tx| {
+            let claim = crate::schedule::claim::claim_manual(tx, task, NOW, uuid::Uuid::now_v7())?;
+            let run = claim.run.run_id;
+
+            tx.execute("UPDATE schedule_runs SET operation_id = NULL", [])?;
+
+            Ok((
+                expire_if_overdue(tx, run, NOW + 60)?,
+                expire_if_overdue(tx, run, NOW + 26 * 3600)?,
+            ))
+        })
+        .await
+        .unwrap();
+
+    assert_eq!((fresh, stale), (false, true));
+}

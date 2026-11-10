@@ -135,10 +135,18 @@ async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError>
         .is_err_and(|error| error.code() == markhor_contract::reply::ErrorCode::GitBusy)
     {
         let run = claim.run.run_id;
-
-        app.store
-            .write(move |tx| crate::schedule::pending::mark_folder_busy(tx, run))
+        let now = crate::schedule::timer::clock_now(app)?;
+        let expired = app
+            .store
+            .write(move |tx| {
+                crate::schedule::pending::mark_folder_busy(tx, run)?;
+                crate::schedule::pending::expire_if_overdue(tx, run, now)
+            })
             .await?;
+
+        if expired {
+            return Err(OpError::invalid("late catch-up expired"));
+        }
     }
 
     result
