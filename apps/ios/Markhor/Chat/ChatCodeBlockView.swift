@@ -43,7 +43,7 @@ final class ChatCodeBlockView: UIView {
     }
 
     func show(_ code: String) {
-        label.font = R4Font.mono(13 * ChatTextSize.current.factor, .regular, style: .footnote)
+        label.font = ChatCodeFont.current.font(13 * ChatTextSize.current.factor, style: .footnote)
 
         guard shown != code else {
             return

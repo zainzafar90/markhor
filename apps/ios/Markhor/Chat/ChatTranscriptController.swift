@@ -28,6 +28,12 @@ final class ChatTranscriptController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(restyle), name: ChatTextSize.didChange, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(restyle), name: ChatCodeFont.didChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refilter), name: ChatToolDisplay.didChange, object: nil
+        )
     }
 
     @objc private func restyle() {
@@ -35,6 +41,17 @@ final class ChatTranscriptController: UIViewController {
 
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
         dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
+    @objc private func refilter() {
+        var snapshot = dataSource.snapshot()
+
+        sync(&snapshot, to: visibleKeys)
+        dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
+    private var visibleKeys: [String] {
+        ChatToolDisplay.current.visible(viewModel.store.keys, row: viewModel.store.row)
     }
 
     override func viewDidLayoutSubviews() {
@@ -56,13 +73,13 @@ final class ChatTranscriptController: UIViewController {
         var snapshot = NSDiffableDataSourceSnapshot<Int, String>()
 
         snapshot.appendSections([0])
-        snapshot.appendItems(viewModel.store.keys, toSection: 0)
+        snapshot.appendItems(visibleKeys, toSection: 0)
         dataSource.apply(snapshot, animatingDifferences: false)
         scrollToBottom()
     }
 
     private func patch(prepended: Bool, updated: [String]) {
-        let keys = viewModel.store.keys
+        let keys = visibleKeys
         var snapshot = dataSource.snapshot()
 
         guard snapshot.numberOfSections > 0 else {

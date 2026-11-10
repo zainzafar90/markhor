@@ -6,9 +6,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import local.markhor.mobile.design.Appearance
+import local.markhor.mobile.design.CodeFont
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
+import local.markhor.mobile.design.ToolDisplay
 
 private const val FILE = "settings"
 
@@ -25,6 +27,8 @@ class MarkhorSettings(context: Context) {
             putString("roundness", next.roundness.name)
             putBoolean("haptics", next.haptics)
             putString("textSize", next.textSize.name)
+            putString("codeFont", next.codeFont.name)
+            putString("toolDisplay", next.toolDisplay.name)
         }
     }
 
@@ -33,6 +37,8 @@ class MarkhorSettings(context: Context) {
         roundness = choice(prefs.getString("roundness", null), Roundness.Soft),
         haptics = prefs.getBoolean("haptics", true),
         textSize = choice(prefs.getString("textSize", null), TextSize.Standard),
+        codeFont = choice(prefs.getString("codeFont", null), CodeFont.System),
+        toolDisplay = choice(prefs.getString("toolDisplay", null), ToolDisplay.ShowAll),
     )
 }
 
