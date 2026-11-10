@@ -10,7 +10,6 @@ import type { AgentControls } from "../contract/agent/agent-controls-contract.ts
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { ChatGroupContext } from "../chat-group/chat-group-context.tsx";
 import { ChatGroupStrip } from "../chat-group/chat-group-strip.tsx";
 import { useChatGroup } from "../chat-group/use-chat-group.ts";
@@ -34,7 +33,7 @@ import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
 import { listEnter } from "./list/composer-list-keys.ts";
 import { usePasteToFocus } from "./paste/composer-paste-focus.ts";
-import { composerPlaceholder } from "./composer-placeholder.ts";
+import { useComposerPlaceholder } from "./keys/use-composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { useMentionDrop } from "./mention/use-mention-drop.ts";
 import { ComposerNotices } from "./notices/composer-notices.tsx";
@@ -59,6 +58,11 @@ export function Composer(props: {
   const activeRunId = useActiveRunId(props.store);
   const pending = usePendingApprovals(props.store);
   const desktop = useDrawerScope() === null;
+  const placeholder = useComposerPlaceholder({
+    declining: pending.length > 0,
+    running: activeRunId !== null,
+    harness: props.harness,
+  });
   const inputId = useId();
   const form = useRef<HTMLFormElement>(null);
   const draft = useComposerText(props.conversationId);
@@ -150,11 +154,7 @@ export function Composer(props: {
           inputRef={input}
           draft={draft}
           menu={menu}
-          placeholder={composerPlaceholder({
-            declining: pending.length > 0,
-            running: activeRunId !== null,
-            agent: props.harness ? HARNESS_LABEL[props.harness] : "the agent",
-          })}
+          placeholder={placeholder}
           onPaste={intake.onPaste}
           onKeyDown={(event) => {
             intake.onKeyDown(event);
