@@ -15,6 +15,7 @@ import local.markhor.mobile.core.Suggestions
 import local.markhor.mobile.core.ChatSettingsView
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ModelsView
+import local.markhor.mobile.core.OptionsChange
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SendResolution
 import local.markhor.mobile.core.SendReceipt
@@ -54,6 +55,9 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     suspend fun models(agent: AgentKind): Result<ModelsView> = guard("models") { handle.models(agent) }
 
     suspend fun apply(change: SettingsChange): Result<ChatSettingsView> = guard("apply settings") { handle.applySettings(change) }
+
+    suspend fun applyOptions(change: OptionsChange): Result<ChatSettingsView> =
+        guard("apply agent options") { handle.applyAgentOptions(change) }
 
     suspend fun switchAgent(agent: AgentKind, model: String?): Result<SwitchedAgent> =
         guard("switch agent") { handle.switchAgent(agent, model) }

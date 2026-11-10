@@ -25,6 +25,8 @@ enum ChatSettingsSelfTest {
             permission: .ask,
             permissionOptions: [],
             plan: false,
+            fastMode: nil,
+            thinking: nil,
             revision: 1,
             canChange: true
         )

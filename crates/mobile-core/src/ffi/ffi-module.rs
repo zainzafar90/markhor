@@ -34,6 +34,8 @@ pub mod ffi_records_composer;
 pub mod ffi_records_inbox;
 #[path = "ffi-records-newchat.rs"]
 pub mod ffi_records_newchat;
+#[path = "ffi-records-options.rs"]
+pub mod ffi_records_options;
 #[path = "ffi-records-resume.rs"]
 pub mod ffi_records_resume;
 #[path = "ffi-records-settings.rs"]
