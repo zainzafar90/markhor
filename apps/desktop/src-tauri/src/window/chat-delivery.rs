@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use tauri::{AppHandle, Manager, WebviewWindow};
 
-use crate::shell::state::Shell;
+use crate::shell::state::{Inner, Shell};
 use crate::window::main::{report, shows_server, windows};
 
 /* labels of windows between load start and finish */
@@ -21,6 +21,20 @@ impl Loading {
     pub fn is_loading(&self, label: &str) -> bool {
         self.0.contains(label)
     }
+}
+
+/* the newest link wins: the older one is dropped */
+pub fn hold_chat(inner: &mut Inner, id: String) {
+    hold_latest(&mut inner.pending_chat, &mut inner.pending_prompt, id);
+}
+
+pub fn hold_prompt(inner: &mut Inner, prompt: String) {
+    hold_latest(&mut inner.pending_prompt, &mut inner.pending_chat, prompt);
+}
+
+fn hold_latest(slot: &mut Option<String>, other: &mut Option<String>, value: String) {
+    *other = None;
+    *slot = Some(value);
 }
 
 pub fn page_started(app: &AppHandle, label: &str) {
@@ -83,6 +97,18 @@ pub fn page_finished(app: &AppHandle, window: &WebviewWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_newest_held_link_replaces_the_other_kind() {
+        let (mut chat, mut prompt) = (None, None);
+
+        hold_latest(&mut prompt, &mut chat, "fix it".to_owned());
+        hold_latest(&mut chat, &mut prompt, "chat-1".to_owned());
+        assert_eq!((chat.as_deref(), prompt.as_deref()), (Some("chat-1"), None));
+
+        hold_latest(&mut prompt, &mut chat, "later".to_owned());
+        assert_eq!((chat.as_deref(), prompt.as_deref()), (None, Some("later")));
+    }
 
     #[test]
     fn a_window_is_loading_until_it_finishes() {

@@ -3,7 +3,7 @@ use tauri::{AppHandle, Manager, WebviewUrl};
 
 use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
-use crate::window::chat_delivery::{is_loading, server_window};
+use crate::window::chat_delivery::{hold_chat, is_loading, server_window};
 use crate::window::main::{focus, focus_or_open, local_page, open_window, report, windows};
 
 const ZOOM_STEP: f64 = 0.1;
@@ -20,7 +20,7 @@ pub fn open_chat(app: &AppHandle, id: ConversationId) {
 
     match server_window(app) {
         Some(window) if is_loading(app, window.label()) => {
-            shell.lock().pending_chat = Some(id);
+            hold_chat(&mut shell.lock(), id);
             focus(&window);
         }
         Some(window) => {
@@ -30,7 +30,7 @@ pub fn open_chat(app: &AppHandle, id: ConversationId) {
             report(&window, "open chat", opened);
         }
         None => {
-            shell.lock().pending_chat = Some(id.to_owned());
+            hold_chat(&mut shell.lock(), id.to_owned());
 
             if let Err(error) = focus_or_open(app) {
                 log::warn!("cannot open chat {id}: {error}");
