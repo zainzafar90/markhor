@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { SettingsTextField } from "../page/settings-text-field.tsx";
+import { UpdatesRow } from "./updates-row.tsx";
 import { useDesktopPrefs } from "./use-desktop-prefs.ts";
 
 export function DesktopSection(): ReactElement {
@@ -63,6 +64,7 @@ export function DesktopSection(): ReactElement {
           onChange={(spellcheck) => change({ spellcheck })}
         />
       </SettingsRow>
+      <UpdatesRow />
       {problem !== null && <SettingsProblem>{problem}</SettingsProblem>}
     </SettingsGroup>
   );

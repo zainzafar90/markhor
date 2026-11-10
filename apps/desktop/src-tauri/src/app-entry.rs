@@ -143,6 +143,16 @@ mod tray {
 }
 
 #[cfg(desktop)]
+mod updates {
+    #[path = "updater-commands.rs"]
+    pub mod commands;
+    #[path = "updater-config.rs"]
+    pub mod config;
+    #[path = "updater-state.rs"]
+    pub mod state;
+}
+
+#[cfg(desktop)]
 mod window {
     #[path = "window-actions.rs"]
     pub mod actions;

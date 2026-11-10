@@ -23,6 +23,7 @@ use crate::speech::commands as dictation;
 use crate::speech::session::Speech;
 use crate::tracker::run::Tracker;
 use crate::tray::menu::build_tray;
+use crate::updates::commands::{self as updater, UpdaterHandle};
 use crate::window::actions::{open_chat, wake_pages};
 use crate::window::commands;
 use crate::window::editor;
@@ -69,6 +70,13 @@ pub fn open_link(app: &AppHandle, link: &str) {
     }
 }
 
+async fn launch_updates(app: AppHandle) {
+    let handle = app.state::<UpdaterHandle>();
+    let shell = app.state::<Shell>();
+
+    updater::launch_check(app.clone(), &handle, &shell).await;
+}
+
 fn setup(app: &AppHandle) -> Result<(), String> {
     if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         println!("setup_epoch_ms={}", epoch_ms());
@@ -93,6 +101,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
 
     app.manage(Shell::new(path.clone(), client, tracker));
     app.manage(Speech::default());
+    app.manage(UpdaterHandle::default());
     app.manage(SpeechOut::default());
     build_tray(app).map_err(|error| format!("cannot add the menu bar item: {error}"))?;
     setup_notices(app);
@@ -120,6 +129,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
     }
 
     tauri::async_runtime::spawn(connect(app.clone()));
+    tauri::async_runtime::spawn(launch_updates(app.clone()));
     run_probe_actions(app);
 
     Ok(())
@@ -135,6 +145,7 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(log_plugin())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::new()
@@ -171,7 +182,11 @@ pub fn run() -> tauri::Result<()> {
             shortcuts::shell_shortcuts_write,
             shortcuts::shell_shortcuts_hydrate,
             prefs::desktop_prefs_read,
-            prefs::desktop_prefs_write
+            prefs::desktop_prefs_write,
+            updater::updater_state,
+            updater::updater_check,
+            updater::updater_install,
+            updater::updater_restart
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;
