@@ -47,8 +47,10 @@ impl Memo {
         id
     }
 
-    pub fn forget_project(&mut self) {
-        self.project = None;
+    /* a newer request's id stays held */
+    pub fn forget_project(&mut self, key: &str, id: ProjectId) {
+        self.project
+            .take_if(|(held, held_id)| held == key && *held_id == id);
     }
 
     pub fn forget(&mut self) {
@@ -71,5 +73,25 @@ impl Memo {
 
     pub fn take_model_note(&mut self, chat: &str) -> Option<ModelOutcome> {
         self.model_notes.remove(chat)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settling_an_older_request_keeps_the_newer_id() {
+        let mut memo = Memo::default();
+        let first = memo.project_id_for("clone|a");
+        let second = memo.project_id_for("clone|b");
+
+        memo.forget_project("clone|a", first);
+
+        assert_eq!(memo.project_id_for("clone|b"), second);
+
+        memo.forget_project("clone|b", second);
+
+        assert_ne!(memo.project_id_for("clone|b"), second);
     }
 }
