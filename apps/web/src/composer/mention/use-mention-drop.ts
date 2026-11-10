@@ -1,6 +1,7 @@
 import { useState, type DragEvent } from "react";
 
 import { insertIntoComposer } from "../composer-insert.ts";
+import { carriesChat, droppedChatSnippet } from "../chat/chat-drag.ts";
 import { carriesMention, mentionSnippet } from "./mention-drag.ts";
 
 type Drop = {
@@ -19,7 +20,7 @@ export function useMentionDrop(
     dragging: over || files.dragging,
     drop: {
       onDragOver(event) {
-        if (carriesMention(event.dataTransfer)) {
+        if (carriesMention(event.dataTransfer) || carriesChat(event.dataTransfer)) {
           event.preventDefault();
           setOver(true);
           return;
@@ -37,7 +38,9 @@ export function useMentionDrop(
         files.drop.onDragLeave(event);
       },
       onDrop(event) {
-        const snippet = mentionSnippet(event.dataTransfer);
+        const snippet =
+          mentionSnippet(event.dataTransfer) ??
+          droppedChatSnippet(event.dataTransfer, window.location.href);
 
         setOver(false);
 
