@@ -57,17 +57,19 @@
 
 .mention-chips {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-1) var(--space-3) 0;
+  overflow-x: auto;
   list-style: none;
+  scrollbar-width: none;
 }
 
 .mention-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  flex: none;
   max-width: 220px;
   padding: 1px var(--space-1) 1px var(--space-2);
   border: var(--hairline) solid var(--border);
