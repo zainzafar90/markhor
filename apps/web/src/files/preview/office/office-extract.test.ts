@@ -5,7 +5,7 @@ import { strToU8, zipSync } from "fflate";
 
 import { extractOffice } from "./office-extract.ts";
 import { officeKind } from "./office-kind.ts";
-import { decodeEntities } from "./office-xml.ts";
+import { decodeEntities, elements } from "./office-xml.ts";
 import { OFFICE_LIMITS, OfficeError, safeEntryName, unzipWanted } from "./office-zip.ts";
 
 function zip(entries: Record<string, string>): Uint8Array {
@@ -133,4 +133,38 @@ test("kinds come from the extension", () => {
 
 test("entities decode without producing markup", () => {
   assert.equal(decodeEntities("a &#65;&#x42; &amp;lt; &bogus; &#0;"), "a AB &lt; &bogus; ");
+});
+
+test("a zip bomb is refused before its output is produced", () => {
+  const bomb = zipSync({ "word/document.xml": new Uint8Array(200 * 1024 * 1024) }, { level: 9 });
+  const started = performance.now();
+
+  assert.ok(bomb.length < OFFICE_LIMITS.fileBytes);
+  assert.throws(() => unzipWanted(bomb, () => true), /more than the preview limit/);
+  assert.ok(performance.now() - started < 1000);
+});
+
+test("a bomb with a forged small size stops at the real output limit", () => {
+  const bomb = zipSync({ "word/document.xml": new Uint8Array(64 * 1024 * 1024) }, { level: 9 });
+  const view = new DataView(bomb.buffer, bomb.byteOffset, bomb.byteLength);
+
+  for (let at = 0; at + 28 < bomb.length; at += 1) {
+    if (view.getUint32(at, true) === 0x02014b50) {
+      view.setUint32(at + 24, 10, true);
+    }
+    if (view.getUint32(at, true) === 0x04034b50) {
+      view.setUint32(at + 22, 10, true);
+    }
+  }
+
+  assert.throws(() => unzipWanted(bomb, () => true), /more than the preview limit/);
+});
+
+test("unmatched opening tags scan in linear time", () => {
+  const xml = "<w:p ".repeat(100_000) + '<w:p a="1">' + "<w:p>".repeat(100_000);
+  const started = performance.now();
+
+  assert.deepEqual(elements(xml, "w:p"), []);
+  assert.ok(performance.now() - started < 500);
+  assert.deepEqual(elements("<w:p><w:p/><w:pPr/>", "w:p"), [{ attrs: "", inner: "" }]);
 });
