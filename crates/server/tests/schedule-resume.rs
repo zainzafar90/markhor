@@ -6,8 +6,8 @@ use markhor_adapter_fake::{Barriers, FakeAdapter};
 use markhor_contract::command::CommandStatus;
 
 use support::flow::{create_conversation, send_new, wait_status};
-use support::schedule::{move_clock, task, wait_state};
-use support::schedule_resume::{HOUR, limited_chat, offer, resume};
+use support::schedule::{move_clock, now_unix, task, wait_state};
+use support::schedule_resume::{HOUR, full_window, limited_chat, offer, resume};
 use support::server::TestServer;
 
 const TASK: &str = "01920000-0000-7000-8000-00000000d003";
@@ -87,5 +87,24 @@ async fn a_resume_for_a_run_that_is_no_longer_the_last_is_refused() {
         resume(&client, chat, TASK, &found["run_id"]).await.status,
         409
     );
+    server.stop();
+}
+
+#[tokio::test]
+async fn a_waiting_resume_stays_offered_after_the_reset_passes() {
+    let dir = tempfile::tempdir().unwrap();
+    let barriers = Barriers::new();
+    let (server, chat) = limited_chat(dir.path(), &barriers).await;
+    let client = server.client();
+    let found = offer(&client, chat).await;
+
+    resume(&client, chat, TASK, &found["run_id"]).await;
+    server.stop();
+    full_window(dir.path(), now_unix(&barriers) - 10);
+
+    let server = TestServer::start(dir.path(), FakeAdapter::new(barriers.clone()));
+    let again = offer(&server.client(), chat).await;
+
+    assert_eq!(again["armed"]["task_id"], TASK, "{again}");
     server.stop();
 }
