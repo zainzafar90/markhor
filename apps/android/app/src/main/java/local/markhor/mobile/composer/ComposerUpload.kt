@@ -3,6 +3,7 @@ package local.markhor.mobile.composer
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,26 +35,35 @@ fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(mode
 
 /* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: CoroutineScope) {
-    val resolver = context.contentResolver
-    val picked = displayName(context, uri)
-    val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
-    val item = Staged(nextLocalId(), picked, null)
-
     val send = target.bind?.invoke() ?: target.upload
 
-    target.stage(item)
     uploadScope(target, scope).launch {
-        val result = withContext(Dispatchers.IO) {
-            copyToCache(context, uri).mapCatching { file -> withThumbnail(shrunk(context, file, picked, pickedMime)) }
-        }
-            .fold(
+        val info = withContext(Dispatchers.IO) { pickedInfo(context, uri) }
+        val item = Staged(nextLocalId(), info.getOrNull()?.name ?: "attachment", null)
+
+        target.stage(item)
+
+        val result = info.fold(
+            { picked -> withContext(Dispatchers.IO) { prepared(context, uri, picked) }.fold(
                 { ready -> send(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
                 { Result.failure(it) },
-            )
+            ) },
+            { Result.failure(it) },
+        )
 
         target.finish(item.localId, result)
     }
 }
+
+private fun prepared(context: Context, uri: Uri, picked: Picked): Result<Ready> =
+    copyToCache(context, uri).mapCatching { file ->
+        try {
+            withThumbnail(shrunk(context, file, picked.name, picked.mime))
+        } catch (error: Exception) {
+            file.delete()
+            throw error
+        }
+    }
 
 private class Ready(val file: File, val name: String, val mime: String, val thumbnail: ByteArray? = null)
 
@@ -87,18 +97,33 @@ fun sweepUploadTemps(dir: File) {
 
 private fun copyToCache(context: Context, uri: Uri): Result<File> = try {
     val file = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)
-    val input = context.contentResolver.openInputStream(uri) ?: throw IOException("unreadable")
+    val input = context.contentResolver.openInputStream(uri)
 
-    input.use { source -> file.outputStream().use { source.copyTo(it) } }
-    Result.success(file)
+    if (input == null) {
+        file.delete()
+        Result.failure(IOException("unreadable"))
+    } else {
+        copyBounded(input, file)
+    }
 } catch (error: IOException) {
     Result.failure(error)
 } catch (error: SecurityException) {
     Result.failure(error)
 }
 
-private fun displayName(context: Context, uri: Uri): String {
-    val cursor = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+private class Picked(val name: String, val mime: String)
 
-    return cursor?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "attachment"
+/* provider errors become an attachment failure */
+private fun pickedInfo(context: Context, uri: Uri): Result<Picked> = try {
+    val resolver = context.contentResolver
+    val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "attachment"
+
+    Result.success(Picked(name, resolver.getType(uri) ?: "application/octet-stream"))
+} catch (error: SecurityException) {
+    Log.w("ComposerUpload", "provider refused ${uri.scheme}://${uri.authority}", error)
+    Result.failure(error)
+} catch (error: RuntimeException) {
+    Log.w("ComposerUpload", "provider failed ${uri.scheme}://${uri.authority}", error)
+    Result.failure(error)
 }

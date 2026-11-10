@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
             listOfNotNull(IntentCompat.getParcelableExtra(shared, Intent.EXTRA_STREAM, Uri::class.java))
         }
 
-        sharedPrefill(shared.action, shared.getStringExtra(Intent.EXTRA_TEXT), uris.map { it.toString() })
+        sharedPrefill(shared.action, shared.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(), uris.map { it.toString() })
             ?.let { model.newChatRequests.request(it) }
         shared.action = null
     }
