@@ -85,6 +85,12 @@ impl ChatCtx {
             self.lock().live.resumes.forget(key);
         }
 
+        self.session
+            .new_chat
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .note_file(chat, id);
+
         let key = id.to_string();
 
         self.lock().live.staged.insert(

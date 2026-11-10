@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.composer.Staged
+import local.markhor.mobile.composer.nextLocalId
 
 /* files added before the first message; they live in the made chat */
 class NewChatFiles {
@@ -43,6 +44,16 @@ class NewChatFiles {
         staged.clear()
 
         return chat
+    }
+
+    /* chips return for ids a failed send held */
+    fun restore(ids: List<String>) {
+        if (readyIds == ids) {
+            return
+        }
+
+        staged.clear()
+        ids.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
     }
 
     fun remove(item: Staged) {

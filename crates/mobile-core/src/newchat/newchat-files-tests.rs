@@ -1,3 +1,5 @@
+use markhor_contract::ids::{AttachmentId, ConversationId};
+
 use crate::ffi::ffi_records::AgentKind;
 use crate::newchat::newchat_create::NewChat;
 use crate::newchat::newchat_kit::{accepted, created, rig, settle};
@@ -17,6 +19,13 @@ fn sent(text: &str, project: &str) -> NewChat {
         vec![FILE.into()],
     )
     .unwrap()
+}
+
+fn uploaded(rig: &crate::newchat::newchat_kit::Rig, chat: &str, file: &str) {
+    let chat = ConversationId(chat.parse().unwrap());
+    let file = AttachmentId(file.parse().unwrap());
+
+    rig.session.new_chat.lock().unwrap().note_file(chat, file);
 }
 
 fn answers() -> crate::newchat::newchat_kit::Rig {
@@ -50,6 +59,9 @@ async fn files_and_the_first_message_go_to_one_chat() {
         .new_chat_for_files(files_input(PROJECT))
         .await
         .unwrap();
+
+    uploaded(&rig, &chat, FILE);
+
     let id = rig
         .session
         .create_chat(sent("look at this", PROJECT))
@@ -79,5 +91,40 @@ async fn files_without_a_matching_chat_are_refused_before_anything_is_sent() {
         .unwrap();
 
     assert!(rig.session.create_chat(sent("hi", other)).await.is_err());
+    assert!(rig.commands().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn files_from_an_earlier_scope_are_refused_before_anything_is_sent() {
+    let rig = answers();
+    let other = "01920000-0000-7000-8000-000000001002";
+    let second = "01920000-0000-7000-8000-00000000f002";
+    let first_chat = rig
+        .session
+        .new_chat_for_files(files_input(PROJECT))
+        .await
+        .unwrap();
+
+    uploaded(&rig, &first_chat, FILE);
+
+    let chat = rig
+        .session
+        .new_chat_for_files(files_input(other))
+        .await
+        .unwrap();
+
+    uploaded(&rig, &chat, second);
+
+    let both = NewChat::parse(
+        Some(other.into()),
+        AgentKind::Codex,
+        "hi".into(),
+        vec![FILE.into(), second.into()],
+    )
+    .unwrap();
+    let creates = rig.creates().len();
+
+    assert!(rig.session.create_chat(both).await.is_err());
+    assert_eq!(rig.creates().len(), creates);
     assert!(rig.commands().is_empty());
 }

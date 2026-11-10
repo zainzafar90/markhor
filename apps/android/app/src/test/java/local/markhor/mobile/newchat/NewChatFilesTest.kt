@@ -54,4 +54,46 @@ class NewChatFilesTest {
         assertTrue(files.readyIds.isEmpty())
         assertNull(files.takeHome())
     }
+
+    @Test
+    fun aFailedSendReturnsItsFilesAsReadyChipsOnce() {
+        val files = NewChatFiles()
+
+        files.restore(listOf("f1", "f2"))
+        files.restore(listOf("f1", "f2"))
+
+        assertEquals(listOf("f1", "f2"), files.readyIds)
+        assertEquals(2, files.staged.size)
+    }
+
+    @Test
+    fun aRestoredStartCarriesItsFilesToTheNextSend() {
+        val state = NewChatState()
+
+        state.loaded(emptyList(), local.markhor.mobile.servers.ServerBinding("mac", null), listOf(local.markhor.mobile.core.AgentOption(local.markhor.mobile.core.AgentKind.CLAUDE, true)))
+        state.restore(StartInput("mac", null, local.markhor.mobile.core.AgentKind.CLAUDE, "", attachments = listOf("f1")))
+
+        assertEquals(listOf("f1"), state.input()?.attachments)
+    }
+
+    @Test
+    fun aResumedStartKeepsItsSavedFiles() {
+        val starter = NewChatStarter(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)) {}
+        val saved = local.markhor.mobile.core.ResumedNewChat("c", "hi", "p", local.markhor.mobile.core.AgentKind.CLAUDE, listOf("f1"), null, null, null)
+
+        resumeStart(starter, saved, "s") { kotlinx.coroutines.CompletableDeferred<Result<String>>().await() }
+
+        assertEquals(listOf("f1"), starter.phase.value.input?.attachments)
+    }
+
+    @Test
+    fun aNewChatUploadRunsInTheScopeThatOutlivesTheForm() {
+        val form = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        val sheet = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        val plain = local.markhor.mobile.composer.UploadTarget({}, { _, _ -> }, { _, _, _, _ -> Result.success("") })
+        val outliving = local.markhor.mobile.composer.UploadTarget({}, { _, _ -> }, { _, _, _, _ -> Result.success("") }, sheet)
+
+        assertEquals(form, local.markhor.mobile.composer.uploadScope(plain, form))
+        assertEquals(sheet, local.markhor.mobile.composer.uploadScope(outliving, form))
+    }
 }

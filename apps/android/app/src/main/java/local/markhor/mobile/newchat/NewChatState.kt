@@ -87,6 +87,7 @@ class NewChatState {
         agent = input.agent
         acpAgent = input.acpAgent
         text = input.text
+        files.restore(input.attachments)
         picks.recover(input.model, input.base, modelsScope, branchesScope)
     }
 

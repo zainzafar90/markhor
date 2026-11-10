@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use markhor_contract::ids::{CommandId, ConversationId, ProjectId};
+use markhor_contract::ids::{AttachmentId, CommandId, ConversationId, ProjectId};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ModelOutcome {
@@ -13,6 +13,7 @@ pub enum ModelOutcome {
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
     staged: Option<(String, ConversationId)>,
+    staged_files: Vec<AttachmentId>,
     project: Option<(String, ProjectId)>,
     base_note: Option<(String, String)>,
     model_notes: HashMap<String, ModelOutcome>,
@@ -42,12 +43,26 @@ impl Memo {
         let chat = ConversationId::new_v7();
 
         self.staged = Some((scope.to_owned(), chat));
+        self.staged_files.clear();
 
         chat
     }
 
     pub fn clear_staged(&mut self, chat: ConversationId) {
-        self.staged.take_if(|(_, held)| *held == chat);
+        if self.staged.take_if(|(_, held)| *held == chat).is_some() {
+            self.staged_files.clear();
+        }
+    }
+
+    /* only the staged chat's own uploads count */
+    pub fn note_file(&mut self, chat: ConversationId, file: AttachmentId) {
+        if self.staged.as_ref().is_some_and(|(_, held)| *held == chat) {
+            self.staged_files.push(file);
+        }
+    }
+
+    pub fn owns_files(&self, files: &[AttachmentId]) -> bool {
+        files.iter().all(|file| self.staged_files.contains(file))
     }
 
     pub fn has_staged(&self) -> bool {
@@ -99,6 +114,7 @@ impl Memo {
     pub fn forget(&mut self) {
         self.held = None;
         self.staged = None;
+        self.staged_files.clear();
     }
 
     pub fn note_base(&mut self, chat: &str, reason: String) {
