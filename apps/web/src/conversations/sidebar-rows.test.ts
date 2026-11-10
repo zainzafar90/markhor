@@ -75,3 +75,8 @@ test("a paused chat reads the same word as the desktop status ring", () => {
   assert.equal(pausedWord("completed"), STATUS_WORD.stopped);
   assert.equal(pausedWord("failed"), STATUS_WORD.failed);
 });
+
+test("a longer window keeps old chats active", () => {
+  assert.equal(isSettled(row({}), NOW, SETTLED_AFTER_MS * 2), false);
+  assert.equal(isSettled(row({}), NOW, SETTLED_AFTER_MS / 2), true);
+});

@@ -75,8 +75,9 @@ export function regroupedItems(
   grouping: Exclude<ChatGrouping, "project">,
   now: number,
   compare: RowCompare,
+  settleAfter: number,
 ): SidebarItem[] {
-  const parts = split(allChatRows(groups), now, compare);
+  const parts = split(allChatRows(groups), now, compare, settleAfter);
   const tail = tailItems({ ...groups, elsewhere: { active: [], snoozed: [] } }, folds);
 
   return [

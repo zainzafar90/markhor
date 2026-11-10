@@ -115,3 +115,11 @@ a.button {
 .archived-item .form-error {
   flex-basis: 100%;
 }
+
+.archived-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
