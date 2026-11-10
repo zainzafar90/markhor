@@ -1,24 +1,33 @@
 use markhor_contract::harness::Harness;
 use markhor_contract::reconcile::Reconciled;
 
-use crate::op_error::OpError;
 use crate::run::record::RunScope;
-use crate::secrets::mask_fields::{agent_secrets, mask_clipped};
+use crate::run::recovery_secrets::RecoverySecrets;
+use crate::secrets::mask_fields::mask_clipped;
 use crate::secrets::mask_stream::SecretMask;
 use crate::store::handle::Store;
 
-/* recovered text never shows a project secret */
+const HIDDEN: &str = "details hidden: the project secrets could not be read";
+
+/* recovered strings never show a project secret */
 pub fn mask_answer(answer: Reconciled, mask: &SecretMask) -> Reconciled {
+    let clip = |text: String| masked(mask, text);
+
     match answer {
+        Reconciled::NotStarted { evidence } => Reconciled::NotStarted {
+            evidence: clip(evidence),
+        },
         Reconciled::Completed { evidence, text } => Reconciled::Completed {
-            evidence,
-            text: text.map(|text| masked(mask, text)),
+            evidence: clip(evidence),
+            text: text.map(clip),
         },
         Reconciled::Interrupted { evidence, text } => Reconciled::Interrupted {
-            evidence,
-            text: text.map(|text| masked(mask, text)),
+            evidence: clip(evidence),
+            text: text.map(clip),
         },
-        other => other,
+        Reconciled::Unknown { reason } => Reconciled::Unknown {
+            reason: clip(reason),
+        },
     }
 }
 
@@ -28,65 +37,56 @@ fn masked(mask: &SecretMask, mut text: String) -> String {
     text
 }
 
-/* lookup failed: the text is dropped, not shown */
-pub async fn mask_recovered(
-    store: &Store,
+/* no mask: every recovered string is replaced */
+pub fn mask_or_hide(
     scope: &RunScope,
-    harness: Harness,
     answer: Reconciled,
+    mask: Result<SecretMask, String>,
 ) -> Reconciled {
-    if !has_text(&answer) {
-        return answer;
-    }
-
-    match secrets_of(store, scope, harness).await {
+    match mask {
         Ok(mask) => mask_answer(answer, &mask),
         Err(error) => {
-            tracing::error!(run_id = %scope.run_id, %error, "secret lookup failed; recovered text dropped");
+            tracing::error!(run_id = %scope.run_id, %error, "secret lookup failed; recovered details hidden");
 
-            without_text(answer)
+            hidden_answer(answer)
         }
     }
 }
 
-fn without_text(answer: Reconciled) -> Reconciled {
+pub fn hidden_answer(answer: Reconciled) -> Reconciled {
+    let evidence = HIDDEN.to_owned();
+
     match answer {
-        Reconciled::Completed { evidence, .. } => Reconciled::Completed {
+        Reconciled::NotStarted { .. } => Reconciled::NotStarted { evidence },
+        Reconciled::Completed { .. } => Reconciled::Completed {
             evidence,
             text: None,
         },
-        Reconciled::Interrupted { evidence, .. } => Reconciled::Interrupted {
+        Reconciled::Interrupted { .. } => Reconciled::Interrupted {
             evidence,
             text: None,
         },
-        other => other,
+        Reconciled::Unknown { .. } => Reconciled::Unknown { reason: evidence },
     }
 }
 
-fn has_text(answer: &Reconciled) -> bool {
-    matches!(
-        answer,
-        Reconciled::Completed { text: Some(_), .. } | Reconciled::Interrupted { text: Some(_), .. }
-    )
-}
-
-async fn secrets_of(
+pub async fn recovery_mask(
     store: &Store,
     scope: &RunScope,
     harness: Harness,
-) -> Result<SecretMask, OpError> {
-    use crate::secrets::project_env::project_env;
-
+    secrets: &RecoverySecrets,
+) -> Result<SecretMask, String> {
     let id = scope.conversation_id;
     let folder = store
         .read(move |conn| crate::conversation::folder::chat_folder(conn, id))
-        .await?;
+        .await
+        .map_err(|error| error.to_string())?;
 
     match folder.project {
         Some((_, root))
             if matches!(harness, Harness::Claude | Harness::Codex | Harness::Cursor) =>
         {
-            Ok(agent_secrets(project_env(&root).await?.hidden()))
+            secrets.of(&root).await
         }
         _ => Ok(SecretMask::default()),
     }

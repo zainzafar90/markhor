@@ -7,8 +7,9 @@ use tokio::sync::Notify;
 
 use crate::dispatch::recovering::Recovering;
 use crate::run::reconcile_apply::apply_reconciled;
-use crate::run::reconcile_mask::mask_recovered;
+use crate::run::reconcile_mask::{mask_or_hide, recovery_mask};
 use crate::run::reconcile_pending::PendingReconcile;
+use crate::run::recovery_secrets::RecoverySecrets;
 use crate::store::handle::Store;
 
 pub const RECONCILE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -27,13 +28,23 @@ pub struct Asked {
 
 /* boot step 3: read-only questions, never a resend */
 pub async fn reconcile_all(ctx: Reconciler, asked: Vec<Asked>) {
-    futures::future::join_all(asked.into_iter().map(|asked| reconcile_one(&ctx, asked))).await;
+    let secrets = RecoverySecrets::projects(ctx.timeout);
+
+    futures::future::join_all(
+        asked
+            .into_iter()
+            .map(|asked| reconcile_one(&ctx, &secrets, asked)),
+    )
+    .await;
 }
 
-async fn reconcile_one(ctx: &Reconciler, asked: Asked) {
+async fn reconcile_one(ctx: &Reconciler, secrets: &RecoverySecrets, asked: Asked) {
     let scope = asked.pending.scope;
-    let answer = ask(asked.adapter, asked.pending.request, ctx.timeout).await;
-    let answer = mask_recovered(&ctx.store, &scope, asked.pending.harness, answer).await;
+    let (answer, mask) = tokio::join!(
+        ask(asked.adapter, asked.pending.request, ctx.timeout),
+        recovery_mask(&ctx.store, &scope, asked.pending.harness, secrets)
+    );
+    let answer = mask_or_hide(&scope, answer, mask);
 
     tracing::info!(
         run_id = %scope.run_id,
