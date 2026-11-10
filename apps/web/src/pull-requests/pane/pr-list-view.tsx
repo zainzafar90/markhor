@@ -12,11 +12,13 @@ import {
 import { PaneHeader } from "../../shell/pane-header.tsx";
 import { PrProjectDetail } from "./pr-project-detail.tsx";
 import { readFailureText } from "./pr-failure-text.ts";
-import { PrListRowView } from "./pr-list-row.tsx";
+import { PrListGroups } from "./pr-list-row.tsx";
 import { NO_PR_FILTER, type PrListFilter } from "../../contract/git/pull-request-list-contract.ts";
 import { prListKey } from "../../environments/env-query-keys.ts";
 import { PrFilterBar } from "./filter/pr-filter-bar.tsx";
 import { cachedRows, filterActive, seenLabels } from "./filter/pr-filter-model.ts";
+import { listGroups } from "./filter/pr-review-group.ts";
+import { useGroupByReview } from "./filter/use-group-by-review.ts";
 import { PrRowFilterBar } from "./filter/pr-row-filter-bar.tsx";
 import {
   applyRowFilter,
@@ -26,7 +28,7 @@ import {
   type PrRowFilter,
 } from "./filter/pr-row-filter.ts";
 import { prListQuery, refreshList, type PrListLoad } from "./pr-queries.ts";
-import { filterRows, groupRows, GROUP_LABELS } from "./pr-rows.ts";
+import { filterRows } from "./pr-rows.ts";
 import { stackFor } from "./stack/pr-stack.ts";
 import "../../styles/pr.css";
 import "../../styles/pr-list.css";
@@ -52,12 +54,13 @@ function List(
   const [filter, setFilter] = useState("");
   const [listFilter, setListFilter] = useState<PrListFilter>(NO_PR_FILTER);
   const [rowFilter, setRowFilter] = useState<PrRowFilter>(NO_ROW_FILTER);
+  const [byReview, setByReview] = useGroupByReview();
   const [selected, setSelected] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const query = useInfiniteQuery(prListQuery(session, props.projectId, listFilter));
   const pages = query.data?.pages ?? [];
   const rows = pages.flatMap((page) => (page.kind === "ok" ? page.list.rows : []));
-  const groups = groupRows(filterRows(applyRowFilter(rows, rowFilter), filter));
+  const groups = listGroups(filterRows(applyRowFilter(rows, rowFilter), filter), byReview);
   const failed = failedPage(pages);
   const known = cachedRows(
     client.getQueriesData({ queryKey: prListKey(session.environment.key, props.projectId) }),
@@ -97,7 +100,13 @@ function List(
             {refreshing ? "Refreshing…" : "Refresh"}
           </button>
         </div>
-        <PrFilterBar filter={listFilter} labels={labels} onChange={setListFilter} />
+        <PrFilterBar
+          filter={listFilter}
+          labels={labels}
+          grouped={byReview}
+          onChange={setListFilter}
+          onGroupedChange={setByReview}
+        />
         <PrRowFilterBar filter={rowFilter} authors={authors} onChange={setRowFilter} />
         {repo?.kind === "ok" && <p className="panel-muted panel-mono">{repo.list.repo}</p>}
         {query.isPending && <p className="view-note">Reading GitHub…</p>}
@@ -123,24 +132,7 @@ function List(
               : "No pull request matches that filter."}
           </p>
         )}
-        {groups.map((group) => (
-          <div key={group.group} className="pr-group">
-            <h3 className="label">
-              {GROUP_LABELS[group.group]} <span className="tabular">{group.rows.length}</span>
-            </h3>
-            <ul className="pr-rows">
-              {group.rows.map((row) => (
-                <PrListRowView
-                  key={row.number}
-                  row={row}
-                  now={now}
-                  selected={row.number === selected}
-                  onOpen={() => setSelected(row.number)}
-                />
-              ))}
-            </ul>
-          </div>
-        ))}
+        <PrListGroups groups={groups} now={now} selected={selected} onOpen={setSelected} />
         {query.hasNextPage && (
           <button
             type="button"
