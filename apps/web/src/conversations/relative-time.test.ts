@@ -29,3 +29,17 @@ test("an unreadable time shows nothing rather than a wrong one", () => {
   assert.equal(exactTime("soon"), "soon");
   assert.match(exactTime(ago(0)), /2026/);
 });
+
+test("clock formats show the time of day within a day", () => {
+  assert.equal(relativeTime(ago(3 * 3_600_000), NOW, "24h"), "09:00");
+  assert.match(relativeTime(ago(3 * 3_600_000), NOW, "12h") ?? "", /^09:00\s?AM$/);
+  assert.equal(
+    relativeTime(ago(2 * 3_600_000 * 24), NOW, "24h"),
+    relativeTime(ago(2 * 3_600_000 * 24), NOW),
+  );
+});
+
+test("exact time follows the clock format", () => {
+  assert.match(exactTime(ago(0), "24h"), /12:00$/);
+  assert.match(exactTime(ago(0), "12h"), /12:00\s?PM$/);
+});
