@@ -1,5 +1,8 @@
 #[path = "rich-build.rs"]
 pub mod rich_build;
+#[cfg(test)]
+#[path = "rich-math-tests.rs"]
+mod rich_math_tests;
 #[path = "rich-mend.rs"]
 pub mod rich_mend;
 #[path = "rich-mend-inline.rs"]

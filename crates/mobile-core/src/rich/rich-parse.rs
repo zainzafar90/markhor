@@ -57,8 +57,10 @@ impl Builder {
 }
 
 pub fn parse(source: &str) -> Parsed {
-    let options =
-        Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_STRIKETHROUGH
+        | Options::ENABLE_TASKLISTS
+        | Options::ENABLE_MATH;
     let mut build = Builder {
         stack: Vec::new(),
         blocks: Vec::new(),
@@ -71,7 +73,9 @@ pub fn parse(source: &str) -> Parsed {
             Event::Start(tag) => start(&mut build, &tag, range.start, &mut tops, &mut leaf),
             Event::End(end) => finish(&mut build, &end, range.end, &mut leaf),
             Event::Text(text) => text_in(&mut build, &text, false),
-            Event::Code(text) => text_in(&mut build, &text, true),
+            Event::Code(text) | Event::DisplayMath(text) => text_in(&mut build, &text, true),
+            /* single dollar stays literal, like web default */
+            Event::InlineMath(_) => text_in(&mut build, &source[range], false),
             Event::Html(text) | Event::InlineHtml(text) => text_in(&mut build, &text, false),
             Event::SoftBreak => text_in(&mut build, "\n", false),
             Event::HardBreak => text_in(&mut build, "\n", false),
