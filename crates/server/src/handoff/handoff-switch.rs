@@ -1,3 +1,4 @@
+use markhor_contract::agent_options::AgentOptions;
 use markhor_contract::event::Event;
 use markhor_contract::handoff::{AgentSwitched, SwitchAgentReply, SwitchAgentRequest};
 use markhor_contract::ids::{ConversationId, NativeSessionId};
@@ -10,6 +11,7 @@ use crate::command::active::active_run;
 use crate::conversation::acp::acp_choice;
 use crate::conversation::controls::valid_effort;
 use crate::conversation::settings::valid_model_name;
+use crate::conversation::settings_options::save_options;
 use crate::conversation::settings_stored::stored_settings;
 use crate::handoff::apply::apply_switched;
 use crate::handoff::key::AgentKey;
@@ -132,6 +134,7 @@ pub fn switch_in(
     let at = now(tx)?;
 
     apply_switched(tx, chat, &switched)?;
+    save_options(tx, chat, AgentOptions::default())?;
     journal(
         tx,
         meta,

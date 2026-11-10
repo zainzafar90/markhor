@@ -8,6 +8,8 @@ pub mod claim;
 pub mod copy;
 #[path = "attachment-document.rs"]
 pub mod document;
+#[path = "attachment-document-entity.rs"]
+pub mod document_entity;
 #[path = "attachment-files.rs"]
 pub mod files;
 #[path = "attachment-input.rs"]

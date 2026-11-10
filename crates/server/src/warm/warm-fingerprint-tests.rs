@@ -50,3 +50,28 @@ fn an_agent_option_change_needs_a_fresh_agent_even_live() {
 
     assert!(!can_reuse(Some(&warm), &next, true));
 }
+
+#[test]
+fn a_model_change_with_stored_options_needs_a_fresh_agent() {
+    let mut base = request();
+
+    base.model = Some("sonnet".to_owned());
+    base.controls.options.fast_mode = Some(true);
+
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+    let mut other_model = base.clone();
+
+    other_model.model = Some("opus".to_owned());
+
+    let next = WarmFingerprint::of(Harness::Claude, &other_model);
+
+    assert!(!can_reuse(Some(&warm), &next, true));
+
+    base.controls.options = Default::default();
+    other_model.controls.options = Default::default();
+
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+    let next = WarmFingerprint::of(Harness::Claude, &other_model);
+
+    assert!(can_reuse(Some(&warm), &next, true));
+}

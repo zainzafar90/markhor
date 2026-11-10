@@ -99,3 +99,27 @@ async fn an_unknown_action_is_refused() {
     assert!(refused.is_error);
     world.server.stop();
 }
+
+#[tokio::test]
+async fn a_retried_run_now_replays_the_same_run() {
+    let world = McpWorld::start().await;
+    let lead = lead_in(&world, "ask").await;
+    let made = lead.mcp.ok("schedule_task", proposal()).await;
+    let id = made["task_id"].as_str().unwrap();
+    let version = task(&world.client, id).await["version"].clone();
+
+    world
+        .client
+        .post(
+            &format!("/v1/schedule/tasks/{id}/enabled"),
+            &json!({ "expected_version": version, "enabled": true }),
+        )
+        .await;
+
+    let args = json!({ "action": "run_now", "key": "t1" });
+    let first = lead.mcp.ok("schedule_task", args.clone()).await;
+    let retry = lead.mcp.ok("schedule_task", args).await;
+
+    assert_eq!(first["run_id"], retry["run_id"]);
+    world.server.stop();
+}

@@ -93,7 +93,13 @@ impl WarmFingerprint {
         };
         let cleared = |old: &Option<String>, new: &Option<String>| old.is_some() && new.is_none();
 
-        launch_same && !cleared(&self.model, &next.model) && !cleared(&self.effort, &next.effort)
+        /* options apply at launch, per model */
+        let options_hold = self.model == next.model || self.options == AgentOptions::default();
+
+        launch_same
+            && options_hold
+            && !cleared(&self.model, &next.model)
+            && !cleared(&self.effort, &next.effort)
     }
 }
 

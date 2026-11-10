@@ -60,6 +60,9 @@ pub(super) async fn drive_prompt(
     driver.steering.inbox = inbox;
     driver.steering.run_id = request.run_id;
     driver.carry = std::mem::take(&mut process.carry);
+    driver
+        .normalizer
+        .adopt_subagents(std::mem::take(&mut driver.carry.subagents));
 
     if driver.carry.mcp.is_none() {
         driver.carry.mcp = request.spawn.mcp.clone();

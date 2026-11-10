@@ -15,6 +15,7 @@ use crate::held_child::HeldChild;
 use crate::parked_agent::ParkedClaude;
 use crate::reference::ReferenceGuard;
 use crate::stdin::{StdinLink, spawn_writer};
+use crate::subagent_tasks::SubagentTasks;
 use crate::wire_control::interrupt_request_line;
 
 /* what one process remembers across its turns */
@@ -33,6 +34,8 @@ pub struct Carry {
     pub applied: Applied,
     /* the credential this process launched with */
     pub mcp: Option<McpAttach>,
+    /* held approvals name their sub-agent next turn */
+    pub subagents: SubagentTasks,
 }
 
 /* the model and effort the process runs with */

@@ -79,6 +79,15 @@ impl Normalizer {
             .origin(&request.tool_use_id, &request.agent_id)
     }
 
+    /* a process's turns share one sub-agent map */
+    pub fn adopt_subagents(&mut self, tasks: SubagentTasks) {
+        self.subagent_tasks = tasks;
+    }
+
+    pub fn take_subagents(&mut self) -> SubagentTasks {
+        std::mem::take(&mut self.subagent_tasks)
+    }
+
     pub fn saw_init(&self) -> bool {
         self.saw_init
     }

@@ -167,3 +167,27 @@ fn an_approval_from_the_main_agent_has_no_origin() {
 
     assert_eq!(normalizer.approval_origin(&request("main1", "")), None);
 }
+
+#[test]
+fn a_held_approval_keeps_its_subagent_into_the_next_turn() {
+    let mut first = normalizer();
+
+    feed(
+        &mut first,
+        r#"{"type":"system","subtype":"task_started","task_id":"a1","tool_use_id":"t1","task_type":"local_agent","description":"Find the flaky test"}"#,
+    );
+    feed(
+        &mut first,
+        r#"{"type":"assistant","parent_tool_use_id":"t1","message":{"content":[{"type":"tool_use","id":"child1","name":"Bash","input":{}}]}}"#,
+    );
+
+    let mut next = normalizer();
+
+    assert_eq!(next.approval_origin(&request("child1", "")), None);
+    next.adopt_subagents(first.take_subagents());
+
+    assert_eq!(
+        next.approval_origin(&request("child1", "")).as_deref(),
+        Some("Find the flaky test")
+    );
+}

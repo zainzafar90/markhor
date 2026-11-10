@@ -3,10 +3,9 @@ use std::sync::Arc;
 use markhor_contract::ids::ScheduleTaskId;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use uuid::Uuid;
 
 use crate::mcp::failure::{McpFailure, McpResult};
-use crate::mcp::ids::task_id;
+use crate::mcp::ids::{run_now_operation, task_id};
 use crate::mcp::journal::record_ok_in;
 use crate::mcp::scoped::write_in_scope_then;
 use crate::mcp::sessions::McpScope;
@@ -85,7 +84,7 @@ pub async fn run_task_now(app: &Arc<App>, scope: McpScope, args: Value) -> McpRe
         .clock()
         .now_unix()
         .map_err(|error| McpFailure::from(OpError::Persistence(error)))?;
-    let operation = Uuid::new_v4();
+    let operation = run_now_operation(scope.conversation_id, &key, now);
     let launcher = app.clone();
     let meta = app.store.meta();
 

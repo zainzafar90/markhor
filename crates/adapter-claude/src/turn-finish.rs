@@ -33,6 +33,7 @@ pub async fn finish(
     driver.grants.settle(timeouts.kill_grace).await;
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
+    process.carry.subagents = driver.normalizer.take_subagents();
     process.carry.model = driver.normalizer.model().map(str::to_owned);
 
     let replies = WakeReplies {
