@@ -14,6 +14,7 @@ class DiffBranchState(
     private val model: MarkhorModel,
     private val ref: ChatRef,
     private val scope: CoroutineScope,
+    private val idle: () -> Boolean,
     private val onChanged: suspend () -> Unit,
 ) {
     var open by mutableStateOf(false)
@@ -42,6 +43,11 @@ class DiffBranchState(
 
     fun run(step: BranchStep) {
         if (busy) {
+            return
+        }
+
+        if (!idle()) {
+            problem = "Finish the commit or push first."
             return
         }
 

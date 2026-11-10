@@ -26,7 +26,11 @@ extension ChatViewController {
                 case .create(let name): return try await client.chatCreateBranch(conversationId: chat, name: name, ticket: ticket)
                 }
             },
-            changed: { await diffModel.load() }
+            idle: { !git.busy },
+            changed: {
+                git.dismissQuestion()
+                await diffModel.load()
+            }
         )
         let sheet = DiffSheet(model: diffModel, git: git, branch: branch, close: { [weak self] in self?.dismissTop() })
 

@@ -37,15 +37,18 @@ final class DiffBranchModel: ObservableObject {
     @Published private(set) var problem: String?
     private let list: () async throws -> BranchChoices
     private let change: (DiffBranchStep) async throws -> GitOutcome
+    private let idle: () -> Bool
     private let changed: () async -> Void
 
     init(
         list: @escaping () async throws -> BranchChoices,
         change: @escaping (DiffBranchStep) async throws -> GitOutcome,
+        idle: @escaping () -> Bool,
         changed: @escaping () async -> Void
     ) {
         self.list = list
         self.change = change
+        self.idle = idle
         self.changed = changed
     }
 
@@ -64,6 +67,11 @@ final class DiffBranchModel: ObservableObject {
 
     func run(_ step: DiffBranchStep) async {
         guard !busy else {
+            return
+        }
+
+        guard idle() else {
+            problem = "Finish the commit or push first."
             return
         }
 
