@@ -104,6 +104,7 @@ pub async fn turn_spawn(
         run_id,
         project_id,
         generation: seen,
+        session: 0,
     };
     let mcp = sessions.mint(scope, seen).map_err(OpError::Persistence)?;
 

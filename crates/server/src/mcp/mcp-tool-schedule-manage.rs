@@ -125,6 +125,7 @@ fn run_now_operation_of(scope: McpScope, request_id: &Value, key: &str) -> McpRe
     Ok(run_now_operation(
         scope.conversation_id,
         scope.run_id,
+        scope.session,
         &request_id.to_string(),
         key,
     ))
