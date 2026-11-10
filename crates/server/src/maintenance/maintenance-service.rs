@@ -7,6 +7,7 @@ use crate::maintenance::service_plan::{
 };
 use crate::maintenance::service_run::{Out, Runner, run_cmd};
 use crate::maintenance::service_status::status;
+use crate::maintenance::service_uninstall::{ServiceUninstallArgs, uninstall};
 
 #[derive(Debug, Args)]
 pub struct ServiceStatusArgs {
@@ -24,6 +25,8 @@ pub enum ServiceCommand {
     Stop,
     #[command(about = "Restart the background service")]
     Restart,
+    #[command(about = "Remove the background service; chats and settings are kept")]
+    Uninstall(ServiceUninstallArgs),
 }
 
 pub fn current_manager() -> Result<Manager, String> {
@@ -59,12 +62,13 @@ pub fn perform(
 ) -> Result<CodedOutcome, String> {
     match (manager, command) {
         (_, ServiceCommand::Status(args)) => status(manager, args.json, run),
+        (_, ServiceCommand::Uninstall(args)) => uninstall(manager, &home()?, &args, run),
         (Manager::Launchd { uid, home }, command) => launchd_act(*uid, home, command, run),
         (Manager::Systemd, command) => systemd_act(command, run),
     }
 }
 
-fn expect_ok(out: Out, what: &str) -> Result<(), String> {
+pub fn expect_ok(out: Out, what: &str) -> Result<(), String> {
     match out.code {
         Some(0) => Ok(()),
         _ => {
