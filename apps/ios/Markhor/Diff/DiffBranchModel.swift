@@ -21,6 +21,10 @@ enum DiffBranchRules {
         }
     }
 
+    static func shown(fetched: String?, view: String?) -> String? {
+        fetched ?? view
+    }
+
     static func canCreate(_ name: String, busy: Bool) -> Bool {
         !busy && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -33,6 +37,7 @@ final class DiffBranchModel: ObservableObject {
     @Published private(set) var isOpen = false
     @Published private(set) var busy = false
     @Published private(set) var names: [String] = []
+    @Published private(set) var current: String?
     @Published private(set) var notice: String?
     @Published private(set) var problem: String?
     private let list: () async throws -> BranchChoices
@@ -84,6 +89,7 @@ final class DiffBranchModel: ObservableObject {
             notice = DiffBranchRules.notice(try await change(step), step: step)
             isOpen = false
             newName = ""
+            current = nil
         } catch is CancellationError {
             return
         } catch {
@@ -99,7 +105,10 @@ final class DiffBranchModel: ObservableObject {
         defer { busy = false }
 
         do {
-            names = try await list().branches
+            let choices = try await list()
+
+            names = choices.branches
+            current = choices.current
         } catch is CancellationError {
             return
         } catch {

@@ -20,4 +20,11 @@ class DiffBranchTest {
         assertEquals("Created dev.", branchNotice(GitOutcome.Done, BranchStep.Create("dev")))
         assertEquals("Already on dev.", branchNotice(GitOutcome.Nothing, BranchStep.Switch("dev")))
     }
+
+    @Test
+    fun fetchedBranchWinsOverTheDiffView() {
+        assertEquals("dev", shownBranch("dev", "main"))
+        assertEquals("main", shownBranch(null, "main"))
+        assertEquals(null, shownBranch(null, null))
+    }
 }

@@ -2,7 +2,11 @@ import SwiftUI
 
 struct DiffBranchPanel: View {
     @ObservedObject var branch: DiffBranchModel
-    let current: String?
+    let viewBranch: String?
+
+    private var current: String? {
+        DiffBranchRules.shown(fetched: branch.current, view: viewBranch)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

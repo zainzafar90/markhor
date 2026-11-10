@@ -25,9 +25,10 @@ import local.markhor.mobile.design.styleOf
 
 /* current branch, with switch and new branch */
 @Composable
-fun DiffBranchPanel(branch: DiffBranchState, current: String?) {
+fun DiffBranchPanel(branch: DiffBranchState, viewBranch: String?) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
+    val current = shownBranch(branch.current, viewBranch)
     val label = current ?: "Detached"
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

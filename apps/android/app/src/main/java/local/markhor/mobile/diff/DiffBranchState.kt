@@ -23,6 +23,8 @@ class DiffBranchState(
         private set
     var names by mutableStateOf<List<String>>(emptyList())
         private set
+    var current by mutableStateOf<String?>(null)
+        private set
     var notice by mutableStateOf<String?>(null)
         private set
     var problem by mutableStateOf<String?>(null)
@@ -59,6 +61,7 @@ class DiffBranchState(
                 notice = branchNotice(it, step)
                 open = false
                 newName = ""
+                current = null
                 onChanged()
             }.onFailure { problem = failureMessage(it) }
             busy = false
@@ -67,7 +70,10 @@ class DiffBranchState(
 
     private suspend fun fetch() {
         busy = true
-        model.loadBranches(ref).onSuccess { names = it.branches }.onFailure { problem = failureMessage(it) }
+        model.loadBranches(ref).onSuccess {
+            names = it.branches
+            current = it.current
+        }.onFailure { problem = failureMessage(it) }
         busy = false
     }
 }
