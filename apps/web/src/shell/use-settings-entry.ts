@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
+import { useViewHotkeys } from "./view-hotkeys/shell-view-hotkeys.ts";
 import { settingsView, type MainView } from "./use-main-view.ts";
 
 /* opens on the open chat's project */
@@ -28,6 +29,7 @@ export function useSettingsEntry(
   }, [closeDrawer, showView]);
 
   useActionHotkey("settings.open", openSettings);
+  useViewHotkeys(showView, closeDrawer, workspace);
 
   return { open, toggle: open ? leave : openSettings, leave };
 }

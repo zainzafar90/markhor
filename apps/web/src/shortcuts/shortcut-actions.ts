@@ -45,6 +45,9 @@ export type ActionId =
   | "settings.open"
   | "usage.island"
   | "deck.wall"
+  | "view.archived"
+  | "view.schedule"
+  | "view.prs"
   | "nav.back"
   | "nav.forward"
   | "sidebar.toggle"
@@ -106,6 +109,9 @@ export const ACTIONS: readonly Action[] = [
   press("settings.open", "Settings", "Panels", "global", "Mod+Comma"),
   press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
   press("deck.wall", "Deck wall", "Panels", "global", "Mod+Shift+D"),
+  press("view.archived", "Archived chats", "Panels", "global", "Mod+Alt+X"),
+  press("view.schedule", "Schedules", "Panels", "global", "Mod+Alt+V"),
+  press("view.prs", "Pull requests", "Panels", "global", "Mod+Alt+G"),
   press("nav.back", "Back", "Desktop app", "global", "Mod+BracketLeft"),
   press("nav.forward", "Forward", "Desktop app", "global", "Mod+BracketRight"),
   {
