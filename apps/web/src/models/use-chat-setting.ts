@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { PERMISSION_MODES, PLAN_MODES } from "../contract/agent/agent-controls-contract.ts";
 import type { ChatSettings } from "../contract/conversation/chat-settings-contract.ts";
+import { OPTION_FIELDS, optionChange } from "../controls/agent-options.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
 import { shownModel, type ModelChange } from "./model-change.ts";
 import type { SettingField } from "./model-saver-list.ts";
@@ -45,8 +46,13 @@ export function useChatSetting(
     listKey: conversationsKey(envKey),
     conversationId,
     field,
-    save: (value, expected) =>
-      session.api.changeSettings(conversationId, settingsBody(field, value, expected)),
+    save(value, expected) {
+      const option = OPTION_FIELDS.find((each) => each === field);
+
+      return option === undefined
+        ? session.api.changeSettings(conversationId, settingsBody(field, value, expected))
+        : session.api.changeAgentOptions(conversationId, optionChange(option, value, expected));
+    },
     onFailure(result) {
       if (result.kind === "rejected" && result.status === 401) {
         session.reportUnauthorized();

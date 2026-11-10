@@ -3,9 +3,10 @@ use rusqlite::Connection;
 use crate::support::schema_undo as base;
 use crate::support::{
     schema_undo_abandoned as abandoned, schema_undo_accounts as accounts, schema_undo_acp as acp,
-    schema_undo_agent_mcp as agent_mcp, schema_undo_agent_updates as agent_updates,
-    schema_undo_attachments as attachments, schema_undo_auto_resume as auto_resume,
-    schema_undo_bookmarks as bookmarks, schema_undo_checkpoint_recovery as checkpoint_recovery,
+    schema_undo_agent_mcp as agent_mcp, schema_undo_agent_options as agent_options,
+    schema_undo_agent_updates as agent_updates, schema_undo_attachments as attachments,
+    schema_undo_auto_resume as auto_resume, schema_undo_bookmarks as bookmarks,
+    schema_undo_checkpoint_recovery as checkpoint_recovery,
     schema_undo_checkpoint_safety as checkpoint_safety, schema_undo_checkpoints as checkpoints,
     schema_undo_create_fetch as create_fetch, schema_undo_cursor as cursor,
     schema_undo_groups as groups, schema_undo_handoff as handoff, schema_undo_import as import,
@@ -29,6 +30,7 @@ type Undo = fn(&Connection);
 
 /* newest first; each row removes its version's step */
 const UNDO_STEPS: &[(i64, Undo)] = &[
+    (66, agent_options::undo_agent_options),
     (65, owned_processes::undo_owned_processes),
     (64, auto_resume::undo_auto_resume),
     (63, transcript_boundary::undo_transcript_boundary),

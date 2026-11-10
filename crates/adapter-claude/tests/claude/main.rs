@@ -32,6 +32,8 @@ mod images;
 mod interrupt;
 #[path = "claude-limits.rs"]
 mod limits;
+#[path = "claude-options.rs"]
+mod options;
 #[path = "claude-outcomes.rs"]
 mod outcomes;
 #[path = "parked-reply.rs"]

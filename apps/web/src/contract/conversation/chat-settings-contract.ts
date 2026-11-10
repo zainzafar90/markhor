@@ -24,6 +24,13 @@ export type ChatSettings = {
   expected_settings_revision: number | null;
 };
 
+/* null fields stay unchanged; all null is invalid */
+export type AgentOptionsChange = {
+  fast_mode: boolean | null;
+  thinking: boolean | null;
+  expected_settings_revision: number;
+};
+
 /* uncached_reread: the next turn misses the cache once */
 export type ChatSettingsReply = AgentControls & {
   environment_id: string;

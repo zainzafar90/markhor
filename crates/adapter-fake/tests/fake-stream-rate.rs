@@ -30,6 +30,7 @@ async fn a_stream_directive_holds_its_token_rate() {
             permission_mode: PermissionMode::Ask,
             plan: PlanMode::Off,
             effort: None,
+            options: Default::default(),
         },
     };
 

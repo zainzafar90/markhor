@@ -5,6 +5,7 @@ use markhor_contract::reconcile::RecoveryNote;
 use rusqlite::Connection;
 
 use crate::conversation::marks_row::save_marks;
+use crate::conversation::settings_options::save_options;
 use crate::handoff::chosen::note_chosen;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
 use crate::handoff::start::{project_run_settled, project_run_started};
@@ -125,9 +126,11 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             permission_mode,
             plan,
             effort,
+            agent_options,
         } => {
             note_chosen(conn, conversation, permission_mode, plan)?;
             set_settings(conn, conversation, subagents, &default_model)?;
+            save_options(conn, conversation, agent_options)?;
             set_controls(conn, conversation, permission_mode, plan, &effort)
         }
         Event::CommandEdited { text } => apply_edit(conn, row.command()?, &text),

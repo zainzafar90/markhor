@@ -150,6 +150,7 @@ pub fn switch_in(
             permission_mode: switched.controls.permission_mode,
             plan: switched.controls.plan,
             effort: switched.controls.effort.clone(),
+            agent_options: Default::default(),
         },
     )?;
 

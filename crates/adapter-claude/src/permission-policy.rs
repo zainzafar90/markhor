@@ -164,6 +164,7 @@ mod tests {
             permission_mode: PermissionMode::FullAccess,
             plan: PlanMode::On,
             effort: None,
+            options: Default::default(),
         };
 
         assert_eq!(gated(&controls), None);

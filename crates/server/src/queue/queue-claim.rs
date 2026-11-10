@@ -15,6 +15,7 @@ use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
 use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
+use crate::conversation::settings_options::parse_options;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::queue::claim_session::{UNBOUNDED_FORK, is_unbounded, session_for, unspent_id};
@@ -65,7 +66,7 @@ pub fn claim_next(
                 CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
                 c.pending_switch IS NOT NULL, c.account_id,
                 (SELECT a.parent_conversation_id FROM agent_creations a
-                 WHERE a.result_id = c.conversation_id AND a.kind = 'chat')
+                 WHERE a.result_id = c.conversation_id AND a.kind = 'chat'), c.agent_options
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -90,6 +91,7 @@ pub fn claim_next(
                 row.get::<_, bool>(13)?,
                 row.get::<_, Option<String>>(14)?,
                 row.get::<_, Option<String>>(15)?,
+                row.get::<_, Option<String>>(16)?,
             ))
         })
         .optional()?;
@@ -109,6 +111,7 @@ pub fn claim_next(
         switching,
         account,
         parent,
+        options,
     )) = next
     else {
         return Ok(None);
@@ -120,7 +123,10 @@ pub fn claim_next(
         return Ok(None);
     }
 
-    let controls = parse_controls(controls)?;
+    let controls = TurnControls {
+        options: parse_options(options.as_deref())?,
+        ..parse_controls(controls)?
+    };
 
     let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
@@ -185,6 +191,7 @@ fn parse_controls([mode, plan, effort]: [String; 3]) -> Result<TurnControls, OpE
         permission_mode: parse_mode(&mode)?,
         plan: parse_plan(&plan)?,
         effort: effort_arg(effort),
+        options: Default::default(),
     })
 }
 

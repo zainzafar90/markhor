@@ -23,6 +23,8 @@ const SUBJECT: Record<SettingField, string> = {
   permission_mode: "Mode",
   plan: "Plan mode",
   effort: "Effort",
+  fast_mode: "Fast mode",
+  thinking: "Thinking",
 };
 
 function failureCopy(result: Exclude<ApiResult<unknown>, { kind: "ok" }>, subject: string): string {

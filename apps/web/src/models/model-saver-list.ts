@@ -3,11 +3,12 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { ApiResult } from "../api/api-result.ts";
 import type { ChatSettingsReply } from "../contract/conversation/chat-settings-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import { OPTION_FIELDS, optionValue, type OptionField } from "../controls/agent-options.ts";
 
 export type SaveFailure = Exclude<ApiResult<ChatSettingsReply>, { kind: "ok" }>;
 
 /* each field saves on its own queue */
-export type SettingField = "default_model" | "permission_mode" | "plan" | "effort";
+export type SettingField = "default_model" | "permission_mode" | "plan" | "effort" | OptionField;
 
 export type SaverDeps = {
   client: QueryClient;
@@ -20,12 +21,22 @@ export type SaverDeps = {
 
 export type Observed = { model: string; revision: number };
 
+function isOption(field: SettingField): field is OptionField {
+  return OPTION_FIELDS.some((option) => option === field);
+}
+
+function fieldValue(chat: ConversationSummary, field: SettingField): string {
+  return isOption(field) ? optionValue(chat.agent_options, field) : chat[field];
+}
+
 export function observed(deps: SaverDeps): Observed | null {
   const chat = deps.client
     .getQueryData<ConversationSummary[]>(deps.listKey)
     ?.find((each) => each.conversation_id === deps.conversationId);
 
-  return chat === undefined ? null : { model: chat[deps.field], revision: chat.settings_revision };
+  return chat === undefined
+    ? null
+    : { model: fieldValue(chat, deps.field), revision: chat.settings_revision };
 }
 
 /* a reply never replaces a newer observation */
@@ -40,6 +51,7 @@ export function apply(deps: SaverDeps, reply: ChatSettingsReply): void {
             permission_mode: reply.permission_mode,
             plan: reply.plan,
             effort: reply.effort,
+            agent_options: reply.agent_options,
             settings_revision: reply.settings_revision,
           }
         : chat,

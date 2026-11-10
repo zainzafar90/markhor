@@ -92,6 +92,7 @@ fn request(text: &str) -> TurnRequest {
             permission_mode: PermissionMode::Ask,
             plan: PlanMode::Off,
             effort: None,
+            options: Default::default(),
         },
         keep_warm: false,
         cut: None,

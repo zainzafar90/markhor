@@ -31,6 +31,7 @@ export function ComposerControls(props: {
             harness={harness}
             chat={chat}
             effort={controls.effort}
+            options={controls}
             lastRun={props.lastRun}
             agentRail={props.agentRail}
             project={props.project ?? null}
@@ -44,6 +45,7 @@ export function ComposerControls(props: {
             harness={harness}
             chat={chat}
             effort={controls.effort}
+            options={controls}
             lastRun={props.lastRun}
             agentRail={props.agentRail}
             project={props.project ?? null}

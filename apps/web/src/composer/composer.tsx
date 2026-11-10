@@ -103,7 +103,7 @@ export function Composer(props: {
     planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
   usePasteToFocus(input, intake);
-  const failure = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
+  const failure = firstFailure([chat, ...Object.values(controls)]);
   const shownError = submit.error ?? failure ?? handoff.agent.failure;
   const onKeyDown = useComposerKeyDown({
     draft,

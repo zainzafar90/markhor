@@ -88,6 +88,7 @@ impl FakePi {
                 permission_mode: PermissionMode::FullAccess,
                 plan: PlanMode::Off,
                 effort: None,
+                options: Default::default(),
             },
         }
     }

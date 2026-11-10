@@ -1,4 +1,5 @@
 use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::agent_options::{AgentOptions, AgentOptionsChange};
 use markhor_contract::chat_settings::{ChatSettings, Subagents};
 use markhor_contract::event::{CreatedFacts, Event, EventEnvelope};
 use markhor_contract::ids::ConversationId;
@@ -6,6 +7,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::conversation::controls::{DEFAULT_EFFORT, agent_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
+use crate::conversation::settings_options::{merged_options, options_conflict};
 use crate::op_error::OpError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +17,7 @@ pub struct SettingValues {
     pub permission_mode: PermissionMode,
     pub plan: PlanMode,
     pub effort: String,
+    pub agent_options: AgentOptions,
 }
 
 /* a body with every field validated */
@@ -24,6 +27,8 @@ pub struct Requested {
     permission_mode: Option<PermissionMode>,
     plan: Option<PlanMode>,
     effort: Option<String>,
+    /* None options stay unchanged */
+    options: AgentOptions,
 }
 
 pub fn requested(body: &ChatSettings) -> Result<Requested, OpError> {
@@ -47,6 +52,27 @@ pub fn requested(body: &ChatSettings) -> Result<Requested, OpError> {
         permission_mode: body.permission_mode,
         plan: body.plan,
         effort: body.effort.as_deref().map(valid_effort).transpose()?,
+        options: AgentOptions::default(),
+    })
+}
+
+pub fn requested_options(change: &AgentOptionsChange) -> Result<Requested, OpError> {
+    let options = AgentOptions {
+        fast_mode: change.fast_mode,
+        thinking: change.thinking,
+    };
+
+    if options.is_default() {
+        return Err(OpError::invalid("agent options body changes nothing"));
+    }
+
+    Ok(Requested {
+        subagents: None,
+        default_model: None,
+        permission_mode: None,
+        plan: None,
+        effort: None,
+        options,
     })
 }
 
@@ -63,6 +89,7 @@ pub fn merged(current: &SettingValues, wanted: &Requested) -> SettingValues {
             .effort
             .clone()
             .unwrap_or_else(|| current.effort.clone()),
+        agent_options: merged_options(current.agent_options, wanted.options),
     }
 }
 
@@ -81,6 +108,11 @@ pub fn conflicting(then: &SettingValues, current: &SettingValues, next: &Setting
         then.permission_mode != current.permission_mode,
     ) || both(next.plan != current.plan, then.plan != current.plan)
         || both(next.effort != current.effort, then.effort != current.effort)
+        || options_conflict(
+            then.agent_options,
+            current.agent_options,
+            next.agent_options,
+        )
 }
 
 /* None: that revision is not this chat's */
@@ -122,6 +154,7 @@ pub fn values_at(
             permission_mode: agent_controls(harness).native_mode,
             plan: PlanMode::Off,
             effort: DEFAULT_EFFORT.to_owned(),
+            agent_options: AgentOptions::default(),
         }),
         Event::ConversationSettingsChanged {
             subagents,
@@ -129,46 +162,19 @@ pub fn values_at(
             permission_mode,
             plan,
             effort,
+            agent_options,
         } => Some(SettingValues {
             subagents,
             default_model,
             permission_mode,
             plan,
             effort,
+            agent_options,
         }),
         _ => None,
     })
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn values(model: &str, mode: PermissionMode) -> SettingValues {
-        SettingValues {
-            subagents: Subagents::On,
-            default_model: model.to_owned(),
-            permission_mode: mode,
-            plan: PlanMode::Off,
-            effort: "default".to_owned(),
-        }
-    }
-
-    #[test]
-    fn a_stale_change_to_another_field_does_not_lose_the_newer_one() {
-        let then = values("default", PermissionMode::Ask);
-        let current = values("opus", PermissionMode::Ask);
-        let next = values("opus", PermissionMode::FullAccess);
-
-        assert!(!conflicting(&then, &current, &next));
-    }
-
-    #[test]
-    fn a_stale_change_to_the_same_field_conflicts() {
-        let then = values("default", PermissionMode::Ask);
-        let current = values("opus", PermissionMode::Ask);
-        let next = values("sonnet", PermissionMode::Ask);
-
-        assert!(conflicting(&then, &current, &next));
-    }
-}
+#[path = "settings-values-tests.rs"]
+mod tests;

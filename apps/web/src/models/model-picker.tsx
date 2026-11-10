@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
+import { optionActions, type OptionField } from "../controls/agent-options.ts";
 import { effortChoices } from "../controls/effort-choices.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { useChatGroupContext } from "../chat-group/chat-group-context.tsx";
@@ -65,6 +66,7 @@ export function ModelPicker(props: {
   harness: Harness;
   chat: ChatModel;
   effort: ChatSetting;
+  options: Record<OptionField, ChatSetting>;
   lastRun: string | null;
   agentRail: AgentRailSource;
   /* the chat's project: OpenCode lists per folder */
@@ -162,7 +164,10 @@ export function ModelPicker(props: {
                 onChange: props.effort.choose,
               }
             }
-            actions={footActions(tabs, items, props.onSwitchAgent)}
+            actions={[
+              ...optionActions(harness, chat.shown, props.options),
+              ...footActions(tabs, items, props.onSwitchAgent),
+            ]}
             onRetry={() => {
               refresh();
               favourites.refresh();
