@@ -26,7 +26,7 @@ export function SideChatColumn(props: {
     <div className="chat-split" data-side={side === null ? undefined : "open"} inert={props.inert}>
       {props.children}
       {side !== null && workspace !== null && (
-        <SideChat conversationId={side} workspace={workspace} />
+        <SideChat key={`${workspace.envKey}:${side}`} conversationId={side} workspace={workspace} />
       )}
     </div>
   );

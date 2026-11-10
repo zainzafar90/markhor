@@ -1,4 +1,12 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+} from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
@@ -44,6 +52,8 @@ export function ConversationView(props: {
 }): ReactElement {
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
+
+  useEffect(() => sync.hold(props.conversationId), [sync, props.conversationId]);
 
   usePlanOffOnAllow(store);
   const rename = useConversationRename();
