@@ -15,13 +15,17 @@ private var counter = 0L
 
 fun nextLocalId(): Long = ++counter
 
+typealias Upload = suspend (path: String, name: String, mime: String, thumbnail: ByteArray?) -> Result<String>
+
 /* where picked files are listed and sent: a chat, or a new chat */
 class UploadTarget(
     val stage: (Staged) -> Unit,
     val finish: (Long, Result<String>) -> Unit,
-    val upload: suspend (path: String, name: String, mime: String, thumbnail: ByteArray?) -> Result<String>,
+    val upload: Upload,
     /* set when uploads outlive the form */
     val scope: CoroutineScope? = null,
+    /* runs at pick time; freezes what the upload needs */
+    val bind: (() -> Upload)? = null,
 )
 
 fun uploadScope(target: UploadTarget, local: CoroutineScope): CoroutineScope = target.scope ?: local
@@ -35,13 +39,15 @@ fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: Coroutine
     val pickedMime = resolver.getType(uri) ?: "application/octet-stream"
     val item = Staged(nextLocalId(), picked, null)
 
+    val send = target.bind?.invoke() ?: target.upload
+
     target.stage(item)
     uploadScope(target, scope).launch {
         val result = withContext(Dispatchers.IO) {
             copyToCache(context, uri).mapCatching { file -> withThumbnail(shrunk(context, file, picked, pickedMime)) }
         }
             .fold(
-                { ready -> target.upload(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
+                { ready -> send(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
                 { Result.failure(it) },
             )
 

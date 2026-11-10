@@ -5,6 +5,7 @@ import local.markhor.mobile.app.call
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.composer.Staged
+import local.markhor.mobile.composer.Upload
 import local.markhor.mobile.composer.UploadTarget
 import local.markhor.mobile.core.NewChatChoices
 import local.markhor.mobile.core.CoreException
@@ -32,10 +33,9 @@ suspend fun MarkhorModel.removeNewChatFile(server: ServerBinding, chat: String, 
 
 /* archives an unused staged chat */
 fun dropStagedChat(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, used: String?) {
-    val chat = state.files.takeHome() ?: return
-    val server = state.server
+    val home = state.files.takeHome() ?: return
 
-    scope.launch { model.call("drop staged chat", server) { it.dropStagedChat(chat, used, server.ticket) } }
+    scope.launch { model.call("drop staged chat", home.server) { it.dropStagedChat(home.chat, used, home.server.ticket) } }
 }
 
 fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget {
@@ -47,20 +47,41 @@ fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget 
         finish = { id, result ->
             files.finish(id, result)?.let { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." }
         },
-        upload = { path, name, mime, thumbnail ->
-            when (val input = state.input()) {
-                null -> Result.failure(IllegalStateException("pick an agent first"))
-                else -> model.uploadForNewChat(state.server, input, path, name, mime, thumbnail).onSuccess { files.home = it.first }.map { it.second }
-            }
-        },
+        upload = noAgent,
+        bind = { frozenUpload(model, state) },
     )
+}
+
+private val noAgent: Upload = { _, _, _, _ -> Result.failure(IllegalStateException("pick an agent first")) }
+
+/* server and choices are read once, at pick time */
+private fun frozenUpload(model: MarkhorModel, state: NewChatState): Upload {
+    val server = state.server
+    val input = state.input() ?: return noAgent
+
+    return { path, name, mime, thumbnail ->
+        model.uploadForNewChat(server, input, path, name, mime, thumbnail).mapCatching { (chat, id) -> own(model, state.files, StagedHome(server, chat), id) }
+    }
+}
+
+/* a result for a closed form is archived, not attached */
+private suspend fun own(model: MarkhorModel, files: NewChatFiles, home: StagedHome, id: String): String {
+    if (!files.closed) {
+        files.home = home
+
+        return id
+    }
+
+    model.call("drop late staged chat", home.server) { it.dropStagedChat(home.chat, null, home.server.ticket) }.getOrThrow()
+
+    throw IllegalStateException("form closed")
 }
 
 fun removeNewChatFile(model: MarkhorModel, state: NewChatState, scope: CoroutineScope, item: Staged) {
     state.files.remove(item)
 
-    val chat = state.files.home ?: return
+    val home = state.files.home ?: return
     val id = item.id ?: return
 
-    scope.launch { model.removeNewChatFile(state.server, chat, id).onFailure { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." } }
+    scope.launch { model.removeNewChatFile(home.server, home.chat, id).onFailure { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." } }
 }

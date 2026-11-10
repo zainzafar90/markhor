@@ -1,6 +1,8 @@
+use markhor_contract::ids::{CommandId, ConversationId};
+
 use crate::ffi::ffi_records::AgentKind;
 use crate::newchat::newchat_create::NewChat;
-use crate::newchat::newchat_kit::{Rig, accepted, created, rig, settle};
+use crate::newchat::newchat_kit::{Rig, accepted, created, down, exhaust, rig, settle};
 use crate::wire::wire_stub::ok;
 
 const ARCHIVED: &str = include_str!("../../../contract/fixtures/reply-archive.json");
@@ -94,4 +96,48 @@ async fn a_plain_send_after_changed_settings_goes_to_a_fresh_chat() {
         .unwrap();
 
     assert_eq!(archived(&rig).len(), 1);
+}
+
+const FILE: &str = "01920000-0000-7000-8000-00000000f001";
+
+fn with_file() -> NewChat {
+    NewChat::parse(
+        Some(PROJECT.into()),
+        AgentKind::Codex,
+        "look".into(),
+        vec![FILE.into()],
+    )
+    .unwrap()
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_chat_owned_by_a_saved_failed_send_is_not_archived() {
+    let rig = rig(|request, _| match request.path.as_str() {
+        path if path.ends_with("/archive") => ok(ARCHIVED),
+        path if path.ends_with("/commands") => accepted(),
+        _ => down(),
+    });
+    let staged = ConversationId::new_v7();
+    let (chat, _) = rig.session.new_chat.lock().unwrap().ids_on("k", staged);
+
+    assert_eq!(chat, staged);
+
+    let record = rig
+        .session
+        .save_intent(
+            &with_file(),
+            (chat, CommandId::new_v7()),
+            &rig.session.pairing_facts().unwrap(),
+        )
+        .unwrap();
+
+    exhaust().await;
+    rig.session
+        .drop_staged_chat(&chat.to_string(), None, None)
+        .await
+        .unwrap();
+
+    assert!(archived(&rig).is_empty());
+    assert_eq!(rig.session.uncreated().len(), 1);
+    assert_eq!(record.conversation_id, chat.to_string());
 }

@@ -48,11 +48,20 @@ class NewChatFilesTest {
 
         files.stage(Staged(1, "a.png", null))
         files.finish(1, Result.success("file-1"))
-        files.home = "chat-1"
+        files.home = StagedHome(local.markhor.mobile.servers.ServerBinding("a", null), "chat-1")
 
-        assertEquals("chat-1", files.takeHome())
+        assertEquals(StagedHome(local.markhor.mobile.servers.ServerBinding("a", null), "chat-1"), files.takeHome())
         assertTrue(files.readyIds.isEmpty())
         assertNull(files.takeHome())
+    }
+
+    @Test
+    fun takingTheHomeClosesTheFilesSoLateUploadsAreNotAttached() {
+        val files = NewChatFiles()
+
+        assertFalse(files.closed)
+        files.takeHome()
+        assertTrue(files.closed)
     }
 
     @Test
@@ -64,6 +73,29 @@ class NewChatFilesTest {
 
         assertEquals(listOf("f1", "f2"), files.readyIds)
         assertEquals(2, files.staged.size)
+    }
+
+    @Test
+    fun aChipRemovedWhileStartWaitedDoesNotComeBack() {
+        val files = NewChatFiles()
+        val chip = Staged(1, "a.png", "f1")
+
+        files.stage(chip)
+        files.remove(chip)
+        files.restore(listOf("f1", "f2"))
+
+        assertEquals(listOf("f2"), files.readyIds)
+    }
+
+    @Test
+    fun aFailedSendKeepsAFileThatFinishedWhileItWaited() {
+        val files = NewChatFiles()
+
+        files.stage(Staged(1, "late.png", null))
+        files.finish(1, Result.success("late"))
+        files.restore(listOf("f1", "late"))
+
+        assertEquals(listOf("late", "f1"), files.readyIds)
     }
 
     @Test
