@@ -38,6 +38,14 @@ function PlanBody(props: { slot: string; markdown: string }): ReactElement {
   );
 }
 
+function planHeading(text: { kind: string; title?: string }, markdown: string | null): string {
+  if (markdown === null) {
+    return "";
+  }
+
+  return text.title ?? planTitle(markdown) ?? "";
+}
+
 /* a Claude ExitPlanMode call; owns its approval's actions */
 export function PlanCard(props: { store: TranscriptStore; block: ToolBlockData }): ReactElement {
   const { store, block } = props;
@@ -59,7 +67,7 @@ export function PlanCard(props: { store: TranscriptStore; block: ToolBlockData }
       <section className="plan-card agent-card" aria-label="Plan">
         <header className="plan-head agent-card-band">
           <span className="plan-badge">Plan</span>
-          <span className="plan-title">{markdown === null ? "" : (planTitle(markdown) ?? "")}</span>
+          <span className="plan-title">{planHeading(text, markdown)}</span>
           {markdown !== null && <RichCopyButton label="Copy" getText={() => markdown} />}
         </header>
         {markdown !== null && <PlanBody slot={block.block_id} markdown={planBody(markdown)} />}

@@ -92,6 +92,8 @@ pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
 pub mod peer;
+#[path = "plan-item.rs"]
+pub mod plan_item;
 pub mod preview;
 pub mod project;
 #[path = "project-merge-method.rs"]

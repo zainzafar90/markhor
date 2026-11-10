@@ -1,4 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::plan_item::PlanItem;
 use serde_json::{Value, json};
 
 use crate::wire::text_at;
@@ -12,12 +13,16 @@ pub const PROPOSED_PLAN_TOOL: &str = "ExitPlanMode";
 /* finished item beats streamed deltas */
 pub fn proposed_plan_events(item: &Value) -> Vec<AdapterEvent> {
     let text = text_at(item, "/text");
-
-    if text.trim().is_empty() {
+    let Some(plan) = PlanItem::new(text) else {
         tracing::warn!("codex proposed plan without text");
 
         return Vec::new();
-    }
+    };
+    let Ok(input) = plan.tool_input() else {
+        tracing::warn!("codex proposed plan could not be encoded");
+
+        return Vec::new();
+    };
 
     let tool_id = format!("proposed-plan:{}", text_at(item, "/id"));
 
@@ -25,7 +30,7 @@ pub fn proposed_plan_events(item: &Value) -> Vec<AdapterEvent> {
         AdapterEvent::ToolCall {
             tool_id: tool_id.clone(),
             name: PROPOSED_PLAN_TOOL.to_owned(),
-            input: json!({ "plan": text }).to_string(),
+            input,
         },
         AdapterEvent::ToolResult {
             tool_id,
