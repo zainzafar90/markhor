@@ -18,6 +18,7 @@ import { assignProject, sectionOf } from "../sidebar/sidebar-sections.ts";
 import { useSectionActions, type SectionActions } from "../sidebar/use-section-actions.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
+import { withWorkingShelf, workingShelfSetting } from "../sidebar/shelf/working-shelf.ts";
 import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
 
 const FIRST_PROJECTS = 10;
@@ -48,6 +49,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();
+  const shelf = workingShelfSetting.use() === "on" && grouping !== "status";
   const sections = useSections();
   const sectionActions = useSectionActions(sections);
   const groups = useMemo(() => {
@@ -58,19 +60,16 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
     return { ...built, projects: orderByKeys(built.projects, projectOrder) };
   }, [index.envs, creations, now, projectLimit, sort, grouping, projectOrder]);
   const chatGroups = useChatGroups();
-  const items = useMemo(
-    () =>
-      nestAgentChats(
-        foldGroupItems(
-          grouping === "project"
-            ? sidebarItems(groups, folds.folds, sections)
-            : regroupedItems(groups, folds.folds, grouping, now, rowCompare(sort)),
-          chatGroups,
-          folds.folds.settledOpen,
-        ),
-      ),
-    [groups, folds.folds, chatGroups, grouping, sort, now, sections],
-  );
+  const items = useMemo(() => {
+    const compare = rowCompare(sort);
+    const build = (view: SidebarGroups): SidebarItem[] =>
+      grouping === "project"
+        ? sidebarItems(view, folds.folds, sections)
+        : regroupedItems(view, folds.folds, grouping, now, compare);
+    const base = shelf ? withWorkingShelf(groups, folds.folds, compare, build) : build(groups);
+
+    return nestAgentChats(foldGroupItems(base, chatGroups, folds.folds.settledOpen));
+  }, [groups, folds.folds, chatGroups, grouping, sort, now, sections, shelf]);
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
   const showMoreProjects = useCallback(

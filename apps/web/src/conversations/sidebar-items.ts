@@ -16,7 +16,14 @@ const CHATS_SECTION = "chats";
 const PINNED_SECTION = "pinned";
 const ELSEWHERE_SECTION = "elsewhere";
 
-export type HeadingSection = "pinned" | "projects" | "chats" | "needs-you" | "running" | "idle";
+export type HeadingSection =
+  | "pinned"
+  | "projects"
+  | "chats"
+  | "needs-you"
+  | "running"
+  | "idle"
+  | "working";
 
 export type AgentChild = { parentTitle: string | null; under: boolean };
 

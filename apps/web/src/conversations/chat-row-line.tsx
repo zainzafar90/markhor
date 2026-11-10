@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactElement } from "react";
+import { useState, useSyncExternalStore, type ReactElement } from "react";
 
 import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
@@ -14,7 +14,11 @@ import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts
 import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
-import { snoozeAfter, snoozeDurationLabel, snoozePresetStore } from "./snooze/snooze-presets.ts";
+import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.ts";
+import { chatRowKey } from "./sidebar-items.ts";
+import { snoozePresetStore } from "./snooze/snooze-presets.ts";
+import { SnoozeCustomDialog } from "./snooze/snooze-custom-dialog.tsx";
+import { snoozeMenu, type SnoozeSpec } from "./snooze/snooze-spec.ts";
 
 /* a live worktree is normal; stay quiet */
 const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
@@ -32,8 +36,9 @@ const SNOOZE_LABEL: Record<Exclude<SnoozePreset, "hour">, string> = {
 
 function markItems(
   row: ChatRow,
-  durations: readonly number[],
+  saved: readonly SnoozeSpec[],
   mark: (change: MarkChange) => void,
+  askCustom: () => void,
 ): MenuItem[] {
   if (!row.known) {
     return [];
@@ -54,16 +59,17 @@ function markItems(
 
   return [
     pin,
-    ...durations.map((minutes) => ({
-      id: `snooze-${minutes}m`,
-      label: `Snooze for ${snoozeDurationLabel(minutes)}`,
-      run: () => mark({ mark: "snooze", until: snoozeAfter(minutes, Date.now()) }),
+    ...snoozeMenu(saved, Date.now()).map((item) => ({
+      id: `snooze-${item.id}`,
+      label: item.label,
+      run: () => mark({ mark: "snooze", until: item.until }),
     })),
     ...presets.map((preset) => ({
       id: `snooze-${preset}`,
       label: SNOOZE_LABEL[preset],
       run: () => mark({ mark: "snooze", until: snoozeUntil(preset, Date.now()) }),
     })),
+    { id: "snooze-custom", label: "Snooze until…", run: askCustom },
   ];
 }
 
@@ -116,33 +122,53 @@ export function ChatRowLine(props: {
   agentChild?: AgentChild;
 }): ReactElement {
   const actions = useSidebarActions();
-  const durations = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
+  const presets = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
+  const [customOpen, setCustomOpen] = useState(false);
+  const held = useChatSelection();
   const { row } = props;
   const current = row.id === actions.selected;
+  const key = chatRowKey(row.envKey, row.id);
   const { environment } = useSyncSnapshot();
   const meta = metaText(row, props.nested, props.agentChild, environment?.acp_agents ?? []);
 
   return (
-    <ConversationRow
-      id={row.id}
-      title={row.title}
-      hint={meta}
-      current={current}
-      onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
-      onArchive={row.known ? () => actions.archive(row) : null}
-      marks={markItems(row, durations, (change) => actions.mark(row, change))}
-      onSelect={() => actions.select(row.id)}
-      onPreload={() => actions.preload(row)}
-      onLeave={() => actions.leave(row)}
-    >
-      <span className="row-line">
-        <span className="conversation-title">{row.title}</span>
-        <RowSignal row={row} current={current} />
-      </span>
-      <span className="row-line row-meta">
-        <span className="row-meta-text">{meta}</span>
-        <RowAge at={row.lastActivityAt} now={actions.now} />
-      </span>
-    </ConversationRow>
+    <>
+      <ConversationRow
+        id={row.id}
+        title={row.title}
+        hint={meta}
+        current={current}
+        onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
+        onArchive={row.known ? () => actions.archive(row) : null}
+        marks={markItems(
+          row,
+          presets,
+          (change) => actions.mark(row, change),
+          () => setCustomOpen(true),
+        )}
+        onSelect={() => actions.select(row.id)}
+        onToggleSelect={row.known ? () => chatSelection.toggle(key) : null}
+        selected={held.has(key)}
+        selecting={held.size > 0}
+        onPreload={() => actions.preload(row)}
+        onLeave={() => actions.leave(row)}
+      >
+        <span className="row-line">
+          <span className="conversation-title">{row.title}</span>
+          {held.has(key) && <span className="visually-hidden">, selected</span>}
+          <RowSignal row={row} current={current} />
+        </span>
+        <span className="row-line row-meta">
+          <span className="row-meta-text">{meta}</span>
+          <RowAge at={row.lastActivityAt} now={actions.now} />
+        </span>
+      </ConversationRow>
+      {customOpen && (
+        <SnoozeCustomDialog
+          onPick={(until) => actions.mark(row, { mark: "snooze", until })}
+          onClose={() => setCustomOpen(false)}
+        />
+      )}
+    </>
   );
 }

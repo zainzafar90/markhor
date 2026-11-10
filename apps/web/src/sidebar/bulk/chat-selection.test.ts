@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
+import { bulkTargets, chatSelection, toggledKey } from "./chat-selection.ts";
+
+function row(id: string, over: Partial<ChatRow>): ChatRow {
+  return { id, known: true, pinned: false, ...over } as ChatRow;
+}
+
+test("toggling adds then removes, leaving the old set alone", () => {
+  const empty = new Set<string>();
+  const one = toggledKey(empty, "a");
+
+  assert.deepEqual([...one], ["a"]);
+  assert.equal(empty.size, 0);
+  assert.equal(toggledKey(one, "a").size, 0);
+});
+
+test("pin takes unpinned chats, unpin takes pinned, archive takes all known", () => {
+  const rows = [row("a", {}), row("b", { pinned: true }), row("c", { known: false })];
+
+  assert.deepEqual(
+    bulkTargets(rows, "pin").map((item) => item.id),
+    ["a"],
+  );
+  assert.deepEqual(
+    bulkTargets(rows, "unpin").map((item) => item.id),
+    ["b"],
+  );
+  assert.deepEqual(
+    bulkTargets(rows, "archive").map((item) => item.id),
+    ["a", "b"],
+  );
+});
+
+test("the store notifies and can drop keys", () => {
+  let calls = 0;
+  const stop = chatSelection.subscribe(() => (calls += 1));
+
+  chatSelection.toggle("a");
+  chatSelection.toggle("b");
+  chatSelection.drop(["a"]);
+  assert.deepEqual([...chatSelection.get()], ["b"]);
+  chatSelection.clear();
+  stop();
+  assert.equal(calls, 4);
+});
