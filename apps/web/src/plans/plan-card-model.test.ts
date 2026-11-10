@@ -98,3 +98,12 @@ test("a Codex proposed plan draws the same card as a Claude one", () => {
   });
   assert.equal(planTitle("# Ship it\n- one step"), "Ship it");
 });
+
+const readTitled = (title: unknown) => readPlan(JSON.stringify({ plan: "# A\n- b", title }));
+
+test("readPlan carries a typed title and drops a blank or non-text one", () => {
+  assert.equal(readTitled("Ship it")?.title, "Ship it");
+  assert.equal(readTitled("  ")?.title, undefined);
+  assert.equal(readTitled(4)?.title, undefined);
+  assert.equal(readPlan(JSON.stringify({ plan: "- b" }))?.title, undefined);
+});

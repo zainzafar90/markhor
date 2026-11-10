@@ -5,7 +5,7 @@ const CLIP_CHARS = 900;
 const PREVIEW_LINES = 10;
 
 type PlanSource =
-  | { kind: "preview"; markdown: string }
+  | { kind: "preview"; markdown: string; title?: string }
   | { kind: "blob"; blobId: string }
   | { kind: "cut"; markdown: string }
   | { kind: "none" };
@@ -18,7 +18,7 @@ export function isPlanBlock(block: { kind: string; name?: string } | undefined):
   return block?.kind === "tool" && block.name !== undefined && isPlanToolName(block.name);
 }
 
-export function readPlan(input: string): { markdown: string } | null {
+export function readPlan(input: string): { markdown: string; title?: string } | null {
   let parsed: unknown;
 
   try {
@@ -32,8 +32,11 @@ export function readPlan(input: string): { markdown: string } | null {
   }
 
   const { plan } = parsed;
+  const title = "title" in parsed && typeof parsed.title === "string" ? parsed.title.trim() : "";
 
-  return typeof plan === "string" && plan.trim() !== "" ? { markdown: plan } : null;
+  return typeof plan === "string" && plan.trim() !== ""
+    ? { markdown: plan, ...(title === "" ? {} : { title }) }
+    : null;
 }
 
 const CUT_PLAN = /"plan"\s*:\s*"((?:[^"\\]|\\.)*)/;
@@ -69,7 +72,7 @@ export function planSource(block: {
   const plan = readPlan(block.input_preview);
 
   if (plan !== null) {
-    return { kind: "preview", markdown: plan.markdown };
+    return { kind: "preview", ...plan };
   }
 
   if (block.input_blob_id !== null) {

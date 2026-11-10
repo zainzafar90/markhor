@@ -1,8 +1,12 @@
 use markhor_contract::adapter::TurnImage;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use markhor_contract::project::ReferenceDir;
+use rusqlite::{Connection, params};
 
-use crate::attachment::claim::{turn_files, with_files};
+use crate::attachment::claim::{FileDelivery, turn_files, with_files};
 use crate::attachment::files::AttachmentDir;
+use crate::command::receipt::parse_harness;
 use crate::op_error::OpError;
 use crate::project::chat::chat_references;
 use crate::queue::claim::Claim;
@@ -23,7 +27,9 @@ pub async fn turn_input(
         .read(move |conn| {
             let saved = chat_references(conn, conversation_id)?;
 
-            Ok((saved, turn_files(conn, &dir, command_id)?))
+            let delivery = file_delivery(conn, conversation_id)?;
+
+            Ok((saved, turn_files(conn, &dir, command_id, delivery)?))
         })
         .await?;
     let (references, gone): (Vec<_>, Vec<_>) = saved
@@ -42,6 +48,23 @@ pub async fn turn_input(
     };
 
     Ok((text, references, files.images))
+}
+
+/* Markhor gives ACP agents no file access */
+fn file_delivery(
+    conn: &Connection,
+    conversation_id: ConversationId,
+) -> Result<FileDelivery, OpError> {
+    let harness: String = conn.query_row(
+        "SELECT harness FROM conversations WHERE conversation_id = ?1",
+        params![conversation_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    Ok(match parse_harness(&harness)? {
+        Harness::Acp => FileDelivery::InlineText,
+        _ => FileDelivery::ByPath,
+    })
 }
 
 pub fn with_reference_lines(references: &[ReferenceDir], text: String) -> String {

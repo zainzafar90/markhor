@@ -85,7 +85,10 @@ fn a_completed_plan_item_becomes_the_claude_plan_card_call() {
 
     assert_eq!(name, "ExitPlanMode");
     assert_eq!(tool_id, "proposed-plan:p1");
-    assert_eq!(input, json!({ "plan": "# Ship it\n- step" }));
+    assert_eq!(
+        input,
+        json!({ "plan": "# Ship it\n- step", "title": "Ship it" })
+    );
 }
 
 #[test]
