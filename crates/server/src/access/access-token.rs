@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 
-const TOKEN_FILE: &str = "token";
+pub const TOKEN_FILE: &str = "token";
 const TOKEN_BYTES: usize = 32;
 
 pub struct AccessToken(String);
