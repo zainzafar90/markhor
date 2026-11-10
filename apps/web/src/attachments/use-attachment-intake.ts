@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { notePlainKey } from "../composer/markdown-paste/markdown-paste.ts";
+import { notePlainKey, pasteMarkdown } from "../composer/markdown-paste/markdown-paste.ts";
 import { carriesFiles, namedFiles, pasteIntake, transferFiles } from "./attachment-intake.ts";
 
 type AttachmentIntake = {
@@ -109,6 +109,10 @@ export function useAttachmentIntake(
       }
     },
     onPaste(event) {
+      if (pasteMarkdown(event, event.currentTarget)) {
+        return;
+      }
+
       if (paste(event.clipboardData)) {
         event.preventDefault();
       }

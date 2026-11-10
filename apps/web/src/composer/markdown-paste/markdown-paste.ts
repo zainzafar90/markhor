@@ -1,5 +1,3 @@
-import type { ClipboardEvent } from "react";
-
 import { LARGE_PASTE_CHARS } from "../../attachments/attachment-intake.ts";
 import { fenceAtCaret } from "../code-block/fence-language.ts";
 import { htmlToMarkdown } from "./html-to-markdown.ts";
@@ -69,13 +67,4 @@ export function pasteMarkdown(
   }
 
   return true;
-}
-
-export function pasteOrFallback(
-  event: ClipboardEvent<HTMLTextAreaElement>,
-  fallback: (event: ClipboardEvent<HTMLTextAreaElement>) => void,
-): void {
-  if (!pasteMarkdown(event, event.currentTarget)) {
-    fallback(event);
-  }
 }
