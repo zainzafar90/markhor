@@ -32,7 +32,7 @@ impl Shared {
     pub fn new(hidden: &[String]) -> Arc<Self> {
         Arc::new(Self {
             ring: Mutex::new(OutputRing::new(KEPT_OUTPUT_BYTES)),
-            mask: Mutex::new(SecretMask::new(hidden, MIN_HOLD)),
+            mask: Mutex::new(SecretMask::new(&pty_forms(hidden), MIN_HOLD)),
             head: watch::channel(0).0,
             ended: watch::channel(None).0,
             viewers: AtomicUsize::new(0),
@@ -101,6 +101,16 @@ impl Shared {
         self.append(&rest);
         self.ended.send_replace(Some(end));
     }
+}
+
+/* the PTY prints each LF as CRLF */
+fn pty_forms(hidden: &[String]) -> Vec<String> {
+    let crlf = hidden
+        .iter()
+        .filter(|value| value.contains('\n'))
+        .map(|value| value.replace('\n', "\r\n"));
+
+    hidden.iter().cloned().chain(crlf).collect()
 }
 
 impl Drop for ViewerGuard {

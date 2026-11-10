@@ -25,3 +25,16 @@ fn a_secret_split_across_pty_reads_is_masked_for_viewers() {
     });
     assert_eq!(shown(&shared), "$ echo $TOKEN\r\n***\r\n$ sk-live");
 }
+
+#[test]
+fn a_multiline_secret_is_masked_after_the_pty_adds_carriage_returns() {
+    let shared = Shared::new(&["line-one\nline-two".to_owned()]);
+
+    shared.publish(b"$ cat key\r\nline-one\r\nline-");
+    shared.publish(b"two\r\n");
+    shared.finish(TerminalEnd {
+        reason: EndReason::Exited,
+        exit_code: Some(0),
+    });
+    assert_eq!(shown(&shared), "$ cat key\r\n***\r\n");
+}
