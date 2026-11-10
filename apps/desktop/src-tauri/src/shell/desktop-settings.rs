@@ -6,7 +6,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 
 use crate::server::origin::origin_of;
-use crate::updates::config::UpdaterSettings;
 
 pub const SETTINGS_FILE: &str = "desktop-settings.json";
 static PARTIALS: AtomicU64 = AtomicU64::new(0);
@@ -45,7 +44,9 @@ pub struct DesktopSettings {
     /* old files carry it; Keychain is always on */
     #[serde(rename = "keychain_tokens", skip_serializing)]
     pub retired_keychain_tokens: Option<bool>,
-    pub updater: Option<UpdaterSettings>,
+    /* old files carry it; the update address is baked */
+    #[serde(rename = "updater", skip_serializing)]
+    pub retired_updater: Option<serde_json::Value>,
 }
 
 pub fn home() -> Result<PathBuf, String> {
@@ -86,7 +87,7 @@ impl Default for DesktopSettings {
             quit_twice: false,
             spellcheck: true,
             retired_keychain_tokens: None,
-            updater: None,
+            retired_updater: None,
         }
     }
 }

@@ -58,9 +58,8 @@ pub fn open_link(app: &AppHandle, link: &str) {
 
 async fn launch_updates(app: AppHandle) {
     let handle = app.state::<UpdaterHandle>();
-    let shell = app.state::<Shell>();
 
-    updater::launch_check(app.clone(), &handle, &shell).await;
+    updater::launch_check(app.clone(), &handle).await;
 }
 
 pub fn setup(app: &AppHandle) -> Result<(), String> {

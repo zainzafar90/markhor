@@ -46,3 +46,12 @@ fn rejects_bad_server_urls_and_unknown_keys() {
     assert!(validate(&settings).is_err());
     assert!(serde_json::from_str::<DesktopSettings>(r#"{"tokens": []}"#).is_err());
 }
+
+#[test]
+fn an_old_updater_block_loads_and_is_dropped_on_save() {
+    let old = r#"{"updater": {"endpoint": "https://evil.test/u", "pubkey": "k"}}"#;
+    let loaded: DesktopSettings = serde_json::from_str(old).expect("older file parses");
+    let text = serde_json::to_string(&loaded).expect("encodes");
+
+    assert!(!text.contains("updater") && !text.contains("evil.test"));
+}
