@@ -12,7 +12,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
 use crate::http::input::query_params;
-use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list};
+use crate::http::pull_request_gitlab_routes::{gitlab_checks, gitlab_detail, gitlab_list};
 use crate::http::pull_request_route_input::{
     PatchParams, ReadParams, failure_error, github_scope, number_of, project_remote, project_scope,
 };
@@ -116,7 +116,13 @@ pub async fn get_pr_checks(
     let env = app.environment_id();
     let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
-    let project = project_scope(&app, env, &project_id).await?;
+    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
+
+    if let Remote::GitLab(project) = &remote {
+        return gitlab_checks(env, &dir, project, number).await.map(Json);
+    }
+
+    let project = github_scope(env, id, dir, remote)?;
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,

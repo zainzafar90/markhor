@@ -5,7 +5,7 @@ use markhor_contract::pull_request_detail::PrCheckState;
 
 use crate::pull_request::gitlab_files::files_of;
 use crate::pull_request::gitlab_sections::{
-    checks_of, diffs_path, jobs_path, latest_pipeline, pipelines_path,
+    checks_of, diffs_path, head_pipeline, jobs_path, pipelines_path,
 };
 use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
 
@@ -58,7 +58,7 @@ fn paths_encode_the_project_and_bound_the_page() {
     );
     assert_eq!(
         jobs_path("g/app", 99),
-        "projects/g%2Fapp/pipelines/99/jobs?per_page=101"
+        "projects/g%2Fapp/pipelines/99/jobs?per_page=100"
     );
     assert!(diffs_path("g/app", 7).ends_with("/merge_requests/7/diffs?per_page=30"));
     assert!(discussions_path("g/app", 7).ends_with("/discussions?per_page=101"));
@@ -66,12 +66,9 @@ fn paths_encode_the_project_and_bound_the_page() {
 
 #[test]
 fn the_newest_pipeline_is_the_first_and_none_is_no_checks() {
-    assert_eq!(
-        latest_pipeline(PIPELINES).unwrap(),
-        Some((99, HEAD.to_owned()))
-    );
-    assert_eq!(latest_pipeline("[]").unwrap(), None);
-    assert!(latest_pipeline("{}").is_err());
+    assert_eq!(head_pipeline(PIPELINES).unwrap(), Some((99, None)));
+    assert_eq!(head_pipeline("[]").unwrap(), None);
+    assert!(head_pipeline("{}").is_err());
 }
 
 #[test]

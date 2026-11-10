@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use markhor_contract::pull_request_conversation::PrConversation;
-use markhor_contract::pull_request_detail::{PrChecks, PrFiles, PrHeader};
+use markhor_contract::pull_request_detail::{PrFiles, PrHeader};
 use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use markhor_contract::pull_request_list::{PrListFilter, PrListRow};
 
@@ -12,9 +12,7 @@ use crate::pull_request::gh::{JSON_CAP, limits};
 use crate::pull_request::gitlab::{header_of, rows_of};
 use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 use crate::pull_request::gitlab_files::files_of;
-use crate::pull_request::gitlab_sections::{
-    checks_of, diffs_path, empty_checks, jobs_path, latest_pipeline, pipelines_path,
-};
+use crate::pull_request::gitlab_sections::diffs_path;
 use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
 use crate::pull_request::json::unreadable;
 
@@ -50,7 +48,7 @@ async fn read_capped(dir: &Path, args: &[String], cap: usize) -> Result<String, 
     }
 }
 
-async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
+pub async fn read_json(dir: &Path, args: &[String]) -> Result<String, PrFailure> {
     read_capped(dir, args, JSON_CAP).await
 }
 
@@ -69,28 +67,6 @@ pub async fn view(dir: &Path, project: &GitlabProject, number: u64) -> Result<Pr
         &read_json(dir, &view_args(project, number)).await?,
         &project.path,
     )
-}
-
-/* jobs of the pipeline on this head */
-pub async fn checks(
-    dir: &Path,
-    project: &GitlabProject,
-    number: u64,
-    head: &str,
-) -> Result<PrChecks, PrFailure> {
-    let path = pipelines_path(&project.path, number);
-    let text = read_json(dir, &api_args(project, path)).await?;
-    let Some((pipeline, sha)) = latest_pipeline(&text)? else {
-        return Ok(empty_checks(head));
-    };
-
-    if sha != head {
-        return Ok(empty_checks(head));
-    }
-
-    let jobs = jobs_path(&project.path, pipeline);
-
-    checks_of(&read_json(dir, &api_args(project, jobs)).await?, head)
 }
 
 pub async fn conversation(
