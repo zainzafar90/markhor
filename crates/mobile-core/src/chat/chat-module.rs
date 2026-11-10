@@ -140,6 +140,8 @@ pub mod chat_live_part;
 mod chat_live_part_tests;
 #[path = "chat-live-prompt.rs"]
 pub mod chat_live_prompt;
+#[path = "chat-live-reply.rs"]
+pub mod chat_live_reply;
 #[path = "chat-live-resolve.rs"]
 pub mod chat_live_resolve;
 #[path = "chat-live-resolve-local.rs"]

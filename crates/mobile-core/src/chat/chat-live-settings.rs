@@ -6,6 +6,7 @@ use markhor_contract::harness::Harness;
 use markhor_contract::model_list::ModelsReply;
 
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_live_reply::apply_reply;
 use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
@@ -172,17 +173,7 @@ impl ChatCtx {
         let mut state = self.lock();
         let settings = &mut state.settings;
 
-        settings.revision = reply.settings_revision;
-        settings.effort = reply.effort;
-        settings.plan = reply.plan == PlanMode::On;
-        settings.permission =
-            crate::chat::chat_demo_settings::permission_kind(reply.permission_mode);
-
-        if settings.model != reply.default_model {
-            settings.model_label =
-                crate::chat::chat_demo_settings::shown_id(settings.agent, &reply.default_model);
-            settings.model = reply.default_model;
-        }
+        apply_reply(settings, reply);
 
         let shown = settings.clone();
 
