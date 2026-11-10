@@ -11,6 +11,7 @@ function pick(target: PaletteTarget): string[][] {
   const commands: PaletteCommands = {
     run: () => {},
     openChat: () => {},
+    openChatBeside: () => {},
     openHit: () => {},
     newChatIn: () => {},
     openSetting: () => {},

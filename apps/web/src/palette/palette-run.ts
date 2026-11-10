@@ -1,5 +1,5 @@
 import { chatKey } from "./palette-sources.ts";
-import type { PaletteCommands, PaletteTarget } from "./palette-item.ts";
+import type { PaletteCommands, PaletteItem, PaletteTarget } from "./palette-item.ts";
 
 /* the frecency key a pick counts toward */
 export function frecencyKey(itemKey: string, target: PaletteTarget): string {
@@ -41,4 +41,11 @@ export function runTarget(
       commands.runScript(target.envKey, target.conversationId, target.name);
     }
   }
+}
+
+/* Shift+Enter opens a chat result beside */
+export function sideChatTarget(
+  item: PaletteItem | undefined,
+): Extract<PaletteTarget, { kind: "chat" }> | null {
+  return item && !item.disabled && item.target.kind === "chat" ? item.target : null;
 }

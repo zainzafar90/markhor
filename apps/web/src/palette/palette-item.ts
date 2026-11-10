@@ -31,7 +31,8 @@ export type ActionId =
   | "find-in-chat"
   | "share-chat"
   | "move-chat"
-  | "project-search";
+  | "project-search"
+  | "close-side-chat";
 
 export type PaletteTarget =
   | { kind: "action"; action: ActionId }
@@ -48,6 +49,7 @@ export type PaletteTarget =
 export type PaletteCommands = {
   run(action: ActionId): void;
   openChat(envKey: string, conversationId: string): void;
+  openChatBeside(conversationId: string): void;
   openHit(envKey: string, hit: SearchHit, query: string): void;
   newChatIn(envKey: string, projectId: string, worktree?: boolean): void;
   openSetting(section: SettingsSectionId, anchor: string): void;

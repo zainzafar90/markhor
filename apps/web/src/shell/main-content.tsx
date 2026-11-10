@@ -11,6 +11,7 @@ import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-han
 import { ConversationPane } from "./conversation-pane.tsx";
 import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
 import { RightPane } from "./right-pane.tsx";
+import { SideChatColumn } from "./side-chat/side-chat-column.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import { OtherView } from "./main-other-view.tsx";
 
@@ -35,33 +36,41 @@ export function MainContent(props: MainContentProps): ReactElement {
   const session = (workspace && sessionFor(environments, workspace.envKey)) ?? current;
   const body = (
     <>
-      <main className="main" inert={props.inert}>
-        <ConnectionNotice />
-        <BrokenSends />
-        <PromptLinkNotice />
-        <ConversationPane
-          conversationId={selected}
-          workspace={workspace}
-          creation={selected === null ? undefined : props.creator.creations.get(selected)}
-          lookupDone={props.allChatsSettled}
-          panelOpen={props.panel.pane !== "closed"}
-          onTogglePanel={props.panel.togglePanel}
-          onOpenSession={() => {
-            if (props.panel.pane !== "panel") {
-              props.panel.togglePanel();
-            }
-          }}
-          onOpenTab={props.panel.openTab}
-          onRetryCreate={props.creator.retry}
-          onOpenView={props.onOpenView}
-          onCreate={props.onCreate}
-          onAddProject={props.onAddProject}
-          onOpenDrawer={props.onOpenDrawer}
-          onSearchProject={props.onSearchProject}
-          onOpenProject={props.onOpenProject}
-          onOpenChat={props.onOpen}
-        />
-      </main>
+      <SideChatColumn
+        selected={selected}
+        index={props.index}
+        creations={props.creator.creations}
+        fallbackEnv={current.environment.key}
+        inert={props.inert}
+      >
+        <main className="main" inert={props.inert}>
+          <ConnectionNotice />
+          <BrokenSends />
+          <PromptLinkNotice />
+          <ConversationPane
+            conversationId={selected}
+            workspace={workspace}
+            creation={selected === null ? undefined : props.creator.creations.get(selected)}
+            lookupDone={props.allChatsSettled}
+            panelOpen={props.panel.pane !== "closed"}
+            onTogglePanel={props.panel.togglePanel}
+            onOpenSession={() => {
+              if (props.panel.pane !== "panel") {
+                props.panel.togglePanel();
+              }
+            }}
+            onOpenTab={props.panel.openTab}
+            onRetryCreate={props.creator.retry}
+            onOpenView={props.onOpenView}
+            onCreate={props.onCreate}
+            onAddProject={props.onAddProject}
+            onOpenDrawer={props.onOpenDrawer}
+            onSearchProject={props.onSearchProject}
+            onOpenProject={props.onOpenProject}
+            onOpenChat={props.onOpen}
+          />
+        </main>
+      </SideChatColumn>
       {selected !== null && workspace && props.panel.pane !== "closed" && (
         <RightPane
           pane={props.panel.pane}

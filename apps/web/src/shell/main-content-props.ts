@@ -3,11 +3,13 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { MainView } from "./use-main-view.ts";
 import type { PanelControls } from "./use-panel-state.ts";
+import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
 export type MainContentProps = {
   view: MainView;
   selected: string | null;
   workspace: ChatWorkspace | null;
+  index: WorkspaceIndex;
   creator: ConversationCreator;
   allChatsSettled: boolean;
   panel: PanelControls;

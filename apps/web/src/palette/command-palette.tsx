@@ -13,7 +13,7 @@ import { PaletteList } from "./palette-list.tsx";
 import { flatItems, highlightQuery, rememberSections } from "./palette-model.ts";
 import { escapeFrom, goBack, moveActive, openMenu, START_NAV, typeQuery } from "./palette-nav.ts";
 import { PLACEHOLDER, placeholderFor } from "./palette-placeholder.ts";
-import { frecencyKey, runTarget } from "./palette-run.ts";
+import { frecencyKey, runTarget, sideChatTarget } from "./palette-run.ts";
 import { PaletteStatus } from "./palette-status.tsx";
 import { usePaletteSources } from "./use-palette-sources.ts";
 
@@ -105,7 +105,14 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
     if (action.kind === "move") {
       setNav(moveActive(nav, nextActive(action.key, active, disabled)));
     } else if (action.kind === "pick") {
-      pick(current);
+      const side = event.shiftKey ? sideChatTarget(current) : null;
+
+      if (side === null) {
+        pick(current);
+      } else {
+        props.onClose();
+        props.commands.openChatBeside(side.conversationId);
+      }
     } else {
       setNav(goBack(nav));
     }

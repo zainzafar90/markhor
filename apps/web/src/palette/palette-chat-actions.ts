@@ -1,8 +1,20 @@
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 
 /* actions that need an open chat */
-export function chatActionItems(chatOpen: boolean, canReopen: boolean): PaletteItem[] {
+export function chatActionItems(
+  chatOpen: boolean,
+  canReopen: boolean,
+  sideOpen: boolean,
+): PaletteItem[] {
   return [
+    ...(sideOpen
+      ? [
+          paletteItem("action:close-side-chat", "Close side chat", [], {
+            kind: "action",
+            action: "close-side-chat",
+          }),
+        ]
+      : []),
     paletteItem(
       "action:reopen-closed",
       "Reopen closed panel",

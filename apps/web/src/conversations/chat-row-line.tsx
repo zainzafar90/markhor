@@ -18,6 +18,8 @@ import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.
 import { chatRowKey } from "./sidebar-items.ts";
 import { snoozePresetStore } from "./snooze/snooze-presets.ts";
 import { SnoozeCustomDialog } from "./snooze/snooze-custom-dialog.tsx";
+import { sideMenuItems } from "../shell/side-chat/side-chat-menu.ts";
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { snoozeMenu, snoozeUntilNow, type SnoozeSpec } from "./snooze/snooze-spec.ts";
 
 /* a live worktree is normal; stay quiet */
@@ -125,6 +127,7 @@ export function ChatRowLine(props: {
   const presets = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
   const [customOpen, setCustomOpen] = useState(false);
   const held = useChatSelection();
+  const desktop = useDrawerScope() === null;
   const { row } = props;
   const current = row.id === actions.selected;
   const key = chatRowKey(row.envKey, row.id);
@@ -140,12 +143,15 @@ export function ChatRowLine(props: {
         current={current}
         onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
         onArchive={row.known ? () => actions.archive(row) : null}
-        marks={markItems(
-          row,
-          presets,
-          (change) => actions.mark(row, change),
-          () => setCustomOpen(true),
-        )}
+        marks={[
+          ...sideMenuItems(row.id, actions.selected, desktop),
+          ...markItems(
+            row,
+            presets,
+            (change) => actions.mark(row, change),
+            () => setCustomOpen(true),
+          ),
+        ]}
         onSelect={() => actions.select(row.id)}
         onToggleSelect={row.known ? () => chatSelection.toggle(key) : null}
         selected={held.has(key)}
