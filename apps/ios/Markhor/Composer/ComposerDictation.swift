@@ -14,13 +14,16 @@ final class ComposerDictation {
     private var task: SFSpeechRecognitionTask?
     private var observers: [NSObjectProtocol] = []
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "dictation")
+    private var gate = ComposerDictationGate()
     private(set) var isListening = false
 
     func toggle() {
-        isListening ? stop(message: nil) : begin()
+        isListening || gate.isStarting ? stop(message: nil) : begin()
     }
 
     func stop(message: String?) {
+        gate.cancel()
+
         guard isListening else {
             return
         }
@@ -31,42 +34,59 @@ final class ComposerDictation {
     }
 
     private func begin() {
+        guard let token = gate.begin() else {
+            return
+        }
+
         SFSpeechRecognizer.requestAuthorization { [weak self] status in
-            Task { @MainActor in self?.speechAnswered(status) }
+            Task { @MainActor in self?.speechAnswered(status, token) }
         }
     }
 
-    private func speechAnswered(_ status: SFSpeechRecognizerAuthorizationStatus) {
+    private func fail(_ message: String) {
+        gate.finish()
+        onChange(false, message)
+    }
+
+    private func speechAnswered(_ status: SFSpeechRecognizerAuthorizationStatus, _ token: Int) {
+        guard gate.accepts(token) else {
+            return
+        }
+
         switch status {
         case .authorized:
             AVAudioApplication.requestRecordPermission { [weak self] granted in
-                Task { @MainActor in self?.micAnswered(granted) }
+                Task { @MainActor in self?.micAnswered(granted, token) }
             }
         case .denied, .restricted:
-            onChange(false, "Dictation is off. Turn on Speech Recognition for Markhor in Settings.")
+            fail("Dictation is off. Turn on Speech Recognition for Markhor in Settings.")
         default:
-            onChange(false, "Dictation needs permission to use speech recognition.")
+            fail("Dictation needs permission to use speech recognition.")
         }
     }
 
-    private func micAnswered(_ granted: Bool) {
+    private func micAnswered(_ granted: Bool, _ token: Int) {
+        guard gate.accepts(token) else {
+            return
+        }
+
         guard granted else {
-            return onChange(false, "Dictation is off. Turn on the microphone for Markhor in Settings.")
+            return fail("Dictation is off. Turn on the microphone for Markhor in Settings.")
         }
 
         guard let recognizer = SFSpeechRecognizer(locale: .current), recognizer.isAvailable else {
-            return onChange(false, "Speech recognition is not available right now. Try again later.")
+            return fail("Speech recognition is not available right now. Try again later.")
         }
 
         guard recognizer.supportsOnDeviceRecognition else {
-            return onChange(false, "Dictation on this phone needs on-device speech for your language.")
+            return fail("Dictation on this phone needs on-device speech for your language.")
         }
 
         do {
             try listen(with: recognizer)
         } catch {
             release()
-            onChange(false, "Could not start the microphone. Check that no call or recording is using it.")
+            fail("Could not start the microphone. Check that no call or recording is using it.")
         }
     }
 
@@ -95,6 +115,7 @@ final class ComposerDictation {
             Task { @MainActor in self?.heard(text, final: final, failed: error != nil) }
         }
         observe()
+        gate.finish()
         isListening = true
         onChange(true, nil)
     }

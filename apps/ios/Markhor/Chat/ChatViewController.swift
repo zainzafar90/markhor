@@ -53,6 +53,7 @@ final class ChatViewController: UIViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         viewModel.flushDraft()
+        composer.stopDictation()
 
         if isMovingFromParent {
             shutDown()

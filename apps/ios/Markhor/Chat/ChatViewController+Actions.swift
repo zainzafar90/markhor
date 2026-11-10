@@ -38,20 +38,30 @@ extension ChatViewController {
     }
 
     func editQueued(_ message: QueuedMessage) {
+        let shown = WeakSheet()
         let sheet = QueueEditSheet(
             text: message.text,
             save: { [weak self] in
                 guard let self else { return nil }
                 let problem = await viewModel.editQueued(message.commandId, text: $0)
 
-                if problem == nil { dismissTop() }
+                if problem == nil { dismiss(shown.controller) }
 
                 return problem
             },
-            close: { [weak self] in self?.dismissTop() }
+            close: { [weak self] in self?.dismiss(shown.controller) }
         )
 
-        SheetPresenter.present(sheet, from: self, detents: [.medium(), .large()])
+        shown.controller = SheetPresenter.present(sheet, from: self, detents: [.medium(), .large()])
+    }
+
+    /* a late reply must not close another sheet */
+    private func dismiss(_ sheet: UIViewController?) {
+        guard let sheet, SheetPresenter.top(of: self) === sheet else {
+            return
+        }
+
+        sheet.dismiss(animated: true)
     }
 
     func setAsideSaved() {
@@ -157,4 +167,8 @@ extension ChatViewController {
             break
         }
     }
+}
+
+final class WeakSheet {
+    weak var controller: UIViewController?
 }
