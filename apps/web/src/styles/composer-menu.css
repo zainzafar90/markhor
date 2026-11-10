@@ -102,6 +102,16 @@
   display: none;
 }
 
+.composer-preflight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.composer-preflight .link-button {
+  font-size: var(--text-xs);
+}
+
 /* Stop and Send stay right on wrap */
 .composer-bar > .control-trigger + .button {
   margin-left: auto;
