@@ -17,6 +17,6 @@ export function frameStyle(pixels: number | null, zoom: PreviewZoom): CSSPropert
     height: `${100 / factor}%`,
     alignSelf: "flex-start",
     transform: `scale(${factor})`,
-    transformOrigin: pixels === null ? "top left" : "top center",
+    transformOrigin: "top center",
   };
 }
