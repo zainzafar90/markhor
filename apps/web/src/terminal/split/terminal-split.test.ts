@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TerminalInfo } from "../../contract/workspace/terminal-contract.ts";
-import { loadSplit, pickSplit, reconcileSplit, runOnce, saveSplit } from "./terminal-split.ts";
+import {
+  isFreshPress,
+  loadSplit,
+  pickSplit,
+  reconcileSplit,
+  runOnce,
+  saveSplit,
+} from "./terminal-split.ts";
 
 function shell(id: string, ended: TerminalInfo["ended"] = null): TerminalInfo {
   return { terminal_id: id, ended } as TerminalInfo;
@@ -69,4 +76,9 @@ test("a failed split frees the guard", async () => {
     /x/,
   );
   assert.equal(flag.current, false);
+});
+
+test("a held split key is not a fresh press", () => {
+  assert.equal(isFreshPress({ repeat: false }), true);
+  assert.equal(isFreshPress({ repeat: true }), false);
 });

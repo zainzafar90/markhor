@@ -20,6 +20,11 @@ export function reconcileSplit(
   return tabs.some((tab) => tab.terminal_id === splitId) ? splitId : null;
 }
 
+/* held key must not toggle again */
+export function isFreshPress(event: Pick<KeyboardEvent, "repeat">): boolean {
+  return !event.repeat;
+}
+
 const SPLIT_KEY = "markhor.terminal.split.";
 
 type SplitStorage = {

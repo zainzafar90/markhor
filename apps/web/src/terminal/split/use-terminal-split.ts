@@ -3,7 +3,14 @@ import { useRef, useState } from "react";
 import { deviceStorage } from "../../settings/device-storage.ts";
 import { useActionHotkey } from "../../shortcuts/use-action-hotkey.ts";
 import { usePanelWidth } from "../../shell/use-shell-width.ts";
-import { loadSplit, pickSplit, reconcileSplit, runOnce, saveSplit } from "./terminal-split.ts";
+import {
+  isFreshPress,
+  loadSplit,
+  pickSplit,
+  reconcileSplit,
+  runOnce,
+  saveSplit,
+} from "./terminal-split.ts";
 import type { TerminalTabs } from "../use-terminal-tabs.ts";
 
 export type TerminalSplit = {
@@ -64,7 +71,9 @@ export function useTerminalSplit(
     split();
   }
 
-  useActionHotkey("terminal.split", hotkeyActive && canSplit ? toggle : null);
+  useActionHotkey("terminal.split", hotkeyActive && canSplit ? toggle : null, {
+    guard: isFreshPress,
+  });
 
   return {
     splitId,
