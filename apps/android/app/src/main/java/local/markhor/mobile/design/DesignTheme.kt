@@ -39,6 +39,7 @@ fun MarkhorTheme(appearance: Appearance, content: @Composable () -> Unit) {
         LocalColors provides colors,
         LocalRadii provides radii,
         LocalHaptics provides haptics,
+        LocalTextSize provides appearance.textSize,
     ) {
         MaterialTheme(colorScheme = materialScheme(colors), content = content)
     }

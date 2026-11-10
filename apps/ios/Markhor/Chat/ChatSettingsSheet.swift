@@ -7,6 +7,7 @@ struct ChatSettingsSheet: View {
     let pending: () async throws -> PendingSwitchView?
     let save: (SettingsChange) async -> String?
     let switchAgent: (AgentKind, String?) async -> String?
+    let resume: ChatResumeActions?
     let close: () -> Void
 
     var body: some View {
@@ -19,6 +20,9 @@ struct ChatSettingsSheet: View {
                     }
                     ChatSettingsModels(draft: draft)
                     ChatSettingsOptions(draft: draft)
+                    if let resume {
+                        ChatSettingsResume(actions: resume)
+                    }
                     if let problem = draft.problem {
                         Text(problem).font(.r4(13)).foregroundStyle(Color.r4(\.failed))
                     }

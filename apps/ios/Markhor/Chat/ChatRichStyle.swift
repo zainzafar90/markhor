@@ -17,19 +17,23 @@ struct ChatRichStyle {
         }
     }
 
+    private var scale: CGFloat {
+        ChatTextSize.current.factor
+    }
+
     var font: UIFont {
-        R4Font.ui(size, weight)
+        R4Font.ui(size * scale, weight)
     }
 
     var mono: UIFont {
-        R4Font.mono(size * 0.9, .regular)
+        R4Font.mono(size * 0.9 * scale, .regular)
     }
 
     func paragraph(indent: CGFloat = 0, hanging: CGFloat = 0) -> NSParagraphStyle {
         let style = NSMutableParagraphStyle()
 
-        style.minimumLineHeight = lineHeight
-        style.maximumLineHeight = lineHeight
+        style.minimumLineHeight = lineHeight * scale
+        style.maximumLineHeight = lineHeight * scale
         style.firstLineHeadIndent = indent
         style.headIndent = indent + hanging
 

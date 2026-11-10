@@ -16,7 +16,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.ConnectionState
 import local.markhor.mobile.core.InboxSnapshot
 import local.markhor.mobile.chat.ChatScreen
@@ -93,6 +95,16 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
         }
     }
 
+    val inboxRequested by model.inboxRequests.pending.collectAsState()
+
+    LaunchedEffect(inboxRequested) {
+        if (inboxRequested) {
+            chatKey = null
+            onSheet(Sheet.None)
+            model.inboxRequests.take()
+        }
+    }
+
     LaunchedEffect(target) {
         target?.let {
             chatKey = it.encode()
@@ -116,7 +128,7 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
     }
 
     val open = ChatRef.decode(chatKey)
-    val wide = LocalConfiguration.current.screenWidthDp >= SPLIT_DP
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= SPLIT_DP.dp
     val live = model.liveComposers
     val openChat = { ref: ChatRef? -> chatKey = ref?.encode() }
 

@@ -78,6 +78,8 @@ mod session_restart_401_tests;
 pub mod session_restore;
 #[path = "session-resume.rs"]
 pub mod session_resume;
+#[path = "session-resume-cancel.rs"]
+pub mod session_resume_cancel;
 #[cfg(test)]
 #[path = "session-resume-tests.rs"]
 mod session_resume_tests;

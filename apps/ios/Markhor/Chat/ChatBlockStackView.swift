@@ -5,6 +5,7 @@ final class ChatBlockStackView: UIStackView {
     var onLink: ((URL) -> Void)?
     var style: ChatRichStyle = .body
     private var shown: [RichBlock] = []
+    private var shownSize = ChatTextSize.current
 
     init() {
         super.init(frame: .zero)
@@ -17,11 +18,12 @@ final class ChatBlockStackView: UIStackView {
     }
 
     func show(_ blocks: [RichBlock]) {
-        guard blocks != shown else {
+        guard blocks != shown || shownSize != ChatTextSize.current else {
             return
         }
 
         shown = blocks
+        shownSize = ChatTextSize.current
 
         for (index, block) in blocks.enumerated() {
             if index < arrangedSubviews.count, fits(arrangedSubviews[index], block) {

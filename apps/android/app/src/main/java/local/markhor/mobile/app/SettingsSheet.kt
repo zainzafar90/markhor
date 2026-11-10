@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.coreVersion
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.SheetHeader
+import local.markhor.mobile.design.TextSize
 import local.markhor.mobile.design.ThemeChoice
 import local.markhor.mobile.design.ZSheet
 
@@ -57,8 +58,11 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: 
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         SettingsGroup("Appearance") {
-            SegmentedRow("Theme", ThemeChoice.entries, appearance.theme, { it.label }) {
+            MenuRow("Theme", ThemeChoice.entries, appearance.theme, { it.label }) {
                 model.settings.update(appearance.copy(theme = it))
+            }
+            SegmentedRow("Chat text size", TextSize.entries, appearance.textSize, { it.label }) {
+                model.settings.update(appearance.copy(textSize = it))
             }
             SegmentedRow("Roundness", Roundness.entries, appearance.roundness, { it.label }) {
                 model.settings.update(appearance.copy(roundness = it))

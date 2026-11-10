@@ -40,6 +40,7 @@ final class ChatUserCell: UICollectionViewCell {
 
         commandId = command
         resolve = actions.resolve
+        text.font = R4Font.ui(16 * ChatTextSize.current.factor, .regular)
         text.text = body
         text.isHidden = body.isEmpty
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }

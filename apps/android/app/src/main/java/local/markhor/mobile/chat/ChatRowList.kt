@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import local.markhor.mobile.design.ChatTextScale
+import local.markhor.mobile.design.LocalTextSize
 
 /* reversed list: tail is item 0 */
 @Composable
@@ -44,7 +46,7 @@ fun ChatRowList(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         items(display, key = { it }) { key ->
-            chat.row(key)?.let { ChatRowView(it, rowActions) }
+            chat.row(key)?.let { ChatTextScale(LocalTextSize.current) { ChatRowView(it, rowActions) } }
         }
     }
 }

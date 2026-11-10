@@ -5,6 +5,13 @@ enum class ThemeChoice(val label: String) {
     Night("Night"),
     Dusk("Dusk"),
     Paper("Paper"),
+    Mocha("Catppuccin Mocha"),
+    Latte("Catppuccin Latte"),
+    TokyoNight("Tokyo Night"),
+    TokyoDay("Tokyo Day"),
+    Dracula("Dracula"),
+    GithubDark("GitHub Dark"),
+    GithubLight("GitHub Light"),
 }
 
 enum class Roundness(val label: String) {
@@ -17,6 +24,7 @@ data class Appearance(
     val theme: ThemeChoice = ThemeChoice.System,
     val roundness: Roundness = Roundness.Soft,
     val haptics: Boolean = true,
+    val textSize: TextSize = TextSize.Standard,
 )
 
 fun paletteFor(theme: ThemeChoice, systemDark: Boolean): R4Palette = when (theme) {
@@ -24,6 +32,13 @@ fun paletteFor(theme: ThemeChoice, systemDark: Boolean): R4Palette = when (theme
     ThemeChoice.Night -> R4.night
     ThemeChoice.Dusk -> R4.dusk
     ThemeChoice.Paper -> R4.paper
+    ThemeChoice.Mocha -> R4.mocha
+    ThemeChoice.Latte -> R4.latte
+    ThemeChoice.TokyoNight -> R4.tokyoNight
+    ThemeChoice.TokyoDay -> R4.tokyoDay
+    ThemeChoice.Dracula -> R4.dracula
+    ThemeChoice.GithubDark -> R4.githubDark
+    ThemeChoice.GithubLight -> R4.githubLight
 }
 
 fun radiiFor(roundness: Roundness): R4Radii = when (roundness) {
@@ -32,4 +47,4 @@ fun radiiFor(roundness: Roundness): R4Radii = when (roundness) {
     Roundness.Round -> R4.round
 }
 
-fun isLight(palette: R4Palette): Boolean = palette == R4.paper
+fun isLight(palette: R4Palette): Boolean = palette in listOf(R4.paper, R4.latte, R4.tokyoDay, R4.githubLight)

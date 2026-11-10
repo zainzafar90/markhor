@@ -10,6 +10,8 @@ pub mod ffi_client_chat;
 pub mod ffi_client_newchat;
 #[path = "ffi-client-resume.rs"]
 pub mod ffi_client_resume;
+#[path = "ffi-client-resume-cancel.rs"]
+pub mod ffi_client_resume_cancel;
 #[path = "ffi-error.rs"]
 pub mod ffi_error;
 #[path = "ffi-fleet.rs"]

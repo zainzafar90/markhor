@@ -28,4 +28,11 @@ class ChatResumeRowTest {
     fun anUnreadableTimeStillSaysAResumeWaits() {
         assertEquals("Resume is waiting", resumeNote(state(ResumeArmed("t1", "soon")), ZoneId.of("UTC"), Locale.US))
     }
+
+    @Test
+    fun onlyAWaitingResumeCanBeCancelled() {
+        assertNull(cancelableTask(null))
+        assertNull(cancelableTask(state(null)))
+        assertEquals("t1", cancelableTask(state(ResumeArmed("t1", "2026-11-11T10:01:00Z"))))
+    }
 }

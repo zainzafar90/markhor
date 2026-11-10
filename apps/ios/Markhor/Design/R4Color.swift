@@ -13,7 +13,7 @@ extension UIColor {
 
     static func r4(_ role: KeyPath<R4Palette, UInt32>) -> UIColor {
         UIColor { traits in
-            let palette = traits.userInterfaceStyle == .dark ? R4Theme.darkPalette : R4.paper
+            let palette = traits.userInterfaceStyle == .dark ? R4Theme.darkPalette : R4Theme.lightPalette
             return UIColor(hex: palette[keyPath: role])
         }
     }

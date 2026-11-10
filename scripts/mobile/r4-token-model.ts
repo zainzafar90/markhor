@@ -38,6 +38,13 @@ const PALETTE_SOURCES: readonly (readonly [string, string])[] = [
   ["night", "dark"],
   ["dusk", "dusk"],
   ["paper", "light"],
+  ["mocha", "catppuccin-mocha"],
+  ["latte", "catppuccin-latte"],
+  ["tokyoNight", "tokyo-night"],
+  ["tokyoDay", "tokyo-night-light"],
+  ["dracula", "dracula"],
+  ["githubDark", "github-dark"],
+  ["githubLight", "github-light"],
 ];
 
 function findTheme(webName: string): Theme {
