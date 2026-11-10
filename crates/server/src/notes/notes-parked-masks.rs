@@ -4,7 +4,7 @@ use std::sync::{Mutex, PoisonError};
 use markhor_contract::adapter::AdapterNote;
 use markhor_contract::ids::ConversationId;
 
-use crate::secrets::mask_fields::{mask_in, mask_subagent};
+use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_subagent};
 use crate::secrets::mask_stream::SecretMask;
 
 /* each chat's newest secrets, for parked notes */
@@ -47,7 +47,7 @@ impl ParkedMasks {
                 mut text,
             } => {
                 if let Some(mask) = masks.get(&conversation_id) {
-                    mask_in(mask, &mut text);
+                    mask_clipped(mask, &mut text);
                 }
 
                 AdapterNote::ParkedToolCall {

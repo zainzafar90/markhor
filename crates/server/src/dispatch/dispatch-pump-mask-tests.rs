@@ -153,3 +153,18 @@ fn a_secret_with_json_escapes_is_masked_in_inputs_summaries_and_origins() {
 
     assert_eq!(value, json!({ "command": "echo ***", "***": 1 }));
 }
+
+#[test]
+fn an_approval_summary_cut_inside_a_secret_shows_none_of_it() {
+    let out = masked(vec![AdapterEvent::ApprovalRequested {
+        native_id: "n1".into(),
+        tool_name: "Edit".into(),
+        summary: "/a.rs\nlet key = \"ghp_01234…".into(),
+        can_allow_session: false,
+        origin: None,
+    }]);
+    let shown = text(&out);
+
+    assert!(!shown.contains("ghp_0"), "{shown}");
+    assert!(shown.contains("let key = \\\"***…"), "{shown}");
+}

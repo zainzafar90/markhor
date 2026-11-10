@@ -15,8 +15,32 @@ pub fn with_json_forms(hidden: &[String]) -> Vec<String> {
     hidden.iter().cloned().chain(escaped).collect()
 }
 
+/* adapters squash whitespace in one-line previews */
+fn with_squashed_forms(hidden: &[String]) -> Vec<String> {
+    let squashed = hidden.iter().filter_map(|value| {
+        let one_line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+
+        (one_line != *value).then_some(one_line)
+    });
+
+    hidden.iter().cloned().chain(squashed).collect()
+}
+
+/* every form agent output may show */
+pub fn agent_secrets(hidden: &[String]) -> SecretMask {
+    SecretMask::new(&with_json_forms(&with_squashed_forms(hidden)), 1)
+}
+
 pub fn mask_in(mask: &SecretMask, text: &mut String) {
     *text = mask.whole(text);
+}
+
+/* adapter clips end in an ellipsis */
+pub fn mask_clipped(mask: &SecretMask, text: &mut String) {
+    *text = match text.strip_suffix('…') {
+        Some(cut) => format!("{}…", mask.clipped(cut)),
+        None => mask.whole(text),
+    };
 }
 
 pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
