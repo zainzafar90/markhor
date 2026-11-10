@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Markhor
 
@@ -28,5 +29,13 @@ final class FileFindTests: XCTestCase {
         XCTAssertEqual(FileFind.previous(0, of: 3), 2)
         XCTAssertEqual(FileFind.next(0, of: 0), 0)
         XCTAssertEqual(FileFind.previous(0, of: 0), 0)
+    }
+
+    func testAnchorTracksMatchColumnAndCentersLine() {
+        let lines = [String(repeating: "a", count: 90) + "foo" + String(repeating: "b", count: 7)]
+
+        XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 0, start: 90), lines: lines), UnitPoint(x: 0.9, y: 0.5))
+        XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 0, start: 0), lines: lines), UnitPoint(x: 0, y: 0.5))
+        XCTAssertEqual(FileFind.anchor(for: FindMatch(line: 5, start: 3), lines: lines), .center)
     }
 }
