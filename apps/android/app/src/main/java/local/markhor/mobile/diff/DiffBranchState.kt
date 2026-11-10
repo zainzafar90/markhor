@@ -29,16 +29,26 @@ class DiffBranchState(
     var newName by mutableStateOf("")
 
     fun toggle() {
-        if (busy) return
+        if (busy) {
+            return
+        }
+
         open = !open
         problem = null
-        if (open) scope.launch { fetch() }
+        if (open) {
+            scope.launch { fetch() }
+        }
     }
 
     fun run(step: BranchStep) {
-        if (busy) return
+        if (busy) {
+            return
+        }
+
         scope.launch {
-            busy = true; notice = null; problem = null
+            busy = true
+            notice = null
+            problem = null
             model.sendBranch(ref, step).onSuccess {
                 notice = branchNotice(it, step)
                 open = false

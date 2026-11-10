@@ -11,7 +11,7 @@ import local.markhor.mobile.core.GitAnswer
 import local.markhor.mobile.core.GitOutcome
 import local.markhor.mobile.servers.ChatRef
 
-/* owned by the sheet so file navigation keeps it */
+/* owned by sheet; survives file navigation */
 class DiffGitState(
     private val model: MarkhorModel,
     private val ref: ChatRef,
@@ -31,14 +31,23 @@ class DiffGitState(
     var question by mutableStateOf<String?>(null)
         private set
 
-    fun dismissQuestion() { asked = null; question = null }
+    fun dismissQuestion() {
+        asked = null
+        question = null
+    }
 
     fun run(step: GitStep, answer: GitAnswer) {
         scope.launch {
-            busy = true; notice = null; problem = null; dismissQuestion()
+            busy = true
+            notice = null
+            problem = null
+            dismissQuestion()
             model.sendGit(ref, step, answer).onSuccess {
                 when (val result = gitResult(it, step)) {
-                    is GitResult.Ask -> { asked = step; question = result.question }
+                    is GitResult.Ask -> {
+                        asked = step
+                        question = result.question
+                    }
                     is GitResult.Notice -> {
                         notice = result.text
                         if (step is GitStep.Commit) {
