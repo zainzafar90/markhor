@@ -37,7 +37,10 @@ pub fn requested_teams(requests: &[Requested], repo: &str) -> Vec<PrReviewTeam> 
 
             Some(PrReviewTeam {
                 name: clean(name, TEAM_CAP).0,
-                slug: format!("{org}/{slug}"),
+                slug: match slug.contains('/') {
+                    true => slug,
+                    false => format!("{org}/{slug}"),
+                },
             })
         })
         .take(TEAMS_KEPT)
