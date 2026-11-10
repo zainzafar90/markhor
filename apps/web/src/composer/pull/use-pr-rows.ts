@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { useAppSession } from "../../app/app-context.tsx";
 import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts";
+import { NO_PR_FILTER } from "../../contract/git/pull-request-list-contract.ts";
 import { prListQuery } from "../../pull-requests/pane/pr-queries.ts";
 import { prMatches } from "./pr-items.ts";
 
@@ -18,7 +19,7 @@ export function usePrRows(
   const session = useAppSession();
   const active = query !== null && projectId !== null;
   const list = useInfiniteQuery({
-    ...prListQuery(session, projectId ?? ""),
+    ...prListQuery(session, projectId ?? "", NO_PR_FILTER),
     enabled: active,
   });
 
