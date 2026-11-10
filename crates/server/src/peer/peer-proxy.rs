@@ -11,6 +11,7 @@ use crate::attachment::budget::Reserved;
 use crate::http::attachment_budget_gate::{UploadGate, admit_upload};
 use crate::http::error::ApiError;
 use crate::peer::client::PeerFailure;
+use crate::peer::limit::refuse_if_limited;
 use crate::peer::route::{Forward, forward_rule};
 use crate::peer::store::{Peer, find_peer};
 use crate::server_app::App;
@@ -100,6 +101,8 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
             ApiError::persistence(env, "cannot read peers")
         })?
         .ok_or_else(|| ApiError::new(Some(env), ErrorCode::NotFound, "no such peer"))?;
+
+    refuse_if_limited(&app.peer_client, env, &peer, rule)?;
 
     let target = match request.uri().query() {
         Some(query) => format!("{}/v1/{rest}?{query}", peer.url),

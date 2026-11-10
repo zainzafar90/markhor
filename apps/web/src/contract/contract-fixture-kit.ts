@@ -38,6 +38,7 @@ import {
   PROJECT_SEARCH_OPTIONAL,
   PROJECT_SEARCH_READERS,
 } from "./workspace/project-search-fixture-kit.ts";
+import { PROJECT_ICON_READERS } from "../projects/icon/project-icon-fixture-kit.ts";
 import { PULL_REQUEST_READERS } from "./git/pull-request-fixture-kit.ts";
 import { readEditCommand, readMoveCommand, readSteerQueued } from "./run/queue-edit-contract.ts";
 import {
@@ -139,6 +140,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...CHECKPOINT_READERS,
   ...REWIND_READERS,
   ...PROJECT_SEARCH_READERS,
+  ...PROJECT_ICON_READERS,
   ...PULL_REQUEST_READERS,
   ...FILE_READERS,
   ...SCHEDULE_READERS,

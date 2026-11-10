@@ -12,6 +12,8 @@ pub mod defaults;
 pub mod file;
 #[path = "project-file-parse.rs"]
 pub mod file_parse;
+#[path = "project-icon.rs"]
+pub mod icon;
 #[path = "project-input.rs"]
 pub mod input;
 #[path = "project-list.rs"]

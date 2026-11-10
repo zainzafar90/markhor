@@ -98,6 +98,8 @@ pub mod preview;
 pub mod project;
 #[path = "project-file.rs"]
 pub mod project_file;
+#[path = "project-icon.rs"]
+pub mod project_icon;
 #[path = "project-merge-method.rs"]
 pub mod project_merge_method;
 #[path = "project-script.rs"]

@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
-import { CaretIcon, DotsIcon, FolderIcon } from "../art/icon.tsx";
+import { CaretIcon, DotsIcon } from "../art/icon.tsx";
+import { ProjectGlyph } from "../projects/icon/project-glyph.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useLongPress } from "../ui/use-long-press.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
@@ -114,7 +115,7 @@ export function ProjectHeading(props: {
         {...hold}
         onClick={() => actions.setCollapsed(group.key, !props.collapsed)}
       >
-        <FolderIcon size={15} />
+        <ProjectGlyph envKey={group.envKey} projectId={group.project.project_id} />
         <span className="project-name">{name}</span>
         {group.envLabel && <span className="env-tag">{group.envLabel}</span>}
         {group.offline && <span className="row-word">Offline</span>}

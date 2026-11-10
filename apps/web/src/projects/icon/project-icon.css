@@ -1,0 +1,39 @@
+.project-glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.project-glyph img {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.project-icon-picker .form-hint {
+  margin: 0;
+}
+
+.project-icon-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.project-icon-fields input {
+  min-width: 0;
+}
+
+.project-icon-emoji {
+  flex: 0 0 96px;
+}
+
+.project-icon-path {
+  flex: 1 1 200px;
+}
