@@ -16,6 +16,8 @@ pub mod ffi_client_projects;
 pub mod ffi_client_resume;
 #[path = "ffi-client-resume-cancel.rs"]
 pub mod ffi_client_resume_cancel;
+#[path = "ffi-client-schedules.rs"]
+pub mod ffi_client_schedules;
 #[path = "ffi-error.rs"]
 pub mod ffi_error;
 #[path = "ffi-fleet.rs"]
@@ -40,6 +42,8 @@ pub mod ffi_records_newchat;
 pub mod ffi_records_options;
 #[path = "ffi-records-resume.rs"]
 pub mod ffi_records_resume;
+#[path = "ffi-records-schedules.rs"]
+pub mod ffi_records_schedules;
 #[path = "ffi-records-settings.rs"]
 pub mod ffi_records_settings;
 #[path = "ffi-records-suggest.rs"]
