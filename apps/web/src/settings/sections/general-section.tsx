@@ -11,6 +11,7 @@ import { saveTimelineShown, useTimelineShown } from "../../timeline/timeline-set
 import { saveWorkMode, useWorkMode } from "../../transcript/fold/turn-fold-setting.ts";
 import { SendKeyRow, TimestampRow, ToolDisplayRow } from "./feel/feel-chat-rows.tsx";
 import { EditorRows } from "./editor-rows.tsx";
+import { SidebarViewRows } from "./sidebar/sidebar-view-rows.tsx";
 import { SnoozePresetsRow } from "./snooze/snooze-presets-row.tsx";
 
 function AgentRow(): ReactElement {
@@ -128,6 +129,9 @@ export function GeneralSection(): ReactElement {
         <SendKeyRow />
         <MathRow />
         <SnoozePresetsRow />
+      </SettingsGroup>
+      <SettingsGroup title="Sidebar">
+        <SidebarViewRows />
       </SettingsGroup>
     </>
   );

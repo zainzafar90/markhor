@@ -5,6 +5,7 @@ import type { MarkChange } from "../contract/conversation/conversation-marks-con
 import type { MainView } from "../shell/use-main-view.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
+import type { DropPlace } from "../sidebar/sidebar-sort.ts";
 import type { RenameTitle } from "./use-conversation-rename.ts";
 
 export type SidebarActions = {
@@ -29,6 +30,7 @@ export type SidebarActions = {
   importSession(group: ProjectGroup): void;
   openView(view: MainView): void;
   showMoreProjects(): void;
+  moveProject(key: string, target: string, place: DropPlace): void;
   newProject(): void;
   toggleProjectFilter(): void;
 };

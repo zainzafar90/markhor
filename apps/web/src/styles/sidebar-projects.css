@@ -54,6 +54,18 @@
   background: var(--bg-hover);
 }
 
+.project-head[data-dragging] {
+  opacity: 0.5;
+}
+
+.project-head[data-drop="before"] {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.project-head[data-drop="after"] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 .project-head[data-offline] {
   opacity: var(--stale-opacity);
 }
