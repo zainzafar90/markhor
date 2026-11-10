@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
 
+import { sideChat } from "../../shell/side-chat/side-chat-store.ts";
 import { AppSessionContext } from "../../app/app-context.tsx";
 import { useChatContext } from "../../context/use-chat-context.ts";
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
@@ -101,8 +102,10 @@ function PeekCard(props: {
 
   usePeekKeys(root, controls.card, {
     onOpen: props.actions.onOpen,
-    /* ponytail: no split view; beside opens the chat */
-    onBeside: props.actions.onOpen,
+    onBeside: () => {
+      sideChat.open(null, row.id);
+      controls.close();
+    },
     onShelve: props.actions.onShelve,
     onClose: controls.close,
     onYes: waiting ? () => decide("allow") : null,
