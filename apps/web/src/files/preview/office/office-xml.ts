@@ -27,15 +27,56 @@ export function decodeEntities(text: string): string {
   });
 }
 
-export function elements(xml: string, tag: string): { attrs: string; inner: string }[] {
-  const found: { attrs: string; inner: string }[] = [];
-  const pattern = new RegExp(`<${tag}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</${tag}>)`, "g");
+type Element = { attrs: string; inner: string };
 
-  for (const match of xml.matchAll(pattern)) {
-    found.push({ attrs: match[1] ?? "", inner: match[2] ?? "" });
+/* forward-only: each byte is scanned once */
+export function elements(xml: string, tag: string): Element[] {
+  const found: Element[] = [];
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let at = 0;
+  let closeMissing = false;
+
+  for (;;) {
+    const start = xml.indexOf(open, at);
+    const head = start + open.length;
+
+    if (start < 0) {
+      return found;
+    }
+
+    const next = xml[head] ?? "";
+    const named = next === ">" || next === "/" || /\s/.test(next);
+    const gt = named ? xml.indexOf(">", head) : -1;
+
+    if (named && gt < 0) {
+      return found;
+    }
+
+    if (!named || (next === "/" && gt !== head + 1)) {
+      at = head;
+      continue;
+    }
+
+    const attrs = xml.slice(head, gt);
+
+    if (next === "/" || attrs.endsWith("/")) {
+      found.push({ attrs: next === "/" ? "" : attrs.slice(0, -1), inner: "" });
+      at = gt + 1;
+      continue;
+    }
+
+    const end = closeMissing ? -1 : xml.indexOf(close, gt + 1);
+
+    if (end < 0) {
+      closeMissing = true;
+      at = gt + 1;
+      continue;
+    }
+
+    found.push({ attrs, inner: xml.slice(gt + 1, end) });
+    at = end + close.length;
   }
-
-  return found;
 }
 
 export function attribute(attrs: string, name: string): string | null {

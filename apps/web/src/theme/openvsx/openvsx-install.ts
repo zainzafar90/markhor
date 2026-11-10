@@ -1,5 +1,6 @@
 import { importVsCodeTheme, type ImportResult } from "../theme-vscode.ts";
 import type { Theme } from "../theme-roles.ts";
+import { sha256 } from "../../retry-edit/resend-sha256.ts";
 import { OpenVsxError } from "./openvsx-error.ts";
 import { fetchCapped } from "./openvsx-fetch.ts";
 import { MAX_VSIX_BYTES, SMALL_TIMEOUT_MS, VSIX_TIMEOUT_MS } from "./openvsx-limits.ts";
@@ -10,9 +11,12 @@ import { themesFromFiles } from "./openvsx-vsix.ts";
 export type FoundTheme = { label: string; result: ImportResult };
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes.slice());
+  const digest =
+    globalThis.crypto?.subtle === undefined
+      ? sha256(bytes)
+      : new Uint8Array(await crypto.subtle.digest("SHA-256", bytes.slice()));
 
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function parseChecksum(bytes: Uint8Array): string {

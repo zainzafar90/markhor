@@ -63,3 +63,30 @@ test("a download over the size cap is refused before unzipping", async () => {
 test("bytes that are not a zip give a clear error", async () => {
   await assert.rejects(unzipJsonFiles(new Uint8Array([1, 2, 3, 4])), /could not be opened/);
 });
+
+function forgeCentralSize(zip: Uint8Array, size: number): void {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+
+  for (let at = 0; at + 28 < zip.length; at += 1) {
+    if (view.getUint32(at, true) === 0x02014b50) {
+      view.setUint32(at + 24, size, true);
+    }
+  }
+}
+
+test("a stored entry with a forged original size is refused", async () => {
+  const zip = zipSync({ "extension/a.json": [new Uint8Array(400 * 1024).fill(32), { level: 0 }] });
+
+  forgeCentralSize(zip, 10);
+  await assert.rejects(unzipJsonFiles(zip), /inconsistent file sizes/);
+});
+
+test("a deflated entry with a forged small size never exceeds it", async () => {
+  const zip = zipSync({ "extension/a.json": new Uint8Array(400 * 1024).fill(32) });
+
+  forgeCentralSize(zip, 10);
+
+  const files = await unzipJsonFiles(zip).catch(() => new Map<string, string>());
+
+  assert.ok([...files.values()].every((text) => text.length <= 10));
+});
