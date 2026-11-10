@@ -2,7 +2,7 @@ package local.markhor.mobile.pullrequest
 
 import local.markhor.mobile.core.PullRequestRow
 
-/* a newer row replaces its older twin in place */
+/* a newer row replaces its older twin */
 fun mergePages(older: List<PullRequestRow>, newer: List<PullRequestRow>): List<PullRequestRow> {
     val fresh = newer.associateBy { it.number }
     val seen = HashSet<ULong>()
