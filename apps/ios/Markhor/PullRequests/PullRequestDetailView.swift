@@ -13,9 +13,11 @@ final class PullRequestDetailModel: ObservableObject {
     }
 
     @Published private(set) var phase = Phase.loading
+    let actions: PullRequestActionsModel
     private let fetch: () async throws -> PullRequestDetail
 
-    init(fetch: @escaping () async throws -> PullRequestDetail) {
+    init(actions: PullRequestActionsModel, fetch: @escaping () async throws -> PullRequestDetail) {
+        self.actions = actions
         self.fetch = fetch
     }
 
@@ -72,6 +74,9 @@ struct PullRequestDetailView: View {
                     .padding(.vertical, 12)
                 }
                 RowDivider()
+                if PullRequestWriteRules.canWrite(detail.state) {
+                    PullRequestActionsView(model: model.actions, head: detail.headSha) { await model.load() }
+                }
             }
         }
     }
