@@ -5,7 +5,7 @@ struct ChatSettingsSheet: View {
     let load: (AgentKind) async throws -> ModelsView
     let saved: (AgentKind) -> ModelsView?
     let pending: () async throws -> PendingSwitchView?
-    let save: (SettingsChange) async -> String?
+    let save: (SettingsChange) async -> (view: ChatSettingsView?, problem: String?)
     let saveOptions: (OptionsChange) async -> String?
     let switchAgent: (AgentKind, String?) async -> String?
     let resume: ChatResumeActions?
@@ -80,8 +80,14 @@ struct ChatSettingsSheet: View {
     }
 
     private func saveChange(_ change: SettingsChange, then options: OptionsChange?) async -> String? {
-        if let problem = await save(change) {
+        let saved = await save(change)
+
+        if let problem = saved.problem {
             return problem
+        }
+
+        if let view = saved.view {
+            draft.rebase(on: view)
         }
 
         guard let options else {
