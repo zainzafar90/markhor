@@ -14,7 +14,7 @@ use crate::http::error::ApiError;
 use crate::http::input::query_params;
 use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list};
 use crate::http::pull_request_route_input::{
-    PatchParams, ReadParams, failure_error, number_of, project_remote, project_scope,
+    PatchParams, ReadParams, failure_error, github_scope, number_of, project_remote, project_scope,
 };
 use crate::http::pull_request_team_routes::get_pr_teams;
 use crate::pull_request::event::announce;
@@ -48,7 +48,7 @@ pub async fn get_pr_list(
         return Ok(Json(list));
     }
 
-    let project = project_scope(&app, env, &project_id).await?;
+    let project = github_scope(env, id, dir, remote)?;
     let read = read_list(
         project.scope(),
         &app.pull_requests,
@@ -77,13 +77,13 @@ pub async fn get_pr_detail(
     let env = app.environment_id();
     let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
-    let (_, dir, remote) = project_remote(&app, env, &project_id).await?;
+    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
 
     if let Remote::GitLab(project) = &remote {
         return gitlab_detail(env, &dir, project, number).await.map(Json);
     }
 
-    let project = project_scope(&app, env, &project_id).await?;
+    let project = github_scope(env, id, dir, remote)?;
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,

@@ -102,6 +102,15 @@ pub async fn project_scope(
 ) -> Result<ProjectScope, ApiError> {
     let (id, dir, remote) = project_remote(app, env, id).await?;
 
+    github_scope(env, id, dir, remote)
+}
+
+pub fn github_scope(
+    env: EnvironmentId,
+    id: ProjectId,
+    dir: PathBuf,
+    remote: Remote,
+) -> Result<ProjectScope, ApiError> {
     match remote {
         Remote::GitHub(repo) => Ok(ProjectScope { id, dir, repo }),
         Remote::GitLab(_) => Err(ApiError::invalid(
