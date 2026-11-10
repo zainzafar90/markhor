@@ -21,7 +21,7 @@ test("the part exists only when the app injects read and write", () => {
 });
 
 test("a patch changes only the named field", () => {
-  const before = { global_shortcut: null, confirm_quit: true, spellcheck: true };
+  const before = { global_shortcut: null, confirm_quit: true, quit_twice: false, spellcheck: true };
 
   assert.deepEqual(withPatch(before, { spellcheck: false }), { ...before, spellcheck: false });
 });

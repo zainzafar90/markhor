@@ -39,6 +39,7 @@ pub struct DesktopSettings {
     pub local_server: LocalServer,
     pub global_shortcut: Option<String>,
     pub confirm_quit: bool,
+    pub quit_twice: bool,
     pub spellcheck: bool,
     /* auth change: needs Zain's OK before default on */
     pub keychain_tokens: bool,
@@ -79,6 +80,7 @@ impl Default for DesktopSettings {
             local_server: LocalServer::default(),
             global_shortcut: None,
             confirm_quit: true,
+            quit_twice: false,
             spellcheck: true,
             keychain_tokens: false,
         }

@@ -13,6 +13,8 @@ pub mod doctor;
 pub mod doctor_check;
 #[path = "maintenance-doctor-data.rs"]
 pub mod doctor_data;
+#[path = "maintenance-doctor-reclaim.rs"]
+pub mod doctor_reclaim;
 #[cfg(test)]
 #[path = "maintenance-doctor-tests.rs"]
 mod doctor_tests;
