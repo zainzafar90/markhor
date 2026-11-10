@@ -156,6 +156,14 @@
     remove: () => call("cli_shim_remove"),
   };
 
+  /* Rust checks signature, needs click */
+  shell.updater = {
+    state: () => call("updater_state"),
+    check: () => call("updater_check"),
+    install: () => call("updater_install"),
+    restart: () => call("updater_restart"),
+  };
+
   Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */

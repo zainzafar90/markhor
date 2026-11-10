@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 
 use crate::server::origin::origin_of;
+use crate::updates::config::UpdaterSettings;
 
 pub const SETTINGS_FILE: &str = "desktop-settings.json";
 static PARTIALS: AtomicU64 = AtomicU64::new(0);
@@ -43,6 +44,7 @@ pub struct DesktopSettings {
     pub spellcheck: bool,
     /* auth change: needs Zain's OK before default on */
     pub keychain_tokens: bool,
+    pub updater: Option<UpdaterSettings>,
 }
 
 pub fn home() -> Result<PathBuf, String> {
@@ -83,6 +85,7 @@ impl Default for DesktopSettings {
             quit_twice: false,
             spellcheck: true,
             keychain_tokens: false,
+            updater: None,
         }
     }
 }

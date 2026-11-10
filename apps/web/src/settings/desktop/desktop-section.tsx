@@ -4,6 +4,7 @@ import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-ro
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { SettingsTextField } from "../page/settings-text-field.tsx";
 import { CliShimRow } from "./cli-shim-row.tsx";
+import { UpdatesRow } from "./updates-row.tsx";
 import { useDesktopPrefs } from "./use-desktop-prefs.ts";
 
 export function DesktopSection(): ReactElement {
@@ -65,6 +66,7 @@ export function DesktopSection(): ReactElement {
         />
       </SettingsRow>
       <CliShimRow />
+      <UpdatesRow />
       {problem !== null && <SettingsProblem>{problem}</SettingsProblem>}
     </SettingsGroup>
   );

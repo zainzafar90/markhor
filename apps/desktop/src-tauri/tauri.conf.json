@@ -14,6 +14,7 @@
     }
   },
   "plugins": {
+    "updater": { "pubkey": "", "endpoints": [] },
     "deep-link": {
       "mobile": [{ "scheme": ["markhor"], "appLink": false }],
       "desktop": {

@@ -35,6 +35,13 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .permission("allow-shell-shortcuts-hydrate")
         .permission("allow-desktop-prefs-read")
         .permission("allow-desktop-prefs-write")
+        .permission("allow-cli-shim-state")
+        .permission("allow-cli-shim-install")
+        .permission("allow-cli-shim-remove")
+        .permission("allow-updater-state")
+        .permission("allow-updater-check")
+        .permission("allow-updater-install")
+        .permission("allow-updater-restart")
         .permission("core:window:allow-start-dragging")
         .permission("core:window:allow-internal-toggle-maximize")
 }
