@@ -14,8 +14,7 @@ import "../styles/file-viewer.css";
 import type { TreeNode } from "./file-tree-build.ts";
 import { FileTreeContextMenu, type MenuTarget } from "./file-tree-context-menu.tsx";
 import { FileTreeList } from "./file-tree-list.tsx";
-import { mentionPath } from "../files/file-actions.ts";
-import { treeRoots } from "./file-tree-roots.ts";
+import { treeMention, treeRoots } from "./file-tree-roots.ts";
 import { FileTreeStates } from "./file-tree-states.tsx";
 import { FileTreeViewer } from "./file-tree-viewer.tsx";
 import { FileTreeToolbar } from "./file-tree-toolbar.tsx";
@@ -161,11 +160,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
               resetKey={`${rootId ?? ""}:${applied}`}
               query={applied}
               rowHeight={rowHeight()}
-              mention={(path) =>
-                rootId !== null && listing.root === null
-                  ? null
-                  : mentionPath(listing.root, rootId, path)
-              }
+              mention={(path) => treeMention(listing.root, rootId, path)}
               onToggle={state.toggle}
               prefetch={(path) => prefetch(path, rootId)}
               onOpen={open}
