@@ -25,6 +25,7 @@ import local.markhor.mobile.ask.Load
 import local.markhor.mobile.ask.rememberLoad
 import local.markhor.mobile.core.ToolDetail
 import local.markhor.mobile.diff.DiffSheet
+import local.markhor.mobile.files.FilesSheet
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Design
@@ -46,6 +47,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat:
         is ChatSheet.Stop -> ChatStopSheet(actions, sheet.runId, header?.title.orEmpty(), onClose)
         ChatSheet.Settings -> ChatSettingsSheet(model, serverId, chat, actions, onClose)
         is ChatSheet.Diff -> DiffSheet(model, ChatRef(serverId, sheet.chatId), onClose)
+        is ChatSheet.Files -> FilesSheet(model, ChatRef(serverId, sheet.chatId), onClose)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
         is ChatSheet.Image -> ChatImageViewer(sheet.id, sheet.name, actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)

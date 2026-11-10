@@ -21,6 +21,7 @@ enum LucideIcon: String {
     case paperclip = "lucide-paperclip"
     case square = "lucide-square"
     case file = "lucide-file"
+    case folder = "lucide-folder"
     case image = "lucide-image"
     case images = "lucide-images"
     case wrench = "lucide-wrench"
