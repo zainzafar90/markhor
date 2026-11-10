@@ -80,7 +80,7 @@ async fn a_remote_that_is_not_exactly_github_is_refused_before_any_gh_call() {
     world.seed(12);
 
     for url in [
-        "https://gitlab.com/zain/site.git",
+        "https://bitbucket.org/zain/site.git",
         "https://github.com.evil.example/zain/site.git",
         "https://evil.example/github.com/zain/site.git",
         "git@github.com.evil.example:zain/site.git",
