@@ -4,7 +4,7 @@ import {
   type ProjectScript,
 } from "../../contract/workspace/project-script-contract.ts";
 
-/* repo root markhor.json; read only, nothing in it runs */
+/* repo root file; read only */
 export const PROJECT_FILE_NAME = "markhor.json";
 
 export type ProjectFile = {

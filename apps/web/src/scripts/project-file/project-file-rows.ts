@@ -6,7 +6,7 @@ export type FileScriptRow = { script: ProjectScript; note: string };
 const SHADOWED = "Same name as a saved script. The saved one is used.";
 const UNUSED = "Shown for reference. Not run yet.";
 
-/* the server runs only the saved list; the file is read-only */
+/* the server runs only saved scripts */
 export function fileScriptRows(
   file: ProjectFile,
   saved: readonly ProjectScript[],
