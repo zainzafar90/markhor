@@ -23,6 +23,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     private var hasContent = false
     private var quickAllowed = false
     var trigger: ComposerTrigger?
+    var shownTrigger: ComposerTrigger?
     var suggestTask: Task<Void, Never>?
 
     init(actions: ComposerActions) {
