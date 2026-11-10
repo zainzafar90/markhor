@@ -32,6 +32,7 @@ const GROUP_ORDER: readonly Group[] = [
   "Panels",
   "Voice",
   "Desktop app",
+  "Scripts",
 ];
 
 const SYMBOLS = "⌃⌥⇧⌘";
@@ -45,8 +46,12 @@ export function isAppOnly(combo: Combo | null, env: CollisionEnv): boolean {
   return combo !== null && reservedKey(combo, env)?.kind === "browser";
 }
 
-export function shortcutRows(bindings: Bindings, env: CollisionEnv): ShortcutRow[] {
-  return ACTIONS.map((action) => {
+export function shortcutRows(
+  bindings: Bindings,
+  env: CollisionEnv,
+  extra: readonly Action[] = [],
+): ShortcutRow[] {
+  return [...ACTIONS, ...extra].map((action) => {
     const combo = bindings.get(action.id) ?? null;
     const second = bindings.get(secondSlot(action.id)) ?? null;
 
