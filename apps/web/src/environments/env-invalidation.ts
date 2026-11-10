@@ -15,6 +15,7 @@ import {
   turnDiffsKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
+import { resumeOfferKey } from "../schedule/schedule-queries.ts";
 
 /* git work runs only when something git-related moved */
 const GIT_EVENTS = new Set<MarkhorEvent["type"]>([
@@ -124,7 +125,12 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
   }
 
   if (event.type === "schedule.changed") {
-    keys.push(familyKey(envKey, "schedule"));
+    keys.push(familyKey(envKey, "schedule"), familyKey(envKey, "schedule-resume"));
+  }
+
+  /* another device armed or cleared auto-resume */
+  if (event.type === "conversation.marked" && event.conversation_id !== null) {
+    keys.push(resumeOfferKey(envKey, event.conversation_id));
   }
 
   /* probes finished on a request another client made */
