@@ -33,6 +33,7 @@ import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
 import { listEnter } from "./list/composer-list-keys.ts";
+import { notePlainKey, pasteOrFallback } from "./markdown-paste/markdown-paste.ts";
 import { usePasteToFocus } from "./paste/composer-paste-focus.ts";
 import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
@@ -155,9 +156,10 @@ export function Composer(props: {
             running: activeRunId !== null,
             agent: props.harness ? HARNESS_LABEL[props.harness] : "the agent",
           })}
-          onPaste={intake.onPaste}
+          onPaste={(event) => pasteOrFallback(event, intake.onPaste)}
           onKeyDown={(event) => {
             intake.onKeyDown(event);
+            notePlainKey(event);
             onKeyDown(event);
             listEnter(event, draft);
           }}
