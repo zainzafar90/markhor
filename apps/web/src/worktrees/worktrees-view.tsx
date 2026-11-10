@@ -7,6 +7,7 @@ import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { baseName } from "../projects/project-rules.ts";
+import { projectsQuery } from "../projects/use-projects.ts";
 import { scheduleListQuery } from "../schedule/schedule-queries.ts";
 import { PaneHeader } from "../shell/pane-header.tsx";
 import { CleanupDialog } from "./cleanup/worktree-cleanup-dialog.tsx";
@@ -14,6 +15,7 @@ import { worktreesQuery } from "./use-worktrees.ts";
 import { worktreeSettingsQuery } from "./worktree-queries.ts";
 import { activityByChat, heldChats } from "./cleanup/worktree-held.ts";
 import { projectFolderOf, WorktreeItem } from "./worktree-item.tsx";
+import { groupWorktrees } from "./group/worktree-groups.ts";
 import { sortWorktrees, type WorktreeSort } from "./worktree-sort.ts";
 import { WorktreesToolbar } from "./worktrees-toolbar.tsx";
 
@@ -70,6 +72,7 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
   const chats = useQuery(conversationsQuery(session));
   const settings = useQuery(worktreeSettingsQuery(session));
   const schedule = useQuery(scheduleListQuery(session, "passive"));
+  const projects = useQuery({ ...projectsQuery(session, "", 1), enabled: projectId === null });
   const [sort, setSort] = useState<WorktreeSort>("newest");
   const [cleaning, setCleaning] = useState(false);
   const now = useNow();
@@ -78,6 +81,12 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
     [chats.data, schedule.data, now],
   );
   const shown = useMemo(() => sortWorktrees(query.data?.worktrees ?? [], sort), [query.data, sort]);
+
+  const groups = useMemo(() => {
+    const names = new Map((projects.data?.projects ?? []).map((p) => [p.project_id, p.name]));
+
+    return groupWorktrees(shown, (id) => names.get(id) ?? "Unknown project");
+  }, [shown, projects.data]);
 
   if (query.isPending) {
     return <p className="view-note">Asking git…</p>;
@@ -108,19 +117,24 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
           <p>Worktree chats get one each; finished ones are cleaned up after merge.</p>
         </StateArt>
       ) : (
-        <ul className="worktree-list">
-          {shown.map((worktree) => (
-            <WorktreeItem
-              key={worktree.worktree_id}
-              session={session}
-              worktree={worktree}
-              now={now}
-              lastActivity={activity.get(worktree.conversation_id) ?? null}
-              idleDays={settings.data?.idle_days ?? null}
-              onOpenChat={() => props.onOpenChat(worktree.conversation_id)}
-            />
-          ))}
-        </ul>
+        groups.map((group) => (
+          <section key={group.projectId} aria-label={projectId === null ? group.title : undefined}>
+            {projectId === null && <h2 className="view-subtitle">{group.title}</h2>}
+            <ul className="worktree-list">
+              {group.worktrees.map((worktree) => (
+                <WorktreeItem
+                  key={worktree.worktree_id}
+                  session={session}
+                  worktree={worktree}
+                  now={now}
+                  lastActivity={activity.get(worktree.conversation_id) ?? null}
+                  idleDays={settings.data?.idle_days ?? null}
+                  onOpenChat={() => props.onOpenChat(worktree.conversation_id)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))
       )}
       <Untracked projectId={projectId} untracked={query.data.untracked} />
       {cleaning && (
