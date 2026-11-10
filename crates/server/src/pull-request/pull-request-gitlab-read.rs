@@ -12,16 +12,17 @@ use crate::pull_request::gh::{JSON_CAP, limits};
 use crate::pull_request::gitlab::{header_of, rows_of};
 use crate::pull_request::gitlab_args::{GitlabProject, api_args, list_args, view_args};
 use crate::pull_request::gitlab_files::files_of;
+use crate::pull_request::gitlab_patch::require_head;
 use crate::pull_request::gitlab_sections::{
     checks_of, diffs_path, empty_checks, jobs_path, latest_pipeline, pipelines_path,
 };
 use crate::pull_request::gitlab_talk::{conversation_of, discussions_path};
 use crate::pull_request::json::unreadable;
 
-const DIFF_CAP: usize = 8 * 1024 * 1024;
+pub const DIFF_CAP: usize = 8 * 1024 * 1024;
 
 /* same deadline and failure classes as gh reads */
-async fn read_capped(dir: &Path, args: &[String], cap: usize) -> Result<String, PrFailure> {
+pub async fn read_capped(dir: &Path, args: &[String], cap: usize) -> Result<String, PrFailure> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut out = Vec::new();
     let mut sink = |line: &[u8]| {
@@ -111,6 +112,9 @@ pub async fn files(
 ) -> Result<PrFiles, PrFailure> {
     let args = api_args(project, diffs_path(&project.path, header.number));
     let text = read_capped(dir, &args, DIFF_CAP).await?;
+
+    /* diffs are unversioned; a push mid-read mixes heads */
+    require_head(dir, project, header.number, &header.head_sha).await?;
 
     files_of(&text, &header.head_sha, header.changed_files)
 }

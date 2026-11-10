@@ -12,7 +12,7 @@ use crate::pull_request::gitlab_args::{GitlabProject, LIST_PAGE, page_of, unsupp
 use crate::pull_request::gitlab_read::{checks, conversation, files, list, view};
 
 /* message_of names gh, so glab gets its own */
-fn glab_error(env: EnvironmentId, failed: PrFailure) -> ApiError {
+pub fn glab_error(env: EnvironmentId, failed: PrFailure) -> ApiError {
     if failed.class == PrFailureClass::GhMissing {
         return ApiError::new(
             Some(env),
