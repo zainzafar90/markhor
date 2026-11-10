@@ -1,0 +1,128 @@
+use std::sync::Arc;
+
+use markhor_contract::git_action::{GitActionReply, GitBranchBody};
+use markhor_contract::git_status::GitBranchList;
+use markhor_contract::ids::ConversationId;
+
+use crate::diff::diff_branch_name::branch_name;
+use crate::diff::diff_git_outcome::{GitOutcome, outcome};
+use crate::ffi::ffi_client::MarkhorClient;
+use crate::ffi::ffi_error::CoreError;
+use crate::session::session_core::Session;
+use crate::session::session_ids::conversation_id;
+use crate::wire::wire_request::Request;
+use crate::wire::wire_result::ApiResult;
+use crate::wire::wire_routes::chat_path;
+use crate::wire::wire_transport::{Transport, call, post_json};
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BranchChoices {
+    pub current: Option<String>,
+    pub branches: Vec<String>,
+    pub truncated: bool,
+}
+
+impl From<GitBranchList> for BranchChoices {
+    fn from(list: GitBranchList) -> Self {
+        Self {
+            current: list.current,
+            branches: list.branches,
+            truncated: list.truncated,
+        }
+    }
+}
+
+async fn list(transport: &Transport, id: ConversationId) -> ApiResult<GitBranchList> {
+    call(transport, Request::get(chat_path(id, "git/branches"))).await
+}
+
+async fn change(
+    transport: &Transport,
+    id: ConversationId,
+    tail: &str,
+    name: String,
+) -> ApiResult<GitActionReply> {
+    post_json(transport, chat_path(id, tail), &GitBranchBody { name }).await
+}
+
+impl Session {
+    async fn git_branches(
+        self: &Arc<Self>,
+        chat: &str,
+        ticket: Option<&str>,
+    ) -> Result<BranchChoices, CoreError> {
+        let id = conversation_id(chat)?;
+        let transport = self.pinned_with_ticket(ticket)?;
+        let result = list(&transport, id).await.map(BranchChoices::from);
+
+        self.guard(&transport, result)
+    }
+
+    async fn git_change_branch(
+        self: &Arc<Self>,
+        chat: &str,
+        tail: &str,
+        name: String,
+        ticket: Option<&str>,
+    ) -> Result<GitOutcome, CoreError> {
+        let id = conversation_id(chat)?;
+        let transport = self.pinned_with_ticket(ticket)?;
+        let result = outcome(change(&transport, id, tail, name).await);
+
+        self.guard(&transport, result)
+    }
+}
+
+#[uniffi::export]
+impl MarkhorClient {
+    /* local branches, newest first, fetched on demand */
+    pub async fn chat_branches(
+        &self,
+        conversation_id: String,
+        ticket: Option<String>,
+    ) -> Result<BranchChoices, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move {
+            session
+                .git_branches(&conversation_id, ticket.as_deref())
+                .await
+        })
+        .await
+    }
+
+    /* Nothing means already on that branch */
+    pub async fn chat_switch_branch(
+        &self,
+        conversation_id: String,
+        name: String,
+        ticket: Option<String>,
+    ) -> Result<GitOutcome, CoreError> {
+        let session = self.session.clone();
+        let name = branch_name(&name)?;
+
+        self.run(async move {
+            session
+                .git_change_branch(&conversation_id, "git/switch", name, ticket.as_deref())
+                .await
+        })
+        .await
+    }
+
+    pub async fn chat_create_branch(
+        &self,
+        conversation_id: String,
+        name: String,
+        ticket: Option<String>,
+    ) -> Result<GitOutcome, CoreError> {
+        let session = self.session.clone();
+        let name = branch_name(&name)?;
+
+        self.run(async move {
+            session
+                .git_change_branch(&conversation_id, "git/branch", name, ticket.as_deref())
+                .await
+        })
+        .await
+    }
+}
