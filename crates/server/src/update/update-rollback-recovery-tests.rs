@@ -8,11 +8,17 @@ use rusqlite::config::DbConfig;
 
 use crate::access::private_file::write_private_json;
 use crate::store::open::{DATABASE_FILE, open_writer, read_only_flags};
-use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept};
+use crate::update::rollback_keep::{
+    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, STAGING_DIR, discard_staged, stage_previous,
+};
 use crate::update::rollback_tests::{has_mark, installed, keep, mark_database, roll_back};
 
 fn staging_path(binary: &Path) -> PathBuf {
     binary.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()))
+}
+
+fn kept_record(update_dir: &Path) -> String {
+    fs::read_to_string(update_dir.join(KEPT_DIR).join(KEPT_RECORD)).unwrap()
 }
 
 #[test]
@@ -60,6 +66,27 @@ fn a_tampered_record_path_is_refused() {
     assert_eq!(fs::read(&elsewhere).unwrap(), b"other tool");
     assert_eq!(fs::read(&install.binary).unwrap(), b"new binary");
     assert!(has_mark(&install.data_dir));
+}
+
+#[test]
+fn a_refused_update_keeps_the_saved_generation() {
+    let install = installed();
+    let newer = Kept {
+        version: "v0.2.0".to_owned(),
+        binary: install.binary.clone(),
+    };
+
+    keep(&install, "v0.1.0");
+    fs::write(&install.binary, b"new binary").unwrap();
+    stage_previous(&install.data_dir, &install.update_dir, &newer).unwrap();
+    discard_staged(&install.update_dir).unwrap();
+
+    assert!(kept_record(&install.update_dir).contains("v0.1.0"));
+    assert!(!install.update_dir.join(STAGING_DIR).exists());
+    assert_eq!(
+        fs::read(install.update_dir.join(KEPT_DIR).join(KEPT_BINARY)).unwrap(),
+        b"old binary"
+    );
 }
 
 fn mark_in_wal_only(data_dir: &Path) {

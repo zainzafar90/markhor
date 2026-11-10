@@ -8,70 +8,18 @@ use tokio::sync::watch;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::update::asset::parse_checksum;
 use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, clear, record, remove_leftovers};
-use crate::update::download::{DownloadError, download_verified, fetch_checksum_file};
+use crate::update::download::{download_verified, fetch_checksum_file};
+use crate::update::install_failure::Failure;
 use crate::update::launch::{restart_under_way, run_installer};
-use crate::update::rollback_keep::keep_this_version;
+use crate::update::rollback_keep::{discard_staged, promote_kept, stage_this_version};
 use crate::update::rollback_space::preflight;
 use crate::update::service::Updates;
-use crate::update::state::{Install, Refusal};
+use crate::update::state::Install;
 use crate::update::version::{is_newer, parse_release};
 
 const UNPACK_TIMEOUT: Duration = Duration::from_secs(120);
 /* SIGTERM reaches us with the installer's */
 const RESTART_GRACE: Duration = Duration::from_secs(15);
-
-#[derive(Debug)]
-enum Failure {
-    Download(DownloadError),
-    ChecksumFile,
-    Disk,
-    LowDisk(String),
-    Keep(String),
-    Unpack,
-    NotNewer,
-    RunsActive(usize),
-    Launch,
-    Installer(Option<i32>),
-    NoRestart,
-}
-
-impl Failure {
-    fn message(&self, log: &Path) -> String {
-        match self {
-            Self::Download(DownloadError::Checksum) | Self::ChecksumFile => {
-                "The download did not match its checksum; nothing was installed".into()
-            }
-            Self::Download(DownloadError::Disk) | Self::Disk => {
-                "Could not write the update to the data folder; nothing was installed".into()
-            }
-            Self::Download(_) => {
-                "Could not download the update. Check the connection and try again".into()
-            }
-            Self::LowDisk(message) => message.clone(),
-            Self::Keep(error) => {
-                format!(
-                    "Could not keep this version to roll back to ({error}); nothing was installed"
-                )
-            }
-            Self::Unpack | Self::NotNewer => {
-                "The downloaded package is not a newer Markhor; nothing was installed".into()
-            }
-            Self::RunsActive(count) => Refusal::RunsActive(*count).message(),
-            Self::Launch => "Could not start the installer; nothing was installed".into(),
-            Self::Installer(Some(code)) => format!(
-                "The installer stopped (exit {code}) before restarting Markhor. See {}",
-                log.display()
-            ),
-            Self::Installer(None) => format!(
-                "The installer was killed before it restarted Markhor. See {}",
-                log.display()
-            ),
-            Self::NoRestart => {
-                "The installer finished but Markhor did not restart. Restart it".into()
-            }
-        }
-    }
-}
 
 async fn unpack(archive: &Path, into: &Path) -> Result<(), Failure> {
     tokio::fs::create_dir_all(into)
@@ -140,14 +88,20 @@ async fn install(
     let package = dir.join(PACKAGE_DIR);
     let version = package_version(&package, current)?;
 
-    keep_this_version(dir, current)
+    stage_this_version(dir, current)
         .await
         .map_err(Failure::Keep)?;
     let running = active_runs.count();
 
     if running > 0 {
+        if let Err(error) = discard_staged(dir) {
+            tracing::warn!(%error, "cannot remove the unused rollback copy");
+        }
+
         return Err(Failure::RunsActive(running));
     }
+
+    promote_kept(dir).map_err(Failure::Keep)?;
 
     record(dir, &version).map_err(|_| Failure::Disk)?;
     updates.set_install(Install::Restarting {

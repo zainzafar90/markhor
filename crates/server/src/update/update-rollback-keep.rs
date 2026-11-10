@@ -12,8 +12,8 @@ use crate::store::open::DATABASE_FILE;
 pub const KEPT_DIR: &str = "rollback";
 pub const KEPT_BINARY: &str = "markhor";
 pub const KEPT_RECORD: &str = "rollback.json";
-const STAGING_DIR: &str = "rollback.new";
-const RETIRED_DIR: &str = "rollback.old";
+pub const STAGING_DIR: &str = "rollback.new";
+pub const RETIRED_DIR: &str = "rollback.old";
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Kept {
@@ -82,23 +82,12 @@ fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     write_private_json(&staging.join(KEPT_RECORD), kept)
 }
 
-/* only the kept copy is ever replaced */
-fn promote(update_dir: &Path, staging: &Path) -> Result<(), String> {
-    let kept = update_dir.join(KEPT_DIR);
-    let retired = update_dir.join(RETIRED_DIR);
-
-    remove_dir_if_present(&retired)?;
-
-    if kept.exists() {
-        rename(&kept, &retired)?;
-    }
-
-    rename(staging, &kept)?;
-    remove_dir_if_present(&retired)
+pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
+    remove_dir_if_present(&update_dir.join(STAGING_DIR))
 }
 
 /* VACUUM INTO: consistent while serving */
-pub fn keep_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
+pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
     let staging = update_dir.join(STAGING_DIR);
 
     remove_dir_if_present(&staging)?;
@@ -111,10 +100,25 @@ pub fn keep_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<
         return Err(error);
     }
 
-    promote(update_dir, &staging)
+    Ok(())
 }
 
-pub async fn keep_this_version(update_dir: &Path, version: &str) -> Result<(), String> {
+/* only the kept copy is ever replaced */
+pub fn promote_kept(update_dir: &Path) -> Result<(), String> {
+    let kept = update_dir.join(KEPT_DIR);
+    let retired = update_dir.join(RETIRED_DIR);
+
+    remove_dir_if_present(&retired)?;
+
+    if kept.exists() {
+        rename(&kept, &retired)?;
+    }
+
+    rename(&update_dir.join(STAGING_DIR), &kept)?;
+    remove_dir_if_present(&retired)
+}
+
+pub async fn stage_this_version(update_dir: &Path, version: &str) -> Result<(), String> {
     let (data_dir, binary) = paths(update_dir)?;
     let kept = Kept {
         version: version.to_owned(),
@@ -122,7 +126,7 @@ pub async fn keep_this_version(update_dir: &Path, version: &str) -> Result<(), S
     };
     let update_dir = update_dir.to_path_buf();
 
-    tokio::task::spawn_blocking(move || keep_previous(&data_dir, &update_dir, &kept))
+    tokio::task::spawn_blocking(move || stage_previous(&data_dir, &update_dir, &kept))
         .await
         .map_err(|error| format!("the copy task stopped: {error}"))?
 }

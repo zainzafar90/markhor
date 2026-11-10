@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{DATABASE_FILE, open_writer};
-use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, keep_previous};
+use crate::update::rollback_keep::{
+    KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, promote_kept, stage_previous,
+};
 use crate::update::rollback_restore::roll_back_installed;
 use crate::update::rollback_space::{check_space, space_needed};
 use crate::update::service::UPDATE_DIR;
@@ -47,7 +49,8 @@ pub(super) fn keep(install: &Install, version: &str) {
         binary: install.binary.clone(),
     };
 
-    keep_previous(&install.data_dir, &install.update_dir, &kept).unwrap();
+    stage_previous(&install.data_dir, &install.update_dir, &kept).unwrap();
+    promote_kept(&install.update_dir).unwrap();
 }
 
 pub(super) fn roll_back(install: &Install) -> Result<String, String> {

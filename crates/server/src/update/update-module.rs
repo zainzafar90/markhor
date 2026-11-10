@@ -8,6 +8,8 @@ mod check;
 pub(crate) mod download;
 #[path = "update-install.rs"]
 mod install;
+#[path = "update-install-failure.rs"]
+mod install_failure;
 #[path = "update-launch.rs"]
 mod launch;
 #[path = "update-rollback-keep.rs"]
