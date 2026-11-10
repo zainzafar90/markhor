@@ -14,7 +14,11 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let fieldRow = UIStackView()
     let bottomRow = UIStackView()
     let attach = UIButton(type: .system)
+    let mic = UIButton(type: .system)
     let send = ComposerSendButton()
+    let dictation = ComposerDictation()
+    var dictationSplit = (prefix: "", suffix: "")
+    var voiceNote: String?
     let model = ComposerModelChip()
     let modeChip = ComposerModeChip()
     private var mode: SendMode = .queue
@@ -31,6 +35,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         super.init(frame: .zero)
         field.delegate = self
         build()
+        buildMic()
         installSuggestions()
         wire()
         recolor()
@@ -53,8 +58,8 @@ final class ComposerBar: UIView, UITextViewDelegate {
         }
 
         queue.show(next.queued)
-        noticeLabel.text = notice
-        noticeLabel.isHidden = notice == nil
+        noticeLabel.text = notice ?? voiceNote
+        noticeLabel.isHidden = noticeLabel.text == nil
         setAside.isHidden = !next.savedUnreadable
         strip.show(staged)
         model.show(agent: settings.agent, title: settings.modelLabel, enabled: settings.canChange)
@@ -64,6 +69,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     }
 
     func textViewDidChange(_ textView: UITextView) {
+        dictation.stop(message: nil)
         field.refresh()
         actions.edit(textView.text)
     }
@@ -161,10 +167,11 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
         if card {
             fieldRow.arrangedSubviews.filter { $0 !== field }.forEach { $0.removeFromSuperview() }
-            [attach, modeChip, model, UIView(), send].forEach(bottomRow.addArrangedSubview)
+            [attach, modeChip, model, UIView(), mic, send].forEach(bottomRow.addArrangedSubview)
         } else {
             bottomRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
             fieldRow.insertArrangedSubview(attach, at: 0)
+            fieldRow.addArrangedSubview(mic)
             fieldRow.addArrangedSubview(send)
         }
     }
@@ -202,6 +209,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         surface.backgroundColor = .r4(\.panel)
         surface.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         attach.tintColor = .r4(\.muted)
+        showMic(listening: dictation.isListening)
         state.map(styleAction)
     }
 }
