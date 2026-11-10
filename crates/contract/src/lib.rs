@@ -128,6 +128,8 @@ pub mod pull_request_draft;
 pub mod pull_request_facts;
 #[path = "pull-request-list.rs"]
 pub mod pull_request_list;
+#[path = "pull-request-team.rs"]
+pub mod pull_request_team;
 #[path = "pull-request-write.rs"]
 pub mod pull_request_write;
 pub mod question;

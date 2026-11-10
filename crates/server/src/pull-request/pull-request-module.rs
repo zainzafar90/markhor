@@ -61,6 +61,8 @@ pub mod repo_marked;
 mod repo_marked_tests;
 #[path = "pull-request-state.rs"]
 pub mod state;
+#[path = "pull-request-teams.rs"]
+pub mod teams;
 #[path = "pull-request-text.rs"]
 pub mod text;
 #[path = "pull-request-threads.rs"]

@@ -48,8 +48,54 @@ export function labelWrite(name: string, on: boolean): PrWrite {
     : { kind: "labels", add: [], remove: named };
 }
 
-export function reviewerWrite(login: string, on: boolean): PrWrite {
-  return { kind: "reviewers", logins: [login.trim().replace(/^@/, "")], on };
+/* a team is typed as org/slug */
+export function reviewerWrite(typed: string, on: boolean, org: string | null = null): PrWrite {
+  const { logins, team_slugs } = splitReviewers(typed, org);
+
+  return team_slugs.length > 0
+    ? { kind: "reviewers", logins, team_slugs, on }
+    : { kind: "reviewers", logins, on };
+}
+
+export function splitReviewers(
+  typed: string,
+  org: string | null,
+): { logins: string[]; team_slugs: string[] } {
+  const name = typed.trim().replace(/^@/, "");
+  const [owner, slug, ...rest] = name.split("/");
+
+  if (
+    slug !== undefined &&
+    rest.length === 0 &&
+    org !== null &&
+    owner?.toLowerCase() === org.toLowerCase()
+  ) {
+    return { logins: [], team_slugs: [slug] };
+  }
+
+  return { logins: [name], team_slugs: [] };
+}
+
+export function teamOptions(org: string, teams: readonly { slug: string }[]): string[] {
+  return teams.map((team) => `${org}/${team.slug}`);
+}
+
+const TEAM_SLUG = /^[a-z0-9_.-]{1,100}$/;
+
+/* team checks as slug, person as login */
+export function reviewerProblem(
+  typed: string,
+  have: readonly string[],
+  author: string,
+  org: string | null,
+): string | null {
+  const { team_slugs } = splitReviewers(typed, org);
+
+  if (team_slugs.length === 0) {
+    return loginProblem(typed, have, author);
+  }
+
+  return TEAM_SLUG.test(team_slugs[0] ?? "") ? null : "That is not a team name.";
 }
 
 export function suggestions(seen: readonly string[], have: readonly string[]): string[] {

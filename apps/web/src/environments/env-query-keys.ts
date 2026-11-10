@@ -137,6 +137,10 @@ export function prChecksKey(key: string, projectId: string, number: number): rea
   return [...prFamilyKey(key), projectId, number, "checks"];
 }
 
+export function prTeamsKey(key: string, projectId: string): readonly unknown[] {
+  return [...prFamilyKey(key), projectId, "teams"];
+}
+
 export function prDraftsKey(key: string, projectId: string, number: number): readonly unknown[] {
   return [...prFamilyKey(key), projectId, number, "drafts"];
 }

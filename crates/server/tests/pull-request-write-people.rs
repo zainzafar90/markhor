@@ -72,6 +72,33 @@ async fn reviewers_post_to_add_and_delete_to_remove_and_never_the_author() {
 }
 
 #[tokio::test]
+async fn a_team_rides_in_the_same_call_as_team_reviewers() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+
+    let reply = send(
+        &world,
+        json!({ "kind": "reviewers", "logins": [], "team_slugs": ["core"], "on": true }),
+    )
+    .await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    assert_eq!(
+        world.stdin(1),
+        json!({ "reviewers": [], "team_reviewers": ["core"] }).to_string()
+    );
+
+    let bad = send(
+        &world,
+        json!({ "kind": "reviewers", "logins": [], "team_slugs": ["Core Team"], "on": true }),
+    )
+    .await;
+
+    assert_eq!(bad.status, 400);
+}
+
+#[tokio::test]
 async fn bad_names_never_reach_gh() {
     let world = PrWorld::start().await;
 

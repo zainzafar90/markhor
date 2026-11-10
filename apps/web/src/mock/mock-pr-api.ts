@@ -134,6 +134,17 @@ export function mockPrApi(journal: MockJournal, read: Run): PrApi {
 
         return ok(200, section);
       }),
+    getPrTeams: () =>
+      read(() =>
+        ok(200, {
+          environment_id: journal.environmentId,
+          org: REPO.split("/")[0] ?? "",
+          teams: [
+            { slug: "design", name: "Design" },
+            { slug: "platform", name: "Platform" },
+          ],
+        }),
+      ),
     getPrPatch: (_projectId, number, request) =>
       read(() => patchReply(journal, number, request.path, request.head)),
   };

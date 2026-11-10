@@ -12,6 +12,7 @@ use crate::pull_request::write_stop::WriteStop;
 pub const LABEL_CAP: usize = 50;
 pub const NAMES_CAP: usize = 20;
 const LOGIN_CAP: usize = 39;
+const TEAM_SLUG_CAP: usize = 100;
 
 /* host limit; gh splits commas */
 fn label_ok(name: &str) -> bool {
@@ -64,12 +65,30 @@ pub fn check_labels(add: &[String], remove: &[String]) -> Result<(), OpError> {
     Ok(())
 }
 
-pub fn check_reviewers(logins: &[String]) -> Result<(), OpError> {
-    if logins.is_empty() {
+/* lowercase letters, digits, - _ . */
+pub fn team_slug_ok(slug: &str) -> bool {
+    !slug.is_empty()
+        && slug.len() <= TEAM_SLUG_CAP
+        && slug
+            .bytes()
+            .all(|byte| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.'))
+}
+
+pub fn check_reviewers(logins: &[String], team_slugs: &[String]) -> Result<(), OpError> {
+    if logins.is_empty() && team_slugs.is_empty() {
         return Err(OpError::invalid("name a reviewer"));
     }
 
-    check_list("reviewer", logins, login_ok)
+    check_list("reviewer", logins, login_ok)?;
+    check_list("team", team_slugs, team_slug_ok)
+}
+
+pub fn reviewers_body(logins: &[String], team_slugs: &[String]) -> String {
+    if team_slugs.is_empty() {
+        return json!({ "reviewers": logins }).to_string();
+    }
+
+    json!({ "reviewers": logins, "team_reviewers": team_slugs }).to_string()
 }
 
 pub fn next_labels(live: &[String], add: &[String], remove: &[String]) -> Vec<String> {
@@ -115,7 +134,7 @@ pub async fn set_labels(
 pub async fn request_reviewers(
     target: &Target<'_>,
     header: &PrHeader,
-    logins: &[String],
+    (logins, team_slugs): (&[String], &[String]),
     on: bool,
 ) -> Result<(), WriteStop> {
     let rule = "reviewers change on an open pull request only";
@@ -136,7 +155,7 @@ pub async fn request_reviewers(
     );
     let method = if on { "POST" } else { "DELETE" };
     let args = ["api", path.as_str(), "--method", method, "--input", "-"];
-    let body = json!({ "reviewers": logins }).to_string();
+    let body = reviewers_body(logins, team_slugs);
 
     Ok(gh_write(
         target.scope.dir,

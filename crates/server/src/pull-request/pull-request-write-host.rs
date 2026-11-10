@@ -43,7 +43,11 @@ pub async fn host_action(
         PrWrite::Revert {} => revert(target, header).await,
         PrWrite::ApproveWorkflows {} => approve(target, header).await,
         PrWrite::Labels { add, remove } => set_labels(target, header, add, remove).await,
-        PrWrite::Reviewers { logins, on } => request_reviewers(target, header, logins, *on).await,
+        PrWrite::Reviewers {
+            logins,
+            team_slugs,
+            on,
+        } => request_reviewers(target, header, (logins, team_slugs), *on).await,
         _ => Err(OpError::invalid("that write has its own path").into()),
     }
 }

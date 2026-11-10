@@ -114,6 +114,9 @@ pub enum PrWrite {
     /* false withdraws the request */
     Reviewers {
         logins: Vec<String>,
+        /* org team slugs; absent from old clients */
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        team_slugs: Vec<String>,
         on: bool,
     },
     /* none: the remembered or default method */
