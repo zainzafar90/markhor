@@ -9,7 +9,7 @@ import { monogram, projectColor } from "./deck-project-colors.ts";
 const ICON_FRESH_MS = 5 * 60_000;
 
 /* null: no icon, or not loaded yet */
-function useProjectIconUrl(projectId: string | null): string | null {
+export function useProjectIconUrl(projectId: string | null): string | null {
   const session = useAppSession();
   const query = useQuery({
     queryKey: ["project-icon", session.environment.key, projectId],

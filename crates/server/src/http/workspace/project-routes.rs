@@ -15,7 +15,7 @@ use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::OkReply;
 use serde::Deserialize;
 
-use crate::files::icon::find_icon;
+use crate::files::icon::chosen_or_found;
 use crate::http::error::ApiError;
 use crate::http::file_routes::blocking;
 use crate::http::query_number::empty_as_none;
@@ -23,9 +23,9 @@ use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
 use crate::project::browse::{BrowseQuery, browse_folder};
 use crate::project::create::{ProjectContext, clone_project, create_project, open_project};
+use crate::project::icon::root_and_icon;
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
-use crate::project::row::live_project;
 use crate::project::update::update_project;
 use crate::server_app::App;
 
@@ -172,12 +172,12 @@ pub async fn get_project_icon(
 ) -> Result<Json<FileImage>, ApiError> {
     let env = app.environment_id();
     let project_id = ProjectId(parse_id(env, &project_id)?);
-    let root = app
+    let (root, chosen) = app
         .store
-        .read(move |conn| live_project(conn, project_id).map(|project| project.path))
+        .read(move |conn| root_and_icon(conn, project_id))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
-    let found = blocking(move || find_icon(std::path::Path::new(&root)))
+    let found = blocking(move || chosen_or_found(std::path::Path::new(&root), chosen))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
     let (path, image) = found.ok_or_else(|| {

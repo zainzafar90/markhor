@@ -78,6 +78,8 @@ pub mod pair_routes;
 pub mod preview_routes;
 #[path = "workspace/preview-ticket-routes.rs"]
 pub mod preview_ticket_routes;
+#[path = "workspace/project-icon-routes.rs"]
+pub mod project_icon_routes;
 #[path = "workspace/project-routes.rs"]
 pub mod project_routes;
 #[path = "workspace/project-search-routes.rs"]

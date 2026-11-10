@@ -40,6 +40,7 @@ import type { UpdateApi } from "../update/update-api.ts";
 import type { ChatGroupApi } from "../chat-group/chat-group-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
+import type { ProjectIconApi } from "../projects/icon/project-icon-api.ts";
 import type { MediaApi } from "../media/media-api.ts";
 import type { FindApi } from "../find/find-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
@@ -99,6 +100,7 @@ export type MarkhorApi = WorkspaceApi &
   TerminalApi &
   PreviewApi &
   FilesApi &
+  ProjectIconApi &
   MediaApi &
   FileEditorApi &
   FindApi &

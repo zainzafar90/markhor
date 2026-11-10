@@ -8,6 +8,8 @@ pub mod create;
 pub mod cursor;
 #[path = "project-defaults.rs"]
 pub mod defaults;
+#[path = "project-icon.rs"]
+pub mod icon;
 #[path = "project-input.rs"]
 pub mod input;
 #[path = "project-list.rs"]

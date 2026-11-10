@@ -11,6 +11,7 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { ProjectIconPicker } from "./icon/project-icon-picker.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
 import { ProjectChatDefaults, type ChatDefaults } from "./project-chat-defaults.tsx";
 import { displayNameProblem, hintProblem, keepsReferences } from "./project-rules.ts";
@@ -159,6 +160,7 @@ function SettingsForm(props: {
           />
         )}
         <AgentToolsSetting session={session} projectId={project.project_id} />
+        <ProjectIconPicker session={session} projectId={project.project_id} />
         <ScriptEditor session={session} projectId={project.project_id} />
       </details>
       {state.kind === "failed" && (
