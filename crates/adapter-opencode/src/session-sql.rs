@@ -19,7 +19,7 @@ fn sidecar(path: &Path, suffix: &str) -> std::path::PathBuf {
     name.into()
 }
 
-/* percent-escape so the path survives inside a file: URI */
+/* keeps the path whole in a URI */
 fn immutable_uri(path: &Path) -> String {
     let mut uri = String::from("file:");
 
@@ -41,7 +41,7 @@ pub fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {
     let shm = sidecar(path, "-shm").exists();
     let mut flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
 
-    /* live writer owns both sidecars; anything else would create one */
+    /* any other state would create a sidecar */
     let conn = match (wal, shm) {
         (true, true) => Connection::open_with_flags(path, flags)?,
         (false, false) => {
