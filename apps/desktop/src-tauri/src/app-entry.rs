@@ -155,52 +155,8 @@ mod updates {
 }
 
 #[cfg(desktop)]
-mod window {
-    #[path = "window-actions.rs"]
-    pub mod actions;
-    #[path = "chat-delivery.rs"]
-    pub mod chat_delivery;
-    #[path = "cli-shim-commands.rs"]
-    pub mod cli_shim;
-    #[path = "cli-shim-plan.rs"]
-    pub mod cli_shim_plan;
-    #[path = "page-commands.rs"]
-    pub mod commands;
-    #[path = "editor-bridge.rs"]
-    pub mod editor;
-    #[path = "editor-probe.rs"]
-    pub mod editor_probe;
-    #[path = "external-links.rs"]
-    pub mod external;
-    #[path = "folder-reveal.rs"]
-    pub mod folder;
-    #[path = "main-window.rs"]
-    pub mod main;
-    #[path = "app-menu.rs"]
-    pub mod menu;
-    #[path = "app-menu-events.rs"]
-    pub mod menu_events;
-    #[path = "server-nav.rs"]
-    pub mod nav;
-    #[path = "new-chat-link.rs"]
-    pub mod new_chat_link;
-    #[path = "desktop-prefs.rs"]
-    pub mod prefs;
-    #[path = "preview-window.rs"]
-    pub mod preview;
-    #[path = "probe-actions.rs"]
-    pub mod probe;
-    #[path = "quit-guard.rs"]
-    pub mod quit;
-    #[path = "quit-twice.rs"]
-    pub mod quit_twice;
-    #[path = "renderer-crash.rs"]
-    pub mod renderer;
-    #[path = "server-menu.rs"]
-    pub mod server_menu;
-    #[path = "shortcuts-commands.rs"]
-    pub mod shortcuts_commands;
-}
+#[path = "window/window-module.rs"]
+mod window;
 
 /* the one entry for desktop, iOS and Android */
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
