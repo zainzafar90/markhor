@@ -10,6 +10,7 @@ import local.markhor.mobile.core.SendResolution
 class ChatRowActions(
     val tool: (String) -> Unit,
     val copy: (String) -> Unit,
+    val copyReply: (String, String) -> Unit,
     val approval: (String) -> Unit,
     val question: (String) -> Unit,
     val resolve: (String, SendResolution) -> Unit,

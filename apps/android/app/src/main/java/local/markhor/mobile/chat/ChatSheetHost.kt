@@ -27,6 +27,7 @@ import local.markhor.mobile.core.ToolDetail
 import local.markhor.mobile.diff.DiffSheet
 import local.markhor.mobile.files.FilesSheet
 import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.speech.SpeechButton
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
@@ -50,7 +51,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat:
         is ChatSheet.Files -> FilesSheet(model, ChatRef(serverId, sheet.chatId), onClose, sheet.path)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
         is ChatSheet.Image -> ChatImageViewer(sheet.id, sheet.name, actions, onClose)
-        is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)
+        is ChatSheet.Copy -> ChatCopySheet(sheet.text, sheet.speech, onClose)
         is ChatSheet.Approval -> AskApprovalSheet(model, ChatRef(serverId, sheet.chatId), header?.title ?: "Approval", header?.projectName, null, onClose)
         is ChatSheet.Question -> AskQuestionSheet(model, ChatRef(serverId, sheet.chatId), null, onClose)
     }
@@ -106,7 +107,7 @@ private fun ToolBody(detail: ToolDetail) {
 }
 
 @Composable
-private fun ChatCopySheet(text: String, onClose: () -> Unit) {
+private fun ChatCopySheet(text: String, speech: String?, onClose: () -> Unit) {
     val context = LocalContext.current
 
     ZSheet(onClose) {
@@ -118,6 +119,7 @@ private fun ChatCopySheet(text: String, onClose: () -> Unit) {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("message", text))
                 onClose()
             }, Modifier.fillMaxWidth())
+            speech?.let { SpeechButton(it) }
         }
     }
 }

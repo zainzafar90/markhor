@@ -100,16 +100,19 @@ extension ChatTranscriptController: UICollectionViewDelegate {
         _ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint
     ) -> UIContextMenuConfiguration? {
         guard let key = dataSource.itemIdentifier(for: indexPath),
-              let text = viewModel.store.row(key).flatMap({ ChatPlainText.of($0.body) })
+              let body = viewModel.store.row(key)?.body,
+              let text = ChatPlainText.of(body)
         else {
             return nil
         }
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            UIMenu(children: [UIAction(title: "Copy", image: LucideIcon.copy.image) { _ in
+            let copy = UIAction(title: "Copy", image: LucideIcon.copy.image) { _ in
                 UIPasteboard.general.string = text
                 Haptics.tick()
-            }])
+            }
+
+            return UIMenu(children: [copy] + [SpeechMenu.action(key: key, body: body)].compactMap { $0 })
         }
     }
 }

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import local.markhor.mobile.speech.LocalSpeech
+import local.markhor.mobile.speech.SpeechReader
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -119,6 +121,10 @@ private fun ChatContent(
     ChatFrameProbe(probe)
     ChatFixture(fixture, chat, composer, listState)
 
+    val speech = remember { SpeechReader(context) }
+
+    DisposableEffect(speech) { onDispose { speech.shutdown() } }
+
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, { sheet = ChatSheet.Files(ref.chatId, it) }, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
             ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
@@ -138,12 +144,15 @@ private fun ChatContent(
         }
     }
 
-    ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
+    CompositionLocalProvider(LocalSpeech provides speech) {
+        ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
+    }
 }
 
 private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatActions, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
     tool = { show(ChatSheet.Tool(it)) },
     copy = { show(ChatSheet.Copy(it)) },
+    copyReply = { text, speech -> show(ChatSheet.Copy(text, speech.ifBlank { null })) },
     approval = { show(ChatSheet.Approval(it)) },
     question = { show(ChatSheet.Question(it)) },
     resolve = composer::resolve,
