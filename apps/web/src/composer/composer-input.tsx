@@ -1,5 +1,6 @@
 import type { ClipboardEvent, KeyboardEvent, ReactElement, RefObject } from "react";
 
+import { CodeBlockPreviews } from "./code-block/code-block-previews.tsx";
 import { CodeLanguagePicker } from "./code-block/code-language-picker.tsx";
 import { MentionChips } from "./mention/mention-chips.tsx";
 import { PrChips } from "./pull/pr-chips.tsx";
@@ -49,6 +50,7 @@ export function ComposerInput(props: {
         }}
       />
       <CodeLanguagePicker draft={draft} />
+      <CodeBlockPreviews draft={draft} />
       <MentionChips draft={draft} />
       <PrChips draft={draft} />
     </div>
