@@ -34,6 +34,7 @@ fun SplitPanes(
     holder: SaveableStateHolder,
     onChat: (ChatRef?) -> Unit,
     live: LiveComposers<ComposerModel>,
+    inspector: Boolean,
 ) {
     val colors = Design.colors
 
@@ -52,7 +53,7 @@ fun SplitPanes(
             } else {
                 ChatScreen(
                     model, open, launch.probe, staged?.takeIf { it.second == open }?.first,
-                    onBack = { onChat(null) }, onOpenChat = { onChat(it) }, showBack = false, live = live,
+                    onBack = { onChat(null) }, onOpenChat = { onChat(it) }, showBack = false, live = live, inspector = inspector,
                 )
             }
         }

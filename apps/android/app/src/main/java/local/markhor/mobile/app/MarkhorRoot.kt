@@ -128,12 +128,13 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
     }
 
     val open = ChatRef.decode(chatKey)
-    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= SPLIT_DP.dp
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val wide = width >= SPLIT_DP.dp
     val live = model.liveComposers
     val openChat = { ref: ChatRef? -> chatKey = ref?.encode() }
 
     if (wide) {
-        SplitPanes(model, launch, sheet, onSheet, open, staged, holder, openChat, live)
+        SplitPanes(model, launch, sheet, onSheet, open, staged, holder, openChat, live, inspector = width >= INSPECTOR_DP.dp)
     } else if (open == null) {
         holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { openChat(it) }) }
     } else {
@@ -143,5 +144,8 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
 
 /* two columns from this width, as on iPad */
 private const val SPLIT_DP = 700
+
+/* list 380 + chat 480 + pane 300 */
+private const val INSPECTOR_DP = 1160
 
 private const val LAB_CHAT = "lab-600"

@@ -33,6 +33,10 @@ extension RootViewController {
         (phoneStack.viewControllers + chatColumn.viewControllers).compactMap { $0 as? ChatViewController }
     }
 
+    func refreshInspector() {
+        inspector.show(chatColumn.viewControllers.compactMap { $0 as? ChatViewController }.last { $0.viewModel.key == openChatId }?.viewModel)
+    }
+
     /* a removed server's chats cannot stay open */
     func closeChats(of serverId: String) {
         let gone = shownChats.filter { $0.viewModel.serverId == serverId }
