@@ -142,3 +142,25 @@ test("update stores chat defaults and null clears them", async () => {
   assert.equal(cleared.project.default_account_id, undefined);
   assert.equal(cleared.project.default_acp_agent, "hermes");
 });
+
+const clone = (parent_path: string | null) => ({
+  project_id: uuidV7(),
+  url: "https://github.com/zain/repo.git",
+  name: null,
+  default_harness: null,
+  parent_path,
+});
+
+test("clone goes into a chosen parent folder, which must be a folder inside home", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const parent = value(
+    await api.createProject({ project_id: uuidV7(), name: "host", default_harness: null }),
+  ).project;
+
+  assert.equal(
+    value(await api.cloneProject(clone(parent.path))).project.path,
+    `${parent.path}/repo`,
+  );
+  assert.equal(errorOf(await api.cloneProject(clone("/etc"))), "path_outside_home");
+  assert.equal(errorOf(await api.cloneProject(clone(`${parent.path}/nope`))), "path_not_found");
+});

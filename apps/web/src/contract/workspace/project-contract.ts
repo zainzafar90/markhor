@@ -39,6 +39,8 @@ export type CloneProject = {
   url: string;
   name: string | null;
   default_harness: Harness | null;
+  /* absolute folder under home; absent: projects root */
+  parent_path?: string | null;
 };
 
 /* null unchanged; default fields: null clears */
@@ -141,7 +143,7 @@ export function readCloneProject(value: unknown): CloneProject {
     value,
     "clone_project",
     ["project_id", "url"],
-    ["name", "default_harness"],
+    ["name", "default_harness", "parent_path"],
   );
 
   return {
@@ -149,6 +151,7 @@ export function readCloneProject(value: unknown): CloneProject {
     url: body.str("url"),
     name: readOptionalStr(body, "name"),
     default_harness: body.nullableOneOf("default_harness", HARNESSES),
+    parent_path: readOptionalStr(body, "parent_path"),
   };
 }
 

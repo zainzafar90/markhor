@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { CloneParentField } from "./clone/clone-parent-field.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
 import { cloneFolderName, cloneUrlProblem, folderNameProblem } from "./project-rules.ts";
 import type { SubmitState } from "./use-project-submit.ts";
@@ -10,7 +11,7 @@ type FormProps = {
   session: AppSession;
   state: SubmitState;
   onCreate(name: string, harness: Harness | null): void;
-  onClone(url: string, name: string | null, harness: Harness | null): void;
+  onClone(url: string, name: string | null, parent: string | null): void;
 };
 
 function Problem(props: { state: SubmitState; local: string | null }): ReactElement | null {
@@ -76,6 +77,7 @@ export function CloneProjectForm(props: FormProps): ReactElement {
   const nameId = useId();
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
+  const [parent, setParent] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const folder = name.trim() || cloneFolderName(url.trim());
   const problem = touched ? (cloneUrlProblem(url.trim()) ?? folderNameProblem(folder)) : null;
@@ -85,7 +87,7 @@ export function CloneProjectForm(props: FormProps): ReactElement {
     setTouched(true);
 
     if (cloneUrlProblem(url.trim()) === null && folderNameProblem(folder) === null) {
-      props.onClone(url.trim(), name.trim() === "" ? null : name.trim(), null);
+      props.onClone(url.trim(), name.trim() === "" ? null : name.trim(), parent);
     }
   }
 
@@ -118,6 +120,7 @@ export function CloneProjectForm(props: FormProps): ReactElement {
           onChange={(event) => setName(event.target.value)}
         />
       </div>
+      <CloneParentField session={props.session} value={parent} onChange={setParent} />
       <Problem state={props.state} local={problem} />
       <div className="modal-actions">
         <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>

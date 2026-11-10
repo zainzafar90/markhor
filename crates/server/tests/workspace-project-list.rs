@@ -137,3 +137,49 @@ async fn clone_refuses_unsafe_urls_and_leaves_nothing_when_it_fails() {
 
     assert!(list.projects.is_empty());
 }
+
+#[tokio::test]
+async fn clone_parent_follows_the_open_folder_rules() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let file = home(&server).join("plain.txt");
+
+    std::fs::write(&file, "x").unwrap();
+
+    let clone = |parent: &str| {
+        json!({
+            "project_id": ProjectId::new_v7(),
+            "url": "https://127.0.0.1:9/nothing.git",
+            "default_harness": "fake",
+            "parent_path": parent,
+        })
+    };
+
+    for (parent, code) in [
+        ("relative/dir", "invalid"),
+        ("/", "path_outside_home"),
+        (
+            home(&server).join("missing").to_str().unwrap(),
+            "path_not_found",
+        ),
+        (file.to_str().unwrap(), "path_not_found"),
+    ] {
+        assert_eq!(
+            error_code(&client.post("/v1/projects/clone", &clone(parent)).await),
+            code,
+            "{parent}"
+        );
+    }
+
+    let into = home(&server).join("elsewhere");
+
+    std::fs::create_dir_all(&into).unwrap();
+
+    let failed = client
+        .post("/v1/projects/clone", &clone(into.to_str().unwrap()))
+        .await;
+
+    assert_eq!(error_code(&failed), "git_failed", "{}", failed.body);
+    assert!(!into.join("nothing").exists(), "half clone removed there");
+}
