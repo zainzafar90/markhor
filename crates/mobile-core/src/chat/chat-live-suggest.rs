@@ -8,7 +8,7 @@ use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::queued_items;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_suggest_cache::{COMMANDS, FILES, Key};
-use crate::chat::chat_suggest_mention::{index, rank};
+use crate::chat::chat_suggest_mention::{Entry, index, rank};
 use crate::chat::chat_suggest_slash::slash_suggestions;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_suggest::{ComposerTrigger, Suggestions, TriggerKind};
@@ -50,54 +50,40 @@ impl ChatCtx {
     }
 
     async fn commands(&self) -> Result<Arc<Option<Vec<AgentCommand>>>, CoreError> {
-        let key = self.suggest_key();
-
-        if let Some(held) = COMMANDS.get(&key) {
-            return Ok(held);
-        }
-
         if self.session.demo {
             return Ok(Arc::new(Some(demo_commands())));
         }
 
-        let transport = self.pinned()?;
-        let result = api::agent_commands(&transport, self.chat_id()?).await;
-        let reply = self.settle(&transport, result)?;
-        let held = Arc::new(reply.commands);
+        COMMANDS
+            .load(
+                || self.suggest_key(),
+                || async {
+                    let transport = self.pinned()?;
+                    let result = api::agent_commands(&transport, self.chat_id()?).await;
 
-        /* the agent or folder changed mid-fetch */
-        if self.suggest_key() == key {
-            COMMANDS.put(key, Arc::clone(&held));
-        }
-
-        Ok(held)
+                    Ok(self.settle(&transport, result)?.commands)
+                },
+            )
+            .await
     }
 
-    async fn files(
-        &self,
-    ) -> Result<Arc<(Vec<crate::chat::chat_suggest_mention::Entry>, bool)>, CoreError> {
-        let key = self.suggest_key();
+    async fn files(&self) -> Result<Arc<(Vec<Entry>, bool)>, CoreError> {
+        FILES
+            .load(
+                || self.suggest_key(),
+                || async {
+                    if self.session.demo {
+                        return Ok((index(&demo_files()), false));
+                    }
 
-        if let Some(held) = FILES.get(&key) {
-            return Ok(held);
-        }
+                    let transport = self.pinned()?;
+                    let result = api::folder_files(&transport, self.chat_id()?).await;
+                    let reply = self.settle(&transport, result)?;
 
-        let (files, truncated) = if self.session.demo {
-            (demo_files(), false)
-        } else {
-            let transport = self.pinned()?;
-            let result = api::folder_files(&transport, self.chat_id()?).await;
-            let reply = self.settle(&transport, result)?;
-
-            (reply.files, reply.truncated)
-        };
-        let held = Arc::new((index(&files), truncated));
-
-        if self.suggest_key() == key {
-            FILES.put(key, Arc::clone(&held));
-        }
-
-        Ok(held)
+                    Ok((index(&reply.files), reply.truncated))
+                },
+            )
+            .await
     }
 
     pub async fn suggest_real(&self, found: &ComposerTrigger) -> Result<Suggestions, CoreError> {
