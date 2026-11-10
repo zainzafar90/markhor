@@ -6,6 +6,8 @@ pub mod error;
 pub mod host;
 #[path = "remote-run.rs"]
 pub mod run;
+#[path = "remote-status.rs"]
+pub mod status;
 #[cfg(test)]
 #[path = "remote-tests.rs"]
 mod tests;

@@ -1,8 +1,13 @@
+use std::net::SocketAddr;
+
 const CONNECT_TIMEOUT_SECS: u32 = 10;
 const READY_WAIT_SECS: u32 = 15;
 
+const ENV_FILE: &str = "$HOME/.config/markhor/markhor.env";
+
 pub const EXIT_MISSING: i32 = 127;
 pub const EXIT_NOT_READY: i32 = 4;
+pub const EXIT_NOT_INSTALLED: i32 = 5;
 
 fn base_args() -> Vec<String> {
     [
@@ -18,26 +23,28 @@ fn base_args() -> Vec<String> {
     .collect()
 }
 
-/* fixed text; only the numeric port is interpolated */
-pub fn remote_script(remote_port: u16) -> String {
+/* fixed text; prints status json once running */
+pub fn remote_script() -> String {
     format!(
         "command -v markhor >/dev/null 2>&1 || exit {EXIT_MISSING}; \
-         markhor status >/dev/null 2>&1 && exit 0; \
-         nohup markhor serve --bind 127.0.0.1:{remote_port} >/dev/null 2>&1 </dev/null & \
+         out=$(markhor status --json 2>/dev/null) && {{ printf '%s\\n' \"$out\"; exit 0; }}; \
+         [ -f \"{ENV_FILE}\" ] || exit {EXIT_NOT_INSTALLED}; \
+         markhor service start >/dev/null 2>&1; \
          i=0; while [ $i -lt {READY_WAIT_SECS} ]; do sleep 1; \
-         markhor status >/dev/null 2>&1 && exit 0; i=$((i+1)); done; exit {EXIT_NOT_READY}"
+         out=$(markhor status --json 2>/dev/null) && {{ printf '%s\\n' \"$out\"; exit 0; }}; \
+         i=$((i+1)); done; exit {EXIT_NOT_READY}"
     )
 }
 
-pub fn probe_argv(host: &str, remote_port: u16) -> Vec<String> {
+pub fn probe_argv(host: &str) -> Vec<String> {
     let mut args = base_args();
 
-    args.extend(["--".to_owned(), host.to_owned(), remote_script(remote_port)]);
+    args.extend(["--".to_owned(), host.to_owned(), remote_script()]);
 
     args
 }
 
-pub fn tunnel_argv(host: &str, local_port: u16, remote_port: u16) -> Vec<String> {
+pub fn tunnel_argv(host: &str, local_port: u16, target: SocketAddr) -> Vec<String> {
     let mut args = base_args();
 
     args.extend(
@@ -55,7 +62,7 @@ pub fn tunnel_argv(host: &str, local_port: u16, remote_port: u16) -> Vec<String>
         .map(str::to_owned),
     );
     args.extend([
-        format!("127.0.0.1:{local_port}:127.0.0.1:{remote_port}"),
+        format!("127.0.0.1:{local_port}:{target}"),
         "--".to_owned(),
         host.to_owned(),
     ]);

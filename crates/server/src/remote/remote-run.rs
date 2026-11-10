@@ -1,4 +1,4 @@
-use std::net::TcpListener;
+use std::net::{SocketAddr, TcpListener};
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -9,17 +9,15 @@ use tokio::time::timeout;
 use crate::remote::argv::{probe_argv, tunnel_argv};
 use crate::remote::error::{RemoteError, classify};
 use crate::remote::host::validate_host;
+use crate::remote::status::parse_listener;
 
 const PROBE_TIMEOUT: Duration = Duration::from_secs(45);
 const TUNNEL_SETTLE: Duration = Duration::from_millis(1500);
-const DEFAULT_REMOTE_PORT: u16 = 7420;
 
 #[derive(Debug, Args)]
 pub struct RemoteArgs {
     #[arg(help = "ssh alias or [user@]hostname")]
     pub host: String,
-    #[arg(long, default_value_t = DEFAULT_REMOTE_PORT, help = "Port the host's server listens on")]
-    pub remote_port: u16,
 }
 
 fn free_local_port() -> Result<u16, String> {
@@ -37,8 +35,8 @@ fn ssh(args: &[String]) -> Command {
     command
 }
 
-async fn probe(host: &str, remote_port: u16) -> Result<(), RemoteError> {
-    let mut command = ssh(&probe_argv(host, remote_port));
+async fn probe(host: &str) -> Result<SocketAddr, RemoteError> {
+    let mut command = ssh(&probe_argv(host));
     let run = command.stdin(Stdio::null()).output();
     let output = timeout(PROBE_TIMEOUT, run)
         .await
@@ -46,7 +44,7 @@ async fn probe(host: &str, remote_port: u16) -> Result<(), RemoteError> {
         .map_err(|error| RemoteError::Other(format!("could not run ssh: {error}")))?;
 
     match output.status.success() {
-        true => Ok(()),
+        true => parse_listener(&output.stdout),
         false => Err(classify(
             output.status.code(),
             &String::from_utf8_lossy(&output.stderr),
@@ -54,8 +52,8 @@ async fn probe(host: &str, remote_port: u16) -> Result<(), RemoteError> {
     }
 }
 
-async fn tunnel(host: &str, local_port: u16, remote_port: u16) -> Result<(), RemoteError> {
-    let mut command = ssh(&tunnel_argv(host, local_port, remote_port));
+async fn tunnel(host: &str, local_port: u16, target: SocketAddr) -> Result<(), RemoteError> {
+    let mut command = ssh(&tunnel_argv(host, local_port, target));
     let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -75,7 +73,7 @@ async fn tunnel(host: &str, local_port: u16, remote_port: u16) -> Result<(), Rem
     }
 
     println!("Markhor on {host} is at http://127.0.0.1:{local_port}");
-    println!("Pair a device with: ssh -- {host} markhor pair");
+    println!("Pair a device with: ssh -- {host} markhor pair --host 127.0.0.1:{local_port}");
 
     tokio::select! {
         _ = tokio::signal::ctrl_c() => {}
@@ -93,10 +91,9 @@ pub async fn run_remote(args: RemoteArgs) -> Result<(), String> {
     let host = validate_host(&args.host)?;
     let local_port = free_local_port()?;
 
-    probe(host, args.remote_port)
-        .await
-        .map_err(|error| error.to_string())?;
-    tunnel(host, local_port, args.remote_port)
+    let target = probe(host).await.map_err(|error| error.to_string())?;
+
+    tunnel(host, local_port, target)
         .await
         .map_err(|error| error.to_string())
 }
