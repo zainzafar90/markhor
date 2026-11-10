@@ -25,11 +25,18 @@ extension ComposerBar {
     private func refreshSuggestions() {
         suggestTask?.cancel()
         suggestTask = nil
-        trigger = composerTrigger(text: field.text ?? "", caret: UInt32(field.selectedRange.location), composing: field.markedTextRange != nil)
+        let text = field.text ?? ""
+        let caret = min(max(field.selectedRange.location, 0), (text as NSString).length)
+
+        trigger = composerTrigger(text: text, caret: UInt32(caret), composing: field.markedTextRange != nil)
 
         guard let found = trigger else {
-            suggestions.hide()
+            hideSuggestions()
             return
+        }
+
+        if shownTrigger.map({ !$0.sameSpan(as: found) }) ?? true {
+            hideSuggestions()
         }
 
         suggestTask = Task { @MainActor [weak self] in
@@ -41,11 +48,17 @@ extension ComposerBar {
                 }
 
                 self?.suggestions.show(result)
+                self?.shownTrigger = found
             } catch {
                 CoreLog.failed("suggest", error)
-                self?.suggestions.hide()
+                self?.hideSuggestions()
             }
         }
+    }
+
+    private func hideSuggestions() {
+        suggestions.hide()
+        shownTrigger = nil
     }
 
     private func apply(_ item: Suggestion) {
@@ -59,5 +72,12 @@ extension ComposerBar {
         field.selectedRange = NSRange(location: Int(done.caret), length: 0)
         actions.edit(done.text)
         UIAccessibility.post(notification: .announcement, argument: item.label)
+    }
+}
+
+extension ComposerTrigger {
+    /* same kind and start: results still fit this token */
+    func sameSpan(as other: ComposerTrigger) -> Bool {
+        kind == other.kind && start == other.start
     }
 }

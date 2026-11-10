@@ -135,10 +135,8 @@ class ComposerModel(
         }
     }
 
-    fun editQueued(id: String, text: String) {
-        error = null
-        appScope.launch { actions.editQueued(id, text).onFailure { error = failureMessage(it) } }
-    }
+    /* null on success, else the message to show */
+    suspend fun editQueued(id: String, text: String): String? = actions.editQueued(id, text).exceptionOrNull()?.let(::failureMessage)
 
     fun sendNow(id: String, runId: String?) {
         error = null

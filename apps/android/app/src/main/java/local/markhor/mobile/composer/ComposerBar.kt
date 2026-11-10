@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -19,7 +20,6 @@ import kotlinx.coroutines.delay
 import local.markhor.mobile.chat.ChatActions
 import local.markhor.mobile.chat.ChatModel
 import local.markhor.mobile.chat.ChatSheet
-import local.markhor.mobile.core.QueuedMessage
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SteerAvailability
@@ -46,7 +46,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val afterRun = quickReplyOffered(lastEnd, chat.header?.status)
     val stopId = state?.stopRunId
     val onSent = { haptics.play(Haptic.Allow) }
-    var editing by remember { mutableStateOf<QueuedMessage?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = state?.queued?.firstOrNull { it.commandId == editingId }
     val suggest = rememberSuggest(model.value, actions)
 
     LaunchedEffect(model.text) {
@@ -56,8 +57,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         ComposerSuggestions(suggest.result) { suggest.pick(it)?.let(model::change) }
-        editing?.let { ComposerQueueEdit(it, { editing = null }) { id, text -> model.editQueued(id, text) } }
-        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editing = it }) }
+        editing?.let { ComposerQueueEdit(it, { editingId = null }) { id, text -> model.editQueued(id, text) } }
+        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editingId = it.commandId }) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 

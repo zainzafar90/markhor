@@ -22,6 +22,11 @@ final class ChatBlockStackView: UIStackView {
             return
         }
 
+        /* cached lists and tables keep old font sizes */
+        if shownSize != ChatTextSize.current {
+            replaceTail(from: 0)
+        }
+
         shown = blocks
         shownSize = ChatTextSize.current
 
