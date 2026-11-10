@@ -64,11 +64,26 @@ final class PullRequestListModel: ObservableObject {
     func detailModel(for row: PullRequestRow) -> PullRequestDetailModel {
         let number = row.number
 
-        return PullRequestDetailModel { [model, serverId, ticket, projectId] in
+        return PullRequestDetailModel(actions: PullRequestActionsModel(writer: writer(number)), fetch: { [model, serverId, ticket, projectId] in
             let client = try model.client(for: serverId, ticket: ticket)
 
             return try await client.pullRequestDetail(projectId: projectId, number: number, ticket: ticket)
-        }
+        })
+    }
+
+    private func writer(_ number: UInt64) -> PullRequestActionsModel.Writer {
+        PullRequestActionsModel.Writer(
+            comment: { [model, serverId, ticket, projectId] head, text in
+                let client = try model.client(for: serverId, ticket: ticket)
+
+                try await client.pullRequestComment(projectId: projectId, number: number, head: head, text: text, ticket: ticket)
+            },
+            approve: { [model, serverId, ticket, projectId] head in
+                let client = try model.client(for: serverId, ticket: ticket)
+
+                try await client.pullRequestApprove(projectId: projectId, number: number, head: head, ticket: ticket)
+            }
+        )
     }
 
     /* called when the end shows; one page per call, no timer */
