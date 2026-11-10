@@ -1,6 +1,8 @@
 package local.markhor.mobile.speech
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.compositionLocalOf
@@ -11,10 +13,7 @@ import java.util.Locale
 
 val LocalSpeech = compositionLocalOf<SpeechReader?> { null }
 
-private const val LAST = "markhor-last"
-private const val PART = "markhor-part"
-
-/* engine starts on first use; state from its callbacks */
+/* engine starts on first use */
 class SpeechReader(private val context: Context) {
     var speaking by mutableStateOf<String?>(null)
         private set
@@ -24,6 +23,8 @@ class SpeechReader(private val context: Context) {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var pending: String? = null
+    private var read = 0
+    private val main = Handler(Looper.getMainLooper())
 
     fun toggle(text: String) {
         val wasSpeaking = speaking == text
@@ -38,6 +39,7 @@ class SpeechReader(private val context: Context) {
     }
 
     fun stop() {
+        read++
         pending = null
         speaking = null
         tts?.stop()
@@ -62,12 +64,12 @@ class SpeechReader(private val context: Context) {
     private fun onInit(status: Int) {
         val engine = tts
 
-        if (status != TextToSpeech.SUCCESS || engine == null) return fail("Read aloud is not available on this phone.")
+        if (status != TextToSpeech.SUCCESS || engine == null) return failInit("Read aloud is not available on this phone.")
 
         val language = engine.setLanguage(Locale.getDefault())
 
         if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
-            return fail("No voice for this language is installed.")
+            return failInit("No voice for this language is installed.")
         }
 
         engine.setOnUtteranceProgressListener(listener())
@@ -77,14 +79,22 @@ class SpeechReader(private val context: Context) {
 
     private fun speak(text: String) {
         val engine = tts ?: return fail("Read aloud is not available on this phone.")
+        val id = read
         val chunks = speechChunks(text, TextToSpeech.getMaxSpeechInputLength() - 1)
 
         speaking = text
         chunks.forEachIndexed { i, chunk ->
-            val result = engine.speak(chunk, TextToSpeech.QUEUE_ADD, null, if (i == chunks.lastIndex) LAST else PART)
+            val result = engine.speak(chunk, TextToSpeech.QUEUE_ADD, null, utteranceId(id, i == chunks.lastIndex))
 
             if (result != TextToSpeech.SUCCESS) return fail("Could not read this message.")
         }
+    }
+
+    private fun failInit(message: String) {
+        tts?.shutdown()
+        tts = null
+        ready = false
+        fail(message)
     }
 
     private fun fail(message: String) {
@@ -96,13 +106,12 @@ class SpeechReader(private val context: Context) {
         override fun onStart(utteranceId: String?) = Unit
 
         override fun onDone(utteranceId: String?) {
-            if (utteranceId == LAST) speaking = null
+            main.post { if (isLastOfRead(utteranceId, read)) speaking = null }
         }
 
         @Deprecated("engine callback")
         override fun onError(utteranceId: String?) {
-            failure = "Could not read this message."
-            speaking = null
+            main.post { if (isCurrentRead(utteranceId, read)) fail("Could not read this message.") }
         }
     }
 }
