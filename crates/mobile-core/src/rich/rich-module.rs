@@ -11,6 +11,8 @@ pub mod rich_mend_inline;
 pub mod rich_mend_link;
 #[path = "rich-mend-marks.rs"]
 pub mod rich_mend_marks;
+#[path = "rich-mend-math.rs"]
+pub mod rich_mend_math;
 #[path = "rich-model.rs"]
 pub mod rich_model;
 #[path = "rich-parse.rs"]

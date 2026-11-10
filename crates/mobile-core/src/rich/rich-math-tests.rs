@@ -40,3 +40,34 @@ fn math_and_mermaid_fences_keep_their_language() {
         assert!(matches!(&blocks[0], RichBlock::Code { language: Some(l), .. } if l == lang));
     }
 }
+
+fn streamed_text(source: &str) -> String {
+    match &render(source, true)[0] {
+        RichBlock::Paragraph { spans } => spans.iter().map(|s| s.text.as_str()).collect(),
+        other => panic!("not a paragraph: {other:?}"),
+    }
+}
+
+#[test]
+fn streaming_display_math_gains_no_closers() {
+    assert_eq!(streamed_text("$$x_{i}$$"), "x_{i}");
+    assert_eq!(streamed_text("$$a * b_c `d$$"), "a * b_c `d");
+}
+
+#[test]
+fn streaming_inline_math_gains_no_closers() {
+    assert_eq!(streamed_text("see $x_{i}$"), "see $x_{i}$");
+    assert_eq!(streamed_text("see $a * b `c$ ok"), "see $a * b `c$ ok");
+}
+
+#[test]
+fn streaming_unclosed_math_gains_no_closers() {
+    assert_eq!(streamed_text("$$x_{i"), "$$x_{i");
+    assert_eq!(streamed_text("say $a * b_"), "say $a * b_");
+    assert_eq!(streamed_text("$$a `b"), "$$a `b");
+}
+
+#[test]
+fn streaming_still_mends_text_after_math() {
+    assert_eq!(streamed_text("$$x_i$$ and *bold"), "x_i and bold");
+}
