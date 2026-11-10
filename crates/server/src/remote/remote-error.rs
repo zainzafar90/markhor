@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::remote::argv::{EXIT_MISSING, EXIT_NOT_READY};
+use crate::remote::argv::{EXIT_MISSING, EXIT_NOT_INSTALLED, EXIT_NOT_READY};
 
 const STDERR_TAIL_CHARS: usize = 400;
 
@@ -9,6 +9,7 @@ pub enum RemoteError {
     Unreachable(String),
     AuthRefused(String),
     MarkhorMissing,
+    NotInstalled,
     NotReady,
     PortBusy,
     TimedOut,
@@ -26,7 +27,12 @@ impl fmt::Display for RemoteError {
             Self::MarkhorMissing => {
                 f.write_str("markhor is not installed on the host (not found on its PATH)")
             }
-            Self::NotReady => f.write_str("started markhor on the host but it did not come up"),
+            Self::NotInstalled => f.write_str(
+                "markhor is not installed as a service on the host; run its installer first",
+            ),
+            Self::NotReady => {
+                f.write_str("started the markhor service on the host but it did not come up")
+            }
             Self::PortBusy => f.write_str("local port was taken; run the command again"),
             Self::TimedOut => f.write_str("ssh timed out"),
             Self::Other(detail) => write!(f, "ssh failed: {detail}"),
@@ -47,6 +53,7 @@ pub fn classify(code: Option<i32>, stderr: &str) -> RemoteError {
 
     match code {
         Some(EXIT_MISSING) => RemoteError::MarkhorMissing,
+        Some(EXIT_NOT_INSTALLED) => RemoteError::NotInstalled,
         Some(EXIT_NOT_READY) => RemoteError::NotReady,
         _ if has("permission denied") || has("authentication failed") => {
             RemoteError::AuthRefused(tail(stderr))
