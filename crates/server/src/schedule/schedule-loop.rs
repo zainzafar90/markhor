@@ -37,7 +37,7 @@ enum Wait {
     Until(Duration),
 }
 
-fn clock_now(app: &App) -> Result<i64, OpError> {
+pub fn clock_now(app: &App) -> Result<i64, OpError> {
     app.barriers
         .clock()
         .now_unix()
