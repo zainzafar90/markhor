@@ -13,11 +13,12 @@ use crate::support::{
     schema_undo_inputs as inputs, schema_undo_merge_methods as merge_methods,
     schema_undo_name_bytes as name_bytes, schema_undo_owned_processes as owned_processes,
     schema_undo_pr_drafts as pr_drafts, schema_undo_project_defaults as project_defaults,
-    schema_undo_push_owners as push_owners, schema_undo_recent as recent,
-    schema_undo_rewind_settlement as rewind_settlement, schema_undo_rewinds as rewinds,
-    schema_undo_run_end_seq as run_end_seq, schema_undo_run_ends as run_ends,
-    schema_undo_run_retries as run_retries, schema_undo_run_spawns as run_spawns,
-    schema_undo_schedule as schedule, schema_undo_schedule_operation as schedule_operation,
+    schema_undo_proof_keys as proof_keys, schema_undo_push_owners as push_owners,
+    schema_undo_recent as recent, schema_undo_rewind_settlement as rewind_settlement,
+    schema_undo_rewinds as rewinds, schema_undo_run_end_seq as run_end_seq,
+    schema_undo_run_ends as run_ends, schema_undo_run_retries as run_retries,
+    schema_undo_run_spawns as run_spawns, schema_undo_schedule as schedule,
+    schema_undo_schedule_operation as schedule_operation,
     schema_undo_session_owners as session_owners, schema_undo_shared as shared,
     schema_undo_shared_owner as shared_owner, schema_undo_stash_restores as stash_restores,
     schema_undo_terminal as terminal, schema_undo_transcript_boundary as transcript_boundary,
@@ -30,6 +31,7 @@ type Undo = fn(&Connection);
 
 /* newest first; each row removes its version's step */
 const UNDO_STEPS: &[(i64, Undo)] = &[
+    (67, proof_keys::undo_proof_keys),
     (66, agent_options::undo_agent_options),
     (65, owned_processes::undo_owned_processes),
     (64, auto_resume::undo_auto_resume),

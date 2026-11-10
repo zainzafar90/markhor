@@ -8,6 +8,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::access::device_capability::{Capabilities, Capability};
 use crate::access::device_store::{device_state, now_unix};
+use crate::access::proof_gate::{apply_gate, read_gate};
 use crate::access::rate_limit::Admission;
 use crate::access::rate_limit_keyed::{is_chunk_upload, is_device_admin, is_presence};
 use crate::access::revoke_cut::end_stream_on_revoke;
@@ -72,6 +73,17 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
             .into_response();
         }
     };
+
+    if let Caller::Device {
+        token, device_id, ..
+    } = &caller
+    {
+        let checked = read_gate(&app, &request, token, device_id);
+
+        if let Some(refused) = apply_gate(&app, device_id, checked).await {
+            return refused;
+        }
+    }
 
     let owner = owner_of(&caller);
 

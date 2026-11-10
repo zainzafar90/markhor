@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, watch};
 
+use crate::access::proof_keys::DeviceProofs;
 use crate::access::{device_seen::SeenBook, token::load_or_create_token};
 use crate::access::{rate_limit::RateLimiter, rate_limit_keyed::KeyedLimiter};
 use crate::account::service::Accounts;
@@ -113,6 +114,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         link_limiter: RateLimiter::for_pairing_links(),
         device_limiter: KeyedLimiter::new(),
         seen: SeenBook::default(),
+        proofs: DeviceProofs::load(&store).await?,
         peer_client: PeerClient::new(),
         shutdown: shutdown_rx.clone(),
         roots: config.roots.clone(),

@@ -50,6 +50,7 @@ use crate::store::schema_run_spawns::RUN_SPAWNS_DDL;
 use crate::store::schema_session_owners::SESSION_OWNERS_DDL;
 use crate::store::schema_transfer_account::add_transfer_account;
 use crate::store::schema_transcript_boundary::TRANSCRIPT_BOUNDARY_DDL;
+use crate::store::schema_proof_keys::PROOF_KEYS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
@@ -119,6 +120,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         RUN_SPAWNS_DDL,
         SESSION_OWNERS_DDL,
         TRANSCRIPT_BOUNDARY_DDL,
+        PROOF_KEYS_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

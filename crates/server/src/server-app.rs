@@ -6,6 +6,7 @@ use markhor_contract::ids::EnvironmentId;
 use tokio::sync::{Notify, watch};
 
 use crate::access::device_seen::SeenBook;
+use crate::access::proof_keys::DeviceProofs;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::AccessToken;
@@ -51,6 +52,7 @@ pub struct App {
     pub link_limiter: RateLimiter,
     pub device_limiter: KeyedLimiter,
     pub seen: SeenBook,
+    pub proofs: DeviceProofs,
     pub peer_client: PeerClient,
     pub shutdown: watch::Receiver<bool>,
     pub roots: WorkspaceRoots,

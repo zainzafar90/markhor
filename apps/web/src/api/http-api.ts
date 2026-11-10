@@ -14,6 +14,7 @@ import {
 import { readEnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
 import { readQuestionReply } from "../contract/run/question-contract.ts";
 import { readSearchResults } from "../contract/conversation/search-contract.ts";
+import { withDeviceProof } from "../auth/proof/proof-fetch.ts";
 import { createLazyClients } from "./http-api-lazy.ts";
 import { openEventStream } from "./event-stream.ts";
 import {
@@ -53,7 +54,7 @@ const ACP_MODELS_MS = 20_000;
 const plainText: Decode<string> = (text) => ({ ok: true, value: text });
 
 export function createHttpApi(options: HttpApiOptions): MarkhorApi {
-  const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
+  const fetcher = options.fetch ?? withDeviceProof(globalThis.fetch.bind(globalThis));
   const call = createHttpCall(options, fetcher);
   const blobCall = createBlobCall(options, fetcher);
   const id = encodeURIComponent;
