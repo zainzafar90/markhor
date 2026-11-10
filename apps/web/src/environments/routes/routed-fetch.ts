@@ -18,6 +18,8 @@ export function routedFetch(book: RouteBook, inner: typeof fetch): typeof fetch 
     }
 
     const path = input.slice(book.primary.length);
+    const method = (init?.method ?? "GET").toUpperCase();
+    const replayable = method === "GET" || method === "HEAD";
     let failure: unknown;
 
     for (const origin of attemptOrder(book.routes(), book.last(), timedOut)) {
@@ -30,6 +32,12 @@ export function routedFetch(book: RouteBook, inner: typeof fetch): typeof fetch 
       } catch (error) {
         if (init?.signal?.aborted === true) {
           timedOut = isTimeout(init.signal) ? origin : timedOut;
+          throw error;
+        }
+
+        /* a sent write must not repeat elsewhere */
+        if (!replayable) {
+          timedOut = origin;
           throw error;
         }
 

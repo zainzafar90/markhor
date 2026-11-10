@@ -8,6 +8,9 @@ export type HtmlPreview =
 const BASE_CSP =
   "default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
 
+/* sandbox blocks popups, so links go nowhere */
+const LINKS_OUT = '<base target="_blank">';
+
 function policy(scripts: boolean): string {
   return scripts ? `${BASE_CSP}; script-src 'unsafe-inline'` : BASE_CSP;
 }
@@ -34,7 +37,7 @@ export function buildHtmlPreview(input: {
 
   return {
     kind: "frame",
-    srcdoc: `<!doctype html>${meta}${input.text}`,
+    srcdoc: `<!doctype html>${meta}${LINKS_OUT}${input.text}`,
     sandbox: sandboxFor(input.scripts),
   };
 }

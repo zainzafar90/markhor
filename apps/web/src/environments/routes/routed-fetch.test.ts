@@ -80,3 +80,14 @@ test("a request to another origin is passed through untouched", async () => {
   await assert.rejects(run.fetch("http://other:9/v1/x"));
   assert.deepEqual(run.calls, ["http://other:9/v1/x"]);
 });
+
+test("a failed write is not replayed; the next request starts elsewhere", async () => {
+  const run = setup([B]);
+
+  await assert.rejects(run.fetch(`${A}/v1/send`, { method: "POST" }));
+  assert.deepEqual(run.calls, [`${A}/v1/send`]);
+
+  run.calls.length = 0;
+  await run.fetch(`${A}/v1/send`, { method: "POST" });
+  assert.deepEqual(run.calls, [`${B}/v1/send`]);
+});

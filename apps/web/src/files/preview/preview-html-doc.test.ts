@@ -50,3 +50,9 @@ test("size cap and truncation give a message", () => {
     "frame",
   );
 });
+
+test("links target a blocked popup, not the frame", () => {
+  const { srcdoc } = frame(false, '<base target="_self"><a href="https://x">x</a>');
+
+  assert.ok(srcdoc.indexOf('<base target="_blank">') < srcdoc.indexOf('<base target="_self">'));
+});
