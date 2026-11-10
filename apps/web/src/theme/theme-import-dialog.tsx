@@ -12,7 +12,8 @@ import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ThemeSwatch } from "./theme-list.tsx";
 import { themeStore } from "./theme-store.ts";
 import { themeSlug } from "./theme-vscode-fallback.ts";
-import { importVsCodeTheme, MAX_THEME_BYTES, type ImportResult } from "./theme-vscode.ts";
+import { importTheme } from "./theme-import.ts";
+import { MAX_THEME_BYTES, type ImportResult } from "./theme-vscode.ts";
 
 type Source = { text: string; fileName: string | null };
 
@@ -27,8 +28,9 @@ function ImportSummary(props: { result: Extract<ImportResult, { kind: "ok" }> })
   return (
     <div className="theme-import-summary" aria-live="polite">
       <p className="modal-text">
-        <ThemeSwatch theme={result.theme} /> {result.mapped} colours mapped; the rest come from{" "}
-        {result.fallback.label}. Previewing now.
+        <ThemeSwatch theme={result.theme} /> {result.mapped} colours mapped
+        {result.fallback === result.theme ? "" : `; the rest come from ${result.fallback.label}`}.
+        Previewing now.
       </p>
       {result.warnings.length > 0 && (
         <ul className="theme-import-warnings" aria-label="Warnings">
@@ -53,7 +55,7 @@ export function ThemeImportDialog(props: { onClose(): void }): ReactElement {
     () =>
       source.text.trim() === ""
         ? null
-        : importVsCodeTheme(source.text, source.fileName, themeStore.themes()),
+        : importTheme(source.text, source.fileName, themeStore.themes()),
     [source],
   );
   const imported = result?.kind === "ok" ? result : null;
@@ -110,9 +112,9 @@ export function ThemeImportDialog(props: { onClose(): void }): ReactElement {
   }
 
   return (
-    <ModalDialog title="Import a VS Code theme" wide onClose={props.onClose}>
+    <ModalDialog title="Import a theme" wide onClose={props.onClose}>
       <div className="form-field">
-        <label htmlFor={pasteId}>Theme JSON</label>
+        <label htmlFor={pasteId}>Theme JSON (Markhor or VS Code)</label>
         <textarea
           id={pasteId}
           className="theme-import-paste"
