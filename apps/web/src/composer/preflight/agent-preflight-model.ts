@@ -1,5 +1,6 @@
 import type { AgentCliList, AgentCliStatus } from "../../contract/agent/agent-cli-contract.ts";
 import type { Harness } from "../../contract/agent/harness-contract.ts";
+import { HARNESS_LABEL } from "../../harness/harness-choice.ts";
 
 export type AgentPreflight = { text: string; fix: string | null };
 
@@ -22,5 +23,8 @@ export function agentPreflight(
 
   const fix = view.fix?.trim() ?? "";
 
-  return { text: `${view.harness} ${STATUS_TEXT[view.status]}`, fix: fix === "" ? null : fix };
+  return {
+    text: `${HARNESS_LABEL[view.harness]} ${STATUS_TEXT[view.status]}`,
+    fix: fix === "" ? null : fix,
+  };
 }

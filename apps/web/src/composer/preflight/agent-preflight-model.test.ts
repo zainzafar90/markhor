@@ -18,7 +18,7 @@ test("silent without data, harness, match, or when ready or unknown", () => {
 
 test("names the status and carries trimmed fix text", () => {
   assert.deepEqual(agentPreflight(list("signed_out", " Run claude login "), "claude"), {
-    text: "claude is signed out.",
+    text: "Claude Code is signed out.",
     fix: "Run claude login",
   });
   assert.equal(agentPreflight(list("not_installed", "  "), "claude")?.fix, null);
