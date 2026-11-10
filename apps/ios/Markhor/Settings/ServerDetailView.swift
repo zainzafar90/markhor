@@ -26,6 +26,17 @@ struct ServerDetailView: View {
                         .padding(14)
                     }
                     .r4Panel()
+                    NavigationLink {
+                        ScheduleListView(model: model, serverId: serverId)
+                    } label: {
+                        HStack {
+                            Text("Schedules").font(.r4(16)).foregroundStyle(Color.r4(\.text))
+                            Spacer()
+                            Image.lucide(.chevronRight).resizable().frame(width: 14, height: 14).foregroundStyle(Color.r4(\.faint))
+                        }
+                        .padding(14)
+                    }
+                    .r4Panel()
                     Button("Unpair") { confirming = true }
                         .buttonStyle(R4ButtonStyle(kind: .secondary))
                 }
