@@ -1,6 +1,7 @@
 import type { ActionId } from "../palette/palette-item.ts";
 import type { PaletteInputs } from "./palette-inputs.ts";
 import { settingsView } from "./use-main-view.ts";
+import { settingsEntryView } from "./use-settings-entry.ts";
 
 type PlaceAction = Extract<
   ActionId,
@@ -27,7 +28,7 @@ export function runPlaceAction(action: PlaceAction, inputs: PaletteInputs): void
       return;
     }
     case "settings": {
-      inputs.actions.openView(settingsView(null));
+      inputs.actions.openView(settingsEntryView(chatEnvKey, chatProjectId));
       return;
     }
     case "worktrees": {
