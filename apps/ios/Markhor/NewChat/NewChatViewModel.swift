@@ -124,6 +124,13 @@ final class NewChatViewModel: ObservableObject {
         NewChatFolderModel(model: model, serverId: id, ticket: model.ticket(for: id))
     }
 
+    func pullRequests(_ target: PullRequestTarget) -> PullRequestListModel {
+        PullRequestListModel(
+            model: model, serverId: target.serverId, ticket: model.ticket(for: target.serverId),
+            projectId: target.projectId, projectName: target.name
+        )
+    }
+
     func projectCreator(server id: String) -> NewChatProjectModel {
         NewChatProjectModel(model: model, serverId: id, ticket: model.ticket(for: id))
     }
