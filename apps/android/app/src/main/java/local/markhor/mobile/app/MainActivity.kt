@@ -10,6 +10,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import local.markhor.mobile.newchat.newChatPrefill
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.servers.LinkScheme
 
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
         model.start(launch)
         model.openLink(pairLinkOf(intent))
         openChatLink()
+        openNewChatLink()
         intent.data = null
         setContent { MarkhorRoot(model, launch) }
     }
@@ -56,7 +58,12 @@ class MainActivity : ComponentActivity() {
 
         model.openLink(pairLinkOf(intent))
         openChatLink()
+        openNewChatLink()
         intent.data = null
+    }
+
+    private fun openNewChatLink() {
+        newChatPrefill(intent?.data?.toString())?.let { model.newChatRequests.request(it) }
     }
 
     /* a gone server's notice opens nothing */

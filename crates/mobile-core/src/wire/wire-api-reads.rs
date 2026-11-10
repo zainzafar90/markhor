@@ -3,6 +3,7 @@ use markhor_contract::browse::BrowsePage;
 use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::project::ProjectList;
 use markhor_contract::reply::EnvironmentInfo;
+use markhor_contract::schedule_task::ResumeOfferReply;
 use markhor_contract::todo_list::TodoListReply;
 use markhor_contract::turn_diff::TurnList;
 use markhor_contract::usage_limits::LimitsReply;
@@ -74,4 +75,11 @@ pub async fn project_new_chats(transport: &Transport, id: ProjectId) -> ApiResul
 
 pub async fn project_bases(transport: &Transport, id: ProjectId) -> ApiResult<BaseList> {
     call(transport, Request::get(format!("/v1/projects/{id}/bases"))).await
+}
+
+pub async fn resume_offer(
+    transport: &Transport,
+    id: ConversationId,
+) -> ApiResult<ResumeOfferReply> {
+    call(transport, Request::get(chat_path(id, "schedule/resume"))).await
 }

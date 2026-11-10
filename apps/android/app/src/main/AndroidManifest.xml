@@ -35,6 +35,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="markhor" android:host="chat" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="markhor" android:host="new" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/markhor_shortcuts" />
         </activity>
         <service
             android:name=".composer.ComposerDeliveryService"

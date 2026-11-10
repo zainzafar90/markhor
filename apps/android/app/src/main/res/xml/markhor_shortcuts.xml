@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_chat"
+        android:enabled="true"
+        android:icon="@drawable/icon_plus"
+        android:shortcutShortLabel="@string/shortcut_new_chat">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="markhor://new"
+            android:targetClass="local.markhor.mobile.app.MainActivity"
+            android:targetPackage="local.markhor.mobile" />
+    </shortcut>
+</shortcuts>

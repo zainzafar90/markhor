@@ -116,6 +116,18 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         pick(serverId, project.id)
     }
 
+    val requested by model.newChatRequests.pending.collectAsState()
+
+    LaunchedEffect(requested, state.load) {
+        if (state.load is NewChatLoad.Ready && requested != null) {
+            model.newChatRequests.take()?.let { prefill ->
+                if (prefill.prompt.isNotEmpty()) state.text = prefill.prompt
+
+                serverOfProject(state.groups, prefill.project)?.let { pick(it, prefill.project) }
+            }
+        }
+    }
+
     val close = { starter.orphan(); onClose() }
 
     ZSheet(onDismiss = close) {

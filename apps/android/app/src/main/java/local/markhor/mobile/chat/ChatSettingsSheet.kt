@@ -33,6 +33,7 @@ import local.markhor.mobile.design.LocalHaptics
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.servers.ChatRef
 
 private enum class Page { Main, Effort, Permission }
 
@@ -85,6 +86,7 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
 
                     ChatSettingsModels(picked, models, draft.model) { draft = draft.copy(model = it) }
                     ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
+                    chat.header?.let { ChatResumeRow(model, ChatRef(serverId, it.conversationId)) }
                 }
                 Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(effortLabel(it), null, it == draft.effort) }) { label ->
                     efforts(models, draft.model).firstOrNull { effortLabel(it) == label }?.let { draft = draft.copy(effort = it) }

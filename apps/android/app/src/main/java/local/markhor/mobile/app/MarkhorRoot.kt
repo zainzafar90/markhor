@@ -83,6 +83,16 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
     val target by model.chatTarget.collectAsState()
     var chatKey by rememberSaveable { mutableStateOf(if (launch.lab) ChatRef(model.firstServerId(), LAB_CHAT).encode() else null) }
 
+    val requested by model.newChatRequests.pending.collectAsState()
+
+    /* the sheet takes the prefill itself */
+    LaunchedEffect(requested) {
+        if (requested != null) {
+            chatKey = null
+            onSheet(Sheet.NewChat())
+        }
+    }
+
     LaunchedEffect(target) {
         target?.let {
             chatKey = it.encode()

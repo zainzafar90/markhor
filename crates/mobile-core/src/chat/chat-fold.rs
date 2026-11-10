@@ -26,7 +26,11 @@ pub fn user_block(index: &BlockIndex, command: Option<CommandId>) -> Option<Bloc
     matches!(block.kind, BlockKind::UserText { .. }).then(|| block.clone())
 }
 
-pub fn with_status(index: &BlockIndex, command: Option<CommandId>, next: CommandStatus) -> Vec<Block> {
+pub fn with_status(
+    index: &BlockIndex,
+    command: Option<CommandId>,
+    next: CommandStatus,
+) -> Vec<Block> {
     let Some(mut block) = user_block(index, command) else {
         return Vec::new();
     };

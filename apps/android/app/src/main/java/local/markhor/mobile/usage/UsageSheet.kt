@@ -26,7 +26,11 @@ fun UsageSheet(island: UsageIsland?, onClose: () -> Unit) {
             if (island == null) {
                 ZText("No agent has reported usage yet.", TextKind.Body, Design.colors.muted)
             } else {
-                (listOf(island.primary) + island.others).forEach { UsageLimitRow(it) }
+                val limits = listOf(island.primary) + island.others
+
+                if (limits.size > 1) UsageChart(limits)
+
+                limits.forEach { UsageLimitRow(it) }
             }
         }
     }

@@ -1,3 +1,5 @@
+#[path = "newchat-acp.rs"]
+pub mod newchat_acp;
 #[cfg(test)]
 #[path = "newchat-branches-tests.rs"]
 mod newchat_branches_tests;
@@ -9,21 +11,19 @@ pub mod newchat_choices_kit;
 #[cfg(test)]
 #[path = "newchat-choices-tests.rs"]
 mod newchat_choices_tests;
-#[path = "newchat-acp.rs"]
-pub mod newchat_acp;
 #[path = "newchat-create.rs"]
 pub mod newchat_create;
 #[path = "newchat-created.rs"]
 mod newchat_created;
 #[path = "newchat-demo.rs"]
 pub mod newchat_demo;
+#[cfg(test)]
+#[path = "newchat-discard-archive-tests.rs"]
+mod newchat_discard_archive_tests;
 #[path = "newchat-early-models.rs"]
 mod newchat_early_models;
 #[path = "newchat-folders.rs"]
 pub mod newchat_folders;
-#[cfg(test)]
-#[path = "newchat-models-project-tests.rs"]
-mod newchat_models_project_tests;
 #[cfg(test)]
 #[path = "newchat-folders-tests.rs"]
 mod newchat_folders_tests;
@@ -41,11 +41,14 @@ mod newchat_lists_tests;
 #[path = "newchat-memo.rs"]
 pub mod newchat_memo;
 #[cfg(test)]
+#[path = "newchat-model-note-tests.rs"]
+mod newchat_model_note_tests;
+#[cfg(test)]
 #[path = "newchat-model-tests.rs"]
 mod newchat_model_tests;
 #[cfg(test)]
-#[path = "newchat-model-note-tests.rs"]
-mod newchat_model_note_tests;
+#[path = "newchat-models-project-tests.rs"]
+mod newchat_models_project_tests;
 #[path = "newchat-options.rs"]
 pub mod newchat_options;
 #[cfg(test)]
@@ -57,6 +60,9 @@ mod newchat_reclaim_tests;
 #[cfg(test)]
 #[path = "newchat-recovery-tests.rs"]
 mod newchat_recovery_tests;
+#[cfg(test)]
+#[path = "newchat-refused-tests.rs"]
+mod newchat_refused_tests;
 #[path = "newchat-resume.rs"]
 pub mod newchat_resume;
 #[cfg(test)]
@@ -72,12 +78,6 @@ pub mod newchat_unsent_cards;
 #[cfg(test)]
 #[path = "newchat-unsent-tests.rs"]
 mod newchat_unsent_tests;
-#[cfg(test)]
-#[path = "newchat-refused-tests.rs"]
-mod newchat_refused_tests;
-#[cfg(test)]
-#[path = "newchat-discard-archive-tests.rs"]
-mod newchat_discard_archive_tests;
 #[cfg(test)]
 #[path = "newchat-write-tests.rs"]
 mod newchat_write_tests;

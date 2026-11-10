@@ -15,8 +15,19 @@ pub mod chat_ctx;
 #[path = "chat-delivery.rs"]
 pub mod chat_delivery;
 #[cfg(test)]
+#[path = "chat-delivery-held-files-tests.rs"]
+mod chat_delivery_held_files_tests;
+#[cfg(test)]
 #[path = "chat-delivery-kit.rs"]
 pub(crate) mod chat_delivery_kit;
+#[cfg(test)]
+#[path = "chat-delivery-lanes-tests.rs"]
+mod chat_delivery_lanes_tests;
+#[path = "chat-delivery-names.rs"]
+mod chat_delivery_names;
+#[cfg(test)]
+#[path = "chat-delivery-names-tests.rs"]
+mod chat_delivery_names_tests;
 #[cfg(test)]
 #[path = "chat-delivery-pages-kit.rs"]
 pub(crate) mod chat_delivery_pages_kit;
@@ -24,24 +35,13 @@ pub(crate) mod chat_delivery_pages_kit;
 #[path = "chat-delivery-probe.rs"]
 pub(crate) mod chat_delivery_probe;
 #[cfg(test)]
-#[path = "chat-delivery-lanes-tests.rs"]
-mod chat_delivery_lanes_tests;
-#[cfg(test)]
-#[path = "chat-delivery-retry-tests.rs"]
-mod chat_delivery_retry_tests;
-#[path = "chat-delivery-names.rs"]
-mod chat_delivery_names;
-#[cfg(test)]
-#[path = "chat-delivery-names-tests.rs"]
-mod chat_delivery_names_tests;
-#[path = "chat-delivery-settle.rs"]
-mod chat_delivery_settle;
-#[cfg(test)]
 #[path = "chat-delivery-rejected-tests.rs"]
 mod chat_delivery_rejected_tests;
 #[cfg(test)]
-#[path = "chat-delivery-held-files-tests.rs"]
-mod chat_delivery_held_files_tests;
+#[path = "chat-delivery-retry-tests.rs"]
+mod chat_delivery_retry_tests;
+#[path = "chat-delivery-settle.rs"]
+mod chat_delivery_settle;
 #[cfg(test)]
 #[path = "chat-delivery-tests.rs"]
 mod chat_delivery_tests;
@@ -107,6 +107,9 @@ pub mod chat_live;
 pub mod chat_live_apply;
 #[path = "chat-live-cache.rs"]
 pub mod chat_live_cache;
+#[cfg(test)]
+#[path = "chat-live-commit-tests.rs"]
+mod chat_live_commit_tests;
 #[path = "chat-live-discard.rs"]
 pub mod chat_live_discard;
 #[path = "chat-live-discard-create.rs"]
@@ -117,10 +120,6 @@ pub mod chat_live_download;
 pub mod chat_live_files;
 #[path = "chat-live-held-files.rs"]
 pub mod chat_live_held_files;
-#[path = "chat-live-resume.rs"]
-pub mod chat_live_resume;
-#[path = "chat-live-prompt.rs"]
-pub mod chat_live_prompt;
 #[path = "chat-live-load.rs"]
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
@@ -128,20 +127,21 @@ pub mod chat_live_open;
 #[cfg(test)]
 #[path = "chat-live-overflow-tests.rs"]
 mod chat_live_overflow_tests;
-#[cfg(test)]
-#[path = "chat-live-commit-tests.rs"]
-mod chat_live_commit_tests;
 #[path = "chat-live-part.rs"]
 pub mod chat_live_part;
 #[cfg(test)]
 #[path = "chat-live-part-tests.rs"]
 mod chat_live_part_tests;
+#[path = "chat-live-prompt.rs"]
+pub mod chat_live_prompt;
 #[path = "chat-live-resolve.rs"]
 pub mod chat_live_resolve;
 #[path = "chat-live-resolve-local.rs"]
 pub mod chat_live_resolve_local;
 #[path = "chat-live-resolve-real.rs"]
 pub mod chat_live_resolve_real;
+#[path = "chat-live-resume.rs"]
+pub mod chat_live_resume;
 #[path = "chat-live-send.rs"]
 pub mod chat_live_send;
 #[path = "chat-live-settings.rs"]
