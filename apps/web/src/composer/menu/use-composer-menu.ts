@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
 import { fileDir, fileName } from "../../files/file-items.ts";
+import { useFlag } from "../../markdown/rich/rich-flag-store.ts";
 import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts";
 import { mentionInsert, type MentionEntry } from "../mention/mention-index.ts";
 import { useMentionRows } from "../mention/use-mention-rows.ts";
@@ -12,6 +13,7 @@ import {
 } from "../slash/slash-items.ts";
 import { prInsert } from "../pull/pr-items.ts";
 import { usePrRows } from "../pull/use-pr-rows.ts";
+import { slashHideSkillsFlag, withoutSkills } from "../slash/slash-skills-pref.ts";
 import { useAgentCommands } from "../slash/use-agent-commands.ts";
 import type { ComposerTrigger } from "../trigger/composer-trigger.ts";
 import type { ComposerText } from "../use-composer-text.ts";
@@ -123,6 +125,7 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const trigger = draft.trigger;
   const listId = useId();
   const agent = useAgentCommands(inputs.conversationId, inputs.folder);
+  const commands = withoutSkills(agent.commands, useFlag(slashHideSkillsFlag));
   const mentionQuery = trigger?.kind === "mention" ? trigger.query : null;
   const mention = useMentionRows(inputs.conversationId, mentionQuery, inputs.offline);
   const pr = usePrRows(
@@ -136,13 +139,13 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   let note: string | null = null;
 
   if (trigger?.kind === "slash") {
-    options = slashItems(agent.commands, trigger.query, trigger.atStart, inputs.planSupported).map(
+    options = slashItems(commands, trigger.query, trigger.atStart, inputs.planSupported).map(
       (item) => slashOption(item, trigger, inputs),
     );
     note = options.length > 0 || trigger.query === "" ? agent.note : null;
   } else if (trigger?.kind === "skill") {
     /* not at start: skills only */
-    options = slashItems(agent.commands, trigger.query, false).map((item) =>
+    options = slashItems(commands, trigger.query, false).map((item) =>
       slashOption(item, trigger, inputs),
     );
   } else if (trigger?.kind === "mention") {

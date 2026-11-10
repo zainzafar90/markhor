@@ -7,6 +7,8 @@ export const diffIgnoreSpaceFlag = createFlagStore("markhor.diff-ignore-space", 
 export const diffHideTestsFlag = createFlagStore("markhor.diff-hide-tests", deviceStorage);
 export const diffAltColorsFlag = createFlagStore("markhor.diff-alt-colors", deviceStorage);
 
+export const diffCollapsedFlag = createFlagStore("markhor.diff-collapsed", deviceStorage);
+
 export type DiffViewPrefs = {
   split: boolean;
   wrap: boolean;
