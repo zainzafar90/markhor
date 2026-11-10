@@ -45,6 +45,11 @@ case "$*" in
 esac
 
 case "$1 $2" in
+  "api orgs/"*)
+    if [ -f "$dir/teams.json" ]; then cat "$dir/teams.json"; exit 0; fi
+    cat "$dir/teams-error" >&2 2>/dev/null || echo "gh: Not Found (HTTP 404)" >&2
+    exit 1
+    ;;
   "api user")
     maybe_fail user
     cat "$dir/user" 2>/dev/null || echo zain

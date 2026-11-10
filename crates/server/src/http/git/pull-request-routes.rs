@@ -15,6 +15,7 @@ use crate::http::input::query_params;
 use crate::http::pull_request_route_input::{
     PatchParams, ReadParams, failure_error, number_of, project_scope,
 };
+use crate::http::pull_request_team_routes::get_pr_teams;
 use crate::pull_request::event::announce;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
@@ -159,6 +160,7 @@ pub async fn get_pr_patch(
 pub fn pull_request_router() -> Router<Arc<App>> {
     Router::new()
         .route("/projects/{project_id}/prs", get(get_pr_list))
+        .route("/projects/{project_id}/pr-teams", get(get_pr_teams))
         .route("/projects/{project_id}/prs/{number}", get(get_pr_detail))
         .route(
             "/projects/{project_id}/prs/{number}/checks",

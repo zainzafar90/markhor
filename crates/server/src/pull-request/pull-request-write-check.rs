@@ -158,7 +158,9 @@ pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
             required("the comment", body)
         }
         PrWrite::Labels { add, remove } => check_labels(add, remove),
-        PrWrite::Reviewers { logins, .. } => check_reviewers(logins),
+        PrWrite::Reviewers {
+            logins, team_slugs, ..
+        } => check_reviewers(logins, team_slugs),
         PrWrite::Ready { .. }
         | PrWrite::Rerun {}
         | PrWrite::Open { .. }
