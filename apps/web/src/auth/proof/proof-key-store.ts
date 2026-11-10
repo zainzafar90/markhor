@@ -37,7 +37,7 @@ function settled(pending: IDBRequest): Promise<unknown> {
 /* resolves on commit; abort means nothing was stored */
 export function addKey(db: IDBDatabase, deviceId: string, pair: CryptoKeyPair): Promise<boolean> {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, "readwrite");
+    const tx = db.transaction(STORE, "readwrite", { durability: "strict" });
     let request: IDBRequest | undefined;
 
     tx.addEventListener("complete", () => resolve(true));
