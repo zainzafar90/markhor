@@ -27,7 +27,7 @@ private fun blockSpeech(block: RichBlock): String? {
 
 private fun itemSpeech(item: ListItem): String = item.blocks.mapNotNull(::blockSpeech).joinToString("\n")
 
-/* engines refuse long input; split on paragraph then word */
+/* engines refuse long input */
 fun speechChunks(text: String, max: Int): List<String> {
     require(max > 0) { "max must be positive" }
 
