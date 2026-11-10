@@ -18,6 +18,7 @@ import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.
 import { chatRowKey } from "./sidebar-items.ts";
 import { snoozePresetStore } from "./snooze/snooze-presets.ts";
 import { SnoozeCustomDialog } from "./snooze/snooze-custom-dialog.tsx";
+import { chatMoveItems } from "../sidebar/chat-order/chat-move-items.ts";
 import { chatLinkItems } from "../composer/chat/chat-link-item.ts";
 import { sideMenuItems } from "../shell/side-chat/side-chat-menu.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
@@ -147,6 +148,7 @@ export function ChatRowLine(props: {
         marks={[
           ...sideMenuItems(row.id, actions.selected, desktop),
           ...chatLinkItems(row.id, row.title, actions.selected),
+          ...chatMoveItems(row.id, actions),
           ...markItems(
             row,
             presets,
@@ -158,6 +160,8 @@ export function ChatRowLine(props: {
         onToggleSelect={row.known ? () => chatSelection.toggle(key) : null}
         selected={held.has(key)}
         selecting={held.size > 0}
+        near={actions.chatMoves.get(row.id)}
+        onMove={actions.moveChat}
         onPreload={() => actions.preload(row)}
         onLeave={() => actions.leave(row)}
       >
