@@ -7,7 +7,8 @@ use crate::agent_cli::state::AgentCli;
 use crate::agent_cli::update_saved::save_update;
 use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::process::shared::{shared_groups, update_key};
+use crate::process::owned::{Owner, owned_processes};
+use crate::process::shared::update_key;
 use crate::process::stop::end_group;
 use crate::run::boot::BootRecovery;
 use crate::store::handle::Store;
@@ -67,13 +68,13 @@ impl AgentCli {
 
 /* crash-left updaters; read before boot sweep clears them */
 pub async fn interrupted_updates(store: &Store) -> Result<Vec<Harness>, OpError> {
-    let rows = store.read(|conn| shared_groups(conn)).await?;
+    let rows = store.read(|conn| owned_processes(conn)).await?;
 
     Ok(MANAGED
         .iter()
         .filter(|spec| {
             rows.iter()
-                .any(|(key, _, _)| *key == update_key(spec.harness))
+                .any(|row| row.owner == Owner::Shared(update_key(spec.harness)))
         })
         .map(|spec| spec.harness)
         .collect())

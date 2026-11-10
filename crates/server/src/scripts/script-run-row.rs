@@ -29,8 +29,10 @@ pub fn record_group(
     marker: &str,
 ) -> Result<(), OpError> {
     conn.execute(
-        "UPDATE script_runs SET process_group = ?2, start_marker = ?3
-         WHERE run_id = ?1 AND status = 'running'",
+        "INSERT INTO owned_processes (process_group, start_marker, kind, owner)
+         SELECT ?2, ?3, 'script', run_id FROM script_runs
+         WHERE run_id = ?1 AND status = 'running'
+         ON CONFLICT (process_group, start_marker) DO NOTHING",
         params![run_id.to_string(), group, marker],
     )?;
 
@@ -51,9 +53,7 @@ pub fn finish_run(
 ) -> Result<bool, OpError> {
     let changed = conn.execute(
         "UPDATE script_runs SET status = ?2, exit_code = ?3, output = ?4, output_truncated = ?5,
-             ended_at = ?6,
-             process_group = CASE WHEN ?2 = 'unknown' THEN process_group ELSE NULL END,
-             start_marker = CASE WHEN ?2 = 'unknown' THEN start_marker ELSE NULL END
+             ended_at = ?6
          WHERE run_id = ?1 AND status = 'running'",
         params![
             run_id.to_string(),
@@ -65,18 +65,15 @@ pub fn finish_run(
         ],
     )?;
 
+    /* unknown: the next boot still owns it */
+    if changed == 1 && end.status != ScriptRunStatus::Unknown {
+        conn.execute(
+            "DELETE FROM owned_processes WHERE kind = 'script' AND owner = ?1",
+            params![run_id.to_string()],
+        )?;
+    }
+
     Ok(changed == 1)
-}
-
-/* groups a crash left behind */
-pub fn leftover_groups(conn: &Connection) -> Result<Vec<(u32, String)>, OpError> {
-    let mut statement = conn.prepare(
-        "SELECT process_group, start_marker FROM script_runs
-         WHERE process_group IS NOT NULL AND start_marker IS NOT NULL",
-    )?;
-    let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
-
-    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 /* nothing is still running before boot */
@@ -86,14 +83,4 @@ pub fn mark_unknown(conn: &Connection) -> Result<usize, OpError> {
          WHERE status = 'running'",
         params![now(conn)?],
     )?)
-}
-
-pub fn forget_group(conn: &Connection, group: u32, marker: &str) -> Result<(), OpError> {
-    conn.execute(
-        "UPDATE script_runs SET process_group = NULL, start_marker = NULL
-         WHERE process_group = ?1 AND start_marker = ?2",
-        params![group, marker],
-    )?;
-
-    Ok(())
 }

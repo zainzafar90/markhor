@@ -6,8 +6,6 @@ pub mod config;
 pub mod end;
 #[path = "terminal-env.rs"]
 pub mod env;
-#[path = "terminal-groups.rs"]
-pub mod groups;
 #[path = "terminal-idle-setting.rs"]
 pub mod idle_setting;
 #[path = "terminal-input-limit.rs"]

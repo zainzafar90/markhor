@@ -3,8 +3,8 @@ use std::process::{Child, Command};
 
 use crate::process::leftovers::stop_leftover_processes;
 use crate::process::marker::read_start_marker;
+use crate::process::owned::{Owner, owned_processes, record_owned};
 use crate::store::handle::Store;
-use crate::terminal::groups::{record_group, terminal_groups};
 
 /* a shell-like group that ignores TERM and HUP */
 fn stubborn_group() -> (Child, u32) {
@@ -34,7 +34,7 @@ async fn the_boot_sweep_ends_a_recorded_shell_a_crash_left_and_forgets_its_row()
     let marker = read_start_marker(pid).unwrap().unwrap();
 
     store
-        .write(move |tx| record_group(tx, pid, &marker))
+        .write(move |tx| record_owned(tx, pid, &marker, &Owner::Terminal))
         .await
         .unwrap();
 
@@ -45,7 +45,7 @@ async fn the_boot_sweep_ends_a_recorded_shell_a_crash_left_and_forgets_its_row()
     assert!(!status.success(), "the stubborn shell was not killed");
     assert!(
         store
-            .read(|conn| terminal_groups(conn))
+            .read(|conn| owned_processes(conn))
             .await
             .unwrap()
             .is_empty()
@@ -58,7 +58,7 @@ async fn a_recorded_group_now_owned_by_another_process_is_left_running() {
     let (mut child, pid) = stubborn_group();
 
     store
-        .write(move |tx| record_group(tx, pid, "an older start time"))
+        .write(move |tx| record_owned(tx, pid, "an older start time", &Owner::Terminal))
         .await
         .unwrap();
 

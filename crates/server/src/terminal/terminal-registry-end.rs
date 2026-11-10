@@ -6,8 +6,8 @@ use markhor_contract::terminal::{EndReason, TerminalEnd, TerminalInfo};
 
 use crate::op_error::OpError;
 use crate::process::marker::read_start_marker_async;
+use crate::process::owned::{Owner, forget_owned, record_owned};
 use crate::sync::poison_lock::lock;
-use crate::terminal::groups::{forget_group, record_group};
 use crate::terminal::registry::{CLOSE_WAIT, Terminals};
 use crate::terminal::session::{Running, Session, supervise};
 
@@ -48,7 +48,7 @@ impl Terminals {
         let saved = self
             .inner
             .store
-            .write(move |tx| record_group(tx, group, &stored))
+            .write(move |tx| record_owned(tx, group, &stored, &Owner::Terminal))
             .await;
 
         match saved {
@@ -67,7 +67,7 @@ impl Terminals {
         if let Err(error) = self
             .inner
             .store
-            .write(move |tx| forget_group(tx, group, &marker))
+            .write(move |tx| forget_owned(tx, group, &marker))
             .await
         {
             tracing::warn!(terminal_id = %session.id, %error, "terminal group row kept");
