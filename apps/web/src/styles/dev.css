@@ -8,8 +8,8 @@
 .mock-controls {
   --mock-panel-width: 240px;
 
-  /* top edge: footer and composer stay clear */
-  top: env(safe-area-inset-top);
+  /* under the header: no control sits there */
+  top: calc(env(safe-area-inset-top) + var(--header-height));
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -45,7 +45,7 @@
 
 .mock-controls .mock-panel {
   width: var(--mock-panel-width);
-  max-height: calc(100dvh - var(--header-height) - 64px);
+  max-height: calc(100dvh - var(--header-height) * 2 - 64px);
   margin: var(--space-1) 0 0;
   overflow-y: auto;
 }
