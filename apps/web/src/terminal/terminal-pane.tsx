@@ -125,6 +125,7 @@ export function TerminalPane(props: {
             isBusy={tabs.isBusy}
             onClose={tabs.close}
             canSplit={split.canSplit}
+            splitPending={split.pending}
             splitting={split.splitId !== null}
             onSplit={split.toggle}
           />

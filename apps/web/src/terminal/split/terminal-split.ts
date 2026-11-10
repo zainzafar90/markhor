@@ -54,3 +54,23 @@ export function saveSplit(
     console.warn("markhor: terminal split not saved", error);
   }
 }
+
+/* false while a prior run is still pending */
+export async function runOnce(
+  flag: { current: boolean },
+  task: () => Promise<void>,
+): Promise<boolean> {
+  if (flag.current) {
+    return false;
+  }
+
+  flag.current = true;
+
+  try {
+    await task();
+  } finally {
+    flag.current = false;
+  }
+
+  return true;
+}

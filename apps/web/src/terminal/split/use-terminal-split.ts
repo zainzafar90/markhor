@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { deviceStorage } from "../../settings/device-storage.ts";
 import { useActionHotkey } from "../../shortcuts/use-action-hotkey.ts";
 import { usePanelWidth } from "../../shell/use-shell-width.ts";
-import { loadSplit, pickSplit, reconcileSplit, saveSplit } from "./terminal-split.ts";
+import { loadSplit, pickSplit, reconcileSplit, runOnce, saveSplit } from "./terminal-split.ts";
 import type { TerminalTabs } from "../use-terminal-tabs.ts";
 
 export type TerminalSplit = {
   /* null on phone */
   splitId: string | null;
   canSplit: boolean;
+  pending: boolean;
   toggle(): void;
   closePane(terminalId: string): void;
 };
@@ -30,8 +31,19 @@ export function useTerminalSplit(
   const shown = reconcileSplit(chosen, tabs.activeId, tabs.tabs);
   const splitId = phone ? null : shown;
 
-  async function split(): Promise<void> {
-    setChosen(await tabs.create());
+  const creating = useRef(false);
+  const [pending, setPending] = useState(false);
+
+  function split(): void {
+    void runOnce(creating, async () => {
+      setPending(true);
+
+      try {
+        setChosen(await tabs.create());
+      } finally {
+        setPending(false);
+      }
+    });
   }
 
   const canSplit = !phone && tabs.activeId !== null;
@@ -49,7 +61,7 @@ export function useTerminalSplit(
       return;
     }
 
-    void split();
+    split();
   }
 
   useActionHotkey("terminal.split", hotkeyActive && canSplit ? toggle : null);
@@ -57,6 +69,7 @@ export function useTerminalSplit(
   return {
     splitId,
     canSplit,
+    pending,
     toggle,
     closePane: (terminalId) => {
       if (terminalId === tabs.activeId && shown !== null) {

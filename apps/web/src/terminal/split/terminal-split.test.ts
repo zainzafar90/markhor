@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TerminalInfo } from "../../contract/workspace/terminal-contract.ts";
-import { loadSplit, pickSplit, reconcileSplit, saveSplit } from "./terminal-split.ts";
+import { loadSplit, pickSplit, reconcileSplit, runOnce, saveSplit } from "./terminal-split.ts";
 
 function shell(id: string, ended: TerminalInfo["ended"] = null): TerminalInfo {
   return { terminal_id: id, ended } as TerminalInfo;
@@ -46,4 +46,27 @@ test("the split shell is saved per chat and cleared on one pane", () => {
   saveSplit(storage, "c1", null);
   assert.equal(loadSplit(storage, "c1"), null);
   assert.equal(loadSplit(null, "c1"), null);
+});
+
+test("a second split while one is pending is refused", async () => {
+  const flag = { current: false };
+  let runs = 0;
+  const task = async (): Promise<void> => {
+    runs += 1;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  };
+  const [first, second] = await Promise.all([runOnce(flag, task), runOnce(flag, task)]);
+
+  assert.deepEqual([first, second, runs], [true, false, 1]);
+  assert.equal(await runOnce(flag, task), true);
+});
+
+test("a failed split frees the guard", async () => {
+  const flag = { current: false };
+
+  await assert.rejects(
+    runOnce(flag, () => Promise.reject(new Error("x"))),
+    /x/,
+  );
+  assert.equal(flag.current, false);
 });
