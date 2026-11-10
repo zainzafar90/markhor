@@ -98,6 +98,10 @@ function isModEnter(input: KeyInput): boolean {
   return input.key === "Enter" && !input.shift && !input.alt && (input.ctrl || input.meta);
 }
 
+function isModShiftEnter(input: KeyInput): boolean {
+  return input.key === "Enter" && input.shift && !input.alt && (input.ctrl || input.meta);
+}
+
 function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
   if (input.key === "Escape") {
     return "menu-close";
@@ -174,6 +178,11 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
   }
 
   if (context.sendKey === "mod-enter" && isModEnter(input)) {
+    return "send";
+  }
+
+  /* Mod+Shift+Enter: the default send when Mod+Enter flips */
+  if (context.sendKey === "mod-enter" && isModShiftEnter(input)) {
     return "send";
   }
 
