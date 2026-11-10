@@ -4,6 +4,9 @@ import type { AgentCommand } from "../../contract/agent/agent-commands-contract.
 
 export const slashHideSkillsFlag = createFlagStore("markhor.slash-hide-skills", deviceStorage);
 
-export function withoutSkills(commands: readonly AgentCommand[], hide: boolean): AgentCommand[] {
-  return hide ? commands.filter((command) => command.kind !== "skill") : [...commands];
+export function withoutSkills(
+  commands: readonly AgentCommand[],
+  hide: boolean,
+): readonly AgentCommand[] {
+  return hide ? commands.filter((command) => command.kind !== "skill") : commands;
 }
