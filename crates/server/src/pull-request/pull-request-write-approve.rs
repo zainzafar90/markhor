@@ -1,0 +1,71 @@
+use markhor_contract::git_status::PrState;
+use markhor_contract::pull_request_detail::PrHeader;
+
+use crate::git::pr_read::valid_oid;
+use crate::op_error::OpError;
+use crate::pull_request::gh::{GH_DEADLINE, read_text};
+use crate::pull_request::write_host::require_state;
+use crate::pull_request::write_run::gh_write;
+use crate::pull_request::write_send::Target;
+use crate::pull_request::write_stop::WriteStop;
+
+const READ_CAP: usize = 16 * 1024;
+const RUNS_CAP: usize = 20;
+
+/* fork runs at this head that wait on a maintainer */
+async fn waiting_runs(target: &Target<'_>, header: &PrHeader) -> Result<Vec<u64>, WriteStop> {
+    if !valid_oid(&header.head_sha) {
+        return Err(OpError::invalid("the pull request head is unknown").into());
+    }
+
+    let path = format!(
+        "repos/{}/actions/runs?status=action_required&head_sha={}&per_page=50",
+        target.scope.repo, header.head_sha
+    );
+    let jq = ".workflow_runs[] | select(.head_repository.full_name != .repository.full_name) | .id";
+    let args = ["api", path.as_str(), "--jq", jq];
+    let text = read_text(target.scope.dir, &args, READ_CAP).await?;
+    let mut ids: Vec<u64> = Vec::new();
+
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        let id = line.trim().parse::<u64>().ok().filter(|id| *id > 0);
+
+        ids.push(id.ok_or_else(|| OpError::invalid("the host sent an unusable run id"))?);
+    }
+
+    ids.dedup();
+
+    if ids.is_empty() {
+        return Err(OpError::invalid("no workflow run is waiting for approval").into());
+    }
+
+    if ids.len() > RUNS_CAP {
+        return Err(OpError::invalid("too many runs to approve here; use GitHub").into());
+    }
+
+    Ok(ids)
+}
+
+pub async fn approve(target: &Target<'_>, header: &PrHeader) -> Result<(), WriteStop> {
+    require_state(
+        header,
+        &[PrState::Open, PrState::Draft],
+        "the pull request is not open",
+    )?;
+
+    let ids = waiting_runs(target, header).await?;
+
+    for (started, id) in ids.iter().enumerate() {
+        let path = format!("repos/{}/actions/runs/{id}/approve", target.scope.repo);
+        let args = ["api", path.as_str(), "--method", "POST"];
+
+        if let Err(failure) = gh_write(target.scope.dir, &args, None, GH_DEADLINE).await {
+            return Err(match started {
+                0 => WriteStop::Gh(failure),
+                _ => WriteStop::Partial { started, failure },
+            });
+        }
+    }
+
+    Ok(())
+}

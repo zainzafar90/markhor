@@ -54,7 +54,7 @@ fn node_path(
     }
 }
 
-fn node_id_of(text: &str) -> Result<String, OpError> {
+pub fn node_id_of(text: &str) -> Result<String, OpError> {
     let id = text.trim();
     let valid = !id.is_empty()
         && id.len() <= NODE_ID_CAP
