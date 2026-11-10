@@ -124,8 +124,9 @@ extension ChatViewModel {
         run("send-now") { [core] in try await core.sendQueuedNow(commandId, runId: runId) }
     }
 
-    func editQueued(_ commandId: String, text: String) {
-        run("edit-queued") { [core] in try await core.editQueued(commandId, text: text) }
+    /* nil on success, else the message to show */
+    func editQueued(_ commandId: String, text: String) async -> String? {
+        await model.perform("edit-queued") { [core] in try await core.editQueued(commandId, text: text) }
     }
 
     func loadOlder() {

@@ -41,8 +41,12 @@ extension ChatViewController {
         let sheet = QueueEditSheet(
             text: message.text,
             save: { [weak self] in
-                self?.viewModel.editQueued(message.commandId, text: $0)
-                self?.dismissTop()
+                guard let self else { return nil }
+                let problem = await viewModel.editQueued(message.commandId, text: $0)
+
+                if problem == nil { dismissTop() }
+
+                return problem
             },
             close: { [weak self] in self?.dismissTop() }
         )
