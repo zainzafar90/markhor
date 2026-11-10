@@ -6,6 +6,7 @@ struct ChatSettingsSheet: View {
     let saved: (AgentKind) -> ModelsView?
     let pending: () async throws -> PendingSwitchView?
     let save: (SettingsChange) async -> String?
+    let saveOptions: (OptionsChange) async -> String?
     let switchAgent: (AgentKind, String?) async -> String?
     let resume: ChatResumeActions?
     let close: () -> Void
@@ -63,11 +64,31 @@ struct ChatSettingsSheet: View {
     }
 
     private func done() {
+        let options = draft.optionsChange
+
         switch draft.action {
-        case .none: close()
-        case .change(let change): finish { await save(change) }
+        case .none:
+            guard let options else {
+                return close()
+            }
+
+            finish { await saveOptions(options) }
+        case .change(let change):
+            finish { await saveChange(change, then: options) }
         case .switchAgent(let agent, let model): finish { await switchAgent(agent, model) }
         }
+    }
+
+    private func saveChange(_ change: SettingsChange, then options: OptionsChange?) async -> String? {
+        if let problem = await save(change) {
+            return problem
+        }
+
+        guard let options else {
+            return nil
+        }
+
+        return await saveOptions(options)
     }
 
     private func finish(_ work: @escaping () async -> String?) {

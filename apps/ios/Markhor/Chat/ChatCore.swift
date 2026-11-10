@@ -84,6 +84,10 @@ final class ChatCore: @unchecked Sendable {
         try await handle.switchAgent(agent: agent, model: model)
     }
     func pendingSwitch() async throws -> PendingSwitchView? { try await handle.pendingSwitch() }
+    func optionToggles(_ agent: AgentKind, _ model: String) -> [OptionToggle] { handle.optionToggles(agent: agent, model: model) }
+    func applyOptions(_ change: OptionsChange) async throws -> ChatSettingsView {
+        try await handle.applyAgentOptions(change: change)
+    }
     func apply(_ change: SettingsChange) async throws -> ChatSettingsView {
         try await handle.applySettings(change: change)
     }

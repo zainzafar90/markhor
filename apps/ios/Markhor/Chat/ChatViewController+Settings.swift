@@ -8,7 +8,8 @@ extension ChatViewController {
             settings: viewModel.settings,
             models: viewModel.models,
             agents: client?.agents().map(\.agent) ?? [],
-            blockReason: ChatSettingsDraft.reason(offline: viewModel.composer.offline, busy: busy)
+            blockReason: ChatSettingsDraft.reason(offline: viewModel.composer.offline, busy: busy),
+            toggles: { [core = viewModel.core] agent, picked in core.optionToggles(agent, picked) }
         )
         let sheet = ChatSettingsSheet(
             draft: draft,
@@ -21,6 +22,13 @@ extension ChatViewController {
                 }
 
                 return await model.perform("apply-settings") { [core = viewModel.core] in _ = try await core.apply(change) }
+            },
+            saveOptions: { [weak self] change in
+                guard let self else {
+                    return nil
+                }
+
+                return await model.perform("apply-agent-options") { [core = viewModel.core] in _ = try await core.applyOptions(change) }
             },
             switchAgent: { [weak self] agent, picked in await self?.switchAgent(agent, model: picked) },
             resume: client.map(resumeActions),

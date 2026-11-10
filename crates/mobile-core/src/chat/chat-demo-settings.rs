@@ -59,6 +59,8 @@ pub fn settings_of(
         permission: permission_kind(summary.permission_mode),
         permission_options: permission_options(),
         plan: summary.plan == PlanMode::On,
+        fast_mode: summary.agent_options.fast_mode,
+        thinking: summary.agent_options.thinking,
         revision: summary.settings_revision,
         can_change,
     }
@@ -165,6 +167,8 @@ pub fn unknown_settings() -> ChatSettingsView {
         permission: PermissionKind::Ask,
         permission_options: permission_options(),
         plan: false,
+        fast_mode: None,
+        thinking: None,
         revision: 0,
         can_change: false,
     }

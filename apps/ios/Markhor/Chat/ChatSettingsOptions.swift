@@ -11,17 +11,25 @@ struct ChatSettingsOptions: View {
                 RowDivider()
                 permission
                 RowDivider()
-                Toggle("Plan", isOn: $draft.plan)
-                    .font(.r4(16))
-                    .tint(Color.r4(\.text))
-                    .foregroundStyle(Color.r4(\.text))
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 52)
+                toggle("Plan", isOn: $draft.plan)
+                ForEach(draft.toggles, id: \.field) { option in
+                    RowDivider()
+                    toggle(option.label, isOn: Binding(get: { option.on }, set: { _ in draft.flip(option) }))
+                }
             }
             .r4Panel()
             .disabled(draft.isSwitching)
             .opacity(draft.isSwitching ? 0.5 : 1)
         }
+    }
+
+    private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(title, isOn: isOn)
+            .font(.r4(16))
+            .tint(Color.r4(\.text))
+            .foregroundStyle(Color.r4(\.text))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 52)
     }
 
     private var reasoning: some View {

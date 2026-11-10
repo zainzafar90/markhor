@@ -15,10 +15,11 @@ impl MarkhorClient {
         &self,
         url: String,
         name: String,
+        parent: String,
     ) -> Result<ProjectOption, CoreError> {
         let session = self.session.clone();
 
-        self.run(async move { session.clone_project(url, name).await })
+        self.run(async move { session.clone_project(url, name, parent).await })
             .await
     }
 }

@@ -27,6 +27,8 @@ import local.markhor.mobile.composer.ComposerChip
 import local.markhor.mobile.composer.effortLabel
 import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.core.ModelsView
+import local.markhor.mobile.core.OptionsChange
+import local.markhor.mobile.core.SettingsChange
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.LocalHaptics
@@ -49,11 +51,13 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
     var picked by remember { mutableStateOf(settings.agent) }
     val agents = remember(serverId) { model.client(serverId)?.agents()?.map { it.agent }.orEmpty() }
     val blocked = agentBlockReason(turnFacts(chat))
+    val toggles = if (picked == settings.agent) chat.handle.optionToggles(picked, draft.model) else emptyList()
     val models by rememberLoad(picked, { actions.models(picked) }, ::failureMessage)
 
     ZSheet(onClose) {
         SettingsHeader(page != Page.Main, onCancel = { if (page == Page.Main) onClose() else page = Page.Main }) {
             val change = changeOf(settings, draft)
+            val options = optionsChangeOf(settings, toggles, draft)
 
             if (picked != settings.agent) {
                 scope.launch {
@@ -61,11 +65,11 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
                         .onSuccess { haptics.play(Haptic.Tick); onClose() }
                         .onFailure { failure = failureMessage(it) }
                 }
-            } else if (change == null) {
+            } else if (change == null && options == null) {
                 onClose()
             } else {
                 scope.launch {
-                    actions.apply(change)
+                    saveAll(actions, change, options)
                         .onSuccess { haptics.play(Haptic.Tick); onClose() }
                         .onFailure { failure = failureMessage(it) }
                 }
@@ -85,7 +89,7 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
                     }
 
                     ChatSettingsModels(picked, models, draft.model) { draft = draft.copy(model = it) }
-                    ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
+                    ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }, toggles = toggles, onToggle = { draft = draft.copy(picked = draft.picked + (it.field to !shownToggle(it, draft))) }) { draft = draft.copy(plan = it) }
                     chat.header?.let { ChatResumeRow(model, ChatRef(serverId, it.conversationId)) }
                 }
                 Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(effortLabel(it), null, it == draft.effort) }) { label ->
@@ -99,6 +103,15 @@ fun ChatSettingsSheet(model: MarkhorModel, serverId: String, chat: ChatModel, ac
             }
         }
     }
+}
+
+/* the options call needs the revision the first call returns */
+private suspend fun saveAll(actions: ChatActions, change: SettingsChange?, options: OptionsChange?): Result<Unit> {
+    if (change != null) {
+        actions.apply(change).onFailure { return Result.failure(it) }
+    }
+
+    return options?.let { actions.applyOptions(it).map { } } ?: Result.success(Unit)
 }
 
 private fun turnFacts(chat: ChatModel): TurnFacts {

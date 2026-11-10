@@ -56,8 +56,13 @@ fun NewChatProjectForm(adder: NewProjectAdder, onBack: () -> Unit, onDone: (Proj
         }
 
         ProjectField(adder.name, if (clone) "Folder name (optional)" else "Folder name") { adder.name = it }
+
+        if (clone) {
+            ProjectField(adder.parent, "Parent folder (optional)") { adder.parent = it }
+        }
+
         ZText(
-            if (clone) "Use an https://, ssh:// or user@host:path address. Cloning can take a while." else "Makes a folder in your projects folder with git and an empty first commit.",
+            if (clone) "Use an https://, ssh:// or user@host:path address. The parent folder is a full path on the Mac; empty uses your projects folder." else "Makes a folder in your projects folder with git and an empty first commit.",
             TextKind.Meta,
             colors.muted,
             Modifier.padding(horizontal = 4.dp),

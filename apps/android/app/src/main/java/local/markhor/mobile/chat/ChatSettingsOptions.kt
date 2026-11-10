@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.composer.shownEffort
 import local.markhor.mobile.core.ChatSettingsView
+import local.markhor.mobile.core.OptionToggle
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Icon
 import local.markhor.mobile.design.TextKind
@@ -32,6 +33,8 @@ fun ChatSettingsOptions(
     settings: ChatSettingsView,
     onEffort: () -> Unit,
     onPermission: () -> Unit,
+    toggles: List<OptionToggle>,
+    onToggle: (OptionToggle) -> Unit,
     onPlan: (Boolean) -> Unit,
 ) {
     val colors = Design.colors
@@ -43,6 +46,7 @@ fun ChatSettingsOptions(
         ValueRow("Reasoning", if (efforts.isEmpty()) "Not offered" else shownEffort(draft.effort, defaultEffort), efforts.isNotEmpty(), onEffort)
         ValueRow("Permission", permission, true, onPermission)
         ToggleRow("Plan", draft.plan) { onPlan(!draft.plan) }
+        ChatSettingsToggleRows(toggles, draft, onToggle)
     }
 }
 
@@ -63,7 +67,7 @@ private fun ValueRow(title: String, value: String, enabled: Boolean, onClick: ()
 }
 
 @Composable
-private fun ToggleRow(title: String, on: Boolean, onClick: () -> Unit) {
+fun ToggleRow(title: String, on: Boolean, onClick: () -> Unit) {
     val colors = Design.colors
 
     Row(

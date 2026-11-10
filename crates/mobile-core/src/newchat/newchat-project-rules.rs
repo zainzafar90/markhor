@@ -5,6 +5,7 @@ use crate::ffi::ffi_error::CoreError;
 
 const MAX_FOLDER_NAME: usize = 64;
 const MAX_URL: usize = 2048;
+const MAX_PATH: usize = 4096;
 
 /* mirrors the server rules */
 pub fn folder_name(text: &str) -> Result<String, CoreError> {
@@ -73,6 +74,21 @@ pub fn clone_url(text: &str) -> Result<String, CoreError> {
     Ok(text.to_owned())
 }
 
+/* empty: projects root; server checks home */
+pub fn parent_path(text: &str) -> Result<Option<String>, CoreError> {
+    let text = text.trim();
+
+    if text.is_empty() {
+        return Ok(None);
+    }
+
+    if !text.starts_with('/') || text.len() > MAX_PATH || text.chars().any(char::is_control) {
+        return Err(CoreError::invalid("use a full folder path starting with /"));
+    }
+
+    Ok(Some(text.to_owned()))
+}
+
 /* last address segment without .git */
 pub fn name_from_url(url: &str) -> Result<String, CoreError> {
     let last = url
@@ -92,7 +108,12 @@ pub fn create_body(id: ProjectId, name: &str) -> Result<CreateProject, CoreError
     })
 }
 
-pub fn clone_body(id: ProjectId, url: &str, name: &str) -> Result<CloneProject, CoreError> {
+pub fn clone_body(
+    id: ProjectId,
+    url: &str,
+    name: &str,
+    parent: &str,
+) -> Result<CloneProject, CoreError> {
     let url = clone_url(url)?;
     let name = match name.trim() {
         "" => name_from_url(&url)?,
@@ -104,6 +125,6 @@ pub fn clone_body(id: ProjectId, url: &str, name: &str) -> Result<CloneProject, 
         url,
         name: Some(name),
         default_harness: None,
-        parent_path: None,
+        parent_path: parent_path(parent)?,
     })
 }

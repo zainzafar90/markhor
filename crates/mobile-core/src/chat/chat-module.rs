@@ -94,6 +94,8 @@ pub mod chat_fold_run;
 pub mod chat_handle;
 #[path = "chat-handle-files.rs"]
 pub mod chat_handle_files;
+#[path = "chat-handle-options.rs"]
+pub mod chat_handle_options;
 #[path = "chat-handle-send.rs"]
 pub mod chat_handle_send;
 #[path = "chat-handle-settings.rs"]
@@ -126,6 +128,8 @@ pub mod chat_live_held_files;
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
 pub mod chat_live_open;
+#[path = "chat-live-options.rs"]
+pub mod chat_live_options;
 #[cfg(test)]
 #[path = "chat-live-overflow-tests.rs"]
 mod chat_live_overflow_tests;
@@ -169,6 +173,8 @@ pub mod chat_notifier;
 pub mod chat_notifier_lane;
 #[path = "chat-open.rs"]
 pub mod chat_open;
+#[path = "chat-options-rules.rs"]
+pub mod chat_options_rules;
 #[cfg(test)]
 #[path = "chat-outbox-tests.rs"]
 mod chat_outbox_tests;

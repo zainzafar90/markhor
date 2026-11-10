@@ -3,6 +3,8 @@ package local.markhor.mobile.chat
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.ChatSettingsView
 import local.markhor.mobile.core.ModelOption
+import local.markhor.mobile.core.OptionField
+import local.markhor.mobile.core.OptionToggle
 import local.markhor.mobile.core.PermissionKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatSettingsDraftTest {
-    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "Opus", "default", PermissionKind.ASK, emptyList(), false, 1uL, true)
+    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "Opus", "default", PermissionKind.ASK, emptyList(), false, null, null, 1uL, true)
 
     @Test
     fun unchangedDraftSendsNothing() {
@@ -82,5 +84,23 @@ class ChatSettingsDraftTest {
         assertNull(switchModel("default"))
         assertNull(switchModel(""))
         assertEquals("opus", switchModel("opus"))
+    }
+
+    private val fast = OptionToggle(OptionField.FAST_MODE, "Fast mode", false)
+
+    @Test
+    fun aFlippedToggleSendsOnlyItsField() {
+        val change = optionsChangeOf(view, listOf(fast), draftOf(view).copy(picked = mapOf(OptionField.FAST_MODE to true)))
+
+        assertEquals(true, change?.fastMode)
+        assertNull(change?.thinking)
+    }
+
+    @Test
+    fun aToggleFlippedBackSendsNothing() {
+        val draft = draftOf(view).copy(picked = mapOf(OptionField.FAST_MODE to false))
+
+        assertNull(optionsChangeOf(view, listOf(fast), draft))
+        assertNull(optionsChangeOf(view, emptyList(), draftOf(view).copy(picked = mapOf(OptionField.FAST_MODE to true))))
     }
 }

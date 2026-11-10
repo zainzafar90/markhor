@@ -15,6 +15,7 @@ final class ChatSettingsDraft: ObservableObject {
     @Published var effort: String
     @Published var permission: PermissionKind
     @Published var plan: Bool
+    @Published private var picked: [OptionField: Bool] = [:]
     @Published var query = ""
     @Published var saving = false
     @Published var problem: String?
@@ -23,6 +24,7 @@ final class ChatSettingsDraft: ObservableObject {
     @Published var pending: PendingSwitchView?
     let agents: [AgentKind]
     let blockReason: String?
+    private let rules: (AgentKind, String) -> [OptionToggle]
     private var known: [AgentKind: ModelsView] = [:]
 
     static let waitForTurn = "Wait for the turn to end, or Stop it"
@@ -35,7 +37,8 @@ final class ChatSettingsDraft: ObservableObject {
         return busy ? waitForTurn : nil
     }
 
-    init(settings: ChatSettingsView, models: ModelsView?, agents: [AgentKind], blockReason: String?) {
+    init(settings: ChatSettingsView, models: ModelsView?, agents: [AgentKind], blockReason: String?, toggles: @escaping (AgentKind, String) -> [OptionToggle] = { _, _ in [] }) {
+        rules = toggles
         initial = settings
         self.models = models
         self.agents = agents
@@ -146,5 +149,35 @@ final class ChatSettingsDraft: ObservableObject {
         )
 
         return next == SettingsChange(model: nil, effort: nil, permission: nil, plan: nil) ? nil : next
+    }
+}
+
+/* shown only when the draft model supports them */
+extension ChatSettingsDraft {
+    var toggles: [OptionToggle] {
+        guard !isSwitching else {
+            return []
+        }
+
+        return rules(pickedAgent, model).map { OptionToggle(field: $0.field, label: $0.label, on: picked[$0.field] ?? $0.on) }
+    }
+
+    func flip(_ toggle: OptionToggle) {
+        picked[toggle.field] = !toggle.on
+    }
+
+    var optionsChange: OptionsChange? {
+        let changed = Dictionary(uniqueKeysWithValues: toggles.filter { picked[$0.field] != nil && $0.on != savedOn($0.field) }.map { ($0.field, $0.on) })
+
+        guard !changed.isEmpty else {
+            return nil
+        }
+
+        return OptionsChange(fastMode: changed[.fastMode], thinking: changed[.thinking])
+    }
+
+    /* unset: fast off, thinking on */
+    private func savedOn(_ field: OptionField) -> Bool {
+        field == .fastMode ? initial.fastMode == true : initial.thinking != false
     }
 }

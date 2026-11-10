@@ -2,13 +2,14 @@ package local.markhor.mobile.chat
 
 import local.markhor.mobile.core.ChatSettingsView
 import local.markhor.mobile.core.ModelOption
+import local.markhor.mobile.core.OptionField
 import local.markhor.mobile.core.PermissionKind
 import local.markhor.mobile.core.SettingsChange
 
 const val SearchThreshold = 8
 
 /* what the sheet edits; nothing applies until Done */
-data class SettingsDraft(val model: String, val effort: String, val permission: PermissionKind, val plan: Boolean)
+data class SettingsDraft(val model: String, val effort: String, val permission: PermissionKind, val plan: Boolean, val picked: Map<OptionField, Boolean> = emptyMap())
 
 fun draftOf(view: ChatSettingsView) = SettingsDraft(view.model, view.effort, view.permission, view.plan)
 

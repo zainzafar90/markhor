@@ -44,6 +44,9 @@ pub struct ChatSettingsView {
     pub permission: PermissionKind,
     pub permission_options: Vec<PermissionOption>,
     pub plan: bool,
+    /* none: the agent decides */
+    pub fast_mode: Option<bool>,
+    pub thinking: Option<bool>,
     pub revision: u64,
     pub can_change: bool,
 }

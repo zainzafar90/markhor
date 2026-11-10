@@ -93,24 +93,8 @@ final class ComposerBar: UIView, UITextViewDelegate {
         actions.edit(text)
     }
 
-    /* the draft is saved before the held send goes */
-    private func edit(_ message: QueuedMessage) {
-        let kept = field.text ?? ""
-
-        prefill(kept.isEmpty ? message.text : "\(kept)\n\(message.text)")
-        actions.resolveEdited(message.commandId)
-    }
-
     private var wantsCard: Bool {
         field.isFirstResponder || hasContent
-    }
-
-    private func placeholder(_ next: ComposerState) -> String {
-        if next.running, case .off(let reason) = next.steer {
-            return reason
-        }
-
-        return "Message"
     }
 
     private func pickMode(_ next: ComposerState) {
@@ -160,20 +144,6 @@ final class ComposerBar: UIView, UITextViewDelegate {
         }
 
         UIView.animate(withDuration: 0.15, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: change)
-    }
-
-    func arrange(card: Bool) {
-        bottomRow.isHidden = !card
-
-        if card {
-            fieldRow.arrangedSubviews.filter { $0 !== field }.forEach { $0.removeFromSuperview() }
-            [attach, modeChip, model, UIView(), mic, send].forEach(bottomRow.addArrangedSubview)
-        } else {
-            bottomRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-            fieldRow.insertArrangedSubview(attach, at: 0)
-            fieldRow.addArrangedSubview(mic)
-            fieldRow.addArrangedSubview(send)
-        }
     }
 
     private func wire() {

@@ -43,4 +43,34 @@ extension ComposerBar {
         setAside.isHidden = true
         arrange(card: false)
     }
+
+    /* the draft is saved before the held send goes */
+    func edit(_ message: QueuedMessage) {
+        let kept = field.text ?? ""
+
+        prefill(kept.isEmpty ? message.text : "\(kept)\n\(message.text)")
+        actions.resolveEdited(message.commandId)
+    }
+
+    func placeholder(_ next: ComposerState) -> String {
+        if next.running, case .off(let reason) = next.steer {
+            return reason
+        }
+
+        return "Message"
+    }
+
+    func arrange(card: Bool) {
+        bottomRow.isHidden = !card
+
+        if card {
+            fieldRow.arrangedSubviews.filter { $0 !== field }.forEach { $0.removeFromSuperview() }
+            [attach, modeChip, model, UIView(), mic, send].forEach(bottomRow.addArrangedSubview)
+        } else {
+            bottomRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            fieldRow.insertArrangedSubview(attach, at: 0)
+            fieldRow.addArrangedSubview(mic)
+            fieldRow.addArrangedSubview(send)
+        }
+    }
 }
