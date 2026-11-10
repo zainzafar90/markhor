@@ -47,7 +47,9 @@ pub fn confirmed_pipeline(
     };
 
     match named {
-        MrPipeline::Id(id) if id == newest.id => Ok(Some((newest.id, newest.project_id))),
+        MrPipeline::Id(id) if id == newest.id && !newest.is_stale_for(head) => {
+            Ok(Some((newest.id, newest.project_id)))
+        }
         MrPipeline::Unreported => Err(unreadable("mr checks", "head pipeline is unconfirmed")),
         MrPipeline::Id(_) | MrPipeline::Absent => Ok(None),
     }
