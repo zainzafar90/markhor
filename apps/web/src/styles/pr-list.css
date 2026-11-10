@@ -74,6 +74,24 @@
 
 .pr-filter-toggle[aria-pressed="true"] {
   border-color: var(--border-strong);
-  background: var(--bg-hover);
+  background: var(--bg-active);
   color: var(--text);
+}
+
+.pr-row-title .pr-tag {
+  margin-left: var(--space-1);
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .pr-filter .segmented {
+    display: flex;
+    flex: 1 1 100%;
+    height: var(--tap-height);
+  }
+
+  .pr-filter-toggle.button.small {
+    flex: 1 1 auto;
+    height: var(--tap-height);
+    font-size: var(--text-sm);
+  }
 }
