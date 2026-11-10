@@ -7,7 +7,7 @@ import java.io.InputStream
 /* matches the server's upload budget */
 const val UPLOAD_MAX_BYTES = 512L * 1024 * 1024
 
-/* fails once over the limit; never leaves the file behind */
+/* over the limit fails; no file left */
 fun copyBounded(source: InputStream, into: File, limit: Long = UPLOAD_MAX_BYTES): Result<File> = try {
     source.use { input ->
         into.outputStream().use { output ->
