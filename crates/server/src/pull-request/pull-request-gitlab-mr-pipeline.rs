@@ -50,6 +50,10 @@ pub fn confirmed_pipeline(
         MrPipeline::Id(id) if id == newest.id && !newest.is_stale_for(head) => {
             Ok(Some((newest.id, newest.project_id)))
         }
+        MrPipeline::Id(id) if id == newest.id => Err(unreadable(
+            "mr checks",
+            "head pipeline is for an older commit",
+        )),
         MrPipeline::Unreported => Err(unreadable("mr checks", "head pipeline is unconfirmed")),
         MrPipeline::Id(_) | MrPipeline::Absent => Ok(None),
     }
