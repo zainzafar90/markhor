@@ -1,21 +1,19 @@
-use std::fs::{self, DirBuilder, File};
-use std::os::unix::fs::DirBuilderExt;
+use std::fs::{self, DirBuilder, File, OpenOptions};
+use std::io;
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use crate::access::private_file::write_private_json;
-use crate::maintenance::disk::free_bytes;
 use crate::store::backup::backup_database;
 use crate::store::open::DATABASE_FILE;
 
 pub const KEPT_DIR: &str = "rollback";
 pub const KEPT_BINARY: &str = "markhor";
 pub const KEPT_RECORD: &str = "rollback.json";
-const STAGING_DIR: &str = "rollback.new";
-const RETIRED_DIR: &str = "rollback.old";
-const MB: u64 = 1024 * 1024;
-const HEADROOM: u64 = 256 * MB;
+pub const STAGING_DIR: &str = "rollback.new";
+pub const RETIRED_DIR: &str = "rollback.old";
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Kept {
@@ -23,35 +21,7 @@ pub struct Kept {
     pub binary: PathBuf,
 }
 
-/* archive, unpacked package, kept binary */
-pub fn space_needed(binary: u64, database: u64) -> u64 {
-    binary
-        .saturating_mul(3)
-        .saturating_add(database)
-        .saturating_add(HEADROOM)
-}
-
-pub fn check_space(free: u64, needed: u64) -> Result<(), String> {
-    if free >= needed {
-        return Ok(());
-    }
-
-    Err(format!(
-        "Not enough free disk to update: {} MB free, {} MB needed; nothing was installed",
-        free / MB,
-        needed.div_ceil(MB)
-    ))
-}
-
-fn size_of(path: &Path) -> Result<u64, String> {
-    match fs::metadata(path) {
-        Ok(meta) => Ok(meta.len()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(0),
-        Err(error) => Err(format!("cannot stat {}: {error}", path.display())),
-    }
-}
-
-fn paths(update_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
+pub fn paths(update_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
     let data_dir = update_dir
         .parent()
         .ok_or("the update folder has no data folder")?;
@@ -61,41 +31,40 @@ fn paths(update_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
     Ok((data_dir.to_path_buf(), exe))
 }
 
-fn measure(update_dir: &Path) -> Result<(u64, u64), String> {
-    let (data_dir, exe) = paths(update_dir)?;
-    let database = size_of(&data_dir.join(DATABASE_FILE))?;
-
-    Ok((
-        free_bytes(&data_dir)?,
-        space_needed(size_of(&exe)?, database),
-    ))
-}
-
-pub fn preflight(update_dir: &Path) -> Result<(), String> {
-    let (free, needed) = measure(update_dir)
-        .map_err(|error| format!("Could not check free disk ({error}); nothing was installed"))?;
-
-    check_space(free, needed)
-}
-
+/* exclusive: never writes through a planted link */
 pub fn copy_binary(from: &Path, to: &Path) -> Result<(), String> {
-    fs::copy(from, to)
-        .and_then(|_| File::open(to)?.sync_all())
-        .map_err(|error| {
-            format!(
-                "cannot copy {} to {}: {error}",
-                from.display(),
-                to.display()
-            )
-        })
+    let failed = |error: io::Error| {
+        format!(
+            "cannot copy {} to {}: {error}",
+            from.display(),
+            to.display()
+        )
+    };
+    let mut source = File::open(from).map_err(failed)?;
+    let mut target = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o700)
+        .open(to)
+        .map_err(failed)?;
+
+    io::copy(&mut source, &mut target)
+        .and_then(|_| target.set_permissions(source.metadata()?.permissions()))
+        .and_then(|()| target.sync_all())
+        .map_err(failed)
 }
 
 pub fn remove_dir_if_present(path: &Path) -> Result<(), String> {
     match fs::remove_dir_all(path) {
         Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(format!("cannot remove {}: {error}", path.display())),
     }
+}
+
+fn present(path: &Path) -> Result<bool, String> {
+    path.try_exists()
+        .map_err(|error| format!("cannot stat {}: {error}", path.display()))
 }
 
 fn rename(from: &Path, to: &Path) -> Result<(), String> {
@@ -108,6 +77,12 @@ fn rename(from: &Path, to: &Path) -> Result<(), String> {
     })
 }
 
+pub fn sync_dir(path: &Path) -> Result<(), String> {
+    File::open(path)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|error| format!("cannot sync {}: {error}", path.display()))
+}
+
 fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     DirBuilder::new()
         .mode(0o700)
@@ -118,26 +93,28 @@ fn fill(staging: &Path, data_dir: &Path, kept: &Kept) -> Result<(), String> {
     write_private_json(&staging.join(KEPT_RECORD), kept)
 }
 
-/* only the kept copy is ever replaced */
-fn promote(update_dir: &Path, staging: &Path) -> Result<(), String> {
+/* a crash between promote's renames */
+pub fn recover_rotation(update_dir: &Path) -> Result<(), String> {
     let kept = update_dir.join(KEPT_DIR);
     let retired = update_dir.join(RETIRED_DIR);
 
-    remove_dir_if_present(&retired)?;
-
-    if kept.exists() {
-        rename(&kept, &retired)?;
+    if !present(&kept)? && present(&retired)? {
+        rename(&retired, &kept)?;
+        sync_dir(update_dir)?;
     }
 
-    rename(staging, &kept)?;
-    remove_dir_if_present(&retired)
+    discard_staged(update_dir)
+}
+
+pub fn discard_staged(update_dir: &Path) -> Result<(), String> {
+    remove_dir_if_present(&update_dir.join(STAGING_DIR))
 }
 
 /* VACUUM INTO: consistent while serving */
-pub fn keep_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
+pub fn stage_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<(), String> {
     let staging = update_dir.join(STAGING_DIR);
 
-    remove_dir_if_present(&staging)?;
+    recover_rotation(update_dir)?;
 
     if let Err(error) = fill(&staging, data_dir, kept) {
         if let Err(cleanup) = remove_dir_if_present(&staging) {
@@ -147,10 +124,27 @@ pub fn keep_previous(data_dir: &Path, update_dir: &Path, kept: &Kept) -> Result<
         return Err(error);
     }
 
-    promote(update_dir, &staging)
+    Ok(())
 }
 
-pub async fn keep_this_version(update_dir: &Path, version: &str) -> Result<(), String> {
+/* only the kept copy is ever replaced */
+pub fn promote_kept(update_dir: &Path) -> Result<(), String> {
+    let kept = update_dir.join(KEPT_DIR);
+    let retired = update_dir.join(RETIRED_DIR);
+
+    remove_dir_if_present(&retired)?;
+
+    if present(&kept)? {
+        rename(&kept, &retired)?;
+    }
+
+    rename(&update_dir.join(STAGING_DIR), &kept)?;
+    sync_dir(&kept)?;
+    sync_dir(update_dir)?;
+    remove_dir_if_present(&retired)
+}
+
+pub async fn stage_this_version(update_dir: &Path, version: &str) -> Result<(), String> {
     let (data_dir, binary) = paths(update_dir)?;
     let kept = Kept {
         version: version.to_owned(),
@@ -158,7 +152,7 @@ pub async fn keep_this_version(update_dir: &Path, version: &str) -> Result<(), S
     };
     let update_dir = update_dir.to_path_buf();
 
-    tokio::task::spawn_blocking(move || keep_previous(&data_dir, &update_dir, &kept))
+    tokio::task::spawn_blocking(move || stage_previous(&data_dir, &update_dir, &kept))
         .await
         .map_err(|error| format!("the copy task stopped: {error}"))?
 }

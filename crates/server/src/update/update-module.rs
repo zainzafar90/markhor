@@ -8,12 +8,16 @@ mod check;
 pub(crate) mod download;
 #[path = "update-install.rs"]
 mod install;
+#[path = "update-install-failure.rs"]
+mod install_failure;
 #[path = "update-launch.rs"]
 mod launch;
 #[path = "update-rollback-keep.rs"]
 mod rollback_keep;
 #[path = "update-rollback-restore.rs"]
 pub mod rollback_restore;
+#[path = "update-rollback-space.rs"]
+mod rollback_space;
 #[path = "update-schedule.rs"]
 pub mod schedule;
 #[path = "update-service.rs"]
@@ -25,6 +29,9 @@ pub mod state;
 #[path = "update-version.rs"]
 pub mod version;
 
+#[cfg(test)]
+#[path = "update-rollback-recovery-tests.rs"]
+mod rollback_recovery_tests;
 #[cfg(test)]
 #[path = "update-rollback-tests.rs"]
 mod rollback_tests;
