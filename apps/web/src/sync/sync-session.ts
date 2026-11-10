@@ -9,6 +9,7 @@ import {
   type TranscriptStore,
 } from "../transcript/store/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
+import { cloneProgress } from "../projects/clone/clone-progress.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
 import { acpStatusMoved } from "./sync-acp-status.ts";
 import { belongsToJournal, routeEvent, type EventHooks } from "./sync-event-route.ts";
@@ -143,6 +144,7 @@ export function createSyncSession(options: SyncOptions) {
     stopStream = api.streamEvents(result.value.seq, {
       onEvent,
       onToolOutput: (frame) => liveOutput.apply(frame),
+      onCloneProgress: (frame) => cloneProgress.apply(frame),
       batch,
       onResync: (reason) => {
         console.info("markhor: resync required", { reason });

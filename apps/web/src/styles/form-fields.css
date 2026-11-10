@@ -58,6 +58,11 @@
   font-size: var(--text-xs);
 }
 
+.clone-progress {
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+
 .form-error {
   margin: 0;
   color: var(--tone-red);

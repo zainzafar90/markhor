@@ -6,6 +6,7 @@ import type {
   ChatSettings,
   ChatSettingsReply,
 } from "../contract/conversation/chat-settings-contract.ts";
+import type { CloneProgressFrame } from "../contract/workspace/clone/clone-progress-contract.ts";
 import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import type {
@@ -75,6 +76,8 @@ export type StreamHandlers = {
   onEvent(event: MarkhorEvent): void;
   /* live only; replace marks a catch-up */
   onToolOutput?(frame: ToolOutputFrame & { replace: boolean }): void;
+  /* live only; a clone running on the server */
+  onCloneProgress?(frame: CloneProgressFrame): void;
   /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;

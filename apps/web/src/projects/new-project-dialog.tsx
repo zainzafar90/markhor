@@ -20,11 +20,12 @@ const TAB_LABEL: Record<Tab, string> = { create: "Create", open: "Open folder", 
 function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }): ReactElement {
   const [tab, setTab] = useState<Tab>(props.tab);
   const { session } = props;
-  const { state, submit } = useProjectSubmit(session, props.onClose);
+  const { state, projectId: pendingId, submit } = useProjectSubmit(session, props.onClose);
   const tabs: Tab[] = ["create", "open", "clone"];
   const forms = {
     session,
     state,
+    projectId: pendingId,
     onCreate: (name: string, harness: Harness | null) =>
       submit((projectId) =>
         session.api.createProject({ project_id: projectId, name, default_harness: harness }),

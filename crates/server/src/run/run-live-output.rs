@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
+use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::ids::RunId;
 use markhor_contract::live_output::LiveOutput;
 use tokio::sync::broadcast;
@@ -41,6 +42,7 @@ impl State {
 pub struct LiveOutputs {
     state: Mutex<State>,
     frames: broadcast::Sender<LiveOutput>,
+    clones: broadcast::Sender<CloneProgress>,
 }
 
 impl Default for LiveOutputs {
@@ -48,6 +50,7 @@ impl Default for LiveOutputs {
         Self {
             state: Mutex::default(),
             frames: broadcast::channel(FRAME_BACKLOG).0,
+            clones: broadcast::channel(FRAME_BACKLOG).0,
         }
     }
 }
@@ -100,6 +103,15 @@ impl LiveOutputs {
             text: lines,
             replace,
         });
+    }
+
+    /* no listener is fine: the clone goes on */
+    pub fn clone_progress(&self, progress: CloneProgress) {
+        let _ = self.clones.send(progress);
+    }
+
+    pub fn subscribe_clones(&self) -> broadcast::Receiver<CloneProgress> {
+        self.clones.subscribe()
     }
 
     pub fn finish(&self, run_id: RunId, tool_id: &str) {

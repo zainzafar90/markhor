@@ -16,7 +16,7 @@ use tokio::sync::watch;
 
 use crate::http::error::ApiError;
 use crate::http::event_stream_cursor::{cursor_from, resync_reason};
-use crate::http::event_stream_live::{LiveFeed, wants_live};
+use crate::http::event_stream_live::{CloneFeed, LiveFeed, wants_live};
 use crate::http::query_number::empty_as_none;
 use crate::http::worktree_wire::{modern, visible_event};
 use crate::journal::read::{StoredEvent, events_after};
@@ -47,6 +47,7 @@ struct Cursor {
     done: bool,
     modern: bool,
     live: LiveFeed,
+    clones: CloneFeed,
 }
 
 pub async fn get_events(
@@ -75,6 +76,7 @@ pub async fn get_events(
         done: false,
         modern: modern(&headers),
         live: LiveFeed::open(&app.store, wants_live(&headers)),
+        clones: CloneFeed::open(&app.store, wants_live(&headers)),
     };
     let retry = SseEvent::default().retry(Duration::from_millis(STREAM_RETRY_MS));
     let stream = futures::stream::once(std::future::ready(Ok(retry)))
@@ -164,6 +166,10 @@ async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>,
         tokio::select! {
             changed = cursor.head.changed() => if changed.is_err() { return None },
             _ = cursor.shutdown.changed() => return None,
+            clone = cursor.clones.next() => match clone {
+                Ok(sse) => return Some((Ok(sse), cursor)),
+                Err(error) => tracing::warn!(%error, "cannot encode clone progress"),
+            },
             frame = cursor.live.next_delta() => match frame {
                 Some(Ok(sse)) => return Some((Ok(sse), cursor)),
                 Some(Err(error)) => tracing::warn!(%error, "cannot encode live output"),

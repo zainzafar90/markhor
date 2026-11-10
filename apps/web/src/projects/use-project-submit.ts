@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { ProjectReply } from "../contract/workspace/project-contract.ts";
 import type { ApiResult } from "../api/api-result.ts";
@@ -16,16 +16,17 @@ export function useProjectSubmit(
   onDone: () => void,
 ): {
   state: SubmitState;
+  projectId: string;
   submit(send: (projectId: string) => Promise<ApiResult<ProjectReply>>): void;
 } {
   const queryClient = useQueryClient();
-  const projectId = useRef(uuidV7());
+  const [projectId, setProjectId] = useState(uuidV7);
   const [state, setState] = useState<SubmitState>({ kind: "idle" });
 
   const submit = useCallback(
     (send: (projectId: string) => Promise<ApiResult<ProjectReply>>) => {
       setState({ kind: "busy" });
-      void send(projectId.current).then((result) => {
+      void send(projectId).then((result) => {
         if (result.kind === "ok") {
           staleKeys(session.environment.key, null).forEach(
             (queryKey) => void queryClient.invalidateQueries({ queryKey }),
@@ -35,7 +36,7 @@ export function useProjectSubmit(
         }
 
         if (result.kind === "rejected") {
-          projectId.current = uuidV7();
+          setProjectId(uuidV7());
         }
 
         setState({
@@ -44,8 +45,8 @@ export function useProjectSubmit(
         });
       });
     },
-    [onDone, queryClient, session],
+    [onDone, projectId, queryClient, session],
   );
 
-  return { state, submit };
+  return { state, projectId, submit };
 }
