@@ -26,3 +26,19 @@ pub fn lock_data_dir(data_dir: &Path) -> Result<DataDirLock, String> {
         Err(TryLockError::Error(error)) => Err(format!("cannot lock {}: {error}", path.display())),
     }
 }
+
+/* read-only probe; never creates the lock file */
+pub fn server_owns(data_dir: &Path) -> Result<bool, String> {
+    let path = data_dir.join(LOCK_FILE);
+    let file = match File::open(&path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(format!("cannot open lock file {}: {error}", path.display())),
+    };
+
+    match file.try_lock_shared() {
+        Ok(()) => Ok(false),
+        Err(TryLockError::WouldBlock) => Ok(true),
+        Err(TryLockError::Error(error)) => Err(format!("cannot probe {}: {error}", path.display())),
+    }
+}

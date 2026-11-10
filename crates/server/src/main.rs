@@ -1,7 +1,9 @@
 use std::process::ExitCode;
 
 use clap::Parser;
-use markhor_server::{Cli, CliCommand, run_admin, serve_config, start_server};
+use markhor_server::{
+    AdminCommand, Cli, CliCommand, run_admin, run_status, serve_config, start_server,
+};
 use tokio::signal::unix::{SignalKind, signal};
 use tracing_subscriber::EnvFilter;
 
@@ -16,6 +18,7 @@ async fn main() -> ExitCode {
 
     let args = match Cli::parse().command {
         CliCommand::Serve(args) => args,
+        CliCommand::Admin(AdminCommand::Status(status)) => return report_status(status),
         CliCommand::Admin(admin) => return report(run_admin(admin)),
     };
 
@@ -40,6 +43,21 @@ fn report(result: Result<String, String>) -> ExitCode {
 
             ExitCode::FAILURE
         }
+    }
+}
+
+/* exit 3: reported fine, server not running */
+fn report_status(args: markhor_server::StatusArgs) -> ExitCode {
+    match run_status(args) {
+        Ok(outcome) => {
+            println!("{}", outcome.text);
+
+            match outcome.running {
+                true => ExitCode::SUCCESS,
+                false => ExitCode::from(3),
+            }
+        }
+        Err(error) => report(Err(error)),
     }
 }
 
