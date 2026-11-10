@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use markhor_contract::pull_request_conversation::{PrReview, PrReviewVerdict};
-use markhor_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use serde::Deserialize;
 
 use crate::pull_request::gitlab_args::{GitlabProject, api_args};
@@ -64,5 +64,13 @@ pub async fn approvals(
 ) -> Result<Vec<PrReview>, PrFailure> {
     let path = approvals_path(&project.path, number);
 
-    reviews_of(&read_json(dir, &api_args(project, path)).await?)
+    reviews_or_none(read_json(dir, &api_args(project, path)).await)
+}
+
+/* a tier without approvals answers not found */
+pub fn reviews_or_none(read: Result<String, PrFailure>) -> Result<Vec<PrReview>, PrFailure> {
+    match read {
+        Err(failed) if failed.class == PrFailureClass::PrNotFound => Ok(Vec::new()),
+        other => reviews_of(&other?),
+    }
 }

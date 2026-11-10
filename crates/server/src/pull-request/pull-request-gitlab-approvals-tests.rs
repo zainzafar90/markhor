@@ -1,5 +1,7 @@
-use crate::pull_request::gitlab_approvals::{approvals_path, reviews_of};
+use crate::pull_request::failure::failure;
+use crate::pull_request::gitlab_approvals::{approvals_path, reviews_of, reviews_or_none};
 use markhor_contract::pull_request_conversation::PrReviewVerdict;
+use markhor_contract::pull_request_facts::PrFailureClass;
 
 /* hand-written from GitLab's merge request approvals docs */
 const APPROVALS: &str = r#"{
@@ -40,4 +42,31 @@ fn path_encodes_the_project() {
         approvals_path("g/sub/app", 7),
         "projects/g%2Fsub%2Fapp/merge_requests/7/approvals"
     );
+}
+
+#[test]
+fn a_missing_endpoint_gives_no_reviews() {
+    assert!(
+        reviews_or_none(Err(failure(PrFailureClass::PrNotFound)))
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(reviews_or_none(Ok(APPROVALS.to_owned())).unwrap().len(), 2);
+}
+
+#[test]
+fn other_approval_failures_propagate() {
+    for class in [
+        PrFailureClass::GhUnreachable,
+        PrFailureClass::GhRateLimited,
+        PrFailureClass::GhTimeout,
+        PrFailureClass::GhLoggedOut,
+    ] {
+        assert_eq!(
+            reviews_or_none(Err(failure(class))).unwrap_err().class,
+            class
+        );
+    }
+
+    assert!(reviews_or_none(Ok("<html>".to_owned())).is_err());
 }
