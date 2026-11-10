@@ -29,6 +29,12 @@ const ThemeImportDialog = lazy(() =>
   })),
 );
 
+const OpenVsxDialog = lazy(() =>
+  import("../../theme/openvsx/openvsx-dialog.tsx").then((module) => ({
+    default: module.OpenVsxDialog,
+  })),
+);
+
 const BASE_OPTIONS: readonly SegmentOption<string>[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
@@ -47,7 +53,7 @@ const ThemeEditorDialog = lazy(() =>
   })),
 );
 
-type Dialog = "more" | "import" | "design" | null;
+type Dialog = "more" | "import" | "online" | "design" | null;
 
 function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
   const state = useThemeState();
@@ -87,6 +93,14 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
       <SettingsRow title="Import a theme" note="Bring a VS Code colour theme from a file or paste.">
         <button type="button" className="button small" onClick={() => props.onDialog("import")}>
           Import…
+        </button>
+      </SettingsRow>
+      <SettingsRow
+        title="Find a theme online"
+        note="Search Open VSX for a colour theme. Only the theme is downloaded."
+      >
+        <button type="button" className="button small" onClick={() => props.onDialog("online")}>
+          Search…
         </button>
       </SettingsRow>
       <SettingsRow
@@ -173,6 +187,7 @@ export function AppearanceSection(): ReactElement {
       <Suspense fallback={null}>
         {dialog === "more" && <ThemeMoreDialog onClose={() => setDialog(null)} />}
         {dialog === "design" && <ThemeEditorDialog onClose={() => setDialog(null)} />}
+        {dialog === "online" && <OpenVsxDialog onClose={() => setDialog(null)} />}
         {dialog === "import" && <ThemeImportDialog onClose={() => setDialog(null)} />}
       </Suspense>
     </>
