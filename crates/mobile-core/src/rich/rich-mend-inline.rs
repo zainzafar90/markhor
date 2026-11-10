@@ -2,6 +2,7 @@ use crate::rich::rich_mend_link::{UrlEnd, url_end};
 use crate::rich::rich_mend_marks::{
     Scan, drop_marks_from, new_scan, open_marks, run_length, scan_mark_run,
 };
+use crate::rich::rich_mend_math::{math_spans, opens_math};
 
 /* ported from apps/web markdown-mend-inline.ts */
 const PENDING_LINK: &str = "]()";
@@ -78,6 +79,12 @@ fn scan_at(scan: &mut Scan, text: &[char], at: usize) -> usize {
         return at + 1;
     }
 
+    if ch == '$' && opens_math(text, at) {
+        scan.last_content = text.len() as isize - 1;
+
+        return text.len();
+    }
+
     if matches!(ch, '*' | '_' | '~') {
         let run = run_length(text, at);
 
@@ -99,9 +106,18 @@ fn scan_at(scan: &mut Scan, text: &[char], at: usize) -> usize {
 
 fn scan_inline(text: &[char]) -> Scan {
     let mut scan = new_scan(text.len());
+    let spans = math_spans(&text.iter().collect::<String>());
     let mut at = 0;
 
     while at < text.len() {
+        if scan.code.is_none()
+            && let Some((_, end)) = spans.iter().find(|(start, _)| *start == at)
+        {
+            scan.last_content = *end as isize - 1;
+            at = *end;
+            continue;
+        }
+
         at = scan_at(&mut scan, text, at);
     }
 

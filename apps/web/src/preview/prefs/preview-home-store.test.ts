@@ -53,3 +53,17 @@ test("an address that outgrows the cap once stored is refused", () => {
     assert.deepEqual(readHome(storage), ok.stop);
   }
 });
+
+test("an address that grows when normalised is refused, not lost", () => {
+  assert.equal(checkHome(`3000?${"a".repeat(185)}`).kind, "invalid");
+
+  const fits = checkHome(`3000?${"a".repeat(184)}`);
+  const storage = memoryStorage();
+
+  assert.equal(fits.kind, "ok");
+
+  if (fits.kind === "ok") {
+    storage.setItem("markhor.preview.home", homeText(fits.stop));
+    assert.deepEqual(readHome(storage), fits.stop);
+  }
+});
