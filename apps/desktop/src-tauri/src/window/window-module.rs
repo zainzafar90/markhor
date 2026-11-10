@@ -1,5 +1,7 @@
 #[path = "window-actions.rs"]
 pub mod actions;
+#[path = "page-bridge-source.rs"]
+pub mod bridge_source;
 #[path = "chat-delivery.rs"]
 pub mod chat_delivery;
 #[path = "cli-shim-commands.rs"]

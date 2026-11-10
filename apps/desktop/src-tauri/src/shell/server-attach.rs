@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn server_pages_get_no_switch_power() {
         let attach = include_str!("server-attach.rs");
-        let bridge = include_str!("../window/page-bridge.js");
+        let bridge = crate::window::bridge_source::PAGE_BRIDGE;
         let build = include_str!("../../build.rs");
 
         for word in ["offer", "switch"] {

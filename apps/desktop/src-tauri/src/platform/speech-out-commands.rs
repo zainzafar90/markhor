@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn the_page_bridge_and_the_app_agree_on_every_speech_command() {
-        let bridge = include_str!("../window/page-bridge.js");
+        let bridge = crate::window::bridge_source::PAGE_BRIDGE;
         let app = include_str!("../desktop-app.rs");
         let build = include_str!("../../build.rs");
         let connect = include_str!("../shell/server-attach.rs");
