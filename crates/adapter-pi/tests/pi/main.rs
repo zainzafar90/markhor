@@ -30,6 +30,8 @@ mod reference;
 mod session_lost;
 #[path = "shown-text.rs"]
 mod shown_text;
+#[path = "start-ownership.rs"]
+mod start_ownership;
 #[path = "pi-startup.rs"]
 mod startup;
 #[path = "pi-stdout.rs"]
@@ -40,16 +42,14 @@ mod steer;
 mod steer_decline;
 #[path = "steer-gap.rs"]
 mod steer_gap;
+#[path = "t3-compaction.rs"]
+mod t3_compaction;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "pi-turn.rs"]
 mod turn;
 #[path = "pi-warm.rs"]
 mod warm;
-#[path = "t3-compaction.rs"]
-mod t3_compaction;
-#[path = "start-ownership.rs"]
-mod start_ownership;
-#[path = "t3-wire.rs"]
-mod t3_wire;
 #[path = "warm-barrier.rs"]
 mod warm_barrier;
 #[path = "warm-parked.rs"]

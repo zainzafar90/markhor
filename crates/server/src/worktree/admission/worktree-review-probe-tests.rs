@@ -138,9 +138,10 @@ async fn existing_pr_probe() {
         Adapters::new(vec![(Harness::Fake, FakeAdapter::new(Barriers::new()))]).unwrap(),
     );
 
-    let warm = crate::warm::chats::WarmChats::load(world.ctx.store.clone(), adapters, Default::default())
-        .await
-        .unwrap();
+    let warm =
+        crate::warm::chats::WarmChats::load(world.ctx.store.clone(), adapters, Default::default())
+            .await
+            .unwrap();
 
     let ctx = crate::git::chat::GitCtx {
         store: &world.ctx.store,

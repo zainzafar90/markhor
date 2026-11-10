@@ -14,10 +14,10 @@ pub mod find;
 pub mod hold;
 #[path = "agent-cli-latest.rs"]
 pub mod latest;
-#[path = "agent-cli-latest-list.rs"]
-mod latest_list;
 #[path = "agent-cli-latest-fetch.rs"]
 mod latest_fetch;
+#[path = "agent-cli-latest-list.rs"]
+mod latest_list;
 #[path = "agent-cli-parse.rs"]
 pub mod parse;
 #[path = "agent-cli-pi-providers.rs"]

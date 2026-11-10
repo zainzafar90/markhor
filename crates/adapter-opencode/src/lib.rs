@@ -142,12 +142,12 @@ mod steer_inbox;
 mod steer_retract;
 #[path = "opencode-subagents.rs"]
 mod subagents;
+#[path = "opencode-timeouts.rs"]
+mod timeouts;
 #[path = "opencode-turn.rs"]
 mod turn;
 #[path = "turn-controls.rs"]
 mod turn_controls;
-#[path = "opencode-timeouts.rs"]
-mod timeouts;
 #[path = "turn-lost.rs"]
 mod turn_lost;
 #[path = "opencode-wire.rs"]

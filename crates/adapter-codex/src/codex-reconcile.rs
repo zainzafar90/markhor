@@ -13,8 +13,8 @@ use tokio::time::timeout;
 
 use crate::group::ProcessGroup;
 use crate::launch::{APP_SERVER, resolve_binary, spawn_app_server};
-use crate::rpc_error::RpcError;
 use crate::reconcile_history::judge;
+use crate::rpc_error::RpcError;
 use crate::wire::{
     INITIALIZE_ID, Message, THREAD_ID, initialize_line, initialized_line, parse_message,
     thread_read_line,

@@ -50,18 +50,16 @@ mod reconcile_steer;
 mod recovered_text;
 #[path = "claude-reference.rs"]
 mod reference;
-#[path = "claude-thinking.rs"]
-mod thinking;
 #[path = "retirement-cancellation.rs"]
 mod retirement_cancellation;
 #[path = "claude-session.rs"]
 mod session;
 #[path = "session-ownership.rs"]
 mod session_ownership;
-#[path = "claude-startup.rs"]
-mod startup;
 #[path = "start-ownership.rs"]
 mod start_ownership;
+#[path = "claude-startup.rs"]
+mod startup;
 #[path = "claude-steer.rs"]
 mod steer;
 #[path = "steer-boundary.rs"]
@@ -72,10 +70,12 @@ mod steer_decline;
 mod steer_refused;
 #[path = "claude-subagents.rs"]
 mod subagents;
-#[path = "claude-turn.rs"]
-mod turn;
 #[path = "t3-wire.rs"]
 mod t3_wire;
+#[path = "claude-thinking.rs"]
+mod thinking;
+#[path = "claude-turn.rs"]
+mod turn;
 #[path = "wake-approval.rs"]
 mod wake_approval;
 #[path = "wake-cancellation.rs"]

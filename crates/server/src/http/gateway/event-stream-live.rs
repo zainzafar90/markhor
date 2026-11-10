@@ -109,7 +109,8 @@ impl LiveFeed {
 
             match received {
                 Ok(frame) => {
-                    self.window_end.get_or_insert_with(|| Instant::now() + COALESCE);
+                    self.window_end
+                        .get_or_insert_with(|| Instant::now() + COALESCE);
                     merge(&mut self.held, frame);
                 }
                 Err(broadcast::error::RecvError::Lagged(_)) => continue,

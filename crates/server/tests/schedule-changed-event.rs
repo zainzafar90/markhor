@@ -68,9 +68,7 @@ async fn reading_the_schedule_journals_nothing() {
     let before = change_count(&client).await;
 
     client.get("/v1/schedule/tasks").await;
-    client
-        .get(&format!("/v1/schedule/tasks/{TASK}/runs"))
-        .await;
+    client.get(&format!("/v1/schedule/tasks/{TASK}/runs")).await;
 
     assert_eq!(change_count(&client).await, before);
 }

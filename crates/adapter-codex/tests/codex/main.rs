@@ -46,6 +46,8 @@ mod resume_lost;
 mod review;
 #[path = "shown-text.rs"]
 mod shown_text;
+#[path = "start-ownership.rs"]
+mod start_ownership;
 #[path = "codex-stdout.rs"]
 mod stdout;
 #[path = "codex-steer.rs"]
@@ -56,16 +58,14 @@ mod steer_decline;
 mod steer_input;
 #[path = "steer-refused.rs"]
 mod steer_refused;
-#[path = "start-ownership.rs"]
-mod start_ownership;
 #[path = "codex-subagents.rs"]
 mod subagents;
+#[path = "t3-wire.rs"]
+mod t3_wire;
 #[path = "codex-turn.rs"]
 mod turn;
 #[path = "turn-resume.rs"]
 mod turn_resume;
-#[path = "t3-wire.rs"]
-mod t3_wire;
 #[path = "codex-warm.rs"]
 mod warm;
 #[path = "warm-end.rs"]

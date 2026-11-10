@@ -2,6 +2,8 @@
 pub mod active_run;
 #[path = "blob-read.rs"]
 pub mod blob_read;
+#[path = "block-cancel-note.rs"]
+pub mod block_cancel_note;
 #[path = "block-facts.rs"]
 pub mod block_facts;
 #[path = "block-one.rs"]
@@ -10,8 +12,6 @@ pub mod block_one;
 pub mod block_page;
 #[path = "block-row.rs"]
 pub mod block_row;
-#[path = "block-cancel-note.rs"]
-pub mod block_cancel_note;
 #[path = "block-run-status.rs"]
 pub mod block_run_status;
 #[path = "block-select.rs"]

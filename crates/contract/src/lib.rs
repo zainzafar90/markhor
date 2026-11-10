@@ -8,18 +8,18 @@ mod adapter_event;
 mod adapter_notes;
 #[path = "adapter-probe.rs"]
 mod adapter_probe;
-#[path = "agent-home.rs"]
-pub mod agent_home;
 #[path = "agent-cli.rs"]
 pub mod agent_cli;
 #[path = "agent-commands.rs"]
 pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
-#[path = "agent-input-select.rs"]
-pub mod agent_input_select;
+#[path = "agent-home.rs"]
+pub mod agent_home;
 #[path = "agent-input-limits.rs"]
 pub mod agent_input_limits;
+#[path = "agent-input-select.rs"]
+pub mod agent_input_select;
 #[path = "agent-mcp.rs"]
 pub mod agent_mcp;
 #[path = "agent-stdout-lines.rs"]
@@ -47,10 +47,10 @@ pub mod command;
 pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
-#[path = "conversation-status.rs"]
-pub mod conversation_status;
 #[path = "conversation-outcome.rs"]
 pub mod conversation_outcome;
+#[path = "conversation-status.rs"]
+pub mod conversation_status;
 #[path = "credential-prefix.rs"]
 pub mod credential_prefix;
 pub mod device;
@@ -78,8 +78,6 @@ pub mod folder_files;
 pub mod git;
 #[path = "git-action.rs"]
 pub mod git_action;
-#[path = "project-merge-method.rs"]
-pub mod project_merge_method;
 #[path = "git-status.rs"]
 pub mod git_status;
 pub mod handoff;
@@ -96,6 +94,8 @@ pub mod model_list;
 pub mod peer;
 pub mod preview;
 pub mod project;
+#[path = "project-merge-method.rs"]
+pub mod project_merge_method;
 #[path = "project-script.rs"]
 pub mod project_script;
 #[path = "project-search.rs"]
@@ -125,10 +125,6 @@ pub mod resync;
 pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
-#[path = "subagent-facts.rs"]
-pub mod subagent_facts;
-#[path = "subagent-update.rs"]
-pub mod subagent_update;
 #[path = "schedule-plan.rs"]
 pub mod schedule_plan;
 #[path = "schedule-run.rs"]
@@ -138,14 +134,14 @@ pub mod schedule_task;
 pub mod search;
 #[path = "session-cut.rs"]
 pub mod session_cut;
+#[path = "session-folder-key.rs"]
+mod session_folder_key;
 #[path = "session-grant.rs"]
 pub mod session_grant;
 #[path = "session-import.rs"]
 pub mod session_import;
 #[path = "session-lines.rs"]
 pub mod session_lines;
-#[path = "session-folder-key.rs"]
-mod session_folder_key;
 #[path = "session-scan.rs"]
 pub mod session_scan;
 #[path = "session-store.rs"]
@@ -161,6 +157,10 @@ mod stderr_line;
 pub mod stderr_redact;
 #[path = "stderr-tail.rs"]
 pub mod stderr_tail;
+#[path = "subagent-facts.rs"]
+pub mod subagent_facts;
+#[path = "subagent-update.rs"]
+pub mod subagent_update;
 pub mod terminal;
 pub mod timeline;
 #[path = "todo-list.rs"]

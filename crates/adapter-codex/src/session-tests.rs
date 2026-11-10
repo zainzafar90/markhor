@@ -90,7 +90,10 @@ fn handshake_errors_and_foreign_resumes_are_rejected() {
     let foreign = json!({ "thread": { "id": "someone-else" } });
 
     let mismatch = resumed.response(Some(THREAD_ID), Ok(foreign));
-    let refused = resumed.response(Some(THREAD_ID), Err(RpcError::new(None, "permission denied")));
+    let refused = resumed.response(
+        Some(THREAD_ID),
+        Err(RpcError::new(None, "permission denied")),
+    );
 
     assert!(matches!(mismatch, Advance::Reject(end) if end.error.is_some()));
     assert_eq!(

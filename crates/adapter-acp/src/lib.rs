@@ -1,11 +1,11 @@
-#[path = "acp-caps.rs"]
-mod acp_caps;
 #[path = "acp-adapter.rs"]
 mod acp_adapter;
 #[path = "acp-auth.rs"]
 mod acp_auth;
 #[path = "acp-call.rs"]
 mod acp_call;
+#[path = "acp-caps.rs"]
+mod acp_caps;
 #[path = "acp-commands.rs"]
 mod acp_commands;
 #[path = "acp-config-update.rs"]
@@ -32,10 +32,10 @@ mod acp_load;
 mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
-#[path = "acp-model-menu.rs"]
-mod acp_model_menu;
 #[path = "acp-model-list.rs"]
 mod acp_model_list;
+#[path = "acp-model-menu.rs"]
+mod acp_model_menu;
 #[path = "acp-parked.rs"]
 mod acp_parked;
 #[path = "acp-permission.rs"]
@@ -64,11 +64,11 @@ mod acp_sign_in_query;
 mod acp_sign_in_stderr;
 #[path = "acp-spec.rs"]
 mod acp_spec;
+#[path = "acp-terminal-login.rs"]
+mod acp_terminal_login;
 #[cfg(test)]
 #[path = "acp-test-request.rs"]
 mod acp_test_request;
-#[path = "acp-terminal-login.rs"]
-mod acp_terminal_login;
 #[path = "acp-timeouts.rs"]
 mod acp_timeouts;
 #[path = "acp-tool.rs"]

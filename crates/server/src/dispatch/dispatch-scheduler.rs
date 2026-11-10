@@ -6,12 +6,12 @@ use markhor_contract::ids::RunId;
 use tokio::sync::{Notify, watch};
 use tokio::time::Instant;
 
-use crate::composer::catalog::CommandCatalog;
 use crate::account::service::Accounts;
 use crate::adapter_select::Adapters;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
+use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::claim::{claim_command, fail_unidentified, refuse_or_repair};
 use crate::dispatch::folder_locks::FolderLocks;

@@ -157,7 +157,10 @@ async fn a_pause_written_before_run_proofs_stays_for_resume() {
     let (chat, original) = failed_original(&client, &adapter).await;
 
     database(dir.path())
-        .execute("UPDATE conversations SET queue_paused_reason = 'failed'", [])
+        .execute(
+            "UPDATE conversations SET queue_paused_reason = 'failed'",
+            [],
+        )
         .unwrap();
 
     assert_eq!(retry(&client, chat, RETRY_ID, original).await, 201);

@@ -22,9 +22,9 @@ pub mod owned;
 pub mod record;
 #[path = "process-replacement.rs"]
 pub mod replacement;
-#[path = "process-spawn-attempt.rs"]
-pub mod spawn_attempt;
 #[path = "process-shared.rs"]
 pub mod shared;
+#[path = "process-spawn-attempt.rs"]
+pub mod spawn_attempt;
 #[path = "process-stop.rs"]
 pub mod stop;

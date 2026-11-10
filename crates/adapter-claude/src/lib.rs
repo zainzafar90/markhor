@@ -51,8 +51,6 @@ mod mcp_config;
 mod model_arg;
 #[path = "model-handshake.rs"]
 mod model_handshake;
-#[path = "probe-models.rs"]
-mod probe_models;
 #[path = "model-list.rs"]
 mod model_list;
 #[path = "claude-normalize.rs"]
@@ -69,14 +67,16 @@ mod null_default;
 mod parked_agent;
 #[path = "parked-held.rs"]
 mod parked_held;
-#[path = "parked-tool-text.rs"]
-mod parked_tool_text;
 #[path = "parked-observe.rs"]
 mod parked_observe;
+#[path = "parked-tool-text.rs"]
+mod parked_tool_text;
 #[path = "permission-args.rs"]
 mod permission_args;
 #[path = "permission-policy.rs"]
 mod permission_policy;
+#[path = "probe-models.rs"]
+mod probe_models;
 #[path = "process-owner.rs"]
 mod process_owner;
 #[path = "claude-question.rs"]
@@ -101,13 +101,13 @@ mod session_list;
 mod session_lost;
 #[path = "session-read.rs"]
 mod session_read;
-#[path = "session-scan.rs"]
-mod session_scan;
 #[cfg(test)]
 #[path = "session-read-tests.rs"]
 mod session_read_tests;
 #[path = "session-record.rs"]
 mod session_record;
+#[path = "session-scan.rs"]
+mod session_scan;
 #[path = "session-store.rs"]
 mod session_store;
 #[cfg(test)]
@@ -126,15 +126,6 @@ mod skill_dispatch;
 mod skill_dispatch_tests;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
-#[path = "task-frame.rs"]
-mod task_frame;
-#[path = "task-list-fill.rs"]
-mod task_list_fill;
-#[cfg(test)]
-#[path = "task-list-fill-tests.rs"]
-mod task_list_fill_tests;
-#[path = "task-store.rs"]
-mod task_store;
 #[path = "claude-stdin.rs"]
 mod stdin;
 #[path = "steer-held.rs"]
@@ -154,6 +145,15 @@ mod subagent_tasks_tests;
 mod summary;
 #[path = "claude-tail.rs"]
 mod tail;
+#[path = "task-frame.rs"]
+mod task_frame;
+#[path = "task-list-fill.rs"]
+mod task_list_fill;
+#[cfg(test)]
+#[path = "task-list-fill-tests.rs"]
+mod task_list_fill_tests;
+#[path = "task-store.rs"]
+mod task_store;
 #[path = "claude-timeouts.rs"]
 mod timeouts;
 #[path = "claude-transcript.rs"]
@@ -181,6 +181,6 @@ pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::{BINARY_ENV, configured_binary, resolve_binary};
 pub use cli_version::{MINIMUM_CLI as MINIMUM_VERSION, UPGRADE_HINT};
 pub use process_owner::ProcessOwner;
-pub use steer_uuid::steer_uuid;
 pub use session_store::ClaudeSessions;
+pub use steer_uuid::steer_uuid;
 pub use transcript::default_config_root;

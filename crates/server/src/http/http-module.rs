@@ -36,16 +36,16 @@ mod event_stream_cursor;
 mod event_stream_live;
 #[path = "agent/favourite-routes.rs"]
 pub mod favourite_routes;
-#[path = "workspace/file-listing-view.rs"]
-pub mod file_listing_view;
 #[path = "workspace/file-image-routes.rs"]
 pub mod file_image_routes;
+#[path = "workspace/file-listing-view.rs"]
+pub mod file_listing_view;
 #[path = "workspace/file-media-routes.rs"]
 pub mod file_media_routes;
-#[path = "workspace/file-routes.rs"]
-pub mod file_routes;
 #[path = "workspace/file-name-routes.rs"]
 pub mod file_name_routes;
+#[path = "workspace/file-routes.rs"]
+pub mod file_routes;
 #[path = "workspace/file-write-held.rs"]
 pub mod file_write_held;
 #[path = "workspace/file-write-locked.rs"]
@@ -82,12 +82,12 @@ pub mod preview_ticket_routes;
 pub mod project_routes;
 #[path = "workspace/project-search-routes.rs"]
 pub mod project_search_routes;
+#[path = "git/pull-request-chat-routes.rs"]
+pub mod pull_request_chat_routes;
 #[path = "git/pull-request-route-input.rs"]
 pub mod pull_request_route_input;
 #[path = "git/pull-request-routes.rs"]
 pub mod pull_request_routes;
-#[path = "git/pull-request-chat-routes.rs"]
-pub mod pull_request_chat_routes;
 #[path = "git/pull-request-write-routes.rs"]
 pub mod pull_request_write_routes;
 #[path = "gateway/push-routes.rs"]

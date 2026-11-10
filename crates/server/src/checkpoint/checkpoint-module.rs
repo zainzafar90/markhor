@@ -87,15 +87,15 @@ mod snapshot;
 mod snapshot_guard;
 #[path = "checkpoint-snapshot-index.rs"]
 mod snapshot_index;
+#[cfg(test)]
+#[path = "checkpoint-snapshot-raw-tests.rs"]
+mod snapshot_raw_tests;
 #[path = "checkpoint-snapshot-refresh.rs"]
 mod snapshot_refresh;
 #[path = "checkpoint-snapshot-reseed.rs"]
 mod snapshot_reseed;
 #[path = "checkpoint-snapshot-scope.rs"]
 mod snapshot_scope;
-#[cfg(test)]
-#[path = "checkpoint-snapshot-raw-tests.rs"]
-mod snapshot_raw_tests;
 #[cfg(test)]
 #[path = "checkpoint-snapshot-scope-tests.rs"]
 mod snapshot_scope_tests;
@@ -110,11 +110,11 @@ mod store_exclude_tests;
 #[path = "checkpoint-store-lock.rs"]
 mod store_lock;
 #[cfg(test)]
-#[path = "checkpoint-store-migrate-tests.rs"]
-mod store_migrate_tests;
-#[cfg(test)]
 #[path = "checkpoint-store-lock-tests.rs"]
 mod store_lock_tests;
+#[cfg(test)]
+#[path = "checkpoint-store-migrate-tests.rs"]
+mod store_migrate_tests;
 #[path = "checkpoint-summary.rs"]
 mod summary;
 #[path = "checkpoint-turn-diff.rs"]

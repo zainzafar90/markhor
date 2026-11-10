@@ -63,7 +63,10 @@ impl Driver {
         self.stdin.send(mcp_list_line(thread));
     }
 
-    pub(crate) async fn on_mcp_list(&mut self, outcome: Result<Value, RpcError>) -> Option<Outcome> {
+    pub(crate) async fn on_mcp_list(
+        &mut self,
+        outcome: Result<Value, RpcError>,
+    ) -> Option<Outcome> {
         let events = match outcome {
             Ok(result) => mcp_list_events(&result),
             Err(error) => {

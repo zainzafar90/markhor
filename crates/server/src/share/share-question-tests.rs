@@ -41,7 +41,10 @@ fn notices(blocks: &[Block]) -> Vec<String> {
 
 #[test]
 fn an_answered_question_shows_its_answer() {
-    let found = notices(&[user(1, "go"), asked(QuestionStatus::Answered, &["Postgres"])]);
+    let found = notices(&[
+        user(1, "go"),
+        asked(QuestionStatus::Answered, &["Postgres"]),
+    ]);
 
     assert_eq!(found, ["Question: Which database? → Postgres"]);
 }

@@ -1,7 +1,7 @@
 use markhor_contract::terminal::{
-    OpenSignInTerminal, OpenTerminal, OutputChunk, OutputSnapshot, ResizeTerminal, SetDeviceTerminal,
-    SetTerminalSettings, TerminalAccess, TerminalEnd, TerminalInput, TerminalInputReply, TerminalList,
-    TerminalReply, TerminalSettings,
+    OpenSignInTerminal, OpenTerminal, OutputChunk, OutputSnapshot, ResizeTerminal,
+    SetDeviceTerminal, SetTerminalSettings, TerminalAccess, TerminalEnd, TerminalInput,
+    TerminalInputReply, TerminalList, TerminalReply, TerminalSettings,
 };
 
 use super::{FixtureCheck, assert_round_trip};

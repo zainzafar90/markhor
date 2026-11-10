@@ -67,7 +67,10 @@ fn a_progress_line_is_replaced_and_a_half_line_is_never_shown() {
     live.push(run(), "t".to_owned(), "50%\r60%\r70%\ndone\n".to_owned());
 
     assert_eq!(live.snapshot().remove(0).text, "70%\ndone\n");
-    assert_eq!(frames.try_recv().map(|f| f.text), Ok("70%\ndone\n".to_owned()));
+    assert_eq!(
+        frames.try_recv().map(|f| f.text),
+        Ok("70%\ndone\n".to_owned())
+    );
 
     live.push(run(), "t".to_owned(), "80%\r90".to_owned());
 
@@ -112,7 +115,10 @@ fn a_huge_delta_is_cut_before_it_is_stored_or_sent() {
 
     live.push(run(), "t".to_owned(), huge);
 
-    assert_eq!(frames.try_recv().map(|frame| frame.text), Ok("last\n".to_owned()));
+    assert_eq!(
+        frames.try_recv().map(|frame| frame.text),
+        Ok("last\n".to_owned())
+    );
 
     let state = live.state.lock().expect("lock");
     let tail = state.tails.get(&(run(), "t".to_owned())).expect("tail");
@@ -174,6 +180,9 @@ fn join_returns_a_receiver_that_misses_nothing_in_the_snapshot() {
     live.push(run(), "t".to_owned(), "after\n".to_owned());
 
     assert_eq!(tails[0].text, "before\n");
-    assert_eq!(frames.try_recv().map(|frame| frame.text), Ok("after\n".to_owned()));
+    assert_eq!(
+        frames.try_recv().map(|frame| frame.text),
+        Ok("after\n".to_owned())
+    );
     assert!(frames.try_recv().is_err());
 }

@@ -38,11 +38,11 @@ pub mod gh;
 pub mod gh_host;
 #[path = "git-gh-host-config.rs"]
 pub mod gh_host_config;
-#[path = "git-hook-trace.rs"]
-pub mod hook_trace;
 #[cfg(test)]
 #[path = "git-hook-refusal-tests.rs"]
 mod hook_refusal_tests;
+#[path = "git-hook-trace.rs"]
+pub mod hook_trace;
 #[path = "git-ls-files.rs"]
 pub mod ls_files;
 #[path = "git-merge.rs"]
