@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { isThemeFamily, THEME_FAMILIES, type ThemeFamily } from "./family/theme-family.ts";
 import { ThemeList } from "./theme-list.tsx";
 import "../settings/page/settings-controls.css";
 import { useThemeState } from "./use-theme-choice.ts";
@@ -8,8 +9,10 @@ import { useThemeState } from "./use-theme-choice.ts";
 /* picks apply at once; Close keeps current */
 export function ThemeMoreDialog(props: { onClose(): void }): ReactElement {
   const searchId = useId();
+  const familyId = useId();
   const state = useThemeState();
   const [query, setQuery] = useState("");
+  const [family, setFamily] = useState<ThemeFamily | null>(null);
   const search = useRef<HTMLInputElement>(null);
 
   /* dialog opens after mount; focus waits a frame */
@@ -35,7 +38,25 @@ export function ThemeMoreDialog(props: { onClose(): void }): ReactElement {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <ThemeList state={state} query={query} />
+      <label htmlFor={familyId} className="visually-hidden">
+        Colour family
+      </label>
+      <select
+        id={familyId}
+        className="settings-input theme-search"
+        value={family ?? ""}
+        onChange={(event) =>
+          setFamily(isThemeFamily(event.target.value) ? event.target.value : null)
+        }
+      >
+        <option value="">All colour families</option>
+        {THEME_FAMILIES.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <ThemeList state={state} query={query} family={family} />
     </ModalDialog>
   );
 }

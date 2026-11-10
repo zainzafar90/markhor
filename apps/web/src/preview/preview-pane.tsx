@@ -7,6 +7,7 @@ import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { PreviewBar } from "./preview-bar.tsx";
 import { PreviewOpening } from "./preview-opening.tsx";
 import { PreviewFrame } from "./preview-frame.tsx";
+import { usePreviewWidth } from "./width/preview-width-store.ts";
 import type { PreviewWidth } from "./preview-more-items.ts";
 import { PreviewMoreMenu } from "./preview-more-menu.tsx";
 import { addressText, stoppedText } from "./preview-outcome.ts";
@@ -97,7 +98,8 @@ function Stage(props: {
 
 export function PreviewPane(props: PreviewPaneProps): ReactElement {
   const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed, props.hidden);
-  const [width, setWidth] = useState<PreviewWidth>("full");
+  const initialWidth = usePreviewWidth();
+  const [width, setWidth] = useState<PreviewWidth>(initialWidth);
   const [painted, setPainted] = useState<string | null>(null);
   const phone = usePanelWidth() === "phone";
   const { view } = pane.controls;
