@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 32px;
+  min-height: calc(32px * var(--ui-scale, 1));
 }
 
 .settings-item-main {
