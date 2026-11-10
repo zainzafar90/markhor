@@ -1,7 +1,7 @@
 use tauri::{AppHandle, Manager};
 
 use crate::shell::state::Shell;
-use crate::window::chat_delivery::{is_loading, send_prompt, server_window};
+use crate::window::chat_delivery::{hold_prompt, is_loading, send_prompt, server_window};
 use crate::window::main::{focus, focus_or_open};
 
 /* prefilled, never sent; held while the page loads */
@@ -14,7 +14,7 @@ pub fn open_new_chat(app: &AppHandle, prompt: String) {
             send_prompt(&window, &prompt);
         }
         held => {
-            shell.lock().pending_prompt = Some(prompt);
+            hold_prompt(&mut shell.lock(), prompt);
 
             match held {
                 Some(window) => focus(&window),

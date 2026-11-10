@@ -1,3 +1,4 @@
+import { allowReferenceRoot } from "../composer/mention/mention-drag.ts";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import { mentionPath } from "../files/file-actions.ts";
@@ -21,7 +22,13 @@ export function treeRoots(references: readonly ReferenceDir[]): TreeRoot[] {
   return roots;
 }
 
-/* null: a reference root not yet known */
+/* null: root unknown; registers it for drops */
 export function treeMention(root: string | null, rootId: RootId, path: string): string | null {
-  return rootId !== null && root === null ? null : mentionPath(root, rootId, path);
+  if (rootId === null || root === null) {
+    return rootId === null ? path : null;
+  }
+
+  allowReferenceRoot(root);
+
+  return mentionPath(root, rootId, path);
 }

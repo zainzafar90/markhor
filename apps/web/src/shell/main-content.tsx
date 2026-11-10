@@ -9,6 +9,7 @@ import { PreviewOpenerContext } from "../preview/preview-opener.ts";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
+import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
 import { RightPane } from "./right-pane.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import { OtherView } from "./main-other-view.tsx";
@@ -37,6 +38,7 @@ export function MainContent(props: MainContentProps): ReactElement {
       <main className="main" inert={props.inert}>
         <ConnectionNotice />
         <BrokenSends />
+        <PromptLinkNotice />
         <ConversationPane
           conversationId={selected}
           workspace={workspace}

@@ -4,15 +4,33 @@ export const MENTION_DRAG_TYPE = "application/x-markhor-mention";
 
 const MAX_PATH = 1024;
 
-/* relative, no traversal, no control characters */
+/* absolute paths pass only under these */
+const referenceRoots = new Set<string>();
+
+export function allowReferenceRoot(root: string): void {
+  referenceRoots.add(root.replace(/\/$/, ""));
+}
+
+function underReferenceRoot(bare: string): boolean {
+  return [...referenceRoots].some((root) => bare.startsWith(`${root}/`));
+}
+
+/* relative or under a reference root; no traversal */
 export function safeMentionPath(path: string): string | null {
   const bare = path.endsWith("/") ? path.slice(0, -1) : path;
+  const absolute = bare.startsWith("/");
 
-  if (bare === "" || path.length > MAX_PATH || bare.startsWith("/") || /["\p{Cc}]/u.test(path)) {
+  if (bare === "" || path.length > MAX_PATH || /["\p{Cc}]/u.test(path)) {
     return null;
   }
 
-  return bare.split("/").some((part) => part === ".." || part === "." || part === "") ? null : path;
+  if (absolute && !underReferenceRoot(bare)) {
+    return null;
+  }
+
+  const parts = (absolute ? bare.slice(1) : bare).split("/");
+
+  return parts.some((part) => part === ".." || part === "." || part === "") ? null : path;
 }
 
 export function writeMentionDrag(data: DataTransfer, path: string, kind: "file" | "dir"): void {

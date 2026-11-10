@@ -53,7 +53,6 @@ export function AppShell(props: {
   const deck = useDeckState(sidebar, drawerScope === null);
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
   const { close: closeDrawer } = drawer;
-  const settings = useSettingsEntry(view, showView, closeDrawer);
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
@@ -103,6 +102,7 @@ export function AppShell(props: {
     fallbackEnv: current.environment.key,
     setDialog,
   });
+  const settings = useSettingsEntry(view, showView, closeDrawer, workspace);
 
   return (
     <div
