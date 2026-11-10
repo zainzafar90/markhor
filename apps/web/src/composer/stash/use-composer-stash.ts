@@ -31,7 +31,7 @@ export function useComposerStash(draft: ComposerText, conversationId: string): C
   function save(): void {
     stash.save(draft.read(), (saved) => {
       if (draft.read() === saved) {
-        draft.set("");
+        draft.clear();
       }
     });
   }

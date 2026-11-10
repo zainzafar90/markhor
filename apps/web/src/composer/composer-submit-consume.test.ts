@@ -10,7 +10,7 @@ function target(draft: string) {
     draft: {
       read: () => state.draft,
       revision: () => state.revision,
-      set: (next) => void (state.draft = next),
+      clear: () => void (state.draft = ""),
     },
     staging: {
       take: (_id, ids) => void (state.tiles = state.tiles.filter((id) => !ids.includes(id))),
