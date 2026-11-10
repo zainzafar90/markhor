@@ -140,7 +140,3 @@
   flex: 1;
   min-width: 0;
 }
-
-.pr-failure-slot {
-  min-height: calc(var(--text-sm) * var(--leading) + var(--space-2) * 2);
-}

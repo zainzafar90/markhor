@@ -124,7 +124,9 @@ export function PrCommentBox(props: PrCommentBoxProps): ReactElement {
           )}
         </div>
       )}
-      <Note failure={props.failure} error={props.draftError} note={props.draftNote} />
+      <div className="pr-failure-slot">
+        <Note failure={props.failure} error={props.draftError} note={props.draftNote} />
+      </div>
       {props.offline && (
         <p className="pr-box-note" role="status">
           Offline. Your draft is kept; posting waits until the connection is back.

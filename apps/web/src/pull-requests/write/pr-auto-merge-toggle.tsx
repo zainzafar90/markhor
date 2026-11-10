@@ -22,11 +22,13 @@ export function PrAutoMergeToggle(): ReactElement {
       >
         {sending ? "Working…" : label}
       </button>
-      {writer.state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {writer.state.message}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {writer.state.kind === "failed" && (
+          <p className="pr-failure" role="alert">
+            {writer.state.message}
+          </p>
+        )}
+      </div>
     </>
   );
 }

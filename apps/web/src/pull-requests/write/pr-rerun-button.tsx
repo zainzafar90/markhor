@@ -29,11 +29,13 @@ export function PrRerunButton(props: { checks: PrChecks }): ReactElement | null 
         {sending ? "Re-running…" : "Re-run failed checks"}
       </button>
       <span className="panel-muted">Re-runs only the failed jobs of GitHub Actions runs.</span>
-      {writer.state.kind === "failed" && (
-        <p className="pr-failure" role="alert">
-          {writer.state.message}
-        </p>
-      )}
+      <div className="pr-failure-slot">
+        {writer.state.kind === "failed" && (
+          <p className="pr-failure" role="alert">
+            {writer.state.message}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
