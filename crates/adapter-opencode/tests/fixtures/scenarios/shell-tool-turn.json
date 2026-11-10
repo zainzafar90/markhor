@@ -49,7 +49,7 @@
    }
   },
   {
-   "sleep": 1.5
+   "wait": "shell_drained"
   },
   {
    "emit": "session.tool.success",

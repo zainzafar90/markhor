@@ -42,3 +42,28 @@ async fn a_steer_codex_rejects_reaches_the_sender_with_codexs_words() {
 
     assert!(refused, "{events:?}");
 }
+
+#[tokio::test]
+async fn a_steer_a_full_stdin_cannot_take_is_refused_with_the_ones_behind_it() {
+    let fake = fake("turn", "steer-taken.jsonl");
+    let huge = steer(&"x".repeat(markhor_contract::agent_input_limits::MAX_QUEUED_BYTES + 1));
+    let small = steer("small");
+    let events = steered(
+        &fake,
+        fake.request(false, None),
+        &[huge.clone(), small.clone()],
+    )
+    .await;
+    let refused: Vec<_> = events
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::SteerRefused { command_id, reason } => Some((*command_id, reason)),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(refused.len(), 2, "{events:?}");
+    assert_eq!(refused[0].0, huge.command_id);
+    assert_eq!(refused[1].0, small.command_id);
+    assert!(refused[0].1.contains("too much"), "{}", refused[0].1);
+}

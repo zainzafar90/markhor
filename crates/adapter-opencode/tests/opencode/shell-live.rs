@@ -69,3 +69,25 @@ async fn a_slow_shell_output_does_not_delay_text_or_interrupt() {
     assert!(started.elapsed() < Duration::from_secs(SLOW));
     assert!(matches!(ended(&events), AdapterEvent::Ended { .. }));
 }
+
+#[tokio::test]
+async fn a_slow_poll_still_streams_all_output_before_the_result() {
+    let fake = fake_with("shell-tool-turn", shell(json!({ "delay": 0.8 })));
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+
+    let events = collect(&mut handle).await;
+    let result = events
+        .iter()
+        .position(|event| matches!(event, AdapterEvent::ToolResult { .. }))
+        .unwrap();
+    let streamed: String = events[..result]
+        .iter()
+        .filter_map(|event| match event {
+            AdapterEvent::ToolOutput { delta, .. } => Some(delta.as_str()),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(streamed, "1\n2\n3\n");
+}

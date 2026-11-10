@@ -182,8 +182,13 @@ impl Driver {
 
         if let Some(turn) = normalized.turn {
             self.session.note_turn(&turn);
-            self.start_steering();
+            let gone = self.start_steering().await;
+
             self.send_interrupt();
+
+            if gone.is_some() {
+                return gone;
+            }
         }
 
         steered.extend(normalized.events);

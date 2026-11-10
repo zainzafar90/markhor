@@ -75,9 +75,8 @@ impl Driver {
         }
 
         self.steers.waiting.push_back(steer);
-        self.send_steers();
 
-        None
+        self.send_steers().await
     }
 
     pub async fn refuse(&self, command_id: CommandId, reason: &str) -> Option<Outcome> {
@@ -93,33 +92,53 @@ impl Driver {
         self.steers.started
     }
 
-    pub fn start_steering(&mut self) {
+    pub async fn start_steering(&mut self) -> Option<Outcome> {
         self.steers.started = true;
-        self.send_steers();
+
+        self.send_steers().await
+    }
+
+    /* a full stdin refuses this steer and the ones behind it */
+    async fn refuse_waiting(
+        &mut self,
+        first: SteerInput,
+        overload: InputOverload,
+    ) -> Option<Outcome> {
+        let reason = overload.to_string();
+        let mut refused = vec![first];
+
+        refused.extend(self.steers.waiting.drain(..));
+
+        for steer in refused {
+            tracing::warn!(command_id = %steer.command_id, %overload, "steer refused; stdin full");
+
+            if let Some(outcome) = self.refuse(steer.command_id, &reason).await {
+                return Some(outcome);
+            }
+        }
+
+        None
     }
 
     /* only after turn/started names the active turn */
-    fn send_steers(&mut self) {
+    async fn send_steers(&mut self) -> Option<Outcome> {
         if self.facts.interrupted {
             self.steers.waiting.clear();
 
-            return;
+            return None;
         }
 
         let (Some(thread), Some(turn)) = (self.session.thread_id(), self.session.turn_id()) else {
-            return;
+            return None;
         };
 
         if !self.steers.started {
-            return;
+            return None;
         }
 
         while let Some(steer) = self.steers.waiting.pop_front() {
             if let Err(overload) = self.stdin.room_for(steer.text.len()) {
-                tracing::warn!(command_id = %steer.command_id, %overload, "steer waits; it stays undelivered");
-                self.steers.waiting.push_front(steer);
-
-                return;
+                return self.refuse_waiting(steer, overload).await;
             }
 
             let request_id = NEXT_STEER_ID.fetch_add(1, Ordering::Relaxed);
@@ -138,6 +157,8 @@ impl Driver {
                 accepted: false,
             });
         }
+
+        None
     }
 
     pub fn on_steer_reply(
