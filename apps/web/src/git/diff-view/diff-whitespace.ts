@@ -6,6 +6,51 @@ function squeeze(text: string): string {
   return text.replaceAll(/\s+/g, "");
 }
 
+function sameText(del: PatchLine | undefined, add: PatchLine | undefined): boolean {
+  return !!del && !!add && squeeze(del.text) === squeeze(add.text);
+}
+
+/* only edge runs keep order */
+function collapse(
+  lines: readonly PatchLine[],
+  out: PatchLine[],
+  hidden: Set<number>,
+  at: number,
+  delEnd: number,
+  addEnd: number,
+): void {
+  const dels = delEnd - at;
+  const pairs = Math.min(dels, addEnd - delEnd);
+  const equal = (k: number) => sameText(lines[at + k], lines[delEnd + k]);
+  let lead = 0;
+
+  while (lead < pairs && equal(lead)) {
+    lead += 1;
+  }
+
+  let tail = pairs;
+
+  if (dels === pairs) {
+    while (tail > lead && equal(tail - 1)) {
+      tail -= 1;
+    }
+  }
+
+  for (let k = 0; k < pairs; k += 1) {
+    const del = lines[at + k];
+    const add = lines[delEnd + k];
+
+    if (!del || !add || (k >= lead && k < tail)) {
+      continue;
+    }
+
+    const into = k < lead ? at + k : delEnd + k;
+
+    out[into] = { ...add, kind: "context", oldNo: del.oldNo };
+    hidden.add(k < lead ? delEnd + k : at + k);
+  }
+}
+
 /* same length keeps line indexes valid */
 export function ignoreWhitespace(lines: readonly PatchLine[]): WhitespaceView {
   const out = [...lines];
@@ -30,15 +75,7 @@ export function ignoreWhitespace(lines: readonly PatchLine[]): WhitespaceView {
       addEnd += 1;
     }
 
-    for (let offset = 0; offset < Math.min(delEnd - at, addEnd - delEnd); offset += 1) {
-      const del = lines[at + offset];
-      const add = lines[delEnd + offset];
-
-      if (del && add && squeeze(del.text) === squeeze(add.text)) {
-        hidden.add(at + offset);
-        out[delEnd + offset] = { ...add, kind: "context", oldNo: del.oldNo };
-      }
-    }
+    collapse(lines, out, hidden, at, delEnd, addEnd);
 
     at = addEnd;
   }
@@ -54,18 +91,29 @@ export function carriedBy(
   const carried = new Map<number, number[]>();
 
   for (const index of hidden) {
+    const kind = base[index]?.kind;
     let start = index;
     let end = index;
 
-    while (base[start - 1]?.kind === "del") {
+    while (base[start - 1]?.kind === kind) {
       start -= 1;
     }
 
-    while (base[end]?.kind === "del") {
+    while (base[end]?.kind === kind) {
       end += 1;
     }
 
-    const into = end + (index - start);
+    let into = end + (index - start);
+
+    if (kind === "add") {
+      let delStart = start;
+
+      while (base[delStart - 1]?.kind === "del") {
+        delStart -= 1;
+      }
+
+      into = delStart + (index - start);
+    }
 
     carried.set(into, [...(carried.get(into) ?? []), index]);
   }

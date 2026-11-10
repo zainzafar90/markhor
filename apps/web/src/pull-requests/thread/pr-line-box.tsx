@@ -115,6 +115,8 @@ export function PrLineBox(props: LineBoxInput): ReactElement {
         ref={input}
         className="reply-box-input"
         rows={2}
+        defaultValue={props.draft}
+        onChange={(event) => props.onDraft(event.currentTarget.value)}
         placeholder="Comment"
         aria-label="Comment"
         onKeyDown={onKeyDown}
