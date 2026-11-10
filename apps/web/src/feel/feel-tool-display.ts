@@ -26,7 +26,7 @@ function lastReplies(order: readonly string[], lookup: Lookup): Set<string> {
     const block = lookup.get(id);
 
     if (block?.kind === "assistant_text") {
-      last.set(block.run_id ?? "", id);
+      last.set(block.run_id ?? id, id);
     }
   }
 
