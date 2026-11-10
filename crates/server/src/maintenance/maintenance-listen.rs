@@ -17,3 +17,15 @@ pub fn read_listen(data_dir: &Path) -> Option<String> {
 
     Some(addr.to_string())
 }
+
+/* lock owners drop the last address */
+pub fn clear_listen(data_dir: &Path) -> Result<(), String> {
+    let path = data_dir.join(LISTEN_FILE);
+
+    match std::fs::remove_file(&path) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("cannot clear {}: {error}", path.display()))
+        }
+        _ => Ok(()),
+    }
+}

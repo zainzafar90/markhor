@@ -4,7 +4,7 @@ use markhor_contract::pull_request_detail::PrHeader;
 use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;
 use crate::pull_request::gh::{GH_DEADLINE, read_text};
-use crate::pull_request::write_host::require_state;
+use crate::pull_request::write_host::{branch_ok, require_state};
 use crate::pull_request::write_run::gh_write;
 use crate::pull_request::write_send::Target;
 use crate::pull_request::write_stop::WriteStop;
@@ -12,9 +12,16 @@ use crate::pull_request::write_stop::WriteStop;
 const READ_CAP: usize = 16 * 1024;
 const RUNS_CAP: usize = 20;
 
+/* forks may list no pulls; match branch */
+fn runs_filter(number: u64, branch: &str) -> String {
+    format!(
+        r#".workflow_runs[] | select(.head_repository.full_name != .repository.full_name) | select(any(.pull_requests[]?; .number == {number}) or ((.pull_requests // [] | length) == 0 and .head_branch == "{branch}")) | .id"#
+    )
+}
+
 /* fork runs here awaiting a maintainer */
 async fn waiting_runs(target: &Target<'_>, header: &PrHeader) -> Result<Vec<u64>, WriteStop> {
-    if !valid_oid(&header.head_sha) {
+    if !valid_oid(&header.head_sha) || !branch_ok(&header.head_branch) {
         return Err(OpError::invalid("the pull request head is unknown").into());
     }
 
@@ -22,8 +29,8 @@ async fn waiting_runs(target: &Target<'_>, header: &PrHeader) -> Result<Vec<u64>
         "repos/{}/actions/runs?status=action_required&head_sha={}&per_page=50",
         target.scope.repo, header.head_sha
     );
-    let jq = ".workflow_runs[] | select(.head_repository.full_name != .repository.full_name) | .id";
-    let args = ["api", path.as_str(), "--jq", jq];
+    let jq = runs_filter(target.number, &header.head_branch);
+    let args = ["api", path.as_str(), "--jq", jq.as_str()];
     let text = read_text(target.scope.dir, &args, READ_CAP).await?;
     let mut ids: Vec<u64> = Vec::new();
 
@@ -69,3 +76,7 @@ pub async fn approve(target: &Target<'_>, header: &PrHeader) -> Result<(), Write
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "pull-request-write-approve-tests.rs"]
+mod tests;

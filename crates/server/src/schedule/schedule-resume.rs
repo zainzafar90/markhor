@@ -89,19 +89,21 @@ pub fn offer_for(
     let Some(turn) = ended_on_limit(conn, chat)? else {
         return Ok(None);
     };
-    let Some(reset) = reset_time(conn, chat, now)? else {
-        return Ok(None);
-    };
-    let resets_at = Timestamp::from_second(reset)
-        .map_err(|_| OpError::Persistence("reset time out of range".to_owned()))?;
-
     let armed = open_resume(conn, chat.to_string(), turn.seq)?
         .map(armed_of)
         .transpose()?;
+    let resets_at = match (reset_time(conn, chat, now)?, &armed) {
+        (Some(reset), _) => Timestamp::from_second(reset)
+            .map_err(|_| OpError::Persistence("reset time out of range".to_owned()))?
+            .to_string(),
+        /* armed task outlives the future-reset check */
+        (None, Some(armed)) => armed.resumes_at.clone(),
+        (None, None) => return Ok(None),
+    };
 
     Ok(Some(ResumeOffer {
         run_id: turn.run_id,
-        resets_at: resets_at.to_string(),
+        resets_at,
         armed,
     }))
 }

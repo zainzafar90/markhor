@@ -139,6 +139,25 @@ async fn a_failed_approval_reports_how_many_started() {
 }
 
 #[tokio::test]
+async fn a_partial_approval_still_announces_the_checks_part() {
+    let world = PrWorld::start().await;
+
+    seed(&world, "OPEN");
+    world.write("waiting-runs.txt", "501\n502\n");
+    world.write("fail-write-nth-3", "HTTP 403: Forbidden\n");
+
+    let reply = send(&world, "approve_workflows").await;
+    let events = support::flow::journal(&world.world.binary.client).await;
+    let announced = events.iter().any(|event| {
+        matches!(&event.event, markhor_contract::event::Event::PrUpdated(each)
+            if each.parts == vec![markhor_contract::pull_request_facts::PrPart::Checks])
+    });
+
+    assert_ne!(reply.status, 200, "{}", reply.body);
+    assert!(announced, "no pr.updated after the partial approval");
+}
+
+#[tokio::test]
 async fn a_moved_head_stops_every_host_action_before_any_write() {
     let world = PrWorld::start().await;
 

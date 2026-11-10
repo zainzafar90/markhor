@@ -47,6 +47,19 @@ fn a_held_folder_lock_reads_as_running_with_its_address() {
 }
 
 #[test]
+fn an_offline_job_holding_the_lock_is_not_a_running_server() {
+    let dir = tempfile::tempdir().unwrap();
+
+    write_listen(dir.path(), "127.0.0.1:7420".parse().unwrap()).unwrap();
+
+    let _lock = lock_data_dir(dir.path()).unwrap();
+    let report = read_status(dir.path()).unwrap();
+
+    assert!(!report.running);
+    assert_eq!(report.listening, None);
+}
+
+#[test]
 fn status_writes_nothing_into_the_folder() {
     let dir = tempfile::tempdir().unwrap();
 

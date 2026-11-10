@@ -50,7 +50,9 @@ pub fn active_runs(conn: &Connection) -> Result<i64, String> {
 }
 
 pub fn read_status(data_dir: &Path) -> Result<StatusReport, String> {
-    let running = server_owns(data_dir)?;
+    /* offline jobs clear the address */
+    let listening = read_listen(data_dir);
+    let running = server_owns(data_dir)? && listening.is_some();
     let mut report = StatusReport {
         running,
         version: env!("CARGO_PKG_VERSION"),
@@ -59,7 +61,7 @@ pub fn read_status(data_dir: &Path) -> Result<StatusReport, String> {
         store_bytes: None,
         chats: None,
         active_runs: None,
-        listening: running.then(|| read_listen(data_dir)).flatten(),
+        listening: listening.filter(|_| running),
     };
     let path = data_dir.join(DATABASE_FILE);
 

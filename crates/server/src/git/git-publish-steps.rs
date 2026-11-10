@@ -72,7 +72,7 @@ pub async fn ahead_of(dir: &Path, base: &str, branch: &str) -> Result<u32, OpErr
 
 /* true when something was sent */
 pub async fn push(dir: &Path, remote: &str, branch: &str) -> Result<bool, OpError> {
-    let args = ["push", "--porcelain", "-u", remote, branch];
+    let args = ["push", "--porcelain", "-u", "--", remote, branch];
     let (output, hook) = run_publish(Tool::Git, dir, &args).await?;
 
     if output.success {

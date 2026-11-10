@@ -120,7 +120,7 @@ fn upstream_of(facts: &StatusFacts) -> Result<String, OpError> {
 }
 
 async fn fetch(dir: &Path, remote: &str) -> Result<(), OpError> {
-    git_step(dir, &["fetch", "--quiet", "--no-tags", remote])
+    git_step(dir, &["fetch", "--quiet", "--no-tags", "--", remote])
         .await
         .map(|_| ())
 }
@@ -145,3 +145,7 @@ async fn fast_forward(dir: &Path, upstream: &str) -> Result<(), OpError> {
 
     Err(refuse(Tool::Git, dir, &args, &output).await)
 }
+
+#[cfg(test)]
+#[path = "git-sync-tests.rs"]
+mod tests;
