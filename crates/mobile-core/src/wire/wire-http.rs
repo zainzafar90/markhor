@@ -9,8 +9,8 @@ use crate::wire::wire_request::{Method, Reply, Request};
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 pub const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
-/* clone finishes before the server answers */
-pub const CLONE_TIMEOUT: Duration = Duration::from_secs(180);
+/* server clone budget 600 s, plus margin */
+pub const CLONE_TIMEOUT: Duration = Duration::from_secs(660);
 
 pub fn timeout_for(path: &str) -> Duration {
     if path == crate::wire::wire_api_projects::CLONE_PATH {
