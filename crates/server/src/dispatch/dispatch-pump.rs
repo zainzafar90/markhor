@@ -78,9 +78,6 @@ pub async fn pump_events(
         subagents: SubagentHold::default(),
         mask: mask::AgentMask::new(hidden),
     };
-    ctx.store
-        .parked_masks()
-        .set(scope.conversation_id, pump.mask.secrets());
 
     let outcome = pump.run(handle, interrupt).await;
 

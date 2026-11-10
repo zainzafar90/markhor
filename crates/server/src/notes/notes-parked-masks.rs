@@ -7,70 +7,66 @@ use markhor_contract::ids::ConversationId;
 use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_subagent};
 use crate::secrets::mask_stream::SecretMask;
 
-/* each chat's newest secrets, for parked notes */
+/* every secret each chat's agents were given */
 #[derive(Default)]
 pub struct ParkedMasks {
     masks: Mutex<HashMap<ConversationId, SecretMask>>,
 }
 
 impl ParkedMasks {
-    /* empty keeps the old; it may linger */
+    /* before start; queued older notes keep theirs */
     pub fn set(&self, conversation_id: ConversationId, mask: &SecretMask) {
-        if mask.is_empty() {
-            return;
-        }
-
         let mut masks = self.masks.lock().unwrap_or_else(PoisonError::into_inner);
+        let joined = match masks.get(&conversation_id) {
+            Some(known) => known.joined(mask),
+            None => mask.fresh(),
+        };
 
-        masks.insert(conversation_id, mask.fresh());
+        masks.insert(conversation_id, joined);
     }
 
-    pub fn mask(&self, note: AdapterNote) -> AdapterNote {
+    /* none: no mask registered, so never shown */
+    pub fn mask(&self, note: AdapterNote) -> Option<AdapterNote> {
+        let Some((conversation_id, kind)) = parked_chat(&note) else {
+            return Some(note);
+        };
         let masks = self.masks.lock().unwrap_or_else(PoisonError::into_inner);
 
-        match note {
-            AdapterNote::ParkedReply {
-                conversation_id,
-                mut text,
-            } => {
-                if let Some(mask) = masks.get(&conversation_id) {
-                    mask_in(mask, &mut text);
-                }
+        match masks.get(&conversation_id) {
+            Some(mask) => Some(masked(mask, note)),
+            None => {
+                tracing::error!(%conversation_id, kind, "parked note dropped: chat has no secret mask");
 
-                AdapterNote::ParkedReply {
-                    conversation_id,
-                    text,
-                }
+                None
             }
-            AdapterNote::ParkedToolCall {
-                conversation_id,
-                mut text,
-            } => {
-                if let Some(mask) = masks.get(&conversation_id) {
-                    mask_clipped(mask, &mut text);
-                }
-
-                AdapterNote::ParkedToolCall {
-                    conversation_id,
-                    text,
-                }
-            }
-            AdapterNote::ParkedSubagent {
-                conversation_id,
-                mut update,
-            } => {
-                if let Some(mask) = masks.get(&conversation_id) {
-                    mask_subagent(mask, &mut update);
-                }
-
-                AdapterNote::ParkedSubagent {
-                    conversation_id,
-                    update,
-                }
-            }
-            shared @ AdapterNote::SharedProcess { .. } => shared,
         }
     }
+}
+
+fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
+    match note {
+        AdapterNote::ParkedReply {
+            conversation_id, ..
+        } => Some((*conversation_id, "reply")),
+        AdapterNote::ParkedToolCall {
+            conversation_id, ..
+        } => Some((*conversation_id, "tool call")),
+        AdapterNote::ParkedSubagent {
+            conversation_id, ..
+        } => Some((*conversation_id, "sub-agent")),
+        AdapterNote::SharedProcess { .. } => None,
+    }
+}
+
+fn masked(mask: &SecretMask, mut note: AdapterNote) -> AdapterNote {
+    match &mut note {
+        AdapterNote::ParkedReply { text, .. } => mask_in(mask, text),
+        AdapterNote::ParkedToolCall { text, .. } => mask_clipped(mask, text),
+        AdapterNote::ParkedSubagent { update, .. } => mask_subagent(mask, update),
+        AdapterNote::SharedProcess { .. } => {}
+    }
+
+    note
 }
 
 #[cfg(test)]

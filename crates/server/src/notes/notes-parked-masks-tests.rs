@@ -44,7 +44,8 @@ fn parked_notes_carry_the_masked_text_of_their_own_chat() {
 
     assert!(!shown.contains("0123"), "{shown}");
     assert_eq!(shown.matches("***").count(), 5, "{shown}");
-    assert_eq!(masks.mask(reply(other)), reply(other));
+    masks.set(other, &SecretMask::new(&[], 1));
+    assert_eq!(masks.mask(reply(other)), Some(reply(other)));
 }
 
 #[test]
@@ -77,4 +78,35 @@ fn a_squashed_multiline_secret_cut_at_the_clip_is_masked() {
         shown.contains("echo ***; ls") && shown.contains("echo ***…"),
         "{shown}"
     );
+}
+
+#[test]
+fn a_note_from_a_chat_with_no_mask_is_never_shown() {
+    let shown = format!(
+        "{:?}",
+        ParkedMasks::default().mask(reply(ConversationId::new_v7()))
+    );
+
+    assert!(!shown.contains("0123"), "{shown}");
+}
+
+#[test]
+fn the_previous_runs_secrets_stay_masked_after_a_new_run() {
+    let chat = ConversationId::new_v7();
+    let masks = ParkedMasks::default();
+    let rotated = "glpat-rotated0123";
+
+    masks.set(chat, &SecretMask::new(&[SECRET.to_owned()], 1));
+    masks.set(chat, &SecretMask::new(&[rotated.to_owned()], 1));
+
+    let shown = format!(
+        "{:?}",
+        masks.mask(AdapterNote::ParkedReply {
+            conversation_id: chat,
+            text: format!("old {SECRET} new {rotated}"),
+        })
+    );
+
+    assert!(!shown.contains("0123"), "{shown}");
+    assert_eq!(shown.matches("***").count(), 2, "{shown}");
 }
