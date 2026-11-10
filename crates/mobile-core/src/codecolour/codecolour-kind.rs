@@ -9,7 +9,7 @@ pub enum CodeKind {
     Removed,
 }
 
-/* start and end are UTF-16 code units, end exclusive; fit Swift NSRange and Kotlin String */
+/* UTF-16 offsets, end exclusive */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
 pub struct CodeSpan {
     pub start: u32,

@@ -1,7 +1,7 @@
 use super::codecolour_kind::CodeKind;
 use super::codecolour_lang::Lang;
 
-/* spans in char indices, end exclusive; one forward pass */
+/* char indices, end exclusive */
 pub fn scan(chars: &[char], lang: &Lang) -> Vec<(usize, usize, CodeKind)> {
     let mut spans = Vec::new();
     let mut i = 0;

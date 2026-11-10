@@ -1,6 +1,6 @@
 use super::codecolour_kind::CodeKind;
 
-/* whole lines: + added, - removed, @@ hunk header */
+/* whole lines, by first character */
 pub fn scan_diff(chars: &[char]) -> Vec<(usize, usize, CodeKind)> {
     let mut spans = Vec::new();
     let mut start = 0;

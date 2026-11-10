@@ -133,7 +133,7 @@ fn unterminated_comment_runs_to_the_end() {
 fn offsets_count_utf16_units() {
     let spans = colour_spans("// 😀é\nlet", Some("rust"));
 
-    /* emoji is two units: comment spans 0..6, let starts at 7 */
+    /* emoji counts as two units */
     assert_eq!(
         spans,
         vec![

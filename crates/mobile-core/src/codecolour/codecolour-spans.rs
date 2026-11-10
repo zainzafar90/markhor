@@ -4,10 +4,10 @@ use super::codecolour_lang::{Syntax, lookup};
 use super::codecolour_scan::scan;
 use crate::diff::diff_lines::MAX_PATCH_LINES;
 
-/* a single huge line would still be slow to colour */
+/* bounds one huge line */
 pub const MAX_CODE_CHARS: usize = 200_000;
 
-/* Empty for an unknown language or a block over the caps */
+/* empty means plain */
 pub fn colour_spans(text: &str, language: Option<&str>) -> Vec<CodeSpan> {
     let Some(syntax) = language.and_then(lookup) else {
         return Vec::new();
@@ -38,7 +38,7 @@ fn span(offsets: &[u32], start: usize, end: usize, kind: CodeKind) -> CodeSpan {
     }
 }
 
-/* offsets[k] is the UTF-16 index of char k; last entry is the total */
+/* UTF-16 index of each char, plus total */
 fn utf16_offsets(chars: &[char]) -> Vec<u32> {
     let mut total = 0u32;
     let mut offsets = Vec::with_capacity(chars.len() + 1);
