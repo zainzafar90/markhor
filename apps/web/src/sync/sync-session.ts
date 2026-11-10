@@ -9,7 +9,7 @@ import { cloneProgress } from "../projects/clone/clone-progress.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
 import { acpStatusMoved } from "./sync-acp-status.ts";
 import { belongsToJournal, routeEvent, type EventHooks } from "./sync-event-route.ts";
-import { createChatStores } from "./sync-chat-stores.ts";
+import { createChatStores } from "./stores/sync-chat-stores.ts";
 
 export type SyncConnection = ConnectionState | "connecting";
 

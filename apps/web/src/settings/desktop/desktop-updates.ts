@@ -57,7 +57,7 @@ export function updateAction(state: UpdateState): "check" | "install" | "restart
   }
 }
 
-/* a refresh must not undo a check or download in flight */
+/* refresh must not undo work in flight */
 export function keepBusy(prev: UpdateState | null, next: UpdateState): UpdateState {
   return prev?.kind === "checking" || prev?.kind === "downloading" ? prev : next;
 }

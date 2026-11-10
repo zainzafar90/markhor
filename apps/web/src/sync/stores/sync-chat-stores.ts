@@ -1,11 +1,11 @@
-import type { BlockPage } from "../contract/run/block-contract.ts";
-import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { BlockPage } from "../../contract/run/block-contract.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import {
   createTranscriptStore,
   type TranscriptStore,
-} from "../transcript/store/transcript-store.ts";
-import type { SnapshotCache } from "./snapshot-cache.ts";
-import { touchWarm } from "./warm-chats.ts";
+} from "../../transcript/store/transcript-store.ts";
+import type { SnapshotCache } from "../snapshot-cache.ts";
+import { touchWarm } from "../warm-chats.ts";
 
 type StoreOptions = {
   api: MarkhorApi;
