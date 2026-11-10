@@ -10,6 +10,7 @@ import type { PrWriter } from "../pr-write-state.ts";
 import {
   labelProblem,
   labelWrite,
+  repoOwner,
   reviewerProblem,
   reviewerWrite,
   suggestions,
@@ -65,6 +66,7 @@ export function PrPeoplePanel(props: {
           noun="reviewer"
           listId={`${ids}-people`}
           have={header.reviewers}
+          teams={header.review_teams}
           options={suggestions([...teamNames, ...seenPeople], header.reviewers)}
           onOpen={() => setPickerOpened(true)}
           locked={locked}
@@ -74,7 +76,7 @@ export function PrPeoplePanel(props: {
               reviewerWrite(text, true, org),
             )
           }
-          onRemove={(login) => change(null, reviewerWrite(login, false))}
+          onRemove={(name) => change(null, reviewerWrite(name, false, repoOwner(header.repo)))}
         />
       )}
     </div>

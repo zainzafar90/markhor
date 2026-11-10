@@ -16,3 +16,10 @@ pub struct PrTeamList {
     pub org: String,
     pub teams: Vec<PrTeam>,
 }
+
+/* a team already asked; slug is org/slug */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PrReviewTeam {
+    pub slug: String,
+    pub name: String,
+}

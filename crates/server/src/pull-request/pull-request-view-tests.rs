@@ -136,3 +136,27 @@ fn only_the_exact_github_host_names_a_repo() {
     );
     assert_eq!(repo_of_url("https://evil.com#.ghe.com/zain/site"), None);
 }
+
+#[test]
+fn requested_teams_read_with_the_org_and_users_stay_reviewers() {
+    let requests = r#"[
+        {"__typename":"User","login":"ada"},
+        {"__typename":"Team","name":"Core crew","slug":"core"}
+    ]"#;
+    let header = parse_header(&view(&[("reviewRequests", requests)]), 12).unwrap();
+
+    assert_eq!(header.reviewers, vec!["ada"]);
+    assert_eq!(header.review_teams.len(), 1);
+    assert_eq!(header.review_teams[0].slug, "zain/core");
+    assert_eq!(header.review_teams[0].name, "Core crew");
+}
+
+#[test]
+fn a_view_without_requests_has_no_teams() {
+    assert!(
+        parse_header(&view(&[]), 12)
+            .unwrap()
+            .review_teams
+            .is_empty()
+    );
+}

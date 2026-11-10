@@ -5,6 +5,7 @@ import {
   labelProblem,
   labelWrite,
   loginProblem,
+  repoOwner,
   reviewerProblem,
   reviewerWrite,
   splitReviewers,
@@ -71,4 +72,15 @@ test("team options read org/slug and a team is checked as a slug", () => {
   assert.equal(reviewerProblem("acme/core", [], "zain", "acme"), null);
   assert.notEqual(reviewerProblem("acme/Bad Slug", [], "zain", "acme"), null);
   assert.notEqual(reviewerProblem("zain", [], "zain", "acme"), null);
+});
+
+test("a repo's owner is the org a requested team removes under", () => {
+  assert.equal(repoOwner("zain/site"), "zain");
+  assert.equal(repoOwner("site"), null);
+  assert.deepEqual(reviewerWrite("zain/core", false, repoOwner("zain/site")), {
+    kind: "reviewers",
+    logins: [],
+    team_slugs: ["core"],
+    on: false,
+  });
 });

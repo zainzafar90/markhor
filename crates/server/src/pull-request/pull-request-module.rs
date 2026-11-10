@@ -73,6 +73,8 @@ pub mod threads_shape;
 pub mod time;
 #[path = "pull-request-view.rs"]
 pub mod view;
+#[path = "pull-request-view-teams.rs"]
+pub mod view_teams;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-approve.rs"]

@@ -5,6 +5,7 @@ use crate::git_status::{ChecksSummary, PrState};
 use crate::ids::EnvironmentId;
 use crate::pull_request_conversation::PrConversation;
 use crate::pull_request_facts::{Mergeable, PrCut, PrReason, PrSection, ReviewDecision};
+use crate::pull_request_team::PrReviewTeam;
 
 /* null means unknown, never zero */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,9 +24,11 @@ pub struct PrHeader {
     pub review: Option<ReviewDecision>,
     pub mergeable: Mergeable,
     pub auto_merge: bool,
-    /* reviewer logins only; teams are left out */
     pub labels: Vec<String>,
     pub reviewers: Vec<String>,
+    /* teams asked to review; absent from old servers */
+    #[serde(default)]
+    pub review_teams: Vec<PrReviewTeam>,
     pub additions: Option<u32>,
     pub deletions: Option<u32>,
     pub changed_files: Option<u32>,

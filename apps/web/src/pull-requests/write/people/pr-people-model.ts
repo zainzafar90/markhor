@@ -76,6 +76,15 @@ export function splitReviewers(
   return { logins: [name], team_slugs: [] };
 }
 
+/* a team on the header is org/slug */
+export function repoOwner(repo: string): string | null {
+  const [owner, name, ...rest] = repo.split("/");
+
+  return owner !== undefined && owner !== "" && name !== undefined && rest.length === 0
+    ? owner
+    : null;
+}
+
 export function teamOptions(org: string, teams: readonly { slug: string }[]): string[] {
   return teams.map((team) => `${org}/${team.slug}`);
 }

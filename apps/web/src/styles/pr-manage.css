@@ -118,6 +118,10 @@
   gap: var(--space-1);
 }
 
+.pr-people-chips .pr-tag-team {
+  border-style: dashed;
+}
+
 .pr-people-remove {
   padding: 0 var(--space-1);
   border: 0;

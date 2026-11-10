@@ -28,7 +28,7 @@ export type PrOverlay = {
   autoMerge: boolean;
   /* applied in order */
   labelEdits: { add: string[]; remove: string[] }[];
-  reviewerEdits: { logins: string[]; on: boolean }[];
+  reviewerEdits: { logins: string[]; teams: string[]; on: boolean }[];
   /* reactions set, in order, per subject */
   reactions: Map<string, [PrReaction, boolean][]>;
 };
@@ -141,6 +141,13 @@ export function applyOverlay(journal: MockJournal, number: number, scene: Scene)
           ...(edit.on ? edit.logins : []),
         ],
         header.reviewers,
+      ),
+      review_teams: overlay.reviewerEdits.reduce(
+        (all, edit) =>
+          all.filter(
+            (team) => edit.on || !edit.teams.some((slug) => team.slug.endsWith(`/${slug}`)),
+          ),
+        header.review_teams,
       ),
     },
     checks: overlay.rerun

@@ -153,7 +153,11 @@ export function apply(write: PrWrite, overlay: PrOverlay, revision?: number): Pr
       return ["header"];
     }
     case "reviewers": {
-      overlay.reviewerEdits.push({ logins: write.logins, on: write.on });
+      overlay.reviewerEdits.push({
+        logins: write.logins,
+        teams: write.team_slugs ?? [],
+        on: write.on,
+      });
 
       return ["header"];
     }
