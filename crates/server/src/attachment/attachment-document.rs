@@ -115,7 +115,13 @@ pub fn notebook_text(source: &str) -> Result<String, TextError> {
         .ok_or_else(|| TextError::Unreadable("invalid notebook".to_owned()))?;
     let mut out = String::new();
 
-    for (index, cell) in cells.iter().take(MAX_CELLS).enumerate() {
+    if cells.len() > MAX_CELLS {
+        return Err(TextError::Unreadable(format!(
+            "more than {MAX_CELLS} cells"
+        )));
+    }
+
+    for (index, cell) in cells.iter().enumerate() {
         let kind = if cell["cell_type"] == "code" {
             "code"
         } else {
