@@ -19,6 +19,10 @@ sealed interface SchedulePhase {
 class ScheduleFeed(private val model: MarkhorModel, private val server: ServerBinding) {
     var phase by mutableStateOf<SchedulePhase>(SchedulePhase.Loading)
         private set
+    var notice by mutableStateOf<String?>(null)
+        private set
+    var switching by mutableStateOf(false)
+        private set
     var refreshing by mutableStateOf(false)
         private set
 
@@ -38,5 +42,21 @@ class ScheduleFeed(private val model: MarkhorModel, private val server: ServerBi
         if (mine == generation) {
             refreshing = false
         }
+    }
+
+    /* server value is the only truth: the list reloads after any failure */
+    suspend fun setEnabled(row: ScheduleRow, enabled: Boolean) {
+        if (switching) return
+
+        switching = true
+        notice = null
+        model.call("schedule switch", server) { it.setScheduleEnabled(row.taskId, enabled, row.version, server.ticket) }.fold(
+            onSuccess = { updated -> (phase as? SchedulePhase.Loaded)?.let { loaded -> phase = SchedulePhase.Loaded(loaded.rows.map { if (it.taskId == updated.taskId) updated else it }) } },
+            onFailure = {
+                notice = failureText(it)
+                load()
+            },
+        )
+        switching = false
     }
 }

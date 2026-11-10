@@ -3,7 +3,7 @@ import XCTest
 
 final class ScheduleTextTests: XCTestCase {
     private func row(enabled: Bool = true, next: String? = "2026-11-11T09:00:00Z", paused: String? = nil, last: String? = nil) -> ScheduleRow {
-        ScheduleRow(taskId: "t1", name: "Nightly", enabled: enabled, nextDueAt: next, pausedReason: paused, lastResult: last)
+        ScheduleRow(taskId: "t1", name: "Nightly", enabled: enabled, version: 1, nextDueAt: next, pausedReason: paused, lastResult: last)
     }
 
     func testAnEnabledTaskNamesItsLocalNextRun() {

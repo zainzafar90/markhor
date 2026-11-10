@@ -103,11 +103,18 @@ fun ToggleRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
     ) {
         ZText(label, TextKind.Body, colors.text, Modifier.weight(1f))
 
-        Box(
-            Modifier.size(width = 44.dp, height = 26.dp).background(if (on) colors.text else colors.raised, CircleShape).border(1.dp, colors.strongLine, CircleShape).padding(3.dp),
-            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-        ) {
-            Box(Modifier.size(18.dp).background(if (on) colors.ground else colors.faint, CircleShape))
-        }
+        SwitchTrack(on)
+    }
+}
+
+@Composable
+fun SwitchTrack(on: Boolean) {
+    val colors = Design.colors
+
+    Box(
+        Modifier.size(width = 44.dp, height = 26.dp).background(if (on) colors.text else colors.raised, CircleShape).border(1.dp, colors.strongLine, CircleShape).padding(3.dp),
+        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
+        Box(Modifier.size(18.dp).background(if (on) colors.ground else colors.faint, CircleShape))
     }
 }

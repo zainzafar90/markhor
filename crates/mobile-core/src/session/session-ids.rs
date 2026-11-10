@@ -1,4 +1,4 @@
-use markhor_contract::ids::{ApprovalId, ConversationId, QuestionId};
+use markhor_contract::ids::{ApprovalId, ConversationId, QuestionId, ScheduleTaskId};
 use uuid::Uuid;
 
 use crate::ffi::ffi_error::CoreError;
@@ -17,6 +17,10 @@ pub fn conversation_id(text: &str) -> Result<ConversationId, CoreError> {
 
 pub fn approval_id(text: &str) -> Result<ApprovalId, CoreError> {
     parse(text, "the approval").map(ApprovalId)
+}
+
+pub fn schedule_task_id(text: &str) -> Result<ScheduleTaskId, CoreError> {
+    parse(text, "the schedule").map(ScheduleTaskId)
 }
 
 pub fn question_id(text: &str) -> Result<QuestionId, CoreError> {
