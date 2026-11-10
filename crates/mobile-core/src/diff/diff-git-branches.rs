@@ -32,7 +32,7 @@ impl From<GitBranchList> for BranchChoices {
     }
 }
 
-/* blank means no filter; long text is cut to the name cap */
+/* blank sends nothing; capped length */
 fn search_query(text: Option<&str>) -> String {
     let found: String = text
         .unwrap_or_default()
