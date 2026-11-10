@@ -84,12 +84,12 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
           inProject={projectId !== null}
         />
         <DetailsContext
-          key={conversationId}
+          key={`context:${conversationId}`}
           conversationId={conversationId}
           listed={workspace.summary !== null}
         />
         <DetailsConnectors
-          key={conversationId}
+          key={`connectors:${conversationId}`}
           conversationId={conversationId}
           listed={workspace.summary !== null}
           harness={workspace.summary?.harness ?? null}
