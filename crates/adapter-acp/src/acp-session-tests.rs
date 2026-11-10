@@ -81,4 +81,5 @@ fn a_secret_in_an_agent_error_is_redacted_and_a_long_one_is_cut() {
 
     assert!(!leaked.contains("sk-live-1234"), "{leaked}");
     assert!(long.len() < 400, "{}", long.len());
+    assert!(long.ends_with('…'), "{long}");
 }

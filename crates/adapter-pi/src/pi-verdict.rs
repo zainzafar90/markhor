@@ -111,6 +111,7 @@ fn capped(mut text: String) -> String {
     }
 
     text.truncate(end);
+    text.push('…');
 
     text
 }

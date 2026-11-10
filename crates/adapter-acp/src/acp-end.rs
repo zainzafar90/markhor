@@ -62,9 +62,21 @@ pub fn end_for_stop(stop_reason: &str) -> TurnEnd {
         }
         other => TurnEnd::failed(format!(
             "The agent ended the turn with an unrecognised stop reason: {}",
-            other.chars().take(60).collect::<String>()
+            clipped_reason(other)
         )),
     }
+}
+
+/* the server masks a secret cut here */
+fn clipped_reason(reason: &str) -> String {
+    let mut chars = reason.chars();
+    let mut text: String = chars.by_ref().take(60).collect();
+
+    if chars.next().is_some() {
+        text.push('…');
+    }
+
+    text
 }
 
 #[cfg(test)]

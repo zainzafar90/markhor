@@ -59,6 +59,15 @@ fn an_unknown_kind_keeps_its_title_and_raw_input() {
 }
 
 #[test]
+fn a_long_title_is_cut_with_an_ellipsis_the_server_can_see() {
+    let update = json!({ "kind": "think", "title": "t".repeat(200) });
+    let (name, _) = tool_name_and_input(&update);
+
+    assert_eq!(name.chars().count(), 121);
+    assert!(name.ends_with('…'));
+}
+
+#[test]
 fn output_joins_text_parts_and_names_a_diff_but_skips_images() {
     let update = json!({
         "content": [

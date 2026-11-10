@@ -96,17 +96,19 @@ impl AgentMask {
     fn whole(&mut self, mut event: AdapterEvent) -> AdapterEvent {
         let base = &self.base;
         let mask = |text: &mut String| mask_in(base, text);
+        let clip = |text: &mut String| mask_clipped(base, text);
 
         match &mut event {
             AdapterEvent::ToolCall { name, input, .. }
             | AdapterEvent::ToolUpdate { name, input, .. } => {
-                mask(name);
+                clip(name);
                 *input = mask_json_text(base, input);
+                clip(input);
             }
             AdapterEvent::ToolResult {
                 tool_id, output, ..
             } => {
-                mask(output);
+                clip(output);
                 self.tools.remove(tool_id.as_str());
             }
             AdapterEvent::ApprovalRequested {
@@ -116,8 +118,8 @@ impl AgentMask {
                 ..
             } => {
                 mask(tool_name);
-                mask_clipped(base, summary);
-                origin.iter_mut().for_each(mask);
+                clip(summary);
+                origin.iter_mut().for_each(clip);
             }
             AdapterEvent::QuestionAsked { questions, .. } => {
                 for question in questions {
@@ -135,8 +137,8 @@ impl AgentMask {
                 .iter_mut()
                 .for_each(|command| command.description.iter_mut().for_each(mask)),
             AdapterEvent::Subagent(update) => mask_subagent(base, update),
-            AdapterEvent::Notice(notice) => mask(&mut notice.text),
-            AdapterEvent::Ended { error, .. } => error.iter_mut().for_each(mask),
+            AdapterEvent::Notice(notice) => clip(&mut notice.text),
+            AdapterEvent::Ended { error, .. } => error.iter_mut().for_each(clip),
             _ => {}
         }
 
@@ -184,3 +186,7 @@ impl Pump<'_> {
 #[cfg(test)]
 #[path = "dispatch-pump-mask-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "dispatch-pump-mask-clip-tests.rs"]
+mod clip_tests;

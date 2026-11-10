@@ -115,8 +115,20 @@ pub fn tool_name_and_input(update: &Value) -> (String, String) {
 fn other_name(kind: &str, title: &str) -> String {
     match title.is_empty() {
         true => kind.to_owned(),
-        false => title.chars().take(120).collect(),
+        false => clipped_title(title),
     }
+}
+
+/* the server masks a secret cut here */
+fn clipped_title(title: &str) -> String {
+    let mut chars = title.chars();
+    let mut name: String = chars.by_ref().take(120).collect();
+
+    if chars.next().is_some() {
+        name.push('…');
+    }
+
+    name
 }
 
 fn other_input(update: &Value) -> String {

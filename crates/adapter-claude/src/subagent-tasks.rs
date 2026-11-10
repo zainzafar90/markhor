@@ -55,7 +55,7 @@ impl SubagentTasks {
     }
 
     fn remember_label(&mut self, task: &TaskFields) {
-        let label: String = task.description.trim().chars().take(MAX_LABEL).collect();
+        let label = clipped_label(task.description.trim());
 
         if label.is_empty() {
             return;
@@ -119,6 +119,18 @@ impl SubagentTasks {
             })
             .collect()
     }
+}
+
+/* the server masks a secret cut here */
+pub(crate) fn clipped_label(text: &str) -> String {
+    let mut chars = text.chars();
+    let mut label: String = chars.by_ref().take(MAX_LABEL).collect();
+
+    if chars.next().is_some() {
+        label.push('…');
+    }
+
+    label
 }
 
 fn ended_status(status: &str) -> SubagentStatus {
