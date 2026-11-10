@@ -155,18 +155,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         queue.edit = { [weak self] in self?.edit($0) }
         queue.editQueued = { [weak self] in self?.actions.editQueued($0) }
-        mentions.remove = { [weak self] path in
-            guard let self else {
-                return
-            }
-
-            let text = removeMention(text: field.text ?? "", path: path)
-
-            field.text = text
-            field.refresh()
-            mentions.show(text: text)
-            actions.edit(text)
-        }
+        mentions.remove = { [weak self] in self?.dropMention($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in

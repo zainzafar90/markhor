@@ -73,4 +73,13 @@ extension ComposerBar {
             fieldRow.addArrangedSubview(send)
         }
     }
+
+    func dropMention(_ path: String) {
+        let text = removeMention(text: field.text ?? "", path: path)
+
+        field.text = text
+        field.refresh()
+        mentions.show(text: text)
+        actions.edit(text)
+    }
 }
