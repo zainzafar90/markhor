@@ -15,7 +15,7 @@ sealed interface SchedulePhase {
     data class Failed(val message: String) : SchedulePhase
 }
 
-/* one read on open and one per pull-down; stale replies are dropped */
+/* stale replies are dropped */
 class ScheduleFeed(private val model: MarkhorModel, private val server: ServerBinding) {
     var phase by mutableStateOf<SchedulePhase>(SchedulePhase.Loading)
         private set
@@ -35,7 +35,7 @@ class ScheduleFeed(private val model: MarkhorModel, private val server: ServerBi
 
         refreshing = true
         model.call("schedules", server) { it.schedules(server.ticket) }.fold(
-            onSuccess = { if (mine == generation) phase = SchedulePhase.Loaded(it) },
+            onSuccess = { if (mine == generation) phase = SchedulePhase.Loaded(mergeScheduleRows((phase as? SchedulePhase.Loaded)?.rows.orEmpty(), it)) },
             onFailure = { if (mine == generation) phase = SchedulePhase.Failed(failureText(it)) },
         )
 
