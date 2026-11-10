@@ -31,7 +31,7 @@ T3 leads 132 rows. 29 are heavy, so about 103 are worth porting.
 
 - **Look:** in-app theme editor, theme search (OpenVSX), sidebar grouping and sort and sections, drag reorder, more shortcut commands.
 - **Chat:** mention chips with drag-drop, whole chat as context chip, child-agent approvals in the parent chat, sub-agents as rows with a stop button, composer code block with language picker.
-- **Agents:** auto-resume when a usage limit resets (one next-due timer), text extraction for attached documents, Claude fast mode and thinking toggle, more usage readers, in-app Codex login.
+- **Agents:** auto-resume when a usage limit resets (done in wave 12), text extraction for attached documents, Claude fast mode and thinking toggle, more usage readers, in-app Codex login.
 - **Git:** in-app host sign-in, PR filters, label and reviewer pickers, PR into a worktree dialog, clone by URL, file previews (PDF, Office, CSV, notebook, font, audio).
 - **Phone:** slash commands, @ mentions and queued-message edit in the composer, more themes and text size, voice input, add a project from the phone, switch agent mid-chat, tablet inspector pane, more settings.
 - **Desktop:** settings screen (now a JSON file), app self-update.
