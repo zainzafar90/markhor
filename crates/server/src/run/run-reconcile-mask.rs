@@ -83,7 +83,9 @@ async fn secrets_of(
         .await?;
 
     match folder.project {
-        Some((_, root)) if matches!(harness, Harness::Claude | Harness::Codex | Harness::Cursor) => {
+        Some((_, root))
+            if matches!(harness, Harness::Claude | Harness::Codex | Harness::Cursor) =>
+        {
             Ok(agent_secrets(project_env(&root).await?.hidden()))
         }
         _ => Ok(SecretMask::default()),
