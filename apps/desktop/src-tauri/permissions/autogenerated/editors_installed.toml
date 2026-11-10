@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-editors-installed"
+description = "Enables the editors_installed command without any pre-configured scope."
+commands.allow = ["editors_installed"]
+
+[[permission]]
+identifier = "deny-editors-installed"
+description = "Denies the editors_installed command without any pre-configured scope."
+commands.deny = ["editors_installed"]

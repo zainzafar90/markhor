@@ -28,6 +28,7 @@ use crate::window::actions::{open_chat, wake_pages};
 use crate::window::cli_shim;
 use crate::window::commands;
 use crate::window::editor;
+use crate::window::editor_probe;
 use crate::window::folder;
 use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
@@ -179,6 +180,7 @@ pub fn run() -> tauri::Result<()> {
             preview::preview_pop_out,
             folder::folder_reveal,
             editor::editor_open,
+            editor_probe::editors_installed,
             shortcuts::shell_shortcuts_read,
             shortcuts::shell_shortcuts_write,
             shortcuts::shell_shortcuts_hydrate,

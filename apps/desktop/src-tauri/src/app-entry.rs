@@ -168,6 +168,8 @@ mod window {
     pub mod commands;
     #[path = "editor-bridge.rs"]
     pub mod editor;
+    #[path = "editor-probe.rs"]
+    pub mod editor_probe;
     #[path = "external-links.rs"]
     pub mod external;
     #[path = "folder-reveal.rs"]

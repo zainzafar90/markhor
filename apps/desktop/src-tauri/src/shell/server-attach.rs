@@ -30,6 +30,7 @@ fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
         .permission("allow-preview-pop-out")
         .permission("allow-folder-reveal")
         .permission("allow-editor-open")
+        .permission("allow-editors-installed")
         .permission("allow-shell-shortcuts-read")
         .permission("allow-shell-shortcuts-write")
         .permission("allow-shell-shortcuts-hydrate")

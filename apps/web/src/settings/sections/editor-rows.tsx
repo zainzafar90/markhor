@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 
 import { useEnvironments } from "../../environments/environments-context.tsx";
 import {
@@ -8,21 +8,24 @@ import {
   saveSshHost,
   type EditorChoice,
 } from "../../file-links/editor-preferences.ts";
+import {
+  listInstalledEditors,
+  offeredEditors,
+  shownChoice,
+  type InstalledEditors,
+} from "../../file-links/open-in/editor-installed.ts";
+import { EDITOR_NAMES } from "../../file-links/open-in/open-in-items.ts";
 import { isLocalEnvironment, suggestedSshHost } from "../../file-links/editor-site.ts";
 import { isTouchOnly } from "../../file-links/touch-device.ts";
 import { deviceStorage } from "../device-storage.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect, type SelectChoice } from "../page/settings-select.tsx";
 
-const CHOICES: readonly SelectChoice<EditorChoice>[] = [
-  { value: "vscode", label: "VS Code" },
-  { value: "cursor", label: "Cursor" },
-  { value: "zed", label: "Zed" },
-  { value: "none", label: "None (copy the path)" },
-];
-
-function isChoice(value: string): value is EditorChoice {
-  return CHOICES.some((choice) => choice.value === value);
+function choicesFor(installed: InstalledEditors): readonly SelectChoice<EditorChoice>[] {
+  return [
+    ...offeredEditors(installed).map((editor) => ({ value: editor, label: EDITOR_NAMES[editor] })),
+    { value: "none", label: "None (copy the path)" },
+  ];
 }
 
 function SshHostRow(props: { envKey: string; label: string }): ReactElement {
@@ -80,31 +83,50 @@ export function EditorRows(): ReactElement | null {
   const { sessions } = useEnvironments();
   const [choice, setChoice] = useState(() => readEditor(deviceStorage()));
   const [failed, setFailed] = useState(false);
+  const [installed, setInstalled] = useState<InstalledEditors>(null);
+  const choices = choicesFor(installed);
   const remote = sessions.filter((session) => !isLocalEnvironment(session.environment.key));
+
+  useEffect(() => {
+    if (!isTouchOnly()) {
+      void listInstalledEditors().then(setInstalled);
+    }
+  }, []);
 
   if (isTouchOnly()) {
     return null;
   }
 
   function choose(value: string): void {
-    if (!isChoice(value)) {
+    const picked = choices.find((option) => option.value === value)?.value;
+
+    if (picked === undefined) {
       return;
     }
 
-    setChoice(value);
-    setFailed(!saveEditor(deviceStorage(), value));
+    setChoice(picked);
+    setFailed(!saveEditor(deviceStorage(), picked));
   }
 
   return (
     <SettingsGroup title="Files">
       <SettingsRow
         title="Open files in"
-        note="Cmd-click a file path. A browser asks once before it opens the editor."
+        note={
+          installed?.length === 0
+            ? "No supported editor found on this device. Clicking a file path copies it."
+            : "Cmd-click a file path. A browser asks once before it opens the editor."
+        }
       >
-        <SettingsSelect label="Open files in" choices={CHOICES} value={choice} onChange={choose} />
+        <SettingsSelect
+          label="Open files in"
+          choices={choices}
+          value={shownChoice(choice, installed)}
+          onChange={choose}
+        />
       </SettingsRow>
       {failed && <SettingsProblem>This browser would not save the choice.</SettingsProblem>}
-      {choice !== "none" &&
+      {shownChoice(choice, installed) !== "none" &&
         remote.map((session) => (
           <SshHostRow
             key={session.environment.key}
