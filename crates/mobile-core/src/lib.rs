@@ -5,6 +5,8 @@ uniffi::setup_scaffolding!("markhor_core");
 mod cache;
 #[path = "chat/chat-module.rs"]
 mod chat;
+#[path = "codecolour/codecolour-module.rs"]
+mod codecolour;
 #[path = "demo/demo-module.rs"]
 mod demo;
 #[path = "diff/diff-module.rs"]
@@ -34,6 +36,7 @@ mod wire;
 
 pub use chat::chat_handle::ChatHandle;
 pub use chat::chat_notifier::ChatSubscription;
+pub use codecolour::codecolour_kind::{CodeKind, CodeSpan};
 pub use diff::diff_lines::{DiffLine, DiffLineKind};
 pub use diff::diff_view::{DiffFileState, DiffFileView, DiffPatchView, DiffView};
 pub use ffi::ffi_client::MarkhorClient;

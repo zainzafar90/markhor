@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.RichBlock
@@ -31,6 +32,9 @@ import local.markhor.mobile.design.styleOf
 fun RichCode(block: RichBlock.Code) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
+    val code = block.text.trimEnd('\n')
+    val spans = remember(code, block.language) { codeSpans(code, block.language) }
+    val styled = remember(code, spans, colors) { codeAnnotated(code, spans, colors) }
 
     Column(
         Modifier.fillMaxWidth().background(colors.card, shape).border(1.dp, colors.line, shape).padding(12.dp),
@@ -38,7 +42,7 @@ fun RichCode(block: RichBlock.Code) {
         block.language?.takeIf { it.isNotBlank() }?.let { ZText(it, TextKind.MonoMeta, colors.faint) }
         Box(Modifier.horizontalScroll(rememberScrollState())) {
             BasicText(
-                block.text.trimEnd('\n'),
+                styled,
                 style = styleOf(TextKind.Mono, colors.text).copy(fontFamily = familyOf(LocalCodeFont.current)),
             )
         }
