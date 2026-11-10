@@ -8,7 +8,7 @@ use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 
 #[derive(Deserialize)]
-struct Change {
+pub struct Change {
     old_path: String,
     new_path: String,
     #[serde(default)]
@@ -18,11 +18,11 @@ struct Change {
     #[serde(default)]
     deleted_file: bool,
     #[serde(default)]
-    diff: String,
+    pub diff: String,
     #[serde(default)]
-    too_large: bool,
+    pub too_large: bool,
     #[serde(default)]
-    collapsed: bool,
+    pub collapsed: bool,
 }
 
 fn status_of(change: &Change) -> DiffFileStatus {
@@ -43,17 +43,26 @@ fn count(diff: &str, mark: char) -> u32 {
     u32::try_from(lines).unwrap_or(u32::MAX)
 }
 
-/* withheld diff is not zero lines */
-fn file_of(change: Change) -> PrFile {
-    let withheld = change.too_large || change.collapsed || change.diff.is_empty();
+pub fn path_of(change: &Change) -> String {
     let path = if change.deleted_file {
         &change.old_path
     } else {
         &change.new_path
     };
 
+    clean(path, 4096).0
+}
+
+pub fn changes_of(text: &str) -> Result<Vec<Change>, PrFailure> {
+    serde_json::from_str(text).map_err(|error| unreadable("mr diffs", error))
+}
+
+/* withheld diff is not zero lines */
+fn file_of(change: Change) -> PrFile {
+    let withheld = change.too_large || change.collapsed || change.diff.is_empty();
+
     PrFile {
-        path: clean(path, 4096).0,
+        path: path_of(&change),
         old_path: change.renamed_file.then(|| clean(&change.old_path, 4096).0),
         status: status_of(&change),
         additions: (!withheld).then(|| count(&change.diff, '+')),
@@ -68,9 +77,7 @@ pub fn files_of(text: &str, head: &str, changed: Option<u32>) -> Result<PrFiles,
         return Err(unreadable("mr files", "head is not a full commit id"));
     }
 
-    let changes: Vec<Change> =
-        serde_json::from_str(text).map_err(|error| unreadable("mr diffs", error))?;
-    let files: Vec<PrFile> = changes.into_iter().map(file_of).collect();
+    let files: Vec<PrFile> = changes_of(text)?.into_iter().map(file_of).collect();
     let shown = u32::try_from(files.len()).unwrap_or(u32::MAX);
 
     Ok(PrFiles {

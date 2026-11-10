@@ -12,12 +12,13 @@ use markhor_contract::reply::ErrorCode;
 use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
 use crate::http::input::query_params;
-use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list};
+use crate::http::pull_request_gitlab_routes::{gitlab_detail, gitlab_list, glab_error};
 use crate::http::pull_request_route_input::{
     PatchParams, ReadParams, failure_error, github_scope, number_of, project_remote, project_scope,
 };
 use crate::http::pull_request_team_routes::get_pr_teams;
 use crate::pull_request::event::announce;
+use crate::pull_request::gitlab_patch::patch as gitlab_patch;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
 use crate::pull_request::read_diff::PatchRead;
@@ -146,15 +147,24 @@ pub async fn get_pr_patch(
         return Err(ApiError::invalid(env, "head must be a full commit id"));
     }
 
-    let project = project_scope(&app, env, &project_id).await?;
-    let reader = Reader {
-        scope: project.scope(),
-        caches: &app.pull_requests,
+    let (id, dir, remote) = project_remote(&app, env, &project_id).await?;
+    let read = match &remote {
+        Remote::GitLab(project) => gitlab_patch(&dir, project, number, &params.path, &params.head)
+            .await
+            .map_err(|failure| glab_error(env, failure))?,
+        Remote::GitHub(_) => {
+            let project = github_scope(env, id, dir, remote)?;
+            let reader = Reader {
+                scope: project.scope(),
+                caches: &app.pull_requests,
+            };
+
+            reader
+                .patch(number, &params.path, &params.head)
+                .await
+                .map_err(|failure| failure_error(env, failure))?
+        }
     };
-    let read = reader
-        .patch(number, &params.path, &params.head)
-        .await
-        .map_err(|failure| failure_error(env, failure))?;
 
     match read {
         PatchRead::Found { patch, repo } => Ok(Json(PrPatchReply {

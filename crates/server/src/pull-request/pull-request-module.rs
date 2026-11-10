@@ -40,6 +40,8 @@ pub mod gitlab;
 pub mod gitlab_args;
 #[path = "pull-request-gitlab-files.rs"]
 pub mod gitlab_files;
+#[path = "pull-request-gitlab-patch.rs"]
+pub mod gitlab_patch;
 #[path = "pull-request-gitlab-read.rs"]
 pub mod gitlab_read;
 #[path = "pull-request-gitlab-sections.rs"]
