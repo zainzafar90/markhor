@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 use rusqlite::Connection;
 use rusqlite::config::DbConfig;
 
+use crate::access::private_file::write_private_json;
 use crate::store::open::{DATABASE_FILE, open_writer, read_only_flags};
-use crate::update::rollback_keep::KEPT_BINARY;
-use crate::update::rollback_tests::{has_mark, installed, keep, roll_back};
+use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept};
+use crate::update::rollback_tests::{has_mark, installed, keep, mark_database, roll_back};
 
 fn staging_path(binary: &Path) -> PathBuf {
     binary.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()))
@@ -29,6 +30,36 @@ fn a_planted_staging_link_is_not_written_through() {
     assert_eq!(fs::read(&victim).unwrap(), b"victim");
     assert_eq!(fs::read(&install.binary).unwrap(), b"old binary");
     assert!(!staging_path(&install.binary).exists());
+}
+
+#[test]
+fn a_tampered_record_path_is_refused() {
+    let install = installed();
+    let elsewhere = install.root.join("elsewhere").join(KEPT_BINARY);
+
+    keep(&install, "v0.1.0");
+    fs::create_dir_all(elsewhere.parent().unwrap()).unwrap();
+    fs::write(&elsewhere, b"other tool").unwrap();
+    fs::write(&install.binary, b"new binary").unwrap();
+    mark_database(&install.data_dir);
+
+    let tampered = Kept {
+        version: "v0.1.0".to_owned(),
+        binary: elsewhere.clone(),
+    };
+
+    write_private_json(
+        &install.update_dir.join(KEPT_DIR).join(KEPT_RECORD),
+        &tampered,
+    )
+    .unwrap();
+
+    let refusal = roll_back(&install).unwrap_err();
+
+    assert!(refusal.contains("not the installed"), "{refusal}");
+    assert_eq!(fs::read(&elsewhere).unwrap(), b"other tool");
+    assert_eq!(fs::read(&install.binary).unwrap(), b"new binary");
+    assert!(has_mark(&install.data_dir));
 }
 
 fn mark_in_wal_only(data_dir: &Path) {

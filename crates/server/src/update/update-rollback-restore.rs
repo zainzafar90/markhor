@@ -9,18 +9,29 @@ use crate::store::restore::restore_locked;
 use crate::update::rollback_keep::{KEPT_BINARY, KEPT_DIR, KEPT_RECORD, Kept, copy_binary};
 use crate::update::service::UPDATE_DIR;
 
-/* a tampered record must not aim elsewhere */
-fn checked_target(binary: &Path) -> Result<PathBuf, String> {
-    let named = binary.file_name().is_some_and(|name| name == KEPT_BINARY);
+/* rollback runs as the installed binary */
+fn installed_binary() -> Result<PathBuf, String> {
+    std::env::current_exe()
+        .and_then(fs::canonicalize)
+        .map_err(|error| format!("cannot find the installed markhor: {error}"))
+}
 
-    if !binary.is_absolute() || !named {
-        return Err(format!(
-            "the kept record names {}, not an installed markhor",
-            binary.display()
-        ));
+/* a tampered record must not aim elsewhere */
+fn check_target(recorded: &Path, installed: &Path) -> Result<(), String> {
+    let refused = |detail: String| {
+        format!(
+            "the kept record names {}, not the installed {} ({detail}); nothing was changed",
+            recorded.display(),
+            installed.display()
+        )
+    };
+    let found = fs::canonicalize(recorded).map_err(|error| refused(error.to_string()))?;
+
+    if found != installed {
+        return Err(refused("a different file".to_owned()));
     }
 
-    Ok(binary.to_path_buf())
+    Ok(())
 }
 
 fn remove_stale(path: &Path) -> Result<(), String> {
@@ -37,16 +48,22 @@ fn remove_staged(path: &Path) {
     }
 }
 
-/* database first: a newer binary migrates forward */
 pub fn roll_back(data_dir: &Path) -> Result<String, String> {
+    roll_back_installed(data_dir, &installed_binary()?)
+}
+
+/* database first: a newer binary migrates forward */
+pub fn roll_back_installed(data_dir: &Path, installed: &Path) -> Result<String, String> {
     let held = lock_data_dir(data_dir)
         .map_err(|error| format!("{error}; stop that server before rolling back"))?;
     let kept_dir = data_dir.join(UPDATE_DIR).join(KEPT_DIR);
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?
         .ok_or("no previous version is kept; nothing to roll back")?;
 
-    let target = checked_target(&kept.binary)?;
-    let staged = target.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()));
+    check_target(&kept.binary, installed)?;
+
+    let staged =
+        installed.with_file_name(format!(".{KEPT_BINARY}.rollback-{}", std::process::id()));
 
     remove_stale(&staged)?;
     copy_binary(&kept_dir.join(KEPT_BINARY), &staged)?;
@@ -60,12 +77,12 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
         }
     };
 
-    if let Err(error) = fs::rename(&staged, &target) {
+    if let Err(error) = fs::rename(&staged, installed) {
         remove_staged(&staged);
 
         return Err(format!(
             "restored the database but cannot put back {}: {error}; run markhor rollback again",
-            target.display()
+            installed.display()
         ));
     }
 
@@ -77,6 +94,6 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
     Ok(format!(
         "rolled back to {} at {}; {previous}. Start the server again",
         kept.version,
-        target.display()
+        installed.display()
     ))
 }
