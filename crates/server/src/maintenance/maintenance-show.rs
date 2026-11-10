@@ -38,6 +38,7 @@ fn read_messages(conn: &Connection, id: &str, limit: u32) -> Result<Vec<Message>
         .prepare(
             "SELECT kind, text FROM blocks
              WHERE conversation_id = ?1 AND kind IN ('user_text', 'assistant_text')
+               AND rewind_id IS NULL
              ORDER BY ordinal DESC LIMIT ?2",
         )
         .map_err(failed)?;
@@ -142,3 +143,7 @@ pub fn run_worktrees(args: WorktreesArgs) -> Result<String, String> {
         false => Ok(worktrees_text(&worktrees)),
     }
 }
+
+#[cfg(test)]
+#[path = "maintenance-show-read-tests.rs"]
+mod read_tests;

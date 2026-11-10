@@ -80,3 +80,13 @@ fn a_notebook_lists_cells_with_outputs_and_errors() {
         Err(TextError::Unreadable(_))
     ));
 }
+
+#[test]
+fn a_notebook_over_the_cell_cap_is_refused_not_cut() {
+    let cells = vec![r#"{"cell_type":"code","source":"x"}"#; MAX_CELLS + 1].join(",");
+
+    assert!(matches!(
+        notebook_text(&format!(r#"{{"cells":[{cells}]}}"#)),
+        Err(TextError::Unreadable(_))
+    ));
+}

@@ -1,3 +1,6 @@
+/* '&#x10FFFF;' is the longest */
+const MAX_ENTITY: usize = 10;
+
 pub fn decode_entities(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
@@ -5,8 +8,10 @@ pub fn decode_entities(text: &str) -> String {
     while let Some(at) = rest.find('&') {
         out.push_str(&rest[..at]);
         let tail = &rest[at..];
-        let decoded = tail
-            .find(';')
+        let window = &tail.as_bytes()[..tail.len().min(MAX_ENTITY)];
+        let decoded = window
+            .iter()
+            .position(|byte| *byte == b';')
             .and_then(|end| entity(&tail[1..end]).map(|ch| (ch, end)));
 
         match decoded {
@@ -42,5 +47,27 @@ fn entity(name: &str) -> Option<char> {
 
             char::from_u32(code)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_flood_of_bare_ampersands_stays_literal_and_fast() {
+        let flood = "&".repeat(2_000_000);
+        let started = std::time::Instant::now();
+
+        assert_eq!(decode_entities(&flood), flood);
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
+    }
+
+    #[test]
+    fn real_entities_still_decode() {
+        assert_eq!(
+            decode_entities("a &amp; &#x10FFFF; &#65; &lt;"),
+            "a & \u{10FFFF} A <"
+        );
     }
 }
