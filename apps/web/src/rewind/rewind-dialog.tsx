@@ -5,6 +5,7 @@ import { ModalDialog } from "../shell/modal-dialog.tsx";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
+import { capChoicesForAgent } from "./gate/rewind-gate.ts";
 import type { Choice } from "./rewind-choices.ts";
 import { REWIND_COPY, type RewindCopy } from "./rewind-copy.ts";
 import { RewindFilesList } from "./rewind-files-list.tsx";
@@ -57,6 +58,8 @@ function reasonOf(choice: Choice | null): string[] {
 export function RewindDialog(props: {
   store: TranscriptStore;
   blockId: string;
+  /* false: agent cannot rewind its chat */
+  agentForks?: boolean;
   onClose(): void;
   /* retry/edit: own words, read preview, own send */
   copy?: RewindCopy;
@@ -70,7 +73,8 @@ export function RewindDialog(props: {
     onRewound: props.onRewound,
     rewind: props.rewind,
   });
-  const { preview, choices } = state;
+  const { preview } = state;
+  const choices = state.choices && capChoicesForAgent(state.choices, props.agentForks ?? true);
   const working = state.submit.kind === "working";
   const pick = (mode: RewindMode) => () => state.run(mode);
 
