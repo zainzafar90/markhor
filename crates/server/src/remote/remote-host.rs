@@ -8,7 +8,7 @@ fn name_ok(part: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
 }
 
-/* ssh alias or [user@]hostname; nothing ssh could read as an option */
+/* nothing ssh could read as an option */
 pub fn validate_host(raw: &str) -> Result<&str, String> {
     let host = raw.trim();
     let (user, name) = match host.split_once('@') {

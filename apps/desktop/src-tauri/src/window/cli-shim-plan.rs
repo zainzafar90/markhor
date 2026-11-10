@@ -44,7 +44,7 @@ pub fn classify(link: &Path, entry: &Entry, binary: &Path) -> ShimState {
     }
 }
 
-/* ours: points at our binary or a file named markhor */
+/* ours: our binary or a markhor file */
 pub fn is_ours(entry: &Entry, binary: &Path) -> bool {
     matches!(entry, Entry::Symlink(target)
         if target == binary || target.file_name().is_some_and(|n| n == COMMAND_NAME))
