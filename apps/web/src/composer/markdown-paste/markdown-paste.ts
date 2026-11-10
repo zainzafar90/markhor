@@ -33,7 +33,13 @@ export function markdownForPaste(html: string, plain: string): string | null {
   }
 
   const doc = new DOMParser().parseFromString(html, "text/html");
-  const markdown = htmlToMarkdown(fromDom(doc.body));
+  const nodes = fromDom(doc.body);
+
+  if (nodes === null) {
+    return null;
+  }
+
+  const markdown = htmlToMarkdown(nodes);
 
   /* no real markup: browser paste keeps layout */
   return markdown === "" || squash(markdown) === squash(plain) ? null : markdown;
