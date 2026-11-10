@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  findAttrs,
   findSpans,
   keptIndex,
+  matchKey,
   MAX_SPANS_PER_LINE,
   positionLabel,
   stepIndex,
@@ -50,4 +52,24 @@ test("a grown list keeps the selected match, else starts at the first", () => {
   assert.equal(keptIndex("gone", ["a", "b"], same), 0);
   assert.equal(keptIndex(undefined, ["a"], same), 0);
   assert.equal(keptIndex("a", [], same), -1);
+});
+
+const key = (offset: number) => matchKey("diff-a.ts", "new", "7", offset);
+
+test("a match key ignores nodes and keeps the selection across a rebuild", () => {
+  const before = [{ key: key(0) }, { key: key(5) }];
+  const rebuilt = [{ key: key(0) }, { key: key(5) }, { key: key(9) }];
+
+  assert.equal(
+    keptIndex(before[1], rebuilt, (a, b) => a.key === b.key),
+    1,
+  );
+  assert.notEqual(matchKey("a", "old", "7", 0), matchKey("a", "new", "7", 0));
+});
+
+test("find attributes use the side's own line number", () => {
+  const line = { oldNo: 3, newNo: null };
+
+  assert.equal(findAttrs(line, 0, "old")["data-find-line"], "3");
+  assert.equal(findAttrs(line, 4, "new")["data-find-line"], "i4");
 });
