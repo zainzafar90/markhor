@@ -134,3 +134,11 @@
 .code-language select:hover {
   border-color: var(--text-faint);
 }
+
+.mention-chips-sent {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 85%;
+  padding: 0;
+  overflow: visible;
+}

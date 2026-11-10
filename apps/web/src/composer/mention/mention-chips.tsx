@@ -5,7 +5,7 @@ import { fileName } from "../../files/file-items.ts";
 import type { ComposerText } from "../use-composer-text.ts";
 import { mentionTokens, withoutMention, type MentionToken } from "./mention-tokens.ts";
 
-function label(token: MentionToken): string {
+export function mentionLabel(token: MentionToken): string {
   const bare = token.folder ? token.path.slice(0, -1) : token.path;
 
   return token.folder ? `${fileName(bare)}/` : fileName(bare);
@@ -38,7 +38,7 @@ export function MentionChips(props: { draft: ComposerText }): ReactElement | nul
           <span aria-hidden="true">
             {token.folder ? <FolderIcon size={12} /> : <FileIcon size={12} />}
           </span>
-          <span className="mention-chip-name">{label(token)}</span>
+          <span className="mention-chip-name">{mentionLabel(token)}</span>
           <button
             type="button"
             className="mention-chip-remove"

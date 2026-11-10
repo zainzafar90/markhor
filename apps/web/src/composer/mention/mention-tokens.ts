@@ -28,3 +28,17 @@ export function withoutMention(text: string, token: MentionToken): string {
 
   return `${text.slice(0, before)}${text.slice(after)}`;
 }
+/* first occurrence wins, order kept */
+export function uniqueMentions(text: string): MentionToken[] {
+  const seen = new Set<string>();
+
+  return mentionTokens(text).filter((token) => {
+    if (seen.has(token.path)) {
+      return false;
+    }
+
+    seen.add(token.path);
+
+    return true;
+  });
+}

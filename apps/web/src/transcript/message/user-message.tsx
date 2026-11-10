@@ -5,6 +5,7 @@ import type { CommandStatus } from "../../contract/run/command-contract.ts";
 import { AttachmentPicker } from "../../attachments/attachment-picker.tsx";
 import { AttachmentStrip } from "../../attachments/attachment-strip.tsx";
 import { MessageAttachments } from "../../attachments/message-attachments.tsx";
+import { SentMentionChips } from "../../composer/mention/sent-mention-chips.tsx";
 import { QueuedMessage } from "../../queue/queued-message.tsx";
 import { ResendButtons } from "../../retry-edit/resend-buttons.tsx";
 import { useResend } from "../../retry-edit/use-resend.ts";
@@ -110,6 +111,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           )}
         </div>
       )}
+      {!editing && <SentMentionChips text={block.text} />}
       <MessageActionRow
         conversationId={store.conversationId}
         store={store}
