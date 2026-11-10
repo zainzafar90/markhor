@@ -40,8 +40,8 @@ struct DiffGitBar: View {
             isPresented: Binding(get: { git.question != nil }, set: { if !$0 { git.dismissQuestion() } }),
             titleVisibility: .visible
         ) {
-            Button("Continue on this branch") { Task { await git.answer(.confirmed) } }
-            Button("Branch off first") { Task { await git.answer(.branchOff) } }
+            Button("Continue on this branch") { git.choose(.confirmed) }
+            Button("Branch off first") { git.choose(.branchOff) }
             Button("Cancel", role: .cancel) { git.dismissQuestion() }
         }
     }
