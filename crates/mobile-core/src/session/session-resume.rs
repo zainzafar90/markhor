@@ -35,7 +35,11 @@ pub fn resume_state(auto_resume: bool, offer: Option<ResumeOffer>) -> ResumeStat
 impl State {
     /* the server's reply, before the background refresh lands */
     pub fn apply_marks(&mut self, id: ConversationId, marks: ConversationMarks) {
-        if let Some(chat) = self.chats.iter_mut().find(|each| each.conversation_id == id) {
+        if let Some(chat) = self
+            .chats
+            .iter_mut()
+            .find(|each| each.conversation_id == id)
+        {
             chat.marks = marks;
         }
     }
