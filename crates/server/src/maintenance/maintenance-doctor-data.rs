@@ -5,6 +5,7 @@ use std::path::Path;
 use crate::access::token::TOKEN_FILE;
 use crate::maintenance::disk::free_bytes;
 use crate::maintenance::doctor_check::Check;
+use crate::maintenance::doctor_reclaim::reclaim_check;
 use crate::maintenance::status::{StatusReport, read_status};
 use crate::maintenance::status_text::format_bytes;
 use crate::store::schema::SCHEMA_VERSION;
@@ -33,6 +34,7 @@ pub fn data_checks(dir: &Path) -> Vec<Check> {
         )),
     }
 
+    checks.extend(reclaim_check(dir));
     checks.push(disk_check(dir));
 
     checks
