@@ -31,12 +31,25 @@ class DiffGitState(
     var question by mutableStateOf<String?>(null)
         private set
 
+    var locked by mutableStateOf(false)
+        private set
+
+    fun lock(on: Boolean) {
+        locked = on
+        if (on) {
+            dismissQuestion()
+            confirming = false
+        }
+    }
+
     fun dismissQuestion() {
         asked = null
         question = null
     }
 
     fun run(step: GitStep, answer: GitAnswer) {
+        if (locked) return
+
         scope.launch {
             busy = true
             notice = null

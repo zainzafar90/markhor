@@ -29,7 +29,7 @@ fun DiffGitBar(git: DiffGitState) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
     val message = git.message
-    val busy = git.busy
+    val busy = git.busy || git.locked
     val question = git.question
     val notice = git.notice
     val problem = git.problem

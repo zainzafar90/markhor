@@ -11,7 +11,7 @@ struct DiffGitBar: View {
                 .font(.r4(16))
                 .padding(12)
                 .overlay(RoundedRectangle(cornerRadius: R4Theme.radii.button).stroke(Color.r4(\.strongLine), lineWidth: 1))
-                .disabled(git.busy)
+                .disabled(git.busy || git.locked)
 
             HStack(spacing: 10) {
                 Button("Commit all") { Task { await git.commit() } }
@@ -20,7 +20,7 @@ struct DiffGitBar: View {
 
                 Button("Push") { confirmingPush = true }
                     .buttonStyle(R4ButtonStyle(kind: .secondary))
-                    .disabled(git.busy)
+                    .disabled(git.busy || git.locked)
             }
 
             if let problem = git.problem {
@@ -30,6 +30,11 @@ struct DiffGitBar: View {
             }
         }
         .padding(.vertical, 10)
+        .onChange(of: git.locked) { _, locked in
+            if locked {
+                confirmingPush = false
+            }
+        }
         .confirmationDialog("Push this branch?", isPresented: $confirmingPush, titleVisibility: .visible) {
             Button("Push") { Task { await git.pushBranch() } }
         } message: {

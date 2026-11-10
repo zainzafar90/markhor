@@ -32,6 +32,7 @@ enum DiffGitResult: Equatable {
 final class DiffGitModel: ObservableObject {
     @Published var message = ""
     @Published private(set) var busy = false
+    @Published private(set) var locked = false
     @Published private(set) var notice: String?
     @Published private(set) var problem: String?
     @Published private(set) var question: String?
@@ -51,7 +52,7 @@ final class DiffGitModel: ObservableObject {
     }
 
     var canCommit: Bool {
-        !busy && !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !busy && !locked && !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func commit() async {
@@ -63,7 +64,7 @@ final class DiffGitModel: ObservableObject {
     }
 
     func pushBranch() async {
-        guard !busy else {
+        guard !busy, !locked else {
             return
         }
 
@@ -80,12 +81,20 @@ final class DiffGitModel: ObservableObject {
     }
 
     func answer(_ step: DiffGitStep, _ choice: GitAnswer) async {
-        guard !busy else {
+        guard !busy, !locked else {
             return
         }
 
         question = nil
         await attempt(step, answer: choice)
+    }
+
+    func setLocked(_ on: Bool) {
+        locked = on
+
+        if on {
+            dismissQuestion()
+        }
     }
 
     func dismissQuestion() {

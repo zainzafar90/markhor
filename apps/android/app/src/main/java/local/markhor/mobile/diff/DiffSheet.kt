@@ -70,8 +70,7 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
     val git = remember(ref) { DiffGitState(model, ref, scope) { reload() } }
 
     val branch = remember(ref) {
-        DiffBranchState(model, ref, scope, idle = { !git.busy }) {
-            git.dismissQuestion()
+        DiffBranchState(model, ref, scope, idle = { !git.busy }, lock = { git.lock(it) }) {
             reload()
         }
     }

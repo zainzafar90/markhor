@@ -23,6 +23,7 @@ struct DiffSheet: View {
             }
         }
         .task { await model.load() }
+        .onChange(of: branch.changing) { _, changing in git.setLocked(changing) }
     }
 
     private var header: some View {
