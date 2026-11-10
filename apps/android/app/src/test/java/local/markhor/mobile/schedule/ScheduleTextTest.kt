@@ -9,7 +9,7 @@ import org.junit.Test
 
 class ScheduleTextTest {
     private fun row(enabled: Boolean = true, next: String? = "2026-11-11T09:00:00Z", paused: String? = null, last: String? = null) =
-        ScheduleRow("t1", "Nightly", enabled, next, paused, last)
+        ScheduleRow("t1", "Nightly", enabled, 1uL, next, paused, last)
 
     @Test
     fun anEnabledTaskNamesItsLocalNextRun() {

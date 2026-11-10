@@ -2,6 +2,8 @@ package local.markhor.mobile.schedule
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,10 +23,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import java.util.Locale
 import kotlinx.coroutines.launch
+import local.markhor.mobile.app.SwitchTrack
 import local.markhor.mobile.core.ScheduleRow
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Icon
@@ -32,7 +39,7 @@ import local.markhor.mobile.design.IconTap
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* read-only; pull down to refresh */
+/* pull down to refresh */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(feed: ScheduleFeed, onBack: () -> Unit) {
@@ -47,12 +54,12 @@ fun ScheduleScreen(feed: ScheduleFeed, onBack: () -> Unit) {
         }
 
         PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = { scope.launch { feed.load() } }, modifier = Modifier.fillMaxWidth()) {
-            LazyColumn(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp)) { scheduleBody(feed.phase) }
+            LazyColumn(Modifier.fillMaxWidth().defaultMinSize(minHeight = 240.dp)) { scheduleBody(feed.phase, feed.notice, feed.switching) { row, on -> scope.launch { feed.setEnabled(row, on) } } }
         }
     }
 }
 
-private fun LazyListScope.scheduleBody(phase: SchedulePhase) {
+private fun LazyListScope.scheduleBody(phase: SchedulePhase, notice: String?, switching: Boolean, onSwitch: (ScheduleRow, Boolean) -> Unit) {
     when (phase) {
         SchedulePhase.Loading -> item { Note("Loading schedules", Design.colors.muted) }
         is SchedulePhase.Failed -> item { Note(phase.message, Design.colors.failed) }
@@ -62,8 +69,10 @@ private fun LazyListScope.scheduleBody(phase: SchedulePhase) {
                 return
             }
 
+            notice?.let { item { Note(it, Design.colors.failed) } }
+
             items(phase.rows, key = { it.taskId }) { row ->
-                ScheduleRowView(row)
+                ScheduleRowView(row, switching) { onSwitch(row, it) }
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(Design.colors.line))
             }
         }
@@ -76,13 +85,19 @@ private fun Note(text: String, color: Color) {
 }
 
 @Composable
-private fun ScheduleRowView(row: ScheduleRow) {
+private fun ScheduleRowView(row: ScheduleRow, switching: Boolean, onSwitch: (Boolean) -> Unit) {
     val colors = Design.colors
 
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ZText(row.name, TextKind.BodyStrong, colors.text, Modifier.weight(1f), maxLines = 1)
-            ZText(if (row.enabled) "On" else "Off", TextKind.Meta, if (row.enabled) colors.text else colors.faint)
+            Box(
+                Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .clickable(enabled = !switching, role = Role.Switch) { onSwitch(!row.enabled) }
+                    .semantics { contentDescription = "${row.name} schedule"; stateDescription = if (row.enabled) "On" else "Off" },
+                contentAlignment = Alignment.Center,
+            ) { SwitchTrack(row.enabled) }
         }
         ZText(nextRunText(row, ZoneId.systemDefault(), Locale.getDefault()), TextKind.Meta, colors.muted, maxLines = 1)
         ZText(lastRunText(row), TextKind.Meta, colors.muted, maxLines = 2)

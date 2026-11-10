@@ -29,8 +29,14 @@ struct ScheduleListView: View {
             note("No schedules on this server.", color: \.muted)
         case .loaded(let rows):
             LazyVStack(spacing: 0) {
+                if let notice = model.notice {
+                    note(notice, color: \.failed)
+                }
+
                 ForEach(rows, id: \.taskId) { row in
-                    ScheduleRowView(row: row)
+                    ScheduleRowView(row: row, disabled: model.switching) { on in
+                        Task { await model.setEnabled(row, on) }
+                    }
                     RowDivider()
                 }
             }
@@ -44,18 +50,22 @@ struct ScheduleListView: View {
 
 struct ScheduleRowView: View {
     let row: ScheduleRow
+    let disabled: Bool
+    let onSwitch: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(row.name).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text)).lineLimit(1)
                 Spacer()
-                Text(row.enabled ? "On" : "Off").font(.r4(13)).foregroundStyle(Color.r4(row.enabled ? \.text : \.faint))
+                Toggle("\(row.name) schedule", isOn: Binding(get: { row.enabled }, set: onSwitch))
+                    .labelsHidden()
+                    .tint(Color.r4(\.text))
+                    .disabled(disabled)
             }
             Text(ScheduleText.next(row)).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).lineLimit(1)
             Text(ScheduleText.last(row)).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).lineLimit(2)
         }
         .padding(.vertical, 14)
-        .accessibilityElement(children: .combine)
     }
 }
