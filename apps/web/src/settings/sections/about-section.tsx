@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { onboardingStore } from "../../onboarding/use-onboarding-record.ts";
 import { UpdateSettingsGroup } from "../../update/update-settings-group.tsx";
+import { ChannelPill } from "../channel/channel-pill.tsx";
 import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 
 export function AboutSection(): ReactElement {
@@ -9,6 +10,7 @@ export function AboutSection(): ReactElement {
     <>
       <SettingsGroup title="This build">
         <SettingsRow title="Markhor" note="Runs in your browser; your servers do the work.">
+          <ChannelPill />
           <span className="settings-unit">Version {MARKHOR_VERSION}</span>
         </SettingsRow>
       </SettingsGroup>
