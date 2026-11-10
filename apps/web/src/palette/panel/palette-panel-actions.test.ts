@@ -5,7 +5,7 @@ import { ACTIONS, defaultBindings } from "../../shortcuts/shortcut-actions.ts";
 import { panelTabItems } from "./palette-panel-actions.ts";
 
 test("each panel tab has a palette row, locked until a chat is open", () => {
-  const locked = panelTabItems(false);
+  const locked = panelTabItems("unavailable");
 
   assert.deepEqual(
     locked.map((item) => item.target),
@@ -15,8 +15,8 @@ test("each panel tab has a palette row, locked until a chat is open", () => {
     })),
   );
   assert.ok(locked.every((item) => item.disabled));
-  assert.ok(panelTabItems(true, { diff: "⌥⌘D" }).every((item) => !item.disabled));
-  assert.equal(panelTabItems(true, { diff: "⌥⌘D" })[1]?.detail, "⌥⌘D");
+  assert.ok(panelTabItems("closed", { diff: "⌥⌘D" }).every((item) => !item.disabled));
+  assert.equal(panelTabItems("closed", { diff: "⌥⌘D" })[1]?.detail, "⌥⌘D");
 });
 
 test("panel tab shortcuts have a default on both platforms, all distinct", () => {

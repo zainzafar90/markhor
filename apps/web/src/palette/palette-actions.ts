@@ -1,13 +1,17 @@
 import { chatActionItems } from "./palette-chat-actions.ts";
 import { SETTINGS_ROWS } from "../settings/registry/settings-registry.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
-import { panelTabItems, type PanelKeys } from "./panel/palette-panel-actions.ts";
+import {
+  panelTabItems,
+  type PanelAvailability,
+  type PanelKeys,
+} from "./panel/palette-panel-actions.ts";
 import { settingRowItems } from "./settings-rows/palette-settings-rows.ts";
 
 /* read at each render, never cached */
 export type ActionState = {
   hasProjects: boolean;
-  panel: "open" | "closed" | "unavailable";
+  panel: PanelAvailability;
   canReopen?: boolean;
   newChatKeys: string;
   projectSearchKeys: string;
@@ -173,7 +177,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     ...chatActionItems(chatOpen, state.canReopen === true),
-    ...panelTabItems(chatOpen, state.panelKeys),
+    ...panelTabItems(state.panel, state.panelKeys),
     paletteItem(
       "action:toggle-panel",
       state.panel === "unavailable" ? "Toggle session panel" : panelLabel,

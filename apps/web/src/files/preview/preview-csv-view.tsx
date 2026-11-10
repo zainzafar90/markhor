@@ -2,16 +2,16 @@ import { useMemo, type ReactElement } from "react";
 
 import type { FileText } from "../../contract/workspace/folder-files-contract.ts";
 import { TruncationNote } from "../file-viewer-body.tsx";
-import { delimiterFor, parseDelimited } from "./preview-csv-parse.ts";
+import { delimiterFor, parseDelimited, type CsvTable } from "./preview-csv-parse.ts";
 import "./file-preview.css";
 
 const LIMITS = { maxRows: 500, maxColumns: 50 };
 const CELL_CHARS = 500;
 
-function limitNote(rows: number, moreRows: boolean, moreColumns: boolean): string | null {
+function limitNote(table: CsvTable): string | null {
   const parts = [
-    moreRows ? `showing the first ${rows.toLocaleString()} rows` : null,
-    moreColumns ? `showing the first ${LIMITS.maxColumns} columns` : null,
+    table.moreRows ? `showing the first ${table.rows.length.toLocaleString()} rows` : null,
+    table.moreColumns ? `showing the first ${LIMITS.maxColumns} columns` : null,
   ].filter((part) => part !== null);
 
   return parts.length === 0 ? null : `${parts.join(", ")}.`;
@@ -24,7 +24,7 @@ export function FileCsvView(props: { file: FileText }): ReactElement {
     [file.text, file.path],
   );
   const [head, ...body] = table.rows;
-  const note = limitNote(table.rows.length, table.moreRows, table.moreColumns);
+  const note = limitNote(table);
 
   if (head === undefined) {
     return <p className="panel-muted file-viewer-note">This file has no rows.</p>;

@@ -1,5 +1,7 @@
 import { paletteItem, type PaletteItem } from "../palette-item.ts";
 
+export type PanelAvailability = "open" | "closed" | "unavailable";
+
 export type PanelKeys = Partial<Record<"terminal" | "diff" | "preview" | "files", string>>;
 
 const TABS = [
@@ -10,7 +12,9 @@ const TABS = [
 ] as const;
 
 /* need an open chat, like the session panel */
-export function panelTabItems(chatOpen: boolean, keys: PanelKeys = {}): PaletteItem[] {
+export function panelTabItems(panel: PanelAvailability, keys: PanelKeys = {}): PaletteItem[] {
+  const chatOpen = panel !== "unavailable";
+
   return TABS.map(([tab, label, keywords]) =>
     paletteItem(
       `action:tab-${tab}`,
