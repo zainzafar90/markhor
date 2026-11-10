@@ -2,7 +2,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Manager};
 
-use crate::desktop_app::open_link;
+use crate::desktop_setup::open_link;
 use crate::shell::own::start_own;
 use crate::shell::state::Shell;
 use crate::window::actions::{new_window, wake_pages};

@@ -2,6 +2,10 @@
 #[path = "desktop-app.rs"]
 mod desktop_app;
 
+#[cfg(desktop)]
+#[path = "desktop-setup.rs"]
+mod desktop_setup;
+
 #[cfg(any(mobile, test))]
 #[path = "mobile/mobile-module.rs"]
 mod mobile;
