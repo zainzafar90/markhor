@@ -110,7 +110,9 @@ mod tests {
     use markhor_contract::ids::{EnvironmentId, ProjectId};
 
     fn load(dir: &std::path::Path) -> markhor_contract::project_file::ProjectFile {
-        load_project_file(EnvironmentId::new_v7(), ProjectId::new_v7(), dir).unwrap()
+        let root = std::fs::canonicalize(dir).unwrap();
+
+        load_project_file(EnvironmentId::new_v7(), ProjectId::new_v7(), &root).unwrap()
     }
 
     #[test]
