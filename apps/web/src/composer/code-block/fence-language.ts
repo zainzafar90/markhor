@@ -6,7 +6,7 @@ export type OpenFence = {
   language: string;
 };
 
-const OPEN = /^( {0,3})(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/;
+export const OPEN = /^( {0,3})(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/;
 const MAX_LANGUAGE = 32;
 
 export const FENCE_LANGUAGES: readonly string[] = [
@@ -59,7 +59,7 @@ export function fenceAtCaret(text: string, caret: number): OpenFence | null {
   return null;
 }
 
-function closes(line: string, marker: string): boolean {
+export function closes(line: string, marker: string): boolean {
   const bare = line.trim();
 
   return bare.length >= marker.length && bare === (marker[0] ?? "").repeat(bare.length);
