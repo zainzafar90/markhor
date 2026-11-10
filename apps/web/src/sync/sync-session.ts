@@ -4,16 +4,12 @@ import type { EnvironmentInfo } from "../contract/workspace/environment-info-con
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { ConnectionState, StopStream } from "../api/stream-state.ts";
-import {
-  createTranscriptStore,
-  type TranscriptStore,
-} from "../transcript/store/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { cloneProgress } from "../projects/clone/clone-progress.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
 import { acpStatusMoved } from "./sync-acp-status.ts";
 import { belongsToJournal, routeEvent, type EventHooks } from "./sync-event-route.ts";
-import { touchWarm } from "./warm-chats.ts";
+import { createChatStores } from "./sync-chat-stores.ts";
 
 export type SyncConnection = ConnectionState | "connecting";
 
@@ -35,9 +31,8 @@ export type SyncSession = ReturnType<typeof createSyncSession>;
 
 export function createSyncSession(options: SyncOptions) {
   const { api } = options;
-  const stores = new Map<string, TranscriptStore>();
-  let recent: string[] = [];
-  const held = new Map<string, number>();
+  const chats = createChatStores(options);
+  const stores = chats.stores;
   const listeners = new Set<() => void>();
   let snapshot: SyncSnapshot = { connection: "connecting", retryAt: null, environment: null };
   let stopStream: StopStream | null = null;
@@ -159,32 +154,6 @@ export function createSyncSession(options: SyncOptions) {
     });
   }
 
-  function warm(conversationId: string): [TranscriptStore, Promise<void>] {
-    const touched = touchWarm(recent, conversationId, held);
-    let store = stores.get(conversationId);
-    let loading = Promise.resolve();
-
-    recent = touched.recent;
-
-    for (const evicted of touched.evicted) {
-      stores.get(evicted)?.dispose();
-      stores.delete(evicted);
-    }
-
-    if (!store) {
-      store = createTranscriptStore(conversationId, {
-        getBlocks: api.getBlocks,
-        onUnauthorized: options.onUnauthorized,
-        snapshots: options.snapshots,
-        onNewestPage: options.onNewestPage,
-      });
-      stores.set(conversationId, store);
-      loading = store.load();
-    }
-
-    return [store, loading];
-  }
-
   return {
     connect,
     refreshEnvironment,
@@ -193,38 +162,13 @@ export function createSyncSession(options: SyncOptions) {
       closed = true;
       halt();
       liveOutput.reset();
-      stores.forEach((store) => store.dispose());
-      stores.clear();
-      recent = [];
+      chats.dispose();
     },
     snapshot: () => snapshot,
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    /* opens a chat; loads it unless warm */
-    view(conversationId: string): TranscriptStore {
-      return warm(conversationId)[0];
-    },
-    /* mounted chats stay warm until released */
-    hold(conversationId: string): () => void {
-      held.set(conversationId, (held.get(conversationId) ?? 0) + 1);
-
-      return () => {
-        const count = (held.get(conversationId) ?? 1) - 1;
-
-        if (count > 0) {
-          held.set(conversationId, count);
-        } else {
-          held.delete(conversationId);
-        }
-      };
-    },
-    preload: (conversationId: string): Promise<void> => warm(conversationId)[1],
-    reload(conversationId: string): void {
-      void stores.get(conversationId)?.load();
-    },
-    warmIds: (): readonly string[] => recent,
-    peek: (conversationId: string): TranscriptStore | undefined => stores.get(conversationId),
+    ...chats.api,
   };
 }
