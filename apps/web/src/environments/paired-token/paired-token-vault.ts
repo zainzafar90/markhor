@@ -79,7 +79,7 @@ export async function hydratePairedTokens(pairings: readonly Pairing[]): Promise
   const vault = active;
 
   for (const { url, token } of pairings) {
-    if (vault === null || token !== "" || held.has(url)) {
+    if (vault === null || token !== "") {
       continue;
     }
 
