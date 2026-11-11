@@ -59,7 +59,7 @@
 }
 
 .conversation-row:hover {
-  background: color-mix(in srgb, var(--text) 5%, var(--bg-subtle));
+  background: color-mix(in srgb, var(--text) 5%, var(--card-fill));
 }
 
 .sidebar-action:hover,
@@ -106,7 +106,7 @@
   padding: var(--deck-card-pad) var(--space-3);
   border: var(--hairline) solid transparent;
   border-radius: var(--radius-card);
-  background: var(--bg-subtle);
+  background: var(--card-fill);
   color: var(--text);
   font-size: calc(13.5px * var(--ui-scale, 1));
   font-weight: 500;
