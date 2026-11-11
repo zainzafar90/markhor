@@ -11,6 +11,20 @@ const toBottom = async (page) => {
   await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; }));
 };
 
+const devicesTop = async (page) => {
+  await page.waitForTimeout(800);
+  await page.getByText(/^Devices paired/).first().evaluate((el) => {
+    /* short page: pad the scroller so the header can reach the top */
+    let box = el.parentElement;
+    while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
+    const pad = document.createElement("div");
+    pad.style.height = "900px";
+    (box ?? document.body).appendChild(pad);
+    el.scrollIntoView({ block: "start" });
+    (box ?? document.body).scrollTop -= 24;
+  });
+};
+
 export const PAGE_STEPS = [
   ...SECTIONS.map((id) => ({ name: `settings-${id}`, query: `${MOCK}&view=settings&section=${id}`, run: nothing })),
   {
@@ -22,7 +36,15 @@ export const PAGE_STEPS = [
     },
   },
   { name: "settings-servers-bottom", query: `${MOCK}&view=settings&section=servers`, run: toBottom },
-  { name: "settings-devices-guest", query: `${MOCK}&view=settings&section=servers&devices=guest`, run: toBottom },
+  { name: "settings-devices-guest", query: `${MOCK}&view=settings&section=servers&devices=guest`, run: devicesTop },
+  {
+    name: "settings-shortcuts-capture",
+    query: `${MOCK}&view=settings&section=shortcuts`,
+    run: async (page) => {
+      await page.locator(".shortcut-chip").first().click();
+      await page.waitForTimeout(300);
+    },
+  },
   /* the desktop bridge is faked so the loaded rows show */
   { name: "settings-desktop", query: `${MOCK}&view=settings&section=desktop`, init: FAKE_DESKTOP, run: nothing },
   /* desktop always lists the nav; the bare index only exists at phone width */

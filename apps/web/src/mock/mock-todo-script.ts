@@ -57,5 +57,8 @@ export function todoSteps(text: string): [EventBody[], EventBody[], EventBody[]]
     : STEPS;
   const third = Math.max(1, Math.floor(texts.length / 3));
 
-  return [snapshot(texts, 0, 1), snapshot(texts, third, 2), snapshot(texts, texts.length - 1, 3)];
+  /* "/todo-done" finishes every step */
+  const last = text.includes("/todo-done") ? texts.length : texts.length - 1;
+
+  return [snapshot(texts, 0, 1), snapshot(texts, third, 2), snapshot(texts, last, 3)];
 }

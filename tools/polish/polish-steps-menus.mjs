@@ -1,4 +1,4 @@
-import { MOCK, pickChat, headerMore, viaPalette } from "./polish-actions.mjs";
+import { MOCK, PARK, pickChat, headerMore, viaPalette } from "./polish-actions.mjs";
 
 const IDLE = "Model picker polish";
 
@@ -65,6 +65,17 @@ export const MENU_STEPS = [
   menuItem("dialog-share", /Share/),
   menuItem("dialog-move-to", /Move to/),
   {
+    /* a chat whose repo exists on the target, so Move is enabled */
+    name: "dialog-move-to-ready",
+    query: MOCK,
+    run: async (page) => {
+      await pickChat(page, "Fix the parser");
+      await headerMore(page).click();
+      await page.getByRole("button", { name: /Move to/ }).first().click();
+      await page.waitForTimeout(900);
+    },
+  },
+  {
     name: "dialog-rename",
     query: MOCK,
     run: async (page) => { await pickChat(page, IDLE); await page.locator("header").getByText(IDLE).first().dblclick(); },
@@ -85,12 +96,24 @@ export const MENU_STEPS = [
   {
     name: "card-actions-menu",
     query: MOCK,
-    run: async (page) => { await page.getByRole("button", { name: /^Actions for Model picker/ }).click(); },
+    run: async (page) => {
+      const card = page.getByRole("button", { name: /^Model picker polish/ }).first();
+
+      /* the trigger shows on card hover; keep both in view */
+      await card.hover();
+      await page.getByRole("button", { name: /^Actions for Model picker/ }).click();
+    },
+    keepMouse: true,
   },
-  ...["Pull requests", "Archived chats", "Usage and limits", "Scheduled tasks", "Agent CLIs", "Servers and devices", "Worktrees"].map((label) => ({
+  ...["Pull requests", "Archived chats", "Agent CLIs", "Servers and devices", "Worktrees"].map((label) => ({
     name: `view-${label.toLowerCase().replaceAll(" ", "-")}`,
     query: MOCK,
-    run: async (page) => { await pickChat(page, IDLE); await viaPalette(page, label); },
+    keepMouse: true,
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await viaPalette(page, label);
+      await page.mouse.move(...PARK);
+    },
   })),
   {
     name: "theme-picker-palette",
@@ -98,9 +121,11 @@ export const MENU_STEPS = [
     run: async (page) => {
       await page.getByRole("button", { name: "Search", exact: true }).click();
       await page.getByRole("dialog").getByRole("combobox").first().fill("Change theme");
-      await page.getByRole("option", { name: /Change theme/ }).first().click();
+      await page.keyboard.press("Enter");
+      await page.mouse.move(...PARK);
       await page.waitForTimeout(800);
     },
+    keepMouse: true,
   },
   {
     name: "theme-picker-dialog",
