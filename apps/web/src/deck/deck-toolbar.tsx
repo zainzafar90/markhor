@@ -44,7 +44,7 @@ export function DeckToolbar(props: {
   const newChat = useShortcutHint("chat.new");
 
   return (
-    <header className="deck-header">
+    <header className="deck-header" data-menu-bar>
       <div className="deck-pills" role="group" aria-label="Deck view">
         <Pill
           label="Deck"

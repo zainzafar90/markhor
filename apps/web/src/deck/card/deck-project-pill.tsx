@@ -45,6 +45,7 @@ export function DeckFilterButton(props: {
 }): ReactElement | null {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement | null>(null);
   const actions = useSidebarActions();
 
   if (props.options.length === 0) {
@@ -80,7 +81,11 @@ export function DeckFilterButton(props: {
         }
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          /* menu spans the sidebar, not past its edge */
+          bar.current = anchor.current?.closest("[data-menu-bar]") ?? anchor.current;
+          setOpen(true);
+        }}
       >
         <DeckFilterIcon />
       </button>
@@ -88,7 +93,7 @@ export function DeckFilterButton(props: {
         <Menu
           label="Filter by project"
           items={withMenuIcons(items)}
-          anchor={anchor}
+          anchor={bar}
           align="start"
           onClose={() => setOpen(false)}
         />
