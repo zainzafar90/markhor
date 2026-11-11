@@ -129,6 +129,7 @@ impl Adapter for CodexAdapter {
 
         Ok(TurnHandle {
             steers: steers_tx,
+            stops: None,
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,

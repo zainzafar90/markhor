@@ -123,6 +123,7 @@ impl Adapter for FakeAdapter {
 
         Ok(TurnHandle {
             steers,
+            stops: None,
             events: receiver,
             interrupt,
             decisions,

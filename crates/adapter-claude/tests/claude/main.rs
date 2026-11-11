@@ -70,6 +70,8 @@ mod steer_boundary;
 mod steer_decline;
 #[path = "steer-refused.rs"]
 mod steer_refused;
+#[path = "stop-task.rs"]
+mod stop_task;
 #[path = "claude-subagents.rs"]
 mod subagents;
 #[path = "t3-wire.rs"]

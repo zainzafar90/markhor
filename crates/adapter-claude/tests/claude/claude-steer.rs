@@ -74,11 +74,11 @@ fn is_text(event: &AdapterEvent) -> bool {
     matches!(event, AdapterEvent::TextDelta(_))
 }
 
-fn is_tool(event: &AdapterEvent) -> bool {
+pub fn is_tool(event: &AdapterEvent) -> bool {
     matches!(event, AdapterEvent::ToolCall { .. })
 }
 
-fn completed() -> AdapterEvent {
+pub fn completed() -> AdapterEvent {
     AdapterEvent::Ended {
         status: TurnEndStatus::Completed,
         error: None,

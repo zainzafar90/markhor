@@ -60,6 +60,7 @@ pub struct Driver {
     /* the live mode may now differ from launch */
     pub plan_switched: bool,
     pub steering: crate::steer_ledger::SteerLedger,
+    pub stops: crate::steer_inbox::StopInbox,
     last_output: Instant,
     /* top-level tool_use ids awaiting results */
     open_tools: std::collections::HashSet<String>,
@@ -110,6 +111,7 @@ impl Driver {
             settings_requests: Vec::new(),
             plan_switched: false,
             steering: Default::default(),
+            stops: Default::default(),
             last_output: now,
             open_tools: Default::default(),
             agent_calls: Default::default(),
@@ -169,6 +171,7 @@ impl Driver {
                         }
                     }
                 },
+                task = self.stops.next() => self.on_stop_task(task),
                 _ = Escalation::ready(escalation, group), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return self.held_or(Outcome::NoResult(Some(self.watchdog_reason()))).await;

@@ -11,6 +11,10 @@ export type SubagentFacts = {
   summary?: string;
   /* tool names in order, newest 50 kept */
   steps: readonly string[];
+  /* what a stop names */
+  task_id?: string;
+  /* the live adapter can stop it alone */
+  can_stop?: boolean;
 };
 
 function readSteps(facts: Reader): string[] {
@@ -32,7 +36,7 @@ export function readSubagentFacts(value: unknown, path: string): SubagentFacts {
     value,
     path,
     ["status"],
-    ["tool_uses", "total_tokens", "summary", "steps"],
+    ["tool_uses", "total_tokens", "summary", "steps", "task_id", "can_stop"],
   );
   const summary = facts.raw("summary") === undefined ? null : facts.nullableStr("summary");
 
@@ -42,5 +46,7 @@ export function readSubagentFacts(value: unknown, path: string): SubagentFacts {
     total_tokens: facts.raw("total_tokens") === undefined ? 0 : facts.uint("total_tokens"),
     ...(summary === null ? {} : { summary }),
     steps: readSteps(facts),
+    ...(facts.raw("task_id") === undefined ? {} : { task_id: facts.str("task_id") }),
+    ...(facts.raw("can_stop") === undefined ? {} : { can_stop: facts.bool("can_stop") }),
   };
 }

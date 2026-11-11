@@ -8,15 +8,25 @@ pub type Ready = (String, SubagentFacts);
 /* writes on new step or status change */
 #[derive(Default)]
 pub struct SubagentHold {
+    /* the live adapter can stop one alone */
+    can_stop: bool,
     known: HashMap<String, SubagentFacts>,
 }
 
 impl SubagentHold {
+    pub fn new(can_stop: bool) -> Self {
+        Self {
+            can_stop,
+            known: HashMap::new(),
+        }
+    }
+
     pub fn push(&mut self, update: &SubagentUpdate) -> Option<Ready> {
         if update.tool_id.is_empty() {
             return None;
         }
 
+        let can_stop = self.can_stop;
         let facts = match self.known.get_mut(&update.tool_id) {
             Some(facts) => {
                 let (steps, status) = (facts.steps.clone(), facts.status);
@@ -32,7 +42,10 @@ impl SubagentHold {
             None => self
                 .known
                 .entry(update.tool_id.clone())
-                .or_insert_with(|| SubagentFacts::started(update)),
+                .or_insert_with(|| SubagentFacts {
+                    can_stop,
+                    ..SubagentFacts::started(update)
+                }),
         };
 
         Some((update.tool_id.clone(), facts.clone()))
@@ -55,6 +68,19 @@ mod tests {
             tool_uses: uses,
             total_tokens: 1,
         }
+    }
+
+    #[test]
+    fn facts_carry_the_task_and_the_stop_capability() {
+        let first = SubagentHold::new(true).push(&running("Read", 1)).unwrap().1;
+        let other = SubagentHold::new(false)
+            .push(&running("Read", 1))
+            .unwrap()
+            .1;
+
+        assert_eq!(first.task_id.as_deref(), Some("a1"));
+        assert!(first.can_stop);
+        assert!(!other.can_stop);
     }
 
     #[test]

@@ -56,7 +56,9 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
         )}
         <span className="tool-chevron" aria-hidden="true" />
       </button>
-      {subagent !== undefined && <SubagentProgress facts={subagent} blockId={block.block_id} />}
+      {subagent !== undefined && (
+        <SubagentProgress facts={subagent} blockId={block.block_id} runId={block.run_id} />
+      )}
       {live && <ToolLiveTail runId={block.run_id} toolId={block.tool_id} />}
       {open && <ToolDetail block={block} />}
     </div>

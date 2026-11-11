@@ -13,7 +13,7 @@ use crate::ending::TurnEnd;
 use crate::parked_agent::ParkedClaude;
 use crate::process_owner::{ProcessOwner, owned_restart, owned_start};
 use crate::session_lost::{Respawn, lost_session};
-use crate::steer_inbox::SteerInbox;
+use crate::steer_inbox::{SteerInbox, StopInbox};
 use crate::turn_input::TurnInput;
 
 #[path = "turn-drive.rs"]
@@ -33,6 +33,7 @@ pub struct TurnSetup {
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub answers: mpsc::Receiver<QuestionAnswer>,
+    pub stops: mpsc::Receiver<String>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub respawn: Respawn,
@@ -62,6 +63,7 @@ pub async fn run_turn(setup: TurnSetup) {
         interrupt,
         decisions,
         answers,
+        stops,
         shutdown,
         timeouts,
         respawn,
@@ -77,6 +79,7 @@ pub async fn run_turn(setup: TurnSetup) {
     let mut inbox = SteerInbox::default();
 
     inbox.listen(steers);
+    let mut stops = StopInbox::listen(stops);
 
     if let (Agent::Cold { .. }, Some(owner)) = (&agent, &start_owner)
         && let Err(error) = owned_start(owner, request.run_id, &agent).await
@@ -106,7 +109,7 @@ pub async fn run_turn(setup: TurnSetup) {
             Err(end) => return send_end(&events, Some(end)).await,
         };
 
-        let prompt = (&content, inbox);
+        let prompt = (&content, inbox, stops);
 
         let (driver, outcome) = drive_prompt(
             &request,
@@ -139,6 +142,7 @@ pub async fn run_turn(setup: TurnSetup) {
 
         may_restart = false;
         inbox = driver.steering.inbox;
+        stops = driver.stops;
 
         let carried_mcp = driver.carry.mcp.clone();
 

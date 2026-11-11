@@ -78,7 +78,7 @@ pub async fn pump_events(
         lost_resume: false,
         exits: HashMap::new(),
         told_commands: None,
-        subagents: SubagentHold::default(),
+        subagents: SubagentHold::new(handle.stops.is_some()),
         mask: mask::AgentMask::new(known.with_known(scope.conversation_id, hidden)),
     };
 

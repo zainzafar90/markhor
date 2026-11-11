@@ -1,5 +1,6 @@
 use tokio::time::Instant;
 
+use super::background::log_refused_stop;
 use super::fence::switches_plan;
 use super::{Driver, Outcome};
 use crate::parked_observe::track;
@@ -37,6 +38,8 @@ impl Driver {
         if let Frame::ControlRequest(control) = frame {
             return self.on_control_request(control).await;
         }
+
+        log_refused_stop(&frame);
 
         if let Some(outcome) = self.refused_settings(&frame) {
             return Some(outcome);

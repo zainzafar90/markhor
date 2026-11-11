@@ -17,6 +17,12 @@ pub struct SubagentFacts {
     /* tool names in order, newest 50 kept */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<String>,
+    /* what a stop names */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /* the live adapter can stop this one alone */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub can_stop: bool,
 }
 
 impl SubagentFacts {
@@ -27,6 +33,8 @@ impl SubagentFacts {
             total_tokens: 0,
             summary: None,
             steps: Vec::new(),
+            task_id: Some(update.task_id.clone()).filter(|id| !id.is_empty()),
+            can_stop: false,
         };
 
         facts.apply(update);

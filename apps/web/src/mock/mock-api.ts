@@ -36,6 +36,7 @@ import { defaultDevices, mockDevicesApi, type MockDevicesOptions } from "./mock-
 import { mockTailnetApi } from "../tailnet/tailnet-mock.ts";
 import { mockUpdateApi } from "./mock-update.ts";
 import { mockWarmApi } from "./mock-warm.ts";
+import { mockSubagentStopApi } from "./subagent/mock-subagent-stop.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 import { mockWorktreeApi } from "./workspace/mock-worktree-api.ts";
 
@@ -96,6 +97,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write, server.createConversation),
     ...mockWarmApi(server.journal, read, write),
+    ...mockSubagentStopApi(),
     ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockUpdateApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockTailnetApi(read, write),
