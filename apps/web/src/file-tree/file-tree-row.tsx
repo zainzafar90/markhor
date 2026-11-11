@@ -1,6 +1,6 @@
 import { useRef, type ReactElement } from "react";
 
-import { CaretIcon } from "../art/icon.tsx";
+import { CaretIcon, FileIcon, FolderIcon } from "../art/icon.tsx";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
 import { useLongPress } from "../ui/use-long-press.ts";
 import type { TreeNode } from "./file-tree-build.ts";
@@ -74,6 +74,9 @@ export function FileTreeRow(props: RowProps): ReactElement {
     >
       <span className="file-tree-chevron" aria-hidden="true" data-open={props.open}>
         {node.kind === "dir" && <CaretIcon size={11} />}
+      </span>
+      <span className="file-tree-icon" aria-hidden="true">
+        {node.kind === "dir" ? <FolderIcon size={14} /> : <FileIcon size={14} />}
       </span>
       <span className="file-tree-name" title={node.path}>
         <span className="file-tree-name-head">{name.head}</span>

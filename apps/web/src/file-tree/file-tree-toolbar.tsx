@@ -2,6 +2,8 @@ import type { KeyboardEvent, ReactElement } from "react";
 
 import { FolderIcon } from "../art/icon.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
+import { IconButton } from "../ui/icon-button.tsx";
+import { PlusIcon } from "../ui/icons.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import { FILTER_LIMIT, MAX_QUERY, type FilterResult } from "./file-tree-filter.ts";
 import type { TreeRoot } from "./file-tree-roots.ts";
@@ -71,15 +73,13 @@ export function FileTreeToolbar(props: {
           onKeyDown={onKeyDown}
         />
         {props.newFile && (
-          <button
-            type="button"
-            className="button small quiet"
+          <IconButton
+            label={props.newFile.enabled ? "New file" : "New file (file edits are off)"}
             disabled={!props.newFile.enabled}
-            title={props.newFile.enabled ? undefined : "File edits are off"}
             onClick={props.newFile.onClick}
           >
-            New file
-          </button>
+            <PlusIcon />
+          </IconButton>
         )}
       </div>
       {props.filter && (
