@@ -95,6 +95,8 @@ pub mod ids;
 pub mod live_output;
 #[path = "mcp-server-state.rs"]
 pub mod mcp_server_state;
+#[path = "media-link.rs"]
+pub mod media_link;
 #[path = "model-favourites.rs"]
 pub mod model_favourites;
 #[path = "model-list.rs"]

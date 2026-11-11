@@ -40,6 +40,8 @@ pub mod favourite_routes;
 pub mod file_image_routes;
 #[path = "workspace/file-listing-view.rs"]
 pub mod file_listing_view;
+#[path = "workspace/file-media-link-routes.rs"]
+pub mod file_media_link_routes;
 #[path = "workspace/file-media-routes.rs"]
 pub mod file_media_routes;
 #[path = "workspace/file-name-routes.rs"]

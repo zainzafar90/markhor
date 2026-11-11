@@ -80,7 +80,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
-    let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let local_only = !config.terminal.public_bind;
 
@@ -126,6 +125,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         files: FileCache::default(),
         file_edits: load_file_edits(&config.data_dir)?,
         file_writers: Default::default(),
+        media_links: Default::default(),
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
         terminals: terminals.clone(),
@@ -178,7 +178,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     Ok(RunningServer {
         addr: listeners.addr,
-        token: revealed,
+        token: app.token.reveal().to_owned(),
         shutdown,
         active_runs,
         warm: warm.clone(),

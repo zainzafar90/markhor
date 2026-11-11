@@ -28,7 +28,6 @@ use crate::http::import_routes::{
 };
 use crate::http::marks_routes::post_marks;
 use crate::http::mcp_login_routes::post_mcp_authenticate;
-use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
     get_browse, get_project_file, get_project_icon, get_projects, post_project, post_project_clone,
     post_project_open, post_project_remove, post_project_update,
@@ -39,7 +38,7 @@ use crate::http::read_routes::{
     get_blob, get_block, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::recovery_routes::{post_abandon, post_send_again};
-use crate::http::router_features::feature_router;
+use crate::http::router_features::{feature_router, open_router};
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -64,9 +63,7 @@ use crate::server_app::App;
 pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[HeaderValue]) -> Router {
     let env = app.environment_id();
 
-    let open = Router::new()
-        .route("/pair", post(post_pair))
-        .with_state(app.clone());
+    let open = open_router(app.clone());
 
     let api = Router::new()
         .route("/environment", get(get_environment))
