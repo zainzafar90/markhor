@@ -1,5 +1,6 @@
 import { Suspense, type ReactElement } from "react";
 
+import { AgentMark } from "../../art/agent-mark.tsx";
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
 import { ReadAloudButton } from "../store/block-row-lazy.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
@@ -54,6 +55,7 @@ export function TurnEnd(props: { store: TranscriptStore; runId: string | null })
     <>
       {runId !== null && (
         <p className="run-status run-worked">
+          <AgentMark state="done" />
           <Suspense fallback={null}>
             <ReadAloudButton store={store} runId={runId} />
           </Suspense>

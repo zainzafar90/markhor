@@ -2,6 +2,7 @@ import { memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "reac
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { isRecoveredText } from "../../contract/run/block-ids.ts";
+import { AgentMark } from "../../art/agent-mark.tsx";
 import { LimitEnd } from "../../accounts/limit-end.tsx";
 import { CompactionDivider } from "../../context/compaction-divider.tsx";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
@@ -75,6 +76,7 @@ function RunStatus(props: {
   if (status === "completed") {
     return (
       <p className="run-status run-worked">
+        <AgentMark state="done" />
         {timing !== null && timing.endedAt !== null && (
           <>Worked for {formatElapsed(timing.endedAt - timing.startedAt)}</>
         )}
@@ -90,6 +92,7 @@ function RunStatus(props: {
   return (
     <>
       <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
+        {status === "failed" && <AgentMark state="failed" />}
         {runEndLabel(props.block)}
         {error && <span className="run-error">: {withoutSecrets(error)}</span>}
       </p>
