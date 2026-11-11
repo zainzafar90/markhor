@@ -1,0 +1,79 @@
+import { MOCK, pickChat, headerMore, viaPalette } from "./polish-actions.mjs";
+
+const IDLE = "Model picker polish";
+
+/* each step opens one thing on the idle chat */
+const click = (name, role, label, extra = async () => {}) => ({
+  name,
+  query: MOCK,
+  run: async (page) => {
+    await pickChat(page, IDLE);
+    await page.getByRole(role, label).first().click();
+    await extra(page);
+  },
+});
+const menuItem = (name, text) => ({
+  name,
+  query: MOCK,
+  run: async (page) => {
+    await pickChat(page, IDLE);
+    await headerMore(page).click();
+    await page.getByRole("button", { name: text }).first().click();
+    await page.waitForTimeout(700);
+  },
+});
+
+export const MENU_STEPS = [
+  click("filter-menu", "button", { name: "Filter by project" }),
+  { name: "search-palette", query: MOCK, run: (page) => page.getByRole("button", { name: "Search", exact: true }).click() },
+  {
+    name: "search-palette-typed",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "Search", exact: true }).click();
+      await page.getByRole("combobox").first().fill("retry");
+      await page.waitForTimeout(500);
+    },
+  },
+  click("model-picker", "button", { name: /Change model/ }),
+  click("permissions-menu", "button", { name: /Change permissions/ }),
+  click("composer-more-menu", "button", { name: "More composer options" }),
+  click("attach", "button", { name: "Attach files or images" }),
+  click("branch-menu", "button", { name: /Branch actions/ }),
+  click("project-settings", "button", { name: /Project settings for/ }),
+  click("usage-popover", "button", { name: /^Usage:/ }),
+  click("settings-button-hover", "button", { name: "Settings" }),
+  {
+    name: "header-more-menu",
+    query: MOCK,
+    run: async (page) => { await pickChat(page, IDLE); await headerMore(page).click(); },
+  },
+  menuItem("dialog-share", /Share/),
+  menuItem("dialog-move-to", /Move to/),
+  {
+    name: "dialog-rename",
+    query: MOCK,
+    run: async (page) => { await pickChat(page, IDLE); await page.locator("header").getByText(IDLE).first().dblclick(); },
+  },
+  click("dialog-commit", "button", { name: "Commit", exact: true }),
+  {
+    name: "machines-popover",
+    query: MOCK,
+    run: async (page) => { await pickChat(page, IDLE); await page.mouse.click(23, 877); },
+  },
+  {
+    name: "servers-popover",
+    query: MOCK,
+    run: async (page) => { await pickChat(page, IDLE); await page.mouse.click(51, 877); },
+  },
+  {
+    name: "card-actions-menu",
+    query: MOCK,
+    run: async (page) => { await page.getByRole("button", { name: /^Actions for Model picker/ }).click(); },
+  },
+  ...["Pull requests", "Archived chats", "Usage and limits", "Scheduled tasks", "Agent CLIs", "Servers and devices", "Worktrees", "Change theme"].map((label) => ({
+    name: `view-${label.toLowerCase().replaceAll(" ", "-")}`,
+    query: MOCK,
+    run: async (page) => { await pickChat(page, IDLE); await viaPalette(page, label); },
+  })),
+];
