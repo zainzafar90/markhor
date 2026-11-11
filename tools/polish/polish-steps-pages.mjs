@@ -26,7 +26,13 @@ const devicesTop = async (page) => {
 };
 
 export const PAGE_STEPS = [
-  ...SECTIONS.map((id) => ({ name: `settings-${id}`, query: `${MOCK}&view=settings&section=${id}`, run: nothing })),
+  ...SECTIONS.map((id) => ({
+    name: `settings-${id}`,
+    query: `${MOCK}&view=settings&section=${id}`,
+    run: nothing,
+    /* a named light theme puts a ring on its orb */
+    saved: id === "appearance" ? { light: "named:catppuccin-latte" } : undefined,
+  })),
   {
     name: "settings-agents-details",
     query: `${MOCK}&view=settings&section=agents`,

@@ -53,13 +53,13 @@ export async function launch() {
   }
 }
 
-export async function themedContext(browser, theme) {
+export async function themedContext(browser, theme, saved) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
   });
 
-  await context.addInitScript((value) => localStorage.setItem("markhor.theme", value), THEMES[theme]);
+  await context.addInitScript((value) => localStorage.setItem("markhor.theme", value), saved ?? THEMES[theme]);
   return context;
 }
 

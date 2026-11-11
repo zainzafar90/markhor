@@ -17,7 +17,7 @@ const STEP_LIMIT_MS = 40_000;
 
 async function capture(browser, step, theme, out) {
   /* fresh context per step, no leaked state */
-  const context = await themedContext(browser, theme);
+  const context = await themedContext(browser, theme, step.saved?.[theme]);
   if (step.init) await context.addInitScript(step.init.fn, step.init.arg);
   const page = await openPage(context, step.query);
 

@@ -24,8 +24,7 @@ export function DesktopSection(): ReactElement {
         title="Focus shortcut"
         note={
           <>
-            Works from any app. Use a modifier, such as <Keycaps token="CmdOrCtrl+Shift+K" />. Leave
-            empty for none.
+            Works from any app. Needs a modifier, like <Keycaps token="CmdOrCtrl+Shift+K" />.
           </>
         }
       >
