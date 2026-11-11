@@ -10,8 +10,9 @@ import { useDiffViewed } from "./diff-view/viewed/use-diff-viewed.ts";
 export function DiffFiles(props: {
   conversationId: string;
   files: readonly DiffFile[];
+  revision: number;
 }): ReactElement {
-  const viewed = useDiffViewed(props.conversationId, props.files);
+  const viewed = useDiffViewed(props.conversationId, props.files, props.revision);
 
   return (
     <DiffFileList

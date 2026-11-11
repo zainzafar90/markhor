@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { DiffFile } from "../../../contract/git/git-contract.ts";
-import { currentMarks, diffViewedKey, fileMark } from "./diff-viewed.ts";
+import { currentMarks, diffViewedKey, fileMark, sessionAt } from "./diff-viewed.ts";
 
 function file(path: string, text: string): DiffFile {
   return {
@@ -35,4 +35,13 @@ test("non-text files get no persistent mark", () => {
 
 test("key is per conversation and apart from the PR key", () => {
   assert.equal(diffViewedKey("c1"), "markhor.diff-viewed.c1");
+});
+
+test("temporary marks reset when a fetch lands new data", () => {
+  const bin = { ...file("a.png", ""), patch: { kind: "binary" } } as DiffFile;
+  const state = { revision: 1, marks: new Set([bin]) };
+
+  assert.equal(sessionAt(state, 1), state);
+  assert.equal(sessionAt(state, 2).marks.size, 0);
+  assert.equal(sessionAt(state, 2).revision, 2);
 });

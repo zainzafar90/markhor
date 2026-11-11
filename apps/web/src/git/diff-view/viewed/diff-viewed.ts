@@ -30,3 +30,10 @@ export function currentMarks(marks: ReadonlySet<string>, files: readonly DiffFil
 
   return new Set([...marks].filter((mark) => live.has(mark)));
 }
+
+export type SessionMarks = { revision: number; marks: ReadonlySet<DiffFile> };
+
+/* binary marks last one fetch revision */
+export function sessionAt(state: SessionMarks, revision: number): SessionMarks {
+  return state.revision === revision ? state : { revision, marks: new Set() };
+}

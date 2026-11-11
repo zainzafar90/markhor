@@ -8,12 +8,29 @@ import {
   serializeViewed,
   withViewed,
 } from "../../../pull-requests/review/viewed/pr-viewed.ts";
-import { currentMarks, diffViewedKey, fileMark } from "./diff-viewed.ts";
+import {
+  currentMarks,
+  diffViewedKey,
+  fileMark,
+  sessionAt,
+  type SessionMarks,
+} from "./diff-viewed.ts";
 
-export function useDiffViewed(conversationId: string, files: readonly DiffFile[]) {
+export function useDiffViewed(
+  conversationId: string,
+  files: readonly DiffFile[],
+  revision: number,
+) {
   const key = diffViewedKey(conversationId);
   const [stored, setStored] = useState(() => parseViewed(readKey(deviceStorage(), key), ""));
-  const [session, setSession] = useState<ReadonlySet<DiffFile>>(new Set());
+  const [held, setHeld] = useState<SessionMarks>({ revision, marks: new Set() });
+  const current = sessionAt(held, revision);
+  const session = current.marks;
+
+  if (current !== held) {
+    setHeld(current);
+  }
+
   const isViewed = (file: DiffFile) => {
     const id = fileMark(file);
 
@@ -24,8 +41,9 @@ export function useDiffViewed(conversationId: string, files: readonly DiffFile[]
     const id = fileMark(file);
 
     if (id === null) {
-      /* object identity ends on refetch */
-      setSession((prev) => new Set(on ? [...prev, file] : [...prev].filter((f) => f !== file)));
+      const marks = new Set([...session].filter((f) => f !== file));
+
+      setHeld({ revision, marks: on ? marks.add(file) : marks });
 
       return;
     }
