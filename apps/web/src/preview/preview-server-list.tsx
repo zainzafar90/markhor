@@ -28,8 +28,11 @@ export function PreviewServerList(props: {
               className="preview-server-row"
               onClick={() => props.onOpen(server.port)}
             >
-              <span className="preview-server-name">{server.label}</span>
-              <span className="preview-server-address">{`localhost:${server.port}`}</span>
+              <span className="preview-server-dot" aria-hidden="true" />
+              <span className="preview-server-text">
+                <span className="preview-server-name">{server.label}</span>
+                <span className="preview-server-address">{`localhost:${server.port}`}</span>
+              </span>
             </button>
           </li>
         ))}
