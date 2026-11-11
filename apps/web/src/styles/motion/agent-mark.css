@@ -15,11 +15,29 @@
   transform-origin: 50% 85%;
 }
 
-.run-status .agent-mark {
+.agent-mark[hidden] {
+  display: none;
+}
+
+/* zero-width slot: appearing never moves the line */
+.agent-mark[data-trail] {
   --agent-mark-size: 14px;
 
-  margin-right: var(--space-2);
+  position: relative;
+  width: 0;
   vertical-align: -2px;
+}
+
+.turn-fold .agent-mark[data-trail] {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.agent-mark[data-trail] svg {
+  position: absolute;
+  top: 0;
+  left: var(--space-2);
+  width: var(--agent-mark-size);
+  height: var(--agent-mark-size);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -33,6 +51,12 @@
 
   .agent-mark[data-state="failed"] {
     animation: agent-mark-shake var(--agent-mark-shake-time) ease-out 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-mark[data-trail] {
+    display: none;
   }
 }
 

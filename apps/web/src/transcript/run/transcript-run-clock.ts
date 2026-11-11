@@ -9,15 +9,23 @@ export type RunClock = {
   model(): string | null;
   track(event: MarkhorEvent): void;
   seed(run: ActiveRun): void;
+  reaction(runId: string): RunReaction | null;
+  reacted(runId: string): void;
 };
+
+/* set only when a run ends live, never on replay */
+export type RunReaction = "done" | "failed";
 
 export function createRunClock(): RunClock {
   const timings = new Map<string, RunTiming>();
+  const reactions = new Map<string, RunReaction>();
   let model: string | null = null;
 
   return {
     timing: (runId) => timings.get(runId) ?? null,
     model: () => model,
+    reaction: (runId) => reactions.get(runId) ?? null,
+    reacted: (runId) => void reactions.delete(runId),
     seed(run) {
       const at = Date.parse(run.started_at);
 
@@ -36,6 +44,10 @@ export function createRunClock(): RunClock {
         timings.set(event.run_id, { startedAt: at, endedAt: null });
         model = event.data.model;
         return;
+      }
+
+      if (event.type === "run.ended" && event.data.status !== "interrupted") {
+        reactions.set(event.run_id, event.data.status === "completed" ? "done" : "failed");
       }
 
       const started = timings.get(event.run_id);

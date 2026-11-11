@@ -2,7 +2,6 @@ import { memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "reac
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { isRecoveredText } from "../../contract/run/block-ids.ts";
-import { AgentMark } from "../../art/agent-mark.tsx";
 import { LimitEnd } from "../../accounts/limit-end.tsx";
 import { CompactionDivider } from "../../context/compaction-divider.tsx";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
@@ -16,6 +15,7 @@ import { ForkSeam } from "../../rewind/fork-seam.tsx";
 import { ScheduleResumeButton } from "../../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../../ui/use-reduced-motion.ts";
 import { replyBlocks } from "../../voice/voice-reply-source.ts";
+import { RunEndMark } from "../run/run-end-mark.tsx";
 import { runEndLabel } from "../run/run-end-label.ts";
 import { NoticeRow } from "../run/notice-row.ts";
 import { ReasoningBlock } from "../tool/reasoning-block.tsx";
@@ -76,7 +76,6 @@ function RunStatus(props: {
   if (status === "completed") {
     return (
       <p className="run-status run-worked">
-        <AgentMark state="done" />
         {timing !== null && timing.endedAt !== null && (
           <>Worked for {formatElapsed(timing.endedAt - timing.startedAt)}</>
         )}
@@ -85,6 +84,7 @@ function RunStatus(props: {
             <ReadAloudButton store={props.store} runId={run_id} />
           </Suspense>
         )}
+        <RunEndMark store={props.store} runId={run_id} />
       </p>
     );
   }
@@ -92,9 +92,9 @@ function RunStatus(props: {
   return (
     <>
       <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
-        {status === "failed" && <AgentMark state="failed" />}
         {runEndLabel(props.block)}
         {error && <span className="run-error">: {withoutSecrets(error)}</span>}
+        {status === "failed" && <RunEndMark store={props.store} runId={run_id} />}
       </p>
       {run_id !== null && replyBlocks(props.store.blocks, run_id).length > 0 && (
         <p className="run-status run-worked">
