@@ -85,6 +85,9 @@ mod newchat_refused_tests;
 #[path = "newchat-resume.rs"]
 pub mod newchat_resume;
 #[cfg(test)]
+#[path = "newchat-send-names-tests.rs"]
+mod newchat_send_names_tests;
+#[cfg(test)]
 #[path = "newchat-tests.rs"]
 mod newchat_tests;
 #[cfg(test)]
