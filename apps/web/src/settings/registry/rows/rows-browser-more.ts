@@ -32,4 +32,15 @@ export const BROWSER_MORE_ROWS = [
       return linkInPaneFlag.set(false);
     },
   ),
+  settingRow(
+    "browser",
+    "Search engine",
+    "browser preview search engine address bar google duckduckgo bing brave kagi",
+    async () => {
+      const { saveSearchEngine } = await import("../../../preview/search/preview-search-store.ts");
+      const { deviceStorage } = await import("../../device-storage.ts");
+
+      return saveSearchEngine(deviceStorage(), "duckduckgo");
+    },
+  ),
 ];
