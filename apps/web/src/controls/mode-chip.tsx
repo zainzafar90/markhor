@@ -47,7 +47,8 @@ export function ModeChip(props: { harness: Harness; mode: ChatSetting }): ReactE
       label="Permissions"
       shown={MODE_SHORT[current]}
       spoken={MODE_LABEL[current]}
-      title={`${MODE_LABEL[current]}: ${MODE_HINT[current]}`}
+      title={`Access: ${MODE_LABEL[current]}`}
+      iconOnly
       icon={icon}
       items={modeItems(props.harness, props.mode, current)}
       busy={props.mode.change.kind === "saving"}

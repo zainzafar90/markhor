@@ -4,6 +4,7 @@ import { useWindowCapture } from "../attachments/use-window-capture.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { Menu } from "../ui/menu.tsx";
+import { Tooltip } from "../ui/tooltip.tsx";
 import { DotsIcon } from "../art/icon.tsx";
 import { composerMoreItems } from "./composer-more-items.ts";
 import { StashMenu } from "./stash/stash-menu.tsx";
@@ -43,18 +44,19 @@ export function ComposerMore(props: {
 
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        className="composer-quiet"
-        aria-label="More composer options"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title="Queue or steer, drafts, screenshot"
-        onClick={() => setOpen(true)}
-      >
-        <DotsIcon size={16} />
-      </button>
+      <Tooltip label="More: queue or steer, drafts, screenshot">
+        <button
+          ref={trigger}
+          type="button"
+          className="composer-quiet"
+          aria-label="More composer options"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+        >
+          <DotsIcon size={16} />
+        </button>
+      </Tooltip>
       {open && (
         <Menu
           label="More composer options"
