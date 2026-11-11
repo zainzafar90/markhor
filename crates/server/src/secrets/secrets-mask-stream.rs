@@ -84,14 +84,6 @@ impl SecretMask {
         Self::from_bytes(values.collect(), self.min_hold.max(other.min_hold))
     }
 
-    /* the secret forms, for deriving more forms */
-    pub(crate) fn forms(&self) -> Vec<String> {
-        self.values
-            .iter()
-            .map(|value| String::from_utf8_lossy(value).into_owned())
-            .collect()
-    }
-
     /* one complete text, without touching this stream */
     pub fn whole(&self, text: &str) -> String {
         if self.is_empty() {
