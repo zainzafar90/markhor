@@ -17,6 +17,11 @@ export function SubagentViewer(props: {
   const facts = subagentOfBlock(block);
 
   return facts === undefined ? null : (
-    <SubagentDialog facts={facts} runId={block?.run_id ?? null} onClose={props.onClose} />
+    <SubagentDialog
+      facts={facts}
+      runId={block?.run_id ?? null}
+      conversationId={props.store.conversationId}
+      onClose={props.onClose}
+    />
   );
 }

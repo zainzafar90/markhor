@@ -10,6 +10,7 @@ export function SubagentProgress(props: {
   facts: SubagentFacts;
   blockId: string;
   runId: string | null;
+  conversationId?: string;
 }): ReactElement {
   const { facts } = props;
   const earlier = facts.steps.slice(0, -1);
@@ -44,7 +45,12 @@ export function SubagentProgress(props: {
         )}
       </details>
       {viewing && (
-        <SubagentDialog facts={facts} runId={props.runId} onClose={() => setViewing(false)} />
+        <SubagentDialog
+          facts={facts}
+          runId={props.runId}
+          conversationId={props.conversationId}
+          onClose={() => setViewing(false)}
+        />
       )}
     </>
   );
