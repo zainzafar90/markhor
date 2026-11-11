@@ -57,7 +57,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-3);
   margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-sm);
 }
@@ -78,6 +78,7 @@
 }
 
 .limit-end-head {
+  flex-basis: 100%;
   order: -1;
   color: var(--text-muted);
   overflow-wrap: anywhere;
