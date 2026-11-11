@@ -41,18 +41,22 @@
   gap: 2px;
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: var(--hairline) solid var(--border);
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--bg-raised);
+  background: var(--bg-subtle);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.pr-row:hover,
+.pr-row:hover {
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-subtle));
+}
+
 .pr-row[aria-current="true"] {
-  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  background: var(--bg-active);
 }
 
 .pr-row-title {

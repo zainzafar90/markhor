@@ -36,6 +36,11 @@
   border-top: var(--hairline) solid var(--border);
 }
 
+.deck-footer .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
 .todo-unavailable {
   color: var(--tone-red);
   font-size: var(--text-xs);

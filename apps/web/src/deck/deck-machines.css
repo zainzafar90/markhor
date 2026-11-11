@@ -25,9 +25,9 @@
   place-items: center;
   width: var(--machine-tile);
   height: var(--machine-tile);
-  border: var(--hairline) solid var(--border-strong);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-raised);
+  background: var(--bg-subtle);
   box-shadow: 0 0 0 2px var(--machine-ring);
   color: var(--text-muted);
 }
