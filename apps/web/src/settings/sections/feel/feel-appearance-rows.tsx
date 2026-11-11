@@ -50,7 +50,7 @@ export function ContrastRow(): ReactElement {
           themeStore.endPreview();
         }}
       />
-      <span className="settings-unit">{level}%</span>
+      <span className="settings-value">{level}%</span>
     </SettingsRow>
   );
 }
@@ -80,7 +80,7 @@ export function PanelMotionRow(): ReactElement {
           }
         }}
       />
-      <span className="settings-unit">{ms === 0 ? "Off" : `${ms} ms`}</span>
+      <span className="settings-value">{ms === 0 ? "Off" : `${ms} ms`}</span>
     </SettingsRow>
   );
 }
