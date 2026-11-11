@@ -129,3 +129,36 @@
     opacity: 0;
   }
 }
+
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.icon-button[data-tone="danger"]:hover:not(:disabled) {
+  color: var(--tone-red);
+}
+
+.icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
