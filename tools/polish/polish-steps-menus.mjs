@@ -25,7 +25,11 @@ const menuItem = (name, text) => ({
 
 export const MENU_STEPS = [
   click("filter-menu", "button", { name: "Filter by project" }),
-  { name: "search-palette", query: MOCK, run: (page) => page.getByRole("button", { name: "Search", exact: true }).click() },
+  {
+    name: "search-palette",
+    query: MOCK,
+    run: (page) => page.getByRole("button", { name: "Search", exact: true }).click(),
+  },
   {
     name: "search-palette-typed",
     query: MOCK,
@@ -44,7 +48,9 @@ export const MENU_STEPS = [
     query: MOCK,
     run: async (page) => {
       await pickChat(page, IDLE);
-      await page.getByTestId("attachment-input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
+      await page
+        .getByTestId("attachment-input")
+        .setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
       await page.waitForTimeout(600);
     },
   },
@@ -55,12 +61,19 @@ export const MENU_STEPS = [
     name: "settings-button-hover",
     query: MOCK,
     keepMouse: true,
-    run: async (page) => { await pickChat(page, IDLE); await page.getByRole("button", { name: "Settings", exact: true }).last().hover(); await page.waitForTimeout(700); },
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await page.getByRole("button", { name: "Settings", exact: true }).last().hover();
+      await page.waitForTimeout(700);
+    },
   },
   {
     name: "header-more-menu",
     query: MOCK,
-    run: async (page) => { await pickChat(page, IDLE); await headerMore(page).click(); },
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await headerMore(page).click();
+    },
   },
   menuItem("dialog-share", /Share/),
   menuItem("dialog-move-to", /Move to/),
@@ -71,27 +84,45 @@ export const MENU_STEPS = [
     run: async (page) => {
       await pickChat(page, "Fix the parser");
       await headerMore(page).click();
-      await page.getByRole("button", { name: /Move to/ }).first().click();
+      await page
+        .getByRole("button", { name: /Move to/ })
+        .first()
+        .click();
       await page.waitForTimeout(900);
     },
   },
   {
     name: "dialog-rename",
     query: MOCK,
-    run: async (page) => { await pickChat(page, IDLE); await page.locator("header").getByText(IDLE).first().dblclick(); },
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await page.locator("header").getByText(IDLE).first().dblclick();
+    },
   },
   click("dialog-commit", "button", { name: /^Commit \d/ }, (page) => page.waitForTimeout(500)),
   {
     name: "machines-popover",
     query: MOCK,
     keepMouse: true,
-    run: async (page) => { await pickChat(page, IDLE); await page.getByLabel(/^Machines:/).hover(); await page.waitForTimeout(600); },
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await page.getByLabel(/^Machines:/).hover();
+      await page.waitForTimeout(600);
+    },
   },
   {
     name: "servers-popover",
     query: MOCK,
     keepMouse: true,
-    run: async (page) => { await pickChat(page, IDLE); await page.getByLabel(/^Machines:/).locator(".deck-machine-stack .deck-machine").last().hover(); await page.waitForTimeout(600); },
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await page
+        .getByLabel(/^Machines:/)
+        .locator(".deck-machine-stack .deck-machine")
+        .last()
+        .hover();
+      await page.waitForTimeout(600);
+    },
   },
   {
     name: "card-actions-menu",
@@ -105,16 +136,18 @@ export const MENU_STEPS = [
     },
     keepMouse: true,
   },
-  ...["Pull requests", "Archived chats", "Agent CLIs", "Servers and devices", "Worktrees"].map((label) => ({
-    name: `view-${label.toLowerCase().replaceAll(" ", "-")}`,
-    query: MOCK,
-    keepMouse: true,
-    run: async (page) => {
-      await pickChat(page, IDLE);
-      await viaPalette(page, label);
-      await page.mouse.move(...PARK);
-    },
-  })),
+  ...["Pull requests", "Archived chats", "Agent CLIs", "Servers and devices", "Worktrees"].map(
+    (label) => ({
+      name: `view-${label.toLowerCase().replaceAll(" ", "-")}`,
+      query: MOCK,
+      keepMouse: true,
+      run: async (page) => {
+        await pickChat(page, IDLE);
+        await viaPalette(page, label);
+        await page.mouse.move(...PARK);
+      },
+    }),
+  ),
   {
     name: "view-archived-chats-selected",
     query: MOCK,
@@ -134,6 +167,13 @@ export const MENU_STEPS = [
       await page.getByRole("button", { name: "Search", exact: true }).click();
       await page.getByRole("dialog").getByRole("combobox").first().fill("Change theme");
       await page.keyboard.press("Enter");
+      await page.waitForTimeout(400);
+      /* highlight current row so preview keeps the theme */
+      const rows = page.getByRole("dialog").getByRole("option");
+      const at = await rows.evaluateAll((all) =>
+        all.findIndex((row) => row.querySelector('[aria-label="Current theme"]')),
+      );
+      for (let step = 0; step < Math.max(at, 0); step += 1) await page.keyboard.press("ArrowDown");
       await page.mouse.move(...PARK);
       await page.waitForTimeout(800);
     },
