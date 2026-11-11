@@ -20,6 +20,7 @@ use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::files::cache::FileCache;
 use crate::files::edits_switch::FileEdits;
+use crate::files::media_links::MediaLinks;
 use crate::files::writers::FileWriters;
 use crate::mcp::sessions::McpSessions;
 use crate::models::catalog::ModelCatalog;
@@ -65,6 +66,7 @@ pub struct App {
     pub files: FileCache,
     pub file_edits: FileEdits,
     pub file_writers: FileWriters,
+    pub media_links: MediaLinks,
     pub search_index: IndexStore,
     pub commands: Arc<CommandCatalog>,
     pub uploads: Uploads,

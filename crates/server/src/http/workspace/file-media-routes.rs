@@ -6,11 +6,12 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use markhor_contract::ids::EnvironmentId;
 use markhor_contract::reply::ErrorCode;
 
 use crate::attachment::stream::chunks_upto;
 use crate::files::media::{FULL_CAP_BYTES, Window, media_type, window};
-use crate::files::open::open_regular;
+use crate::files::open::{Opened, open_regular};
 use crate::files::read::relative_file;
 use crate::http::error::ApiError;
 use crate::http::file_routes::{FileQuery, blocking, pin_for, resolve_root};
@@ -48,21 +49,31 @@ fn unsatisfiable(size: u64) -> Response {
     response
 }
 
-pub async fn get_media(
-    State(app): State<Arc<App>>,
-    Path(conversation_id): Path<String>,
-    headers: HeaderMap,
-    query: Result<Query<FileQuery>, QueryRejection>,
-) -> Result<Response, ApiError> {
+/* path and root checked again on each call */
+pub async fn open_media(
+    app: &App,
+    conversation_id: &str,
+    path: &str,
+    root_id: Option<&str>,
+) -> Result<(&'static str, Opened), ApiError> {
     let env = app.environment_id();
-    let query = query_params(env, query)?;
-    let media = media_type(&query.path).map_err(|error| ApiError::from_op(env, error))?;
-    let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
-    let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let pin = pin_for(&query.root_id);
-    let mut opened = blocking(move || open_regular(&root, pin, &relative))
+    let media = media_type(path).map_err(|error| ApiError::from_op(env, error))?;
+    let relative = relative_file(path).map_err(|error| ApiError::from_op(env, error))?;
+    let root = resolve_root(app, conversation_id, root_id).await?;
+    let pin = pin_for(&root_id.map(str::to_owned));
+    let opened = blocking(move || open_regular(&root, pin, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok((media, opened))
+}
+
+pub fn stream_window(
+    env: EnvironmentId,
+    media: &'static str,
+    mut opened: Opened,
+    headers: &HeaderMap,
+) -> Result<Response, ApiError> {
     let size = opened.metadata.len();
     let asked = headers
         .get(header::RANGE)
@@ -103,4 +114,23 @@ pub async fn get_media(
             Ok(response)
         }
     }
+}
+
+pub async fn get_media(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    headers: HeaderMap,
+    query: Result<Query<FileQuery>, QueryRejection>,
+) -> Result<Response, ApiError> {
+    let env = app.environment_id();
+    let query = query_params(env, query)?;
+    let (media, opened) = open_media(
+        &app,
+        &conversation_id,
+        &query.path,
+        query.root_id.as_deref(),
+    )
+    .await?;
+
+    stream_window(env, media, opened, &headers)
 }

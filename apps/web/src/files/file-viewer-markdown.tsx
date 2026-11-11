@@ -36,6 +36,7 @@ export function useFolderLinks(
       scope: `${outer.scope}:${rootId ?? ""}`,
       readImage: (image) => api.readImage(conversationId, image, rootId),
       readMedia: (media) => api.readMedia(conversationId, media, rootId),
+      linkMedia: (media) => api.linkMedia(conversationId, media, rootId),
       openViewer: (ref) => outer.openViewer(inRoot(ref)),
       openEditor: (ref, editor) =>
         rootId === null ? outer.openEditor(ref, editor) : outer.openViewer(inRoot(ref)),

@@ -24,6 +24,8 @@ pub mod links;
 pub mod list;
 #[path = "folder-file-media.rs"]
 pub mod media;
+#[path = "folder-file-media-links.rs"]
+pub mod media_links;
 #[path = "folder-file-name-ops.rs"]
 pub mod name_ops;
 #[path = "folder-file-open.rs"]

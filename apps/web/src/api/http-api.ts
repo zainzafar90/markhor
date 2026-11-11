@@ -78,7 +78,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpFilesApi(call),
     ...createHttpProjectIconApi(call),
     ...createHttpPublishedThemeApi(call),
-    ...createHttpMediaApi(blobCall),
+    ...createHttpMediaApi(blobCall, call, options.baseUrl),
     ...createHttpFindApi(call),
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use axum::Router;
+use axum::routing::{get, post};
 
 use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
@@ -9,10 +10,12 @@ use crate::http::antigravity_routes::antigravity_router;
 use crate::http::chat_group_routes::chat_group_router;
 use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::device_routes::device_router;
+use crate::http::file_media_link_routes::get_media_link;
 use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
 use crate::http::handoff_routes::handoff_router;
 use crate::http::merge_method_routes::merge_method_router;
+use crate::http::pair_routes::post_pair;
 use crate::http::preview_routes::preview_router;
 use crate::http::project_icon_routes::project_icon_router;
 use crate::http::project_search_routes::project_search_router;
@@ -64,4 +67,12 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(tailnet_router())
         .merge(agent_options_router())
         .merge(transfer_router(app))
+}
+
+/* no bearer: each route holds its own credential */
+pub fn open_router(app: Arc<App>) -> Router {
+    Router::new()
+        .route("/pair", post(post_pair))
+        .route("/media-links/{id}", get(get_media_link))
+        .with_state(app)
 }

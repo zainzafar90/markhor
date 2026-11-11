@@ -1,3 +1,4 @@
+import { readMediaLink } from "../../media/media-link-contract.ts";
 import { readEvent } from "../run/event-contract.ts";
 import { readFileImage } from "./file-image-contract.ts";
 import { readExact, readOptionalFlag } from "../contract-reader.ts";
@@ -53,6 +54,7 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
   "folder-files-links.json": readFolderFiles,
   "folder-files-changed.json": readFolderFiles,
   "reply-file-image.json": readFileImage,
+  "reply-media-link.json": readMediaLink,
   "file-write-request.json": readFileWriteRequest,
   "file-write-request-overwrite.json": readFileWriteRequest,
   "reply-file-write.json": readFileWriteReply,
