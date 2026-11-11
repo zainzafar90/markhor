@@ -1,43 +1,43 @@
 .status-chip {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: var(--badge-line);
-  padding: 0 6px;
-  border-radius: var(--radius-button);
-  background: var(--bg-subtle);
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.status-chip::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot, var(--text-faint));
+  content: "";
 }
 
 .chip-running,
 .chip-dispatching,
 .chip-sending {
-  background: var(--tone-blue-bg);
-  color: var(--tone-blue);
+  --dot: var(--tone-blue);
 }
 
 .chip-queued,
 .chip-unconfirmed {
-  background: var(--tone-amber-bg);
-  color: var(--tone-amber);
+  --dot: var(--tone-amber);
 }
 
 .chip-failed,
 .chip-dispatch_unknown {
-  background: var(--tone-red-bg);
-  color: var(--tone-red);
+  --dot: var(--tone-red);
 }
 
 .recovered-label {
   display: block;
   width: fit-content;
   margin-bottom: var(--space-1);
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  background: var(--tone-green-bg);
-  color: var(--tone-green);
+  color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 500;
   line-height: var(--badge-line);
 }
