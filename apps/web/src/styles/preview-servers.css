@@ -74,12 +74,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
 .preview-server-row:hover .preview-server-open {
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .preview-server-row:focus-visible {
@@ -92,7 +92,7 @@
   flex: 1;
   place-items: center;
   margin: 0;
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--text-sm);
   text-align: center;
 }
