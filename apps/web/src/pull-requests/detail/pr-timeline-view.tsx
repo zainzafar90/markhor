@@ -10,6 +10,7 @@ import { PrReactionBar } from "../reaction/pr-reaction-bar.tsx";
 import { CutNote } from "./pr-notices.tsx";
 import { PrThreadCard } from "../thread/pr-thread-card.tsx";
 import { buildTimeline, type TimelineItem } from "./pr-timeline.ts";
+import "../../styles/pr-timeline.css";
 
 const VERDICTS: Record<PrReviewVerdict, string> = {
   approved: "approved",
