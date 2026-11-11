@@ -1,47 +1,46 @@
 import type { ReactElement } from "react";
 
-import type { AppSession } from "../app/app-session.ts";
-import { HarnessMark } from "../harness/harness-mark.tsx";
+import { AgentRowShell } from "../agents/agent-row-shell.tsx";
 import { AntigravityAction } from "./antigravity-actions.tsx";
 import { AntigravityLink } from "./antigravity-link.tsx";
 import { antigravityRow } from "./antigravity-model.ts";
-import { useAntigravity } from "./use-antigravity.ts";
+import type { AntigravityControl } from "./use-antigravity.ts";
+import type { AntigravityView } from "../contract/agent/antigravity-contract.ts";
 
 const NAME = "Antigravity";
 
-/* older servers without the route show none */
-export function AntigravityCard(props: { session: AppSession }): ReactElement | null {
-  const control = useAntigravity(props.session);
-  const { view } = control;
+/* shown in the missing panel until installed */
+export function antigravityMissing(view: AntigravityView): boolean {
+  return view.status === "not_installed" || view.status === "unsupported";
+}
 
-  if (view === undefined) {
-    return null;
-  }
-
+export function AntigravityCard(props: {
+  control: AntigravityControl;
+  view: AntigravityView;
+}): ReactElement {
+  const { control, view } = props;
   const row = antigravityRow(view);
+  const missing = antigravityMissing(view);
 
   return (
-    <li className="agents-card" aria-label={NAME}>
-      <div className="agents-card-head">
-        <h3 className="agents-name">
-          <HarnessMark harness="acp" acpAgent="antigravity" label="" size={14} />
-          {NAME}
-        </h3>
-        <span className={`status-chip agents-chip agents-chip-${row.tone}`}>{row.label}</span>
-      </div>
-      {row.note !== null && <p className="agents-fix">{row.note}</p>}
-      {view.version !== null && (
-        <dl className="agents-facts">
-          <div>
-            <dt>Version</dt>
-            <dd className="tabular">{view.version}</dd>
-          </div>
-        </dl>
-      )}
-      <AntigravityLink control={control} />
-      <div className="agents-actions">
-        <AntigravityAction row={row} control={control} />
-      </div>
-    </li>
+    <AgentRowShell
+      harness="acp"
+      acpAgent="antigravity"
+      name={NAME}
+      version={view.version}
+      line={row.note ?? (missing ? "Not installed" : null)}
+      status={missing ? null : { label: row.label, tone: row.tone }}
+      actions={<AntigravityAction row={row} control={control} />}
+      below={
+        <>
+          {control.problem !== null && (
+            <p className="form-error agent-note" role="alert">
+              {control.problem}
+            </p>
+          )}
+          <AntigravityLink control={control} />
+        </>
+      }
+    />
   );
 }

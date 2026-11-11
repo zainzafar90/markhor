@@ -3,7 +3,9 @@ import { useEffect, useState, type ReactElement } from "react";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
-import { HarnessMark } from "../harness/harness-mark.tsx";
+import { DetailsIcon } from "../ui/icons.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
+import { AgentRowShell } from "./agent-row-shell.tsx";
 import { TerminalSurface } from "../terminal/terminal-surface.tsx";
 import { acpFailureLine, acpStatusChip, acpVersionLine } from "./sign-in/acp-status-model.ts";
 import { useAcpSignIn } from "./use-acp-sign-in.ts";
@@ -17,68 +19,75 @@ function SignInCard(props: { session: AppSession; agent: AcpAgent }): ReactEleme
   const { agent } = props;
   const signIn = useAcpSignIn(props.session, agent.id);
   const [ended, setEnded] = useState(false);
-  const chip = acpStatusChip(agent);
+  const [open, setOpen] = useState(false);
+  const status = acpStatusChip(agent);
   const failure = acpFailureLine(agent);
 
   return (
-    <li className="agents-card" aria-label={`${agent.label} sign-in`}>
-      <div className="agents-card-head">
-        <h3 className="agents-name">
-          <HarnessMark harness="acp" acpAgent={agent.id} label="" size={14} />
-          {agent.label}
-        </h3>
-        {chip !== null && (
-          <span className={`status-chip agents-chip agents-chip-${chip.tone}`}>{chip.label}</span>
-        )}
-      </div>
-      {failure !== null && <p className="agents-fix">{failure}</p>}
-      <details className="agents-more">
-        <summary>Details</summary>
-        <dl className="agents-facts">
-          <div>
-            <dt>Version</dt>
-            <dd className="tabular">{acpVersionLine(agent)}</dd>
-          </div>
-        </dl>
-      </details>
-      {signIn.terminalId !== null && (
-        <div className="agents-sign-in-terminal">
-          <TerminalSurface
-            conversationId={SIGN_IN_CHAT}
-            terminalId={signIn.terminalId}
-            onGone={() => signIn.fail("The sign-in terminal is gone.")}
-            onOff={() => signIn.fail(OFF_TEXT)}
-            onEnded={() => setEnded(true)}
-            onOpenPreview={() => undefined}
-          />
-        </div>
-      )}
-      {ended && signIn.terminalId !== null && <p className="agents-fix">{DONE_TEXT}</p>}
-      {signIn.problem !== null && (
-        <p className="form-error" role="alert">
-          {signIn.problem}
-        </p>
-      )}
-      <div className="agents-actions">
-        {signIn.terminalId === null ? (
-          <button
-            type="button"
-            className="button small"
-            disabled={signIn.busy}
-            onClick={() => {
-              setEnded(false);
-              signIn.start();
-            }}
-          >
-            Sign in with a terminal
-          </button>
-        ) : (
-          <button type="button" className="button small" onClick={signIn.finish}>
-            Close
-          </button>
-        )}
-      </div>
-    </li>
+    <AgentRowShell
+      harness="acp"
+      acpAgent={agent.id}
+      name={agent.label}
+      version={agent.status?.version}
+      line={failure}
+      status={status}
+      actions={
+        <>
+          {signIn.terminalId === null ? (
+            <button
+              type="button"
+              className="button agent-button"
+              disabled={signIn.busy}
+              onClick={() => {
+                setEnded(false);
+                signIn.start();
+              }}
+            >
+              Sign in
+            </button>
+          ) : (
+            <button type="button" className="button agent-button" onClick={signIn.finish}>
+              Close
+            </button>
+          )}
+          <IconButton label={open ? "Hide details" : "Details"} onClick={() => setOpen(!open)}>
+            <span className="agent-chevron" data-open={open}>
+              <DetailsIcon />
+            </span>
+          </IconButton>
+        </>
+      }
+      below={
+        <>
+          {open && (
+            <dl className="agent-details">
+              <div className="agent-fact">
+                <dt>Version</dt>
+                <dd className="agent-mono">{acpVersionLine(agent)}</dd>
+              </div>
+            </dl>
+          )}
+          {signIn.terminalId !== null && (
+            <div className="agents-sign-in-terminal">
+              <TerminalSurface
+                conversationId={SIGN_IN_CHAT}
+                terminalId={signIn.terminalId}
+                onGone={() => signIn.fail("The sign-in terminal is gone.")}
+                onOff={() => signIn.fail(OFF_TEXT)}
+                onEnded={() => setEnded(true)}
+                onOpenPreview={() => undefined}
+              />
+            </div>
+          )}
+          {ended && signIn.terminalId !== null && <p className="agent-note">{DONE_TEXT}</p>}
+          {signIn.problem !== null && (
+            <p className="form-error agent-note" role="alert">
+              {signIn.problem}
+            </p>
+          )}
+        </>
+      }
+    />
   );
 }
 

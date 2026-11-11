@@ -3,8 +3,6 @@ import type { ReactElement } from "react";
 import type { AntigravityRow } from "./antigravity-model.ts";
 import type { AntigravityControl } from "./use-antigravity.ts";
 
-const PRIMARY = ["install", "sign-in"];
-
 export function AntigravityAction(props: {
   row: AntigravityRow;
   control: AntigravityControl;
@@ -15,23 +13,14 @@ export function AntigravityAction(props: {
     return null;
   }
 
-  const primary = PRIMARY.includes(row.action) ? " primary" : "";
-
   return (
-    <>
-      <button
-        type="button"
-        className={`button small${primary}`}
-        disabled={control.working}
-        onClick={() => control.run(row.action)}
-      >
-        {row.actionLabel}
-      </button>
-      {control.problem !== null && (
-        <p className="form-error" role="alert">
-          {control.problem}
-        </p>
-      )}
-    </>
+    <button
+      type="button"
+      className="button small"
+      disabled={control.working}
+      onClick={() => control.run(row.action)}
+    >
+      {row.actionLabel}
+    </button>
   );
 }

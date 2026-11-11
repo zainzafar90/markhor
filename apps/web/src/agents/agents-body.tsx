@@ -7,7 +7,9 @@ import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { RefreshIcon } from "../ui/icons.tsx";
-import { AntigravityCard } from "../antigravity/antigravity-card.tsx";
+import { AntigravityCard, antigravityMissing } from "../antigravity/antigravity-card.tsx";
+import { useAntigravity } from "../antigravity/use-antigravity.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { AcpSignInCards } from "./acp-sign-in-card.tsx";
 import { AgentCard } from "./agent-card.tsx";
 import type { TerminalAnswer } from "./agent-card-model.ts";
@@ -36,6 +38,23 @@ export function AgentsBody(props: {
   const [refreshing, setRefreshing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const agents = query.data?.agents;
+  const antigravity = useAntigravity(session);
+  const ag = antigravity.view;
+  const here = (agents ?? []).filter((view) => view.status !== "not_installed");
+  const missing = (agents ?? []).filter((view) => view.status === "not_installed");
+
+  function renderCard(view: AgentCliView): ReactElement {
+    return (
+      <AgentCard
+        key={view.harness}
+        session={session}
+        view={view}
+        permission={answerOf(access)}
+        chatId={props.chatId}
+        onShowTerminal={props.onShowTerminal}
+      />
+    );
+  }
 
   async function refresh(): Promise<void> {
     setRefreshing(true);
@@ -75,20 +94,26 @@ export function AgentsBody(props: {
           <UsageLoadFailed what="The agent list" query={query} />
         )}
         {agents !== undefined && (
-          <ul className="agent-panel panel-group">
-            {agents.map((view) => (
-              <AgentCard
-                key={view.harness}
-                session={session}
-                view={view}
-                permission={answerOf(access)}
-                chatId={props.chatId}
-                onShowTerminal={props.onShowTerminal}
-              />
-            ))}
-            <AntigravityCard session={session} />
-            <AcpSignInCards session={session} />
-          </ul>
+          <>
+            <ul className="agent-panel panel-group">
+              {here.map(renderCard)}
+              {ag !== undefined && !antigravityMissing(ag) && (
+                <AntigravityCard control={antigravity} view={ag} />
+              )}
+              <AcpSignInCards session={session} />
+            </ul>
+            {(missing.length > 0 || (ag !== undefined && antigravityMissing(ag))) && (
+              <>
+                <h3 className="agent-group-title">Not on this server yet</h3>
+                <ul className="agent-panel panel-group">
+                  {missing.map(renderCard)}
+                  {ag !== undefined && antigravityMissing(ag) && (
+                    <AntigravityCard control={antigravity} view={ag} />
+                  )}
+                </ul>
+              </>
+            )}
+          </>
         )}
         {agents !== undefined && <UsageRefreshLine query={query} shown="these agents" />}
       </section>
