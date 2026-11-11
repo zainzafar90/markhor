@@ -56,7 +56,11 @@ impl Memo {
     pub fn clear_staged(&mut self, chat: ConversationId) {
         if self.staged.take_if(|(_, held)| *held == chat).is_some() {
             self.staged_files.clear();
-            self.staged_meta.clear();
+
+            /* a claimed send still copies these */
+            if self.claimed != Some(chat) {
+                self.staged_meta.clear();
+            }
         }
     }
 
