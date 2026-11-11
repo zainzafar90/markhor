@@ -11,7 +11,6 @@ import { useServerProbes } from "../../connections/use-server-probes.ts";
 import { DevicesSection } from "../../devices/devices-section.tsx";
 import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
 import { TailnetHttpsGroup } from "../../tailnet/tailnet-https-group.tsx";
-import { SettingsList } from "../page/settings-item.tsx";
 import { SettingsGroup, SettingsProblem } from "../page/settings-row.tsx";
 import type { SettingsScope } from "../page/settings-scope.ts";
 import "./servers-section.css";
@@ -43,7 +42,7 @@ export function ServersSection(props: { scope: SettingsScope }): ReactElement {
           </p>
         )}
         {pairing.problem && <SettingsProblem>{pairing.problem}</SettingsProblem>}
-        <SettingsList>
+        <ul className="server-list">
           {rows.map((row) => (
             <ServerRow
               key={row.key}
@@ -57,10 +56,8 @@ export function ServersSection(props: { scope: SettingsScope }): ReactElement {
               onRemove={() => flow.ask(row)}
             />
           ))}
-        </SettingsList>
-        <div className="settings-after">
-          <AddServerForm />
-        </div>
+        </ul>
+        <AddServerForm />
       </SettingsGroup>
       <DevicesSection session={current} serverUrl={window.location.origin} />
       <TailnetHttpsGroup session={current} />

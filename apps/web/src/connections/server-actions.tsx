@@ -2,8 +2,12 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { SettingsMenu } from "../settings/page/settings-menu.tsx";
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { settingsView, type MainView } from "../shell/use-main-view.ts";
+import { RenameIcon } from "../ui/icons.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
 import type { MenuItem } from "../ui/menu.tsx";
+import { ServerMoreMenu } from "./server-more-menu.tsx";
 import { canManage, type ServerRow } from "./server-rows.ts";
 
 function openItems(envKey: string, open: (view: MainView) => void): MenuItem[] {
@@ -19,14 +23,24 @@ function openItems(envKey: string, open: (view: MainView) => void): MenuItem[] {
   ];
 }
 
-function manageItems(row: ServerRow, onToggleOff: () => void, onRemove: () => void): MenuItem[] {
-  return [
-    { id: "toggle", label: row.off ? "Switch on" : "Switch off", run: onToggleOff },
-    { id: "remove", label: "Remove…", danger: true, run: onRemove },
-  ];
+function Chevron(): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+    </svg>
+  );
 }
 
-/* dots hold what changes the server */
 export function ServerActions(props: {
   row: ServerRow;
   /* a switched-off server has no session to open */
@@ -37,23 +51,27 @@ export function ServerActions(props: {
   onRemove(): void;
 }): ReactElement {
   const { row } = props;
-  const manage = canManage(row);
 
   return (
     <>
       {props.session && (
         <SettingsMenu label={`Open for ${row.name}`} items={openItems(row.key, props.onOpenView)}>
-          Open
+          Open <Chevron />
         </SettingsMenu>
       )}
-      {manage && (
+      {canManage(row) && (
         <>
-          <button type="button" className="button small quiet" onClick={props.onRename}>
-            Rename
-          </button>
-          <SettingsMenu
+          <IconButton label={`Rename ${row.name}`} onClick={props.onRename}>
+            <RenameIcon />
+          </IconButton>
+          <SettingsSwitch
+            label={`Use ${row.name}`}
+            checked={!row.off}
+            onChange={props.onToggleOff}
+          />
+          <ServerMoreMenu
             label={`More for ${row.name}`}
-            items={manageItems(row, props.onToggleOff, props.onRemove)}
+            items={[{ id: "remove", label: "Remove…", danger: true, run: props.onRemove }]}
           />
         </>
       )}

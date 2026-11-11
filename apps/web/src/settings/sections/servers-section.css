@@ -1,5 +1,5 @@
 .settings-after {
-  padding: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
 }
 
 .server-dot {
@@ -42,8 +42,7 @@
 }
 
 .server-rename,
-.device-edit,
-.add-server-form {
+.device-edit {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

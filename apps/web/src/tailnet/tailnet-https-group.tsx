@@ -4,7 +4,11 @@ import { useState, type ReactElement } from "react";
 import { devicesQuery } from "../devices/devices-queries.ts";
 import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
+import { SettingsGroup, SettingsProblem } from "../settings/page/settings-row.tsx";
+import { PanelTile } from "../connections/panel-tile.tsx";
+import { TailnetIcon } from "../connections/panel-icons.tsx";
+import { CopyAddress } from "./copy-address.tsx";
 import { tailnetNote } from "./tailnet-https-copy.ts";
 import { TailnetHttpsDialog } from "./tailnet-https-dialog.tsx";
 import { tailnetKey, tailnetQuery } from "./tailnet-queries.ts";
@@ -43,30 +47,42 @@ export function TailnetHttpsGroup(props: { session: AppSession }): ReactElement 
     return <></>;
   }
 
+  const on = state?.phase === "on";
+  const failed = query.isError || state?.phase === "unavailable";
+
   return (
     <SettingsGroup title="HTTPS over Tailscale">
-      <SettingsRow title="HTTPS address" note={tailnetNote(state, query.isError)}>
-        {state?.phase === "off" && (
-          <button type="button" className="button small" onClick={() => setAsking(true)}>
-            Turn on HTTPS
-          </button>
-        )}
-        {state?.phase === "on" && (
-          <button
-            type="button"
-            className="button small"
-            disabled={pending}
-            onClick={() => void change(false)}
-          >
-            {pending ? "Turning off…" : "Turn off"}
-          </button>
-        )}
-        {(query.isError || state?.phase === "unavailable") && (
-          <button type="button" className="button small" onClick={() => void query.refetch()}>
-            Check again
-          </button>
-        )}
-      </SettingsRow>
+      <div className="panel-row">
+        <PanelTile>
+          <TailnetIcon />
+        </PanelTile>
+        <div className="panel-main">
+          <span className="panel-name">HTTPS address</span>
+          <p className="panel-line">
+            {on && state.address ? (
+              <span className="panel-mono">{state.address}</span>
+            ) : (
+              tailnetNote(state, query.isError)
+            )}
+          </p>
+        </div>
+        <div className="panel-actions">
+          {on && state.address && <CopyAddress address={state.address} />}
+          {failed && (
+            <button type="button" className="button small" onClick={() => void query.refetch()}>
+              Check again
+            </button>
+          )}
+          {(on || state?.phase === "off") && (
+            <SettingsSwitch
+              label="HTTPS over Tailscale"
+              checked={on}
+              disabled={pending}
+              onChange={(next) => (next ? setAsking(true) : void change(false))}
+            />
+          )}
+        </div>
+      </div>
       {problem && <SettingsProblem>{problem}</SettingsProblem>}
       {asking && state?.address && (
         <TailnetHttpsDialog

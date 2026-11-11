@@ -1,7 +1,10 @@
 import { useState, type ReactElement } from "react";
 
 import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
-import { SettingsItem } from "../settings/page/settings-item.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
+import { RenameIcon, RevokeIcon } from "../ui/icons.tsx";
+import { ComputerIcon, PhoneIcon, ServerIcon, TabletIcon } from "../connections/panel-icons.tsx";
+import { PanelTile } from "../connections/panel-tile.tsx";
 import { SettingsMenu } from "../settings/page/settings-menu.tsx";
 import type { MenuItem } from "../ui/menu.tsx";
 import { kindLabel, lastSeenText, pairedText } from "./device-format.ts";
@@ -41,14 +44,29 @@ function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boo
   ];
 }
 
-function grantedText(device: DeviceInfo): string {
-  const granted = [
+function labelsOf(device: DeviceInfo): string[] {
+  const labels = [
+    device.owner ? "Owner" : null,
+    device.current ? "This device" : null,
     device.terminal ? "Shell" : null,
     device.preview ? "Preview" : null,
     device.hub ? "Hub" : null,
   ];
 
-  return granted.filter((each) => each !== null).join(" and ") || "No extra access";
+  return labels.filter((each) => each !== null);
+}
+
+function DeviceTileIcon(props: { kind: DeviceInfo["kind"] }): ReactElement {
+  switch (props.kind) {
+    case "phone":
+      return <PhoneIcon />;
+    case "tablet":
+      return <TabletIcon />;
+    case "hub":
+      return <ServerIcon />;
+    default:
+      return <ComputerIcon />;
+  }
 }
 
 export function DeviceRow(props: {
@@ -65,73 +83,69 @@ export function DeviceRow(props: {
   const anyBusy = actions.busy !== null;
   const locked = !canManage || anyBusy;
 
+  const labels = labelsOf(device);
+
   return (
-    <SettingsItem
-      main={
-        <>
-          <span className="settings-item-title">
-            {device.name}
-            <span className="badge">{kindLabel(device.kind)}</span>
-            {device.owner && <span className="badge">Owner</span>}
-            {device.current && <span className="badge">This device</span>}
-          </span>
-          <p className="settings-item-meta">
-            {lastSeenText(device.last_seen_unix, props.nowSecs)} ·{" "}
-            {pairedText(device.paired_at_unix, props.nowSecs)} · {grantedText(device)}
-          </p>
-        </>
-      }
-      actions={
-        canManage &&
-        mode === "idle" && (
-          <>
-            <SettingsMenu
-              label={`Permissions for ${device.name}`}
-              items={permissionItems(device, actions, locked)}
-              disabled={locked}
-            >
-              Permissions…
-            </SettingsMenu>
-            <button
-              type="button"
-              className="button small quiet"
-              disabled={anyBusy}
-              onClick={() => setMode("renaming")}
-            >
-              Rename
-            </button>
-            <button
-              type="button"
-              className="button small quiet"
-              disabled={anyBusy || props.lastOwner}
-              title={props.lastOwner ? "The last owner device cannot be revoked" : undefined}
-              onClick={() => setMode("revoking")}
-            >
-              Revoke
-            </button>
-          </>
-        )
-      }
-      below={
-        <>
-          {mode === "renaming" && (
-            <DeviceNameForm
-              name={device.name}
-              busy={busy}
-              onSave={(name) => actions.rename(device, name)}
-              onCancel={() => setMode("idle")}
-            />
-          )}
-          {mode === "revoking" && (
-            <DeviceRevokeConfirm
-              device={device}
-              busy={busy}
-              onConfirm={() => actions.revoke(device)}
-              onCancel={() => setMode("idle")}
-            />
-          )}
-        </>
-      }
-    />
+    <li className="panel-row device-row">
+      <PanelTile>
+        <DeviceTileIcon kind={device.kind} />
+      </PanelTile>
+      <div className="panel-main">
+        <span className="panel-name">
+          {device.name}
+          {labels.length > 0 && <span className="panel-label">{labels.join(" · ")}</span>}
+        </span>
+        <p className="panel-line">
+          {kindLabel(device.kind)} · {lastSeenText(device.last_seen_unix, props.nowSecs)} ·{" "}
+          {pairedText(device.paired_at_unix, props.nowSecs)}
+        </p>
+      </div>
+      {canManage && mode === "idle" && (
+        <div className="panel-actions">
+          <SettingsMenu
+            label={`Permissions for ${device.name}`}
+            items={permissionItems(device, actions, locked)}
+            disabled={locked}
+          >
+            Permissions…
+          </SettingsMenu>
+          <IconButton
+            label={`Rename ${device.name}`}
+            disabled={anyBusy}
+            onClick={() => setMode("renaming")}
+          >
+            <RenameIcon />
+          </IconButton>
+          <IconButton
+            label={
+              props.lastOwner ? "The last owner device cannot be revoked" : `Revoke ${device.name}`
+            }
+            tone="danger"
+            disabled={anyBusy || props.lastOwner}
+            onClick={() => setMode("revoking")}
+          >
+            <RevokeIcon />
+          </IconButton>
+        </div>
+      )}
+      <div className="device-row-below">
+        {mode === "renaming" && (
+          <DeviceNameForm
+            name={device.name}
+            busy={busy}
+            onSave={(name) => actions.rename(device, name)}
+            onCancel={() => setMode("idle")}
+          />
+        )}
+        {mode === "revoking" && (
+          <DeviceRevokeConfirm
+            device={device}
+            busy={busy}
+            onConfirm={() => actions.revoke(device)}
+            onCancel={() => setMode("idle")}
+          />
+        )}
+      </div>
+    </li>
   );
 }
