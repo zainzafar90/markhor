@@ -1,10 +1,6 @@
 /* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
-use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-
-use serde::de::IgnoredAny;
-use serde::Deserialize;
 
 use crate::claude_settings_read::settings_text;
 use crate::managed_source::select;
@@ -23,31 +19,15 @@ const MANAGED_PLIST: Option<&str> = Some(crate::managed_plist::PLIST_PATH);
 #[cfg(not(target_os = "macos"))]
 const MANAGED_PLIST: Option<&str> = None;
 
-/* settings hold secrets: read model and thinking only */
-#[derive(Deserialize)]
-pub(crate) struct ModelOnly {
-    pub(crate) model: Option<String>,
-    #[serde(rename = "alwaysThinkingEnabled")]
-    pub(crate) thinking: Option<bool>,
-    pub(crate) env: Option<EnvModel>,
-    #[serde(rename = "managedSourcesBehavior")]
-    pub(crate) behavior: Option<String>,
-    /* key names only; values are dropped */
-    #[serde(flatten)]
-    pub(crate) others: HashMap<String, Option<IgnoredAny>>,
-}
+#[path = "configured-model-doc.rs"]
+mod doc;
+pub(crate) use doc::ModelOnly;
 
-#[derive(Deserialize)]
-pub(crate) struct EnvModel {
-    #[serde(rename = "ANTHROPIC_MODEL")]
-    pub(crate) model: Option<String>,
-}
-
-struct SettingsRoots<'a> {
-    managed: &'a Path,
-    plist: Option<&'a Path>,
-    user: Option<&'a Path>,
-    cwd: &'a Path,
+pub(crate) struct SettingsRoots<'a> {
+    pub(crate) managed: &'a Path,
+    pub(crate) plist: Option<&'a Path>,
+    pub(crate) user: Option<&'a Path>,
+    pub(crate) cwd: &'a Path,
 }
 
 pub fn native_configured_model(cwd: &Path, config_root: Option<&Path>) -> Option<String> {
@@ -74,7 +54,7 @@ pub fn native_settings_files(cwd: &Path, config_root: Option<&Path>) -> Vec<Path
     settings_files(&native_roots(cwd, config_root))
 }
 
-fn native_roots<'a>(cwd: &'a Path, config_root: Option<&'a Path>) -> SettingsRoots<'a> {
+pub(crate) fn native_roots<'a>(cwd: &'a Path, config_root: Option<&'a Path>) -> SettingsRoots<'a> {
     SettingsRoots {
         managed: Path::new(MANAGED_DIR),
         plist: MANAGED_PLIST.map(Path::new),
@@ -119,7 +99,7 @@ fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     files
 }
 
-fn managed_groups(roots: &SettingsRoots) -> Vec<Vec<PathBuf>> {
+pub(crate) fn managed_groups(roots: &SettingsRoots) -> Vec<Vec<PathBuf>> {
     let remote = roots.user.map(|user| user.join("remote-settings.json"));
 
     vec![
@@ -129,7 +109,7 @@ fn managed_groups(roots: &SettingsRoots) -> Vec<Vec<PathBuf>> {
     ]
 }
 
-fn unmanaged_files(roots: &SettingsRoots) -> Vec<PathBuf> {
+pub(crate) fn unmanaged_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     let project = roots.cwd.join(".claude");
     let mut files = vec![project.join("settings.local.json")];
 
@@ -143,7 +123,7 @@ fn unmanaged_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     files
 }
 
-fn read_all(files: &[PathBuf]) -> Vec<ModelOnly> {
+pub(crate) fn read_all(files: &[PathBuf]) -> Vec<ModelOnly> {
     files
         .iter()
         .filter_map(|path| read_settings(path))
