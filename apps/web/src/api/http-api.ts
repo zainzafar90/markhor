@@ -45,6 +45,7 @@ import { createHttpTailnetApi } from "../tailnet/tailnet-api.ts";
 import { createHttpUpdateApi } from "../update/update-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
+import { createHttpSubagentStopApi } from "../transcript/subagent/subagent-stop-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type MarkhorApi } from "./markhor-api.ts";
 
@@ -68,6 +69,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createLazyClients(call),
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
+    ...createHttpSubagentStopApi(call),
     ...createHttpQueueApi(call),
     ...createLazyTerminalApi(call, {
       baseUrl: options.baseUrl,

@@ -6,7 +6,11 @@ import { subagentHeadline } from "./subagent-headline.ts";
 import { SubagentViewerContext } from "./subagent-viewer.tsx";
 
 /* latest step in view, the rest folded */
-export function SubagentProgress(props: { facts: SubagentFacts; blockId: string }): ReactElement {
+export function SubagentProgress(props: {
+  facts: SubagentFacts;
+  blockId: string;
+  runId: string | null;
+}): ReactElement {
   const { facts } = props;
   const earlier = facts.steps.slice(0, -1);
   const openInHost = useContext(SubagentViewerContext);
@@ -39,7 +43,9 @@ export function SubagentProgress(props: { facts: SubagentFacts; blockId: string 
           </button>
         )}
       </details>
-      {viewing && <SubagentDialog facts={facts} onClose={() => setViewing(false)} />}
+      {viewing && (
+        <SubagentDialog facts={facts} runId={props.runId} onClose={() => setViewing(false)} />
+      )}
     </>
   );
 }

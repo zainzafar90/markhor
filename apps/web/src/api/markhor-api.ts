@@ -68,6 +68,7 @@ import type { ShareApi } from "../share/share-api.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
+import type { SubagentStopApi } from "../transcript/subagent/subagent-stop-api.ts";
 import type { WorktreeApi } from "../worktrees/worktree-api.ts";
 import type { ApiResult } from "./api-result.ts";
 import type { ConnectionState, StopStream } from "./stream-state.ts";
@@ -96,6 +97,7 @@ export type MarkhorApi = WorkspaceApi &
   AgentToolsApi &
   ChatGroupApi &
   WarmApi &
+  SubagentStopApi &
   DevicesApi &
   UpdateApi &
   TailnetApi &

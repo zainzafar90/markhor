@@ -13,7 +13,10 @@ export function SubagentViewer(props: {
   blockId: string;
   onClose(): void;
 }): ReactElement | null {
-  const facts = subagentOfBlock(useBlock(props.store, props.blockId));
+  const block = useBlock(props.store, props.blockId);
+  const facts = subagentOfBlock(block);
 
-  return facts === undefined ? null : <SubagentDialog facts={facts} onClose={props.onClose} />;
+  return facts === undefined ? null : (
+    <SubagentDialog facts={facts} runId={block?.run_id ?? null} onClose={props.onClose} />
+  );
 }
