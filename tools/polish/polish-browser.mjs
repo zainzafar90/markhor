@@ -68,6 +68,7 @@ export async function openPage(context, query) {
 
   await page.goto(`${ORIGIN}/${query}`);
   await page.waitForLoadState("networkidle").catch(() => undefined);
+  await page.addStyleTag({ content: ".mock-controls{display:none}" });
   await page.waitForTimeout(1500);
   return page;
 }
