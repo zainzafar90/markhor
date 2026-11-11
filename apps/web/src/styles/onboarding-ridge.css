@@ -75,10 +75,7 @@
   left: var(--climb-x);
   width: 9px;
   height: 9px;
-  background: var(--text);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 4px color-mix(in srgb, var(--accent-tint) 60%, transparent);
+  background: var(--accent-tint);
 }
 
 .setup-ridge[data-summit] .setup-climber::after {
