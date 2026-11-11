@@ -1,7 +1,5 @@
 import type { ReactElement } from "react";
 
-import { CheckIcon } from "../../art/icon.tsx";
-
 export type FootAction = {
   id: string;
   label: string;
@@ -31,9 +29,13 @@ export function ModelPickerFoot(props: {
         >
           <span className="model-pop-name">{action.label}</span>
           {action.hint && <span className="model-pop-hint">{action.hint}</span>}
-          <span className="model-pop-check" aria-hidden="true">
-            {action.checked === true && <CheckIcon size={14} />}
-          </span>
+          {action.checked !== undefined && (
+            <span
+              className="model-pop-switch"
+              data-on={action.checked || undefined}
+              aria-hidden="true"
+            />
+          )}
         </button>
       ))}
     </div>
