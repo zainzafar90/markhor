@@ -4,7 +4,7 @@ import type { EmptyCandidate } from "./reusable-empty-chat.ts";
 import { createSubscribers } from "../state/store-subscribers.ts";
 import type { CreationRequest, CreationState } from "./use-conversation-creator.ts";
 
-/* the list has no empty flag, so track this session's creations */
+/* list has no empty flag */
 const created = new Map<string, { request: CreationRequest; pending: boolean }>();
 const sent = new Set<string>();
 

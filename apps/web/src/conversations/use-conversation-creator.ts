@@ -23,7 +23,7 @@ export type CreationState = CreationRequest &
 export type ConversationCreator = {
   creations: ReadonlyMap<string, CreationState>;
   create(request: CreationRequest): string;
-  /* opens an untouched empty chat in the same place, else creates */
+  /* reopens an untouched empty chat first */
   createOrReuse(request: CreationRequest): string;
   retry(conversationId: string): void;
 };

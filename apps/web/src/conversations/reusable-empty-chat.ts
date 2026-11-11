@@ -51,7 +51,7 @@ function untouched(candidate: EmptyCandidate): boolean {
   );
 }
 
-/* the empty chat to open instead of creating one; null: create */
+/* null means create a new chat */
 export function findEmptyChat(
   request: CreationRequest,
   candidates: readonly EmptyCandidate[],
