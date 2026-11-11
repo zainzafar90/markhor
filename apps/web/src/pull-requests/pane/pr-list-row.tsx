@@ -5,6 +5,7 @@ import type { ListGroup } from "./filter/pr-review-group.ts";
 import { ArrowIcon } from "../../art/arrow-icons.tsx";
 import type { ChecksSummary } from "../../contract/git/git-status-contract.ts";
 import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts";
+import type { PrReason } from "../../contract/git/pull-request-facts-contract.ts";
 import { ageText, decisionText, reasonText } from "./pr-format.ts";
 
 const CHECKS: Record<ChecksSummary, string> = {
@@ -12,6 +13,14 @@ const CHECKS: Record<ChecksSummary, string> = {
   failing: "Checks failing",
   pending: "Checks pending",
   none: "No checks",
+};
+
+const REASON_TONE: Record<PrReason, string> = {
+  checks_failing: "bad",
+  changes_requested: "bad",
+  conflicts_with_base: "bad",
+  review_requested: "warn",
+  ready_to_merge: "good",
 };
 
 const CHECK_TONE: Record<ChecksSummary, string> = {
@@ -24,8 +33,8 @@ const CHECK_TONE: Record<ChecksSummary, string> = {
 function statusOf(row: PrListRow): { text: string; tone: string } {
   const reason = reasonText(row.reason);
 
-  if (reason !== null) {
-    return { text: reason, tone: row.reason === "ready_to_merge" ? "good" : "warn" };
+  if (reason !== null && row.reason !== null) {
+    return { text: reason, tone: REASON_TONE[row.reason] };
   }
 
   return row.checks === null
