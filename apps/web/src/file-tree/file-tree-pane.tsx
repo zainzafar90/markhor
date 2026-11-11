@@ -8,6 +8,7 @@ import type { FileTreePaneProps } from "./file-tree-pane-props.ts";
 import { useFilePrefetch } from "../files/use-file-prefetch.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";
+import { PanelClose } from "../shell/panel-close.tsx";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import "../styles/file-tree-view.css";
 import "../styles/file-viewer.css";
@@ -125,6 +126,7 @@ export function FileTreePane(props: FileTreePaneProps): ReactElement {
         >
           <RefreshIcon />
         </button>
+        <PanelClose />
       </header>
       <div className="file-tree-body">
         <section className="file-tree-side" aria-label="File tree">

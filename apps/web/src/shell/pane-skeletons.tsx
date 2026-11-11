@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import { ModalDialog } from "./modal-dialog.tsx";
+import { PanelClose } from "./panel-close.tsx";
 import { PanelTabStrip } from "./panel-tabs.tsx";
 import "../styles/pane-skeletons.css";
 
@@ -28,6 +29,7 @@ function Frame(props: { label: string; children: ReactElement }): ReactElement {
     <aside className="diff-pane" aria-label={props.label} aria-busy="true">
       <header className="session-panel-head">
         <PanelTabStrip />
+        <PanelClose />
       </header>
       {props.children}
     </aside>
@@ -65,6 +67,7 @@ export function PreviewSkeleton(props: { hidden: boolean }): ReactElement {
     >
       <header className="session-panel-head">
         <PanelTabStrip />
+        <PanelClose />
       </header>
       <div className="skeleton-address" aria-hidden="true">
         <span className="skeleton-bar" />

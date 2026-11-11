@@ -47,7 +47,7 @@ export function CopyCommandButton(props: { text: string; label: string }): React
 
   return (
     <button type="button" className="button agent-button" onClick={copy}>
-      {copied ? <CheckIcon /> : <CopyIcon />}
+      {copied && <CheckIcon />}
       {copied ? "Copied" : props.label}
     </button>
   );

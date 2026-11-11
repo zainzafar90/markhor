@@ -75,6 +75,7 @@
   min-height: 0;
   height: var(--limit-pill-height);
   padding: 0 var(--space-3);
+  border-color: var(--border-strong);
 }
 
 .limit-row .schedule-auto-resume {

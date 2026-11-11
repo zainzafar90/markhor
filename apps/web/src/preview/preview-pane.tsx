@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import type { PreviewPaneProps } from "./preview-pane-props.ts";
 import "../styles/preview.css";
+import { PanelClose } from "../shell/panel-close.tsx";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { PreviewBar } from "./preview-bar.tsx";
@@ -118,6 +119,7 @@ export function PreviewPane(props: PreviewPaneProps): ReactElement {
     <aside className="diff-pane preview-pane" aria-label="Preview" hidden={props.hidden}>
       <header className="session-panel-head">
         <PanelTabStrip />
+        <PanelClose />
       </header>
       <PreviewBar
         address={addressText(view)}

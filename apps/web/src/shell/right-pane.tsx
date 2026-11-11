@@ -57,7 +57,7 @@ export function RightPane(props: {
   const root = usePaneFocus(props.pane, props.conversationId, props.onClose);
   const { onOpenTab } = props;
   const openPreview = props.onOpenAddress;
-  const { pane, onCloseTab } = props;
+  const { pane, onCloseTab, onClose: onClosePane } = props;
   const terminalKept = useKeptPane(pane === "terminal", props.conversationId);
   const previewKept = useKeptPane(pane === "preview", props.conversationId);
   const tabs = useMemo(
@@ -82,8 +82,9 @@ export function RightPane(props: {
           go();
         }
       },
+      close: onClosePane,
     }),
-    [pane, onOpenTab, onCloseTab],
+    [pane, onOpenTab, onCloseTab, onClosePane],
   );
 
   return (

@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
-import { CloseIcon } from "../../art/icon.tsx";
 import { useEnvironmentStatuses } from "../../environments/environments-context.tsx";
 import { gitStatusQuery } from "../../git/use-git-status.ts";
 import { CommentTargetContext } from "../../reply-comments/comment-target-context.ts";
 import { useMainView } from "../../shell/use-main-view.ts";
+import { PanelClose } from "../../shell/panel-close.tsx";
 import { PanelTabStrip } from "../../shell/panel-tabs.tsx";
 import { PrDetailView } from "../detail/pr-detail-view.tsx";
 import { setPrTarget, usePrTarget, type PrTarget } from "./pr-target-store.ts";
@@ -51,16 +51,7 @@ export function PrPane(props: {
             All PRs
           </button>
         )}
-        {props.onClose && (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close pull request"
-            onClick={props.onClose}
-          >
-            <CloseIcon size={16} />
-          </button>
-        )}
+        <PanelClose />
       </header>
       <CommentTargetContext value={conversationId}>
         <div className="diff-pane-body">
