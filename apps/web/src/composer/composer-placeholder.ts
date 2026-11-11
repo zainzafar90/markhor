@@ -16,13 +16,10 @@ export function composerPlaceholder(state: {
   declining: boolean;
   running: boolean;
   agent: string;
-  newLine: string | null;
 }): string {
   if (state.declining) {
     return DECLINE_HINT;
   }
 
-  const base = state.running ? "Queue a follow-up…" : `Message ${state.agent}…`;
-
-  return state.newLine === null ? base : `${base} ${state.newLine}`;
+  return state.running ? "Queue a follow-up…" : `Message ${state.agent}…`;
 }
