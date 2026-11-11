@@ -11,7 +11,7 @@ test("places below, flips above when the bottom is short", () => {
 
   assert.deepEqual(
     placeNear({ left: 10, top: 10, width: 40, height: 20 }, size, viewport, { align: "start" }),
-    { left: 10, top: 36, side: "below" },
+    { left: 10, top: 38, side: "below" },
   );
   assert.equal(
     placeNear({ left: 10, top: 560, width: 40, height: 20 }, size, viewport, { align: "start" })

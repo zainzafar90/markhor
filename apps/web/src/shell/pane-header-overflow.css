@@ -14,7 +14,7 @@
 
 .header-action-list {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 30;
   display: flex;
