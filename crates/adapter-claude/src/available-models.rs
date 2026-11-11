@@ -19,9 +19,8 @@ fn available_from(roots: &SettingsRoots) -> Vec<String> {
 
     read_all(&unmanaged_files(roots))
         .into_iter()
-        .filter_map(|doc| doc.available)
+        .filter_map(|doc| doc.allowed())
         .flatten()
-        .filter_map(|value| value.as_str().map(str::to_owned))
         .collect()
 }
 

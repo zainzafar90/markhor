@@ -130,3 +130,16 @@ fn managed_files_and_drop_ins_join_as_one_source() {
 
     assert_eq!(fixture.allowed(None), ["haiku", "opus"]);
 }
+
+#[test]
+fn a_malformed_managed_list_still_hides_user_lists() {
+    let fixture = Fixture::new();
+
+    fixture.write(
+        "managed/managed-settings.json",
+        r#"{"availableModels":"opus"}"#,
+    );
+    fixture.write("user/settings.json", r#"{"availableModels":["haiku"]}"#);
+
+    assert!(fixture.allowed(None).is_empty());
+}

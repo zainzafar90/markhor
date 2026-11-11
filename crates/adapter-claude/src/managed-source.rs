@@ -22,15 +22,14 @@ impl Selection {
     pub(crate) fn available_models(&self) -> Option<Vec<String>> {
         let owner = self
             .active_indexed()
-            .find(|(_, doc)| doc.available.is_some())
+            .find(|(_, doc)| doc.allowed().is_some())
             .map(|(index, _)| self.group_of[index])?;
 
         Some(
             self.active_indexed()
                 .filter(|(index, _)| self.group_of[*index] == owner)
-                .filter_map(|(_, doc)| doc.available.as_ref())
+                .filter_map(|(_, doc)| doc.allowed())
                 .flatten()
-                .filter_map(|value| value.as_str().map(str::to_owned))
                 .collect(),
         )
     }
@@ -47,7 +46,7 @@ fn has_policy_key(doc: &ModelOnly) -> bool {
     doc.model.is_some()
         || doc.thinking.is_some()
         || doc.env.is_some()
-        || doc.available.is_some()
+        || doc.allowed().is_some()
         || doc
             .others
             .iter()

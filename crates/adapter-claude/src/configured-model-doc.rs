@@ -11,7 +11,7 @@ pub(crate) struct ModelOnly {
     pub(crate) thinking: Option<bool>,
     pub(crate) env: Option<EnvModel>,
     #[serde(rename = "availableModels")]
-    pub(crate) available: Option<Vec<serde_json::Value>>,
+    pub(crate) available: Option<serde_json::Value>,
     #[serde(rename = "managedSourcesBehavior")]
     pub(crate) behavior: Option<String>,
     /* key names only; values are dropped */
@@ -23,4 +23,19 @@ pub(crate) struct ModelOnly {
 pub(crate) struct EnvModel {
     #[serde(rename = "ANTHROPIC_MODEL")]
     pub(crate) model: Option<String>,
+}
+
+impl ModelOnly {
+    /* a non-array list reads as empty */
+    pub(crate) fn allowed(&self) -> Option<Vec<String>> {
+        let list = self.available.as_ref().filter(|value| !value.is_null())?;
+
+        Some(
+            list.as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|value| value.as_str().map(str::to_owned))
+                .collect(),
+        )
+    }
 }
