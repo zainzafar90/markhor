@@ -4,11 +4,16 @@ const MAX_QUERY = 500;
 const SCHEME_LIKE = /^[a-z][a-z\d+.-]*:/i;
 const PORT_OR_PATH = /^(?:[/:]|\d)/;
 
+const PATH_OR_PORT_FIRST = /^(?:\/|:?\d+(?=[/?#]))/;
 const HOST_END = /[/?#]/;
 const HOST_SHAPED = /^(?:localhost|\[[\d:a-f]+\]|[^\s:]+:\d+|[^\s:]*\.[^\s:]*)(?::\d+)?$/i;
 
 function isAddressShaped(text: string): boolean {
   if (/^[a-z][a-z\d+.-]*:\/\//i.test(text)) {
+    return true;
+  }
+
+  if (PATH_OR_PORT_FIRST.test(text)) {
     return true;
   }
 
