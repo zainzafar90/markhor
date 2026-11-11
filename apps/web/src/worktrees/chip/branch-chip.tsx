@@ -46,6 +46,7 @@ export function BranchChip(props: {
       {
         id: "worktree-settings",
         label: "Worktree settings",
+        divided: true,
         run: () => showView(settingsView("worktrees", { envKey: session.environment.key })),
       },
     ],
