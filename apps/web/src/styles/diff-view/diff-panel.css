@@ -2,16 +2,20 @@
   padding: var(--space-3) var(--space-4);
 }
 
+.diff-pane .select-field {
+  height: 32px;
+}
+
 .diff-pane .select-field,
 .diff-pane .diff-find .input,
 .diff-pane .diff-find .button {
-  height: 32px;
   border-color: var(--border-strong);
   background: var(--bg-raised);
 }
 
 .diff-pane .diff-find .input,
 .diff-pane .diff-find .button {
+  height: 28px;
   font-size: var(--text-xs);
 }
 
@@ -22,7 +26,7 @@
 }
 
 .diff-find {
-  gap: 2px;
+  gap: var(--space-1);
   margin-bottom: var(--space-3);
 }
 
@@ -36,10 +40,11 @@
   font-size: var(--text-xs);
 }
 
+/* aligns with viewed checkboxes */
 .diff-files-head {
   display: flex;
   justify-content: space-between;
-  padding: 0 var(--space-2);
+  padding: 0 calc(var(--space-3) + 124px + var(--space-1)) 0 var(--space-2);
   color: var(--text-faint);
   font-size: var(--text-xs);
 }
@@ -79,7 +84,7 @@
 
 .diff-file-bar {
   align-items: center;
-  gap: var(--space-2);
+  gap: 0;
   min-height: 36px;
   padding-right: var(--space-3);
   border-bottom: 0;
@@ -99,6 +104,25 @@
 .diff-file-bar .diff-counts {
   flex: none;
   margin-left: var(--space-2);
+}
+
+.diff-file-bar .diff-file-action,
+.diff-file-bar .diff-file-open,
+.diff-file-bar .diff-viewed {
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  box-sizing: border-box;
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+
+.diff-file-bar .diff-file-open {
+  min-width: 44px;
+}
+
+.diff-file-bar .diff-file-editor {
+  min-width: 56px;
 }
 
 .diff-file-action:hover,
@@ -135,10 +159,6 @@
 }
 
 @container (max-width: 520px) {
-  .diff-file-bar {
-    gap: 0;
-  }
-
   .diff-file-bar .diff-viewed-text {
     display: none;
   }
@@ -160,15 +180,5 @@
 
 .diff-find-step {
   display: inline-flex;
-}
-
-.diff-find-step .button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.diff-find-step .button + .button {
-  margin-left: -1px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  gap: var(--space-1);
 }
