@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { DotsIcon } from "../../art/icon.tsx";
+import { withMenuIcons } from "../../art/menu-icons.tsx";
 import { copyText } from "../../ui/browser-copy.ts";
 import { sideMenuItems } from "../../shell/side-chat/side-chat-menu.ts";
 import { useDrawerScope } from "../../shell/use-shell-width.ts";
@@ -41,7 +42,7 @@ export function DeckCardMenu(props: {
       {open && (
         <Menu
           label={`Actions for ${props.title}`}
-          items={items}
+          items={withMenuIcons(items)}
           anchor={anchor}
           onClose={(refocus) => {
             setOpen(false);
