@@ -27,6 +27,11 @@
   margin-bottom: var(--space-3);
   color: var(--accent-tint);
   animation: fresh-mark-in var(--fresh-mark-enter) var(--ease-pane) both;
+  transition: rotate var(--fresh-mark-nod) ease;
+}
+
+.composer-dock:has(textarea:not(:placeholder-shown)) .fresh-mark {
+  rotate: var(--fresh-mark-tilt);
 }
 
 @keyframes fresh-mark-in {
@@ -95,6 +100,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fresh-mark {
     animation: none;
+    transition: none;
+  }
+
+  .composer-dock:has(textarea:not(:placeholder-shown)) .fresh-mark {
+    rotate: none;
   }
 }
 
