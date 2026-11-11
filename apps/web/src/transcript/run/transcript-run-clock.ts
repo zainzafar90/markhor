@@ -13,7 +13,7 @@ export type RunClock = {
   reacted(runId: string): void;
 };
 
-/* set only when a run ends live, never on replay */
+/* live run ends only, not replay */
 export type RunReaction = "done" | "failed";
 
 export function createRunClock(): RunClock {

@@ -15,7 +15,7 @@ import { ForkSeam } from "../../rewind/fork-seam.tsx";
 import { ScheduleResumeButton } from "../../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../../ui/use-reduced-motion.ts";
 import { replyBlocks } from "../../voice/voice-reply-source.ts";
-import { RunEndMark } from "../run/run-end-mark.tsx";
+import { RunEndMark } from "../activity/run-end-mark.tsx";
 import { runEndLabel } from "../run/run-end-label.ts";
 import { NoticeRow } from "../run/notice-row.ts";
 import { ReasoningBlock } from "../tool/reasoning-block.tsx";
