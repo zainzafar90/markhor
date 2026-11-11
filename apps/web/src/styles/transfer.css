@@ -116,8 +116,9 @@
 }
 
 .transfer-why {
-  flex: 1 1 100%;
-  text-align: left;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
 }
 
 .transfer-failed {

@@ -58,16 +58,16 @@ export function folderLine(preview: TransferPreview): FolderLine {
   }
 
   if (folder.state === "missing") {
-    return { text: `Add this repo on ${preview.target_name} first`, addProject: true };
+    return { text: `Not on ${preview.target_name} yet`, addProject: true };
   }
 
   const carried =
     folder.uncommitted_files === 0
       ? "no uncommitted files"
-      : `${count(folder.uncommitted_files, "uncommitted file", "uncommitted files")} carried as a patch (${formatBytes(folder.patch_bytes)})`;
+      : `${count(folder.uncommitted_files, "uncommitted file", "uncommitted files")} as a patch (${formatBytes(folder.patch_bytes)})`;
 
   return {
-    text: `New worktree on branch ${folder.branch} in ${folder.project_name}; ${carried}`,
+    text: `New worktree in ${folder.project_name}; ${carried}`,
     addProject: false,
   };
 }
@@ -116,4 +116,17 @@ export function withMachineLabels(
   targetLabel: string,
 ): TransferPreview {
   return { ...preview, source_name: sourceLabel, target_name: targetLabel };
+}
+
+/* messages carry the server's names; show the labels */
+export function refusalLines(
+  preview: TransferPreview,
+  sourceLabel: string,
+  targetLabel: string,
+): string[] {
+  return preview.refusals.map((refusal) =>
+    refusal.message
+      .replaceAll(preview.target_name, targetLabel)
+      .replaceAll(preview.source_name, sourceLabel),
+  );
 }
