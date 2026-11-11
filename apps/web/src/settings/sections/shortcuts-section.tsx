@@ -10,7 +10,6 @@ import { isTouchOnly } from "../../file-links/touch-device.ts";
 import { slotAction } from "../../shortcuts/shortcut-actions.ts";
 import { ShortcutFixedList } from "../../shortcuts/shortcut-fixed-list.tsx";
 import { ShortcutPicker } from "../../shortcuts/shortcut-picker.tsx";
-import { ShortcutResetAll } from "../../shortcuts/shortcut-reset-all.tsx";
 import { filterRows, groupRows, shortcutRows } from "../../shortcuts/shortcut-rows.ts";
 import { currentShortcutEnv, useShortcutBindings } from "../../shortcuts/use-shortcut-bindings.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
@@ -80,7 +79,6 @@ export function ShortcutsSection(props: { scope: SettingsScope }): ReactElement 
       ))}
       <ShortcutFixedList env={env} query={query} />
       {groups.length === 0 && <p className="settings-note">No shortcut matches "{query}".</p>}
-      <ShortcutResetAll />
     </>
   );
 }
