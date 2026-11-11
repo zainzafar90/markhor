@@ -18,10 +18,27 @@ import { useProgressiveCount } from "./diff-progressive.ts";
 
 const FILES_PER_FRAME = 5;
 
+type FileLike = { path: string; additions?: number | null; deletions?: number | null };
+
+function FileCounts(props: { file: FileLike }): ReactElement | null {
+  const { additions, deletions } = props.file;
+
+  if (additions == null) {
+    return null;
+  }
+
+  return (
+    <span className="diff-counts tabular">
+      <span className="diff-add">+{additions}</span>
+      <span className="diff-del">−{deletions ?? 0}</span>
+    </span>
+  );
+}
+
 export type FileView = { open: boolean; onToggle(open: boolean): void };
 
 /* shared by both scopes; remount to reset open */
-export function DiffFileList<F extends { path: string }>(props: {
+export function DiffFileList<F extends FileLike>(props: {
   files: readonly F[];
   initialOpen(files: readonly F[]): Set<string>;
   renderFile(file: F, view: FileView): ReactElement;
@@ -90,8 +107,15 @@ export function DiffFileList<F extends { path: string }>(props: {
       <DiffViewBar
         rendered={rendered}
         hasTests={props.files.some((file) => isTestFile(file.path))}
-        {...(props.viewed && { viewed: props.viewed })}
       />
+      <div className="diff-files-head">
+        <span>Files</span>
+        {props.viewed && (
+          <span className="tabular" aria-live="polite">
+            Viewed {props.viewed.viewed}/{props.viewed.total}
+          </span>
+        )}
+      </div>
       <nav className="diff-files" aria-label="Changed files">
         {files.map((file, index) => (
           <a
@@ -104,6 +128,7 @@ export function DiffFileList<F extends { path: string }>(props: {
             }}
           >
             <MiddlePath path={file.path} />
+            <FileCounts file={file} />
           </a>
         ))}
       </nav>
