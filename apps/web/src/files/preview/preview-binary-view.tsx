@@ -4,7 +4,7 @@ import { formatBytes } from "../../attachments/attachment-limits.ts";
 import type { RootId } from "../../contract/workspace/folder-files-contract.ts";
 import { FileImageView } from "../file-viewer-image.tsx";
 import type { ViewerKind } from "../file-viewer-kind.ts";
-import { AudioPlayer } from "./preview-audio-view.tsx";
+import { AudioPreview } from "./preview-audio-view.tsx";
 import { FontSpecimen } from "./preview-font-view.tsx";
 import { officeKind } from "./office/office-kind.ts";
 import { OfficeView } from "./office/preview-office-view.tsx";
@@ -58,11 +58,7 @@ function BlobView(props: Props): ReactElement {
     return <OfficeView blob={blob.data} kind={office} />;
   }
 
-  return props.kind === "font" ? (
-    <FontSpecimen blob={blob.data} />
-  ) : (
-    <AudioPlayer blob={blob.data} name={props.path} />
-  );
+  return <FontSpecimen blob={blob.data} />;
 }
 
 export function FileBinaryView(props: Props): ReactElement {
@@ -77,5 +73,11 @@ export function FileBinaryView(props: Props): ReactElement {
     );
   }
 
-  return <BlobView key={`${props.rootId ?? ""}:${props.path}`} {...props} />;
+  const key = `${props.rootId ?? ""}:${props.path}`;
+
+  return props.kind === "audio" ? (
+    <AudioPreview key={key} {...props} />
+  ) : (
+    <BlobView key={key} {...props} />
+  );
 }

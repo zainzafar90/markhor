@@ -3,7 +3,7 @@ import { createContext } from "react";
 import type { ApiResult } from "../api/api-result.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
-import type { MediaRead } from "../media/media-api.ts";
+import type { MediaLinkRead, MediaRead } from "../media/media-api.ts";
 import type { EditorId } from "./editor-url.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
@@ -19,6 +19,8 @@ export type FileLinks = {
   readImage: ((path: string) => Promise<ApiResult<LoadedImage>>) | null;
   /* absent: this server cannot stream media */
   readMedia?: MediaRead;
+  /* absent: whole download only */
+  linkMedia?: MediaLinkRead;
   prefetch(ref: FileRef): PrefetchHandlers;
   openViewer(ref: FileRef): void;
   /* editor: this open only */

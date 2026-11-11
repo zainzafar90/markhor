@@ -191,5 +191,6 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi & MediaA
 
         return found?.files.includes(path) ? ok(200, new Blob([])) : missing("media");
       }),
+    linkMedia: () => read(() => missing("media link")),
   };
 }
