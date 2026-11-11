@@ -13,8 +13,9 @@ export function CodeBlockPreviews(props: { draft: ComposerText }): ReactElement 
 
   return (
     <div className="draft-code" aria-label="Code block preview">
-      {blocks.map((block) => (
-        <CodeBlockPreview key={block.start} block={block} />
+      {blocks.map((block, ordinal) => (
+        /* ordinal survives edits before the block */
+        <CodeBlockPreview key={ordinal} block={block} />
       ))}
     </div>
   );
