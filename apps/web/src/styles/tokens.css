@@ -10,8 +10,8 @@
   --bg-hover: light-dark(#f5f5f5, #1a1d1e);
   --bg-active: light-dark(#ebebeb, #252a2b);
   --bg-user: light-dark(#f5f5f5, #161a1b);
-  --border: light-dark(#ebebeb, #1e2223);
-  --border-strong: light-dark(#d9d9d9, #2c3133);
+  --border: light-dark(#e2e4e4, #1e2223);
+  --border-strong: light-dark(#d4d6d6, #2c3133);
   --text: light-dark(#171717, #f6f6f6);
   --text-muted: light-dark(#525252, #acafaf);
   --text-faint: light-dark(#666666, #9a9d9d);
