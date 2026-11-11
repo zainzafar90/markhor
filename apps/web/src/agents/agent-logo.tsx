@@ -12,7 +12,7 @@ function tileKey(harness: Harness, acpAgent: string | null | undefined): string 
   return harness === "acp" ? (acpAgent ?? "acp") : harness;
 }
 
-/* flat 36px tile; initial when no real mark is known */
+/* initial when no mark */
 export function AgentLogo(props: {
   harness: Harness;
   acpAgent?: string | null;

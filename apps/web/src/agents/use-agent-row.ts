@@ -14,7 +14,7 @@ export type AgentRowState = {
   problem: string | null;
 };
 
-/* update, sign-in and install state for one CLI row */
+/* one row's update and login state */
 export function useAgentRow(
   session: AppSession,
   view: AgentCliView,
