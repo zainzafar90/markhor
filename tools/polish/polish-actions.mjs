@@ -32,7 +32,7 @@ export async function sendText(page, text) {
 
 export async function viaPalette(page, label) {
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("combobox").first().fill(label);
+  await page.getByRole("dialog").getByRole("combobox").first().fill(label);
   await page.waitForTimeout(300);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(800);
