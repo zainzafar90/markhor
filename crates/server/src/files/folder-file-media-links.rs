@@ -13,6 +13,7 @@ const IDLE: Duration = Duration::from_secs(MEDIA_LINK_IDLE_SECS);
 pub const MAX_LIFE: Duration = Duration::from_secs(12 * 60 * 60);
 pub const MAX_LINKS: usize = 256;
 const ID_BYTES: usize = 16;
+const MISSES_PER_MINUTE: f64 = 30.0;
 
 /* re-resolved on every read */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,6 +21,7 @@ pub struct MediaTarget {
     pub conversation_id: String,
     pub path: String,
     pub root_id: Option<String>,
+    pub real_file: (u64, u64),
 }
 
 struct Entry {
@@ -37,6 +39,7 @@ impl Entry {
 pub struct MediaLinks {
     entries: Mutex<HashMap<String, Entry>>,
     pub limiter: RateLimiter,
+    pub misses: RateLimiter,
 }
 
 impl Default for MediaLinks {
@@ -44,6 +47,7 @@ impl Default for MediaLinks {
         Self {
             entries: Mutex::default(),
             limiter: RateLimiter::new(),
+            misses: RateLimiter::per_minute(MISSES_PER_MINUTE),
         }
     }
 }

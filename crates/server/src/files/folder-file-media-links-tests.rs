@@ -5,6 +5,7 @@ fn target(path: &str) -> MediaTarget {
         conversation_id: "chat".to_owned(),
         path: path.to_owned(),
         root_id: None,
+        real_file: (1, 2),
     }
 }
 

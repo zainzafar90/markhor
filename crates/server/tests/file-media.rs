@@ -63,3 +63,18 @@ async fn media_is_served_whole_or_by_range_and_only_for_audio_and_video() {
     assert_eq!(past.header("content-range"), Some("bytes */26"));
     assert_eq!(text.status, 422);
 }
+
+#[tokio::test]
+async fn a_media_name_linked_to_another_file_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let (chat, client) = rig(&server).await;
+    let repo = home(&server).join("site");
+
+    std::os::unix::fs::symlink("notes.txt", repo.join("song.mp3")).unwrap();
+
+    let linked = media(&client, chat, "song.mp3", None).await;
+
+    assert_eq!(linked.status, 422, "{}", linked.body);
+    assert!(!linked.body.contains(LETTERS), "{}", linked.body);
+}

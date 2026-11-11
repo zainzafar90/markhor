@@ -122,6 +122,12 @@ impl RateLimiter {
         }
     }
 
+    pub fn per_minute(count: f64) -> Self {
+        Self {
+            bucket: Mutex::new(Bucket::new(count, count / 60.0, Instant::now())),
+        }
+    }
+
     pub fn check(&self) -> Admission {
         admission(&mut self.lock(), Instant::now())
     }

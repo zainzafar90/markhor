@@ -49,7 +49,7 @@ fn unsatisfiable(size: u64) -> Response {
     response
 }
 
-/* path and root checked again on each call */
+/* re-checked each call; type from the real path */
 pub async fn open_media(
     app: &App,
     conversation_id: &str,
@@ -57,12 +57,13 @@ pub async fn open_media(
     root_id: Option<&str>,
 ) -> Result<(&'static str, Opened), ApiError> {
     let env = app.environment_id();
-    let media = media_type(path).map_err(|error| ApiError::from_op(env, error))?;
     let relative = relative_file(path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(app, conversation_id, root_id).await?;
     let pin = pin_for(&root_id.map(str::to_owned));
     let opened = blocking(move || open_regular(&root, pin, &relative))
         .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+    let media = media_type(&opened.resolved.to_string_lossy())
         .map_err(|error| ApiError::from_op(env, error))?;
 
     Ok((media, opened))
