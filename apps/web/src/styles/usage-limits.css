@@ -39,7 +39,6 @@
 
 .usage-chip-unsupported,
 .usage-chip-unknown {
-  background: var(--bg-subtle);
   color: var(--text-faint);
 }
 
