@@ -5,6 +5,7 @@ import { HighlightedText } from "../search/highlighted-text.ts";
 import { ThemeSwatch } from "../theme/theme-list.tsx";
 import { serializeThemeChoice, type ThemeChoice } from "../theme/theme-choice.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
+import { PaletteActionIcon } from "./palette-action-icon.tsx";
 import { PaletteModeIcon } from "./palette-mode-icon.tsx";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
@@ -60,6 +61,8 @@ function Row(props: {
         ) : (
           <PaletteModeIcon choice={item.target.choice} />
         ))}
+      {item.target.kind === "action" && <PaletteActionIcon id={item.target.action} />}
+      {item.target.kind === "submenu" && <PaletteActionIcon id={item.target.menu} />}
       <span className="palette-label">
         <HighlightedText text={item.label} query={props.query} />
       </span>

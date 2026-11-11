@@ -12,7 +12,7 @@ type MachineRow = { env: EnvironmentRef; status: EnvStatus };
 
 /* guesses from the name; servers send no OS */
 function MachineGlyph(props: { label: string }): ReactElement {
-  return /mac|book|imac/i.test(props.label) ? <MachineIcon size={13} /> : <ServerIcon size={13} />;
+  return /mac|book|imac/i.test(props.label) ? <MachineIcon size={12} /> : <ServerIcon size={12} />;
 }
 
 /* one live ConnectionDot: the bench waits on it */

@@ -54,7 +54,7 @@
   background: var(--bg-subtle);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  resize: vertical;
+  resize: none;
 }
 
 .commit-files {

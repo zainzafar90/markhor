@@ -139,10 +139,15 @@
   stroke: var(--tone-red);
 }
 
+.header-ship[aria-expanded="true"] {
+  anchor-name: --ship-anchor;
+}
+
 .header-pop {
   position: absolute;
-  top: calc(100% + var(--space-1));
-  right: var(--space-3);
+  position-anchor: --ship-anchor;
+  top: calc(anchor(bottom, 100%) + var(--space-2));
+  right: anchor(right, var(--space-3));
   z-index: 20;
   display: flex;
   flex-direction: column;

@@ -79,6 +79,7 @@ import "./styles/modal.css";
 import "./styles/form-fields.css";
 import "./styles/theme.css";
 import "./styles/palette.css";
+import "./styles/palette-rows.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
 import "./styles/touch-targets.css";

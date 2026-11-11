@@ -9,6 +9,6 @@ export function deckCardActions(
     ...(branch === null
       ? []
       : [{ id: "copy-branch", label: "Copy branch name", run: () => onCopy(branch) }]),
-    { id: "shelve", label: "Shelve", run: onShelve },
+    { id: "shelve", label: "Shelve", divided: true, run: onShelve },
   ];
 }

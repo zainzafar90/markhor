@@ -59,6 +59,8 @@ function PreviewBody(props: PlanPhaseProps): ReactElement | null {
       />
       <TransferRefusals
         preview={preview.preview}
+        sourceLabel={props.sourceSession.environment.label}
+        targetLabel={props.target.label}
         sourceSession={props.sourceSession}
         conversationId={props.conversationId}
         onFixed={props.onReload}
@@ -93,12 +95,14 @@ export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
       )}
       <div className="modal-actions">
         {!button.enabled && (
-          <p
-            id={whyId}
-            className={whyIsRepeated(props.preview) ? "visually-hidden" : "transfer-why"}
-          >
-            {button.reason}
-          </p>
+          <>
+            <p id={whyId} className="visually-hidden">
+              {button.reason}
+            </p>
+            <p className="transfer-why" aria-hidden="true">
+              {whyIsRepeated(props.preview) ? "Fix the item above to move." : button.reason}
+            </p>
+          </>
         )}
         <button
           type="button"

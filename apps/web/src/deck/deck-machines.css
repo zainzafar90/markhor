@@ -37,8 +37,8 @@
 
 .deck-machine .connection {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  right: -3px;
+  bottom: -3px;
   display: block;
   width: auto;
   height: auto;
@@ -48,8 +48,8 @@
 .deck-machine-dot,
 .deck-machine .connection-dot {
   display: block;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--tone-green);
   box-shadow: 0 0 0 2px var(--machine-ring);
@@ -57,8 +57,8 @@
 
 .deck-machine-dot {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  right: -3px;
+  bottom: -3px;
 }
 
 .deck-machine[data-status="connecting"] .deck-machine-dot {
@@ -68,6 +68,14 @@
 .deck-machine[data-status="offline"] .deck-machine-dot,
 .deck-machine[data-status="unauthorized"] .deck-machine-dot {
   background: var(--tone-red);
+}
+
+.deck-machines:is(:hover, :focus-visible) .deck-machines-summary {
+  color: var(--text);
+}
+
+.deck-machines:is(:hover, :focus-visible) .deck-machine-stack .deck-machine {
+  background: var(--bg-hover);
 }
 
 .deck-machines-summary {
@@ -82,7 +90,7 @@
   --machine-ring: var(--bg-raised);
 
   position: absolute;
-  bottom: calc(100% + var(--space-2));
+  bottom: calc(100% + var(--space-5));
   left: 0;
   z-index: 30;
   display: grid;

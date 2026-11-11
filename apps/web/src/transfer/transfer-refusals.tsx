@@ -3,10 +3,13 @@ import type { ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import { TransferPushFirst } from "./transfer-push-first.tsx";
+import { refusalLines } from "./transfer-plan-text.ts";
 import { needsAction } from "./transfer-rules.ts";
 
 export function TransferRefusals(props: {
   preview: TransferPreview;
+  sourceLabel: string;
+  targetLabel: string;
   sourceSession: AppSession;
   conversationId: string;
   onFixed(): void;
@@ -21,8 +24,8 @@ export function TransferRefusals(props: {
   return (
     <section className="transfer-refusals" aria-label="Why this move is blocked">
       <ul className="transfer-lines">
-        {preview.refusals.map((refusal) => (
-          <li key={refusal.reason}>{refusal.message}</li>
+        {refusalLines(preview, props.sourceLabel, props.targetLabel).map((line) => (
+          <li key={line}>{line}</li>
         ))}
       </ul>
       {needsAction(preview, "push") && (

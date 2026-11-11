@@ -9,6 +9,21 @@ const FOOT_ICONS: Record<string, ReactElement> = {
     </Icon>
   ),
   "switch-agent": <MoveIcon size={16} />,
+  fast_mode: (
+    <Icon size={16}>
+      <path d="M13 3L5 14h6l-1 7 8-11h-6z" />
+    </Icon>
+  ),
+  thinking: (
+    <Icon size={16}>
+      <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z" />
+    </Icon>
+  ),
+  compare: (
+    <Icon size={16}>
+      <path d="M7 4v16M17 4v16M3 8h8M13 16h8" />
+    </Icon>
+  ),
 };
 
 export type FootAction = {

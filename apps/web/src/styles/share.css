@@ -22,6 +22,15 @@
   min-width: 0;
 }
 
+.share-include {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.share-include legend {
+  grid-column: 1 / -1;
+}
+
 .share-range legend,
 .share-include legend {
   padding: 0;

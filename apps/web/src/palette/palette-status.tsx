@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { paletteNote, type NoteInput, type NoteRetry } from "./palette-note.ts";
 
-/* one polite live line, then the key hints */
+/* one polite live line above the key hints */
 export function PaletteStatus(props: {
   input: NoteInput;
   onRetry(what: NoteRetry): void;
@@ -12,8 +12,8 @@ export function PaletteStatus(props: {
   const retry = note?.retry ?? null;
 
   return (
-    <footer className="palette-foot">
-      <p className="palette-note" aria-live="polite">
+    <>
+      <p className="palette-notice" aria-live="polite" hidden={note === null}>
         {note?.text}
         {retry !== null && (
           <button type="button" className="link-button" onClick={() => props.onRetry(retry)}>
@@ -21,15 +21,17 @@ export function PaletteStatus(props: {
           </button>
         )}
       </p>
-      <p className="palette-keys" aria-hidden="true">
-        <kbd className="kbd">↑↓</kbd> move <kbd className="kbd">↵</kbd> open{" "}
-        <kbd className="kbd">esc</kbd> {menu === "root" ? "close" : "back"}{" "}
-        {menu === "root" && (
-          <>
-            <kbd className="kbd">&gt;</kbd> actions
-          </>
-        )}
-      </p>
-    </footer>
+      <footer className="palette-foot">
+        <p className="palette-keys" aria-hidden="true">
+          <kbd className="kbd">↑↓</kbd> move <kbd className="kbd">↵</kbd> open{" "}
+          <kbd className="kbd">esc</kbd> {menu === "root" ? "close" : "back"}{" "}
+          {menu === "root" && (
+            <>
+              <kbd className="kbd">&gt;</kbd> actions
+            </>
+          )}
+        </p>
+      </footer>
+    </>
   );
 }
