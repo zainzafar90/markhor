@@ -3,9 +3,9 @@
   --agent-mark-nod: 3deg;
   --agent-mark-nod-time: 1.6s;
   --agent-mark-hop: 3px;
-  --agent-mark-hop-time: 300ms;
+  --agent-mark-hop-time: 900ms;
   --agent-mark-shake: 3px;
-  --agent-mark-shake-time: 350ms;
+  --agent-mark-shake-time: 900ms;
 
   display: inline-flex;
   flex: none;
@@ -72,17 +72,37 @@
 }
 
 @keyframes agent-mark-hop {
-  45% {
+  15% {
     translate: 0 calc(var(--agent-mark-hop) * -1);
+  }
+
+  33%,
+  70% {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
 
 @keyframes agent-mark-shake {
-  30% {
+  10% {
     translate: var(--agent-mark-shake) 0;
   }
 
-  60% {
+  20% {
     translate: calc(var(--agent-mark-shake) * -0.7) 0;
+  }
+
+  33%,
+  70% {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
