@@ -1,8 +1,8 @@
-/* matches the effort slider: 2px track, ring thumb */
+/* flat: 6px track, solid round thumb */
 .feel-slider {
   --fill: 0%;
 
-  width: 9rem;
+  width: 200px;
   height: 28px;
   margin: 0;
   background: transparent;
@@ -11,8 +11,8 @@
 }
 
 .feel-slider::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 1px;
+  height: 6px;
+  border-radius: 3px;
   background: linear-gradient(
     to right,
     var(--accent-tint) var(--fill),
@@ -21,38 +21,42 @@
 }
 
 .feel-slider::-moz-range-track {
-  height: 2px;
-  border-radius: 1px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--border-strong);
 }
 
 .feel-slider::-moz-range-progress {
-  height: 2px;
-  border-radius: 1px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--accent-tint);
 }
 
 .feel-slider::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   margin-top: -6px;
-  border: 2px solid var(--accent-tint);
+  border: 0;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: var(--text);
   appearance: none;
 }
 
 .feel-slider::-moz-range-thumb {
   box-sizing: border-box;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--accent-tint);
+  width: 18px;
+  height: 18px;
+  border: 0;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: var(--text);
 }
 
 .feel-slider:focus-visible {
   outline: var(--hairline) solid var(--focus);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
+}
+
+.feel-slider + .settings-value {
+  width: 9ch;
 }

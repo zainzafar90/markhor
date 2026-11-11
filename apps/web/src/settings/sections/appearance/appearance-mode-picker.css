@@ -1,0 +1,104 @@
+.mode-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
+}
+
+.mode-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--settings-row-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-frame {
+  position: relative;
+  display: block;
+  height: 96px;
+  overflow: hidden;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.mode-option:hover .mode-frame {
+  border-color: var(--text-faint);
+}
+
+.mode-input:checked + .mode-frame {
+  border-color: var(--accent-tint);
+}
+
+.mode-input:checked ~ .mode-label {
+  color: var(--text);
+}
+
+.mode-input:focus-visible + .mode-frame {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mode-preview {
+  display: flex;
+  height: 100%;
+}
+
+.mode-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+.mode-pane-bar {
+  width: 40px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: currentcolor;
+  opacity: 0.5;
+}
+
+.mode-pane-card {
+  height: 28px;
+  border: var(--hairline) solid;
+  border-radius: var(--radius-sm);
+}
+
+.mode-pane-accent {
+  width: 64px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+}
+
+.mode-tick {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.mode-tick svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mode-input:checked + .mode-frame .mode-tick {
+  display: grid;
+}
