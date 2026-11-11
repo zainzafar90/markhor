@@ -1,4 +1,4 @@
-import { MOCK, CALM, pickChat, openPanel, newChatWith, sendText } from "./polish-actions.mjs";
+import { MOCK, CALM, pickChat, openPanel, newChatWith, sendText, waitIdle } from "./polish-actions.mjs";
 
 const IDLE = "Model picker polish";
 const BUSY = "Connections, part 2";
@@ -10,6 +10,11 @@ const panelStep = (tab) => ({
   run: async (page) => { await pickChat(page, BUSY); await openPanel(page, tab); },
 });
 const flagged = (name, text) => ({ name, query: MOCK, run: (page) => newChatWith(page, text) });
+const finished = (name, text, after = async () => {}) => ({
+  name,
+  query: MOCK,
+  run: async (page) => { await newChatWith(page, text); await waitIdle(page); await after(page); },
+});
 
 export const CHAT_STEPS = [
   onIdle("chat", async () => {}),
@@ -36,6 +41,16 @@ export const CHAT_STEPS = [
   { name: "chat-working", query: MOCK, run: (page) => pickChat(page, BUSY) },
   ...["Details", "Terminal", "Diff", "Preview", "Files"].map(panelStep),
   {
+    name: "chat-panel-preview-loaded",
+    query: MOCK,
+    run: async (page) => {
+      await pickChat(page, BUSY);
+      await openPanel(page, "Preview");
+      await page.getByRole("button", { name: /vite/ }).first().click();
+      await page.waitForTimeout(2500);
+    },
+  },
+  {
     name: "sidebar-peek",
     query: MOCK,
     run: async (page) => {
@@ -47,13 +62,26 @@ export const CHAT_STEPS = [
   },
   { name: "shelf", query: MOCK, run: (page) => page.getByRole("button", { name: /^Shelf/ }).click() },
   { name: "new-chat", query: MOCK, run: (page) => page.getByRole("button", { name: "New chat", exact: true }).first().click() },
-  { name: "empty-state", query: `${MOCK}&seed=0`, run: async () => {} },
+  {
+    /* photo-sorter has no chats */
+    name: "empty-state",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "Filter by project" }).click();
+      await page.locator('[role^="menuitem"]').filter({ hasText: "photo-sorter" }).click();
+      await page.waitForTimeout(600);
+    },
+  },
   flagged("chat-approval", "/approve"),
   flagged("chat-plan-approval", "/plan-approve"),
   flagged("chat-question-choices", "/question"),
   flagged("chat-question-text", "/question-text"),
-  flagged("chat-todo", "/todo"),
-  flagged("chat-tools", "/tool /mix"),
+  finished("chat-todo", "/todo-done"),
+  finished("chat-tools", "/tool /mix", async (page) => {
+    await page.getByRole("button", { name: /^Worked for/ }).first().click();
+    await page.getByRole("button", { name: /^Ran 1 command/ }).first().click();
+    await page.waitForTimeout(500);
+  }),
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),

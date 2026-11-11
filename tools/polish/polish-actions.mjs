@@ -1,5 +1,7 @@
 export const MOCK = "?mock=1";
 export const CALM = [720, 420];
+/* over the empty top bar, off every list */
+export const PARK = [1000, 20];
 
 export async function pickChat(page, title) {
   const card = page.getByRole("button", { name: new RegExp(`^${title}`) }).first();
@@ -46,3 +48,9 @@ export async function newChatWith(page, text) {
 
 /* the header overflow is a details/summary */
 export const headerMore = (page) => page.locator('summary[aria-label="More chat actions"]');
+
+/* run ends when the stop button leaves */
+export async function waitIdle(page) {
+  await page.getByRole("button", { name: /^Stop/ }).waitFor({ state: "detached", timeout: 30_000 });
+  await page.waitForTimeout(800);
+}
