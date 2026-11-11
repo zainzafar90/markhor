@@ -1,5 +1,5 @@
 use markhor_contract::event::Event;
-use markhor_contract::ids::{ConversationId, NativeSessionId, ProjectId};
+use markhor_contract::ids::{AccountId, ConversationId, NativeSessionId, ProjectId};
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::session_import::{
     ImportSession, ImportedBlock, ImportedRole, SessionImported, imported_block_id,
@@ -27,6 +27,7 @@ pub fn write_import(
     project_id: ProjectId,
     body: &ImportSession,
     tail: SessionTail,
+    account: Option<AccountId>,
 ) -> Result<(), OpError> {
     let project = live_project(conn, project_id)?;
     let at = now(conn)?;
@@ -42,7 +43,7 @@ pub fn write_import(
         worktree_id: None,
         subagents: requested_subagents(create.subagents, body.harness),
         acp_agent: None,
-        account_id: None,
+        account_id: account,
     };
 
     insert(conn, meta, &create, &stored, &at)?;

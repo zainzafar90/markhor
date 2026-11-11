@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use markhor_adapter_claude::ClaudeSessions;
 use markhor_adapter_codex::CodexSessions;
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::NativeSessionId;
+use markhor_contract::ids::{AccountId, NativeSessionId};
 use markhor_contract::session_import::SessionRow;
 use markhor_contract::session_store::{
     SessionCursor, SessionError, SessionPage, SessionQuery, SessionStore, SessionTail,
@@ -25,11 +25,18 @@ pub async fn account_rows(app: &App, harness: Harness) -> Result<Vec<(String, Pa
         .collect())
 }
 
-/* every live account folder of one agent */
-pub async fn account_folders(app: &App, harness: Harness) -> Result<Vec<PathBuf>, OpError> {
-    let rows = account_rows(app, harness).await?;
+/* live accounts of one agent, by id */
+pub async fn account_sources(
+    app: &App,
+    harness: Harness,
+) -> Result<Vec<(AccountId, PathBuf)>, OpError> {
+    let rows = app.store.read(|conn| list_active(conn)).await?;
 
-    Ok(rows.into_iter().map(|(_, folder)| folder).collect())
+    Ok(rows
+        .into_iter()
+        .filter(|row| row.harness == harness)
+        .map(|row| (row.account_id, PathBuf::from(row.folder)))
+        .collect())
 }
 
 /* only agents with readable session files have one */
@@ -43,10 +50,12 @@ pub fn labelled_stores(
 }
 
 /* only agents with readable session files have one */
-pub fn account_stores(harness: Harness, folders: &[PathBuf]) -> Vec<Box<dyn SessionStore>> {
-    folders
-        .iter()
-        .filter_map(|folder| account_store(harness, folder))
+pub fn keyed_stores(
+    harness: Harness,
+    rows: Vec<(AccountId, PathBuf)>,
+) -> Vec<(AccountId, Box<dyn SessionStore>)> {
+    rows.into_iter()
+        .filter_map(|(id, folder)| Some((id, account_store(harness, &folder)?)))
         .collect()
 }
 
@@ -110,19 +119,22 @@ fn cursor_of(row: &SessionRow) -> SessionCursor {
     }
 }
 
-/* the first folder that has the session */
+/* the default folder wins; else the first account that has it */
 pub fn read_any(
     default: &dyn SessionStore,
-    accounts: &[Box<dyn SessionStore>],
+    accounts: &[(AccountId, Box<dyn SessionStore>)],
     id: &NativeSessionId,
     folders: &[PathBuf],
-) -> Result<SessionTail, SessionError> {
-    let first = std::iter::once(default).chain(accounts.iter().map(|store| store.as_ref()));
+) -> Result<(SessionTail, Option<AccountId>), SessionError> {
+    match default.read(id, folders) {
+        Err(SessionError::NotFound) => {}
+        found => return found.map(|tail| (tail, None)),
+    }
 
-    for store in first {
+    for (account, store) in accounts {
         match store.read(id, folders) {
             Err(SessionError::NotFound) => {}
-            found => return found,
+            found => return found.map(|tail| (tail, Some(*account))),
         }
     }
 
