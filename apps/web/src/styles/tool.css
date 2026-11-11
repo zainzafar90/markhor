@@ -8,7 +8,7 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 28px;
+  min-height: 26px;
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
@@ -23,6 +23,10 @@
   color: var(--text);
 }
 
+.tool-head:hover .tool-verb {
+  color: var(--text-muted);
+}
+
 .tool-icon {
   display: flex;
   flex: none;
@@ -33,10 +37,15 @@
   flex: none;
   width: 6px;
   height: 6px;
-  border-right: 1.5px solid var(--text-faint);
-  border-bottom: 1.5px solid var(--text-faint);
+  border-right: 1.25px solid var(--text-faint);
+  border-bottom: 1.25px solid var(--text-faint);
+  opacity: 0.55;
   transform: rotate(-45deg);
   transition: transform var(--motion-pane) var(--ease-float);
+}
+
+.tool-head:hover .tool-chevron {
+  opacity: 1;
 }
 
 .tool-head[aria-expanded="true"] .tool-chevron {
@@ -63,6 +72,7 @@
 
 .tool-verb {
   flex: none;
+  color: var(--text-faint);
 }
 
 .tool-target,
