@@ -1,5 +1,6 @@
 import type { AppSession } from "../app/app-session.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import { mapPool } from "./archived-pool.ts";
 import { chatMoveNote } from "../transfer/transfer-chat-state.ts";
 
 export type ArchivedEntry = { session: AppSession; chat: ConversationSummary };
@@ -20,16 +21,16 @@ export function chosenEntries(
   return entries.filter((entry) => isRestorable(entry) && chosen.has(entry.chat.conversation_id));
 }
 
-/* no batch route: one call each */
+const UNARCHIVE_AT_ONCE = 4;
+
+/* no batch route; four at a time */
 export async function unarchiveEntries(
   entries: readonly ArchivedEntry[],
 ): Promise<{ restored: ArchivedEntry[]; failed: ArchivedEntry[] }> {
-  const results = await Promise.all(
-    entries.map(async (entry) => ({
-      entry,
-      result: await entry.session.api.unarchiveConversation(entry.chat.conversation_id),
-    })),
-  );
+  const results = await mapPool(entries, UNARCHIVE_AT_ONCE, async (entry) => ({
+    entry,
+    result: await entry.session.api.unarchiveConversation(entry.chat.conversation_id),
+  }));
 
   return {
     restored: results.filter(({ result }) => result.kind === "ok").map(({ entry }) => entry),
