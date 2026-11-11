@@ -95,3 +95,44 @@ fn a_clip_mark_split_across_deltas_hides_the_secret_start() {
     assert!(!shown.contains("s3c"), "{shown}");
     assert!(shown.contains("***"), "{shown}");
 }
+
+const TWICE: &str = "{\"command\":\"run a\\\\\\\"bc\n[output cut]";
+const LEAK: &str = "a\\\\\\\"bc";
+
+fn raw(events: &[AdapterEvent]) -> String {
+    events
+        .iter()
+        .map(|event| match event {
+            AdapterEvent::ToolResult { output, .. } => output.as_str(),
+            AdapterEvent::TextDelta(text) => text.as_str(),
+            _ => "",
+        })
+        .collect()
+}
+
+#[test]
+fn a_twice_escaped_secret_prefix_in_a_result_is_hidden() {
+    let mut mask = AgentMask::new(agent_secrets(&["a\"bcdef".to_owned()]));
+    let out = mask.event(AdapterEvent::ToolResult {
+        tool_id: "t".into(),
+        output: TWICE.into(),
+        is_error: false,
+    });
+    let shown = raw(&out);
+
+    assert!(shown.contains("***"), "{shown}");
+    assert!(!shown.contains(LEAK), "{shown}");
+}
+
+#[test]
+fn a_twice_escaped_secret_prefix_in_a_stream_is_hidden() {
+    let mut mask = AgentMask::new(agent_secrets(&["a\"bcdef".to_owned()]));
+    let mut out = mask.event(AdapterEvent::TextDelta(TWICE.into()));
+
+    out.extend(mask.drain());
+
+    let shown = raw(&out);
+
+    assert!(shown.contains("***"), "{shown}");
+    assert!(!shown.contains(LEAK), "{shown}");
+}

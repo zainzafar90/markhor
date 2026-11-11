@@ -44,7 +44,7 @@ fn with_stripped_forms(hidden: &[String]) -> Vec<String> {
 pub fn agent_secrets(hidden: &[String]) -> SecretMask {
     let forms = with_squashed_forms(&with_stripped_forms(hidden));
 
-    SecretMask::new(&with_json_forms(&forms), 1)
+    SecretMask::new(&with_json_forms(&with_json_forms(&forms)), 1)
 }
 
 pub fn mask_in(mask: &SecretMask, text: &mut String) {
@@ -89,22 +89,17 @@ pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
 
 /* decoded strings first, so escapes cannot hide */
 pub fn mask_json_text(mask: &SecretMask, text: &str) -> String {
-    let (mut masked, outer) = match serde_json::from_str::<Value>(text) {
+    let mut masked = match serde_json::from_str::<Value>(text) {
         Ok(mut value) => match mask_value(mask, &mut value) {
-            true => (value.to_string(), mask.clone()),
-            false => (text.to_owned(), mask.clone()),
+            true => value.to_string(),
+            false => text.to_owned(),
         },
-        Err(_) => (text.to_owned(), escaped_again(mask)),
+        Err(_) => text.to_owned(),
     };
 
-    mask_clipped(&outer, &mut masked);
+    mask_clipped(mask, &mut masked);
 
     masked
-}
-
-/* unparsed JSON may hold JSON-encoded strings */
-fn escaped_again(mask: &SecretMask) -> SecretMask {
-    mask.joined(&SecretMask::new(&with_json_forms(&mask.forms()), 1))
 }
 
 fn mask_value(mask: &SecretMask, value: &mut Value) -> bool {
