@@ -32,19 +32,20 @@
 }
 
 .button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--accent-tint);
+  background: var(--accent-tint);
   color: var(--accent-text);
 }
 
 .button.primary:disabled {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--accent-tint);
+  background: var(--accent-tint);
+  opacity: 0.4;
 }
 
 .button.primary:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--accent-tint);
+  background: var(--accent-tint);
   opacity: 0.88;
 }
 
