@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { readSubagentFacts } from "../../contract/subagent/subagent-facts-contract.ts";
 import { createHttpSubagentStopApi } from "./subagent-stop-api.ts";
+import { stopStateOf } from "./subagent-stop-state.ts";
 
 test("facts read the task id and the stop flag", () => {
   const facts = readSubagentFacts(
@@ -26,4 +27,12 @@ test("a stop is one POST to the run's sub-agent route", async () => {
   await api.stopSubagent("run 1", "a/b");
 
   assert.deepEqual(seen, ["POST /v1/runs/run%201/subagents/a%2Fb/stop"]);
+});
+
+test("a 404 stop means the run ended; other refusals stay failures", () => {
+  assert.deepEqual(stopStateOf({ kind: "rejected", status: 404 } as never), { kind: "ended" });
+  assert.deepEqual(stopStateOf({ kind: "ok", status: 202, value: null }), { kind: "sent" });
+  const busy = { kind: "rejected", status: 429, error: { error: "rate_limited", message: "busy" } };
+
+  assert.equal(stopStateOf(busy as never).kind, "failed");
 });

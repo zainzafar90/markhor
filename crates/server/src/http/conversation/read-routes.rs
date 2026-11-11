@@ -19,6 +19,7 @@ use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
 use crate::http::machine_name::machine_name;
 use crate::http::query_number::empty_as_none;
+use crate::http::subagent_stoppable::gate_can_stop;
 use crate::http::summary_wire::reads_outcome;
 use crate::http::write_routes::parse_id;
 use crate::import::status::import_status;
@@ -128,6 +129,8 @@ pub async fn get_blocks(
         );
     }
 
+    gate_can_stop(&mut page.blocks, &app.submit.active_runs);
+
     Ok(Json(page))
 }
 
@@ -138,10 +141,13 @@ pub async fn get_block(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
 
-    read_block(&app.store, conversation_id, block_id)
+    let mut block = read_block(&app.store, conversation_id, block_id)
         .await
-        .map(Json)
-        .map_err(|error| ApiError::from_op(env, error))
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    gate_can_stop(std::slice::from_mut(&mut block), &app.submit.active_runs);
+
+    Ok(Json(block))
 }
 
 pub async fn get_search(

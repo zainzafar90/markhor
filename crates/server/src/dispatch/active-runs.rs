@@ -171,6 +171,13 @@ impl ActiveRuns {
         self.lock().contains_key(&run_id)
     }
 
+    /* the run's stop channel is still open */
+    pub fn takes_stops(&self, run_id: RunId) -> bool {
+        let runs = self.lock();
+
+        (runs.get(&run_id).and_then(|run| run.stops.as_ref())).is_some_and(|s| !s.is_closed())
+    }
+
     pub fn count(&self) -> usize {
         self.lock().len()
     }

@@ -134,6 +134,8 @@ pub mod share_routes;
 pub mod stash_routes;
 #[path = "conversation/subagent-routes.rs"]
 pub mod subagent_routes;
+#[path = "conversation/subagent-stoppable.rs"]
+pub mod subagent_stoppable;
 #[path = "conversation/summary-wire.rs"]
 pub mod summary_wire;
 #[path = "gateway/tailnet-routes.rs"]

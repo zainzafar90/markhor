@@ -1,14 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
-import { describeServerFailure } from "../../api/markhor-api.ts";
-
-export type StopState =
-  | { kind: "idle" }
-  | { kind: "asking" }
-  /* sent; the sub-agent ends on its own report */
-  | { kind: "sent" }
-  | { kind: "failed"; message: string };
+import { stopStateOf, type StopState } from "./subagent-stop-state.ts";
 
 export function useSubagentStop(runId: string, taskId: string): { state: StopState; stop(): void } {
   const { api } = useAppSession();
@@ -18,11 +11,7 @@ export function useSubagentStop(runId: string, taskId: string): { state: StopSta
     setState({ kind: "asking" });
 
     void api.stopSubagent(runId, taskId).then((result) => {
-      setState(
-        result.kind === "ok"
-          ? { kind: "sent" }
-          : { kind: "failed", message: describeServerFailure(result) },
-      );
+      setState(stopStateOf(result));
     });
   }, [api, runId, taskId]);
 
