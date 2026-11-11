@@ -1,0 +1,63 @@
+.theme-orbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.theme-orb {
+  position: relative;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.theme-orb::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--orb-dot);
+}
+
+.theme-orb[aria-pressed="true"] {
+  border-color: var(--accent-tint);
+  outline: var(--hairline) solid var(--accent-tint);
+  outline-offset: 2px;
+}
+
+.theme-orb:focus-visible,
+.theme-orbs-all:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.theme-orbs-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--settings-row-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-orbs-all svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

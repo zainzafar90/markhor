@@ -7,10 +7,8 @@ import {
   useRoundnessState,
   type Roundness,
 } from "../../theme/roundness-store.ts";
-import { usePublishedTheme } from "../../theme/published/use-published-theme.ts";
-import { useNamedThemes } from "../../theme/use-named-themes.ts";
-import { useThemeState } from "../../theme/use-theme-choice.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+import { ThemeRows, type ThemeDialog } from "./appearance/appearance-theme-rows.tsx";
 import { ModePicker } from "./appearance/appearance-mode-picker.tsx";
 import { ContrastRow, PanelMotionRow } from "./feel/feel-appearance-rows.tsx";
 import { TerminalFontRow } from "./terminal-font-row.tsx";
@@ -45,93 +43,6 @@ const ThemeEditorDialog = lazy(() =>
   })),
 );
 
-type Dialog = "more" | "import" | "online" | "design" | null;
-
-function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
-  const state = useThemeState();
-  const named = useNamedThemes();
-  const sharing = usePublishedTheme();
-  const { choice } = state;
-  const chosen =
-    choice.kind === "named"
-      ? [...named, ...state.custom, ...(state.published ? [state.published] : [])].find(
-          (theme) => theme.name === choice.name,
-        )
-      : null;
-
-  return (
-    <>
-      <SettingsRow
-        title="Colour theme"
-        note={
-          chosen
-            ? `${chosen.label}. ${named.length + state.custom.length} to pick from.`
-            : `${named.length + state.custom.length} to pick from, with search.`
-        }
-      >
-        <button type="button" className="button small" onClick={() => props.onDialog("more")}>
-          Choose…
-        </button>
-      </SettingsRow>
-      <SettingsRow title="Import a theme" note="Bring a VS Code colour theme from a file or paste.">
-        <button type="button" className="button small" onClick={() => props.onDialog("import")}>
-          Import…
-        </button>
-      </SettingsRow>
-      <SettingsRow
-        title="Find a theme online"
-        note="Search Open VSX for a colour theme. Only the theme is downloaded."
-      >
-        <button type="button" className="button small" onClick={() => props.onDialog("online")}>
-          Search…
-        </button>
-      </SettingsRow>
-      <SettingsRow
-        title="Design a theme"
-        note="Start from any theme, change its colours, then save, export or import it."
-      >
-        <button type="button" className="button small" onClick={() => props.onDialog("design")}>
-          Design…
-        </button>
-      </SettingsRow>
-      <SettingsRow
-        title="Share a theme"
-        note={
-          state.published
-            ? `${state.published.label} is offered on every device paired to this server.`
-            : "Offer one of your custom themes on every device paired to this server."
-        }
-      >
-        <button
-          type="button"
-          className="button small"
-          disabled={sharing.saving || sharing.local === null}
-          title={sharing.local === null ? "Choose a custom theme first" : undefined}
-          onClick={() => sharing.local && sharing.share(sharing.local)}
-        >
-          Share this theme
-        </button>
-        {state.published && (
-          <button
-            type="button"
-            className="button small"
-            disabled={sharing.saving}
-            onClick={sharing.stop}
-          >
-            Stop sharing
-          </button>
-        )}
-      </SettingsRow>
-      {sharing.problem && <SettingsProblem>{sharing.problem}</SettingsProblem>}
-      {state.unsaved && (
-        <SettingsProblem>
-          This device would not save the theme; it lasts until reload.
-        </SettingsProblem>
-      )}
-    </>
-  );
-}
-
 function RoundnessRow(): ReactElement {
   const { value, unsaved } = useRoundnessState();
 
@@ -155,7 +66,7 @@ function RoundnessRow(): ReactElement {
 }
 
 export function AppearanceSection(): ReactElement {
-  const [dialog, setDialog] = useState<Dialog>(null);
+  const [dialog, setDialog] = useState<ThemeDialog>(null);
 
   return (
     <>
