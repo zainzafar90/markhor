@@ -41,8 +41,13 @@ const MIX: Spec[] = [
   {
     id: "m1",
     name: "Bash",
-    input: '{"command":"pnpm test --filter web"}',
-    facts: { kind: "command", target: "pnpm test --filter web", ...NO_COUNTS },
+    input: '{"command":"pnpm test --filter web","description":"Run the web tests"}',
+    facts: {
+      kind: "command",
+      target: "pnpm test --filter web",
+      description: "Run the web tests",
+      ...NO_COUNTS,
+    },
     output: "Tests  42 passed (42)\nDuration  3.1s",
   },
   {
@@ -91,6 +96,34 @@ const MIX: Spec[] = [
     input: '{"description":"review","prompt":"Review the diff"}',
     facts: { kind: "agent", target: "review", ...NO_COUNTS },
     output: "No findings.",
+  },
+  {
+    id: "m8",
+    name: "Read",
+    input: '{"file_path":"public/hero.png"}',
+    facts: { kind: "read", target: "public/hero.png", ...NO_COUNTS },
+    output: "[image: public/hero.png]",
+  },
+  {
+    id: "m9",
+    name: "Bash",
+    input: '{"command":"pnpm dev","description":"Start the dev server","run_in_background":true}',
+    facts: {
+      kind: "command",
+      target: "pnpm dev",
+      description: "Start the dev server",
+      background: true,
+      ...NO_COUNTS,
+    },
+    output:
+      "Command running in background with ID: bg1. Output is being written to: /tmp/bg1.output",
+  },
+  {
+    id: "m10",
+    name: "TaskStop",
+    input: '{"task_id":"bg1"}',
+    facts: { kind: "other", target: null, stops: "bg1", ...NO_COUNTS },
+    output: "Stopped task bg1",
   },
 ];
 

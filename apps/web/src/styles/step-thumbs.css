@@ -50,7 +50,7 @@
   padding-right: var(--space-2);
 }
 
-/* a tool row: thumb floats over the head's reserved end */
+/* a tool row: thumb floats beside the chevron column */
 .tool-line {
   position: relative;
 }
@@ -58,11 +58,14 @@
 .tool-line > .step-thumbs {
   position: absolute;
   top: 50%;
-  right: var(--space-2);
+  right: calc(var(--space-2) * 2 + 8px);
   translate: 0 -50%;
 }
 
 .tool-line[data-thumbs] > .tool-head {
   min-height: 36px;
-  padding-right: calc(var(--space-2) * 2 + 44px);
+}
+
+.tool-line[data-thumbs] .tool-title {
+  margin-right: calc(44px + var(--space-2));
 }
