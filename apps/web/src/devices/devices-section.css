@@ -44,7 +44,3 @@
 .button.devices-new:disabled {
   opacity: 0.5;
 }
-
-.device-row .icon-button[data-tone="danger"]:not(:disabled) {
-  color: var(--tone-red);
-}
