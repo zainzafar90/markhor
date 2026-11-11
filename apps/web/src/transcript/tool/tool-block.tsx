@@ -59,7 +59,7 @@ export function ToolBlock(props: {
       <div className="tool-line" data-thumbs={image === null ? undefined : ""}>
         <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
           <span className="tool-icon">
-            <ToolKindIcon kind={rowKind(block)} />
+            <ToolKindIcon kind={rowKind(block)} stops={toolFactsOf(block).stops !== undefined} />
           </span>
           <RowText block={block} live={live} tag={props.tag ?? null} />
           {live && <ToolElapsed rowKey={block.block_id} />}

@@ -88,3 +88,11 @@ export function PlanIcon(props: Size): ReactElement {
     </Icon>
   );
 }
+
+export function StopSquareIcon(props: Size): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="6" y="6" width="12" height="12" rx="1.5" />
+    </Icon>
+  );
+}
