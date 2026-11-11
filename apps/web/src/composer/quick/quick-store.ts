@@ -17,7 +17,9 @@ function texts(value: unknown): string[] {
 function stats(value: unknown): Record<string, ReplyStats> {
   const counts: Record<string, ReplyStats> = {};
 
-  for (const [text, each] of Object.entries(value !== null && typeof value === "object" ? value : {})) {
+  for (const [text, each] of Object.entries(
+    value !== null && typeof value === "object" ? value : {},
+  )) {
     const { n, at } = each as Partial<ReplyStats>;
 
     if (normalizeReply(text) === text && Number.isFinite(n) && Number.isFinite(at)) {

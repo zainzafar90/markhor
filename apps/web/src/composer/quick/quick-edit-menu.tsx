@@ -17,7 +17,15 @@ function replyItem(text: string, pinned: boolean): MenuItem {
 
 function SlidersIcon(): ReactElement {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
       <path d="M2 5h7M12 5h2M2 11h2M7 11h7" />
       <circle cx="10.5" cy="5" r="1.5" />
       <circle cx="5.5" cy="11" r="1.5" />

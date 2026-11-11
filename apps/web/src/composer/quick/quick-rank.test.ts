@@ -8,7 +8,12 @@ function state(partial: Partial<QuickState>): QuickState {
 }
 
 test("no history shows the defaults", () => {
-  assert.deepEqual(rankReplies(EMPTY_STATE), ["ping", "continue", "commit and push", "run the tests"]);
+  assert.deepEqual(rankReplies(EMPTY_STATE), [
+    "ping",
+    "continue",
+    "commit and push",
+    "run the tests",
+  ]);
 });
 
 test("most sent comes first, ties go to the latest", () => {

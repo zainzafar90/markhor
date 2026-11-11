@@ -22,7 +22,7 @@ export function normalizeReply(text: string): string | null {
 /* pinned first, then most sent (ties: latest), then defaults */
 export function rankReplies(state: QuickState): string[] {
   const counted = Object.entries(state.counts)
-    .sort(([, a], [, b]) => b.n - a.n || b.at - a.at)
+    .toSorted(([, a], [, b]) => b.n - a.n || b.at - a.at)
     .map(([text]) => text);
   const ranked = [...state.pinned, ...counted, ...DEFAULT_REPLIES];
   const shown = new Set<string>();
