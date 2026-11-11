@@ -104,34 +104,49 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: var(--space-1);
-  color: var(--text-faint);
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 5.5rem;
+  color: var(--text-muted);
   font-size: var(--settings-note-size);
-  font-weight: 500;
+  font-weight: 400;
 }
 
-.agent-status svg {
-  width: 14px;
-  height: 14px;
+.agent-status::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot, var(--text-faint));
+  content: "";
 }
 
 .agent-status-ok {
-  color: var(--tone-green);
+  --dot: var(--tone-green);
 }
 
 .agent-status-warn {
-  color: var(--tone-amber);
+  --dot: var(--tone-amber);
 }
 
 .agent-status-bad {
-  color: var(--tone-red);
+  --dot: var(--tone-red);
 }
 
 .agent-actions {
-  display: flex;
+  display: grid;
   flex: none;
+  grid-template-columns: 6rem 32px 32px;
   align-items: center;
   gap: var(--space-2);
+}
+
+.agent-slot-primary {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.agent-slot-primary .button {
+  width: 100%;
 }
 
 .agent-button,
