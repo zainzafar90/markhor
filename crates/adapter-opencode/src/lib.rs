@@ -130,6 +130,8 @@ mod session_busy;
 mod session_copy;
 #[path = "session-fork.rs"]
 mod session_fork;
+#[path = "session-listing.rs"]
+mod session_listing;
 #[path = "session-open.rs"]
 mod session_open;
 #[path = "session-schema.rs"]
