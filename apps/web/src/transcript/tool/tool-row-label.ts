@@ -103,6 +103,10 @@ export function toolRowLabel(
 ): RowLabel | null {
   switch (facts.kind) {
     case "command": {
+      if (facts.description !== undefined) {
+        return { verb: clampLabel(facts.description), target: null, counts: null, mono: false };
+      }
+
       const command = facts.target === null ? null : commandLabel(facts.target);
 
       return withTarget(pick(tense, "Ran", "Running"), "a command", command, true);

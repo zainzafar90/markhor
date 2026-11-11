@@ -10,6 +10,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "block-page-queue-skip.json": readBlockPage,
   "block-page-chat-open.json": readBlockPage,
   "block-tool-exit.json": (value) => readBlock(value, "block"),
+  "block-tool-background.json": (value) => readBlock(value, "block"),
   "tool-result-exit-envelope.json": readEvent,
   "run-notice-envelope.json": readEvent,
   "run-todos-explained-envelope.json": readEvent,
@@ -24,6 +25,7 @@ export const BOOKMARK_OPTIONAL: Record<string, readonly string[]> = {
   "block-page.json": ["sent_at", "bookmarked", "facts", "ran_by"],
   "block-page-queue-skip.json": ["queue_skip"],
   "block-tool-exit.json": ["facts", "exit_code"],
+  "block-tool-background.json": ["facts", "description", "background"],
   "tool-result-exit-envelope.json": ["exit_code"],
   "timeline-turns.json": ["bookmarked"],
 };

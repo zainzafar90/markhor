@@ -1,4 +1,5 @@
 import type { BlockIndex } from "../store/transcript-blocks.ts";
+import type { Block } from "../../contract/run/block-contract.ts";
 import { summarizeTools } from "./tool-summary.ts";
 
 type SummarySource = {
@@ -6,27 +7,34 @@ type SummarySource = {
   snapshot(): string;
 };
 
-/* recounts only when a member changes */
-export function summarySource(
-  blocks: Pick<BlockIndex, "get" | "subscribeBlock">,
+type Blocks = Pick<BlockIndex, "get" | "subscribeBlock">;
+
+/* recomputes only when a member changes */
+export function memberSource(
+  blocks: Blocks,
   members: readonly string[],
+  derive: (members: readonly (Block | undefined)[]) => string,
 ): SummarySource {
-  let summary: string | null = null;
+  let value: string | null = null;
 
   return {
     subscribe(listener) {
       const changed = (): void => {
-        summary = null;
+        value = null;
         listener();
       };
       const stops = members.map((id) => blocks.subscribeBlock(id, changed));
 
-      summary = null;
+      value = null;
       return () => stops.forEach((stop) => stop());
     },
     snapshot() {
-      summary ??= summarizeTools(members.map((id) => blocks.get(id)));
-      return summary;
+      value ??= derive(members.map((id) => blocks.get(id)));
+      return value;
     },
   };
+}
+
+export function summarySource(blocks: Blocks, members: readonly string[]): SummarySource {
+  return memberSource(blocks, members, summarizeTools);
 }

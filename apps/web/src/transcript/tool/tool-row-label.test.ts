@@ -104,3 +104,28 @@ test("a row's kind comes from facts, or from the name on old rows", () => {
   assert.equal(rowKind(tool("webfetch", "{}", false)), "web");
   assert.equal(rowKind(tool("FancyTool", "{}", false)), "other");
 });
+
+test("a command with a description reads as that description", () => {
+  const own = facts({ kind: "command", target: "pnpm lint", description: "Run the repo lint" });
+  const label = toolRowLabel(own, "Bash", "done");
+
+  assert.deepEqual(label, { verb: "Run the repo lint", target: null, counts: null, mono: false });
+});
+
+test("a command without one still shows the command", () => {
+  const label = toolRowLabel(facts({ kind: "command", target: "pnpm lint" }), "Bash", "done");
+
+  assert.equal(label?.verb, "Ran");
+  assert.equal(label?.target, "pnpm lint");
+});
+
+test("a described command masks secrets and is cut to the label limit", () => {
+  const own = facts({ kind: "command", description: `Deploy ${"x ".repeat(200)}` });
+  const label = toolRowLabel(own, "Bash", "done");
+
+  assert.ok((label?.verb.length ?? 0) <= 120);
+
+  const key = facts({ kind: "command", description: "Use token=sk-abcdefghijklmnopqrstuvwx1234" });
+
+  assert.ok(!(toolRowLabel(key, "Bash", "done")?.verb ?? "").includes("abcdefghijklmnop"));
+});

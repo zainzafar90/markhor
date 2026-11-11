@@ -177,3 +177,13 @@ test("a cut MCP preview with the tool first still names it", () => {
 
   assert.equal(toolLabel(tool("mcpToolCall", cut)), "Using query");
 });
+
+test("a described command labels the live activity by its description", () => {
+  const facts = { kind: "command", target: "pnpm lint", added: null, removed: null } as const;
+  const described = {
+    ...tool("Bash", '{"command":"pnpm lint"}'),
+    facts: { ...facts, description: "Run the lint" },
+  };
+
+  assert.equal(toolLabel(described), "Run the lint");
+});

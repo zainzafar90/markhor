@@ -70,3 +70,21 @@ test("facts carry a sub-agent's progress, and a bad status is refused", () => {
     ),
   );
 });
+
+const CMD = { kind: "command", target: "pnpm dev", added: null, removed: null };
+
+test("step facts read when present and stay absent otherwise", () => {
+  const full = { ...CMD, description: "Start it", background: true, stops: "bg1" };
+  const block = readBlock({ ...OLD_BLOCK, facts: full }, "b");
+
+  assert.deepEqual(block.kind === "tool" ? toolFactsOf(block) : null, full);
+
+  const plain = readBlock({ ...OLD_BLOCK, facts: { ...CMD, background: false } }, "b");
+
+  assert.deepEqual(plain.kind === "tool" ? toolFactsOf(plain) : null, CMD);
+});
+
+test("step facts of the wrong type are refused", () => {
+  assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...CMD, background: "yes" } }, "b"));
+  assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...CMD, description: 4 } }, "b"));
+});

@@ -1,5 +1,6 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 import { clampLabel, previewField, shortPath } from "./activity-text.ts";
+import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
 import { commandLabel } from "../command-label/command-label.ts";
 import { activityOf, type Activity } from "../tool/tool-summary.ts";
 
@@ -117,6 +118,16 @@ function unknownName(tool: Tool): string {
 export function toolLabel(tool: Tool, tense: Tense = "live"): string {
   if (SUBAGENTS.has(tool.name.toLowerCase())) {
     return clampLabel(subagentLabel(tool.input_preview, tense));
+  }
+
+  const { description: described, stops } = toolFactsOf(tool);
+
+  if (stops !== undefined) {
+    return tense === "live" ? "Stopping a background task" : "Stopped a background task";
+  }
+
+  if (described !== undefined && activityOf(tool) === "command") {
+    return clampLabel(described);
   }
 
   const known = verbLabel(activityOf(tool), tool.input_preview, tense);

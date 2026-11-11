@@ -4,6 +4,7 @@ use serde_json::Value;
 use crate::subagent_facts::SubagentFacts;
 use crate::tool_facts_lines::edit_counts;
 use crate::tool_facts_paths::edit_paths;
+use crate::tool_facts_steps::{background, description, stops};
 
 const TARGET_LIMIT: usize = 200;
 const PATHS_LIMIT: usize = 50;
@@ -44,6 +45,15 @@ pub struct ToolFacts {
     /* only an Agent call that ran a sub-agent */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subagent: Option<SubagentFacts>,
+    /* a command's own plain-words summary */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /* a command started with run_in_background */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub background: bool,
+    /* the background task id a stop call names */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stops: Option<String>,
 }
 
 impl ToolFacts {
@@ -107,6 +117,9 @@ pub fn tool_facts(name: &str, input: &str) -> ToolFacts {
         paths: if paths.len() > 1 { paths } else { Vec::new() },
         exit_code: None,
         subagent: None,
+        description: description(kind, value),
+        background: background(kind, value),
+        stops: stops(name, value),
     }
 }
 
@@ -159,7 +172,7 @@ fn mcp_target(name: &str, value: Option<&Value>) -> Option<String> {
     }
 }
 
-fn first_line_limited(text: String) -> String {
+pub(crate) fn first_line_limited(text: String) -> String {
     let line = text.lines().next().unwrap_or("").trim();
 
     line.chars().take(TARGET_LIMIT).collect()
