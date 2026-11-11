@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { CRACKED_GARDEN, StateArt } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import { refreshLine, type RefreshState } from "./usage-refresh-model.ts";
 
 type UsageQuery = RefreshState & {
@@ -24,7 +24,7 @@ export function RetryButton(props: { query: UsageQuery }): ReactElement {
 
 export function UsageLoadFailed(props: { what: string; query: UsageQuery }): ReactElement {
   return (
-    <StateArt art={CRACKED_GARDEN} className="view-state" role="alert">
+    <StateArt className="view-state" role="alert">
       <p>
         {props.what} didn't load: {props.query.error?.message ?? "unknown error"}
       </p>

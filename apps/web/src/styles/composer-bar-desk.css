@@ -60,6 +60,25 @@
   margin-left: auto;
 }
 
+.composer-bar-hint {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-standard);
+}
+
+/* shown only while focused and empty */
+.composer:focus-within:has(textarea:placeholder-shown) .composer-bar-hint {
+  opacity: 1;
+}
+
 .composer-bar-model .composer-controls {
   min-width: 0;
 }

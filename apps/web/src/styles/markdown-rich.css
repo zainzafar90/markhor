@@ -107,6 +107,18 @@
   font-size: var(--text-xs);
 }
 
+@media (hover: hover) {
+  /* opacity keeps their space reserved */
+  .md-table-head {
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease-standard);
+  }
+
+  .md-table-block:is(:hover, :focus-within) .md-table-head {
+    opacity: 1;
+  }
+}
+
 .md-table-block .md-table-wrap {
   margin: 0;
 }

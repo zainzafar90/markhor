@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
@@ -94,7 +94,7 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
 
   if (query.isError) {
     return (
-      <StateArt art={CRACKED_GARDEN} className="view-state" role="alert">
+      <StateArt className="view-state" role="alert">
         <p>Worktrees didn't load: {query.error.message}</p>
         <button type="button" className="button small" onClick={() => void query.refetch()}>
           Try again
@@ -113,7 +113,7 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
         onOpenSettings={props.onOpenSettings}
       />
       {shown.length === 0 ? (
-        <StateArt art={ZEN_GARDEN} title="No worktrees" className="view-state">
+        <StateArt title="No worktrees" className="view-state">
           <p>Worktree chats get one each; finished ones are cleaned up after merge.</p>
         </StateArt>
       ) : (

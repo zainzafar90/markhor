@@ -62,7 +62,7 @@ object R4 {
     )
 
     val paper = R4Palette(
-        ground = 0xF7F7F7L,
+        ground = 0xF3F3F3L,
         panel = 0xFFFFFFL,
         card = 0xFFFFFFL,
         raised = 0xF5F5F5L,

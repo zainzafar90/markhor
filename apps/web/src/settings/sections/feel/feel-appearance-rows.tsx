@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactElement } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactElement } from "react";
 
 import { MAX_CONTRAST_LEVEL, MIN_CONTRAST_LEVEL } from "../../../feel/feel-contrast-adjust.ts";
 import {
@@ -19,6 +19,10 @@ import { themeStore } from "../../../theme/theme-store.ts";
 import { SettingsRow } from "../../page/settings-row.tsx";
 import "./feel-appearance-rows.css";
 
+function fillOf(value: number, min: number, max: number): CSSProperties {
+  return { "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties;
+}
+
 export function ContrastRow(): ReactElement {
   const level = useSyncExternalStore(contrastSetting.subscribe, contrastLevel);
 
@@ -36,6 +40,7 @@ export function ContrastRow(): ReactElement {
         max={MAX_CONTRAST_LEVEL}
         step={CONTRAST_STEP}
         value={level}
+        style={fillOf(level, MIN_CONTRAST_LEVEL, MAX_CONTRAST_LEVEL)}
         aria-valuetext={`${level} percent`}
         onChange={(event) => {
           if (!saveContrastLevel(Number(event.currentTarget.value))) {
@@ -67,6 +72,7 @@ export function PanelMotionRow(): ReactElement {
         max={MAX_PANEL_MS}
         step={PANEL_MS_STEP}
         value={ms}
+        style={fillOf(ms, MIN_PANEL_MS, MAX_PANEL_MS)}
         aria-valuetext={ms === 0 ? "No animation" : `${ms} milliseconds`}
         onChange={(event) => {
           if (!savePanelMotionMs(Number(event.currentTarget.value))) {

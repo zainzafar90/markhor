@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import { MAX_ENABLED_TASKS } from "../contract/schedule/schedule-task-contract.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
 import { ScheduleEditor } from "./schedule-editor.tsx";
@@ -49,7 +49,7 @@ export function ScheduleBody(props: {
         <UsageLoadFailed what="Scheduled tasks" query={query} />
       )}
       {tasks !== undefined && tasks.length === 0 && (
-        <StateArt art={ZEN_GARDEN} title="Nothing scheduled" className="view-state">
+        <StateArt title="Nothing scheduled" className="view-state">
           <p>Send a saved prompt on a timer, once or on repeat, into a chat or a new one.</p>
           <button
             type="button"

@@ -1,7 +1,7 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { archivedQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
@@ -112,7 +112,7 @@ export function ArchivedView(props: {
           </p>
         )}
         {entries.length === 0 && queries.every((query) => !query.isPending) ? (
-          <StateArt art={ZEN_GARDEN} title="Nothing archived" className="view-state" />
+          <StateArt title="Nothing archived" className="view-state" />
         ) : (
           <>
             <ArchivedBulkBar entries={entries} chosen={chosen} onChosen={setChosen} />

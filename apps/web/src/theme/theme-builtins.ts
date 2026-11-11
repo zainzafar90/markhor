@@ -7,8 +7,8 @@ export const LIGHT_THEME: Theme = {
   scheme: "light",
   colors: {
     bg: "#ffffff",
-    "bg-sidebar": "#f7f7f7",
-    "bg-rail": "#f7f7f7",
+    "bg-sidebar": "#f3f3f3",
+    "bg-rail": "#f3f3f3",
     "bg-raised": "#ffffff",
     "bg-subtle": "#f5f5f5",
     "bg-hover": "#f5f5f5",

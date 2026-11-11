@@ -10,15 +10,15 @@ export function useComposerPlaceholder(state: {
   running: boolean;
   harness: Harness | null;
 }): string {
-  const sendKey = sendKeySetting.use();
-  const touch = useDrawerScope() !== null;
-  const newLine = touch ? null : newLineHint(sendKey, currentShortcutEnv().platform);
   const agent = state.harness ? HARNESS_LABEL[state.harness] : "the agent";
 
-  return composerPlaceholder({
-    declining: state.declining,
-    running: state.running,
-    agent,
-    newLine,
-  });
+  return composerPlaceholder({ declining: state.declining, running: state.running, agent });
+}
+
+/* null on touch: no hardware keyboard */
+export function useNewLineHint(): string | null {
+  const sendKey = sendKeySetting.use();
+  const touch = useDrawerScope() !== null;
+
+  return touch ? null : newLineHint(sendKey, currentShortcutEnv().platform);
 }

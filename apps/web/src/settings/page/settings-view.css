@@ -213,18 +213,30 @@
   font-weight: 500;
 }
 
-.settings-nav-restore {
-  align-self: flex-start;
-  margin: var(--space-4) var(--space-2) 0;
+.settings-nav-restore.button {
+  align-self: stretch;
+  justify-content: flex-start;
+  height: calc(32px * var(--ui-scale, 1));
+  margin: auto 0 0;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: calc(13px * var(--ui-scale, 1));
+  font-weight: 400;
+}
+
+.settings-nav-restore.button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
 }
 
 .settings-preview {
   min-height: calc(132px * var(--ui-scale, 1));
   margin-bottom: var(--space-8);
   padding: var(--space-3) var(--space-4);
-  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--bg-subtle);
   overflow: hidden;
 }
 
