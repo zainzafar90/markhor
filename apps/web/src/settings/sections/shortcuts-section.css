@@ -12,9 +12,9 @@
 
 .settings-rows .shortcut-picker {
   min-height: 52px;
-  padding: var(--space-2) 0;
+  padding: var(--space-2) var(--space-4);
   border-bottom: var(--hairline) solid var(--border);
-  grid-template-columns: 1fr 88px 88px 3rem;
+  grid-template-columns: minmax(0, 1fr) 88px 88px 2.5rem;
   column-gap: var(--space-3);
 }
 
