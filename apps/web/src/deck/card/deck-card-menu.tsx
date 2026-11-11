@@ -16,7 +16,7 @@ export function DeckCardMenu(props: {
   onOpen(): void;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
-  /* menu clears the whole card, not just the dots */
+  /* menu clears the whole card */
   const card = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const desktop = useDrawerScope() === null;
