@@ -1,9 +1,58 @@
+/* matches the effort slider: 2px track, ring thumb */
 .feel-slider {
+  --fill: 0%;
+
   width: 9rem;
-  accent-color: var(--accent);
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.feel-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    var(--accent-tint) var(--fill),
+    var(--border-strong) var(--fill)
+  );
+}
+
+.feel-slider::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+
+.feel-slider::-moz-range-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent-tint);
+}
+
+.feel-slider::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border: 2px solid var(--accent-tint);
+  border-radius: 50%;
+  background: var(--bg-raised);
+  appearance: none;
+}
+
+.feel-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent-tint);
+  border-radius: 50%;
+  background: var(--bg-raised);
 }
 
 .feel-slider:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: var(--hairline) solid var(--focus);
   outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
