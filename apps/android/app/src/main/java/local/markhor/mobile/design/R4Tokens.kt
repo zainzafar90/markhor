@@ -28,12 +28,12 @@ data class R4Radii(
 
 object R4 {
     val night = R4Palette(
-        ground = 0x171717L,
-        panel = 0x171717L,
-        card = 0x1E1E1EL,
-        raised = 0x1E1E1EL,
-        line = 0x262626L,
-        strongLine = 0x333333L,
+        ground = 0x0E1011L,
+        panel = 0x131516L,
+        card = 0x1B1E1FL,
+        raised = 0x1A1D1EL,
+        line = 0x222627L,
+        strongLine = 0x2F3436L,
         text = 0xEDEDEDL,
         muted = 0xA3A3A3L,
         faint = 0x949494L,
@@ -62,12 +62,12 @@ object R4 {
     )
 
     val paper = R4Palette(
-        ground = 0xFFFFFFL,
+        ground = 0xFAFAFAL,
         panel = 0xFFFFFFL,
         card = 0xFFFFFFL,
         raised = 0xF5F5F5L,
-        line = 0xE5E5E5L,
-        strongLine = 0xD4D4D4L,
+        line = 0xEBEBEBL,
+        strongLine = 0xD9D9D9L,
         text = 0x171717L,
         muted = 0x525252L,
         faint = 0x666666L,

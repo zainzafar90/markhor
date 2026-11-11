@@ -28,12 +28,12 @@ struct R4Radii {
 
 enum R4 {
     static let night = R4Palette(
-        ground: 0x171717,
-        panel: 0x171717,
-        card: 0x1E1E1E,
-        raised: 0x1E1E1E,
-        line: 0x262626,
-        strongLine: 0x333333,
+        ground: 0x0E1011,
+        panel: 0x131516,
+        card: 0x1B1E1F,
+        raised: 0x1A1D1E,
+        line: 0x222627,
+        strongLine: 0x2F3436,
         text: 0xEDEDED,
         muted: 0xA3A3A3,
         faint: 0x949494,
@@ -62,12 +62,12 @@ enum R4 {
     )
 
     static let paper = R4Palette(
-        ground: 0xFFFFFF,
+        ground: 0xFAFAFA,
         panel: 0xFFFFFF,
         card: 0xFFFFFF,
         raised: 0xF5F5F5,
-        line: 0xE5E5E5,
-        strongLine: 0xD4D4D4,
+        line: 0xEBEBEB,
+        strongLine: 0xD9D9D9,
         text: 0x171717,
         muted: 0x525252,
         faint: 0x666666,
