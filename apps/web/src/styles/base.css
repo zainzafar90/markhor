@@ -92,47 +92,6 @@ time {
   font-variant-numeric: tabular-nums;
 }
 
-.kbd {
-  padding: 0 5px;
-  border-radius: var(--radius-xs);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-.settings-page .kbd,
-.shortcut-chip .kbd,
-.palette-keys .kbd,
-.tip-key {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  box-sizing: border-box;
-  padding: 0 5px;
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: 5px;
-  background: var(--bg-subtle);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* inside a button the hint needs no chip */
-.button .kbd {
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  opacity: 0.55;
-}
-
 .boot-status {
   margin: 0;
   padding: var(--space-8);
@@ -147,78 +106,6 @@ time {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-}
-
-input[type="checkbox"],
-input[type="radio"],
-.question-mark {
-  display: inline-grid;
-  flex: none;
-  place-content: center;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  border: var(--hairline) solid color-mix(in srgb, var(--border-strong) 55%, var(--text-faint));
-  border-radius: var(--radius-xs);
-  appearance: none;
-  background: var(--bg);
-  cursor: pointer;
-  transition:
-    background var(--motion-in) var(--ease-float),
-    border-color var(--motion-in) var(--ease-float);
-}
-
-input[type="radio"],
-.question-mark-round {
-  border-radius: 50%;
-}
-
-input[type="checkbox"]:hover:not(:checked, :disabled),
-input[type="radio"]:hover:not(:checked, :disabled) {
-  border-color: var(--text-faint);
-}
-
-input[type="checkbox"]:checked,
-.question-mark-square[data-on] {
-  border-color: var(--accent-tint);
-  background: var(--accent-tint);
-}
-
-input[type="radio"]:checked,
-.question-mark-round[data-on] {
-  border-color: var(--accent-tint);
-}
-
-input[type="checkbox"]:checked::after,
-.question-mark-square[data-on]::after {
-  content: "";
-  width: 12px;
-  height: 12px;
-  background: var(--accent-text);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-
-input[type="radio"]:checked::after,
-.question-mark-round[data-on]::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent-tint);
-}
-
-input[type="checkbox"]:focus-visible,
-input[type="radio"]:focus-visible {
-  outline: 2px solid var(--accent-tint);
-  outline-offset: 2px;
-}
-
-input[type="checkbox"]:disabled,
-input[type="radio"]:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* one chevron for every disclosure, never the browser's */

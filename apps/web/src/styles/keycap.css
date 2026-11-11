@@ -1,0 +1,40 @@
+.kbd {
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.settings-page .kbd,
+.shortcut-chip .kbd,
+.palette-keys .kbd,
+.tip-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* inside a button the hint needs no chip */
+.button .kbd {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+}

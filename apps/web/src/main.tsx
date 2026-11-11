@@ -23,6 +23,8 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/tokens.css";
 import "./styles/motion/panel-motion.css";
 import "./styles/base.css";
+import "./styles/keycap.css";
+import "./styles/checks.css";
 import "./styles/typography/typography.css";
 import "./styles/buttons.css";
 import "./styles/ui-controls.css";
