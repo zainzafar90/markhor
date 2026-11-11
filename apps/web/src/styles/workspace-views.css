@@ -120,6 +120,11 @@ a.button {
   flex-basis: 100%;
 }
 
+.archived-bulk .button[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
 .archived-bulk {
   display: flex;
   flex-wrap: wrap;

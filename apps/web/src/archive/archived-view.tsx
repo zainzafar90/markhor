@@ -96,6 +96,7 @@ export function ArchivedView(props: {
     .toSorted((left, right) =>
       right.chat.last_activity_at.localeCompare(left.chat.last_activity_at),
     );
+  const machines = new Set(entries.map((entry) => entry.session.environment.key)).size;
   const failed = queries.flatMap((query, index) =>
     query.isError ? [sessions[index]?.environment.label] : [],
   );
@@ -121,7 +122,7 @@ export function ArchivedView(props: {
                 <ArchivedRow
                   key={entry.chat.conversation_id}
                   entry={entry}
-                  multi={sessions.length > 1}
+                  multi={machines > 1}
                   now={now}
                   onOpen={props.onOpen}
                   checked={isRestorable(entry) ? chosen.has(entry.chat.conversation_id) : null}
