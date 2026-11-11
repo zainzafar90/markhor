@@ -56,3 +56,31 @@ fn an_icon_grown_past_the_icon_cap_falls_back() {
     std::fs::remove_file(dir.path().join("favicon.svg")).unwrap();
     assert_eq!(find_icon(dir.path()).unwrap(), None);
 }
+
+const ICO: [u8; 6] = [0, 0, 1, 0, 1, 0];
+
+#[test]
+fn an_ico_favicon_is_found() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::create_dir(dir.path().join("public")).unwrap();
+    std::fs::write(dir.path().join("public/favicon.ico"), ICO).unwrap();
+
+    let (path, image) = find_icon(dir.path()).unwrap().unwrap();
+
+    assert_eq!(path, "public/favicon.ico");
+    assert_eq!(image.bytes, ICO);
+}
+
+#[test]
+fn a_vector_or_png_icon_beats_an_ico() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("favicon.ico"), ICO).unwrap();
+    std::fs::create_dir(dir.path().join("static")).unwrap();
+    std::fs::write(dir.path().join("static/favicon.svg"), SVG).unwrap();
+
+    let (path, _) = find_icon(dir.path()).unwrap().unwrap();
+
+    assert_eq!(path, "static/favicon.svg");
+}

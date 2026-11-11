@@ -8,7 +8,7 @@ use crate::files::open::Pin;
 use crate::files::read::relative_file;
 use crate::op_error::OpError;
 
-const CANDIDATES: [&str; 8] = [
+const CANDIDATES: [&str; 13] = [
     "favicon.svg",
     "favicon.png",
     "public/favicon.svg",
@@ -17,6 +17,11 @@ const CANDIDATES: [&str; 8] = [
     "static/favicon.png",
     "src/app/icon.svg",
     "app/icon.svg",
+    "favicon.ico",
+    "public/favicon.ico",
+    "static/favicon.ico",
+    "src/app/favicon.ico",
+    "app/favicon.ico",
 ];
 
 fn skippable(error: &OpError) -> bool {
