@@ -61,7 +61,7 @@ A tag in parentheses at the end of a part says why it is still open: a decision 
 - 2026-10-27 · P2 · **Accounts**: Imported chats start on Default, because the CLI finds an imported session only in its default folder.
 - 2026-10-27 · P2 · **Accounts**: Found accounts have model tests but no rendered DOM tests (needs a DOM test dependency).
 - 2026-10-27 · P2 · **Continue in another agent**: The back-to switch still reads the agent's newest session, on purpose: that session saw the brief.
-- 2026-10-26 · P3 · **ACP agents**: Only model switching varies per ACP agent (from its last initialize); steer and fork stay off for every ACP agent, and the web still gates steer, fork and model switching by harness, not by agent.
+- 2026-10-26 · P3 · **ACP agents**: Only model switching varies per ACP agent (from its last initialize); the server reports steer and fork as off for every ACP agent (needs ACP-side support). The web already gates all three by the agent's own flags.
 - 2026-10-26 · P3 · **Preview browser**: Element picking, console and network logs and Mac previews through the hub stay Later; agent preview tools are dropped.
 - 2026-10-26 · P3 · **Voice mode**: In the browser the speech recognizer takes no audio constraints, so web voice mode has no echo cancellation (the desktop app now turns on Apple voice processing).
 - 2026-10-25 · P3 · **Session import**: While a Codex chat is starting, every Codex import waits briefly.
