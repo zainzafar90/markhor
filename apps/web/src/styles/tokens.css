@@ -21,7 +21,7 @@
   --focus: light-dark(#0a7563, #45c2a8);
   --selection: light-dark(#0a756333, #45c2a84d);
   --scrollbar-thumb: light-dark(#00000033, #ffffff29);
-  --backdrop: light-dark(#17171738, #0000008c);
+  --backdrop: light-dark(#1717171f, #0000008c);
   --shadow: light-dark(#17171714, #00000080);
   --tone-blue: light-dark(#1f5bd6, #8db4fa);
   --tone-amber: light-dark(#965800, #ecbb63);
@@ -175,7 +175,7 @@
   --header-height: 44px;
   --strip-height: 28px;
   --card-fill: light-dark(var(--bg-raised), var(--bg-subtle));
-  --card-edge: light-dark(var(--border), transparent);
+  --card-edge: light-dark(var(--border), var(--card-fill));
   --deck-card-pad: 10px;
   --deck-card-gap: 4px;
   --deck-list-gap: 8px;
