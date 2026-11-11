@@ -106,6 +106,7 @@ export function DeviceRow(props: {
             label={`Permissions for ${device.name}`}
             items={permissionItems(device, actions, locked)}
             disabled={locked}
+            matchIcons
           >
             Permissions…
           </SettingsMenu>
