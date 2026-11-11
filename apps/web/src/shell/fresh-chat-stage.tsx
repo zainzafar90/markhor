@@ -2,7 +2,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { useGitStatus } from "../git/use-git-status.ts";
 import { branchChipParts } from "../worktrees/chip/branch-chip-model.ts";
-import { BranchIcon, FileIcon, FolderIcon } from "../art/icon.tsx";
+import { BranchIcon, FileIcon } from "../art/icon.tsx";
+import { ProjectFileGlyph } from "../projects/icon/project-glyph.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import "../styles/fresh-chat.css";
 
@@ -23,7 +24,7 @@ export function FreshRow(props: {
     <div className="fresh-row">
       {project && (
         <span className="fresh-item" title={project.path}>
-          <FolderIcon size={14} />
+          <ProjectFileGlyph projectId={project.project_id} size={14} />
           {project.name}
         </span>
       )}

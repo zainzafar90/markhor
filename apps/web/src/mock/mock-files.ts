@@ -6,6 +6,7 @@ import type { MockJournal } from "./mock-journal.ts";
 import type { FileEdit } from "../contract/workspace/folder-files-contract.ts";
 import { heroPng } from "./mock-demo-images.ts";
 import { fileStore, mockExact, storeKey } from "./mock-file-store.ts";
+import { mockProjectIcon } from "./mock-project-icons.ts";
 import { REFERENCE_FILES } from "./mock-reference-files.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 
@@ -184,7 +185,12 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi & MediaA
 
         return found?.files.includes(path) && image ? ok(200, image) : missing("image");
       }),
-    readProjectIcon: () => read(() => missing("icon")),
+    readProjectIcon: (projectId) =>
+      read(() => {
+        const icon = mockProjectIcon(journal, projectId);
+
+        return icon ? ok(200, icon) : missing("icon");
+      }),
     readMedia: (chatId, path, rootId) =>
       read(() => {
         const found = rootOf(journal, chatId, rootId ?? null);

@@ -7,19 +7,25 @@ import { useProjectIconUrl } from "../../deck/card/deck-project-icon.tsx";
 import { useProjectIconChoice } from "./use-project-icon-choices.ts";
 import "./project-icon.css";
 
-function FileGlyph(props: { projectId: string; session: AppSession }): ReactElement {
+/* image if found, else folder */
+export function ProjectFileGlyph(props: {
+  projectId: string;
+  session?: AppSession;
+  size?: number;
+}): ReactElement {
+  const size = props.size ?? 15;
   const url = useProjectIconUrl(props.projectId, props.session);
 
   return url === null ? (
-    <FolderIcon size={15} />
+    <FolderIcon size={size} />
   ) : (
-    <span className="project-glyph" aria-hidden="true">
+    <span className="project-glyph" style={{ width: size, height: size }} aria-hidden="true">
       <img src={url} alt="" />
     </span>
   );
 }
 
-/* chosen emoji or image, else folder */
+/* chosen emoji, else found image or folder */
 export function ProjectGlyph(props: { envKey: string; projectId: string }): ReactElement {
   const session = sessionFor(useEnvironments(), props.envKey) ?? undefined;
   const choice = useProjectIconChoice(session, props.projectId);
@@ -32,8 +38,8 @@ export function ProjectGlyph(props: { envKey: string; projectId: string }): Reac
     );
   }
 
-  return choice?.kind === "file" && session !== undefined ? (
-    <FileGlyph projectId={props.projectId} session={session} />
+  return session !== undefined ? (
+    <ProjectFileGlyph projectId={props.projectId} session={session} />
   ) : (
     <FolderIcon size={15} />
   );
