@@ -1,6 +1,5 @@
 .search-mark {
-  border-radius: var(--radius-xs);
-  background: var(--tone-amber-bg);
+  background: none;
   color: var(--text);
   font-weight: 600;
 }
