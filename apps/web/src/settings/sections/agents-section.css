@@ -64,9 +64,6 @@
 }
 
 .agent-version {
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
   color: var(--text-faint);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
