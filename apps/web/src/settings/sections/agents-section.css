@@ -238,11 +238,3 @@
 .agent-row > .agents-sign-in-terminal {
   margin: 0 var(--space-4) var(--space-4) calc(var(--space-4) * 2 + 36px);
 }
-
-.agent-actions .button.primary,
-.agent-actions .button.primary:hover:not(:disabled),
-.agent-actions .button.primary:disabled {
-  border-color: var(--accent-tint);
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
