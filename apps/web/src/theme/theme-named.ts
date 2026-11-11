@@ -7,7 +7,7 @@ const SEEDS: readonly ThemeSeed[] = [
     name: "markhor",
     label: "Markhor",
     scheme: "dark",
-    ground: ["#171717", "#171717", "#1e1e1e"],
+    ground: ["#131516", "#0b0d0e", "#1b1e1f"],
     ink: ["#ededed", "#a3a3a3", "#949494"],
     accent: "#5ce0c0",
     button: { fill: "#ededed", text: "#171717" },
