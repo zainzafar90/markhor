@@ -185,7 +185,7 @@ export function paletteCommands(
         return;
       }
 
-      inputs.open(inputs.creator.create({ envKey, harness: null, projectId, mode: null }));
+      inputs.open(inputs.creator.createOrReuse({ envKey, harness: null, projectId, mode: null }));
     },
     openSetting(section, anchor) {
       aimAtRow(anchor);

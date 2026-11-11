@@ -141,7 +141,7 @@ export function AppDialogs(props: {
           projectName={props.index.project(dialog.envKey, dialog.projectId)?.name ?? "project"}
           onStart={(request) => {
             props.onClose();
-            props.onOpenChat(props.creator.create(request));
+            props.onOpenChat(props.creator.createOrReuse(request));
           }}
           onClose={props.onClose}
         />
