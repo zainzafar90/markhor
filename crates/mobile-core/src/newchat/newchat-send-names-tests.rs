@@ -82,3 +82,41 @@ async fn a_new_chat_send_keeps_real_file_names_after_a_relaunch() {
     assert_eq!(names, ["photo.png", "attachment"]);
     assert!(kept[0].files[1].is_unnamed());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_dropped_upload_handle_still_keeps_name_type_and_size() {
+    let first = rig_in(tempfile::tempdir().unwrap(), |request, _| {
+        match request.path.ends_with("/commands") {
+            true => down(),
+            false => created(),
+        }
+    });
+    let chat = first.session.new_chat_for_files(staging()).await.unwrap();
+    let conversation = chat
+        .parse()
+        .map(markhor_contract::ids::ConversationId)
+        .unwrap();
+
+    drop(stage_known_file(&first, &chat));
+    first
+        .session
+        .new_chat
+        .lock()
+        .unwrap()
+        .note_meta(conversation, photo());
+    first.session.create_chat(sent()).await.unwrap();
+    exhaust().await;
+
+    let Rig { _dir, session, .. } = first;
+
+    drop(session);
+
+    let relaunched = rig_in(_dir, |_, _| down());
+    let kept = relaunched.session.outbox.pending(ORIGIN).unwrap();
+    let file = &kept[0].files[0];
+
+    assert_eq!(
+        (file.name.as_str(), file.mime.as_str(), file.size),
+        ("photo.png", "image/png", 9)
+    );
+}
