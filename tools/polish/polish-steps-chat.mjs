@@ -85,7 +85,7 @@ export const CHAT_STEPS = [
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),
-  flagged("chat-long-reply", "/long"),
+  finished("chat-long-reply", "/long"),
   { name: "chat-composer-filled", query: MOCK, run: async (page) => { await pickChat(page, IDLE); await sendText(page, ""); await page.getByRole("combobox").last().fill("Draft a reply about the picker spacing"); } },
 ];
 
