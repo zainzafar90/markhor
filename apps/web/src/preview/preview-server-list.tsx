@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { CaretIcon } from "../art/icon.tsx";
 import { StateArt } from "../art/state-art.tsx";
 import type { PreviewServer } from "../contract/workspace/preview-contract.ts";
 
@@ -33,10 +34,15 @@ export function PreviewServerList(props: {
                 <span className="preview-server-name">{server.label}</span>
                 <span className="preview-server-address">{`localhost:${server.port}`}</span>
               </span>
+              <span className="preview-server-open">
+                Open
+                <CaretIcon size={12} />
+              </span>
             </button>
           </li>
         ))}
       </ul>
+      <p className="preview-servers-hint">Or type a port or address above.</p>
     </section>
   );
 }

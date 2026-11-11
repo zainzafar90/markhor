@@ -1,5 +1,7 @@
 .preview-servers {
-  flex: none;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: 100%;
   max-width: 36rem;
   margin: 0 auto;
@@ -62,4 +64,35 @@
   height: 6px;
   border-radius: 50%;
   background: var(--tone-green);
+}
+
+.preview-server-text {
+  flex: 1;
+}
+
+.preview-server-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.preview-server-row:hover .preview-server-open {
+  color: var(--text-muted);
+}
+
+.preview-server-row:focus-visible {
+  outline: 2px solid var(--accent-tint);
+  outline-offset: -2px;
+}
+
+.preview-servers-hint {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+  text-align: center;
 }
