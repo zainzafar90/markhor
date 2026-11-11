@@ -99,3 +99,15 @@ fn a_secret_that_prefixes_another_never_leaks_the_longer_tail() {
 
     assert_eq!(stream(&mut mask, &refs), "a *** b *** c ***2x");
 }
+
+#[test]
+fn secrets_overlapping_at_other_offsets_are_both_masked() {
+    let values = ["abcdef".to_owned(), "defghijkl".to_owned()];
+    let text = "x abcdefghijkl y";
+
+    for cut in 0..=text.len() {
+        let mut mask = SecretMask::new(&values, 1);
+
+        assert_eq!(stream(&mut mask, &[&text[..cut], &text[cut..]]), "x *** y");
+    }
+}

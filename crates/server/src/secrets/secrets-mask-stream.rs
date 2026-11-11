@@ -1,30 +1,47 @@
 use std::sync::Arc;
 
 const MASKED: &[u8] = b"***";
-/* hold value meaning no more bytes come */
-const END: usize = usize::MAX;
 
-/* masks secrets in a stream split anywhere */
+/* a start whose bytes still prefix some values */
+#[derive(Clone, Copy)]
+struct Live {
+    start: usize,
+    lo: usize,
+    hi: usize,
+}
+
+/* masks the union of all secret spans, streamed */
 #[derive(Clone, Default)]
 pub struct SecretMask {
+    /* sorted, so a prefix's values are contiguous */
     values: Arc<[Box<[u8]>]>,
     /* shorter unfinished prefixes are sent, rest masked */
     min_hold: usize,
+    /* undecided bytes, from absolute offset `sent` */
     window: Vec<u8>,
     sent: usize,
+    live: Vec<Live>,
+    spans: Vec<(usize, usize)>,
+    masked_to: usize,
 }
 
 impl SecretMask {
     pub fn new(values: &[String], min_hold: usize) -> Self {
+        Self::from_bytes(
+            values.iter().map(|value| value.as_bytes().into()).collect(),
+            min_hold,
+        )
+    }
+
+    fn from_bytes(mut values: Vec<Box<[u8]>>, min_hold: usize) -> Self {
+        values.retain(|value| !value.is_empty());
+        values.sort_unstable();
+        values.dedup();
+
         Self {
-            values: values
-                .iter()
-                .filter(|value| !value.is_empty())
-                .map(|value| value.as_bytes().into())
-                .collect(),
+            values: values.into(),
             min_hold: min_hold.max(1),
-            window: Vec::new(),
-            sent: 0,
+            ..Self::default()
         }
     }
 
@@ -38,16 +55,15 @@ impl SecretMask {
             return chunk.to_vec();
         }
 
-        self.window.extend_from_slice(chunk);
-        self.scan(self.min_hold)
+        chunk.iter().for_each(|&byte| self.step(byte));
+        self.flush(self.held_from().unwrap_or(self.end()).max(self.sent))
     }
 
     /* the held tail, at the stream's end */
     pub fn finish(&mut self) -> Vec<u8> {
-        let out = self.scan(END);
+        let out = self.flush(self.end());
 
-        self.window.clear();
-        self.sent = 0;
+        *self = self.fresh();
 
         out
     }
@@ -65,27 +81,23 @@ impl SecretMask {
         Self {
             values: self.values.clone(),
             min_hold: self.min_hold,
-            window: Vec::new(),
-            sent: 0,
+            ..Self::default()
         }
     }
 
     /* both secret sets, a new stream */
     pub fn joined(&self, other: &Self) -> Self {
-        let mut values = self.values.to_vec();
+        let values = self.values.iter().chain(other.values.iter()).cloned();
 
-        for value in other.values.iter() {
-            if !values.contains(value) {
-                values.push(value.clone());
-            }
-        }
+        Self::from_bytes(values.collect(), self.min_hold.max(other.min_hold))
+    }
 
-        Self {
-            values: values.into(),
-            min_hold: self.min_hold.max(other.min_hold),
-            window: Vec::new(),
-            sent: 0,
-        }
+    /* the secret forms, for deriving more forms */
+    pub(crate) fn forms(&self) -> Vec<String> {
+        self.values
+            .iter()
+            .map(|value| String::from_utf8_lossy(value).into_owned())
+            .collect()
     }
 
     /* one complete text, without touching this stream */
@@ -102,66 +114,91 @@ impl SecretMask {
         out
     }
 
-    fn scan(&mut self, min_hold: usize) -> Vec<u8> {
-        let mut out = Vec::with_capacity(self.window.len());
-        let mut keep = None;
-        let mut at = 0;
+    fn end(&self) -> usize {
+        self.sent + self.window.len()
+    }
 
-        while at < self.window.len() {
-            let rest = &self.window[at..];
+    /* earliest start long enough to hold back */
+    fn held_from(&self) -> Option<usize> {
+        let end = self.end();
 
-            if let Some(len) = self.full_at(rest) {
-                if min_hold != END && self.starts_one(rest) {
-                    keep.get_or_insert(at);
+        self.live
+            .iter()
+            .filter(|live| end - live.start >= self.min_hold)
+            .map(|live| live.start)
+            .min()
+    }
 
-                    break;
-                }
+    fn step(&mut self, byte: u8) {
+        let at = self.end();
+        let values = &self.values;
+        let spans = &mut self.spans;
 
-                if at + len > self.sent {
-                    out.extend_from_slice(MASKED);
-                }
+        self.window.push(byte);
+        self.live.push(Live {
+            start: at,
+            lo: 0,
+            hi: values.len(),
+        });
+        self.live.retain_mut(|live| {
+            let depth = at - live.start;
+            let range = &values[live.lo..live.hi];
+            let short = |v: &[u8]| v.len() <= depth;
 
-                at += len;
-                keep = None;
+            live.hi = live.lo + range.partition_point(|v| short(v) || v[depth] <= byte);
+            live.lo += range.partition_point(|v| short(v) || v[depth] < byte);
 
+            let Some(first) = values.get(live.lo).filter(|_| live.lo < live.hi) else {
+                return false;
+            };
+
+            if first.len() == depth + 1 {
+                spans.push((live.start, at + 1));
+            }
+
+            live.hi - live.lo > 1 || first.len() > depth + 1
+        });
+    }
+
+    /* decides bytes before `upto`: raw, or one mask per merged span */
+    fn flush(&mut self, upto: usize) -> Vec<u8> {
+        let mut out = Vec::with_capacity(upto - self.sent);
+        let mut at = self.sent;
+
+        self.spans.sort_unstable();
+
+        let ready = self.spans.partition_point(|&(start, _)| start < upto);
+
+        for (start, end) in self.spans.drain(..ready).collect::<Vec<_>>() {
+            let start = start.max(at);
+
+            if end <= start {
                 continue;
             }
 
-            if self.starts_one(rest) {
-                keep.get_or_insert(at);
+            self.emit(&mut out, at, start);
 
-                if rest.len() >= min_hold {
-                    break;
-                }
+            if start >= self.masked_to {
+                out.extend_from_slice(MASKED);
             }
 
-            if at >= self.sent {
-                out.push(rest[0]);
-            }
-
-            at += 1;
+            self.masked_to = self.masked_to.max(end);
+            at = start;
         }
 
-        let keep = keep.unwrap_or(self.window.len());
-
-        self.sent = self.sent.max(at) - keep;
-        self.window.drain(..keep);
+        self.emit(&mut out, at, upto);
+        self.window.drain(..upto - self.sent);
+        self.sent = upto;
 
         out
     }
 
-    fn full_at(&self, rest: &[u8]) -> Option<usize> {
-        self.values
-            .iter()
-            .filter(|value| rest.starts_with(value))
-            .map(|value| value.len())
-            .max()
-    }
+    fn emit(&self, out: &mut Vec<u8>, from: usize, to: usize) {
+        let from = from.max(self.masked_to);
 
-    fn starts_one(&self, rest: &[u8]) -> bool {
-        self.values
-            .iter()
-            .any(|value| value.len() > rest.len() && value.starts_with(rest))
+        if from < to {
+            out.extend_from_slice(&self.window[from - self.sent..to - self.sent]);
+        }
     }
 }
 
