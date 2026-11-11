@@ -13,7 +13,7 @@ function nameOf(path: string): string {
   return path.split("/").at(-1) ?? path;
 }
 
-/* the slot is reserved; a failed image leaves it empty */
+/* slot reserved; failed image leaves it empty */
 function StepThumb(props: { path: string }): ReactElement {
   const { path } = props;
   const state = useLocalImage(path);

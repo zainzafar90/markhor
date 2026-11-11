@@ -50,7 +50,7 @@
   padding-right: var(--space-2);
 }
 
-/* a tool row: thumb floats beside the chevron column */
+/* tool row: thumb beside the chevron column */
 .tool-line {
   position: relative;
 }

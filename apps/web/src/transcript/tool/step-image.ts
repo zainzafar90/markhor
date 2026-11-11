@@ -6,7 +6,7 @@ export const MAX_STEP_THUMBS = 3;
 const IMAGE_FILE = /\.(?:png|jpe?g|webp|gif)$/i;
 const SHOT_PATH = /(\/[^\s"'`()<>]+\.(?:png|jpe?g|webp|gif))/i;
 
-/* a screenshot tool names its file in its result */
+/* screenshot tools name the file in the result */
 function shotPathOf(tool: Extract<Block, { kind: "tool" }>): string | null {
   if (!tool.name.toLowerCase().includes("screenshot")) {
     return null;
@@ -15,7 +15,7 @@ function shotPathOf(tool: Extract<Block, { kind: "tool" }>): string | null {
   return SHOT_PATH.exec(tool.output_preview ?? "")?.[1] ?? null;
 }
 
-/* the image file a step reads or makes, if any */
+/* image a step reads or makes */
 export function imagePathOf(block: Block | undefined): string | null {
   if (block?.kind !== "tool") {
     return null;

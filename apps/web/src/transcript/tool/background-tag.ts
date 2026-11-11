@@ -16,7 +16,7 @@ function stopsTask(block: Block, runId: string | null, id: string): boolean {
   return block.kind === "tool" && block.run_id === runId && toolFactsOf(block).stops === id;
 }
 
-/* null: not a background task; later: blocks after this one */
+/* null means not a background task */
 export function backgroundTag(
   tool: Tool,
   later: readonly Block[],
