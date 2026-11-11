@@ -63,7 +63,7 @@ export function TransferTargetSelect(props: {
         choices={props.targets.map((target) => ({
           value: target.key,
           label: target.label,
-          icon: <MachineIcon size={15} />,
+          icon: <MachineIcon size={16} />,
         }))}
         onChange={props.onChange}
       />

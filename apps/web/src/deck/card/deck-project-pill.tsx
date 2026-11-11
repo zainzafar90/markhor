@@ -4,7 +4,9 @@ import { useSidebarActions } from "../../conversations/sidebar-actions.ts";
 import { withMenuIcons } from "../../art/menu-icons.tsx";
 import type { MenuItem } from "../../ui/menu.tsx";
 import { Menu } from "../../ui/menu.tsx";
+import { FolderIcon } from "../../art/icon.tsx";
 import { DeckFilterIcon } from "../deck-icons.tsx";
+import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import type { ProjectPick } from "./deck-project-pick.ts";
 
 function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
@@ -56,12 +58,14 @@ export function DeckFilterButton(props: {
     {
       id: "all",
       label: "All projects",
+      icon: <FolderIcon size={16} />,
       checked: props.pick === null,
       run: () => props.onPick(null),
     },
     ...props.options.map((option) => ({
       id: `${option.envKey}:${option.projectId}`,
       label: option.name,
+      icon: <DeckProjectIcon projectId={option.projectId} name={option.name} />,
       checked: sameProject(props.pick, option),
       run: () => props.onPick(option),
     })),
