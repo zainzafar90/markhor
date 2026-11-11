@@ -3,7 +3,7 @@ import { useId, type ReactElement } from "react";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SendNow } from "./queued-send-now.ts";
 
-/* quiet, under the queued bubble */
+/* a quiet button in the queued row */
 export function SendNowButton(props: {
   state: SendNow;
   busy: boolean;
@@ -14,10 +14,10 @@ export function SendNowButton(props: {
   const hint = useShortcutHint("composer.flip");
 
   return (
-    <div className="queued-send-now">
+    <>
       <button
         type="button"
-        className="button small quiet"
+        className="message-row-button"
         data-testid="queued-steer"
         disabled={props.busy || reason !== null}
         aria-describedby={reason ? reasonId : undefined}
@@ -37,6 +37,6 @@ export function SendNowButton(props: {
           {reason}
         </span>
       )}
-    </div>
+    </>
   );
 }

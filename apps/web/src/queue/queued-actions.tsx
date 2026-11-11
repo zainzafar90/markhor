@@ -10,13 +10,18 @@ export function QueuedActions(props: {
   onRemove(): void;
 }): ReactElement {
   return (
-    <div className="message-actions">
-      <button type="button" className="button small" disabled={props.busy} onClick={props.onEdit}>
+    <>
+      <button
+        type="button"
+        className="message-row-button"
+        disabled={props.busy}
+        onClick={props.onEdit}
+      >
         Edit
       </button>
       <button
         type="button"
-        className="button small"
+        className="message-row-button"
         aria-label="Move up"
         disabled={props.busy || props.onUp === null}
         onClick={() => props.onUp?.()}
@@ -25,7 +30,7 @@ export function QueuedActions(props: {
       </button>
       <button
         type="button"
-        className="button small"
+        className="message-row-button"
         aria-label="Move down"
         disabled={props.busy || props.onDown === null}
         onClick={() => props.onDown?.()}
@@ -34,12 +39,12 @@ export function QueuedActions(props: {
       </button>
       <button
         type="button"
-        className="button small quiet"
+        className="message-row-button"
         disabled={props.busy}
         onClick={props.onRemove}
       >
         Remove
       </button>
-    </div>
+    </>
   );
 }

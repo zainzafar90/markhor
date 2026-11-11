@@ -43,6 +43,7 @@ export function QueuedMessage(props: {
   const down = moveTarget(order, props.commandId, 1);
   const queuedSteer = useQueuedSteer(props.store, props.block, draft ?? props.block.text);
   const skip = useQueueSkip(props.store);
+  const hint = action.kind === "note" ? action.message : queueSkipText(skip);
   const mounted = useHeldEdit(props.commandId, draft, props.block.text);
 
   async function run(call: () => Promise<ApiResult<unknown>>, onDone?: () => void) {
@@ -149,26 +150,28 @@ export function QueuedMessage(props: {
           onKeyDown={onKeyDown}
         />
       )}
-      <SendNowButton state={queuedSteer.state} busy={busy} onSend={() => void steer()} />
-      <div className="message-meta">
+      <div className="message-row queued-row" data-revealed>
         <span className="status-chip chip-queued">Queued</span>
+        <SendNowButton state={queuedSteer.state} busy={busy} onSend={() => void steer()} />
+        {draft === null && (
+          <QueuedActions
+            busy={busy}
+            onEdit={() => setDraft(props.block.text)}
+            onUp={up ? () => move(up) : null}
+            onDown={down ? () => move(down) : null}
+            onRemove={() =>
+              void run(() => api.resolveCommand(props.commandId, { action: "cancel" }))
+            }
+          />
+        )}
       </div>
-      {draft === null && (
-        <QueuedActions
-          busy={busy}
-          onEdit={() => setDraft(props.block.text)}
-          onUp={up ? () => move(up) : null}
-          onDown={down ? () => move(down) : null}
-          onRemove={() => void run(() => api.resolveCommand(props.commandId, { action: "cancel" }))}
-        />
-      )}
       {action.kind === "failed" && (
         <p className="message-error" role="alert">
           {action.message}
         </p>
       )}
-      <p className="message-hint" role="status">
-        {action.kind === "note" ? action.message : queueSkipText(skip)}
+      <p className="message-hint" role="status" hidden={hint === null}>
+        {hint}
       </p>
     </article>
   );

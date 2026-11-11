@@ -45,6 +45,21 @@ export const CHAT_STEPS = [
     }),
     keepMouse: true,
   },
+  {
+    name: "chat-queue-paused",
+    query: MOCK,
+    run: async (page) => {
+      const narrow = Number(process.env.POLISH_WIDTH ?? 1440) < 700;
+      if (narrow) await page.setViewportSize({ width: 1440, height: 900 });
+      await pickChat(page, "Retry and backoff");
+      for (const text of ["Add jitter to the backoff", "Cap retries at five", "Log each attempt", "Then run the suite again"]) {
+        await sendText(page, text);
+        await page.waitForTimeout(400);
+      }
+      if (narrow) await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(600);
+    },
+  },
   { name: "chat-working", query: MOCK, run: (page) => pickChat(page, BUSY) },
   {
     name: "chat-working-phone",

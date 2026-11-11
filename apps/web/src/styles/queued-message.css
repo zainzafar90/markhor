@@ -28,26 +28,41 @@
   gap: var(--space-2);
 }
 
-.queued-send-now {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.queued-send-now .kbd {
-  margin-left: var(--space-1);
-}
-
 .status-queued:focus-visible {
   outline: var(--hairline) solid var(--focus);
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
-  .queued-send-now .button {
-    min-height: var(--tap-height);
-  }
+/* one quiet line under the bubble; always shown */
+.queued-row {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
 
-  .queued-send-now .kbd {
+.queued-row .status-chip {
+  margin-right: var(--space-2);
+}
+
+.queued-row .message-row-button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.queued-row .message-row-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.queued-row .message-row-button:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+}
+
+.queued-row .kbd {
+  margin-left: var(--space-1);
+}
+
+@media (max-width: 640px) {
+  .queued-row .kbd {
     display: none;
   }
 }
