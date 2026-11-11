@@ -1,8 +1,5 @@
 import type { SidebarItem } from "../../conversations/sidebar-items.ts";
-import { reorderKeys, type DropPlace, type RowCompare } from "../sidebar-sort.ts";
-
-export const CHAT_ORDER_KEY = "markhor.sidebar.chat-order";
-export const MAX_CHAT_ORDER = 5000;
+import type { RowCompare } from "../sidebar-sort.ts";
 
 /* ranked chats lead; pending chats stay first */
 export function withChatOrder(base: RowCompare, saved: readonly string[]): RowCompare {
@@ -26,52 +23,6 @@ export function withChatOrder(base: RowCompare, saved: readonly string[]): RowCo
 
     return a - b;
   };
-}
-
-export function parseChatOrder(raw: string | null): readonly string[] {
-  if (raw === null) {
-    return [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-
-    if (Array.isArray(parsed) && parsed.every((id) => typeof id === "string")) {
-      return parsed;
-    }
-
-    console.warn("markhor: saved chat order is not a list of ids");
-  } catch (error) {
-    console.warn("markhor: saved chat order unreadable", error);
-  }
-
-  return [];
-}
-
-/* over the bound, oldest unloaded ids drop */
-export function moveChatOrder(
-  saved: readonly string[],
-  run: readonly string[],
-  moved: string,
-  target: string,
-  place: DropPlace,
-  live: ReadonlySet<string>,
-): string[] {
-  const next = reorderKeys(run, moved, target, place);
-  const inRun = new Set(next);
-  const others = saved.filter((id) => !inRun.has(id));
-  let spare = next.length + others.length - MAX_CHAT_ORDER;
-  const kept: string[] = [];
-
-  for (const id of others.toReversed()) {
-    if (spare > 0 && !live.has(id)) {
-      spare -= 1;
-    } else {
-      kept.unshift(id);
-    }
-  }
-
-  return [...next, ...kept];
 }
 
 /* chats the server ranked, in rank order */
