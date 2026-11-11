@@ -6,14 +6,14 @@
   max-height: calc(var(--app-height, 100dvh) * 0.7);
   margin: var(--space-2) auto var(--space-4);
   overflow: hidden;
-  border: var(--hairline) solid var(--border-strong);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-composer);
-  background: var(--bg-raised);
+  background: var(--bg-subtle);
   transition: border-color var(--motion-quick) var(--ease-standard);
 }
 
 .composer:focus-within {
-  border-color: var(--text-faint);
+  border-color: var(--border-strong);
 }
 
 .composer-field {
