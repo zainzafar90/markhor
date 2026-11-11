@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadPairings, PAIRINGS_KEY, savePairings } from "../environment-pairing.ts";
-import { initializePairedTokens } from "./paired-token-init.ts";
+import { initializePairedTokens, reloadPairedTokens } from "./paired-token-init.ts";
 import { memoryStorage } from "../../send/send-record.ts";
 
 const URL_A = "https://a.example";
@@ -53,4 +53,72 @@ test("paired tokens move to the Keychain, then leave storage", async () => {
   } finally {
     Reflect.set(globalThis, "window", previous);
   }
+});
+
+function withVault(
+  items: Map<string, string>,
+  hold: { url: string; until: Promise<void> } | null,
+  run: () => Promise<void>,
+): Promise<void> {
+  const previous = Reflect.get(globalThis, "window");
+
+  Reflect.set(globalThis, "window", {
+    __markhorShell: {
+      mac: true,
+      pairedToken: {
+        read: async (url: string) => items.get(url) ?? null,
+        save: async (url: string, token: string | null) => {
+          if (url === hold?.url) {
+            await hold.until;
+          }
+
+          if (token === null) {
+            items.delete(url);
+          } else {
+            items.set(url, token);
+          }
+        },
+      },
+    },
+  });
+
+  return run().finally(() => Reflect.set(globalThis, "window", previous));
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test("an older settlement keeps a newer pairing's Keychain token", async () => {
+  const items = new Map<string, string>();
+  const storage = memoryStorage();
+  const gate = Promise.withResolvers<void>();
+
+  await withVault(items, { url: URL_A, until: gate.promise }, async () => {
+    await initializePairedTokens(() => storage);
+    savePairings(() => storage, [{ url: URL_A, token: "fake-a" }]);
+    savePairings(() => storage, [{ url: URL_B, token: "fake-b" }]);
+    await tick();
+    gate.resolve();
+    await tick();
+
+    assert.equal(items.get(URL_B), "fake-b");
+    assert.equal(items.has(URL_A), false);
+    assert.deepEqual(storedTokens(storage), [""]);
+  });
+});
+
+test("a token another window replaced wins over the held one", async () => {
+  const items = new Map<string, string>();
+  const storage = memoryStorage();
+
+  storage.setItem(PAIRINGS_KEY, JSON.stringify([{ url: URL_A, token: "fake-old" }]));
+
+  await withVault(items, null, async () => {
+    await initializePairedTokens(() => storage);
+    items.set(URL_A, "fake-new");
+
+    const reloaded = await reloadPairedTokens(() => storage);
+
+    assert.deepEqual(reloaded.kind === "ok" && reloaded.pairings.map((p) => p.token), ["fake-new"]);
+    assert.deepEqual(storedTokens(storage), [""]);
+  });
 });

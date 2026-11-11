@@ -1,6 +1,6 @@
 import { shellPart } from "../../shell/shell-bridge.ts";
 
-import type { Pairing } from "../environment-pairing.ts";
+import type { Pairing, StoredPairings } from "../environment-pairing.ts";
 
 type PairedVault = {
   read(url: string): Promise<string | null>;
@@ -22,8 +22,10 @@ export function enablePairedVault(): boolean {
   return active !== null;
 }
 
-export function resolvePairedToken(url: string, stored: string): string {
-  return stored !== "" ? stored : (held.get(url) ?? "");
+export function withHeldTokens(pairings: readonly Pairing[]): Pairing[] {
+  return pairings.map((pairing) =>
+    pairing.token === "" ? { ...pairing, token: held.get(pairing.url) ?? "" } : pairing,
+  );
 }
 
 /* blanks tokens the Keychain already holds */
@@ -43,9 +45,14 @@ async function moveToVault(vault: PairedVault, url: string, token: string): Prom
   }
 }
 
-async function dropUnpaired(vault: PairedVault, pairings: readonly Pairing[]): Promise<void> {
+async function dropUnpaired(vault: PairedVault, saved: StoredPairings): Promise<void> {
+  if (saved.kind !== "ok") {
+    warn("kept Keychain entries, pairings unreadable", saved.reason);
+    return;
+  }
+
   for (const url of held.keys()) {
-    if (pairings.some((pairing) => pairing.url === url)) {
+    if (saved.pairings.some((pairing) => pairing.url === url)) {
       continue;
     }
 
@@ -54,8 +61,10 @@ async function dropUnpaired(vault: PairedVault, pairings: readonly Pairing[]): P
   }
 }
 
-/* true: caller rewrites storage */
-export async function settlePairedTokens(pairings: readonly Pairing[]): Promise<boolean> {
+async function settleNow(
+  pairings: readonly Pairing[],
+  saved: () => StoredPairings,
+): Promise<boolean> {
   const vault = active;
   let moved = false;
 
@@ -70,8 +79,22 @@ export async function settlePairedTokens(pairings: readonly Pairing[]): Promise<
     }
   }
 
-  await dropUnpaired(vault, pairings);
+  await dropUnpaired(vault, saved());
   return moved;
+}
+
+/* one at a time: overlaps deleted live tokens */
+let settling: Promise<boolean> = Promise.resolve(false);
+
+/* true: caller rewrites storage */
+export function settlePairedTokens(
+  pairings: readonly Pairing[],
+  saved: () => StoredPairings,
+): Promise<boolean> {
+  const run = settling.then(() => settleNow(pairings, saved));
+
+  settling = run.catch(() => false);
+  return run;
 }
 
 /* fills tokens another window moved to the Keychain */

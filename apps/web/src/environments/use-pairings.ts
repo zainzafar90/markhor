@@ -11,7 +11,7 @@ import {
 import { claimPairing } from "../auth/pair-claim.ts";
 import { pairedSpec, type EnvironmentSpec } from "./environment-spec.ts";
 import { withName, withSwitchedOff } from "./pairing-edit.ts";
-import { hydratePairedTokens } from "./paired-token/paired-token-vault.ts";
+import { reloadPairedTokens } from "./paired-token/paired-token-init.ts";
 import { pairingSpecs, type SpecCache } from "./pairing-specs.ts";
 import { editPairings } from "./pairing-store.ts";
 import { usePairingRoutes } from "./routes/use-pairing-routes.ts";
@@ -138,18 +138,13 @@ export function usePairings(enabled: boolean): {
         return;
       }
 
-      const stored = loadPairings(browserStorage);
+      void reloadPairedTokens(browserStorage).then((stored) => {
+        if (stored.kind !== "ok") {
+          setState((now) => ({ ...now, problem: unreadable(stored.reason) }));
+          return;
+        }
 
-      if (stored.kind !== "ok") {
-        setState((now) => ({ ...now, problem: unreadable(stored.reason) }));
-        return;
-      }
-
-      /* other window moved tokens */
-      void hydratePairedTokens(stored.pairings).then(() => {
-        const fresh = loadPairings(browserStorage);
-
-        commit(fresh.kind === "ok" ? fresh.pairings : stored.pairings, null);
+        commit(stored.pairings, null);
       });
     }
 
