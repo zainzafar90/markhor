@@ -42,7 +42,7 @@ export function BranchChip(props: {
         onOpenFolder: () => folder !== null && openFolder(folder),
         onDialog: setDialog,
       }),
-      { id: "details", label: "Show details", run: props.onOpenDetails },
+      { id: "details", label: "Show details", divided: true, run: props.onOpenDetails },
       {
         id: "worktree-settings",
         label: "Worktree settings",

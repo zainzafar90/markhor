@@ -139,6 +139,16 @@ dialog::backdrop {
 
 .remove-project .button.quiet {
   margin-left: calc(-1 * var(--space-3));
+  color: var(--text-muted);
+}
+
+.remove-project .button.quiet:is([data-confirm], :hover:not(:disabled)) {
+  color: var(--tone-red);
+}
+
+.remove-project .button.quiet:disabled {
+  color: var(--text-faint);
+  opacity: 1;
 }
 
 .remove-project {
