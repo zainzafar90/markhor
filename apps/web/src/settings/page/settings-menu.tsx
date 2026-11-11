@@ -16,7 +16,6 @@ export function SettingsMenu(props: {
   items: readonly MenuItem[];
   children?: ReactNode;
   disabled?: boolean;
-  /* labelled, but styled like the icon buttons beside it */
   matchIcons?: boolean;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
