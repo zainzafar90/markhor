@@ -11,8 +11,9 @@ export function rangeComment(
   const picked = lines
     .slice(Math.min(a, b), Math.max(a, b) + 1)
     .filter((line) => line.kind === "add" || line.kind === "del" || line.kind === "context");
+  const hasNew = picked.some((line) => line.newNo !== null);
   const numbers = picked.flatMap((line) => {
-    const no = line.newNo ?? line.oldNo;
+    const no = hasNew ? line.newNo : line.oldNo;
 
     return no === null ? [] : [no];
   });
