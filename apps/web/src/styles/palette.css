@@ -77,7 +77,7 @@
 }
 
 .palette-row[aria-selected="true"] {
-  background: var(--bg-hover);
+  background: var(--bg-active);
 }
 
 .palette-row[aria-disabled="true"] {
@@ -106,6 +106,21 @@
 .palette-more {
   flex: none;
   color: var(--text-faint);
+}
+
+.palette-check {
+  width: 14px;
+  height: 14px;
+}
+
+.palette-mode {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 22px;
+  color: var(--text-muted);
 }
 
 .palette-hit {

@@ -5,6 +5,7 @@ import { HighlightedText } from "../search/highlighted-text.ts";
 import { ThemeSwatch } from "../theme/theme-list.tsx";
 import { serializeThemeChoice, type ThemeChoice } from "../theme/theme-choice.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
+import { PaletteModeIcon } from "./palette-mode-icon.tsx";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
 type PaletteListProps = {
@@ -20,11 +21,14 @@ type PaletteListProps = {
 function CurrentMark(props: { choice: ThemeChoice }): ReactElement | null {
   const { choice } = useThemeState();
 
-  return serializeThemeChoice(choice) === serializeThemeChoice(props.choice) ? (
-    <span className="palette-more" aria-label="Current theme">
-      <CheckIcon size={14} />
+  const current = serializeThemeChoice(choice) === serializeThemeChoice(props.choice);
+
+  /* fixed slot: detail column never shifts */
+  return (
+    <span className="palette-more palette-check" aria-label={current ? "Current theme" : undefined}>
+      {current && <CheckIcon size={14} />}
     </span>
-  ) : null;
+  );
 }
 
 function Row(props: {
@@ -50,9 +54,12 @@ function Row(props: {
       onMouseMove={props.onActive}
       onClick={props.onPick}
     >
-      {item.target.kind === "theme" && item.target.swatch && (
-        <ThemeSwatch theme={item.target.swatch} />
-      )}
+      {item.target.kind === "theme" &&
+        (item.target.swatch ? (
+          <ThemeSwatch theme={item.target.swatch} />
+        ) : (
+          <PaletteModeIcon choice={item.target.choice} />
+        ))}
       <span className="palette-label">
         <HighlightedText text={item.label} query={props.query} />
       </span>
