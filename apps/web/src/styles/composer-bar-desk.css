@@ -139,7 +139,13 @@
   width: var(--bar-chip-height);
   height: var(--bar-chip-height);
   padding: 0;
+  border-color: transparent;
   border-radius: 50%;
+  background: transparent;
+}
+
+.composer-bar-desk > .composer-stop-round:hover {
+  background: var(--bg-hover);
 }
 
 .composer-bar-desk > .composer-send-round:is(.primary, :disabled, :hover:not(:disabled)) {
