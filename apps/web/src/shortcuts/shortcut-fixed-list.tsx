@@ -15,7 +15,8 @@ export function ShortcutFixedList(props: {
     .split(/\s+/)
     .filter((word) => word !== "");
   const global = useGlobalRow();
-  const all = global === null ? fixedRows(props.env) : [...fixedRows(props.env), global];
+  const fixed: { label: string; shown: string; parts: string[] }[] = fixedRows(props.env);
+  const all = global === null ? fixed : [...fixed, { ...global, parts: [global.shown] }];
   const rows = all.filter((row) =>
     words.every((word) => `${row.label} ${row.shown} fixed`.toLowerCase().includes(word)),
   );
@@ -28,7 +29,11 @@ export function ShortcutFixedList(props: {
     <SettingsGroup title="Fixed keys">
       {rows.map((row) => (
         <SettingsRow key={row.label} title={row.label}>
-          <kbd className="kbd">{row.shown}</kbd>
+          {row.parts.map((key) => (
+            <kbd key={key} className="kbd">
+              {key}
+            </kbd>
+          ))}
           <span className="shortcut-tag">Fixed</span>
         </SettingsRow>
       ))}

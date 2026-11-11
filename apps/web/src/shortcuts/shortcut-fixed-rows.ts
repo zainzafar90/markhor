@@ -1,9 +1,9 @@
 import type { CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, type Platform } from "./shortcut-combo.ts";
-import { comboLabel } from "./shortcut-label.ts";
+import { comboKeys, comboLabel } from "./shortcut-label.ts";
 
 /* keys is combo text; shown is printed */
-type FixedRow = { label: string; keys: string; shown: string };
+type FixedRow = { label: string; keys: string; shown: string; parts: string[] };
 
 type Entry = { label: string; keys: string; only?: "mac" | "app" };
 
@@ -33,6 +33,12 @@ function shownOn(entry: Entry, platform: Platform): string {
   return parsed.ok ? comboLabel(parsed.combo, platform) : entry.keys;
 }
 
+function partsOn(entry: Entry, platform: Platform): string[] {
+  const parsed = parseCombo(entry.keys, platform);
+
+  return parsed.ok ? comboKeys(parsed.combo, platform) : [entry.keys];
+}
+
 function appliesTo(entry: Entry, env: CollisionEnv): boolean {
   if (entry.only === "mac") {
     return env.platform === "mac";
@@ -47,5 +53,6 @@ export function fixedRows(env: CollisionEnv): FixedRow[] {
     label: entry.label,
     keys: entry.keys,
     shown: shownOn(entry, env.platform),
+    parts: partsOn(entry, env.platform),
   }));
 }
