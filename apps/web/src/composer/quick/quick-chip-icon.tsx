@@ -26,7 +26,7 @@ const PATH: Record<string, ReactElement> = {
 
 const PLAIN = <path d="M3 4.5h10M3 8h10M3 11.5h6" />;
 
-/* known defaults get a colour; the rest stay neutral */
+/* defaults coloured, others neutral */
 export function QuickChipIcon(props: { text: string }): ReactElement {
   const tone = TONE[props.text];
 

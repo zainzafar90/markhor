@@ -19,7 +19,7 @@ export function normalizeReply(text: string): string | null {
   return reply === "" || reply.length > MAX_REPLY || /[\r\n]/.test(reply) ? null : reply;
 }
 
-/* pinned first, then most sent (ties: latest), then defaults */
+/* pinned, most sent, then defaults */
 export function rankReplies(state: QuickState): string[] {
   const counted = Object.entries(state.counts)
     .toSorted(([, a], [, b]) => b.n - a.n || b.at - a.at)
