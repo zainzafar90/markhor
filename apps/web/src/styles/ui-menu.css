@@ -149,6 +149,14 @@
   cursor: pointer;
 }
 
+/* remove buttons read as actions */
+.menu-toggle[role="menuitem"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
 .menu-toggle[aria-checked="true"] {
   color: var(--tone-amber);
 }
