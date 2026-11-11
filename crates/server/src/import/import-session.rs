@@ -5,7 +5,7 @@ use markhor_contract::ids::ProjectId;
 use markhor_contract::session_import::{ImportSession, SessionImportedReply};
 use markhor_contract::session_store::is_uuid;
 
-use crate::import::accounts::{account_folders, account_stores, read_any};
+use crate::import::accounts::{account_sources, keyed_stores, read_any};
 use crate::import::owner::refuse_while_unresolved;
 use crate::import::source::{project_folders, session_adapter, with_sessions};
 use crate::import::write::{earlier_import, write_import};
@@ -40,9 +40,9 @@ pub async fn import_session(
     let folders = project_folders(&project.path);
     let id = body.native_session_id.clone();
     let harness = body.harness;
-    let accounts = account_folders(app, harness).await?;
-    let tail = with_sessions(adapter, move |store| {
-        read_any(store, &account_stores(harness, &accounts), &id, &folders)
+    let accounts = account_sources(app, harness).await?;
+    let (tail, account) = with_sessions(adapter, move |store| {
+        read_any(store, &keyed_stores(harness, accounts), &id, &folders)
     })
     .await?;
 
@@ -56,7 +56,7 @@ pub async fn import_session(
             }
 
             refuse_while_unresolved(tx, body.harness)?;
-            write_import(tx, meta, project_id, &body, tail)?;
+            write_import(tx, meta, project_id, &body, tail, account)?;
 
             Ok(SessionImportedReply {
                 environment_id: meta.environment_id,

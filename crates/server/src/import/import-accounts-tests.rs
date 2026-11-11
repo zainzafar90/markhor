@@ -99,13 +99,21 @@ fn a_page_cut_across_both_folders_continues_from_its_last_row() {
     assert_eq!(second.next, None);
 }
 
-#[test]
-fn a_session_only_an_account_folder_has_is_read_from_there() {
-    let (default, labelled, project) = two_folders();
-    let accounts: Vec<_> = labelled.into_iter().map(|(_, store)| store).collect();
-    let id = NativeSessionId("a-mid".to_owned());
+fn keyed(labelled: Labelled) -> Vec<(AccountId, Box<dyn SessionStore>)> {
+    labelled
+        .into_iter()
+        .map(|(_, store)| (AccountId(uuid::Uuid::from_u128(7)), store))
+        .collect()
+}
 
-    assert!(read_any(&default, &accounts, &id, std::slice::from_ref(&project)).is_ok());
+#[test]
+fn a_session_only_an_account_folder_has_is_read_from_there_and_names_it() {
+    let (default, labelled, project) = two_folders();
+    let accounts = keyed(labelled);
+    let id = NativeSessionId("a-mid".to_owned());
+    let (_, found) = read_any(&default, &accounts, &id, std::slice::from_ref(&project)).unwrap();
+
+    assert_eq!(found, Some(accounts[0].0));
     assert_eq!(
         read_any(
             &default,
@@ -118,12 +126,30 @@ fn a_session_only_an_account_folder_has_is_read_from_there() {
 }
 
 #[test]
-fn only_claude_and_codex_have_account_session_stores() {
-    let folders = [PathBuf::from("/accounts/one")];
+fn a_session_in_the_default_folder_stays_on_default_even_if_an_account_has_it() {
+    let (default, labelled, project) = two_folders();
+    let shared = FakeSessions::default();
 
-    assert_eq!(account_stores(Harness::Claude, &folders).len(), 1);
-    assert_eq!(account_stores(Harness::Codex, &folders).len(), 1);
-    assert!(account_stores(Harness::Pi, &folders).is_empty());
+    shared.add(session(&project, "d-old", 1_000));
+
+    let mut accounts = keyed(labelled);
+
+    accounts.insert(0, (AccountId(uuid::Uuid::from_u128(9)), Box::new(shared)));
+
+    let id = NativeSessionId("d-old".to_owned());
+    let (_, found) = read_any(&default, &accounts, &id, &[project]).unwrap();
+
+    assert_eq!(found, None);
+}
+
+#[test]
+fn only_claude_and_codex_have_account_session_stores() {
+    let id = AccountId(uuid::Uuid::from_u128(1));
+    let rows = || vec![(id, PathBuf::from("/accounts/one"))];
+
+    assert_eq!(keyed_stores(Harness::Claude, rows()).len(), 1);
+    assert_eq!(keyed_stores(Harness::Codex, rows()).len(), 1);
+    assert!(keyed_stores(Harness::Pi, rows()).is_empty());
 }
 
 struct Unreadable;
