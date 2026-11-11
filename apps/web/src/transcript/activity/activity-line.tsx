@@ -9,6 +9,7 @@ import type { ActivityView } from "./activity-index.ts";
 import { ActivityPanel } from "./activity-panel.tsx";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { useActivityFeed } from "./use-activity-feed.ts";
+import { AgentMark } from "../../art/agent-mark.tsx";
 import { CaretIcon } from "../../art/icon.tsx";
 
 const plain = (text: string): string => text.replaceAll("`", "");
@@ -47,6 +48,7 @@ export const ActivityLine = memo(function ActivityLine(props: {
         data-expanded={expanded ? "true" : undefined}
         onClick={toggle}
       >
+        <AgentMark state="working" />
         <span className="activity-label" ref={label}>
           {first}
         </span>

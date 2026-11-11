@@ -1,0 +1,63 @@
+.agent-mark {
+  --agent-mark-size: 18px;
+  --agent-mark-nod: 3deg;
+  --agent-mark-nod-time: 1.6s;
+  --agent-mark-hop: 3px;
+  --agent-mark-hop-time: 300ms;
+  --agent-mark-shake: 3px;
+  --agent-mark-shake-time: 350ms;
+
+  display: inline-flex;
+  flex: none;
+  width: var(--agent-mark-size);
+  height: var(--agent-mark-size);
+  color: var(--accent-tint);
+  transform-origin: 50% 85%;
+}
+
+.run-status .agent-mark {
+  --agent-mark-size: 14px;
+
+  margin-right: var(--space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-mark[data-state="working"] {
+    animation: agent-mark-nod var(--agent-mark-nod-time) ease-in-out infinite;
+  }
+
+  .agent-mark[data-state="done"] {
+    animation: agent-mark-hop var(--agent-mark-hop-time) ease-out 1;
+  }
+
+  .agent-mark[data-state="failed"] {
+    animation: agent-mark-shake var(--agent-mark-shake-time) ease-out 1;
+  }
+}
+
+@keyframes agent-mark-nod {
+  0%,
+  100% {
+    rotate: calc(var(--agent-mark-nod) * -1);
+  }
+
+  50% {
+    rotate: var(--agent-mark-nod);
+  }
+}
+
+@keyframes agent-mark-hop {
+  45% {
+    translate: 0 calc(var(--agent-mark-hop) * -1);
+  }
+}
+
+@keyframes agent-mark-shake {
+  30% {
+    translate: var(--agent-mark-shake) 0;
+  }
+
+  60% {
+    translate: calc(var(--agent-mark-shake) * -0.7) 0;
+  }
+}
