@@ -13,6 +13,10 @@ const flagged = (name, text) => ({ name, query: MOCK, run: (page) => newChatWith
 
 export const CHAT_STEPS = [
   onIdle("chat", async () => {}),
+  onIdle("chat-quick-edit", async (page) => {
+    await page.getByRole("button", { name: "Edit your usual replies" }).click();
+    await page.waitForTimeout(300);
+  }),
   { name: "chat-working", query: MOCK, run: (page) => pickChat(page, BUSY) },
   ...["Details", "Terminal", "Diff", "Preview", "Files"].map(panelStep),
   {

@@ -97,28 +97,30 @@
   flex: none;
   width: 36px;
   height: 21px;
+  box-sizing: border-box;
   padding: 0;
-  border: 0;
+  border: var(--hairline) solid var(--tone-gray);
   border-radius: var(--radius-pill);
-  background: var(--border-strong);
+  background: var(--bg-active);
   cursor: pointer;
   transition: background-color var(--motion-quick) var(--ease-standard);
 }
 
 .settings-switch-thumb {
   position: absolute;
-  top: 2.5px;
-  left: 2.5px;
+  top: 1.5px;
+  left: 1.5px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--text);
+  background: light-dark(var(--bg-raised), var(--text-muted));
   transition:
     transform var(--motion-quick) var(--ease-standard),
     background-color var(--motion-quick) var(--ease-standard);
 }
 
 .settings-switch[aria-checked="true"] {
+  border-color: var(--accent-tint);
   background: var(--accent-tint);
 }
 

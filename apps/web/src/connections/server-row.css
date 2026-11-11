@@ -13,11 +13,35 @@
 }
 
 .server-agents {
+  display: inline-flex;
   flex: 0 1 auto;
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.server-agent {
+  display: inline-flex;
+}
+
+.server-agents .agent-logo {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--text);
+  font-size: var(--text-xs, 11px);
+  font-weight: 600;
+}
+
+.server-agents .agent-logo-initial {
+  color: var(--text-muted);
+}
+
+.server-agents .agent-logo svg {
+  width: 12px;
+  height: 12px;
 }
 
 .server-row-below {
