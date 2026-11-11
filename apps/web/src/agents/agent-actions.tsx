@@ -58,7 +58,7 @@ function PrimaryAction(props: {
   }
 
   return view.status === "not_installed" && view.install_command !== null ? (
-    <CopyCommandButton text={view.install_command} label="Copy install command" />
+    <CopyCommandButton text={view.install_command} label="Copy command" />
   ) : null;
 }
 

@@ -13,10 +13,6 @@ import { LoginTerminalPanel } from "./login-terminal-panel.tsx";
 import { useAgentRow, type AgentRowState } from "./use-agent-row.ts";
 
 function mutedLine(view: AgentCliView): string | null {
-  if (view.status === "not_installed") {
-    return view.fix ?? "Not installed";
-  }
-
   return view.fix ?? accountLine(view);
 }
 

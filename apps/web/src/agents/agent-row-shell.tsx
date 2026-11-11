@@ -5,6 +5,8 @@ import { StatusWord } from "./agent-status.tsx";
 import type { Tone } from "./agent-card-model.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 
+const NO_STATUS: { label: string; tone: Tone } = { label: "Not reported", tone: "muted" };
+
 /* one panel row; below holds details and panels */
 export function AgentRowShell(props: {
   harness: Harness;
@@ -27,7 +29,7 @@ export function AgentRowShell(props: {
           </h3>
           {props.line !== null && <p className="agent-line">{props.line}</p>}
         </div>
-        {props.status !== null && <StatusWord {...props.status} />}
+        <StatusWord {...(props.status ?? NO_STATUS)} />
         <div className="agent-actions">{props.actions}</div>
       </div>
       {props.below}

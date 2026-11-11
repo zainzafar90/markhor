@@ -28,8 +28,10 @@ export function AntigravityCard(props: {
       acpAgent="antigravity"
       name={NAME}
       version={view.version}
-      line={row.note ?? (missing ? "Not installed" : null)}
-      status={missing ? null : { label: row.label, tone: row.tone }}
+      line={row.note}
+      status={
+        missing ? { label: "Not installed", tone: "muted" } : { label: row.label, tone: row.tone }
+      }
       actions={<AntigravityAction row={row} control={control} />}
       below={
         <>
