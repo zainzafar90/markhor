@@ -24,12 +24,12 @@
   background: var(--text-faint);
 }
 
-.row-note-live::before {
+.row-note.row-note-live::before {
   background: var(--accent-tint);
   animation: breathe var(--motion-pulse) ease-in-out infinite;
 }
 
-.row-note-unread::before {
+.row-note.row-note-unread::before {
   background: var(--accent-tint);
 }
 
