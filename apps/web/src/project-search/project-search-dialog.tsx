@@ -196,8 +196,15 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
         </p>
         {!isTouchOnly() && (
           <p className="palette-keys" aria-hidden="true">
-            <kbd className="kbd">↵</kbd> open <kbd className="kbd">{IS_MAC ? "⌘↵" : "Ctrl ↵"}</kbd>{" "}
-            editor <kbd className="kbd">⇧↵</kbd> insert
+            <span className="palette-hint">
+              <kbd className="kbd">↵</kbd> open
+            </span>
+            <span className="palette-hint">
+              <kbd className="kbd">{IS_MAC ? "⌘↵" : "Ctrl ↵"}</kbd> editor
+            </span>
+            <span className="palette-hint">
+              <kbd className="kbd">⇧↵</kbd> insert
+            </span>
           </p>
         )}
       </footer>

@@ -2,6 +2,14 @@ import type { ReactElement } from "react";
 
 import { paletteNote, type NoteInput, type NoteRetry } from "./palette-note.ts";
 
+function Hint(props: { keys: string; label: string }): ReactElement {
+  return (
+    <span className="palette-hint">
+      <kbd className="kbd">{props.keys}</kbd> {props.label}
+    </span>
+  );
+}
+
 /* one polite live line above the key hints */
 export function PaletteStatus(props: {
   input: NoteInput;
@@ -23,13 +31,10 @@ export function PaletteStatus(props: {
       </p>
       <footer className="palette-foot">
         <p className="palette-keys" aria-hidden="true">
-          <kbd className="kbd">↑↓</kbd> move <kbd className="kbd">↵</kbd> open{" "}
-          <kbd className="kbd">esc</kbd> {menu === "root" ? "close" : "back"}{" "}
-          {menu === "root" && (
-            <>
-              <kbd className="kbd">&gt;</kbd> actions
-            </>
-          )}
+          <Hint keys="↑↓" label="move" />
+          <Hint keys="↵" label="open" />
+          <Hint keys="esc" label={menu === "root" ? "close" : "back"} />
+          {menu === "root" && <Hint keys=">" label="actions" />}
         </p>
       </footer>
     </>
