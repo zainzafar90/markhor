@@ -7,6 +7,7 @@ const KEYS: Record<string, string> = {
   "Preview home address": "markhor.preview.home",
   "Open a lone server automatically": "markhor.preview.lone-hold",
   "Open local links in the preview": "markhor.preview.link-in-pane",
+  "Search engine": "markhor.preview.search",
 };
 
 test("browser rows clear their own saved value", async () => {

@@ -7,6 +7,8 @@ import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { PreviewBar } from "./preview-bar.tsx";
 import { PreviewOpening } from "./preview-opening.tsx";
 import { PreviewFrame } from "./preview-frame.tsx";
+import { useSearchEngine } from "./search/preview-search-store.ts";
+import { submitTyped } from "./search/preview-search-submit.ts";
 import { usePreviewWidth } from "./width/preview-width-store.ts";
 import type { PreviewWidth } from "./preview-more-items.ts";
 import { PreviewMoreMenu } from "./preview-more-menu.tsx";
@@ -14,6 +16,10 @@ import { addressText, stoppedText } from "./preview-outcome.ts";
 import { PreviewServerList } from "./preview-server-list.tsx";
 import { shellPreview } from "./preview-shell.ts";
 import { usePreviewPane, type PreviewPaneState } from "./use-preview-pane.ts";
+
+function openSearchTab(url: string): void {
+  window.open(url, "_blank", "noopener,noreferrer");
+}
 
 function Notice(props: { children: string; alert?: boolean }): ReactElement {
   return (
@@ -99,6 +105,7 @@ function Stage(props: {
 export function PreviewPane(props: PreviewPaneProps): ReactElement {
   const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed, props.hidden);
   const initialWidth = usePreviewWidth();
+  const engine = useSearchEngine();
   const [width, setWidth] = useState<PreviewWidth>(initialWidth);
   const [painted, setPainted] = useState<string | null>(null);
   const phone = usePanelWidth() === "phone";
@@ -121,7 +128,7 @@ export function PreviewPane(props: PreviewPaneProps): ReactElement {
         canForward={pane.canForward}
         onBack={pane.back}
         onForward={pane.forward}
-        onGo={pane.go}
+        onGo={(text) => submitTyped(text, engine, pane.go, openSearchTab)}
         onReload={pane.reload}
         onOpenInTab={pane.openInTab}
         more={

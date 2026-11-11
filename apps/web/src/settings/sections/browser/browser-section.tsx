@@ -14,6 +14,7 @@ import {
 import { deviceStorage } from "../../device-storage.ts";
 import { BrowserFlagRows } from "./browser-flag-rows.tsx";
 import { BrowserHomeRow } from "./browser-home-row.tsx";
+import { BrowserSearchRow } from "./browser-search-row.tsx";
 import { SettingsGroup, SettingsRow } from "../../page/settings-row.tsx";
 import { SettingsSelect, type SelectChoice } from "../../page/settings-select.tsx";
 
@@ -69,6 +70,7 @@ export function BrowserSection(): ReactElement {
         />
       </SettingsRow>
       <BrowserHomeRow />
+      <BrowserSearchRow />
       <BrowserFlagRows />
     </SettingsGroup>
   );
