@@ -111,6 +111,13 @@
   outline: none;
 }
 
+.token-card > .setup-horns {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-2);
+  color: var(--accent-tint);
+}
+
 .token-card h1 {
   margin: 0;
   font-size: var(--text-lg);
