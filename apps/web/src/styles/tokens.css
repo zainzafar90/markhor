@@ -3,8 +3,8 @@
   color-scheme: light dark;
 
   --bg: light-dark(#ffffff, #131516);
-  --bg-sidebar: light-dark(#fafafa, #0e1011);
-  --bg-rail: light-dark(#fafafa, #0e1011);
+  --bg-sidebar: light-dark(#f7f7f7, #0b0d0e);
+  --bg-rail: light-dark(#f7f7f7, #0b0d0e);
   --bg-raised: light-dark(#ffffff, #1b1e1f);
   --bg-subtle: light-dark(#f5f5f5, #1a1d1e);
   --bg-hover: light-dark(#f5f5f5, #212526);
@@ -33,7 +33,7 @@
   --tone-amber-bg: light-dark(#f2ebe0, #2c2418);
   --tone-red-bg: light-dark(#f7e7e5, #2e1b1b);
   --tone-green-bg: light-dark(#e4efe8, #15271f);
-  --code-bg: light-dark(#f6f6f6, #0f1112);
+  --code-bg: light-dark(#f4f4f4, #0c0e0f);
   --code-inline-bg: light-dark(#efefef, #252a2b);
   --syntax-keyword: light-dark(#8a2f7a, #c4a7f0);
   --syntax-string: light-dark(#1b7742, #8fd0a8);
