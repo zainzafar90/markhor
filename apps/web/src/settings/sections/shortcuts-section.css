@@ -38,7 +38,10 @@
 }
 
 .settings-rows .shortcut-chip[aria-pressed="true"] {
+  padding: 0;
   border-color: var(--focus);
+  font-family: var(--font-sans);
+  white-space: nowrap;
 }
 
 .shortcut-add {

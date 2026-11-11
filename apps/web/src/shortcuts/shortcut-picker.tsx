@@ -64,8 +64,8 @@ function SlotChip(props: ChipProps): ReactElement {
 }
 
 function SlotNote(props: { recorder: Recording }): ReactElement {
-  const { message, recording, conflict } = props.recorder;
-  const hint = recording && !message ? "Esc cancels. Backspace clears." : (message?.text ?? "");
+  const { message, conflict } = props.recorder;
+  const hint = message?.text ?? "";
 
   return (
     <p className="shortcut-note" data-kind={message?.kind} role={message ? "alert" : undefined}>
