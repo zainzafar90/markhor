@@ -119,7 +119,7 @@ fn cursor_of(row: &SessionRow) -> SessionCursor {
     }
 }
 
-/* the default folder wins; else the first account that has it */
+/* default folder wins, else first account */
 pub fn read_any(
     default: &dyn SessionStore,
     accounts: &[(AccountId, Box<dyn SessionStore>)],
