@@ -8,6 +8,7 @@ const nothing = async () => {};
 
 export const PAGE_STEPS = [
   ...SECTIONS.map((id) => ({ name: `settings-${id}`, query: `${MOCK}&view=settings&section=${id}`, run: nothing })),
+  { name: "settings-servers-bottom", query: `${MOCK}&view=settings&section=servers`, run: async (page) => { await page.waitForTimeout(800); await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; })); } },
   { name: "settings-index", query: `${MOCK}&view=settings`, run: nothing },
   { name: "settings-about-update-available", query: `${MOCK}&view=settings&section=about&update=available`, run: nothing },
   { name: "settings-about-update-failed", query: `${MOCK}&view=settings&section=about&update=failed`, run: nothing },
