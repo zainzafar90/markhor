@@ -3,7 +3,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::op_error::OpError;
 
-/* gap left between neighbours, so most moves write one row */
+/* gap keeps most moves to one row */
 pub const ORDER_STEP: u64 = 1 << 20;
 
 pub type RunChat = (ConversationId, Option<u64>);
@@ -35,7 +35,7 @@ fn reordered(
     Ok(next)
 }
 
-/* a rank strictly between the neighbours, if one is free */
+/* rank strictly between neighbours, if free */
 fn between(low: Option<u64>, high: Option<u64>) -> Option<u64> {
     match (low, high) {
         (None, None) => Some(ORDER_STEP),
@@ -45,7 +45,7 @@ fn between(low: Option<u64>, high: Option<u64>) -> Option<u64> {
     }
 }
 
-/* chats whose rank changes: one when a gap fits, else the whole run */
+/* ranks to write: one if gap fits */
 pub fn plan_move(
     run: &[RunChat],
     moved: ConversationId,

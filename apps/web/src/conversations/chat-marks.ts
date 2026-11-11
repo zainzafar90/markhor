@@ -83,5 +83,9 @@ export function applyMark(
     case "auto_resume": {
       return { ...marks, auto_resume: change.auto_resume };
     }
+    case "move": {
+      /* the server picks the rank; its event refetches */
+      return marks;
+    }
   }
 }

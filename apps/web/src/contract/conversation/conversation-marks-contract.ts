@@ -1,4 +1,4 @@
-import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
+import { fail, readExact, readTag, readUuid, readUuidItem } from "../contract-reader.ts";
 
 /* hidden until output after after_seq, or until */
 export type Snooze = { after_seq: number; until: string | null };
@@ -9,6 +9,8 @@ export type ConversationMarks = {
   pinned: boolean;
   snooze: Snooze | null;
   auto_resume?: boolean;
+  /* custom place in its project; absent: default order */
+  order?: number;
 };
 
 export type MarkChange =
@@ -16,7 +18,8 @@ export type MarkChange =
   | { mark: "pin"; pinned: boolean }
   | { mark: "snooze"; until: string | null }
   | { mark: "wake" }
-  | { mark: "auto_resume"; auto_resume: boolean };
+  | { mark: "auto_resume"; auto_resume: boolean }
+  | { mark: "move"; target: string; place: "before" | "after"; run: string[] };
 
 export type MarksReply = {
   environment_id: string;
@@ -44,8 +47,10 @@ export function readConversationMarks(value: unknown, path: string): Conversatio
     snooze: readSnooze(marks.raw("snooze"), `${path}.snooze`),
   };
   const autoResume = marks.nullableBool("auto_resume");
+  const order = marks.nullableUint("order");
+  const withResume = autoResume === null ? read : { ...read, auto_resume: autoResume };
 
-  return autoResume === null ? read : { ...read, auto_resume: autoResume };
+  return order === null ? withResume : { ...withResume, order };
 }
 
 export function readMarkChange(value: unknown): MarkChange {
@@ -72,6 +77,16 @@ export function readMarkChange(value: unknown): MarkChange {
       const fields = readExact(value, "mark_change", ["mark", "auto_resume"]);
 
       return { mark, auto_resume: fields.bool("auto_resume") };
+    }
+    case "move": {
+      const fields = readExact(value, "mark_change", ["mark", "target", "place", "run"]);
+
+      return {
+        mark,
+        target: readUuid(fields, "target"),
+        place: fields.oneOf("place", ["before", "after"]),
+        run: fields.list("run").map((id, at) => readUuidItem(id, `mark_change.run[${at}]`)),
+      };
     }
     default: {
       return fail("mark_change.mark", `unknown mark "${mark}"`);

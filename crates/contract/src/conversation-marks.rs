@@ -41,7 +41,7 @@ pub enum MarkChange {
     AutoResume {
         auto_resume: bool,
     },
-    /* run: the chats shown in order, all in one project */
+    /* run: shown chats, one project */
     Move {
         target: ConversationId,
         place: MovePlace,
