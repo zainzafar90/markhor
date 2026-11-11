@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use markhor_contract::ids::{AttachmentId, CommandId, ConversationId, ProjectId};
 
+use crate::cache::cache_outbox::StoredFile;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ModelOutcome {
     Refused,
@@ -14,6 +16,7 @@ pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
     staged: Option<(String, ConversationId)>,
     staged_files: Vec<AttachmentId>,
+    staged_meta: HashMap<String, StoredFile>,
     claimed: Option<ConversationId>,
     project: Option<(String, ProjectId)>,
     base_note: Option<(String, String)>,
@@ -45,6 +48,7 @@ impl Memo {
 
         self.staged = Some((scope.to_owned(), chat));
         self.staged_files.clear();
+        self.staged_meta.clear();
 
         chat
     }
@@ -52,6 +56,7 @@ impl Memo {
     pub fn clear_staged(&mut self, chat: ConversationId) {
         if self.staged.take_if(|(_, held)| *held == chat).is_some() {
             self.staged_files.clear();
+            self.staged_meta.clear();
         }
     }
 
@@ -60,6 +65,20 @@ impl Memo {
         if self.staged.as_ref().is_some_and(|(_, held)| *held == chat) {
             self.staged_files.push(file);
         }
+    }
+
+    pub fn note_meta(&mut self, chat: ConversationId, file: StoredFile) {
+        if self.staged.as_ref().is_some_and(|(_, held)| *held == chat) {
+            self.staged_meta.insert(file.attachment_id.clone(), file);
+        }
+    }
+
+    pub fn meta_of(&self, id: &str) -> Option<StoredFile> {
+        self.staged_meta.get(id).cloned()
+    }
+
+    pub fn drop_meta(&mut self, id: &str) {
+        self.staged_meta.remove(id);
     }
 
     pub fn owns_files(&self, files: &[AttachmentId]) -> bool {
@@ -130,6 +149,7 @@ impl Memo {
         self.staged = None;
         self.claimed = None;
         self.staged_files.clear();
+        self.staged_meta.clear();
     }
 
     pub fn note_base(&mut self, chat: &str, reason: String) {

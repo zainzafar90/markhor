@@ -93,13 +93,17 @@ impl ChatCtx {
 
         let key = id.to_string();
 
-        self.lock().live.staged.insert(
-            key.clone(),
-            StoredFile {
-                attachment_id: key.clone(),
-                ..shown
-            },
-        );
+        let kept = StoredFile {
+            attachment_id: key.clone(),
+            ..shown
+        };
+
+        self.session
+            .new_chat
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .note_meta(chat, kept.clone());
+        self.lock().live.staged.insert(key.clone(), kept);
 
         Ok(key)
     }
@@ -159,6 +163,11 @@ impl ChatCtx {
         let result = api::remove_attachment(&transport, id).await;
 
         self.lock().live.staged.remove(&id.to_string());
+        self.session
+            .new_chat
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .drop_meta(&id.to_string());
         self.drop_draft_file(&id.to_string());
 
         match self.settle(&transport, result) {

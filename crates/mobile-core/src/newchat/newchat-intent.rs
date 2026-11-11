@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
 use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
@@ -34,12 +34,14 @@ impl Session {
     fn staged_files_of(&self, chat: ConversationId, ids: &[AttachmentId]) -> Vec<StoredFile> {
         let live = self.live_chats();
         let ctx = live.iter().find(|ctx| ctx.id == chat.to_string());
+        let memo = self.new_chat.lock().unwrap_or_else(PoisonError::into_inner);
 
         ids.iter()
             .map(|id| {
                 let key = id.to_string();
 
-                ctx.and_then(|ctx| ctx.lock().live.staged.get(&key).cloned())
+                memo.meta_of(&key)
+                    .or_else(|| ctx.and_then(|ctx| ctx.lock().live.staged.get(&key).cloned()))
                     .map(StoredFile::cleaned)
                     .unwrap_or_else(|| StoredFile::unnamed(key))
             })
