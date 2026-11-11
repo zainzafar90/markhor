@@ -53,8 +53,7 @@ export function PrListRowView(props: {
         <span className="pr-row-meta panel-muted">
           {row.author} · <span className="panel-mono">{row.head_branch}</span>{" "}
           <ArrowIcon to="right" size={11} /> {row.base_branch}
-        </span>
-        <span className="pr-row-meta panel-muted">
+          {" · "}
           {row.checks === null ? "checks unknown" : CHECKS[row.checks]} · {decisionText(row.review)}{" "}
           · <span className="tabular">{changes(row)}</span> · {ageText(row.updated_at, props.now)}
         </span>

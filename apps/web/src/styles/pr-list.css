@@ -15,8 +15,19 @@
   margin-left: calc(-1 * var(--space-2));
 }
 
-.pr-toolbar + .panel-mono {
-  margin: var(--space-2) 0 var(--space-3);
+.pr-filters + .panel-mono {
+  margin: 0 0 var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.pr-group > .label {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.pr-row-meta {
+  color: var(--text-muted);
 }
 
 @media (min-width: 1024px) {
@@ -32,7 +43,7 @@
 }
 
 .pr-group {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .pr-row {
@@ -68,12 +79,27 @@
   font-size: var(--text-sm);
 }
 
-.pr-filter {
+.pr-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-2) 0;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.pr-filter {
+  display: contents;
+}
+
+.pr-filters::after {
+  flex-basis: 100%;
+  height: 0;
+  content: "";
+}
+
+.pr-filter .select-field,
+.pr-filter .input {
+  order: 1;
 }
 
 .pr-filter-toggle[aria-pressed="true"] {
@@ -96,11 +122,11 @@
 }
 
 .pr-filter .select-field {
-  width: 12rem;
+  width: 9.5rem;
 }
 
 .pr-filter .input {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 8rem;
 }
 
