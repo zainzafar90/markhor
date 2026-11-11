@@ -65,7 +65,7 @@
 }
 
 @media (pointer: fine) {
-  .pane-header[data-desk] .icon-button {
+  .pane-header[data-desk] .icon-button:not(.header-action-list *) {
     width: var(--chip-height);
     height: var(--chip-height);
   }

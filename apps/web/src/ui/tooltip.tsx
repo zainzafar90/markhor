@@ -35,6 +35,12 @@ export function Tooltip(props: {
 
   function show(): void {
     clear();
+
+    /* menu rows already show their label */
+    if (host.current?.closest(".header-action-list")) {
+      return;
+    }
+
     setArmed(true);
     timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
   }

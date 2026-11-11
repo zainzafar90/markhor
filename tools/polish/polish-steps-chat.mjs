@@ -17,6 +17,14 @@ export const CHAT_STEPS = [
     await page.getByRole("button", { name: "Edit your usual replies" }).click();
     await page.waitForTimeout(300);
   }),
+  {
+    ...onIdle("chat-more-menu", async (page) => {
+      await page.getByLabel("More chat actions").click();
+      await page.locator(".header-action-list button").first().hover();
+      await page.waitForTimeout(900);
+    }),
+    keepMouse: true,
+  },
   { name: "chat-working", query: MOCK, run: (page) => pickChat(page, BUSY) },
   ...["Details", "Terminal", "Diff", "Preview", "Files"].map(panelStep),
   {
