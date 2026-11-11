@@ -12,7 +12,7 @@
 .question-band {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   margin: 0;
 }
 
@@ -24,6 +24,10 @@ legend.question-band {
 
 legend.question-band + * {
   clear: both;
+}
+
+.question-hint {
+  margin-top: var(--space-1);
 }
 
 .question-header,
@@ -110,12 +114,25 @@ legend.question-band + * {
   flex: 1;
   min-width: 0;
   height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--bg-subtle);
   color: var(--text);
   font-size: var(--text-sm);
+}
+
+.question-other-input::placeholder {
+  color: var(--text-faint);
+}
+
+.question-other-input:hover {
+  background: var(--bg-hover);
+}
+
+.question-other-input:focus-visible {
+  border-color: var(--accent-tint);
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

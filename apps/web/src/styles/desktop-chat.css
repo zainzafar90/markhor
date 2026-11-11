@@ -41,6 +41,7 @@
 
   :root .transcript-column .todo-panel {
     width: 100%;
+    margin-top: 0;
   }
 
   :root .todo-panel {

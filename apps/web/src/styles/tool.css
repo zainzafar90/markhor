@@ -53,6 +53,14 @@
   white-space: nowrap;
 }
 
+.reasoning .tool-title {
+  flex: 0 1 auto;
+}
+
+.reasoning .tool-head {
+  justify-content: flex-start;
+}
+
 .tool-verb {
   flex: none;
 }

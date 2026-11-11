@@ -37,10 +37,12 @@
   color: var(--accent-text);
 }
 
-.button.primary:disabled {
-  border-color: var(--accent-tint);
-  background: var(--accent-tint);
-  opacity: 0.4;
+.button.primary:disabled,
+.button.primary[aria-disabled="true"] {
+  border-color: var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-faint);
+  opacity: 1;
 }
 
 .button.primary:hover:not(:disabled) {

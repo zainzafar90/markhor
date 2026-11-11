@@ -11,6 +11,8 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { useActivityFeed } from "./use-activity-feed.ts";
 import { CaretIcon } from "../../art/icon.tsx";
 
+const plain = (text: string): string => text.replaceAll("`", "");
+
 /* memo: row resizes must not re-render line */
 export const ActivityLine = memo(function ActivityLine(props: {
   store: TranscriptStore;
@@ -22,12 +24,14 @@ export const ActivityLine = memo(function ActivityLine(props: {
   countRender("activity-line");
 
   const [expanded, toggle] = useActivityExpanded(store.conversationId);
-  const [first] = useState(() => store.blocks.activity(runId).label);
+  const [first] = useState(() => plain(store.blocks.activity(runId).label));
   const label = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const write = useCallback((view: ActivityView) => {
-    if (label.current && label.current.textContent !== view.label) {
-      label.current.textContent = view.label;
+    const text = plain(view.label);
+
+    if (label.current && label.current.textContent !== text) {
+      label.current.textContent = text;
     }
   }, []);
 

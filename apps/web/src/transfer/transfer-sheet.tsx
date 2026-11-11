@@ -64,9 +64,7 @@ export function TransferSheet(props: TransferSheetProps): ReactElement {
   return (
     <ModalDialog title="Move chat" wide onClose={props.onClose}>
       <div className="transfer-sheet">
-        <p className="modal-text">
-          “{props.title}” moves with its history and keeps going on the other machine.
-        </p>
+        <p className="modal-text">“{props.title}” moves with its history to the other machine.</p>
         {body}
       </div>
     </ModalDialog>

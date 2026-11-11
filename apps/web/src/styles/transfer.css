@@ -68,9 +68,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3);
-  border-top: var(--hairline) solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
   color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .transfer-refusals .transfer-lines li::before {
@@ -79,7 +82,7 @@
   height: 6px;
   margin-right: var(--space-2);
   border-radius: 50%;
-  background: var(--tone-amber);
+  background: var(--text-faint);
   content: "";
   vertical-align: 1px;
 }
@@ -159,9 +162,9 @@
 }
 
 .modal-actions .button.primary[aria-disabled="true"] {
-  border-color: transparent;
-  background: var(--bg-hover);
-  color: var(--text-faint);
+  border-color: var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
   opacity: 1;
 }
 
