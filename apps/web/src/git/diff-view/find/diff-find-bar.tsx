@@ -128,7 +128,7 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
       </span>
       <button
         type="button"
-        className="button small"
+        className="button small quiet"
         aria-label="Previous match"
         disabled={state.count === 0}
         onClick={() => step(-1)}
@@ -137,7 +137,7 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
       </button>
       <button
         type="button"
-        className="button small"
+        className="button small quiet"
         aria-label="Next match"
         disabled={state.count === 0}
         onClick={() => step(1)}

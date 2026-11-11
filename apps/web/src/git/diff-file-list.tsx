@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from "react";
 
+import { MiddlePath } from "./diff-view/diff-path.tsx";
 import { isTestFile } from "./diff-view/diff-test-file.ts";
 import { diffTargetIndex } from "./diff-target.ts";
 import { DiffViewBar, type ViewedCount } from "./diff-view/diff-view-bar.tsx";
@@ -102,7 +103,7 @@ export function DiffFileList<F extends { path: string }>(props: {
               goTo(file.path, index);
             }}
           >
-            {file.path}
+            <MiddlePath path={file.path} />
           </a>
         ))}
       </nav>
