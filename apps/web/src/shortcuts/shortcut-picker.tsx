@@ -149,6 +149,7 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
           label={{ text: `${action.label}, second key` }}
         />
       )}
+      {!pairable(props.id) && <span className="shortcut-add-slot" aria-hidden="true" />}
       {changed && (
         <button type="button" className="shortcut-reset" onClick={first.reset}>
           Reset
