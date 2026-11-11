@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from "react";
 
 import { PaperclipIcon } from "../art/icon.tsx";
+import { Tooltip } from "../ui/tooltip.tsx";
 
 /* the keyboard path for drop and paste */
 export function AttachmentPicker(props: { onFiles(files: File[]): void }): ReactElement {
@@ -8,15 +9,16 @@ export function AttachmentPicker(props: { onFiles(files: File[]): void }): React
 
   return (
     <>
-      <button
-        type="button"
-        className="control-trigger composer-attach"
-        aria-label="Attach files or images"
-        title="Attach files or images (or paste, or drop)"
-        onClick={() => input.current?.click()}
-      >
-        <PaperclipIcon size={14} />
-      </button>
+      <Tooltip label="Attach files or images (or paste, or drop)">
+        <button
+          type="button"
+          className="control-trigger composer-attach"
+          aria-label="Attach files or images"
+          onClick={() => input.current?.click()}
+        >
+          <PaperclipIcon size={14} />
+        </button>
+      </Tooltip>
       <input
         ref={input}
         type="file"

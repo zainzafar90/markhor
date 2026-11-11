@@ -36,6 +36,7 @@
 }
 
 .composer-bar-desk .composer-attach,
+.composer-bar-desk .control-icon-only,
 .composer-bar-desk .dictation-mic {
   position: static;
   width: var(--bar-chip-height);
@@ -139,6 +140,12 @@
   height: var(--bar-chip-height);
   padding: 0;
   border-radius: 50%;
+}
+
+.composer-bar-desk > .composer-send-round:is(.primary, :disabled, :hover:not(:disabled)) {
+  border-color: var(--accent-tint);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .composer-bar-desk > .composer-send-round {
