@@ -14,10 +14,10 @@
 
   .quick-chip {
     height: var(--quick-chip-height);
-    padding: 0 10px;
-    border: var(--hairline) solid var(--border-strong);
+    padding: 0 var(--space-3);
+    border: 0;
     border-radius: var(--radius-chip);
-    background: transparent;
+    background: var(--bg-subtle);
     color: var(--text-muted);
     font-size: 12px;
     white-space: nowrap;
@@ -28,8 +28,7 @@
   }
 
   .quick-chip:hover:not(:disabled) {
-    border-color: var(--text-faint);
-    background: var(--bg-hover);
+    background: var(--bg-active);
     color: var(--text);
   }
 
