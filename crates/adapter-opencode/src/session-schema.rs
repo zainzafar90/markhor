@@ -22,7 +22,6 @@ fn columns(conn: &Connection, table: &str) -> rusqlite::Result<Vec<String>> {
     names.collect()
 }
 
-/* Ok(false) means the layout differs from what was expected */
 pub fn is_recognised(conn: &Connection) -> rusqlite::Result<bool> {
     for (table, wanted) in NEEDED {
         let have = columns(conn, table)?;
