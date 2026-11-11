@@ -7,6 +7,7 @@ import { SubagentProgress } from "../subagent/subagent-progress.tsx";
 import { ToolDetail } from "./tool-detail.tsx";
 import type { ToolBlockData } from "./tool-detail-output.tsx";
 import { ToolElapsed } from "./tool-elapsed.tsx";
+import { SubagentMark } from "../subagent/subagent-mark.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
 import type { BackgroundTag } from "./background-tag.ts";
@@ -45,6 +46,7 @@ export function ToolBlock(props: {
   block: ToolBlockData;
   live?: boolean;
   tag?: BackgroundTag | null;
+  conversationId?: string;
 }): ReactElement {
   const { block } = props;
   const live = (props.live ?? false) && block.is_error === null;
@@ -59,7 +61,11 @@ export function ToolBlock(props: {
       <div className="tool-line" data-thumbs={image === null ? undefined : ""}>
         <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
           <span className="tool-icon">
-            <ToolKindIcon kind={rowKind(block)} stops={toolFactsOf(block).stops !== undefined} />
+            {rowKind(block) === "agent" ? (
+              <SubagentMark conversationId={props.conversationId} />
+            ) : (
+              <ToolKindIcon kind={rowKind(block)} stops={toolFactsOf(block).stops !== undefined} />
+            )}
           </span>
           <RowText block={block} live={live} tag={props.tag ?? null} />
           {live && <ToolElapsed rowKey={block.block_id} />}
@@ -73,7 +79,12 @@ export function ToolBlock(props: {
         {image !== null && <StepThumbs paths={[image]} />}
       </div>
       {subagent !== undefined && (
-        <SubagentProgress facts={subagent} blockId={block.block_id} runId={block.run_id} />
+        <SubagentProgress
+          facts={subagent}
+          blockId={block.block_id}
+          runId={block.run_id}
+          conversationId={props.conversationId}
+        />
       )}
       {live && <ToolLiveTail runId={block.run_id} toolId={block.tool_id} />}
       {open && <ToolDetail block={block} />}

@@ -152,10 +152,11 @@
   border-color: var(--accent-tint);
   background: var(--accent-tint);
   color: var(--accent-text);
+  opacity: 1;
 }
 
 .composer-bar-desk > .composer-send-round:disabled {
-  border-color: var(--border);
+  border-color: var(--border-strong);
   background: var(--bg-subtle);
   color: var(--text-faint);
   opacity: 1;

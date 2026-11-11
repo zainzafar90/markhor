@@ -16,5 +16,12 @@ export function LiveToolBlock(props: {
 
   const tag = useBackgroundTag(props.store, props.block, live);
 
-  return <ToolBlock block={props.block} live={live} tag={tag} />;
+  return (
+    <ToolBlock
+      block={props.block}
+      live={live}
+      tag={tag}
+      conversationId={props.store.conversationId}
+    />
+  );
 }
