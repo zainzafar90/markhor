@@ -17,7 +17,6 @@ import {
 } from "./rows-other.ts";
 import { SIDEBAR_ROWS } from "./rows-sidebar.ts";
 import { WEB_SIDEBAR_ROWS } from "./rows/rows-web-sidebar.ts";
-import { THEME_ROWS } from "./rows-themes.ts";
 import { TYPOGRAPHY_ROWS } from "./rows-typography.ts";
 import type { SettingRow } from "./settings-row-spec.ts";
 import type { SettingsSectionId } from "../page/settings-sections.ts";
@@ -35,7 +34,6 @@ export const SETTINGS_ROWS: readonly SettingRow[] = [
   ...SIDEBAR_ROWS,
   ...WEB_SIDEBAR_ROWS,
   ...APPEARANCE_ROWS,
-  ...THEME_ROWS,
   ...FEEL_APPEARANCE_ROWS,
   ...TYPOGRAPHY_ROWS,
   ...NOTIFICATION_ROWS,

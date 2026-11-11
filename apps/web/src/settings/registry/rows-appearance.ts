@@ -10,8 +10,11 @@ export const APPEARANCE_ROWS = [
 
     return !themeStore.state().unsaved;
   }),
-  settingRow("appearance", "Colour theme", "color theme palette named"),
-  settingRow("appearance", "Import a theme", "vs code colour theme file paste"),
+  settingRow(
+    "appearance",
+    "Colour theme",
+    "color theme palette named design editor share publish export import json vs code file paste",
+  ),
   settingRow("appearance", "Roundness", "corners sharp soft round radius", async () => {
     const { setRoundness } = await import("../../theme/roundness-store.ts");
 

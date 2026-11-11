@@ -7,7 +7,12 @@ import {
   useRoundnessState,
   type Roundness,
 } from "../../theme/roundness-store.ts";
-import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+import {
+  SettingsAnchor,
+  SettingsGroup,
+  SettingsProblem,
+  SettingsRow,
+} from "../page/settings-row.tsx";
 import { ThemeRows, type ThemeDialog } from "./appearance/appearance-theme-rows.tsx";
 import { ModePicker } from "./appearance/appearance-mode-picker.tsx";
 import { ContrastRow, PanelMotionRow } from "./feel/feel-appearance-rows.tsx";
@@ -70,7 +75,9 @@ export function AppearanceSection(): ReactElement {
 
   return (
     <>
-      <ModePicker />
+      <SettingsAnchor title="Appearance">
+        <ModePicker />
+      </SettingsAnchor>
       <SettingsGroup>
         <ThemeRows onDialog={setDialog} />
         <RoundnessRow />
