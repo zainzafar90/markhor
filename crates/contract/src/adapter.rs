@@ -96,6 +96,8 @@ pub struct TurnHandle {
     pub answers: mpsc::Sender<QuestionAnswer>,
     /* undelivered at end: the server requeues them */
     pub steers: mpsc::Sender<SteerInput>,
+    /* task ids to stop; None: no per-sub-agent stop */
+    pub stops: Option<mpsc::Sender<String>>,
     /* the agent's process group, for crash cleanup */
     pub process_group: Option<u32>,
 }

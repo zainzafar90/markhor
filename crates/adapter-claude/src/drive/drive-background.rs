@@ -5,7 +5,8 @@ use serde_json::Value;
 
 use super::Driver;
 use crate::launch::SUBAGENT_TOOLS;
-use crate::wire_control::background_request_line;
+use crate::wire::Frame;
+use crate::wire_control::{background_request_line, stop_task_request_line};
 
 /* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
 #[derive(Debug, Default)]
@@ -74,5 +75,30 @@ impl Driver {
         }
 
         true
+    }
+
+    /* None: the stop channel closed */
+    pub(super) fn on_stop_task(&mut self, task: Option<String>) {
+        let Some(task_id) = task else { return };
+
+        let request_id = format!("{STOP_PREFIX}{task_id}");
+
+        self.stdin
+            .send(stop_task_request_line(&request_id, &task_id));
+    }
+}
+
+const STOP_PREFIX: &str = "markhor-stop-";
+
+pub(super) fn log_refused_stop(frame: &Frame) {
+    let Frame::ControlResponse(response) = frame else {
+        return;
+    };
+
+    if let Some(error) = response
+        .failure()
+        .filter(|_| response.request_id().starts_with(STOP_PREFIX))
+    {
+        tracing::warn!(%error, "claude refused to stop a sub-agent");
     }
 }

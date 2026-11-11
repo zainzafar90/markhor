@@ -96,6 +96,7 @@ impl Adapter for ClaudeAdapter {
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
         let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
+        let (stops_tx, stops_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
             input,
@@ -105,6 +106,7 @@ impl Adapter for ClaudeAdapter {
             interrupt: interrupt_rx,
             decisions: decisions_rx,
             answers: answers_rx,
+            stops: stops_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
             respawn: Respawn {
@@ -125,6 +127,7 @@ impl Adapter for ClaudeAdapter {
             decisions: decisions_tx,
             process_group: leader,
             answers: answers_tx,
+            stops: Some(stops_tx),
         })
     }
 

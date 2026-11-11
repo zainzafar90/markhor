@@ -96,6 +96,14 @@ pub fn background_request_line(request_id: &str, tool_use_id: &str) -> String {
     )
 }
 
+/* stops one sub-agent; the turn goes on */
+pub fn stop_task_request_line(request_id: &str, task_id: &str) -> String {
+    control_line(
+        request_id,
+        json!({ "subtype": "stop_task", "task_id": task_id }),
+    )
+}
+
 /* None: the user's default model */
 pub fn set_model_line(request_id: &str, model: Option<&str>) -> String {
     control_line(

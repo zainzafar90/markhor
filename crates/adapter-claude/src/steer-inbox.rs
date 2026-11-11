@@ -27,3 +27,31 @@ impl SteerInbox {
         self.receiver = None;
     }
 }
+
+/* sub-agent task ids to stop, for one turn */
+#[derive(Debug, Default)]
+pub struct StopInbox {
+    receiver: Option<mpsc::Receiver<String>>,
+}
+
+impl StopInbox {
+    pub fn listen(receiver: mpsc::Receiver<String>) -> Self {
+        Self {
+            receiver: Some(receiver),
+        }
+    }
+
+    /* pends once the server side is gone */
+    pub async fn next(&mut self) -> Option<String> {
+        let task = match self.receiver.as_mut() {
+            Some(receiver) => receiver.recv().await,
+            None => std::future::pending().await,
+        };
+
+        if task.is_none() {
+            self.receiver = None;
+        }
+
+        task
+    }
+}

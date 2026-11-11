@@ -12,7 +12,7 @@ use crate::approval::Approvals;
 use crate::drive::{Driver, Fence, Outcome};
 use crate::normalize::Normalizer;
 use crate::stdin::StdinLink;
-use crate::steer_inbox::SteerInbox;
+use crate::steer_inbox::{SteerInbox, StopInbox};
 use crate::task_store::{LIST_ID_ENV, TaskStore};
 use crate::wire_control::user_message_line;
 
@@ -27,7 +27,7 @@ fn expected_session(request: &TurnRequest) -> &NativeSessionId {
 /* the prompt uuid is the run id */
 pub(super) async fn drive_prompt(
     request: &TurnRequest,
-    (content, inbox): (&Value, SteerInbox),
+    (content, inbox, stops): (&Value, SteerInbox, StopInbox),
     process: &mut ClaudeProcess,
     events: &mpsc::Sender<AdapterEvent>,
     (channels, timeouts): (Channels, Timeouts),
@@ -58,6 +58,7 @@ pub(super) async fn drive_prompt(
 
     driver.warm = warm;
     driver.steering.inbox = inbox;
+    driver.stops = stops;
     driver.steering.run_id = request.run_id;
     driver.carry = std::mem::take(&mut process.carry);
     driver

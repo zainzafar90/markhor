@@ -151,6 +151,7 @@ impl Adapter for AcpAdapter {
             decisions: decisions_tx,
             answers: answers_tx,
             steers: steers_tx,
+            stops: None,
             process_group: Some(leader),
         })
     }
