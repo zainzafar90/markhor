@@ -132,6 +132,11 @@ mod session_copy;
 mod session_fork;
 #[path = "session-open.rs"]
 mod session_open;
+#[path = "session-schema.rs"]
+mod session_schema;
+#[path = "session-schema-tests.rs"]
+#[cfg(test)]
+mod session_schema_tests;
 #[cfg(test)]
 #[path = "session-snapshot-tests.rs"]
 mod session_snapshot_tests;
