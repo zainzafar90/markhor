@@ -38,7 +38,7 @@ import { useComposerPlaceholder } from "./keys/use-composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { useMentionDrop } from "./mention/use-mention-drop.ts";
 import { AgentPreflightNotice } from "./preflight/agent-preflight-notice.tsx";
-import { ComposerNotices } from "./notices/composer-notices.tsx";
+import { ComposerNotices, WaitNotice } from "./notices/composer-notices.tsx";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
 import { markhorRunner } from "./slash/markhor-command.ts";
@@ -149,6 +149,7 @@ export function Composer(props: {
         <ReplyCommentTray conversationId={props.conversationId} />
         <ChatGroupStrip />
         <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
+        <WaitNotice waiting={submit.waiting} status={stash.stash.notice ?? intake.notice} />
         <label htmlFor={inputId} className="visually-hidden">
           Message
         </label>

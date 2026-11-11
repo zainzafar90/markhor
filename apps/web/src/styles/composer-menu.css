@@ -139,3 +139,7 @@
     display: none;
   }
 }
+
+.composer-wait {
+  margin-top: var(--space-1);
+}

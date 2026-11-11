@@ -24,8 +24,17 @@ export function ComposerNotices(props: {
         </p>
       )}
       <p role="status" className="composer-notice">
-        {props.status ?? submit.waiting}
+        {props.status}
       </p>
     </>
+  );
+}
+
+/* sits right under the attachment strip */
+export function WaitNotice(props: { waiting: string | null; status: string | null }): ReactElement {
+  return (
+    <p role="status" className="composer-notice composer-wait">
+      {props.status === null ? props.waiting : null}
+    </p>
   );
 }
