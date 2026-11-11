@@ -127,6 +127,7 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
                   session={session}
                   worktree={worktree}
                   now={now}
+                  showProject={projectId !== null}
                   lastActivity={activity.get(worktree.conversation_id) ?? null}
                   idleDays={settings.data?.idle_days ?? null}
                   onOpenChat={() => props.onOpenChat(worktree.conversation_id)}

@@ -32,6 +32,7 @@ export function WorktreeItem(props: {
   now: number;
   lastActivity: string | null;
   idleDays: number | null;
+  showProject: boolean;
   onOpenChat(): void;
 }): ReactElement {
   const { worktree } = props;
@@ -80,7 +81,7 @@ export function WorktreeItem(props: {
       </div>
       <p className="panel-path">{worktree.path}</p>
       <p className="worktree-meta tabular">
-        <span>{baseName(projectFolderOf(worktree))}</span>
+        {props.showProject && <span>{baseName(projectFolderOf(worktree))}</span>}
         <span>{branchOnly ? "PR branch, no folder" : worktreeCounts(worktree)}</span>
         {!branchOnly && <span>{sizeLabel(worktree)}</span>}
         {age && <span>made {age}</span>}
