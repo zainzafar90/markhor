@@ -14,7 +14,7 @@ const toBottom = async (page) => {
 const devicesTop = async (page) => {
   await page.waitForTimeout(800);
   await page.getByText(/^Devices paired/).first().evaluate((el) => {
-    /* short page: pad the scroller so the header can reach the top */
+    /* short page: pad so header reaches top */
     let box = el.parentElement;
     while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
     const pad = document.createElement("div");

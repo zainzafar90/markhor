@@ -65,7 +65,7 @@ export const MENU_STEPS = [
   menuItem("dialog-share", /Share/),
   menuItem("dialog-move-to", /Move to/),
   {
-    /* a chat whose repo exists on the target, so Move is enabled */
+    /* repo exists on target; Move is enabled */
     name: "dialog-move-to-ready",
     query: MOCK,
     run: async (page) => {
@@ -99,7 +99,7 @@ export const MENU_STEPS = [
     run: async (page) => {
       const card = page.getByRole("button", { name: /^Model picker polish/ }).first();
 
-      /* the trigger shows on card hover; keep both in view */
+      /* trigger shows only on card hover */
       await card.hover();
       await page.getByRole("button", { name: /^Actions for Model picker/ }).click();
     },
