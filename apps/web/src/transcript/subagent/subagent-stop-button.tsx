@@ -6,6 +6,10 @@ export function SubagentStopButton(props: { runId: string; taskId: string }): Re
   const { state, stop } = useSubagentStop(props.runId, props.taskId);
   const busy = state.kind === "asking" || state.kind === "sent";
 
+  if (state.kind === "ended") {
+    return <p className="modal-text">This sub-agent can no longer be stopped from here.</p>;
+  }
+
   return (
     <>
       {state.kind === "failed" && (

@@ -65,6 +65,30 @@ test("address-shaped text with spaces is never searched", () => {
   assert.equal(isSearchText("see example.com/x y"), true);
 });
 
+test("relative and port-first text with spaces is never searched", () => {
+  const went: string[] = [];
+  const go = (text: string): string | null => {
+    went.push(text);
+
+    return null;
+  };
+
+  for (const text of ["/private report", "5173/private report?key=red blue", ":5173/a b"]) {
+    assert.equal(isSearchText(text), false, text);
+    submitTyped(text, "bing", go, () => assert.fail("searched"));
+  }
+
+  assert.deepEqual(went, [
+    "/private%20report",
+    "5173/private%20report?key=red%20blue",
+    ":5173/a%20b",
+  ]);
+
+  for (const text of ["how to center a div", "react 19 release notes", "what is 5173"]) {
+    assert.equal(isSearchText(text), true, text);
+  }
+});
+
 test("empty and huge text are not searches", () => {
   assert.equal(isSearchText("  "), false);
   assert.equal(isSearchText("a ".repeat(300)), false);
