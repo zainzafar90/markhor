@@ -38,8 +38,13 @@
 
 .pane-header[data-desk] .header-ship {
   position: relative;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 9px;
+}
+
+.pane-header[data-desk] .header-ship[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
 }
 
 .pane-header[data-desk] .header-ship[aria-disabled="true"] {
@@ -66,8 +71,9 @@
 
 @media (pointer: fine) {
   .pane-header[data-desk] .icon-button:not(.header-action-list *) {
-    width: var(--chip-height);
-    height: var(--chip-height);
+    width: calc(32px * var(--ui-scale, 1));
+    height: calc(32px * var(--ui-scale, 1));
+    border-radius: 9px;
   }
 }
 
@@ -99,6 +105,17 @@
 }
 
 .header-chip:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.header-chip.branch-chip {
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.header-chip.branch-chip:hover {
   background: var(--bg-hover);
   color: var(--text);
 }
