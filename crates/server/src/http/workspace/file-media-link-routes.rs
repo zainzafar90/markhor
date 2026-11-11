@@ -30,6 +30,39 @@ fn playable(env: EnvironmentId, media: &str) -> Result<(), ApiError> {
     ))
 }
 
+fn admit(env: EnvironmentId, admission: Admission, reason: &str) -> Result<(), ApiError> {
+    match admission {
+        Admission::Allowed => Ok(()),
+        Admission::Limited { retry_after_secs } => {
+            Err(ApiError::rate_limited(env, reason, retry_after_secs))
+        }
+    }
+}
+
+/* misses spend their own bucket, not playback's */
+fn live_target(app: &App, id: &str) -> Result<MediaTarget, ApiError> {
+    let env = app.environment_id();
+    let found = is_link_id(id)
+        .then(|| app.media_links.find(id, Instant::now()))
+        .flatten();
+
+    if let Some(target) = found {
+        return Ok(target);
+    }
+
+    admit(
+        env,
+        app.media_links.misses.check(),
+        "too many unknown media links",
+    )?;
+
+    Err(ApiError::new(
+        Some(env),
+        ErrorCode::NotFound,
+        "no such media link",
+    ))
+}
+
 pub async fn post_media_link(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
@@ -46,6 +79,7 @@ pub async fn post_media_link(
         conversation_id,
         path: query.path,
         root_id: query.root_id,
+        real_file: opened.real_file(),
     };
     let id = app
         .media_links
@@ -71,20 +105,20 @@ pub async fn get_media_link(
 ) -> Result<Response, ApiError> {
     let env = app.environment_id();
 
-    if let Admission::Limited { retry_after_secs } = app.media_links.limiter.check() {
-        return Err(ApiError::rate_limited(
-            env,
-            "too many media reads",
-            retry_after_secs,
-        ));
-    }
+    let target = live_target(&app, &id)?;
 
-    let target = is_link_id(&id)
-        .then(|| app.media_links.find(&id, Instant::now()))
-        .flatten()
-        .ok_or_else(|| ApiError::new(Some(env), ErrorCode::NotFound, "no such media link"))?;
+    admit(env, app.media_links.limiter.check(), "too many media reads")?;
+
     let root_id = target.root_id.as_deref();
     let (media, opened) = open_media(&app, &target.conversation_id, &target.path, root_id).await?;
+
+    if opened.real_file() != target.real_file {
+        return Err(ApiError::new(
+            Some(env),
+            ErrorCode::NotFound,
+            "the linked file changed; make a new link",
+        ));
+    }
 
     playable(env, media)?;
 

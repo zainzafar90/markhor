@@ -1,5 +1,6 @@
 use std::fs::{File, Metadata};
 use std::io;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 
 use markhor_contract::reply::ErrorCode;
@@ -18,6 +19,12 @@ pub struct Opened {
     pub file: File,
     pub metadata: Metadata,
     pub resolved: PathBuf,
+}
+
+impl Opened {
+    pub fn real_file(&self) -> (u64, u64) {
+        (self.metadata.dev(), self.metadata.ino())
+    }
 }
 
 const OUTSIDE: &str = "the file resolves outside the chat folder";

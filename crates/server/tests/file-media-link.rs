@@ -137,3 +137,55 @@ async fn a_link_never_reaches_outside_the_chat_folder() {
     assert_ne!(swapped.status, 200);
     assert!(!swapped.body.contains("secret"), "{}", swapped.body);
 }
+
+fn swap(rig: &Rig, name: &str, target: &str) {
+    std::fs::remove_file(rig.repo.join(name)).unwrap();
+    std::os::unix::fs::symlink(target, rig.repo.join(name)).unwrap();
+}
+
+#[tokio::test]
+async fn a_link_refuses_a_swap_to_another_file_inside_the_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let rig = rig(&server).await;
+
+    std::fs::write(rig.repo.join(".env"), "SECRET=1").unwrap();
+    std::os::unix::fs::symlink(".env", rig.repo.join("song.mp3")).unwrap();
+
+    let named = mint(&rig.client, rig.chat, "song.mp3").await;
+    let link = link_path(&rig, "clip.mp3").await;
+
+    swap(&rig, "clip.mp3", ".env");
+
+    let leaked = read(&rig.anonymous, &link, None).await;
+
+    swap(&rig, "clip.mp3", "talk.mp4");
+
+    let moved = read(&rig.anonymous, &link, None).await;
+
+    assert_eq!(named.status, 422, "{}", named.body);
+    assert_ne!(leaked.status, 200);
+    assert!(!leaked.body.contains("SECRET"), "{}", leaked.body);
+    assert_eq!(moved.status, 404, "{}", moved.body);
+}
+
+#[tokio::test]
+async fn junk_ids_never_spend_the_playback_budget() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let rig = rig(&server).await;
+    let link = link_path(&rig, "clip.mp3").await;
+    let mut junk = Vec::new();
+
+    for _ in 0..130 {
+        junk.push(
+            read(&rig.anonymous, "/v1/media-links/nope", None)
+                .await
+                .status,
+        );
+    }
+
+    assert_eq!(junk.first(), Some(&404));
+    assert_eq!(junk.last(), Some(&429));
+    assert_eq!(read(&rig.anonymous, &link, None).await.status, 200);
+}
