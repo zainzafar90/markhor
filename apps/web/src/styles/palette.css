@@ -52,9 +52,10 @@
 .palette-list {
   flex: 1;
   min-height: 0;
-  padding: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, var(--bg) calc(100% - var(--space-4)), transparent);
 }
 
 .palette-section {
@@ -99,6 +100,7 @@
   overflow: hidden;
   color: var(--text-faint);
   font-size: var(--text-xs);
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -106,43 +108,6 @@
 .palette-more {
   flex: none;
   color: var(--text-faint);
-}
-
-.palette-check {
-  width: 14px;
-  height: 14px;
-}
-
-.palette-mode {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 22px;
-  color: var(--text-muted);
-}
-
-.palette-hit {
-  flex-direction: column-reverse;
-  align-items: stretch;
-  gap: 2px;
-}
-
-.palette-hit .palette-label {
-  display: -webkit-box;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.palette-hit .palette-detail {
-  max-width: none;
-  color: var(--text-faint);
-  font-size: var(--text-xs);
 }
 
 .palette-foot {
@@ -164,6 +129,10 @@
   gap: var(--space-1);
   min-height: 18px;
   margin: 0;
+}
+
+.palette-keys {
+  margin-left: auto;
 }
 
 .palette-keys .kbd {
