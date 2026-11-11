@@ -7,7 +7,7 @@
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   min-width: 0;
   font-size: var(--text-sm);
 }
@@ -43,12 +43,30 @@
 .script-draft input,
 .project-icon-fields input,
 .input {
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--bg-subtle);
   font-size: var(--text-sm);
+}
+
+.form-field input:hover,
+.pair-form input:hover,
+.reference-item input:hover,
+.script-draft input:hover,
+.project-icon-fields input:hover,
+.input:hover {
+  background: var(--bg-hover);
+}
+
+.form-field input:focus-visible,
+.pair-form input:focus-visible,
+.reference-item input:focus-visible,
+.script-draft input:focus-visible,
+.project-icon-fields input:focus-visible,
+.input:focus-visible {
+  outline-offset: -1px;
 }
 
 .form-hint,

@@ -1,8 +1,8 @@
 import { Fragment, type ReactElement } from "react";
 
 import { CheckIcon, CloseIcon } from "../art/icon.tsx";
-import { groupByFamily } from "./family/theme-family-groups.ts";
 import { themeFamily, type ThemeFamily } from "./family/theme-family.ts";
+import { themeSections } from "./family/theme-list-sections.ts";
 import { clickPoint, revealTheme } from "./theme-reveal.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
@@ -21,11 +21,17 @@ export function ThemeSwatch(props: { theme: Theme }): ReactElement {
   );
 }
 
-function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): ReactElement {
+function ThemeRow(props: {
+  theme: Theme;
+  chosen: boolean;
+  custom: boolean;
+  hint?: string;
+  wide?: boolean;
+}): ReactElement {
   const { theme } = props;
 
   return (
-    <li className="theme-row">
+    <li className="theme-row" data-wide={props.wide || undefined}>
       <button
         type="button"
         className="theme-option"
@@ -39,6 +45,7 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
       >
         <ThemeSwatch theme={theme} />
         <span className="theme-option-label">{theme.label}</span>
+        {props.hint && <span className="theme-option-hint">{props.hint}</span>}
         {props.chosen && <CheckIcon size={16} />}
       </button>
       {props.custom && (
@@ -93,8 +100,15 @@ export function ThemeList(props: {
   const shownShared = published && matchesTheme(published, props.query, family) ? [published] : [];
 
   const grouped = family === null && props.query.trim() === "";
-  const renderNamed = (theme: Theme): ReactElement => (
-    <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
+  const renderNamed = (theme: Theme, hint?: string, wide?: boolean): ReactElement => (
+    <ThemeRow
+      key={theme.name}
+      theme={theme}
+      chosen={theme.name === chosen}
+      custom={false}
+      hint={hint}
+      wide={wide}
+    />
   );
 
   if (grouped && !settled) {
@@ -108,15 +122,17 @@ export function ThemeList(props: {
   return (
     <ul className="theme-list" aria-label="Named themes">
       {grouped
-        ? groupByFamily(shownNamed).map((group) => (
-            <Fragment key={group.family}>
+        ? themeSections(shownNamed, chosen).map((section) => (
+            <Fragment key={section.title}>
               <li className="label theme-family-heading" role="presentation">
-                {group.family}
+                {section.title}
               </li>
-              {group.themes.map(renderNamed)}
+              {section.rows.map((row) =>
+                renderNamed(row.theme, row.hint, section.title === "Current"),
+              )}
             </Fragment>
           ))
-        : shownNamed.map(renderNamed)}
+        : shownNamed.map((theme) => renderNamed(theme))}
       {shownShared.map((theme) => (
         <ThemeRow
           key={theme.name}
