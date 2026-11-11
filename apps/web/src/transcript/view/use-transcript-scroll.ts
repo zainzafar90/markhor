@@ -67,7 +67,7 @@ export function useTranscriptScroll(
     overscan,
     scrollToFn: scrollTo,
     paddingStart: 56,
-    paddingEnd: 8,
+    paddingEnd: 28,
     /* opens at end; first render mounts only that */
     initialOffset: Number.MAX_SAFE_INTEGER,
     /* height lands with the pin, not later */
