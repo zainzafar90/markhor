@@ -1,5 +1,16 @@
 import type { ReactElement } from "react";
 
+import { Icon, MoveIcon } from "../../art/icon.tsx";
+
+const FOOT_ICONS: Record<string, ReactElement> = {
+  fresh: (
+    <Icon size={16}>
+      <path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
+    </Icon>
+  ),
+  "switch-agent": <MoveIcon size={16} />,
+};
+
 export type FootAction = {
   id: string;
   label: string;
@@ -27,6 +38,7 @@ export function ModelPickerFoot(props: {
           aria-pressed={action.checked}
           onClick={() => props.onRun(action)}
         >
+          {FOOT_ICONS[action.id]}
           <span className="model-pop-name">{action.label}</span>
           {action.hint && <span className="model-pop-hint">{action.hint}</span>}
           {action.checked !== undefined && (
