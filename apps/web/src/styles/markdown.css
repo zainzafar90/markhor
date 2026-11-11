@@ -81,8 +81,8 @@
 
 .md-task-box {
   flex: none;
-  margin: 0.4em 0 0;
-  accent-color: var(--accent-tint);
+  margin: 0.55em 0 0;
+  opacity: 1;
 }
 
 .md-quote {
@@ -157,10 +157,6 @@
 
 .md-table .md-align-right {
   text-align: right;
-}
-
-.md-table .md-align-center {
-  text-align: center;
 }
 
 .md-omitted {

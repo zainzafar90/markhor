@@ -59,10 +59,7 @@ legend.question-band + * {
 
 .question-option input {
   flex: none;
-  width: 16px;
-  height: 16px;
   margin: 2px 0 0;
-  accent-color: var(--accent-tint);
 }
 
 .question-option-body {
@@ -107,21 +104,6 @@ legend.question-band + * {
   gap: var(--space-3);
   font-size: var(--text-md);
   cursor: text;
-}
-
-.question-mark {
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 50%;
-}
-
-.question-mark-square {
-  border-radius: var(--radius-xs);
-}
-
-.question-mark[data-on] {
-  border: 5px solid var(--accent-tint);
 }
 
 .question-other-input {
