@@ -188,3 +188,7 @@
     transform: translateX(18px);
   }
 }
+
+.settings-mono {
+  font-family: var(--font-mono);
+}

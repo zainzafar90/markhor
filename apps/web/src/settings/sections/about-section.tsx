@@ -11,7 +11,7 @@ export function AboutSection(): ReactElement {
       <SettingsGroup title="This build">
         <SettingsRow title="Markhor" note="Runs in your browser; your servers do the work.">
           <ChannelPill />
-          <span className="settings-unit">Version {MARKHOR_VERSION}</span>
+          <span className="settings-unit settings-mono">Version {MARKHOR_VERSION}</span>
         </SettingsRow>
       </SettingsGroup>
       <UpdateSettingsGroup />

@@ -67,7 +67,6 @@
 
 .pr-row[aria-current="true"] {
   border-color: var(--border-strong);
-  background: var(--bg-active);
 }
 
 .pr-row-title {

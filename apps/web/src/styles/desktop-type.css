@@ -18,10 +18,6 @@
     text-transform: none;
   }
 
-  :root .badge {
-    font-weight: 500;
-  }
-
   :root :is(.menu-item, .menu-row, .button) {
     font-size: 13px;
   }

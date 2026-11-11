@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
@@ -7,6 +7,19 @@ import { useEnvironments } from "../environments/environments-context.tsx";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { versionNote } from "./update-notice-model.ts";
 import { updateKey, updateQuery } from "./update-queries.ts";
+
+function monoVersion(text: string): ReactNode {
+  const match = /^(v?\d[\w.-]*)(.*)$/.exec(text);
+
+  return match === null ? (
+    text
+  ) : (
+    <>
+      <span className="settings-mono">{match[1]}</span>
+      {match[2]}
+    </>
+  );
+}
 
 function ServerVersionRow(props: { session: AppSession }): ReactElement {
   const { session } = props;
@@ -36,7 +49,7 @@ function ServerVersionRow(props: { session: AppSession }): ReactElement {
     <>
       <SettingsRow
         title={`Markhor on ${session.environment.label}`}
-        note={versionNote(query.data, query.isError)}
+        note={monoVersion(versionNote(query.data, query.isError))}
       >
         {checkable && (
           <button

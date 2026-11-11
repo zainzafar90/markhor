@@ -9,38 +9,32 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: var(--badge-line);
-  padding: 0 6px;
-  border-radius: var(--radius-button);
-  background: var(--bg-subtle);
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }
 
 .badge-blue {
-  background: var(--tone-blue-bg);
-  color: var(--tone-blue);
+  --dot: var(--tone-blue);
 }
 
 .badge-amber {
-  background: var(--tone-amber-bg);
-  color: var(--tone-amber);
+  --dot: var(--tone-amber);
 }
 
 .badge-green {
-  background: var(--tone-green-bg);
-  color: var(--tone-green);
+  --dot: var(--tone-green);
 }
 
-.badge-dot::before {
+:is(.badge-blue, .badge-amber, .badge-green, .badge-dot)::before {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--dot, currentColor);
   content: "";
 }
 
