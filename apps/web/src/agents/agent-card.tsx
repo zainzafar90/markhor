@@ -59,7 +59,7 @@ export function AgentCard(props: {
   const status = statusFacts(view);
 
   return (
-    <li className="agents-card" aria-label={name}>
+    <li className="agents-card agents-card-split" aria-label={name}>
       <div className="agents-card-head">
         <h3 className="agents-name">
           <HarnessMark harness={view.harness} label="" size={14} />
