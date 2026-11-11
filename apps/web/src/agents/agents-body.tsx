@@ -5,6 +5,8 @@ import { AccountsSection } from "../accounts/accounts-section.tsx";
 import type { AppSession } from "../app/app-session.ts";
 import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
+import { RefreshIcon } from "../ui/icons.tsx";
 import { AntigravityCard } from "../antigravity/antigravity-card.tsx";
 import { AcpSignInCards } from "./acp-sign-in-card.tsx";
 import { AgentCard } from "./agent-card.tsx";
@@ -55,14 +57,13 @@ export function AgentsBody(props: {
           <h2 id="agents-title" className="view-subtitle">
             Agent CLIs on this server
           </h2>
-          <button
-            type="button"
-            className="button small"
+          <IconButton
+            label={refreshing ? "Checking…" : "Check again"}
             disabled={refreshing || query.isPending}
             onClick={() => void refresh()}
           >
-            {refreshing ? "Checking…" : "Refresh"}
-          </button>
+            <RefreshIcon />
+          </IconButton>
         </div>
         {problem !== null && (
           <p className="form-error" role="alert">
@@ -74,7 +75,7 @@ export function AgentsBody(props: {
           <UsageLoadFailed what="The agent list" query={query} />
         )}
         {agents !== undefined && (
-          <ul className="agents-list">
+          <ul className="agent-panel panel-group">
             {agents.map((view) => (
               <AgentCard
                 key={view.harness}

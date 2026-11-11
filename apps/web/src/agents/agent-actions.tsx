@@ -2,89 +2,95 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
-import { canUpdate, isUpdating, updatesHere, type LinePlan } from "./agent-card-model.ts";
-import { LoginTerminalPanel } from "./login-terminal-panel.tsx";
-import { useAgentTerminal } from "./use-agent-terminal.ts";
-import { useLoginTerminal } from "./use-login-terminal.ts";
-import type { AgentUpdateControl } from "./use-agent-update.ts";
+import { DetailsIcon, UpdateIcon } from "../ui/icons.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { canUpdate, isUpdating, updatesHere } from "./agent-card-model.ts";
+import { CopyCommandButton } from "./agent-copy.tsx";
+import type { AgentRowState } from "./use-agent-row.ts";
 
-function HostLine(props: { command: string; why: string }): ReactElement {
-  return (
-    <p className="agents-host-line">
-      {props.why} Run <code>{props.command}</code> on the host.
-    </p>
-  );
-}
+function PrimaryAction(props: {
+  view: AgentCliView;
+  row: AgentRowState;
+  busy: boolean;
+  here: boolean;
+}): ReactElement | null {
+  const { view, row } = props;
 
-function terminalOf(plan: LinePlan): Extract<LinePlan, { kind: "terminal" }> | null {
-  return plan.kind === "terminal" ? plan : null;
+  if (view.status === "too_old" && view.binary_path !== null && props.here) {
+    return (
+      <button
+        type="button"
+        className="button primary agent-button"
+        disabled={props.busy || !canUpdate(view, row.control.update)}
+        onClick={row.control.start}
+      >
+        <UpdateIcon />
+        {props.busy ? "Updating…" : "Update"}
+      </button>
+    );
+  }
+
+  if (row.signIn.kind === "login") {
+    return (
+      <button
+        type="button"
+        className="button agent-button"
+        disabled={row.signing.busy}
+        onClick={row.signing.run}
+      >
+        {row.signing.busy ? "Opening…" : "Sign in"}
+      </button>
+    );
+  }
+
+  if (row.install.kind === "terminal") {
+    return (
+      <button
+        type="button"
+        className="button agent-button"
+        disabled={row.installing.busy}
+        onClick={row.installing.run}
+      >
+        {row.installing.busy ? "Opening…" : "Install"}
+      </button>
+    );
+  }
+
+  return view.status === "not_installed" && view.install_command !== null ? (
+    <CopyCommandButton text={view.install_command} label="Copy install command" />
+  ) : null;
 }
 
 export function AgentActions(props: {
   session: AppSession;
   view: AgentCliView;
-  control: AgentUpdateControl;
-  signIn: LinePlan;
-  install: LinePlan;
-  onShowTerminal(chatId: string): void;
+  row: AgentRowState;
+  open: boolean;
+  onToggle(): void;
 }): ReactElement {
-  const { view, control } = props;
-  const signing = useLoginTerminal(
-    props.session,
-    props.signIn.kind === "login" ? props.signIn.command : null,
-  );
-  const installing = useAgentTerminal(
-    props.session,
-    terminalOf(props.install),
-    props.onShowTerminal,
-  );
-  const updating = isUpdating(control.update) || control.starting;
-  const problem = control.problem ?? signing.problem ?? installing.problem;
-  const host = [props.signIn, props.install].find((plan) => plan.kind === "host");
+  const { view, row } = props;
+  const busy = isUpdating(row.control.update) || row.control.starting;
+  const here = updatesHere(props.session.environment);
+  const optionalUpdate = view.status !== "too_old" && view.binary_path !== null && here;
 
   return (
     <>
-      <div className="agents-actions agents-card-buttons">
-        {view.binary_path !== null && updatesHere(props.session.environment) && (
-          <button
-            type="button"
-            className="button small"
-            disabled={!canUpdate(view, control.update) || control.starting}
-            onClick={control.start}
-          >
-            {updating ? "Updating…" : "Update"}
-          </button>
-        )}
-        {props.signIn.kind === "login" && (
-          <button
-            type="button"
-            className="button small"
-            disabled={signing.busy}
-            onClick={signing.run}
-          >
-            {signing.busy ? "Opening…" : "Sign in"}
-          </button>
-        )}
-        {props.install.kind === "terminal" && (
-          <button
-            type="button"
-            className="button small"
-            disabled={installing.busy}
-            onClick={installing.run}
-          >
-            {installing.busy ? "Opening…" : "Open in terminal"}
-          </button>
-        )}
-      </div>
-      <div className="agents-actions agents-card-more">
-        {problem !== null && (
-          <p className="form-error agents-problem" role="alert">
-            {problem}
-          </p>
-        )}
-        {host?.kind === "host" && <HostLine command={host.command} why={host.why} />}
-        <LoginTerminalPanel login={signing} />
-      </div>
+      <PrimaryAction view={view} row={row} busy={busy} here={here} />
+      {optionalUpdate && (
+        <IconButton
+          label={busy ? "Updating…" : `Update ${HARNESS_LABEL[view.harness]}`}
+          disabled={!canUpdate(view, row.control.update) || row.control.starting}
+          onClick={row.control.start}
+        >
+          <UpdateIcon />
+        </IconButton>
+      )}
+      <IconButton label={props.open ? "Hide details" : "Details"} onClick={props.onToggle}>
+        <span className="agent-chevron" data-open={props.open}>
+          <DetailsIcon />
+        </span>
+      </IconButton>
     </>
   );
 }
