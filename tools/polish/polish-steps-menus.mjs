@@ -71,9 +71,27 @@ export const MENU_STEPS = [
     query: MOCK,
     run: async (page) => { await page.getByRole("button", { name: /^Actions for Model picker/ }).click(); },
   },
-  ...["Pull requests", "Archived chats", "Usage and limits", "Scheduled tasks", "Agent CLIs", "Servers and devices", "Worktrees", "Change theme"].map((label) => ({
+  ...["Pull requests", "Archived chats", "Usage and limits", "Scheduled tasks", "Agent CLIs", "Servers and devices", "Worktrees"].map((label) => ({
     name: `view-${label.toLowerCase().replaceAll(" ", "-")}`,
     query: MOCK,
     run: async (page) => { await pickChat(page, IDLE); await viaPalette(page, label); },
   })),
+  {
+    name: "theme-picker-palette",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "Search", exact: true }).click();
+      await page.getByRole("combobox").first().fill("Change theme");
+      await page.getByRole("option", { name: /Change theme/ }).first().click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "theme-picker-dialog",
+    query: `${MOCK}&view=settings&section=appearance`,
+    run: async (page) => {
+      await page.getByRole("button", { name: "Choose…" }).click();
+      await page.waitForTimeout(900);
+    },
+  },
 ];
