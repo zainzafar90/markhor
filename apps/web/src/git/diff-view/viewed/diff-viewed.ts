@@ -14,22 +14,19 @@ function hashText(text: string): string {
   return (hash >>> 0).toString(36);
 }
 
-function patchFingerprint(file: DiffFile): string {
+/* null: no content identity, never persisted */
+export function fileMark(file: DiffFile): string | null {
   const { patch } = file;
 
-  if (patch.kind === "text") {
-    return `${patch.text.length}.${hashText(patch.text)}`;
+  if (patch.kind !== "text") {
+    return null;
   }
 
-  return patch.kind === "binary" ? "binary" : `big.${patch.bytes}`;
-}
-
-export function fileMark(file: DiffFile): string {
-  return `${file.path}\0${file.status}\0${patchFingerprint(file)}`;
+  return `${file.path}\0${file.status}\0${patch.text.length}.${hashText(patch.text)}`;
 }
 
 export function currentMarks(marks: ReadonlySet<string>, files: readonly DiffFile[]): Set<string> {
-  const live = new Set(files.map(fileMark));
+  const live = new Set(files.flatMap((file) => fileMark(file) ?? []));
 
   return new Set([...marks].filter((mark) => live.has(mark)));
 }
