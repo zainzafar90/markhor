@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { keptIndex, positionLabel, stepIndex } from "./diff-find-match.ts";
 import {
@@ -18,7 +25,7 @@ function sameKey(left: FindMatch, right: FindMatch): boolean {
 }
 
 /* searches the lines the sibling files have mounted */
-export function DiffFindBar(props: { rendered: object }): ReactElement {
+export function DiffFindBar(props: { rendered: object; children?: ReactNode }): ReactElement {
   const bar = useRef<HTMLDivElement>(null);
   const ranges = useRef<FindMatch[]>([]);
   const [query, setQuery] = useState("");
@@ -144,6 +151,7 @@ export function DiffFindBar(props: { rendered: object }): ReactElement {
       >
         Next
       </button>
+      {props.children}
     </div>
   );
 }

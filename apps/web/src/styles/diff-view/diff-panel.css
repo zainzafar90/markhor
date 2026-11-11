@@ -20,23 +20,30 @@
   font-size: var(--text-xs);
 }
 
-.diff-find,
-.diff-view-bar {
+.diff-find {
   gap: 2px;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
-.diff-view-bar .button[aria-pressed="true"] {
-  border-color: transparent;
-}
-
-.diff-view-bar .button:not([aria-pressed="true"]),
 .diff-find .button {
   color: var(--text-muted);
 }
 
+.diff-find .diff-view-trigger {
+  gap: var(--space-1);
+}
+
 .diff-summary {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.diff-files-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+  color: var(--text-faint);
   font-size: var(--text-xs);
 }
 
@@ -50,9 +57,15 @@
 .diff-files-link {
   display: flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 24px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
+}
+
+.diff-files-link .diff-counts {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--space-2);
 }
 
 .diff-file {
@@ -99,6 +112,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
+  direction: rtl;
   text-overflow: ellipsis;
 }
 

@@ -31,7 +31,7 @@ export const MENU_STEPS = [
     query: MOCK,
     run: async (page) => {
       await page.getByRole("button", { name: "Search", exact: true }).click();
-      await page.getByRole("combobox").first().fill("retry");
+      await page.getByRole("dialog").getByRole("combobox").first().fill("new");
       await page.waitForTimeout(500);
     },
   },
@@ -83,7 +83,7 @@ export const MENU_STEPS = [
     query: MOCK,
     run: async (page) => {
       await page.getByRole("button", { name: "Search", exact: true }).click();
-      await page.getByRole("combobox").first().fill("Change theme");
+      await page.getByRole("dialog").getByRole("combobox").first().fill("Change theme");
       await page.getByRole("option", { name: /Change theme/ }).first().click();
       await page.waitForTimeout(800);
     },
