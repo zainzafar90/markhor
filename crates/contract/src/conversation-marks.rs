@@ -12,6 +12,9 @@ pub struct ConversationMarks {
     /* resume at limit reset; omitted when off */
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto_resume: bool,
+    /* custom place in its project; omitted: default order */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<u64>,
 }
 
 /* hidden until output after after_seq, or until */
@@ -25,11 +28,32 @@ pub struct Snooze {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "mark", rename_all = "snake_case", deny_unknown_fields)]
 pub enum MarkChange {
-    Seen { seq: u64 },
-    Pin { pinned: bool },
-    Snooze { until: Option<String> },
+    Seen {
+        seq: u64,
+    },
+    Pin {
+        pinned: bool,
+    },
+    Snooze {
+        until: Option<String>,
+    },
     Wake {},
-    AutoResume { auto_resume: bool },
+    AutoResume {
+        auto_resume: bool,
+    },
+    /* run: the chats shown in order, all in one project */
+    Move {
+        target: ConversationId,
+        place: MovePlace,
+        run: Vec<ConversationId>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MovePlace {
+    Before,
+    After,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

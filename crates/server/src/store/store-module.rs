@@ -27,6 +27,8 @@ pub mod schema_abandoned;
 pub mod schema_accounts;
 #[path = "store-schema-agent-options.rs"]
 pub mod schema_agent_options;
+#[path = "store-schema-chat-order.rs"]
+pub mod schema_chat_order;
 #[path = "store-schema-proof-keys.rs"]
 pub mod schema_proof_keys;
 #[path = "store-schema-agent-updates.rs"]

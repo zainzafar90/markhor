@@ -7,6 +7,7 @@ use crate::conversation::marks_row::{
     MARK_COLUMNS, marks_from_columns, read_mark_columns, save_marks,
 };
 use crate::conversation::marks_rule::{MarkFacts, next_marks};
+use crate::conversation::order::move_in;
 use crate::journal::append::{append_quiet, now, to_u64};
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
@@ -34,6 +35,10 @@ pub fn mark_in(
     conversation_id: ConversationId,
     change: MarkChange,
 ) -> Result<MarksReply, OpError> {
+    if let MarkChange::Move { target, place, run } = change {
+        return move_in(tx, meta, conversation_id, target, place, &run);
+    }
+
     /* only pins and snoozes travel */
     if !matches!(change, MarkChange::Seen { .. }) {
         refuse_if_leaving(tx, conversation_id)?;
@@ -68,7 +73,10 @@ pub fn mark_in(
     })
 }
 
-fn read_marks(conn: &Connection, id: ConversationId) -> Result<(ConversationMarks, u64), OpError> {
+pub fn read_marks(
+    conn: &Connection,
+    id: ConversationId,
+) -> Result<(ConversationMarks, u64), OpError> {
     let row = conn
         .query_row(
             &format!(
@@ -76,7 +84,7 @@ fn read_marks(conn: &Connection, id: ConversationId) -> Result<(ConversationMark
                  WHERE c.conversation_id = ?1"
             ),
             params![id.to_string()],
-            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(5)?)),
+            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(6)?)),
         )
         .optional()?;
     let Some((columns, output_seq)) = row else {

@@ -122,6 +122,8 @@ pub mod schema_undo_attachments;
 pub mod schema_undo_auto_resume;
 #[path = "test-schema-undo-bookmarks.rs"]
 pub mod schema_undo_bookmarks;
+#[path = "test-schema-undo-chat-order.rs"]
+pub mod schema_undo_chat_order;
 #[path = "test-schema-undo-checkpoint-recovery.rs"]
 pub mod schema_undo_checkpoint_recovery;
 #[path = "test-schema-undo-checkpoint-safety.rs"]
