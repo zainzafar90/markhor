@@ -53,6 +53,8 @@ mod log_capture;
 #[cfg(target_os = "macos")]
 #[path = "managed-plist.rs"]
 mod managed_plist;
+#[path = "managed-source.rs"]
+mod managed_source;
 #[path = "mcp-config.rs"]
 mod mcp_config;
 #[path = "model-arg.rs"]

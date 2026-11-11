@@ -1,10 +1,13 @@
 /* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts */
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use serde::de::IgnoredAny;
 use serde::Deserialize;
 
 use crate::claude_settings_read::settings_text;
+use crate::managed_source::select;
 
 const MODEL_ENV: &str = "ANTHROPIC_MODEL";
 
@@ -22,17 +25,22 @@ const MANAGED_PLIST: Option<&str> = None;
 
 /* settings hold secrets: read model and thinking only */
 #[derive(Deserialize)]
-struct ModelOnly {
-    model: Option<String>,
+pub(crate) struct ModelOnly {
+    pub(crate) model: Option<String>,
     #[serde(rename = "alwaysThinkingEnabled")]
-    thinking: Option<bool>,
-    env: Option<EnvModel>,
+    pub(crate) thinking: Option<bool>,
+    pub(crate) env: Option<EnvModel>,
+    #[serde(rename = "managedSourcesBehavior")]
+    pub(crate) behavior: Option<String>,
+    /* key names only; values are dropped */
+    #[serde(flatten)]
+    pub(crate) others: HashMap<String, Option<IgnoredAny>>,
 }
 
 #[derive(Deserialize)]
-struct EnvModel {
+pub(crate) struct EnvModel {
     #[serde(rename = "ANTHROPIC_MODEL")]
-    model: Option<String>,
+    pub(crate) model: Option<String>,
 }
 
 struct SettingsRoots<'a> {
@@ -52,9 +60,11 @@ pub fn native_thinking_shown(cwd: &Path, config_root: Option<&Path>) -> bool {
 
 /* only an explicit false in settings disables it */
 fn thinking_shown(roots: &SettingsRoots) -> bool {
-    settings_files(roots)
-        .iter()
-        .filter_map(|path| read_settings(path))
+    let selection = select(managed_groups(roots).iter().map(|group| read_all(group)));
+
+    selection
+        .active()
+        .chain(&read_all(&unmanaged_files(roots)))
         .find_map(|file| file.thinking)
         .unwrap_or(true)
 }
@@ -83,31 +93,46 @@ fn configured_model(env_model: Option<OsString>, roots: &SettingsRoots) -> Optio
         return from_env;
     }
 
-    let files: Vec<ModelOnly> = settings_files(roots)
-        .iter()
-        .filter_map(|path| read_settings(path))
-        .collect();
+    let selection = select(managed_groups(roots).iter().map(|group| read_all(group)));
+    let rest = read_all(&unmanaged_files(roots));
     let non_empty = |value: &Option<String>| value.clone().filter(|model| !model.is_empty());
 
-    files
+    /* env merges per variable across admin sources */
+    selection
+        .admin
         .iter()
+        .chain(&rest)
         .find_map(|file| file.env.as_ref().and_then(|env| non_empty(&env.model)))
-        .or_else(|| files.iter().find_map(|file| non_empty(&file.model)))
+        .or_else(|| {
+            selection
+                .active()
+                .chain(&rest)
+                .find_map(|file| non_empty(&file.model))
+        })
 }
 
 fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = managed_groups(roots).into_iter().flatten().collect();
+
+    files.extend(unmanaged_files(roots));
+
+    files
+}
+
+fn managed_groups(roots: &SettingsRoots) -> Vec<Vec<PathBuf>> {
+    let remote = roots.user.map(|user| user.join("remote-settings.json"));
+
+    vec![
+        remote.into_iter().collect(),
+        roots.plist.map(Path::to_path_buf).into_iter().collect(),
+        managed_files(roots.managed),
+    ]
+}
+
+fn unmanaged_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     let project = roots.cwd.join(".claude");
-    let mut files: Vec<PathBuf> = roots
-        .user
-        .map(|user| user.join("remote-settings.json"))
-        .into_iter()
-        .collect();
+    let mut files = vec![project.join("settings.local.json")];
 
-    /* MDM plist beats managed files */
-    files.extend(roots.plist.map(Path::to_path_buf));
-    files.extend(managed_files(roots.managed));
-
-    files.push(project.join("settings.local.json"));
     files.extend(main_checkout(roots.cwd).map(|main| main.join(".claude/settings.local.json")));
     files.push(project.join("settings.json"));
 
@@ -116,6 +141,13 @@ fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     }
 
     files
+}
+
+fn read_all(files: &[PathBuf]) -> Vec<ModelOnly> {
+    files
+        .iter()
+        .filter_map(|path| read_settings(path))
+        .collect()
 }
 
 /* later drop-ins win over base */
@@ -162,3 +194,7 @@ mod tests;
 #[cfg(test)]
 #[path = "configured-model-plist-tests.rs"]
 mod plist_tests;
+
+#[cfg(test)]
+#[path = "configured-model-managed-tests.rs"]
+mod managed_tests;
