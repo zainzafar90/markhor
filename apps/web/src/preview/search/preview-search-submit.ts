@@ -1,5 +1,5 @@
 import { searchUrl, type SearchEngine } from "./preview-search-engines.ts";
-import { isSearchText } from "./preview-search-text.ts";
+import { encodeAddressSpaces, isSearchText } from "./preview-search-text.ts";
 
 type Go = (address: string) => string | null;
 
@@ -10,10 +10,11 @@ export function submitTyped(
   go: Go,
   openExternal: (url: string) => void,
 ): string | null {
-  const url = isSearchText(text) ? searchUrl(engine, text.trim()) : null;
+  const search = isSearchText(text);
+  const url = search ? searchUrl(engine, text.trim()) : null;
 
   if (url === null) {
-    return go(text);
+    return go(search ? text : encodeAddressSpaces(text));
   }
 
   openExternal(url);

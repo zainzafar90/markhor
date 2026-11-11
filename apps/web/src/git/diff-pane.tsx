@@ -24,7 +24,7 @@ import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 
-function DiffBody(props: { diff: DiffReply }): ReactElement {
+function DiffBody(props: { diff: DiffReply; revision: number }): ReactElement {
   const { diff } = props;
   const notices = diffNotices(diff);
 
@@ -53,6 +53,7 @@ function DiffBody(props: { diff: DiffReply }): ReactElement {
         key={diff.conversation_id}
         conversationId={diff.conversation_id}
         files={diff.files}
+        revision={props.revision}
       />
     </>
   );
@@ -71,7 +72,9 @@ function AllChanges(props: { conversationId: string; envLabel: string }): ReactE
           {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
         </p>
       )}
-      {load?.kind === "ok" && <DiffBody key={load.diff.base_commit} diff={load.diff} />}
+      {load?.kind === "ok" && (
+        <DiffBody key={load.diff.base_commit} diff={load.diff} revision={query.dataUpdatedAt} />
+      )}
     </>
   );
 }
