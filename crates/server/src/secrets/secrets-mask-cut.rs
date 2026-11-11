@@ -35,7 +35,7 @@ impl SecretMask {
         String::from_utf8_lossy(&out).into_owned()
     }
 
-    /* every held start up to here is one span */
+    /* held starts reaching here form one span */
     fn cut(&mut self) {
         if let Some(start) = self.held_from() {
             self.spans.push((start, self.end()));

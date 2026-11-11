@@ -1,11 +1,11 @@
 use crate::secrets::mask_fields::STREAM_MARKS;
 use crate::secrets::mask_stream::SecretMask;
 
-/* a stream cut wherever a whole clip mark lands */
+/* cuts wherever a whole clip mark lands */
 #[derive(Default)]
 pub struct ClipStream {
     mask: SecretMask,
-    /* an unfinished mark, held until ruled in or out */
+    /* unfinished mark, held until ruled in or out */
     tail: String,
 }
 

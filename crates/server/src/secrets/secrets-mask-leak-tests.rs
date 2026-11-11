@@ -2,7 +2,7 @@ use super::with_json_forms;
 
 const CUT_MARKS: [&str; 4] = ["…", "\n… [truncated]", "\n[output cut]", "…\n"];
 
-/* a secret form, or a form start before a cut */
+/* secret form, or form start before a cut */
 pub(crate) fn leak(shown: &str, secrets: &[String], shape: fn(&str) -> String) -> Option<String> {
     let forms: Vec<String> = with_json_forms(&with_json_forms(secrets))
         .iter()

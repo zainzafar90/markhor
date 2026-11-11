@@ -42,7 +42,7 @@ impl SecretMask {
         });
     }
 
-    /* decides bytes before `upto`: raw, or one mask per merged span */
+    /* raw bytes, one mask per merged span */
     pub(super) fn flush(&mut self, upto: usize) -> Vec<u8> {
         let mut out = Vec::with_capacity(upto - self.sent);
         let mut at = self.sent;
