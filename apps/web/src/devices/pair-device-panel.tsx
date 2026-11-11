@@ -6,15 +6,20 @@ import type { PairingLink } from "../contract/workspace/device-contract.ts";
 import { PairingLinkCard } from "./pairing-link-card.tsx";
 import { pairingAddressProblem } from "./pairing-link-url.ts";
 
-type Step = { kind: "closed" } | { kind: "form" } | { kind: "ready"; link: PairingLink };
+type Step = { kind: "form" } | { kind: "ready"; link: PairingLink };
 
 const DEFAULT_NAME = "New device";
 
 /* new device is never owner; machine promotes it */
-export function PairDevicePanel(props: { session: AppSession; address: string }): ReactElement {
+/* the header button opens it; onClose hides it */
+export function PairDevicePanel(props: {
+  session: AppSession;
+  address: string;
+  onClose(): void;
+}): ReactElement {
   const nameId = useId();
   const addressId = useId();
-  const [step, setStep] = useState<Step>({ kind: "closed" });
+  const [step, setStep] = useState<Step>({ kind: "form" });
   const [name, setName] = useState(DEFAULT_NAME);
   const [address, setAddress] = useState(props.address);
   const [pending, setPending] = useState(false);
@@ -48,21 +53,13 @@ export function PairDevicePanel(props: { session: AppSession; address: string })
     }
   }
 
-  if (step.kind === "closed") {
-    return (
-      <button type="button" className="button small" onClick={() => setStep({ kind: "form" })}>
-        Pair a new device
-      </button>
-    );
-  }
-
   if (step.kind === "ready") {
     return (
       <PairingLinkCard
         link={step.link}
         address={address}
         onRenew={() => setStep({ kind: "form" })}
-        onDone={() => setStep({ kind: "closed" })}
+        onDone={props.onClose}
       />
     );
   }
@@ -100,11 +97,7 @@ export function PairDevicePanel(props: { session: AppSession; address: string })
         >
           Create link
         </button>
-        <button
-          type="button"
-          className="button small quiet"
-          onClick={() => setStep({ kind: "closed" })}
-        >
+        <button type="button" className="button small quiet" onClick={props.onClose}>
           Cancel
         </button>
       </div>
