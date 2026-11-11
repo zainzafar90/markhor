@@ -55,6 +55,7 @@ export const CHAT_STEPS = [
     query: MOCK,
     run: async (page) => {
       await pickChat(page, IDLE);
+      await page.evaluate(() => document.activeElement?.blur());
       await page.getByRole("button", { name: /^Retry and backoff/ }).hover();
       await page.waitForTimeout(1200);
     },
