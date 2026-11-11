@@ -130,7 +130,7 @@ export const MENU_STEPS = [
   {
     name: "theme-picker-dialog",
     query: `${MOCK}&view=settings&section=appearance`,
-    /* kind "light" names no theme, so no Current row */
+    /* named theme gives a Current row */
     saved: { light: "named:catppuccin-latte" },
     run: async (page) => {
       await page.getByRole("button", { name: /^All \d+/ }).click();

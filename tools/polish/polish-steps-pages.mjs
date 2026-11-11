@@ -11,7 +11,7 @@ const toBottom = async (page) => {
   await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; }));
 };
 
-/* tall viewport shows the page unscrolled from the top */
+/* tall viewport avoids scrolling */
 const devicesTall = async (page) => {
   await page.setViewportSize({ width: 1440, height: 1500 });
   await page.waitForTimeout(800);
@@ -22,7 +22,7 @@ export const PAGE_STEPS = [
     name: `settings-${id}`,
     query: `${MOCK}&view=settings&section=${id}`,
     run: nothing,
-    /* a named light theme puts a ring on its orb */
+    /* named theme gets a selected ring */
     saved: id === "appearance" ? { light: "named:catppuccin-latte" } : undefined,
   })),
   {
