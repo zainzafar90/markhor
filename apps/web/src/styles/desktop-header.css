@@ -146,7 +146,8 @@
 .header-pop {
   position: absolute;
   position-anchor: --ship-anchor;
-  top: calc(anchor(bottom, 100%) + var(--space-2));
+  /* clears the header hairline */
+  top: calc(anchor(bottom, 100%) + var(--space-4));
   right: anchor(right, var(--space-3));
   z-index: 20;
   display: flex;
