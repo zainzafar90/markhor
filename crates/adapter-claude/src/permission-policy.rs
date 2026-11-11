@@ -5,6 +5,7 @@ use markhor_contract::adapter::AdapterError;
 use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use serde::Deserialize;
 
+use crate::claude_settings_read::settings_text;
 use crate::configured_model::native_settings_files;
 
 const SANDBOX_ENV: &str = "IS_SANDBOX";
@@ -109,15 +110,7 @@ fn root_refuses_bypass(root: bool, sandbox: Option<OsString>) -> bool {
 }
 
 fn read_switches(path: &Path) -> Option<Switches> {
-    let text = match std::fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
-        Err(error) => {
-            tracing::warn!(path = %path.display(), kind = ?error.kind(), "claude settings unreadable");
-
-            return None;
-        }
-    };
+    let text = settings_text(path)?;
 
     match serde_json::from_str(&text) {
         Ok(switches) => Some(switches),

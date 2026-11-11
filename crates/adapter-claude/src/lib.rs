@@ -8,6 +8,8 @@ mod approval;
 mod available_models;
 #[path = "claude-binary.rs"]
 mod claude_binary;
+#[path = "claude-settings-read.rs"]
+mod claude_settings_read;
 #[path = "cli-version.rs"]
 mod cli_version;
 #[path = "command-list.rs"]
@@ -48,6 +50,9 @@ mod lease;
 #[cfg(test)]
 #[path = "log-capture-tests.rs"]
 mod log_capture;
+#[cfg(target_os = "macos")]
+#[path = "managed-plist.rs"]
+mod managed_plist;
 #[path = "mcp-config.rs"]
 mod mcp_config;
 #[path = "model-arg.rs"]

@@ -1,5 +1,14 @@
 use super::*;
 
+fn roots<'a>(dirs: &'a [PathBuf; 3], plist: Option<&'a Path>) -> SettingsRoots<'a> {
+    SettingsRoots {
+        managed: &dirs[0],
+        plist,
+        user: Some(&dirs[1]),
+        cwd: &dirs[2],
+    }
+}
+
 struct Home {
     root: tempfile::TempDir,
 }
@@ -22,29 +31,16 @@ impl Home {
         std::fs::write(path, json).unwrap();
     }
 
-    fn thinking_shown(&self) -> bool {
-        let managed = self.dir("managed");
-        let user = self.dir("user");
-        let cwd = self.dir("work");
-
-        thinking_shown(&SettingsRoots {
-            managed: &managed,
-            user: Some(&user),
-            cwd: &cwd,
-        })
+    fn dirs(&self) -> [PathBuf; 3] {
+        [self.dir("managed"), self.dir("user"), self.dir("work")]
     }
 
-    fn resolve(&self, env_model: Option<&str>) -> Option<String> {
-        let managed = self.dir("managed");
-        let user = self.dir("user");
-        let cwd = self.dir("work");
-        let roots = SettingsRoots {
-            managed: &managed,
-            user: Some(&user),
-            cwd: &cwd,
-        };
+    fn thinking_shown(&self) -> bool {
+        thinking_shown(&roots(&self.dirs(), None))
+    }
 
-        configured_model(env_model.map(OsString::from), &roots)
+    fn resolve(&self, env: Option<&str>) -> Option<String> {
+        configured_model(env.map(OsString::from), &roots(&self.dirs(), None))
     }
 }
 

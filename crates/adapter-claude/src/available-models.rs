@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::claude_settings_read::settings_text;
 use crate::configured_model::native_settings_files;
 
 /* settings can hold secrets: read this key only */
@@ -20,7 +21,7 @@ fn available_from(files: &[PathBuf]) -> Vec<String> {
     let mut allowed = Vec::new();
 
     for path in files {
-        let Ok(text) = std::fs::read_to_string(path) else {
+        let Some(text) = settings_text(path) else {
             continue;
         };
 

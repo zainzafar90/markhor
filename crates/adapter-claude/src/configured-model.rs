@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::claude_settings_read::settings_text;
+
 const MODEL_ENV: &str = "ANTHROPIC_MODEL";
 
 #[cfg(target_os = "macos")]
@@ -11,6 +13,12 @@ const MANAGED_DIR: &str = "/Library/Application Support/ClaudeCode";
 
 #[cfg(not(target_os = "macos"))]
 const MANAGED_DIR: &str = "/etc/claude-code";
+
+#[cfg(target_os = "macos")]
+const MANAGED_PLIST: Option<&str> = Some(crate::managed_plist::PLIST_PATH);
+
+#[cfg(not(target_os = "macos"))]
+const MANAGED_PLIST: Option<&str> = None;
 
 /* settings hold secrets: read model and thinking only */
 #[derive(Deserialize)]
@@ -29,6 +37,7 @@ struct EnvModel {
 
 struct SettingsRoots<'a> {
     managed: &'a Path,
+    plist: Option<&'a Path>,
     user: Option<&'a Path>,
     cwd: &'a Path,
 }
@@ -58,6 +67,7 @@ pub fn native_settings_files(cwd: &Path, config_root: Option<&Path>) -> Vec<Path
 fn native_roots<'a>(cwd: &'a Path, config_root: Option<&'a Path>) -> SettingsRoots<'a> {
     SettingsRoots {
         managed: Path::new(MANAGED_DIR),
+        plist: MANAGED_PLIST.map(Path::new),
         user: config_root,
         cwd,
     }
@@ -93,6 +103,8 @@ fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
         .into_iter()
         .collect();
 
+    /* MDM plist beats managed files */
+    files.extend(roots.plist.map(Path::to_path_buf));
     files.extend(managed_files(roots.managed));
 
     files.push(project.join("settings.local.json"));
@@ -131,15 +143,7 @@ fn main_checkout(cwd: &Path) -> Option<PathBuf> {
 }
 
 fn read_settings(path: &Path) -> Option<ModelOnly> {
-    let text = match std::fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
-        Err(error) => {
-            tracing::warn!(path = %path.display(), kind = ?error.kind(), "claude settings unreadable");
-
-            return None;
-        }
-    };
+    let text = settings_text(path)?;
 
     match serde_json::from_str::<ModelOnly>(&text) {
         Ok(settings) => Some(settings),
@@ -154,3 +158,7 @@ fn read_settings(path: &Path) -> Option<ModelOnly> {
 #[cfg(test)]
 #[path = "configured-model-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "configured-model-plist-tests.rs"]
+mod plist_tests;
