@@ -141,5 +141,5 @@
 }
 
 .composer-wait {
-  margin-top: var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
 }
