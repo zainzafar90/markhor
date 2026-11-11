@@ -1,0 +1,68 @@
+/* a step's image, right-aligned; slot size never changes */
+.step-thumbs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.step-thumb {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 28px;
+}
+
+.step-thumb-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.step-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* group and turn heads: toggle, then thumbs */
+.step-line {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+}
+
+.step-line > button {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.step-line > .step-thumbs {
+  padding-right: var(--space-2);
+}
+
+/* a tool row: thumb floats over the head's reserved end */
+.tool-line {
+  position: relative;
+}
+
+.tool-line > .step-thumbs {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  translate: 0 -50%;
+}
+
+.tool-line[data-thumbs] > .tool-head {
+  min-height: 36px;
+  padding-right: calc(var(--space-2) * 2 + 44px);
+}

@@ -9,6 +9,8 @@ import type { ToolBlockData } from "./tool-detail-output.tsx";
 import { ToolElapsed } from "./tool-elapsed.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
+import { imagePathOf } from "./step-image.ts";
+import { StepThumbs } from "./step-thumbs.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
 import { rowKind, rowLabelOf } from "./tool-row-label.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
@@ -40,22 +42,26 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
   const [open, toggleOpen] = useToolFindExpansion(stepped);
   const failed = block.is_error === true;
   const subagent = toolFactsOf(block).subagent;
+  const image = imagePathOf(block);
 
   return (
     <div className="tool" data-failed={failed || undefined}>
-      <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
-        <span className="tool-icon">
-          <ToolKindIcon kind={rowKind(block)} />
-        </span>
-        <RowText block={block} live={live} />
-        {live && <ToolElapsed rowKey={block.block_id} />}
-        {failed && (
-          <span className="tool-fail" role="img" aria-label="Failed">
-            <CloseIcon size={12} />
+      <div className="tool-line" data-thumbs={image === null ? undefined : ""}>
+        <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
+          <span className="tool-icon">
+            <ToolKindIcon kind={rowKind(block)} />
           </span>
-        )}
-        <span className="tool-chevron" aria-hidden="true" />
-      </button>
+          <RowText block={block} live={live} />
+          {live && <ToolElapsed rowKey={block.block_id} />}
+          {failed && (
+            <span className="tool-fail" role="img" aria-label="Failed">
+              <CloseIcon size={12} />
+            </span>
+          )}
+          <span className="tool-chevron" aria-hidden="true" />
+        </button>
+        {image !== null && <StepThumbs paths={[image]} />}
+      </div>
       {subagent !== undefined && (
         <SubagentProgress facts={subagent} blockId={block.block_id} runId={block.run_id} />
       )}

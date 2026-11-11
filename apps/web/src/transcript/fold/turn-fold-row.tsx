@@ -4,6 +4,8 @@ import { TurnChanges } from "../../git/turn-changes-row.tsx";
 import { ReadAloudButton } from "../store/block-row-lazy.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
+import { StepThumbs } from "../tool/step-thumbs.tsx";
+import { useFoldImages } from "../tool/use-step-images.ts";
 import type { TurnFold } from "./turn-fold.ts";
 
 /* Worked alone when no clock */
@@ -27,16 +29,21 @@ export function TurnFoldRow(props: {
     runTiming(props.store.runClock, fold.runId, status?.kind === "run_status" ? status : undefined),
   );
 
+  const images = useFoldImages(props.store, fold.ids);
+
   return (
-    <button
-      type="button"
-      className="turn-fold"
-      aria-expanded={props.open}
-      onClick={() => props.onToggle(fold.runId)}
-    >
-      <span className="turn-fold-label">{worked}</span>
-      <span className="tool-chevron" aria-hidden="true" />
-    </button>
+    <div className={images.length === 0 ? undefined : "step-line"}>
+      <button
+        type="button"
+        className="turn-fold"
+        aria-expanded={props.open}
+        onClick={() => props.onToggle(fold.runId)}
+      >
+        <span className="turn-fold-label">{worked}</span>
+        <span className="tool-chevron" aria-hidden="true" />
+      </button>
+      {!props.open && <StepThumbs paths={images} />}
+    </div>
   );
 }
 

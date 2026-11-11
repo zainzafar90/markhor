@@ -12,7 +12,9 @@ import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
 import { staggers, type HeadSlot } from "../view/transcript-rows.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { SubagentViewer, SubagentViewerContext } from "../subagent/subagent-viewer.tsx";
+import { StepThumbs } from "./step-thumbs.tsx";
 import { summarySource } from "./tool-summary-source.ts";
+import { useGroupImages } from "./use-step-images.ts";
 
 function useSummary(store: TranscriptStore, members: readonly string[]): string {
   const source = useMemo(() => summarySource(store.blocks, members), [store, members]);
@@ -35,6 +37,7 @@ export const ToolGroup = memo(function ToolGroup(props: {
   const head = useBlock(store, headId);
   const activeRunId = useActiveRunId(store);
   const summary = useSummary(store, slot.members);
+  const images = useGroupImages(store, slot.members);
   const live = slot.atEnd && activeRunId !== null && head?.run_id === activeRunId;
 
   const newest = slot.members.at(-1);
@@ -42,15 +45,18 @@ export const ToolGroup = memo(function ToolGroup(props: {
 
   return (
     <div className="tool-group">
-      <button
-        type="button"
-        className="tool-group-head"
-        aria-expanded={props.open}
-        onClick={() => props.onToggle(headId)}
-      >
-        <span className="tool-chevron" aria-hidden="true" />
-        <span className="tool-group-summary">{summary}</span>
-      </button>
+      <div className={images.length === 0 ? undefined : "step-line"}>
+        <button
+          type="button"
+          className="tool-group-head"
+          aria-expanded={props.open}
+          onClick={() => props.onToggle(headId)}
+        >
+          <span className="tool-chevron" aria-hidden="true" />
+          <span className="tool-group-summary">{summary}</span>
+        </button>
+        {!props.open && <StepThumbs paths={images} />}
+      </div>
       {live && !props.open && newest !== undefined && (
         <div className="tool-group-latest">
           <SubagentViewerContext.Provider value={setViewing}>
