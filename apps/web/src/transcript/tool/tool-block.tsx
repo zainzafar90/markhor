@@ -61,7 +61,7 @@ export function ToolBlock(props: {
       <div className="tool-line" data-thumbs={image === null ? undefined : ""}>
         <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
           <span className="tool-icon">
-            {rowKind(block) === "agent" && subagent !== undefined ? (
+            {rowKind(block) === "agent" ? (
               <SubagentMark conversationId={props.conversationId} />
             ) : (
               <ToolKindIcon kind={rowKind(block)} stops={toolFactsOf(block).stops !== undefined} />

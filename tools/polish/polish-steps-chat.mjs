@@ -106,6 +106,11 @@ export const CHAT_STEPS = [
     await page.locator(".tool-group-head").first().click();
     await page.waitForTimeout(800);
   })),
+  parked(finished("chat-subagent-row", "/tool /mix", async (page) => {
+    await page.getByRole("button", { name: /^Worked for/ }).first().click();
+    await page.locator(".tool-group-head").first().click();
+    await page.waitForTimeout(800);
+  })),
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),
