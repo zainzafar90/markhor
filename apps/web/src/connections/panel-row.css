@@ -1,0 +1,90 @@
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(64px * var(--ui-scale, 1));
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--settings-row-size);
+}
+
+.panel-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.panel-tile > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.panel-tile .server-dot {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  box-sizing: content-box;
+  border: 2px solid var(--bg-raised);
+}
+
+.panel-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.panel-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.panel-label {
+  color: var(--text-faint);
+  font-size: var(--settings-note-size);
+  font-weight: 400;
+}
+
+.panel-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  overflow-wrap: anywhere;
+}
+
+.panel-mono {
+  font-family: var(--font-mono);
+}
+
+.panel-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.panel-row[data-off="true"] :is(.panel-tile, .panel-main, .server-agents) {
+  opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+  .panel-row {
+    flex-wrap: wrap;
+  }
+
+  .panel-actions {
+    flex-wrap: wrap;
+    margin-left: 54px;
+  }
+}
