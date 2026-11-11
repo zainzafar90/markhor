@@ -28,7 +28,7 @@ function ByHand(): ReactElement {
 function headline(view: NoticeView, where: string): string {
   switch (view.kind) {
     case "available":
-      return `Markhor ${view.version} is out${where}`;
+      return `Markhor ${view.version} is out`;
     case "downloading":
       return `Downloading Markhor ${view.version}${where}…`;
     case "restarting":
@@ -63,7 +63,7 @@ function Actions(props: { view: NoticeView; control: UpdateControl }): ReactElem
           {view.kind === "failed" ? "Try again" : "Update"}
         </button>
       )}
-      <button type="button" className="link-button" onClick={() => control.dismiss(view.marker)}>
+      <button type="button" className="button small" onClick={() => control.dismiss(view.marker)}>
         {view.kind === "available" ? "Later" : "OK"}
       </button>
       {notesHref !== null && (
@@ -94,6 +94,9 @@ function UpdateNotice(props: {
       <p className="update-notice-title" role={view.kind === "failed" ? "alert" : "status"}>
         {headline(view, props.where)}
       </p>
+      {view.kind === "available" && props.where !== "" && (
+        <p className="update-notice-where">{props.where.trim()}</p>
+      )}
       <Actions view={view} control={control} />
       {control.problem && (
         <p className="update-notice-problem" role="alert">
