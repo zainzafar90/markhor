@@ -116,13 +116,42 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
-  direction: rtl;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-path-parent {
+  flex: none;
+  color: var(--text-faint);
 }
 
 .diff-path-base {
   flex: none;
   max-width: 100%;
+}
+
+.diff-file {
+  container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+  .diff-file-bar {
+    gap: 0;
+  }
+
+  .diff-file-bar .diff-viewed-text {
+    display: none;
+  }
+
+  .diff-file-bar .diff-file-action,
+  .diff-file-bar .diff-file-open,
+  .diff-file-bar .diff-viewed {
+    padding: 0 var(--space-1);
+  }
+
+  .diff-file-bar .diff-counts {
+    margin-left: var(--space-1);
+  }
 }
 
 .diff-path .muted {

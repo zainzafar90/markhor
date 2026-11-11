@@ -46,7 +46,7 @@ export function ViewedToggle(props: { viewed: Viewed; path: string }): ReactElem
         aria-label={`Viewed ${props.path}`}
         onChange={(event) => props.viewed.onChange(event.target.checked)}
       />
-      Viewed
+      <span className="diff-viewed-text">Viewed</span>
     </label>
   );
 }
