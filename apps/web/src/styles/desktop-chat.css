@@ -1,4 +1,13 @@
 @media (width >= 1024px) {
+  .fresh-headline {
+    margin-bottom: var(--space-5);
+  }
+
+  .fresh-row {
+    justify-content: center;
+    gap: var(--space-1) var(--space-5);
+  }
+
   .transcript-column {
     width: min(100%, calc(var(--column-width) - 20px));
   }
