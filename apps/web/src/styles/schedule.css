@@ -126,9 +126,27 @@
   gap: var(--space-2);
 }
 
+.schedule-actions {
+  gap: var(--space-1);
+}
+
 .schedule-actions > .button:first-child {
-  height: 32px;
-  margin-right: var(--space-1);
+  margin-right: var(--space-2);
+}
+
+.schedule-actions .button,
+.schedule-actions .tool-button {
+  height: 28px;
+}
+
+.schedule-actions .tool-button {
+  width: 28px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.schedule-actions .tool-button:hover:not(:disabled) {
+  background: var(--bg-hover);
 }
 
 .schedule-history summary {

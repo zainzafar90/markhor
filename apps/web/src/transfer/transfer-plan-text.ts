@@ -27,7 +27,7 @@ export function movesLines(preview: TransferPreview): string[] {
 
   return [
     `${count(moves.blocks, "message or reply", "messages and replies")} in ${count(moves.turns, "turn", "turns")}`,
-    `Title, model (${preview.model}), effort, permission mode (${modeText(preview)}) and sub-agent setting`,
+    `Title, model (${preview.model}), effort, permissions (${modeText(preview)}), sub-agents`,
     `${count(moves.bookmarks, "bookmark", "bookmarks")}, pins and snooze`,
     "The to-do snapshot",
     files,
@@ -41,9 +41,9 @@ export function staysLines(preview: TransferPreview): string[] {
   const source = preview.source_name;
 
   return [
-    "The agent's native session; the new chat starts a fresh one with a brief",
-    "Checkpoints: rewind with files only works for turns after the move",
-    `The folder on ${source} and its worktree`,
+    "Native agent session; the new chat starts with a brief",
+    "Checkpoints: file rewind works only after the move",
+    `Folder and worktree on ${source}`,
     "Terminals and script runs",
   ];
 }

@@ -41,9 +41,10 @@
 .button.primary:disabled,
 .button.primary[aria-disabled="true"] {
   border-color: var(--border);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
+  background: transparent;
+  color: var(--text-faint);
   opacity: 1;
+  cursor: not-allowed;
 }
 
 .button.primary:hover:not(:disabled) {

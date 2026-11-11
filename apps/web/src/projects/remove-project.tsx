@@ -47,9 +47,19 @@ export function RemoveProject(props: {
         type="button"
         className="button quiet danger"
         data-confirm={state === "confirm" || undefined}
-        disabled={blocked !== null || state === "busy"}
+        aria-disabled={blocked !== null || state === "busy" || undefined}
         aria-describedby={blocked ? `remove-reason-${props.project.project_id}` : undefined}
-        onClick={() => (state === "confirm" ? remove() : setState("confirm"))}
+        onClick={() => {
+          if (blocked !== null || state === "busy") {
+            return;
+          }
+
+          if (state === "confirm") {
+            remove();
+          } else {
+            setState("confirm");
+          }
+        }}
       >
         {state === "confirm" ? "Remove · the folder stays" : "Remove project"}
       </button>

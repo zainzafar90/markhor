@@ -142,13 +142,16 @@ dialog::backdrop {
   color: var(--text-muted);
 }
 
-.remove-project .button.quiet:is([data-confirm], :hover:not(:disabled)) {
+.remove-project .button.quiet:is([data-confirm], :hover:not([aria-disabled="true"])) {
   color: var(--tone-red);
 }
 
-.remove-project .button.quiet:disabled {
+.remove-project .button.quiet[aria-disabled="true"] {
+  border-color: transparent;
+  background: transparent;
   color: var(--text-faint);
   opacity: 1;
+  cursor: not-allowed;
 }
 
 .remove-project {

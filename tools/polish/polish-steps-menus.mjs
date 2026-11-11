@@ -116,6 +116,18 @@ export const MENU_STEPS = [
     },
   })),
   {
+    name: "view-archived-chats-selected",
+    query: MOCK,
+    keepMouse: true,
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await viaPalette(page, "Archived chats");
+      await page.getByRole("checkbox").nth(0).check();
+      await page.getByRole("checkbox").nth(1).check();
+      await page.mouse.move(...PARK);
+    },
+  },
+  {
     name: "theme-picker-palette",
     query: MOCK,
     run: async (page) => {

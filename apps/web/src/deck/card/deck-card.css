@@ -159,7 +159,8 @@
 }
 
 .deck-card:hover .deck-card-shelve,
-.deck-card:focus-within .deck-card-shelve {
+.deck-card:focus-within .deck-card-shelve,
+.deck-card-shelve[aria-expanded="true"] {
   opacity: 1;
 }
 
