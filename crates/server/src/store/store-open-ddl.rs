@@ -50,6 +50,7 @@ use crate::store::schema_run_spawns::RUN_SPAWNS_DDL;
 use crate::store::schema_session_owners::SESSION_OWNERS_DDL;
 use crate::store::schema_transfer_account::add_transfer_account;
 use crate::store::schema_transcript_boundary::TRANSCRIPT_BOUNDARY_DDL;
+use crate::store::schema_agent_limits::add_agent_limits;
 use crate::store::schema_chat_order::add_chat_order;
 use crate::store::schema_proof_keys::PROOF_KEYS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
@@ -135,6 +136,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_owned_processes(tx)?;
     add_agent_options(tx)?;
     add_chat_order(tx)?;
+    add_agent_limits(tx)?;
 
     Ok(())
 }

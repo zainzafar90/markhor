@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_chat_order::V_CHAT_ORDER;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_agent_limits::V_AGENT_LIMITS;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

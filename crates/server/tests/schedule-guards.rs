@@ -29,7 +29,7 @@ fn limits_json(used: f64, resets_at: &str) -> String {
 fn store_limits(dir: &std::path::Path, text: &str) {
     database(dir)
         .execute(
-            "INSERT OR REPLACE INTO usage_limits (harness, limits) VALUES ('fake', ?1)",
+            "INSERT OR REPLACE INTO agent_limits (harness, account_id, limits) VALUES ('fake', '', ?1)",
             [text],
         )
         .unwrap();

@@ -3,8 +3,8 @@ use std::os::fd::{AsRawFd, RawFd};
 use std::path::Path;
 use std::process::Stdio;
 
-use markhor_contract::account::config_env_var;
 use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::agent_home::spawn_home_env;
 use markhor_contract::agent_mcp::ORIGIN_VAR;
 use markhor_contract::harness::Harness;
 use tokio::process::Command;
@@ -57,8 +57,13 @@ pub fn cursor_command(
         command.env(ORIGIN_VAR, origin);
     }
 
-    if let (Some(dir), Some(var)) = (&request.spawn.config_dir, config_env_var(Harness::Cursor)) {
-        command.env(var, dir);
+    if let Some((var, value)) = spawn_home_env(
+        Harness::Cursor,
+        request.spawn.config_dir.as_deref(),
+        None,
+        None,
+    ) {
+        command.env(var, value);
     }
 
     /* SAFETY: place_owner only calls dup2 and fcntl */

@@ -75,7 +75,7 @@ async fn a_full_default_account_does_not_block_a_chat_on_another_account() {
     store
         .write(|tx| {
             tx.execute(
-                "INSERT INTO usage_limits (harness, limits) VALUES ('fake', ?1)",
+                "INSERT INTO agent_limits (harness, account_id, limits) VALUES ('fake', '', ?1)",
                 [limits(0.99)],
             )?;
 
@@ -94,7 +94,7 @@ async fn the_chats_own_account_limit_skips_the_run() {
     store
         .write(|tx| {
             tx.execute(
-                "INSERT INTO account_limits (account_id, limits) VALUES (?1, ?2)",
+                "INSERT INTO agent_limits (harness, account_id, limits) VALUES ('fake', ?1, ?2)",
                 params![ACCOUNT, limits(0.99)],
             )?;
 

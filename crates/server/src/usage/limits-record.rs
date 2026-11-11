@@ -86,22 +86,19 @@ pub fn record_run_limits(
     record_limits(conn, scope.meta, (agent.harness, agent.account), observed).map(|_| ())
 }
 
-/* Default reading is per agent; accounts per account */
+/* Default account stores an empty account id */
 pub fn store_limits(conn: &Connection, limits: &UsageLimits) -> Result<(), OpError> {
     let text = serde_json::to_string(limits)?;
+    let account = limits
+        .account_id
+        .map(|id| id.to_string())
+        .unwrap_or_default();
 
-    match limits.account_id {
-        None => conn.execute(
-            "INSERT INTO usage_limits (harness, limits) VALUES (?1, ?2)
-             ON CONFLICT (harness) DO UPDATE SET limits = excluded.limits",
-            params![limits.harness.as_str(), text],
-        )?,
-        Some(account) => conn.execute(
-            "INSERT INTO account_limits (account_id, limits) VALUES (?1, ?2)
-             ON CONFLICT (account_id) DO UPDATE SET limits = excluded.limits",
-            params![account.to_string(), text],
-        )?,
-    };
+    conn.execute(
+        "INSERT INTO agent_limits (harness, account_id, limits) VALUES (?1, ?2, ?3)
+         ON CONFLICT (harness, account_id) DO UPDATE SET limits = excluded.limits",
+        params![limits.harness.as_str(), account, text],
+    )?;
 
     Ok(())
 }
@@ -118,23 +115,16 @@ fn stored_with_age(
     (harness, account): (Harness, Option<AccountId>),
 ) -> Result<Option<(UsageLimits, f64)>, OpError> {
     let age = "(julianday('now') - julianday(json_extract(limits, '$.observed_at'))) * 86400.0";
-    let read = |row: &rusqlite::Row<'_>| Ok((row.get(0)?, row.get(1)?));
-    let row: Option<(String, Option<f64>)> = match account {
-        None => conn
-            .query_row(
-                &format!("SELECT limits, {age} FROM usage_limits WHERE harness = ?1"),
-                params![harness.as_str()],
-                read,
-            )
-            .optional()?,
-        Some(account) => conn
-            .query_row(
-                &format!("SELECT limits, {age} FROM account_limits WHERE account_id = ?1"),
-                params![account.to_string()],
-                read,
-            )
-            .optional()?,
-    };
+    let account = account.map(|id| id.to_string()).unwrap_or_default();
+    let row: Option<(String, Option<f64>)> = conn
+        .query_row(
+            &format!(
+                "SELECT limits, {age} FROM agent_limits WHERE harness = ?1 AND account_id = ?2"
+            ),
+            params![harness.as_str(), account],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
 
     let Some((text, age)) = row else {
         return Ok(None);
