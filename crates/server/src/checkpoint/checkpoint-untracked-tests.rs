@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use super::{MAX_FILE_BYTES, MAX_FILES, SKIP_PATHS_KEPT, SkipWhy, Unit, plan_untracked};
+use super::{MAX_FILE_BYTES, MAX_FILES, SKIP_PATHS_KEPT, SkipWhy, Skipped, Unit, plan_untracked};
 
 fn file(path: &str) -> Unit {
     Unit::File(path.as_bytes().to_vec())
@@ -65,23 +65,18 @@ fn skips_past_the_kept_paths_are_still_counted() {
 }
 
 #[test]
-fn nested_repos_worktrees_gone_files_and_odd_folders_never_enter_the_save() {
-    let odd = Unit::Dir {
-        path: vec![0xff, b'/'],
-        files: Some(vec![vec![0xff, b'/', b'a']]),
-    };
+fn nested_repos_worktrees_and_gone_files_never_enter_the_save() {
     let units = vec![
         file("lib/"),
         file(".markhor-worktrees/x/a.rs"),
         file("gone.txt"),
-        odd,
     ];
     let plan = plan_untracked(units, &|path| (path != b"gone.txt").then_some(1));
 
     assert!(plan.accepted.is_empty());
     assert_eq!(
         plan.skipped.iter().map(|skip| skip.why).collect::<Vec<_>>(),
-        vec![SkipWhy::NestedRepo, SkipWhy::BadName],
+        vec![SkipWhy::NestedRepo],
         "the gone file and the worktrees folder are dropped without a trace"
     );
 }
@@ -93,6 +88,36 @@ fn a_file_with_a_non_utf_8_name_is_saved_by_its_exact_bytes() {
 
     assert_eq!(plan.accepted, vec![odd]);
     assert!(plan.skipped.is_empty());
+}
+
+#[test]
+fn a_file_under_a_non_utf_8_folder_is_saved_by_its_exact_bytes() {
+    let inner = vec![0xff, b'/', b'a'];
+    let odd = Unit::Dir {
+        path: vec![0xff, b'/'],
+        files: Some(vec![inner.clone()]),
+    };
+    let plan = plan_untracked(vec![odd], &|_| Some(1));
+
+    assert_eq!(plan.accepted, vec![inner]);
+    assert!(plan.skipped.is_empty());
+}
+
+#[test]
+fn a_non_utf_8_folder_over_budget_is_reported_by_its_shown_name() {
+    let odd = Unit::Dir {
+        path: vec![b'd', 0xff, b'/'],
+        files: None,
+    };
+    let plan = plan_untracked(vec![odd], &|_| Some(1));
+
+    assert_eq!(
+        plan.skipped,
+        vec![Skipped {
+            path: "d\u{fffd}/".to_owned(),
+            why: SkipWhy::OverBudget
+        }]
+    );
 }
 
 #[cfg(unix)]
@@ -109,4 +134,15 @@ fn size_follows_the_exact_name_bytes_when_the_filesystem_allows_them() {
     }
 
     assert_eq!(super::size_on_disk(dir.path(), &raw), Some(3));
+}
+
+#[cfg(unix)]
+#[test]
+fn raw_bytes_survive_the_path_round_trip() {
+    use std::os::unix::ffi::OsStrExt;
+
+    let raw = b"dir-\xff/bad-\xfe.txt";
+    let path = crate::checkpoint::name_bytes::os_path(raw).unwrap();
+
+    assert_eq!(path.as_os_str().as_bytes(), raw);
 }
