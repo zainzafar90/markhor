@@ -13,8 +13,17 @@ use crate::sync::poison_lock::lock;
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
     deliveries: Option<mpsc::UnboundedSender<Job>>,
+    stops: Option<mpsc::Sender<String>>,
     /* dropped with the run: stops its delivery task */
     _ended: Option<oneshot::Sender<()>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum StopTaskError {
+    NoRun,
+    Unsupported,
+    /* the agent is not taking stops */
+    Busy,
 }
 
 /* registered before claim, removed after end */
@@ -48,6 +57,7 @@ impl ActiveRuns {
         let run = ActiveRun {
             interrupt,
             deliveries: None,
+            stops: None,
             _ended: None,
         };
 
@@ -89,6 +99,25 @@ impl ActiveRuns {
             }
             None => tracing::warn!(%run_id, "replies for a run this process does not own"),
         }
+    }
+
+    pub fn attach_stops(&self, run_id: RunId, stops: Option<mpsc::Sender<String>>) {
+        if let Some(run) = self.lock().get_mut(&run_id) {
+            run.stops = stops;
+        }
+    }
+
+    /* never blocks; the agent acts at once */
+    pub fn stop_task(&self, run_id: RunId, task_id: String) -> Result<(), StopTaskError> {
+        let runs = self.lock();
+        let stops = runs
+            .get(&run_id)
+            .ok_or(StopTaskError::NoRun)?
+            .stops
+            .as_ref()
+            .ok_or(StopTaskError::Unsupported)?;
+
+        stops.try_send(task_id).map_err(|_| StopTaskError::Busy)
     }
 
     /* never blocks; untaken jobs drop with their ack */
@@ -154,6 +183,10 @@ impl ActiveRuns {
 #[cfg(test)]
 #[path = "active-runs-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "active-runs-stop-tests.rs"]
+mod stop_tests;
 
 #[cfg(test)]
 #[path = "active-runs-order-tests.rs"]

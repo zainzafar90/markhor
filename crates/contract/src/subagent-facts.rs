@@ -17,7 +17,7 @@ pub struct SubagentFacts {
     /* tool names in order, newest 50 kept */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<String>,
-    /* the agent's id for it; what a stop names */
+    /* what a stop names */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_id: Option<String>,
     /* the live adapter can stop this one alone */

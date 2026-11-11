@@ -173,6 +173,9 @@ pub(super) async fn launch(
         handle.steers.clone(),
     );
 
+    ctx.active_runs
+        .attach_stops(scope.run_id, handle.stops.clone());
+
     let pumped = pump_events(ctx, scope, handle, interrupt.clone(), &hidden).await;
     let (outcome, parked) = match pumped {
         Ok(Pumped::Ended { outcome, parked }) => (outcome, parked),
