@@ -41,6 +41,7 @@
   }
 
   .quick-key {
+    line-height: 1;
     color: var(--text-faint);
     font-family: var(--font-mono);
     font-size: 11px;
