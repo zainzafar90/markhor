@@ -13,7 +13,7 @@ export type ViewerKind =
   | "office"
   | "html";
 
-const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"]);
+const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "ico", "svg"]);
 
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
 

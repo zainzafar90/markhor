@@ -15,6 +15,7 @@ pub enum ImageType {
     Gif,
     Webp,
     Avif,
+    Ico,
     /* shown only as an image */
     Svg,
 }

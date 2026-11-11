@@ -6,6 +6,7 @@ const MEDIA_TYPES: Record<ImageType, string> = {
   gif: "image/gif",
   webp: "image/webp",
   avif: "image/avif",
+  ico: "image/x-icon",
   svg: "image/svg+xml",
 };
 

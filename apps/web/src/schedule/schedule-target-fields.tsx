@@ -1,7 +1,7 @@
 import { useId, useSyncExternalStore, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { FolderIcon } from "../art/icon.tsx";
+import { ProjectFileGlyph } from "../projects/icon/project-glyph.tsx";
 import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
 import {
   acpAgentOfKey,
@@ -150,7 +150,7 @@ function NewChatFields(props: TargetProps): ReactElement {
             ...items.map((project) => ({
               value: project.project_id,
               label: project.name,
-              icon: <FolderIcon size={15} />,
+              icon: <ProjectFileGlyph projectId={project.project_id} />,
             })),
           ]}
           onChange={(value) => props.onChange({ projectId: value })}

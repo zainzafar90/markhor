@@ -22,6 +22,10 @@ pub fn sniff_image(bytes: &[u8]) -> Option<ImageType> {
         return Some(ImageType::Webp);
     }
 
+    if bytes.starts_with(&[0, 0, 1, 0]) {
+        return Some(ImageType::Ico);
+    }
+
     if is_avif(bytes) {
         return Some(ImageType::Avif);
     }
@@ -130,6 +134,7 @@ mod tests {
             sniff_image(&[0xFF, 0xD8, 0xFF, 0xE0, 0]),
             Some(ImageType::Jpeg)
         );
+        assert_eq!(sniff_image(&[0, 0, 1, 0, 1, 0]), Some(ImageType::Ico));
         assert_eq!(sniff_image(b"GIF87a\x01\x00"), Some(ImageType::Gif));
         assert_eq!(sniff_image(b"GIF89a\x01\x00"), Some(ImageType::Gif));
         assert_eq!(sniff_image(&webp), Some(ImageType::Webp));

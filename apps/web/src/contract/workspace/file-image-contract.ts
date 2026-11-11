@@ -4,7 +4,7 @@ import type { RootId } from "./folder-files-contract.ts";
 /* over the cap is refused, never cut */
 const IMAGE_READ_CAP_BYTES = 8 * 1024 * 1024;
 
-const IMAGE_TYPES = ["png", "jpeg", "gif", "webp", "avif", "svg"] as const;
+const IMAGE_TYPES = ["png", "jpeg", "gif", "webp", "avif", "ico", "svg"] as const;
 
 /* sniffed from bytes, never the name */
 export type ImageType = (typeof IMAGE_TYPES)[number];

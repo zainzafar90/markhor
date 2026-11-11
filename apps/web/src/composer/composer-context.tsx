@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { BranchIcon, FolderIcon } from "../art/icon.tsx";
+import { BranchIcon } from "../art/icon.tsx";
+import { ProjectFileGlyph } from "../projects/icon/project-glyph.tsx";
 import { ContextIndicator } from "../context/context-indicator.tsx";
 import { diffQuery } from "../git/use-diff.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -28,7 +29,7 @@ function WorkspaceChips(props: {
       {multiEnv && <span className="composer-chip composer-chip-env">{envLabel}</span>}
       {project && (
         <span className="composer-chip" title={project.path}>
-          <FolderIcon size={13} />
+          <ProjectFileGlyph projectId={project.project_id} size={13} />
           {project.name}
         </span>
       )}
