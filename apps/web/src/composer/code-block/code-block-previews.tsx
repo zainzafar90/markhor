@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { ComposerText } from "../use-composer-text.ts";
+import { CodeBlockPreview } from "./code-block-preview.tsx";
 import { fencedBlocks } from "./fenced-blocks.ts";
 
 export function CodeBlockPreviews(props: { draft: ComposerText }): ReactElement | null {
@@ -13,14 +14,7 @@ export function CodeBlockPreviews(props: { draft: ComposerText }): ReactElement 
   return (
     <div className="draft-code" aria-label="Code block preview">
       {blocks.map((block) => (
-        <figure key={block.start} className="md-code draft-code-block">
-          <figcaption className="md-code-head">
-            <span className="md-code-language">{block.language || "text"}</span>
-          </figcaption>
-          <pre className="draft-code-lines">
-            <code>{block.code}</code>
-          </pre>
-        </figure>
+        <CodeBlockPreview key={block.start} block={block} />
       ))}
     </div>
   );
