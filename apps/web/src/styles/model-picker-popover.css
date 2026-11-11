@@ -70,26 +70,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent);
-  animation: model-pop-fade linear both;
+  animation: scroll-fade linear both;
   animation-timeline: scroll(self);
-}
-
-/* fades only while more rows lie below */
-@property --fade {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes model-pop-fade {
-  0%,
-  92% {
-    --fade: 24px;
-  }
-
-  100% {
-    --fade: 0px;
-  }
 }
 
 .model-pop-label {
