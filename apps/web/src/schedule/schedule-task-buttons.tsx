@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
 import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
+import { IconButton } from "../ui/icon-button.tsx";
+import { PlayIcon, RenameIcon, TrashIcon } from "../ui/icons.tsx";
 import type { TaskStatus } from "./schedule-task-status.ts";
 import type { ScheduleTaskActions } from "./use-schedule-task-actions.ts";
 
@@ -33,25 +35,19 @@ export function ScheduleTaskButtons(props: {
       >
         {toggleLabel(props.status)}
       </button>
-      <button
-        type="button"
-        className="button small"
+      <IconButton
+        label={busy ? "Working…" : "Run now"}
         disabled={busy}
         onClick={() => void actions.runNow()}
       >
-        {busy ? "Working…" : "Run now"}
-      </button>
-      <button type="button" className="button small" disabled={busy} onClick={props.onEdit}>
-        Edit
-      </button>
-      <button
-        type="button"
-        className="button small quiet schedule-delete"
-        disabled={busy}
-        onClick={props.onDelete}
-      >
-        Delete
-      </button>
+        <PlayIcon />
+      </IconButton>
+      <IconButton label="Edit" disabled={busy} onClick={props.onEdit}>
+        <RenameIcon />
+      </IconButton>
+      <IconButton label="Delete" tone="danger" disabled={busy} onClick={props.onDelete}>
+        <TrashIcon />
+      </IconButton>
     </div>
   );
 }
