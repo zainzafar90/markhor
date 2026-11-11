@@ -112,6 +112,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
+  direction: rtl;
   text-overflow: ellipsis;
 }
 
