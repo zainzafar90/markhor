@@ -171,8 +171,13 @@
 }
 
 .agent-button svg {
+  flex: none;
   width: 14px;
   height: 14px;
+}
+
+.agent-button:not(.primary) {
+  border-color: var(--border-strong);
 }
 
 .agent-chevron {
