@@ -21,6 +21,7 @@ pub enum Listed {
 pub async fn list_capped(
     env: &GitEnv,
     args: &[&str],
+    raw: &[Vec<u8>],
     cap: usize,
     deadline: Deadline,
 ) -> Result<Listed, ToolError> {
@@ -30,7 +31,7 @@ pub async fn list_capped(
         .copied()
         .unwrap_or("git");
     let left = deadline.left(step)?;
-    let mut child = env.spawn(args, false)?;
+    let mut child = env.spawn_with(args, raw, false)?;
     let group = child.id();
     let Some(mut stdout) = child.stdout.take() else {
         return Err(ToolError::Failed(format!("git {step} has no output pipe")));
@@ -92,7 +93,8 @@ pub async fn gather(
     top_args.extend(["--directory", "--no-empty-directory"]);
     top_args.extend(limit(prefix));
 
-    let Listed::Entries(entries) = list_capped(env, &top_args, TOP_LISTING_CAP, deadline).await?
+    let Listed::Entries(entries) =
+        list_capped(env, &top_args, &[], TOP_LISTING_CAP, deadline).await?
     else {
         return Ok(vec![everything_skipped()]);
     };
@@ -125,13 +127,12 @@ async fn folder_files(
     cap: usize,
     deadline: Deadline,
 ) -> Result<Listed, ToolError> {
-    let name = String::from_utf8_lossy(folder).into_owned();
     let mut args = vec!["--literal-pathspecs"];
 
     args.extend(UNTRACKED);
-    args.extend(["--", &name]);
+    args.push("--");
 
-    list_capped(env, &args, cap, deadline).await
+    list_capped(env, &args, &[folder.to_vec()], cap, deadline).await
 }
 
 /* the listing itself was too big to read */

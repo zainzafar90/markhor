@@ -13,7 +13,6 @@ pub enum SkipWhy {
     TooBig,
     OverBudget,
     NestedRepo,
-    BadName,
 }
 
 impl SkipWhy {
@@ -22,7 +21,6 @@ impl SkipWhy {
             Self::TooBig => "too_big",
             Self::OverBudget => "over_budget",
             Self::NestedRepo => "nested_repo",
-            Self::BadName => "bad_name",
         }
     }
 }
@@ -80,20 +78,11 @@ pub fn plan_untracked(units: Vec<Unit>, size_of: SizeOf) -> UntrackedPlan {
 }
 
 fn cost(unit: Unit, plan: &mut UntrackedPlan, size_of: SizeOf) -> Option<Costed> {
-    let (raw_path, listed, folder) = match unit {
-        Unit::File(path) => (path.clone(), Some(vec![path]), false),
-        Unit::Dir { path, files } => (path, files, true),
+    let (raw_path, listed) = match unit {
+        Unit::File(path) => (path.clone(), Some(vec![path])),
+        Unit::Dir { path, files } => (path, files),
     };
-    let path = match String::from_utf8(raw_path.clone()) {
-        Ok(path) => path,
-        /* folder listings use text names */
-        Err(_) if folder => {
-            skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
-
-            return None;
-        }
-        Err(_) => shown(&raw_path),
-    };
+    let path = shown(&raw_path);
 
     if path.starts_with(".markhor-worktrees/") {
         return None;
