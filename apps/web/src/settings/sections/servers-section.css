@@ -42,8 +42,7 @@
 }
 
 .server-rename,
-.device-edit,
-.add-server-form {
+.device-edit {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

@@ -57,9 +57,7 @@ export function ServersSection(props: { scope: SettingsScope }): ReactElement {
             />
           ))}
         </ul>
-        <div className="settings-after">
-          <AddServerForm />
-        </div>
+        <AddServerForm />
       </SettingsGroup>
       <DevicesSection session={current} serverUrl={window.location.origin} />
       <TailnetHttpsGroup session={current} />

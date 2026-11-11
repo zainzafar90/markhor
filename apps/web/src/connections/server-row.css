@@ -35,3 +35,33 @@
   align-items: center;
   gap: var(--space-1);
 }
+
+.server-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.server-add-line {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.server-add .settings-input {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.server-add .button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 32px;
+}
+
+.server-add .button svg {
+  width: 14px;
+  height: 14px;
+}
