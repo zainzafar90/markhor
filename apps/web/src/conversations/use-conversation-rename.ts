@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { describeFailure } from "../api/markhor-api.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { markChatSent } from "./empty-chat-record.ts";
 import { titleProblem } from "./conversation-title.ts";
 
 /* resolves to an error message, null if saved */
@@ -33,6 +34,7 @@ export function useConversationRename(): RenameTitle {
       const result = await session.api.renameConversation(conversationId, { title });
 
       if (result.kind === "ok") {
+        markChatSent(conversationId);
         void queryClient.invalidateQueries({ queryKey: conversationsKey(envKey) });
         return null;
       }
