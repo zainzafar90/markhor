@@ -78,7 +78,7 @@ test("the moves column lists history, settings, marks, attachments with size, an
 
   assert.deepEqual(lines, [
     "42 messages and replies in 6 turns",
-    "Title, model (opus), effort, permission mode (Ask) and sub-agent setting",
+    "Title, model (opus), effort, permissions (Ask), sub-agents",
     "1 bookmark, pins and snooze",
     "The to-do snapshot",
     "1 attachment, 2 KB in all",
@@ -91,7 +91,7 @@ test("a Full access chat says so, and that nothing asks on the target", () => {
 
   assert.equal(
     lines[1],
-    "Title, model (opus), effort, permission mode (Full access, so nothing asks on mac) and sub-agent setting",
+    "Title, model (opus), effort, permissions (Full access, so nothing asks on mac), sub-agents",
   );
 });
 
@@ -99,8 +99,8 @@ test("the stays column names the session, checkpoints, folder and terminals", ()
   const lines = staysLines(readyPreview());
 
   assert.equal(lines.length, 4);
-  assert.ok(lines[1]?.includes("only works for turns after the move"));
-  assert.equal(lines[2], "The folder on vps and its worktree");
+  assert.ok(lines[1]?.includes("works only after the move"));
+  assert.equal(lines[2], "Folder and worktree on vps");
 });
 
 test("the folder line names the new worktree and the patch, or what is missing", () => {
@@ -148,7 +148,7 @@ test("machine ids are swapped for their labels", () => {
   const labelled = withMachineLabels(readyPreview(), "VPS", "Mac");
   const lines = staysLines(labelled);
 
-  assert.equal(lines[2], "The folder on VPS and its worktree");
+  assert.equal(lines[2], "Folder and worktree on VPS");
   assert.equal(labelled.target_name, "Mac");
 });
 
