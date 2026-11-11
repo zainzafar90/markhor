@@ -10,6 +10,14 @@
   font-size: var(--text-xs);
 }
 
+.shortcut-label + .shortcut-chip {
+  grid-column: 2;
+}
+
+.shortcut-chip ~ .shortcut-chip {
+  grid-column: 3;
+}
+
 .shortcut-chip {
   display: flex;
   flex-wrap: nowrap;
