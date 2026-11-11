@@ -8,6 +8,11 @@ import {
 } from "../contract/contract-reader.ts";
 
 import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
+import {
+  blankHeldTokens,
+  resolvePairedToken,
+  settlePairedTokens,
+} from "./paired-token/paired-token-vault.ts";
 
 /* routes: extra addresses; last: the one that worked */
 export type Pairing = {
@@ -88,8 +93,24 @@ export function loadPairings(storage: StorageGetter): StoredPairings {
   const parsed = parseJsonText(readPairings, raw);
 
   return parsed.ok
-    ? { kind: "ok", pairings: parsed.value }
+    ? {
+        kind: "ok",
+        pairings: parsed.value.map((p) => ({ ...p, token: resolvePairedToken(p.url, p.token) })),
+      }
     : { kind: "unreadable", reason: parsed.error };
+}
+
+/* Mac: drop WebView copy after read-back */
+async function settleThenRewrite(storage: StorageGetter, pairings: readonly Pairing[]) {
+  if (!(await settlePairedTokens(pairings))) {
+    return;
+  }
+
+  const stored = loadPairings(storage);
+
+  if (stored.kind === "ok") {
+    savePairings(storage, stored.pairings);
+  }
 }
 
 /* false when the browser refused to store */
@@ -99,7 +120,8 @@ export function savePairings(storage: StorageGetter, pairings: readonly Pairing[
   }
 
   try {
-    storage().setItem(PAIRINGS_KEY, JSON.stringify(pairings));
+    storage().setItem(PAIRINGS_KEY, JSON.stringify(blankHeldTokens(pairings)));
+    void settleThenRewrite(storage, pairings);
     return true;
   } catch (error) {
     console.warn("markhor: paired environments not saved", error);

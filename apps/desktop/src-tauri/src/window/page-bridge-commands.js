@@ -49,6 +49,10 @@
       read: () => call("shell_token_read"),
       save: (token) => call("shell_token_save", { token }),
     };
+    shell.pairedToken = {
+      read: (url) => call("shell_paired_token_read", { url }),
+      save: (url, token) => call("shell_paired_token_save", { url, token }),
+    };
   }
 
   Object.defineProperty(window, "__markhorShell", { value: shell });

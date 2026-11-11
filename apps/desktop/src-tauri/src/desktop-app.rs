@@ -51,6 +51,8 @@ pub fn run() -> tauri::Result<()> {
             commands::shell_page_token,
             token_commands::shell_token_read,
             token_commands::shell_token_save,
+            token_commands::shell_paired_token_read,
+            token_commands::shell_paired_token_save,
             commands::shell_first_rows,
             commands::shell_global_shortcut,
             commands::local_state,
