@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use markhor_contract::ids::{CommandId, ConversationId, EnvironmentId};
+use markhor_contract::ids::{AttachmentId, CommandId, ConversationId, EnvironmentId};
 
 use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;
@@ -30,6 +30,22 @@ pub(crate) struct Facts {
 }
 
 impl Session {
+    /* names from the staged chat's own uploads */
+    fn staged_files_of(&self, chat: ConversationId, ids: &[AttachmentId]) -> Vec<StoredFile> {
+        let live = self.live_chats();
+        let ctx = live.iter().find(|ctx| ctx.id == chat.to_string());
+
+        ids.iter()
+            .map(|id| {
+                let key = id.to_string();
+
+                ctx.and_then(|ctx| ctx.lock().live.staged.get(&key).cloned())
+                    .map(StoredFile::cleaned)
+                    .unwrap_or_else(|| StoredFile::unnamed(key))
+            })
+            .collect()
+    }
+
     pub(crate) fn save_intent(
         &self,
         input: &NewChat,
@@ -50,11 +66,7 @@ impl Session {
             retry_of: None,
         };
 
-        let files = input
-            .attachments
-            .iter()
-            .map(|id| StoredFile::unnamed(id.to_string()))
-            .collect();
+        let files = self.staged_files_of(chat, &input.attachments);
 
         let mut item = StoredSend::new(
             facts.origin.clone(),

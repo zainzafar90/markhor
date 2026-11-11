@@ -4,6 +4,8 @@ use markhor_contract::harness::Harness;
 use markhor_contract::write::CreateConversation;
 use serde::{Deserialize, Serialize};
 
+use crate::chat::chat_live_source::clean_name;
+
 /* Deliver retries; Held waits for the user */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -17,21 +19,40 @@ pub enum Phase {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoredFile {
     pub attachment_id: String,
+    #[serde(default = "placeholder")]
     pub name: String,
+    #[serde(default)]
     pub mime: String,
+    #[serde(default)]
     pub is_image: bool,
+    #[serde(default)]
     pub size: u64,
+}
+
+fn placeholder() -> String {
+    "attachment".to_owned()
 }
 
 impl StoredFile {
     pub fn unnamed(attachment_id: String) -> Self {
         Self {
             attachment_id,
-            name: "attachment".to_owned(),
+            name: placeholder(),
             mime: String::new(),
             is_image: false,
             size: 0,
         }
+    }
+
+    /* path-free, capped name; empty falls back */
+    pub fn cleaned(mut self) -> Self {
+        self.name = clean_name(&self.name);
+
+        if self.name.is_empty() {
+            self.name = placeholder();
+        }
+
+        self
     }
 
     /* real files are never empty */

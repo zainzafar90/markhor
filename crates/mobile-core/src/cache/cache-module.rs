@@ -25,6 +25,9 @@ pub mod cache_outbox_create;
 mod cache_outbox_discard_tests;
 #[path = "cache-outbox-names.rs"]
 mod cache_outbox_names;
+#[cfg(test)]
+#[path = "cache-outbox-names-tests.rs"]
+mod cache_outbox_names_tests;
 #[path = "cache-outbox-ops.rs"]
 pub mod cache_outbox_ops;
 #[cfg(test)]
