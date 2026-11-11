@@ -142,3 +142,7 @@ mod tests;
 #[cfg(test)]
 #[path = "secrets-mask-sweep-tests.rs"]
 pub(crate) mod sweep;
+
+#[cfg(test)]
+#[path = "secrets-mask-leak-tests.rs"]
+pub(crate) mod leak;
