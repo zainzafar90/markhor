@@ -84,3 +84,8 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
+
+.share-text {
+  border-color: transparent;
+  background: var(--bg-subtle);
+}

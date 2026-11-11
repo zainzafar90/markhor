@@ -5,11 +5,11 @@
   gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--bg-subtle);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   text-align: left;
@@ -18,7 +18,7 @@
 
 .select-field:hover,
 .select-field[aria-expanded="true"] {
-  border-color: var(--text-faint);
+  background: var(--bg-hover);
 }
 
 .select-field[aria-invalid="true"] {
