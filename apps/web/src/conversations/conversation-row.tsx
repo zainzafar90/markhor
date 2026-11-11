@@ -163,7 +163,12 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         </button>
       )}
       {mode === "menu" && (
-        <Menu label={`Actions for ${props.title}`} items={withMenuIcons(items)} anchor={button} onClose={close} />
+        <Menu
+          label={`Actions for ${props.title}`}
+          items={withMenuIcons(items)}
+          anchor={button}
+          onClose={close}
+        />
       )}
     </>
   );

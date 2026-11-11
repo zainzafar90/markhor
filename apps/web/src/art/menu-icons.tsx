@@ -1,7 +1,17 @@
 import type { ReactElement } from "react";
 
 import type { MenuItem } from "../ui/menu.tsx";
-import { ArchiveIcon, BranchIcon, ClockIcon, FolderIcon, Icon, MachineIcon, MoveIcon, PanelIcon, SearchIcon } from "./icon.tsx";
+import {
+  ArchiveIcon,
+  BranchIcon,
+  ClockIcon,
+  FolderIcon,
+  Icon,
+  MachineIcon,
+  MoveIcon,
+  PanelIcon,
+  SearchIcon,
+} from "./icon.tsx";
 
 const SIZE = 16;
 

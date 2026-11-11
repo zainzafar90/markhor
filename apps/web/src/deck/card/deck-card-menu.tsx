@@ -16,6 +16,8 @@ export function DeckCardMenu(props: {
   onOpen(): void;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
+  /* menu clears the whole card, not just the dots */
+  const card = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const desktop = useDrawerScope() === null;
   const items = [
@@ -33,6 +35,7 @@ export function DeckCardMenu(props: {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
+          card.current = anchor.current?.closest<HTMLElement>(".deck-card") ?? anchor.current;
           props.onOpen();
           setOpen(true);
         }}
@@ -43,7 +46,7 @@ export function DeckCardMenu(props: {
         <Menu
           label={`Actions for ${props.title}`}
           items={withMenuIcons(items)}
-          anchor={anchor}
+          anchor={card}
           onClose={(refocus) => {
             setOpen(false);
 

@@ -22,11 +22,12 @@ function MoonIcon(): ReactElement {
 
 /* sits in the swatch slot of named themes */
 export function PaletteModeIcon(props: { choice: ThemeChoice }): ReactElement {
-  const { kind } = props.choice;
+  const glyphs = { light: <SunIcon />, dark: <MoonIcon /> };
+  const glyph = props.choice.kind === "light" ? glyphs.light : glyphs.dark;
 
   return (
     <span className="palette-mode" aria-hidden="true">
-      {kind === "light" ? <SunIcon /> : kind === "dark" ? <MoonIcon /> : <MachineIcon size={16} />}
+      {props.choice.kind === "system" ? <MachineIcon size={16} /> : glyph}
     </span>
   );
 }
