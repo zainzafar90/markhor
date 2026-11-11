@@ -39,9 +39,7 @@
 
 .usage-table-wrap {
   overflow-x: auto;
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
+  border-top: var(--hairline) solid var(--border);
   transition: opacity var(--motion-quick) var(--ease-standard);
 }
 

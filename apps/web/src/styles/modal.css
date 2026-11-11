@@ -130,9 +130,11 @@ dialog::backdrop {
 }
 
 .button.danger {
-  border-color: transparent;
-  background: var(--tone-red-bg);
   color: var(--tone-red);
+}
+
+.button.danger:hover:not(:disabled) {
+  background: var(--tone-red-bg);
 }
 
 .remove-project .button.quiet {
