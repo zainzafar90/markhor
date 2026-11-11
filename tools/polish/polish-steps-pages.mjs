@@ -11,18 +11,10 @@ const toBottom = async (page) => {
   await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; }));
 };
 
-const devicesTop = async (page) => {
+/* tall viewport shows the page unscrolled from the top */
+const devicesTall = async (page) => {
+  await page.setViewportSize({ width: 1440, height: 1500 });
   await page.waitForTimeout(800);
-  await page.getByText(/^Devices paired/).first().evaluate((el) => {
-    /* short page: pad so header reaches top */
-    let box = el.parentElement;
-    while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
-    const pad = document.createElement("div");
-    pad.style.height = "900px";
-    (box ?? document.body).appendChild(pad);
-    el.scrollIntoView({ block: "start" });
-    (box ?? document.body).scrollTop -= 24;
-  });
 };
 
 export const PAGE_STEPS = [
@@ -42,7 +34,7 @@ export const PAGE_STEPS = [
     },
   },
   { name: "settings-servers-bottom", query: `${MOCK}&view=settings&section=servers`, run: toBottom },
-  { name: "settings-devices-guest", query: `${MOCK}&view=settings&section=servers&devices=guest`, run: devicesTop },
+  { name: "settings-devices-guest", query: `${MOCK}&view=settings&section=servers&devices=guest`, run: devicesTall },
   {
     name: "settings-shortcuts-capture",
     query: `${MOCK}&view=settings&section=shortcuts`,
