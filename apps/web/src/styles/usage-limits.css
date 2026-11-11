@@ -83,7 +83,8 @@
   grid-column: 1 / -1;
   height: 4px;
   overflow: hidden;
-  background: var(--bg-subtle);
+  border-radius: 2px;
+  background: var(--border);
 }
 
 .usage-meter[data-unknown="true"] {
