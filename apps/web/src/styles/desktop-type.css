@@ -42,4 +42,29 @@
       opacity: 0;
     }
   }
+
+  /* reply reading type; chrome keeps its sizes */
+  :root .assistant-text .markdown {
+    --md-gap: 12px;
+    font-size: calc(15px * var(--ui-scale, 1));
+    line-height: 1.68;
+  }
+
+  :root .assistant-text .md-heading {
+    margin: var(--space-6) 0 var(--space-2);
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  :root .assistant-text :is(.md-h1, .md-h2) {
+    font-size: 1.12em;
+  }
+
+  :root .assistant-text :is(.md-h3, .md-h4, .md-h5, .md-h6) {
+    font-size: 1em;
+  }
+
+  :root .assistant-text .md-list li {
+    margin: 0.3em 0;
+  }
 }
