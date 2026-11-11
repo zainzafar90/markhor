@@ -104,9 +104,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 6px;
-  min-width: 5.5rem;
+  min-width: 6rem;
   color: var(--text-muted);
   font-size: var(--settings-note-size);
   font-weight: 400;
@@ -135,7 +135,7 @@
 .agent-actions {
   display: grid;
   flex: none;
-  grid-template-columns: 6rem 32px 32px;
+  grid-template-columns: minmax(6rem, auto) 32px 32px;
   align-items: center;
   gap: var(--space-2);
 }
@@ -167,6 +167,7 @@
   border-radius: var(--radius-sm);
   font-size: var(--settings-note-size);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .agent-button svg {

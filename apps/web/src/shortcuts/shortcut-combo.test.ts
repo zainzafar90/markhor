@@ -9,7 +9,7 @@ import {
   type Combo,
   type KeyEventLike,
 } from "./shortcut-combo.ts";
-import { comboLabel } from "./shortcut-label.ts";
+import { comboKeys, comboLabel } from "./shortcut-label.ts";
 
 function parsed(text: string, platform: "mac" | "other" = "mac"): Combo {
   const result = parseCombo(text, platform);
@@ -96,4 +96,13 @@ test("a bare modifier press is no combo yet", () => {
 
 test("punctuation is read by physical key", () => {
   assert.equal(comboFromEvent(press({ key: "?", code: "Slash", ctrlKey: true }))?.key, "Slash");
+});
+
+test("comboKeys splits modifiers and key", () => {
+  assert.deepEqual(comboKeys(parsed("Mod+Shift+Space", "mac"), "mac"), ["⇧", "⌘", "Space"]);
+  assert.deepEqual(comboKeys(parsed("Mod+Shift+Space", "other"), "other"), [
+    "Ctrl",
+    "Shift",
+    "Space",
+  ]);
 });

@@ -23,28 +23,19 @@ const MAC_SYMBOLS: Record<string, string> = {
 
 const OTHER_NAMES: Record<string, string> = { Enter: "Enter", Backspace: "Backspace" };
 
-export function comboLabel(combo: Combo, platform: Platform): string {
+export function comboKeys(combo: Combo, platform: Platform): string[] {
   const named = platform === "other" ? OTHER_NAMES[combo.key] : undefined;
   const key = named ?? MAC_SYMBOLS[combo.key] ?? combo.key;
+  const mods =
+    platform === "mac"
+      ? [combo.ctrl && "⌃", combo.alt && "⌥", combo.shift && "⇧", combo.meta && "⌘"]
+      : [combo.ctrl && "Ctrl", combo.meta && "Win", combo.alt && "Alt", combo.shift && "Shift"];
 
-  if (platform === "mac") {
-    const marks = [
-      combo.ctrl ? "⌃" : "",
-      combo.alt ? "⌥" : "",
-      combo.shift ? "⇧" : "",
-      combo.meta ? "⌘" : "",
-    ];
+  return [...mods.filter((mark): mark is string => typeof mark === "string"), key];
+}
 
-    return `${marks.join("")}${key}`;
-  }
+export function comboLabel(combo: Combo, platform: Platform): string {
+  const keys = comboKeys(combo, platform);
 
-  const parts = [
-    combo.ctrl ? "Ctrl" : null,
-    combo.meta ? "Win" : null,
-    combo.alt ? "Alt" : null,
-    combo.shift ? "Shift" : null,
-    key,
-  ];
-
-  return parts.filter((part) => part !== null).join("+");
+  return platform === "mac" ? keys.join("") : keys.join("+");
 }

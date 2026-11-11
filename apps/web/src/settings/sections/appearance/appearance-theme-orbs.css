@@ -24,7 +24,6 @@
 }
 
 .theme-orb[aria-pressed="true"] {
-  border-color: var(--text);
   outline: var(--hairline) solid var(--text);
   outline-offset: 2px;
 }

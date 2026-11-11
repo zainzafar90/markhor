@@ -53,6 +53,20 @@ pre {
   outline-offset: 1px;
 }
 
+/* text fields: 1px edge, never a ring */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
+  textarea
+):focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: -1px;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 /* hover and state washes fade; focus rings snap */
 :where(button, a, summary, [role="option"], .button) {
   transition-duration: var(--motion-quick);
@@ -87,6 +101,27 @@ time {
   font-size: var(--text-2xs);
   font-weight: 500;
   line-height: 18px;
+  white-space: nowrap;
+}
+
+.settings-page .kbd,
+.shortcut-chip .kbd,
+.palette-keys .kbd,
+.tip-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
   white-space: nowrap;
 }
 

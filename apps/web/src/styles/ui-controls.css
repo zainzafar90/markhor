@@ -111,11 +111,12 @@
   animation: tip-in var(--motion-in) var(--ease-float);
 }
 
-.tip-key {
+.tip .tip-key {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   color: var(--text-muted);
-  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-2xs);
 }
 
 @keyframes tip-in {

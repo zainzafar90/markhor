@@ -166,10 +166,6 @@
   margin: 0;
 }
 
-.palette-keys .kbd {
-  margin-left: var(--space-1);
-}
-
 @media (max-width: 640px) {
   .palette {
     width: 100%;

@@ -14,31 +14,13 @@
   min-height: 52px;
   padding: var(--space-2) var(--space-4);
   border-bottom: var(--hairline) solid var(--border);
-  grid-template-columns: minmax(0, 1fr) 88px 88px 2.5rem;
+  grid-template-columns: minmax(0, 1fr) 128px 128px 2.5rem;
   column-gap: var(--space-3);
 }
 
 .settings-rows .shortcut-label {
   color: var(--text);
   font-size: var(--settings-row-size);
-}
-
-.settings-rows .shortcut-chip {
-  min-width: 88px;
-  height: 28px;
-  border-color: transparent;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--settings-note-size);
-}
-
-.settings-rows .shortcut-chip:hover {
-  background: var(--bg-hover);
-}
-
-.settings-rows .shortcut-chip[aria-pressed="true"] {
-  border-color: var(--focus);
 }
 
 .shortcut-add {

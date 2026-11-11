@@ -11,19 +11,36 @@ import {
   type ActionId,
 } from "./shortcut-actions.ts";
 import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
-import { comboLabel } from "./shortcut-label.ts";
+import { comboKeys } from "./shortcut-label.ts";
 import { BROWSER_NOTE } from "./shortcut-reserved.ts";
 import { isAppOnly } from "./shortcut-rows.ts";
 import { currentShortcutEnv, useShortcutBindings } from "./use-shortcut-bindings.ts";
 import { useShortcutRecording, type Recording } from "./use-shortcut-recording.ts";
 import "../styles/shortcut-picker.css";
 
-function chipText(recording: boolean, combo: Combo | null, empty: string, platform: Platform) {
-  if (recording) {
-    return "Press keys…";
+function ChipFace(props: {
+  recording: boolean;
+  combo: Combo | null;
+  empty: string;
+  platform: Platform;
+}): ReactElement {
+  if (props.recording) {
+    return <>Press keys…</>;
   }
 
-  return combo ? comboLabel(combo, platform) : empty;
+  if (props.combo === null) {
+    return <span className="shortcut-empty">{props.empty}</span>;
+  }
+
+  return (
+    <>
+      {comboKeys(props.combo, props.platform).map((key) => (
+        <kbd key={key} className="kbd">
+          {key}
+        </kbd>
+      ))}
+    </>
+  );
 }
 
 function isChanged(combo: Combo | null, fallback: Combo | null): boolean {
@@ -58,14 +75,23 @@ function SlotChip(props: ChipProps): ReactElement {
       onBlur={recorder.cancel}
     >
       {adding && <PlusIcon size={12} />}
-      {chipText(recorder.recording, props.combo, props.empty, props.platform)}
+      {adding ? (
+        props.empty
+      ) : (
+        <ChipFace
+          recording={recorder.recording}
+          combo={props.combo}
+          empty={props.empty}
+          platform={props.platform}
+        />
+      )}
     </button>
   );
 }
 
 function SlotNote(props: { recorder: Recording }): ReactElement {
-  const { message, recording, conflict } = props.recorder;
-  const hint = recording && !message ? "Esc cancels. Backspace clears." : (message?.text ?? "");
+  const { message, conflict } = props.recorder;
+  const hint = message?.text ?? "";
 
   return (
     <p className="shortcut-note" data-kind={message?.kind} role={message ? "alert" : undefined}>
