@@ -35,7 +35,7 @@ function PrimaryAction(props: {
     return (
       <button
         type="button"
-        className="button agent-button"
+        className={`button agent-button${view.sign_in === "signed_out" ? " primary" : ""}`}
         disabled={row.signing.busy}
         onClick={row.signing.run}
       >
