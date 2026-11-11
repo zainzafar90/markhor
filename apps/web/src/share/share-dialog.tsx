@@ -58,8 +58,7 @@ export function ShareDialog(props: {
     <ModalDialog title="Share chat" wide onClose={props.onClose}>
       <div className="share-dialog">
         <p className="modal-text">
-          “{props.title}” becomes a file you send yourself. Nothing is uploaded. Known keys and
-          tokens are masked, but masking can miss things.
+          “{props.title}” becomes a file you send yourself. Nothing is uploaded.
         </p>
         <ShareOptionsForm
           envKey={props.envKey}
@@ -70,7 +69,8 @@ export function ShareDialog(props: {
         />
         <SharePreview view={view} built={built} renderer={renderer} />
         <p className="share-note">
-          Read the whole preview: you send exactly this file, and masking is best effort.
+          Known keys and tokens are masked, but masking can miss things. Read the whole preview: you
+          send exactly this file.
         </p>
         <ShareActions file={file} />
       </div>
