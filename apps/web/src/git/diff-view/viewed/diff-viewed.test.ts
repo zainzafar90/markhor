@@ -17,11 +17,20 @@ function file(path: string, text: string): DiffFile {
 
 test("a mark clears when the patch changes", () => {
   const before = file("a.ts", "+one");
-  const marks = new Set([fileMark(before)]);
+  const marks = new Set([fileMark(before) ?? ""]);
 
   assert.equal(currentMarks(marks, [before]).size, 1);
   assert.equal(currentMarks(marks, [file("a.ts", "+two")]).size, 0);
   assert.equal(currentMarks(marks, []).size, 0);
+});
+
+test("non-text files get no persistent mark", () => {
+  const bin = { ...file("a.png", ""), patch: { kind: "binary" } } as DiffFile;
+  const big = { ...file("b.ts", ""), patch: { kind: "too_large", bytes: 9 } } as DiffFile;
+
+  assert.equal(fileMark(bin), null);
+  assert.equal(fileMark(big), null);
+  assert.equal(currentMarks(new Set(["a.png\0modified\0binary"]), [bin]).size, 0);
 });
 
 test("key is per conversation and apart from the PR key", () => {
