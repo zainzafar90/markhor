@@ -30,7 +30,6 @@ function PreviousFolders(props: { roots: readonly string[] }): ReactElement | nu
     <SettingsRow
       title="Previous folders"
       note="Worktrees already there stay managed and are still listed."
-      stacked
     >
       <ul className="settings-paths-list">
         {props.roots.map((root) => (

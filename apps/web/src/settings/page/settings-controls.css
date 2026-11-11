@@ -149,17 +149,30 @@
 .settings-value {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   min-width: 5ch;
-  height: 28px;
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--settings-note-size);
   font-variant-numeric: tabular-nums;
-  justify-content: center;
+}
+
+.settings-value-plain {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--settings-row-size);
+}
+
+.settings-paths-list {
+  max-width: 280px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+  list-style: none;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .settings-select .control-trigger:hover,
