@@ -71,7 +71,7 @@ export function AppShell(props: {
     const rows = envRows(sidebar.index.envs, sidebar.now);
     const place = newChatPlace(rows, creator.creations, selected, current.environment.key);
 
-    open(creator.create({ ...place, ...harnessFields(harnessChoice.picker), mode: null }));
+    open(creator.createOrReuse({ ...place, ...harnessFields(harnessChoice.picker), mode: null }));
   }
 
   /* browsers may keep ⌘N for a new window */

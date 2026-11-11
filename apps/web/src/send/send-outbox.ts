@@ -1,4 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
+import { markChatSent } from "../conversations/empty-chat-record.ts";
 import { createSubscribers } from "../state/store-subscribers.ts";
 import { attemptSend, type OutboxOptions } from "./send-attempt.ts";
 import {
@@ -86,6 +87,8 @@ export function createOutbox(options: OutboxOptions) {
     extras: SendExtras = NO_EXTRAS,
     commandId: string = uuidV7(),
   ): PendingSend {
+    markChatSent(conversationId);
+
     if (closed) {
       return pendingSend(
         conversationId,

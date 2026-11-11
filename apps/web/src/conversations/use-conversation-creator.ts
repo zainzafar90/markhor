@@ -3,10 +3,14 @@ import { useCallback, useState } from "react";
 
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
+import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { finishCreate } from "../worktrees/new-chat/worktree-after-create.ts";
 import { createConversation, type ChatPlacement } from "./conversation-create.ts";
 import { createRefresh } from "./conversation-create-refresh.ts";
+import { emptyCandidates, recordCreated, recordSettled } from "./empty-chat-record.ts";
+import { findEmptyChat } from "./reusable-empty-chat.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 
 export type CreationRequest = ChatPlacement & {
   envKey: string;
@@ -19,6 +23,8 @@ export type CreationState = CreationRequest &
 export type ConversationCreator = {
   creations: ReadonlyMap<string, CreationState>;
   create(request: CreationRequest): string;
+  /* opens an untouched empty chat in the same place, else creates */
+  createOrReuse(request: CreationRequest): string;
   retry(conversationId: string): void;
 };
 
@@ -52,6 +58,7 @@ export function useConversationCreator(): ConversationCreator {
       void createConversation(session.api, conversationId, request.harness, request).then(
         async (outcome) => {
           if (outcome.kind === "created") {
+            recordSettled(conversationId);
             finishCreate(outcome.reply, request);
             await queryClient.invalidateQueries({
               predicate: createRefresh(request.envKey, request.projectId, conversationId),
@@ -79,10 +86,24 @@ export function useConversationCreator(): ConversationCreator {
     (request: CreationRequest) => {
       const conversationId = uuidV7();
 
+      recordCreated(conversationId, request);
       run(conversationId, request);
       return conversationId;
     },
     [run],
+  );
+
+  const createOrReuse = useCallback(
+    (request: CreationRequest) => {
+      const chats = queryClient.getQueryData<ConversationSummary[]>(
+        conversationsKey(request.envKey),
+      );
+
+      return (
+        findEmptyChat(request, emptyCandidates(request.envKey, creations, chats)) ?? create(request)
+      );
+    },
+    [create, creations, queryClient],
   );
 
   /* retries must resend the same request */
@@ -97,5 +118,5 @@ export function useConversationCreator(): ConversationCreator {
     [creations, run],
   );
 
-  return { creations, create, retry };
+  return { creations, create, createOrReuse, retry };
 }
