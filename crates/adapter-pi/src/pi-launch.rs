@@ -2,8 +2,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
-use markhor_contract::account::config_env_var;
 use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::agent_home::spawn_home_env;
 use markhor_contract::agent_mcp::ORIGIN_VAR;
 use markhor_contract::harness::Harness;
 use tokio::process::Command;
@@ -132,8 +132,8 @@ pub fn pi_command(
         command.env(ORIGIN_VAR, origin);
     }
 
-    if let (Some(dir), Some(var)) = (config_dir, config_env_var(Harness::Pi)) {
-        command.env(var, dir);
+    if let Some((var, value)) = spawn_home_env(Harness::Pi, config_dir, None, None) {
+        command.env(var, value);
     }
 
     command
