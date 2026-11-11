@@ -82,7 +82,15 @@ export const CHAT_STEPS = [
   },
   flagged("chat-approval", "/approve"),
   flagged("chat-plan-approval", "/plan-approve"),
-  flagged("chat-question-choices", "/question"),
+  {
+    /* thought row sits in top fade */
+    ...flagged("chat-question-choices", "/question"),
+    run: async (page) => {
+      await newChatWith(page, "/question");
+      await page.locator(".transcript").evaluate((node) => { node.scrollTop -= 14; });
+      await page.waitForTimeout(300);
+    },
+  },
   flagged("chat-question-text", "/question-text"),
   finished("chat-todo", "/todo-done"),
   parked(finished("chat-tools-turn", "/tool /mix", async (page) => {
