@@ -55,7 +55,7 @@ export async function launch() {
 
 export async function themedContext(browser, theme, saved) {
   const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
+    viewport: { width: Number(process.env.POLISH_WIDTH ?? 1440), height: 900 },
     deviceScaleFactor: 2,
   });
 
