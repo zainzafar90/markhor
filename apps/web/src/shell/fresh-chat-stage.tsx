@@ -2,13 +2,19 @@ import type { ReactElement, ReactNode } from "react";
 
 import { useGitStatus } from "../git/use-git-status.ts";
 import { branchChipParts } from "../worktrees/chip/branch-chip-model.ts";
+import { MarkhorMark } from "../art/markhor-mark.tsx";
 import { BranchIcon, FileIcon } from "../art/icon.tsx";
 import { ProjectFileGlyph } from "../projects/icon/project-glyph.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import "../styles/fresh-chat.css";
 
 export function FreshHeadline(): ReactElement {
-  return <h2 className="fresh-headline">What should we work on?</h2>;
+  return (
+    <>
+      <MarkhorMark className="fresh-mark" size={44} />
+      <h2 className="fresh-headline">What should we work on?</h2>
+    </>
+  );
 }
 
 export function FreshRow(props: {
