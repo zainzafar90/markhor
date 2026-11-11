@@ -1,7 +1,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useRef, type ReactElement } from "react";
 
-import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { showsChatsHeading } from "./sidebar-chats-heading.ts";
 import { SidebarItemView } from "./sidebar-item-view.tsx";
@@ -81,7 +81,7 @@ export function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactEle
     const { retry } = props.load;
 
     return (
-      <StateArt art={CRACKED_GARDEN} className="sidebar-state" role="alert">
+      <StateArt className="sidebar-state" role="alert">
         <p>Chats didn't load: {props.load.message}</p>
         <button type="button" className="button small" onClick={retry}>
           Try again
@@ -91,7 +91,7 @@ export function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactEle
   }
 
   return props.empty ? (
-    <StateArt art={ZEN_GARDEN} className="sidebar-state">
+    <StateArt className="sidebar-state">
       <p>Nothing here yet. Start a chat.</p>
     </StateArt>
   ) : null;

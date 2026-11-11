@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import type { SummaryRange, UsageSummaryReply } from "../contract/agent/usage-summary-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
@@ -30,7 +30,7 @@ function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactE
 
   if (reply.agents.length === 0) {
     return (
-      <StateArt art={ZEN_GARDEN} title="No runs yet" className="view-state">
+      <StateArt title="No runs yet" className="view-state">
         <p>Nothing started in {RANGE_TEXT[reply.range]}.</p>
       </StateArt>
     );
