@@ -1,26 +1,20 @@
 use std::path::{Path, PathBuf};
 
 use markhor_contract::ids::NativeSessionId;
-use markhor_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
-use markhor_contract::session_lines::{TailWindow, first_line};
+use markhor_contract::session_lines::TailWindow;
 use markhor_contract::session_scan::{FolderScan, fold_sessions};
 use markhor_contract::session_store::{
-    FolderMatch, OPEN_WINDOW_MS, SOURCE_FILE_CAP, SessionCursor, SessionError, SessionPage,
-    SessionQuery, SessionStore, SessionTail, same_folder,
+    SOURCE_FILE_CAP, SessionError, SessionPage, SessionQuery, SessionStore, SessionTail,
+    same_folder,
 };
-use rusqlite::Connection;
 
 use crate::launch::is_native_id;
+use crate::session_listing::{list_page, role_of, title_of};
 use crate::session_open::OpenedStore;
 use crate::session_schema::{UNRECOGNISED, is_recognised};
-use crate::session_sql::{
-    OpenError, SessionHead, each_text, first_prompt, head, heads, open_read_only, size_bytes,
-};
+use crate::session_sql::{OpenError, each_text, head, heads, open_read_only};
 
-pub const UNTITLED: &str = "Imported session";
 const ID_PREFIX: &str = "ses_";
-/* OpenCode's placeholder titles */
-const PLACEHOLDERS: [&str; 2] = ["New session - ", "Child session - "];
 
 pub fn is_session_id(id: &str) -> bool {
     is_native_id(id, ID_PREFIX)
@@ -89,85 +83,6 @@ fn unreadable(error: rusqlite::Error) -> SessionError {
     tracing::warn!(%error, "could not read opencode sessions");
 
     SessionError::Unreadable("opencode store query failed".to_owned())
-}
-
-fn is_placeholder(title: &str) -> bool {
-    title.trim().is_empty() || PLACEHOLDERS.iter().any(|mark| title.starts_with(mark))
-}
-
-fn title_of(head: &SessionHead, prompt: Option<&str>) -> String {
-    if !is_placeholder(&head.title) {
-        return first_line(&head.title);
-    }
-
-    prompt.map_or_else(|| UNTITLED.to_owned(), first_line)
-}
-
-fn row_of(conn: &Connection, head: &SessionHead, query: &SessionQuery) -> Option<SessionRow> {
-    let prompt = first_prompt(conn, &head.id)
-        .inspect_err(|error| tracing::warn!(%error, "skipped an unreadable opencode session"))
-        .ok()?;
-    let preview = prompt.as_deref().map(first_line);
-
-    Some(SessionRow {
-        native_session_id: NativeSessionId(head.id.clone()),
-        title: title_of(head, prompt.as_deref()),
-        preview,
-        modified_ms: head.modified_ms,
-        size_bytes: size_bytes(conn, &head.id).unwrap_or(0),
-        maybe_open: query.now_ms.saturating_sub(head.modified_ms) < OPEN_WINDOW_MS,
-        readiness: SessionReadiness::Ready,
-        conversation_id: None,
-        account: None,
-    })
-}
-
-fn list_page(conn: &Connection, query: &SessionQuery) -> rusqlite::Result<SessionPage> {
-    let mut all = heads(conn, SOURCE_FILE_CAP + 1)?;
-    let truncated = all.len() > SOURCE_FILE_CAP;
-    let mut matcher = FolderMatch::default();
-
-    all.truncate(SOURCE_FILE_CAP);
-
-    let mut remaining = all
-        .into_iter()
-        .filter(|head| {
-            query
-                .after
-                .as_ref()
-                .is_none_or(|after| after.is_before(head.modified_ms, &head.id))
-        })
-        .filter(|head| matcher.ours(&head.directory, &query.folders))
-        .peekable();
-    let mut rows = Vec::new();
-
-    while rows.len() < query.limit {
-        let Some(head) = remaining.next() else { break };
-
-        rows.extend(row_of(conn, &head, query).filter(|row| row.preview.is_some()));
-    }
-
-    let next = remaining
-        .peek()
-        .and(rows.last())
-        .map(|row: &SessionRow| SessionCursor {
-            modified_ms: row.modified_ms,
-            native_session_id: row.native_session_id.0.clone(),
-        });
-
-    Ok(SessionPage {
-        sessions: rows,
-        next,
-        truncated,
-    })
-}
-
-fn role_of(role: &str) -> Option<ImportedRole> {
-    match role {
-        "user" => Some(ImportedRole::User),
-        "assistant" => Some(ImportedRole::Assistant),
-        _ => None,
-    }
 }
 
 impl SessionStore for OpenCodeSessions {

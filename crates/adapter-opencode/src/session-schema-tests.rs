@@ -77,3 +77,15 @@ fn account_tables_are_present_but_never_queried() {
         }
     }
 }
+
+#[test]
+fn renamed_v2_session_table_is_not_recognised() {
+    let fx = seeded();
+
+    Connection::open(&fx.db)
+        .unwrap()
+        .execute_batch("ALTER TABLE session RENAME TO session_v2;")
+        .unwrap();
+
+    assert_unrecognised(store(&fx).list(&query(&fx, 5)));
+}
