@@ -77,7 +77,7 @@
 
 .model-pop-slider[data-dragging] .model-pop-slider-fill,
 .model-pop-slider[data-dragging] .model-pop-slider-thumb {
-  transition-duration: 0s;
+  transition: none;
 }
 
 .model-pop-stop {

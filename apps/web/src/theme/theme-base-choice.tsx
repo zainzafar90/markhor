@@ -12,7 +12,7 @@ const BASE_OPTIONS: readonly SegmentOption<string>[] = [
   { value: "dark", label: "Dark" },
 ];
 
-/* a named theme reads as its own light or dark */
+/* named themes carry their own base */
 export function ThemeBaseChoice(props: { state: ThemeState }): ReactElement {
   const named = useNamedThemes();
   const { choice, custom, published } = props.state;
