@@ -127,6 +127,7 @@
 }
 
 .schedule-actions > .button:first-child {
+  height: 32px;
   margin-right: var(--space-1);
 }
 
