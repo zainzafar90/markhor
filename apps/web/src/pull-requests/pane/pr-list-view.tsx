@@ -100,14 +100,16 @@ function List(
             {refreshing ? "Refreshing…" : "Refresh"}
           </button>
         </div>
-        <PrFilterBar
-          filter={listFilter}
-          labels={labels}
-          grouped={byReview}
-          onChange={setListFilter}
-          onGroupedChange={setByReview}
-        />
-        <PrRowFilterBar filter={rowFilter} authors={authors} onChange={setRowFilter} />
+        <div className="pr-filters">
+          <PrFilterBar
+            filter={listFilter}
+            labels={labels}
+            grouped={byReview}
+            onChange={setListFilter}
+            onGroupedChange={setByReview}
+          />
+          <PrRowFilterBar filter={rowFilter} authors={authors} onChange={setRowFilter} />
+        </div>
         {repo?.kind === "ok" && <p className="panel-muted panel-mono">{repo.list.repo}</p>}
         {query.isPending && <p className="view-note">Reading GitHub…</p>}
         {failed?.kind === "failed" && (
