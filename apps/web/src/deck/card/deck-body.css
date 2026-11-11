@@ -43,6 +43,10 @@
   height: 28px;
 }
 
+.deck-footer .icon-button:hover {
+  background: var(--bg-active);
+}
+
 .todo-unavailable {
   color: var(--tone-red);
   font-size: var(--text-xs);
