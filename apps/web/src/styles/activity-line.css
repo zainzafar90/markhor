@@ -36,7 +36,6 @@
 }
 
 .activity-toggle .run-elapsed,
-.activity-toggle .run-spinner,
 .activity-caret {
   flex: none;
 }
