@@ -69,6 +69,20 @@ export function SettingsRow(props: {
   );
 }
 
+/* search target for rowless controls */
+export function SettingsAnchor(props: { title: string; children: ReactNode }): ReactElement {
+  const box = useRef<HTMLDivElement>(null);
+  const anchor = rowAnchor(props.title);
+
+  useRowAim(anchor, box);
+
+  return (
+    <div ref={box} id={`${ROW_ID_PREFIX}${anchor}`}>
+      {props.children}
+    </div>
+  );
+}
+
 export function SettingsProblem(props: { children: ReactNode }): ReactElement {
   return (
     <p className="settings-problem" role="alert">
