@@ -87,9 +87,7 @@ export function AgentActions(props: {
         >
           <UpdateIcon />
         </IconButton>
-      ) : (
-        <span />
-      )}
+      ) : null}
       <IconButton label={props.open ? "Hide details" : "Details"} onClick={props.onToggle}>
         <span className="agent-chevron" data-open={props.open}>
           <DetailsIcon />
