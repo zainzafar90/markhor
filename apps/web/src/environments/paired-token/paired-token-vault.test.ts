@@ -122,3 +122,54 @@ test("a token another window replaced wins over the held one", async () => {
     assert.deepEqual(storedTokens(storage), [""]);
   });
 });
+
+class CountingItems extends Map<string, string> {
+  writes = 0;
+
+  override set(url: string, token: string): this {
+    this.writes += 1;
+    return super.set(url, token);
+  }
+}
+
+test("a queued settlement never writes back a token replaced meanwhile", async () => {
+  const items = new CountingItems();
+  const storage = memoryStorage();
+  const gate = Promise.withResolvers<void>();
+
+  await withVault(items, { url: URL_B, until: gate.promise }, async () => {
+    await initializePairedTokens(() => storage);
+    savePairings(() => storage, [{ url: URL_B, token: "fake-b" }]);
+    savePairings(
+      () => storage,
+      [
+        { url: URL_B, token: "fake-b" },
+        { url: URL_A, token: "fake-old" },
+      ],
+    );
+    await tick();
+
+    items.set(URL_A, "fake-new");
+    storage.setItem(
+      PAIRINGS_KEY,
+      JSON.stringify([
+        { url: URL_B, token: "fake-b" },
+        { url: URL_A, token: "" },
+      ]),
+    );
+    await reloadPairedTokens(() => storage);
+    const before = items.writes;
+
+    gate.resolve();
+    await tick();
+    await tick();
+
+    assert.equal(items.get(URL_A), "fake-new");
+    assert.ok(items.writes - before <= 1);
+    const loaded = loadPairings(() => storage);
+    assert.deepEqual(loaded.kind === "ok" && loaded.pairings.map((p) => p.token), [
+      "fake-b",
+      "fake-new",
+    ]);
+  });
+});

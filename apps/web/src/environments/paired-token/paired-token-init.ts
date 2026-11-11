@@ -1,9 +1,5 @@
-import { loadPairings, loadRawPairings, savePairings } from "../environment-pairing.ts";
-import {
-  enablePairedVault,
-  hydratePairedTokens,
-  settlePairedTokens,
-} from "./paired-token-vault.ts";
+import { loadPairings, loadRawPairings, settleThenRewrite } from "../environment-pairing.ts";
+import { enablePairedVault, hydratePairedTokens } from "./paired-token-vault.ts";
 
 type PairingStorage = Parameters<typeof loadPairings>[0];
 
@@ -15,11 +11,8 @@ export async function initializePairedTokens(storage: PairingStorage): Promise<v
 
   const loaded = await reloadPairedTokens(storage);
 
-  if (
-    loaded.kind === "ok" &&
-    (await settlePairedTokens(loaded.pairings, () => loadRawPairings(storage)))
-  ) {
-    savePairings(storage, loaded.pairings);
+  if (loaded.kind === "ok") {
+    await settleThenRewrite(storage);
   }
 }
 
