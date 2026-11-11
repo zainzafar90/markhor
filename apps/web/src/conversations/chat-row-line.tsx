@@ -14,6 +14,7 @@ import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts
 import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
+import { STATUS_WORD } from "../status/chat-status.ts";
 import { chatSelection, useChatSelection } from "../sidebar/bulk/chat-selection.ts";
 import { chatRowKey } from "./sidebar-items.ts";
 import { snoozePresetStore } from "./snooze/snooze-presets.ts";
@@ -113,11 +114,15 @@ function RowSignal(props: { row: ChatRow; current: boolean }): ReactElement | nu
     return <ConversationRowSignal signal={signal} />;
   }
 
-  return props.row.unread && !props.current ? (
-    <span className="row-word row-note row-note-unread" title="New output">
-      New
-    </span>
-  ) : null;
+  if (props.row.unread && !props.current) {
+    return (
+      <span className="row-word row-note row-note-unread" title="New output">
+        New
+      </span>
+    );
+  }
+
+  return <span className="row-word row-note">{STATUS_WORD.idle}</span>;
 }
 
 export function ChatRowLine(props: {
