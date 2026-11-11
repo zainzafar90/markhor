@@ -123,8 +123,11 @@ fn streamed(case: &Case, split: usize) -> Vec<(&'static str, String)> {
         delta,
         replace: false,
     };
-    let wraps: [(&str, fn(String) -> AdapterEvent); 3] = [
-        ("text", AdapterEvent::TextDelta),
+    let wraps = [
+        (
+            "text",
+            AdapterEvent::TextDelta as fn(String) -> AdapterEvent,
+        ),
         ("reasoning", AdapterEvent::ReasoningDelta),
         ("tool output", tool),
     ];
@@ -159,10 +162,6 @@ fn debug_inner(text: &str) -> String {
     quoted[1..quoted.len() - 1].to_owned()
 }
 
-fn splits(text: &str) -> impl Iterator<Item = usize> + '_ {
-    text.char_indices().map(|(at, _)| at).chain([text.len()])
-}
-
 #[test]
 fn every_cut_of_every_secret_is_hidden_by_every_event_field() {
     let mut leaks = Vec::new();
@@ -179,7 +178,9 @@ fn every_cut_of_every_secret_is_hidden_by_every_event_field() {
             }
         }
 
-        for split in splits(&case.text).filter(|_| case.streamed) {
+        let ends = case.text.char_indices().map(|(at, _)| at);
+
+        for split in ends.chain([case.text.len()]).filter(|_| case.streamed) {
             for (path, shown) in streamed(&case, split) {
                 let leaked = leak(&shown, &case.secrets, str::to_owned);
 
