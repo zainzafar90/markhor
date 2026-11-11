@@ -14,7 +14,9 @@
 
 .server-agents {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: none;
+  justify-content: flex-start;
+  width: 96px;
   gap: var(--space-1);
   align-items: center;
 }

@@ -26,8 +26,9 @@
 
 .button:disabled {
   border-color: var(--border);
-  background: transparent;
-  opacity: 0.5;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  opacity: 0.8;
   cursor: not-allowed;
 }
 
@@ -41,7 +42,7 @@
 .button.primary[aria-disabled="true"] {
   border-color: var(--border);
   background: var(--bg-subtle);
-  color: var(--text-faint);
+  color: var(--text-muted);
   opacity: 1;
 }
 

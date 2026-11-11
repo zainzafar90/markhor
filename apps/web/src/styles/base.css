@@ -62,6 +62,11 @@ pre {
   outline-offset: -1px;
 }
 
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 /* hover and state washes fade; focus rings snap */
 :where(button, a, summary, [role="option"], .button) {
   transition-duration: var(--motion-quick);
