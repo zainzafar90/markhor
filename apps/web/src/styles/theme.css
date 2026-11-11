@@ -1,8 +1,10 @@
 .theme-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--space-2);
+  align-content: start;
   max-height: min(420px, 55dvh);
-  margin: var(--space-1) 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
@@ -11,16 +13,17 @@
 .theme-row {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .theme-option {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
-  height: 34px;
-  padding: 0 var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -56,23 +59,50 @@
   white-space: nowrap;
 }
 
+.theme-filters {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
 .theme-search {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: var(--control-height);
 }
 
-.theme-search + .visually-hidden + .theme-search {
-  margin-top: var(--space-2);
+.theme-family {
+  flex: none;
+  width: 40%;
+  height: var(--control-height);
 }
 
 .theme-swatch {
-  display: inline-block;
+  position: relative;
+  display: inline-flex;
   flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 22px;
+  border-radius: var(--radius-xs);
   box-shadow: inset 0 0 0 var(--hairline) var(--border-strong);
   vertical-align: middle;
+}
+
+.theme-swatch-text {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.theme-swatch-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
 }
 
 .theme-import-paste {
@@ -126,7 +156,8 @@
 }
 
 .theme-family-heading {
-  padding: var(--space-2) var(--space-1) var(--space-1);
+  grid-column: 1 / -1;
+  padding: var(--space-3) var(--space-2) var(--space-1);
 }
 
 .theme-list-loading {
@@ -135,8 +166,7 @@
 }
 
 .theme-skeleton {
-  flex: none;
-  height: 34px;
+  height: 36px;
   padding: 0 var(--space-3);
 }
 
