@@ -1,5 +1,5 @@
 .model-pop {
-  --pop-row: 30px;
+  --pop-row: 32px;
   --pop-radius: calc(var(--radius-lg) - var(--space-1));
 
   position: fixed;
@@ -41,8 +41,8 @@
   flex: none;
   align-items: center;
   gap: var(--space-2);
-  height: 40px;
-  padding: 0 var(--space-3);
+  height: 44px;
+  padding: 0 var(--space-4);
   border-bottom: var(--hairline) solid var(--border);
   color: var(--text-faint);
 }
@@ -66,15 +66,16 @@
 .model-pop-list {
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .model-pop-label {
-  padding: var(--space-2) var(--space-2) var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-1);
   color: var(--text-faint);
   font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 .model-pop-note {
@@ -105,7 +106,7 @@
 
 .model-pop-foot {
   flex: none;
-  padding: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-2);
   border-top: var(--hairline) solid var(--border);
 }
 
@@ -118,8 +119,36 @@
   cursor: pointer;
 }
 
-.model-pop-action .model-pop-check {
-  color: var(--text-muted);
+.model-pop-switch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 16px;
+  margin-right: var(--space-1);
+  margin-left: auto;
+  border-radius: 8px;
+  background: var(--border-strong);
+  transition: background var(--motion-quick) var(--ease-standard);
+}
+
+.model-pop-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  content: "";
+  transition: transform var(--motion-quick) var(--ease-standard);
+}
+
+.model-pop-switch[data-on] {
+  background: var(--accent-tint);
+}
+
+.model-pop-switch[data-on]::after {
+  transform: translateX(10px);
 }
 
 .model-pop-action:is(:hover, :focus-visible) {
