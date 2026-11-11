@@ -106,8 +106,8 @@ export function loadPairings(storage: StorageGetter): StoredPairings {
 }
 
 /* Mac: drop WebView copy after read-back */
-async function settleThenRewrite(storage: StorageGetter, pairings: readonly Pairing[]) {
-  if (!(await settlePairedTokens(pairings, () => loadRawPairings(storage)))) {
+export async function settleThenRewrite(storage: StorageGetter): Promise<void> {
+  if (!(await settlePairedTokens(() => loadRawPairings(storage)))) {
     return;
   }
 
@@ -126,7 +126,7 @@ export function savePairings(storage: StorageGetter, pairings: readonly Pairing[
 
   try {
     storage().setItem(PAIRINGS_KEY, JSON.stringify(blankHeldTokens(pairings)));
-    void settleThenRewrite(storage, pairings);
+    void settleThenRewrite(storage);
     return true;
   } catch (error) {
     console.warn("markhor: paired environments not saved", error);

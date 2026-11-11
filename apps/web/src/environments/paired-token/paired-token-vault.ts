@@ -61,19 +61,29 @@ async function dropUnpaired(vault: PairedVault, saved: StoredPairings): Promise<
   }
 }
 
-async function settleNow(
-  pairings: readonly Pairing[],
-  saved: () => StoredPairings,
-): Promise<boolean> {
+function savedToken(saved: StoredPairings, url: string): string | null {
+  return saved.kind === "ok"
+    ? (saved.pairings.find((pairing) => pairing.url === url)?.token ?? null)
+    : null;
+}
+
+/* reads storage per write: never restores older tokens */
+async function settleNow(saved: () => StoredPairings): Promise<boolean> {
   const vault = active;
+  const start = saved();
   let moved = false;
 
   if (vault === null) {
     return false;
   }
 
-  for (const { url, token } of pairings) {
-    if (token !== "" && held.get(url) !== token && (await moveToVault(vault, url, token))) {
+  for (const { url, token } of start.kind === "ok" ? start.pairings : []) {
+    if (
+      token !== "" &&
+      held.get(url) !== token &&
+      savedToken(saved(), url) === token &&
+      (await moveToVault(vault, url, token))
+    ) {
       held.set(url, token);
       moved = true;
     }
@@ -87,11 +97,8 @@ async function settleNow(
 let settling: Promise<boolean> = Promise.resolve(false);
 
 /* true: caller rewrites storage */
-export function settlePairedTokens(
-  pairings: readonly Pairing[],
-  saved: () => StoredPairings,
-): Promise<boolean> {
-  const run = settling.then(() => settleNow(pairings, saved));
+export function settlePairedTokens(saved: () => StoredPairings): Promise<boolean> {
+  const run = settling.then(() => settleNow(saved));
 
   settling = run.catch(() => false);
   return run;
