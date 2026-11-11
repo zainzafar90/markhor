@@ -81,3 +81,17 @@ fn clipped_json_with_overlapping_secrets_hides_the_longer_tail() {
 
     assert!(shown.contains(r#"echo ***\n[output cut]"#), "{shown}");
 }
+
+#[test]
+fn a_clip_mark_split_across_deltas_hides_the_secret_start() {
+    let mut mask = AgentMask::new(agent_secrets(&["s3cret".to_owned()]));
+    let mut out = mask.event(AdapterEvent::TextDelta("run s3c\n".into()));
+
+    out.extend(mask.event(AdapterEvent::TextDelta("[output cut]".into())));
+    out.extend(mask.drain());
+
+    let shown = format!("{out:?}");
+
+    assert!(!shown.contains("s3c"), "{shown}");
+    assert!(shown.contains("***"), "{shown}");
+}
