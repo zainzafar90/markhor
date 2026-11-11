@@ -28,13 +28,12 @@
 }
 
 .question-resolved-row + .question-resolved-row dt {
-  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
 }
 
 .question-answer {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
   font-size: var(--text-md);
 }
 

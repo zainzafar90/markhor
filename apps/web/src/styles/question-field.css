@@ -6,7 +6,7 @@
 }
 
 .question-field + .question-field {
-  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
 }
 
 .question-band {
@@ -42,7 +42,6 @@ legend.question-band + * {
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-top: var(--hairline) solid var(--border);
 }
 
 .question-option {
