@@ -40,10 +40,6 @@
   background: var(--border);
 }
 
-.island-pill .island-bar {
-  width: 56px;
-}
-
 .island-bar-fill {
   display: block;
   height: 100%;
