@@ -51,7 +51,7 @@
     };
     shell.pairedToken = {
       read: (url) => call("shell_paired_token_read", { url }),
-      save: (url, token) => call("shell_paired_token_save", { url, token }),
+      save: (url, token, expected) => call("shell_paired_token_save", { url, token, expected }),
     };
   }
 

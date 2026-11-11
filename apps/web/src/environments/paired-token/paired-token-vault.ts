@@ -4,7 +4,8 @@ import type { Pairing, StoredPairings } from "../environment-pairing.ts";
 
 type PairedVault = {
   read(url: string): Promise<string | null>;
-  save(url: string, token: string | null): Promise<void>;
+  /* expected: delete only while it still holds it */
+  save(url: string, token: string | null, expected?: string): Promise<void>;
 };
 
 /* null in browsers */
@@ -45,19 +46,22 @@ async function moveToVault(vault: PairedVault, url: string, token: string): Prom
   }
 }
 
-async function dropUnpaired(vault: PairedVault, saved: StoredPairings): Promise<void> {
-  if (saved.kind !== "ok") {
-    warn("kept Keychain entries, pairings unreadable", saved.reason);
-    return;
-  }
+/* re-reads storage per delete: another window may re-pair */
+async function dropUnpaired(vault: PairedVault, saved: () => StoredPairings): Promise<void> {
+  for (const [url, token] of held) {
+    const now = saved();
 
-  for (const url of held.keys()) {
-    if (saved.pairings.some((pairing) => pairing.url === url)) {
+    if (now.kind !== "ok") {
+      warn("kept Keychain entries, pairings unreadable", now.reason);
+      return;
+    }
+
+    if (now.pairings.some((pairing) => pairing.url === url)) {
       continue;
     }
 
     held.delete(url);
-    await vault.save(url, null).catch((error: unknown) => warn("could not remove", error));
+    await vault.save(url, null, token).catch((error: unknown) => warn("could not remove", error));
   }
 }
 
@@ -89,16 +93,23 @@ async function settleNow(saved: () => StoredPairings): Promise<boolean> {
     }
   }
 
-  await dropUnpaired(vault, saved());
+  await dropUnpaired(vault, saved);
   return moved;
 }
 
 /* one at a time: overlaps deleted live tokens */
 let settling: Promise<boolean> = Promise.resolve(false);
 
+/* absent in Node and insecure pages */
+function acrossWindows(run: () => Promise<boolean>): Promise<boolean> {
+  const locks: LockManager | undefined = globalThis.navigator?.locks;
+
+  return locks === undefined ? run() : locks.request("markhor-paired-tokens", run);
+}
+
 /* true: caller rewrites storage */
 export function settlePairedTokens(saved: () => StoredPairings): Promise<boolean> {
-  const run = settling.then(() => settleNow(saved));
+  const run = settling.then(() => acrossWindows(() => settleNow(saved)));
 
   settling = run.catch(() => false);
   return run;
