@@ -18,6 +18,14 @@ export const CHAT_STEPS = [
     await page.waitForTimeout(300);
   }),
   {
+    ...onIdle("chat-quick-edit-hover", async (page) => {
+      await page.getByRole("button", { name: "Edit your usual replies" }).click();
+      await page.getByRole("menuitem", { name: /^Pin continue/ }).hover();
+      await page.waitForTimeout(500);
+    }),
+    keepMouse: true,
+  },
+  {
     ...onIdle("chat-more-menu", async (page) => {
       await page.getByLabel("More chat actions").click();
       await page.locator(".header-action-list button").first().hover();
@@ -50,7 +58,6 @@ export const CHAT_STEPS = [
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),
   flagged("chat-long-reply", "/long"),
-  { name: "chat-guest-devices", query: `${MOCK}&devices=guest`, run: (page) => pickChat(page, IDLE) },
   { name: "chat-composer-filled", query: MOCK, run: async (page) => { await pickChat(page, IDLE); await sendText(page, ""); await page.getByRole("combobox").last().fill("Draft a reply about the picker spacing"); } },
 ];
 
