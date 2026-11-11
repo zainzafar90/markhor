@@ -104,7 +104,7 @@
   gap: var(--deck-card-gap);
   width: 100%;
   padding: var(--deck-card-pad) var(--space-3);
-  border: var(--hairline) solid transparent;
+  border: var(--hairline) solid var(--card-edge);
   border-radius: var(--radius-card);
   background: var(--card-fill);
   color: var(--text);

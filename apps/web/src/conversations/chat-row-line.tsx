@@ -114,8 +114,8 @@ function RowSignal(props: { row: ChatRow; current: boolean }): ReactElement | nu
   }
 
   return props.row.unread && !props.current ? (
-    <span className="row-unread" title="New output">
-      <span className="visually-hidden">, new output</span>
+    <span className="row-word row-note row-note-unread" title="New output">
+      New
     </span>
   ) : null;
 }

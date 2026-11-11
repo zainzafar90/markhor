@@ -175,6 +175,7 @@
   --header-height: 44px;
   --strip-height: 28px;
   --card-fill: light-dark(var(--bg-raised), var(--bg-subtle));
+  --card-edge: light-dark(var(--border), transparent);
   --deck-card-pad: 10px;
   --deck-card-gap: 4px;
   --deck-list-gap: 8px;

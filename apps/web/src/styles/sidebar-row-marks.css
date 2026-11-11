@@ -6,16 +6,6 @@
   color: var(--tone-red);
 }
 
-.row-unread {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-right: 3px;
-  border-radius: 50%;
-  background: var(--accent-tint);
-  box-shadow: none;
-}
-
 .row-note {
   display: inline-flex;
   align-items: center;
@@ -34,6 +24,15 @@
   background: var(--text-faint);
 }
 
+.row-note-live::before {
+  background: var(--accent-tint);
+  animation: breathe var(--motion-pulse) ease-in-out infinite;
+}
+
+.row-note-unread::before {
+  background: var(--accent-tint);
+}
+
 .conversation-title {
   flex: 1;
   min-width: 0;
@@ -47,16 +46,6 @@
   color: var(--text-faint);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
-}
-
-.row-running {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-right: 4px;
-  border-radius: 50%;
-  background: var(--accent-tint);
-  animation: breathe var(--motion-pulse) ease-in-out infinite;
 }
 
 @keyframes breathe {
