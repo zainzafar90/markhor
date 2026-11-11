@@ -58,11 +58,11 @@
 .settings-nav-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-3);
   width: 100%;
-  height: calc(32px * var(--ui-scale, 1));
+  height: calc(34px * var(--ui-scale, 1));
   padding: 0 var(--space-2);
-  border: 0;
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
@@ -77,8 +77,24 @@
 }
 
 .settings-nav-item[aria-current="page"] {
-  background: var(--bg-active);
+  border-color: var(--border-strong);
+  background: var(--bg-raised);
   color: var(--text);
+}
+
+.settings-nav-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.settings-nav-item[aria-current="page"] .settings-nav-icon {
+  color: var(--accent-tint);
+}
+
+.settings-nav-label {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .settings-nav-flag {

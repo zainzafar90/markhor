@@ -21,7 +21,7 @@ export function SettingsGroup(props: {
         </h3>
       )}
       {props.note && <p className="settings-note">{props.note}</p>}
-      <div className="settings-rows">{props.children}</div>
+      <div className="settings-rows panel-group">{props.children}</div>
     </section>
   );
 }

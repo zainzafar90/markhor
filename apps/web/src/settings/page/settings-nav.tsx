@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { useSettingsSaveFailed } from "../../worktrees/settings/worktree-saves.ts";
 import { inDesktopApp } from "../../shell/shell-bridge.ts";
 import { BackIcon, CaretIcon } from "../../art/icon.tsx";
+import { SectionIcon } from "./settings-nav-icon.tsx";
 import { SETTINGS_GROUPS, sectionOf, type SettingsSectionId } from "./settings-sections.ts";
 
 /* desktop app only */
@@ -38,7 +39,8 @@ export function SettingsNav(props: {
                   aria-current={id === props.current ? "page" : undefined}
                   onClick={() => props.onPick(id)}
                 >
-                  <span>{sectionOf(id).label}</span>
+                  <SectionIcon id={id} />
+                  <span className="settings-nav-label">{sectionOf(id).label}</span>
                   {id === "worktrees" && saveFailed && (
                     <span className="settings-nav-flag">Not saved</span>
                   )}
