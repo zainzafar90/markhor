@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const PORT = 5187;
+export const PORT = Number(process.env.POLISH_PORT ?? 5187);
 export const ORIGIN = `http://localhost:${PORT}`;
 const WEB = fileURLToPath(new URL("../../apps/web", import.meta.url));
 const WAIT_MS = 60_000;
