@@ -41,7 +41,7 @@ export const MENU_STEPS = [
   click("attach", "button", { name: "Attach files or images" }),
   click("branch-menu", "button", { name: /Branch actions/ }),
   click("project-settings", "button", { name: /Project settings for/ }),
-  click("usage-popover", "button", { name: /^Usage:/ }),
+  click("usage-popover", "button", { name: /^Usage:/ }, (page) => page.waitForTimeout(600)),
   click("settings-button-hover", "button", { name: "Settings" }),
   {
     name: "header-more-menu",
@@ -59,12 +59,14 @@ export const MENU_STEPS = [
   {
     name: "machines-popover",
     query: MOCK,
-    run: async (page) => { await pickChat(page, IDLE); await page.mouse.click(23, 877); },
+    keepMouse: true,
+    run: async (page) => { await pickChat(page, IDLE); await page.getByLabel(/^Machines:/).hover(); await page.waitForTimeout(600); },
   },
   {
     name: "servers-popover",
     query: MOCK,
-    run: async (page) => { await pickChat(page, IDLE); await page.mouse.click(51, 877); },
+    keepMouse: true,
+    run: async (page) => { await pickChat(page, IDLE); await page.getByLabel(/^Machines:/).locator(".deck-machine-stack .deck-machine").last().hover(); await page.waitForTimeout(600); },
   },
   {
     name: "card-actions-menu",

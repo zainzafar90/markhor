@@ -77,9 +77,31 @@
 }
 
 .pr-filter-toggle[aria-pressed="true"] {
-  border-color: var(--border-strong);
+  border-color: transparent;
   background: var(--bg-active);
   color: var(--text);
+}
+
+.pr-toolbar .input,
+.pr-filter .input,
+.pr-filter .select-field {
+  border-color: transparent;
+  background: var(--bg-hover);
+}
+
+.pr-toolbar .input,
+.pr-filter .input {
+  height: 28px;
+  font-size: var(--text-xs);
+}
+
+.pr-filter .select-field {
+  width: 12rem;
+}
+
+.pr-filter .input {
+  flex: 1;
+  min-width: 8rem;
 }
 
 .pr-row-title .pr-tag {

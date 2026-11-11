@@ -73,7 +73,7 @@ export function FileTreeToolbar(props: {
         {props.newFile && (
           <button
             type="button"
-            className="button small"
+            className="button small quiet"
             disabled={!props.newFile.enabled}
             title={props.newFile.enabled ? undefined : "File edits are off"}
             onClick={props.newFile.onClick}

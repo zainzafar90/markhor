@@ -21,14 +21,13 @@
   color: var(--text);
 }
 
-/* colours fixed: same card in every theme */
 .island-mono {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .island-card .island-faint {
-  color: #8a8f98;
+  color: var(--text-faint);
 }
 
 .island-bar {
@@ -38,48 +37,48 @@
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: #24262b;
+  background: var(--bg-hover);
 }
 
 .island-bar-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #8db4fa;
+  background: var(--tone-blue);
 }
 
 .island-bar[data-level="warning"] .island-bar-fill {
-  background: #ecbb63;
+  background: var(--tone-amber);
 }
 
 .island-bar[data-level="critical"] .island-bar-fill {
-  background: #f38b80;
+  background: var(--tone-red);
 }
 
 .island-card {
   position: absolute;
   bottom: calc(100% + 6px);
   left: var(--space-3);
-  width: min(400px, 100vw - 24px);
+  width: min(380px, 100vw - 24px);
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 6px 20px 16px;
-  border: 1px solid #24262b;
-  border-radius: 16px;
-  background: #000;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
-  color: #e7e8ea;
-  font-size: 12px;
+  color: var(--text);
+  font-size: var(--text-xs);
 }
 
 .island-big {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  margin: 12px 0 0;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
 }
 
 .island-percent {
@@ -91,7 +90,6 @@
 .island-rows {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -101,11 +99,18 @@
   display: grid;
   grid-template-columns: 1fr 56px 36px 56px;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.island-row:hover {
+  background: var(--bg-hover);
 }
 
 .island-row-label {
-  color: #a3a7ae;
+  color: var(--text-muted);
 }
 
 .island-row .island-mono:last-child {
@@ -114,6 +119,6 @@
 
 .island-foot {
   margin: 0;
-  color: #8a8f98;
-  font-size: 11.5px;
+  padding: 0 var(--space-3);
+  color: var(--text-faint);
 }

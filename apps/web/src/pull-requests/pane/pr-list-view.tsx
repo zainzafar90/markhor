@@ -93,7 +93,7 @@ function List(
           />
           <button
             type="button"
-            className="button small"
+            className="button small quiet"
             disabled={!props.online || refreshing}
             onClick={() => void refresh()}
           >

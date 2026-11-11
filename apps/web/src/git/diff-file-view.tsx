@@ -12,6 +12,7 @@ import {
   type Viewed,
 } from "./diff-view/diff-file-actions.tsx";
 
+import { MiddlePath } from "./diff-view/diff-path.tsx";
 import { DiffFileMenu } from "./diff-view/menu/diff-file-menu.tsx";
 import { PatchView } from "./diff-view/diff-patch-view.tsx";
 import { patchNote } from "./diff-summary.ts";
@@ -70,7 +71,7 @@ export function DiffFileView(props: {
           </span>
           <span className="diff-path" title={file.path}>
             {file.old_path && <span className="muted">{file.old_path} → </span>}
-            {file.path}
+            <MiddlePath path={file.path} />
           </span>
           {file.additions !== null && (
             <span className="diff-counts tabular">
