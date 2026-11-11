@@ -8,8 +8,8 @@ export function ConversationRowSignal(props: { signal: RowSignal }): ReactElemen
   switch (signal.kind) {
     case "running": {
       return (
-        <span className="row-running" title="Running">
-          <span className="visually-hidden">, Running</span>
+        <span className="row-word row-note row-note-live" title="Running">
+          Working
         </span>
       );
     }

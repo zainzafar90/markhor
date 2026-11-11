@@ -20,11 +20,19 @@ export function projectFolderOf(worktree: Pick<WorktreeStatus, "kind" | "path">)
   return marker === -1 ? worktree.path : worktree.path.slice(0, marker);
 }
 
-const BADGE_CLASS: Record<WorktreeBadge["kind"], string> = {
-  merged: "badge badge-green",
-  stale: "badge badge-amber",
-  idle: "badge",
-};
+function statusClass(worktree: WorktreeStatus, badge: WorktreeBadge | null): string {
+  return badge?.kind === "stale" ? "state-abandoned" : `state-${worktree.state}`;
+}
+
+function statusText(worktree: WorktreeStatus, badge: WorktreeBadge | null): string {
+  const state = WORKTREE_STATE_LABEL[worktree.state];
+
+  if (badge === null || badge.kind === "merged") {
+    return state;
+  }
+
+  return `${badge.label} · ${state}`;
+}
 
 export function WorktreeItem(props: {
   session: AppSession;
@@ -48,12 +56,9 @@ export function WorktreeItem(props: {
       <div className="worktree-main">
         <BranchIcon size={15} />
         <span className="worktree-branch">{worktree.branch}</span>
-        {badge && <span className={BADGE_CLASS[badge.kind]}>{badge.label}</span>}
-        {badge?.kind !== "merged" && (
-          <span className={`state-pill state-${worktree.state}`}>
-            {WORKTREE_STATE_LABEL[worktree.state]}
-          </span>
-        )}
+        <span className={`state-pill worktree-status ${statusClass(worktree, badge)}`}>
+          {statusText(worktree, badge)}
+        </span>
         <div className="worktree-actions">
           <button type="button" className="button small" onClick={props.onOpenChat}>
             Open chat

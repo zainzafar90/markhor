@@ -19,6 +19,7 @@ import { PrReviewProvider } from "../review/pr-review-state.tsx";
 import { PrReviewTray } from "../review/pr-review-tray.tsx";
 import { PrScopeContext, type PrScope } from "../pane/pr-scope.ts";
 import "../../styles/pr.css";
+import "../../styles/pr-timeline.css";
 
 const NO_THREADS: PrThread[] = [];
 

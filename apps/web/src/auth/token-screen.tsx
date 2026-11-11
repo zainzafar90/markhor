@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
+import { HornMark } from "../onboarding/art/horn-mark.tsx";
 import { inDesktopApp } from "../shell/shell-bridge.ts";
 import { reasonHint, readPairInput } from "./pair-input.ts";
 
@@ -43,6 +44,7 @@ export function TokenScreen(props: {
   return (
     <main className="token-screen" data-tauri-drag-region="deep">
       <form className="token-card" onSubmit={submit}>
+        <HornMark />
         <h1>Connect to Markhor</h1>
         <p>
           Open the link <code>markhor serve</code> printed, or paste that link or its token here.

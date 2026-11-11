@@ -80,7 +80,7 @@ function action(seed: ThemeSeed, dark: boolean) {
     focus: seed.accent,
     selection: withAlpha(seed.accent, 0.3),
     "scrollbar-thumb": withAlpha(text, dark ? 0.16 : 0.2),
-    backdrop: dark ? "#0000008c" : withAlpha(text, 0.32),
+    backdrop: dark ? "#0000008c" : withAlpha(text, 0.14),
     shadow: dark ? "#00000080" : withAlpha(text, 0.08),
   };
 }

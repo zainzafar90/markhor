@@ -49,6 +49,14 @@ export function RenameIcon(): ReactElement {
   );
 }
 
+export function PlayIcon(): ReactElement {
+  return (
+    <Line>
+      <path d="M5 3.5v9l7-4.5z" />
+    </Line>
+  );
+}
+
 export function MoreIcon(): ReactElement {
   return (
     <Line>

@@ -49,7 +49,7 @@ export function mockUpdateApi(
     chosen === "failed"
       ? {
           kind: "failed",
-          message: "Could not download the update. Check the connection and try again",
+          message: "Could not download the update. Check the connection and try again.",
         }
       : { kind: "idle" };
   let current: string | null = chosen === "source" ? null : CURRENT;

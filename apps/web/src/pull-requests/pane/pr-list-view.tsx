@@ -9,6 +9,8 @@ import {
   useEnvironments,
   useEnvironmentStatuses,
 } from "../../environments/environments-context.tsx";
+import { IconButton } from "../../ui/icon-button.tsx";
+import { RefreshIcon } from "../../ui/icons.tsx";
 import { PaneHeader } from "../../shell/pane-header.tsx";
 import { PrProjectDetail } from "./pr-project-detail.tsx";
 import { readFailureText } from "./pr-failure-text.ts";
@@ -91,14 +93,13 @@ function List(
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
-          <button
-            type="button"
-            className="button small quiet"
+          <IconButton
+            label={refreshing ? "Refreshing…" : "Refresh"}
             disabled={!props.online || refreshing}
             onClick={() => void refresh()}
           >
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </button>
+            <RefreshIcon />
+          </IconButton>
         </div>
         <div className="pr-filters">
           <PrFilterBar

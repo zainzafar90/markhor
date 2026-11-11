@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  min-width: 6rem;
+  width: 6.5rem;
   color: var(--text-muted);
   font-size: var(--settings-note-size);
   font-weight: 400;

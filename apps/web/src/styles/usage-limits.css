@@ -1,6 +1,7 @@
 .usage-cards {
-  columns: 260px 2;
-  column-gap: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -8,8 +9,6 @@
 
 .usage-card {
   display: flex;
-  margin-bottom: var(--space-3);
-  break-inside: avoid;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -81,13 +80,14 @@
 
 .usage-meter {
   grid-column: 1 / -1;
-  height: 4px;
+  height: 6px;
   overflow: hidden;
-  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-hover);
 }
 
 .usage-meter[data-unknown="true"] {
-  background: repeating-linear-gradient(-45deg, var(--bg-subtle) 0 4px, var(--border) 4px 6px);
+  background: var(--bg-hover);
 }
 
 .usage-meter-fill {

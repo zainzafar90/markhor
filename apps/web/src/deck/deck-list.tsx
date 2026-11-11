@@ -27,6 +27,9 @@ export function DeckList(props: {
   onOpen(id: string): void;
   onShelve(row: ChatRow): void;
   peek: DeckPeekControls;
+  onCreate(): void;
+  /* null when no project filter is on */
+  onClearFilter: (() => void) | null;
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
@@ -47,8 +50,17 @@ export function DeckList(props: {
     return (
       <div className="deck-empty">
         <p className="sidebar-note">
-          Nothing on the ledge. Start a chat, or bring one back from the shelf.
+          {props.onClearFilter === null
+            ? "No chats on the deck. Start one, or bring one back from the shelf."
+            : "No deck chats in this project."}
         </p>
+        <button
+          type="button"
+          className="button small"
+          onClick={props.onClearFilter ?? props.onCreate}
+        >
+          {props.onClearFilter === null ? "New chat" : "Show all projects"}
+        </button>
       </div>
     );
   }

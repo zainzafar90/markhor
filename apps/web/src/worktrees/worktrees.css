@@ -127,3 +127,10 @@
 .worktree-item .panel-path {
   display: none;
 }
+
+@media (min-width: 641px) {
+  .worktree-status {
+    flex: none;
+    width: 15rem;
+  }
+}

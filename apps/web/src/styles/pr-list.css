@@ -146,3 +146,12 @@
     font-size: var(--text-sm);
   }
 }
+
+.pr-list > .pr-toolbar {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.pr-list > .pr-toolbar .input {
+  flex: 1;
+}

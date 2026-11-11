@@ -9,6 +9,7 @@ import { durationText } from "../pane/pr-format.ts";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";
 import { sectionIsStale } from "../pane/pr-poll.ts";
 import { PrRerunButton } from "../write/pr-rerun-button.tsx";
+import "../../styles/pr-timeline.css";
 
 function CheckList(props: { checks: PrChecks }): ReactElement {
   return (
