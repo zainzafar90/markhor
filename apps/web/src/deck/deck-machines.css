@@ -25,9 +25,8 @@
   place-items: center;
   width: var(--machine-tile);
   height: var(--machine-tile);
-  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
+  background: var(--bg-active);
   box-shadow: 0 0 0 2px var(--machine-ring);
   color: var(--text-muted);
 }
@@ -88,10 +87,9 @@
   z-index: 30;
   display: grid;
   width: max-content;
-  min-width: 220px;
+  min-width: 240px;
   max-width: 320px;
   padding: var(--space-1);
-  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
@@ -117,8 +115,14 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
+}
+
+.deck-machines-row:hover {
+  background: var(--bg-hover);
 }
 
 .deck-machines-name {
@@ -128,7 +132,12 @@
   white-space: nowrap;
 }
 
+.deck-machines-card .deck-machine {
+  background: var(--bg-hover);
+}
+
 .deck-machines-status {
+  font-variant-numeric: tabular-nums;
   color: var(--text-faint);
   white-space: nowrap;
 }
