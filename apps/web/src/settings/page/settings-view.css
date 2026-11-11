@@ -256,6 +256,11 @@
   overflow: hidden;
 }
 
+.settings-preview .md-code {
+  border: var(--hairline) solid var(--border);
+  background: var(--bg-raised);
+}
+
 @media (max-width: 640px) {
   .settings-nav-group {
     margin-left: 0;

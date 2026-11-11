@@ -99,7 +99,7 @@
   height: 21px;
   box-sizing: border-box;
   padding: 0;
-  border: var(--hairline) solid var(--tone-gray);
+  border: var(--hairline) solid light-dark(var(--text-faint), var(--tone-gray));
   border-radius: var(--radius-pill);
   background: var(--bg-active);
   cursor: pointer;
@@ -113,7 +113,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: light-dark(var(--bg-raised), var(--text-muted));
+  background: light-dark(var(--text-faint), var(--text-muted));
   transition:
     transform var(--motion-quick) var(--ease-standard),
     background-color var(--motion-quick) var(--ease-standard);
