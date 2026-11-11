@@ -195,6 +195,8 @@ pub mod tool_facts;
 mod tool_facts_lines;
 #[path = "tool-facts-paths.rs"]
 mod tool_facts_paths;
+#[path = "tool-facts-steps.rs"]
+mod tool_facts_steps;
 pub mod transfer;
 #[path = "transfer-inbox.rs"]
 pub mod transfer_inbox;

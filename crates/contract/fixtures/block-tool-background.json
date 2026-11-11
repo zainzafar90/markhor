@@ -1,0 +1,22 @@
+{
+  "block_id": "tool:01920000-0000-7000-8000-00000000b002:t3",
+  "ordinal": 5,
+  "command_id": "01920000-0000-7000-8000-00000000a002",
+  "run_id": "01920000-0000-7000-8000-00000000b002",
+  "kind": "tool",
+  "tool_id": "t3",
+  "name": "Bash",
+  "input_preview": "{\"command\":\"pnpm dev\",\"description\":\"Start the dev server\",\"run_in_background\":true}",
+  "input_blob_id": null,
+  "is_error": false,
+  "output_preview": "Command running in background with ID: bg1",
+  "blob_id": null,
+  "facts": {
+    "kind": "command",
+    "target": "pnpm dev",
+    "added": null,
+    "removed": null,
+    "description": "Start the dev server",
+    "background": true
+  }
+}

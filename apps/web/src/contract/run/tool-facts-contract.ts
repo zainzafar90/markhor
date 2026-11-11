@@ -1,4 +1,10 @@
-import { fail, readExact, type Reader } from "../contract-reader.ts";
+import {
+  fail,
+  readExact,
+  readOptionalFlag,
+  readOptionalStr,
+  type Reader,
+} from "../contract-reader.ts";
 import { readSubagentFacts, type SubagentFacts } from "../subagent/subagent-facts-contract.ts";
 
 const TOOL_KINDS = [
@@ -27,6 +33,12 @@ export type ToolFacts = {
   exit_code?: number;
   /* only an Agent call that ran a sub-agent */
   subagent?: SubagentFacts;
+  /* a command's own plain-words summary; untrusted */
+  description?: string;
+  /* a command started in the background */
+  background?: true;
+  /* the background task id a stop call names */
+  stops?: string;
 };
 
 export const DEFAULT_TOOL_FACTS: ToolFacts = {
@@ -73,11 +85,14 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     raw,
     `${owner.path}.facts`,
     ["kind", "target", "added", "removed"],
-    ["paths", "exit_code", "subagent"],
+    ["paths", "exit_code", "subagent", "description", "background", "stops"],
   );
   const paths = facts.raw("paths") === undefined ? undefined : readPaths(facts);
   const exit = readExitCode(facts);
   const subagent = facts.raw("subagent");
+  const description = readOptionalStr(facts, "description");
+  const stops = readOptionalStr(facts, "stops");
+  const background = readOptionalFlag(facts, "background");
 
   return {
     kind: facts.oneOf("kind", TOOL_KINDS),
@@ -89,6 +104,9 @@ export function readToolFacts(owner: Reader): ToolFacts | undefined {
     ...(subagent === undefined
       ? {}
       : { subagent: readSubagentFacts(subagent, `${facts.path}.subagent`) }),
+    ...(description === null || description === "" ? {} : { description }),
+    ...(background ? { background: true as const } : {}),
+    ...(stops === null ? {} : { stops }),
   };
 }
 
