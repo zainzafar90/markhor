@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-/* dir shrinks first; rtl cuts its head, no gap */
+/* rtl cuts the dir head, no gap */
 export function MiddlePath(props: { path: string }): ReactElement {
   const cut = props.path.lastIndexOf("/") + 1;
 
