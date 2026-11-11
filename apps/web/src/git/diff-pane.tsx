@@ -49,7 +49,11 @@ function DiffBody(props: { diff: DiffReply }): ReactElement {
           {notice}
         </p>
       ))}
-      <DiffFiles conversationId={diff.conversation_id} files={diff.files} />
+      <DiffFiles
+        key={diff.conversation_id}
+        conversationId={diff.conversation_id}
+        files={diff.files}
+      />
     </>
   );
 }
