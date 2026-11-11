@@ -1,6 +1,6 @@
 .shortcut-picker {
   display: grid;
-  grid-template-columns: 1fr 72px 72px 3rem;
+  grid-template-columns: 1fr 128px 128px 3rem;
   align-items: center;
   gap: var(--space-1) var(--space-2);
 }
@@ -11,27 +11,43 @@
 }
 
 .shortcut-chip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+  align-items: center;
+  justify-content: flex-end;
   width: 100%;
-  min-width: 72px;
-  height: 24px;
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-xs);
-  background: var(--bg-raised);
+  height: 28px;
+  padding: 0 var(--space-1);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.shortcut-chip:hover {
+  background: var(--bg-hover);
+}
+
 .shortcut-chip[aria-pressed="true"] {
+  justify-content: center;
   border-color: var(--focus);
+  background: transparent;
 }
 
 .shortcut-chip:focus-visible {
   outline: var(--hairline) solid var(--focus);
   outline-offset: 1px;
+}
+
+.shortcut-empty {
+  padding: 0 var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 
 .shortcut-tag {

@@ -4,17 +4,11 @@
   font-size: var(--settings-row-size);
 }
 
-.settings-page :is(.segment, .kbd, .settings-learn, .agents-fix, .agents-path) {
+.settings-page :is(.segment, .settings-learn, .agents-fix, .agents-path) {
   font-size: var(--settings-note-size);
 }
 
 .settings-page .kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  box-sizing: border-box;
-  line-height: 1;
   vertical-align: middle;
 }
 
@@ -243,10 +237,4 @@
 
 .accelerator-button:hover {
   border-color: var(--text-faint);
-}
-
-.accelerator-button .kbd {
-  font-family: var(--font-sans);
-  font-size: var(--settings-row-size);
-  color: var(--text);
 }
