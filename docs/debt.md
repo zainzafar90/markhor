@@ -48,7 +48,7 @@ A tag in parentheses at the end of a part says why it is still open: a decision 
 - 2026-11-09 · P3 · **Preview gateway**: A top-frame redirect done by script without a click (`location.replace`) is not recorded, so address, reload and pop-out stay on the previous page; telling it from a nested frame needs an injected script (declined for lightness).
 - 2026-11-09 · P3 · **Preview peer check (Linux)**: The /proc peer check path has not been run on a real Linux box.
 - 2026-11-09 · P3 · **Process containment**: Cgroup leases and Cursor scopes made before the namespaced names are not swept after upgrade (the identity walk still covers recorded processes). The Linux cgroup write path and `systemd-run` were not run on a real Linux box.
-- 2026-11-09 · P3 · **Claude adapter**: The macOS MDM managed-settings plist is not read (needs a plist parser).
+- 2026-11-11 · P3 · **Claude adapter**: The macOS managed-preferences plist is read through `plutil` but was not run against a real managed plist; the per-user `/Library/Managed Preferences/<user>/` copy is not read.
 - 2026-11-09 · P3 · **OpenCode**: Reading history still starts a server (its SQLite format was not verified).
 - 2026-11-09 · P3 · **Media**: Audio and video download whole before play, because media players cannot send the bearer header (decision for Zain: short-lived single-file media links? rec: yes; needs a contract change).
 - 2026-11-08 · P3 · **ACP agents**: A mode the agent changes mid-session is not shown; the permission mode stays the ceiling (decision for Zain: keep it so? rec: yes).
