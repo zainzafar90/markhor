@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import { Segmented, type SegmentOption } from "../../ui/segmented.tsx";
-import { parseThemeChoice, serializeThemeChoice } from "../../theme/theme-choice.ts";
 import {
   parseRoundness,
   setRoundness,
@@ -9,11 +8,10 @@ import {
   type Roundness,
 } from "../../theme/roundness-store.ts";
 import { usePublishedTheme } from "../../theme/published/use-published-theme.ts";
-import { revealTheme } from "../../theme/theme-reveal.ts";
-import { themeStore } from "../../theme/theme-store.ts";
 import { useNamedThemes } from "../../theme/use-named-themes.ts";
 import { useThemeState } from "../../theme/use-theme-choice.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+import { ModePicker } from "./appearance/appearance-mode-picker.tsx";
 import { ContrastRow, PanelMotionRow } from "./feel/feel-appearance-rows.tsx";
 import { TerminalFontRow } from "./terminal-font-row.tsx";
 import { TypographyRows } from "./typography/typography-rows.tsx";
@@ -35,12 +33,6 @@ const OpenVsxDialog = lazy(() =>
   })),
 );
 
-const BASE_OPTIONS: readonly SegmentOption<string>[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-
 const ROUNDNESS: readonly SegmentOption<Roundness>[] = [
   { value: "sharp", label: "Sharp" },
   { value: "soft", label: "Soft" },
@@ -59,7 +51,6 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
   const state = useThemeState();
   const named = useNamedThemes();
   const sharing = usePublishedTheme();
-  const value = serializeThemeChoice(state.choice);
   const { choice } = state;
   const chosen =
     choice.kind === "named"
@@ -70,14 +61,6 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
 
   return (
     <>
-      <SettingsRow title="Appearance" note="System follows your device's light or dark setting.">
-        <Segmented
-          label="Theme"
-          options={BASE_OPTIONS}
-          value={chosen?.scheme ?? value}
-          onChange={(next) => revealTheme(() => themeStore.choose(parseThemeChoice(next)))}
-        />
-      </SettingsRow>
       <SettingsRow
         title="Colour theme"
         note={
@@ -176,6 +159,7 @@ export function AppearanceSection(): ReactElement {
 
   return (
     <>
+      <ModePicker />
       <SettingsGroup>
         <ThemeRows onDialog={setDialog} />
         <RoundnessRow />
