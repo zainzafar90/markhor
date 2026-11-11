@@ -8,7 +8,7 @@
 @keyframes scroll-fade {
   0%,
   92% {
-    --fade: 24px;
+    --fade: 32px;
   }
 
   100% {

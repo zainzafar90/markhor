@@ -96,6 +96,10 @@
   .model-pop-row:is(:hover, [data-active]) .model-pop-star {
     opacity: 1;
   }
+
+  .model-pop-row:is(:hover, [data-active]) .model-pop-star + .model-pop-check {
+    visibility: hidden;
+  }
 }
 
 .model-pop-skeleton span {
