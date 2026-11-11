@@ -106,11 +106,6 @@ export const CHAT_STEPS = [
     await page.locator(".tool-group-head").first().click();
     await page.waitForTimeout(800);
   })),
-  /* background command still running */
-  parked({ ...flagged("chat-tools-running", "/tool /bg"), run: async (page) => {
-    await newChatWith(page, "/tool /bg");
-    await page.getByText("Start the dev server").first().waitFor();
-  } }),
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),

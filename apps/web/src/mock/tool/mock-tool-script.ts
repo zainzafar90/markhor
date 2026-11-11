@@ -152,11 +152,10 @@ function steps(specs: readonly Spec[]): EventBody[] {
   return specs.flatMap((spec) => [call(spec), result(spec)]);
 }
 
-/* /mix, /bg, /bad and /tools200 scripts */
+/* /mix, /bad and /tools200 scripts */
 export function toolKindSteps(text: string): EventBody[] {
   return [
     ...(text.includes("/mix") ? steps(MIX) : []),
-    ...(text.includes("/bg") ? steps(MIX.filter((spec) => spec.id === "m9")) : []),
     ...(text.includes("/bad") ? steps([BAD]) : []),
     ...(text.includes("/tools200") ? steps(bulk()) : []),
   ];
