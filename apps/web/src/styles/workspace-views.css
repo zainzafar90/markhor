@@ -3,7 +3,7 @@
   width: min(100%, var(--column-width));
   min-height: 0;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-8);
+  padding: var(--space-8) var(--space-4);
   overflow-y: auto;
 }
 
@@ -14,10 +14,14 @@
 }
 
 .view-subtitle {
-  margin: var(--space-6) 0 var(--space-2);
-  color: var(--text-faint);
-  font-size: var(--text-xs);
+  margin: var(--space-6) 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
   font-weight: 500;
+}
+
+.view-body > .view-subtitle:first-child {
+  margin-top: 0;
 }
 
 .view-state {
