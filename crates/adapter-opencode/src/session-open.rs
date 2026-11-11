@@ -22,6 +22,8 @@ pub enum OpenError {
     TooLarge,
     /* the store changed while it was copied */
     Changed,
+    /* tables or columns are not what import expects */
+    Unrecognised,
 }
 
 impl std::fmt::Display for OpenError {
@@ -30,6 +32,7 @@ impl std::fmt::Display for OpenError {
             Self::Sqlite(error) => error.fmt(f),
             Self::TooLarge => f.write_str("the store is too large to copy"),
             Self::Changed => f.write_str("the store changed while it was copied"),
+            Self::Unrecognised => f.write_str("OpenCode history format not recognised"),
         }
     }
 }

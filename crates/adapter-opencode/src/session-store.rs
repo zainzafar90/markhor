@@ -12,6 +12,7 @@ use rusqlite::Connection;
 
 use crate::launch::is_native_id;
 use crate::session_open::OpenedStore;
+use crate::session_schema::{UNRECOGNISED, is_recognised};
 use crate::session_sql::{
     OpenError, SessionHead, each_text, first_prompt, head, heads, open_read_only, size_bytes,
 };
@@ -57,8 +58,9 @@ impl OpenCodeSessions {
     fn connect(&self) -> Result<Option<OpenedStore>, SessionError> {
         let path = self.path()?;
 
-        match open_read_only(path) {
+        match open_read_only(path).and_then(checked) {
             Ok(conn) => Ok(Some(conn)),
+            Err(OpenError::Unrecognised) => Err(SessionError::Unreadable(UNRECOGNISED.to_owned())),
             Err(OpenError::TooLarge) => Err(SessionError::Unreadable(
                 "OpenCode's store is too large to copy; start OpenCode, then retry".to_owned(),
             )),
@@ -71,6 +73,15 @@ impl OpenCodeSessions {
                 Ok(None)
             }
         }
+    }
+}
+
+/* not-a-database stays "no sessions"; other layouts are errors */
+fn checked(conn: OpenedStore) -> Result<OpenedStore, OpenError> {
+    match is_recognised(&conn) {
+        Ok(true) => Ok(conn),
+        Ok(false) => Err(OpenError::Unrecognised),
+        Err(error) => Err(OpenError::Sqlite(error)),
     }
 }
 
