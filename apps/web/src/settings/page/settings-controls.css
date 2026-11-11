@@ -67,6 +67,10 @@
   font-size: var(--settings-note-size);
 }
 
+.settings-input::placeholder {
+  font-family: var(--font-sans);
+}
+
 .settings-input:focus-visible,
 .settings-area:focus-visible {
   border-color: var(--focus);
