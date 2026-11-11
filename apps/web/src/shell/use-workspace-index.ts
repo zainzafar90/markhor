@@ -4,11 +4,13 @@ import {
   type QueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import type { Project } from "../contract/workspace/project-contract.ts";
 import type { WorktreeList, WorktreeStatus } from "../contract/git/worktree-contract.ts";
+import { draftRecord, subscribeDrafts } from "../conversations/empty-chat-record.ts";
+import { withoutDrafts, type DraftRecord } from "../conversations/draft/hidden-draft-chat.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import type { EnvSnapshot } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
@@ -63,12 +65,13 @@ function snapshots(
   chats: readonly (ConversationSummary[] | undefined)[],
   projects: readonly (ProjectPages | undefined)[],
   worktrees: readonly (WorktreeList | undefined)[],
+  drafts: DraftRecord,
 ): EnvSnapshot[] {
   return keys.map((env, index) => ({
     ...env,
     projects: projects[index]?.projects ?? null,
     moreProjects: projects[index]?.more ?? false,
-    chats: chats[index] ?? null,
+    chats: withoutDrafts(chats[index], drafts),
     worktrees: new Map(
       (worktrees[index]?.worktrees ?? []).map((worktree) => [worktree.worktree_id, worktree]),
     ),
@@ -101,6 +104,7 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
   const queryClient = useQueryClient();
   const statuses = useEnvironmentStatuses();
   const chats = useQueries({ queries: sessions.map(conversationsQuery), combine: chatsOf });
+  const drafts = useSyncExternalStore(subscribeDrafts, draftRecord);
   const projects = useQueries({
     queries: sessions.map((session) => projectsQuery(session, q, pages)),
     combine: dataOf<ProjectPages>,
@@ -116,7 +120,7 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
       label: session.environment.label,
       status: statuses.get(session.environment.key) ?? "connecting",
     }));
-    const envs = snapshots(keys, chats.data, projects, worktrees);
+    const envs = snapshots(keys, chats.data, projects, worktrees, drafts);
     const at = (envKey: string): number => keys.findIndex((env) => env.key === envKey);
     const worktree = worktreeLookup(
       keys.map((env) => env.key),
@@ -129,7 +133,7 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
       allChatsSettled: chats.settled,
       chat(id) {
         for (const env of envs) {
-          const summary = env.chats?.find((item) => item.conversation_id === id);
+          const summary = chats.data[at(env.key)]?.find((item) => item.conversation_id === id);
 
           if (summary) {
             return { envKey: env.key, summary };
@@ -143,5 +147,5 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
         cachedProject(queryClient, envKey, projectId),
       worktree,
     };
-  }, [sessions, statuses, chats, projects, worktrees, queryClient]);
+  }, [sessions, statuses, chats, projects, worktrees, queryClient, drafts]);
 }
