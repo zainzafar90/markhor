@@ -4,7 +4,6 @@ import { useEffect, useMemo, useSyncExternalStore, type ReactElement } from "rea
 
 import { useAppSession } from "../app/app-context.tsx";
 import { RefreshIcon } from "../art/arrow-icons.tsx";
-import { CloseIcon } from "../art/icon.tsx";
 import { StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git/git-contract.ts";
 import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
@@ -20,6 +19,7 @@ import { diffNotices } from "./diff-summary.ts";
 import { TurnScopeBody } from "./turn-scope-body.tsx";
 import { diffQuery } from "./use-diff.ts";
 import { turnListQuery } from "./use-turn-diffs.ts";
+import { PanelClose } from "../shell/panel-close.tsx";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
@@ -139,14 +139,7 @@ export function DiffPane(props: DiffPaneProps): ReactElement {
         >
           <RefreshIcon />
         </button>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Close diff"
-          onClick={props.onClose}
-        >
-          <CloseIcon size={16} />
-        </button>
+        <PanelClose />
       </header>
       <CommentTargetContext value={props.conversationId}>
         <div className="diff-pane-body">

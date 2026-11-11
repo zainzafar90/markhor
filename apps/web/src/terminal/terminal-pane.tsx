@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import "../styles/terminal.css";
+import { PanelClose } from "../shell/panel-close.tsx";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { firstShellStep } from "./terminal-first-shell.ts";
 import { OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
@@ -111,6 +112,7 @@ export function TerminalPane(props: {
     <aside className="diff-pane terminal-pane" aria-label="Terminal" hidden={props.hidden}>
       <header className="session-panel-head">
         <PanelTabStrip />
+        <PanelClose />
       </header>
       <Gate tabs={tabs}>
         <>

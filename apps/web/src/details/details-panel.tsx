@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-import { CloseIcon } from "../art/icon.tsx";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
@@ -10,6 +9,7 @@ import type { GitBar } from "../git/use-git-status.ts";
 import { ScriptsCard } from "../scripts/scripts-card.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { PanelTab } from "../shell/panel-memory.ts";
+import { PanelClose } from "../shell/panel-close.tsx";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { DetailsAgents } from "./details-agents.tsx";
 import { DetailsChanges } from "./details-changes.tsx";
@@ -64,14 +64,7 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
     <aside className="session-panel details-panel" aria-label="Details">
       <header className="session-panel-head">
         <PanelTabStrip />
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Close details"
-          onClick={props.onClose}
-        >
-          <CloseIcon size={14} />
-        </button>
+        <PanelClose />
       </header>
       <div className="session-panel-body">
         <DetailsEnvironment
