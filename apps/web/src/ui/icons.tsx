@@ -1,7 +1,7 @@
 /* 16px line icons; colour from currentColor */
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-function Line(props: { children: ReactElement | ReactElement[] }): ReactElement {
+function Line(props: { children: ReactNode }): ReactElement {
   return (
     <svg
       viewBox="0 0 16 16"
@@ -18,37 +18,77 @@ function Line(props: { children: ReactElement | ReactElement[] }): ReactElement 
 }
 
 export function RefreshIcon(): ReactElement {
-  return <Line>{<><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v2.5h-2.5" /></>}</Line>;
+  return (
+    <Line>
+      <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v2.5h-2.5" />
+    </Line>
+  );
 }
 
 export function UpdateIcon(): ReactElement {
-  return <Line>{<><path d="M8 11V3M4.8 6 8 2.8 11.2 6M3 13h10" /></>}</Line>;
+  return (
+    <Line>
+      <path d="M8 11V3M4.8 6 8 2.8 11.2 6M3 13h10" />
+    </Line>
+  );
 }
 
 export function DetailsIcon(): ReactElement {
-  return <Line>{<><path d="m4 6 4 4 4-4" /></>}</Line>;
+  return (
+    <Line>
+      <path d="m4 6 4 4 4-4" />
+    </Line>
+  );
 }
 
 export function RenameIcon(): ReactElement {
-  return <Line>{<><path d="M10.5 2.5l3 3L5.5 13.5l-3.5.5.5-3.5z" /></>}</Line>;
+  return (
+    <Line>
+      <path d="M10.5 2.5l3 3L5.5 13.5l-3.5.5.5-3.5z" />
+    </Line>
+  );
 }
 
 export function MoreIcon(): ReactElement {
-  return <Line>{<><circle cx="3.5" cy="8" r=".6" /><circle cx="8" cy="8" r=".6" /><circle cx="12.5" cy="8" r=".6" /></>}</Line>;
+  return (
+    <Line>
+      <circle cx="3.5" cy="8" r=".6" />
+      <circle cx="8" cy="8" r=".6" />
+      <circle cx="12.5" cy="8" r=".6" />
+    </Line>
+  );
 }
 
 export function CopyIcon(): ReactElement {
-  return <Line>{<><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-1h-8v8h1" /></>}</Line>;
+  return (
+    <Line>
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M10.5 3.5v-1h-8v8h1" />
+    </Line>
+  );
 }
 
 export function RevokeIcon(): ReactElement {
-  return <Line>{<><circle cx="8" cy="8" r="6" /><path d="m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4" /></>}</Line>;
+  return (
+    <Line>
+      <circle cx="8" cy="8" r="6" />
+      <path d="m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4" />
+    </Line>
+  );
 }
 
 export function PlusIcon(): ReactElement {
-  return <Line>{<><path d="M8 3v10M3 8h10" /></>}</Line>;
+  return (
+    <Line>
+      <path d="M8 3v10M3 8h10" />
+    </Line>
+  );
 }
 
 export function CheckIcon(): ReactElement {
-  return <Line>{<><path d="m3.5 8.5 3 3 6-7" /></>}</Line>;
+  return (
+    <Line>
+      <path d="m3.5 8.5 3 3 6-7" />
+    </Line>
+  );
 }
