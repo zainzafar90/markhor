@@ -29,6 +29,7 @@ export function PlanHead(props: {
       </span>
       <span className="todo-spacer" />
       {live && startedAt !== null && <Elapsed startedAt={startedAt} />}
+      <span className="tool-chevron" aria-hidden="true" />
     </>
   );
 }

@@ -19,6 +19,14 @@
     font-size: var(--text-xs);
   }
 
+  .todo-toggle .tool-chevron {
+    margin: 0 var(--space-1);
+  }
+
+  .todo-toggle[aria-expanded="true"] .tool-chevron {
+    transform: rotate(45deg);
+  }
+
   .todo-panel .todo-item {
     align-items: center;
   }
