@@ -38,11 +38,25 @@ export const MENU_STEPS = [
   click("model-picker", "button", { name: /Change model/ }),
   click("permissions-menu", "button", { name: /Change permissions/ }),
   click("composer-more-menu", "button", { name: "More composer options" }),
-  click("attach", "button", { name: "Attach files or images" }),
+  {
+    /* the paperclip opens the OS file chooser; show a staged file */
+    name: "attach-chip",
+    query: MOCK,
+    run: async (page) => {
+      await pickChat(page, IDLE);
+      await page.getByTestId("attachment-input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
+      await page.waitForTimeout(600);
+    },
+  },
   click("branch-menu", "button", { name: /Branch actions/ }),
   click("project-settings", "button", { name: /Project settings for/ }),
   click("usage-popover", "button", { name: /^Usage:/ }, (page) => page.waitForTimeout(600)),
-  click("settings-button-hover", "button", { name: "Settings" }),
+  {
+    name: "settings-button-hover",
+    query: MOCK,
+    keepMouse: true,
+    run: async (page) => { await pickChat(page, IDLE); await page.getByRole("button", { name: "Settings", exact: true }).last().hover(); await page.waitForTimeout(700); },
+  },
   {
     name: "header-more-menu",
     query: MOCK,
@@ -55,7 +69,7 @@ export const MENU_STEPS = [
     query: MOCK,
     run: async (page) => { await pickChat(page, IDLE); await page.locator("header").getByText(IDLE).first().dblclick(); },
   },
-  click("dialog-commit", "button", { name: "Commit", exact: true }),
+  click("dialog-commit", "button", { name: /^Commit \d/ }, (page) => page.waitForTimeout(500)),
   {
     name: "machines-popover",
     query: MOCK,
@@ -92,7 +106,7 @@ export const MENU_STEPS = [
     name: "theme-picker-dialog",
     query: `${MOCK}&view=settings&section=appearance`,
     run: async (page) => {
-      await page.getByRole("button", { name: "Choose…" }).click();
+      await page.getByRole("button", { name: /^All \d+/ }).click();
       await page.waitForTimeout(900);
     },
   },

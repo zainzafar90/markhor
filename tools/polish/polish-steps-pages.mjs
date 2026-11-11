@@ -1,10 +1,15 @@
 import { MOCK } from "./polish-actions.mjs";
+import { FAKE_DESKTOP } from "./polish-fixtures.mjs";
 
 const SECTIONS = [
   "general", "appearance", "notifications", "voice", "browser", "shortcuts",
-  "desktop", "worktrees", "agents", "schedules", "servers", "about",
+  "worktrees", "agents", "schedules", "servers", "about",
 ];
 const nothing = async () => {};
+const toBottom = async (page) => {
+  await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; }));
+};
 
 export const PAGE_STEPS = [
   ...SECTIONS.map((id) => ({ name: `settings-${id}`, query: `${MOCK}&view=settings&section=${id}`, run: nothing })),
@@ -16,10 +21,20 @@ export const PAGE_STEPS = [
       await page.waitForTimeout(300);
     },
   },
-  { name: "settings-servers-bottom", query: `${MOCK}&view=settings&section=servers`, run: async (page) => { await page.waitForTimeout(800); await page.evaluate(() => document.querySelectorAll("*").forEach((e) => { e.scrollTop = e.scrollHeight; })); } },
-  { name: "settings-index", query: `${MOCK}&view=settings`, run: nothing },
+  { name: "settings-servers-bottom", query: `${MOCK}&view=settings&section=servers`, run: toBottom },
+  { name: "settings-devices-guest", query: `${MOCK}&view=settings&section=servers&devices=guest`, run: toBottom },
+  /* the desktop bridge is faked so the loaded rows show */
+  { name: "settings-desktop", query: `${MOCK}&view=settings&section=desktop`, init: FAKE_DESKTOP, run: nothing },
+  /* desktop always lists the nav; the bare index only exists at phone width */
+  {
+    name: "settings-index-phone",
+    query: `${MOCK}&view=settings`,
+    run: async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600); },
+  },
+  /* update status shows as a sidebar notice, not in About */
+  { name: "update-notice-available", query: `${MOCK}&update=available`, run: nothing },
+  { name: "update-notice-failed", query: `${MOCK}&update=failed`, run: nothing },
   { name: "settings-about-update-available", query: `${MOCK}&view=settings&section=about&update=available`, run: nothing },
-  { name: "settings-about-update-failed", query: `${MOCK}&view=settings&section=about&update=failed`, run: nothing },
   { name: "onboarding-mock", query: `${MOCK}&onboarding=1`, run: nothing },
   { name: "connect-to-markhor", query: "", run: nothing },
   { name: "view-usage", query: `${MOCK}&view=usage&env=mock-vps`, run: nothing },
