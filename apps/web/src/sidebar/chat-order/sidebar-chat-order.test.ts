@@ -4,7 +4,13 @@ import { test } from "node:test";
 import type { SidebarItem } from "../../conversations/sidebar-items.ts";
 import { parseProjectOrder } from "../sidebar-project-order.ts";
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { chatRuns, neighbourMap, rankedIds, withChatOrder } from "./sidebar-chat-order.ts";
+import {
+  chatRuns,
+  chatScopes,
+  neighbourMap,
+  rankedIds,
+  withChatOrder,
+} from "./sidebar-chat-order.ts";
 
 const row = (id: string, known = true) => ({ id, known }) as ChatRow;
 const member = (id: string): SidebarItem => ({ ...item(id), inGroup: true }) as SidebarItem;
@@ -53,8 +59,13 @@ test("runs break at headings, pending rows and skip agent children", () => {
   ]);
 
   assert.deepEqual(runs, [["a", "b"], ["c"]]);
-  assert.deepEqual(neighbourMap(runs).get("b"), { up: "a", down: null });
-  assert.deepEqual(neighbourMap(runs).get("c"), { up: null, down: null });
+  const scopes = new Map([
+    ["b", "s"],
+    ["c", "s"],
+  ]);
+
+  assert.deepEqual(neighbourMap(runs, scopes).get("b"), { up: "a", down: null, scope: "s" });
+  assert.deepEqual(neighbourMap(runs, scopes).get("c"), { up: null, down: null, scope: "s" });
 });
 
 test("group members get no move run", () => {
@@ -81,4 +92,30 @@ test("rankedIds lists server-ranked chats by rank and skips the rest", () => {
     "a",
   ]);
   assert.deepEqual(rankedIds([chat("a")]), []);
+});
+
+const inProject = (id: string, envKey: string, projectId: string | null): SidebarItem =>
+  ({
+    kind: "row",
+    key: id,
+    row: { ...row(id), envKey, projectId },
+    nested: false,
+  }) as SidebarItem;
+
+test("runs and neighbours never cross a project or server", () => {
+  const items = [
+    inProject("a", "e1", "p1"),
+    inProject("b", "e1", "p2"),
+    inProject("c", "e2", "p2"),
+    inProject("d", "e2", "p2"),
+    inProject("n", "e2", null),
+  ];
+  const runs = chatRuns(items);
+  const near = neighbourMap(runs, chatScopes(items));
+
+  assert.deepEqual(runs, [["a"], ["b"], ["c", "d"], ["n"]]);
+  assert.deepEqual(near.get("b")?.up, null);
+  assert.equal(near.get("c")?.down, "d");
+  assert.notEqual(near.get("b")?.scope, near.get("c")?.scope);
+  assert.notEqual(near.get("d")?.scope, near.get("n")?.scope);
 });

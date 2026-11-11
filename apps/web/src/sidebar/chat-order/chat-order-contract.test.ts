@@ -21,9 +21,10 @@ test("marks read an optional order and omit it when absent", () => {
 });
 
 test("a move change needs a place and uuid ids", () => {
-  const move = { mark: "move", target: A, place: "after", run: [A, B] };
+  const move = { mark: "move", target: A, place: "after" };
 
   assert.deepEqual(readMarkChange(move), move);
+  assert.deepEqual(readMarkChange({ ...move, target: B }), { ...move, target: B });
   assert.throws(() => readMarkChange({ ...move, place: "beside" }));
-  assert.throws(() => readMarkChange({ ...move, run: [A, "nope"] }));
+  assert.throws(() => readMarkChange({ ...move, target: "nope" }));
 });

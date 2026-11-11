@@ -18,6 +18,7 @@ import { assignProject, sectionOf } from "../sidebar/sidebar-sections.ts";
 import { useSectionActions, type SectionActions } from "../sidebar/use-section-actions.ts";
 import {
   chatRuns,
+  chatScopes,
   neighbourMap,
   rankedIds,
   withChatOrder,
@@ -103,7 +104,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   }, [groups, folds.folds, chatGroups, grouping, compare, now, sections, shelf, settleMs]);
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const runs = useMemo(() => chatRuns(items), [items]);
-  const chatMoves = useMemo(() => neighbourMap(runs), [runs]);
+  const chatMoves = useMemo(() => neighbourMap(runs, chatScopes(items)), [runs, items]);
   const showMoreProjects = useCallback(
     () => setLimit((current) => current + PROJECT_PAGE_LIMIT),
     [],
@@ -129,20 +130,25 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
 
   const moveChat = useCallback(
     (id: string, target: string, place: DropPlace) => {
-      const run = runs.find((ids) => ids.includes(id) && ids.includes(target));
+      const scope = chatMoves.get(id)?.scope;
       const home = index.chat(id);
 
-      if (run === undefined || home === null) {
+      /* other project or server: the server would refuse */
+      if (home === null || scope === undefined || scope !== chatMoves.get(target)?.scope) {
         return;
       }
 
-      void marker(home.envKey, id, { mark: "move", target, place, run }).then((saved) => {
+      const shown = chatIds.filter((chat) => chatMoves.get(chat)?.scope === scope);
+
+      void marker(home.envKey, id, { mark: "move", target, place }).then((saved) => {
         if (saved) {
-          announceChatMove(moveAnnouncement(home.summary.title ?? "chat", run, id, target, place));
+          announceChatMove(
+            moveAnnouncement(home.summary.title ?? "chat", shown, id, target, place),
+          );
         }
       });
     },
-    [runs, index, marker],
+    [chatMoves, chatIds, index, marker],
   );
 
   return {
