@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 
 import type { MarkhorApi } from "../api/markhor-api.ts";
-import { clearToken, storeToken } from "../auth/auth-token.ts";
+import { clearToken, readStoredToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
 import { useTokenState } from "../auth/use-token-state.ts";
 import { resetKeys, staleKeys } from "../environments/env-invalidation.ts";
@@ -35,6 +35,26 @@ const browserClock = {
 };
 
 /* current first; mock extras stand in for paired */
+type TokenSetter = ReturnType<typeof useTokenState>[1];
+
+/* a newer token saved by another window stays */
+async function dropRefusedToken(setToken: TokenSetter): Promise<void> {
+  try {
+    if (!(await clearToken(readStoredToken()))) {
+      return;
+    }
+  } catch (error) {
+    setToken({ kind: "missing", reason: String(error) });
+    return;
+  }
+
+  void forgetPushDevice();
+  setToken({
+    kind: "missing",
+    reason: "The server did not accept the token. Paste a new one.",
+  });
+}
+
 export function SessionHost(props: {
   current: EnvironmentSpec;
   extras: readonly EnvironmentSpec[];
@@ -108,14 +128,7 @@ export function SessionHost(props: {
             return;
           }
 
-          void clearToken().catch((error) => {
-            setToken({ kind: "missing", reason: String(error) });
-          });
-          void forgetPushDevice();
-          setToken({
-            kind: "missing",
-            reason: "The server did not accept the token. Paste a new one.",
-          });
+          void dropRefusedToken(setToken);
         },
       });
     },
