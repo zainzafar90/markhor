@@ -3,18 +3,18 @@
   flex: none;
   flex-direction: column;
   gap: var(--space-1);
-  width: 44px;
-  padding: var(--space-1);
+  width: 42px;
+  padding: var(--space-2) var(--space-1);
   overflow-y: auto;
-  border-right: var(--hairline) solid var(--border);
+  background: var(--bg-subtle);
 }
 
 .model-pop-tab {
   position: relative;
   display: grid;
   flex: none;
-  width: 35px;
-  height: 35px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   place-items: center;
   border: 0;
@@ -35,7 +35,8 @@
 }
 
 .model-pop-tab[aria-pressed="true"] {
-  background: var(--bg-active);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 var(--hairline) var(--border);
   filter: none;
   opacity: 1;
 }

@@ -12,13 +12,12 @@ export function ThemeSwatch(props: { theme: Theme }): ReactElement {
   const { colors } = props.theme;
 
   return (
-    <span
-      className="theme-swatch"
-      aria-hidden="true"
-      style={{
-        background: `linear-gradient(135deg, ${colors.bg} 50%, ${colors["accent-tint"]} 50%)`,
-      }}
-    />
+    <span className="theme-swatch" aria-hidden="true" style={{ background: colors.bg }}>
+      <span className="theme-swatch-text" style={{ color: colors.text }}>
+        Aa
+      </span>
+      <span className="theme-swatch-dot" style={{ background: colors["accent-tint"] }} />
+    </span>
   );
 }
 

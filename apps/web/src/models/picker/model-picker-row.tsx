@@ -47,7 +47,11 @@ function RowBody(props: { row: PickerRow }): ReactElement {
     <>
       <span className="model-pop-name">{row.label}</span>
       {row.hint !== null && <span className="model-pop-hint">{row.hint}</span>}
-      {row.star !== null && <StarButton star={row.star} />}
+      {row.star === null ? (
+        <span className="model-pop-star-slot" />
+      ) : (
+        <StarButton star={row.star} />
+      )}
       <span className="model-pop-check" aria-hidden="true">
         {row.current && <CheckIcon size={14} />}
       </span>

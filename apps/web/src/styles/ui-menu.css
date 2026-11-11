@@ -2,10 +2,12 @@
   position: fixed;
   inset: auto;
   z-index: 50;
-  min-width: 168px;
+  --menu-radius: calc(var(--radius-lg) - var(--space-1));
+
+  min-width: 180px;
   max-height: min(360px, 70dvh);
   margin: 0;
-  padding: 3px;
+  padding: var(--space-1);
   overflow-y: auto;
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -49,10 +51,10 @@
   justify-content: space-between;
   gap: var(--space-4);
   width: 100%;
-  height: 28px;
-  padding: 0 var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--menu-radius, var(--radius-xs));
   background: transparent;
   color: var(--text);
   font-size: var(--text-sm);
@@ -80,7 +82,7 @@
 }
 
 .menu-hint {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 

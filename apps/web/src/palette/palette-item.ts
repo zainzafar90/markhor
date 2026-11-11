@@ -1,6 +1,7 @@
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import type { SettingsSectionId } from "../settings/page/settings-sections.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
+import type { Theme } from "../theme/theme-roles.ts";
 
 export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files" | "bookmarks";
 
@@ -41,7 +42,7 @@ export type PaletteTarget =
   | { kind: "chat"; envKey: string; conversationId: string }
   | { kind: "project"; envKey: string; projectId: string; worktree?: boolean }
   | { kind: "setting"; section: SettingsSectionId; anchor: string }
-  | { kind: "theme"; choice: ThemeChoice }
+  | { kind: "theme"; choice: ThemeChoice; swatch?: Theme }
   | { kind: "hit"; envKey: string; hit: SearchHit }
   | { kind: "file"; envKey: string; conversationId: string; path: string }
   | { kind: "script"; envKey: string; conversationId: string; name: string };

@@ -2,6 +2,7 @@ import { useEffect, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { HighlightedText } from "../search/highlighted-text.ts";
+import { ThemeSwatch } from "../theme/theme-list.tsx";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
 type PaletteListProps = {
@@ -37,6 +38,9 @@ function Row(props: {
       onMouseMove={props.onActive}
       onClick={props.onPick}
     >
+      {item.target.kind === "theme" && item.target.swatch && (
+        <ThemeSwatch theme={item.target.swatch} />
+      )}
       <span className="palette-label">
         <HighlightedText text={item.label} query={props.query} />
       </span>
