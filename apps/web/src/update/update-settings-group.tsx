@@ -7,6 +7,7 @@ import { useEnvironments } from "../environments/environments-context.tsx";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { versionNote } from "./update-notice-model.ts";
 import { updateKey, updateQuery } from "./update-queries.ts";
+import "./update-notice.css";
 
 function monoVersion(text: string): ReactNode {
   const match = /^(v?\d[\w.-]*)(.*)$/.exec(text);
@@ -17,6 +18,21 @@ function monoVersion(text: string): ReactNode {
     <>
       <span className="settings-mono">{match[1]}</span>
       {match[2]}
+    </>
+  );
+}
+
+function versionContent(text: string, available: boolean): ReactNode {
+  const [current, latest] = text.split(" · ");
+
+  if (!available || latest === undefined) {
+    return monoVersion(text);
+  }
+
+  return (
+    <>
+      {monoVersion(current ?? "")} · <span className="update-dot" aria-hidden="true" />
+      {monoVersion(latest)}
     </>
   );
 }
@@ -49,7 +65,10 @@ function ServerVersionRow(props: { session: AppSession }): ReactElement {
     <>
       <SettingsRow
         title={`Markhor on ${session.environment.label}`}
-        note={monoVersion(versionNote(query.data, query.isError))}
+        note={versionContent(
+          versionNote(query.data, query.isError),
+          query.data?.release.kind === "available",
+        )}
       >
         {checkable && (
           <button

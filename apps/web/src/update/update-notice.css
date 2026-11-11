@@ -102,3 +102,13 @@
 .update-notice .copy-button:hover {
   color: var(--text);
 }
+
+.update-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  vertical-align: middle;
+}

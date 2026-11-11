@@ -23,7 +23,7 @@ export function ConversationRowSignal(props: { signal: RowSignal }): ReactElemen
     }
     case "note": {
       return (
-        <span className={signal.tone === "danger" ? "row-word row-word-danger" : "row-word"}>
+        <span className={signal.tone === "danger" ? "row-word row-note row-word-danger" : "row-word row-note"}>
           {signal.label}
         </span>
       );
