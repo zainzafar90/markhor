@@ -63,6 +63,7 @@ impl ChatCtx {
                     .staged
                     .get(&id.to_string())
                     .cloned()
+                    .map(StoredFile::cleaned)
                     .unwrap_or_else(|| StoredFile::unnamed(id.to_string()))
             })
             .collect()
