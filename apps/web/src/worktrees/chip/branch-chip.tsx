@@ -4,6 +4,7 @@ import { useAppSession } from "../../app/app-context.tsx";
 import { BranchIcon } from "../../art/icon.tsx";
 import type { GitStatusReply } from "../../contract/git/git-status-contract.ts";
 import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
+import { withMenuIcons } from "../../art/menu-icons.tsx";
 import { Menu } from "../../ui/menu.tsx";
 import { settingsView, useMainView } from "../../shell/use-main-view.ts";
 import { copyText } from "../../ui/browser-copy.ts";
@@ -90,7 +91,7 @@ export function BranchChip(props: {
       {open && (
         <Menu
           label="Branch actions"
-          items={items}
+          items={withMenuIcons(items)}
           anchor={anchor}
           onClose={(refocus) => {
             setOpen(false);

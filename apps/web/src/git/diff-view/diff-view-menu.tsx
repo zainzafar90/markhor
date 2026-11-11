@@ -36,7 +36,7 @@ export function DiffViewMenu(props: { hasTests: boolean }): ReactElement {
       <button
         ref={anchor}
         type="button"
-        className="button small quiet diff-view-trigger"
+        className="button diff-view-trigger"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

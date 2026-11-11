@@ -14,7 +14,7 @@
 
 .header-action-list {
   position: absolute;
-  top: calc(100% + var(--space-2));
+  top: calc(100% + 8px);
   right: 0;
   z-index: 30;
   display: flex;
@@ -41,6 +41,12 @@
   padding: 0 var(--space-2);
   color: var(--text);
   white-space: nowrap;
+}
+
+.header-action-list svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .header-action-list > .icon-button::after,

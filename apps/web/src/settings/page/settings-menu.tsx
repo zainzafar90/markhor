@@ -3,11 +3,20 @@ import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import { DotsIcon } from "../../art/icon.tsx";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 
+function triggerClass(props: { children?: ReactNode; matchIcons?: boolean }): string {
+  if (!props.children) {
+    return "icon-button small";
+  }
+
+  return props.matchIcons ? "tool-button tool-button-label" : "button small";
+}
+
 export function SettingsMenu(props: {
   label: string;
   items: readonly MenuItem[];
   children?: ReactNode;
   disabled?: boolean;
+  matchIcons?: boolean;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -17,7 +26,7 @@ export function SettingsMenu(props: {
       <button
         ref={anchor}
         type="button"
-        className={props.children ? "button small" : "icon-button small"}
+        className={triggerClass(props)}
         aria-label={props.children ? undefined : props.label}
         aria-haspopup="menu"
         aria-expanded={open}

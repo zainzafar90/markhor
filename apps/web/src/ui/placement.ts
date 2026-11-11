@@ -33,7 +33,7 @@ export function placeNear(
   viewport: Size,
   options: PlaceOptions,
 ): Placement {
-  const gap = options.gap ?? 4;
+  const gap = options.gap ?? 8;
   const margin = options.margin ?? 8;
   const below = anchor.top + anchor.height + gap;
   const above = anchor.top - gap - size.height;
