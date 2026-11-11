@@ -1,6 +1,6 @@
 .md-code {
   margin: var(--md-gap) 0;
-  border: var(--md-rule) solid var(--border);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--code-bg);
   overflow: hidden;
@@ -12,7 +12,6 @@
   gap: var(--space-2);
   height: var(--control-height-sm);
   padding: 0 var(--space-1) 0 var(--space-3);
-  border-bottom: var(--md-rule) solid var(--border);
   color: var(--text-faint);
   font-size: var(--text-xs);
 }
@@ -49,6 +48,18 @@
 .md-code-more:hover {
   background: var(--bg-hover);
   color: var(--text);
+}
+
+@media (hover: hover) {
+  /* opacity keeps their space reserved */
+  .md-code-toggle {
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease-standard);
+  }
+
+  .md-code:is(:hover, :focus-within) .md-code-toggle {
+    opacity: 1;
+  }
 }
 
 .code-icon {
