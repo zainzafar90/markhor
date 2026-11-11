@@ -5,6 +5,15 @@
   overflow-y: auto;
   overflow-anchor: none;
   scrollbar-gutter: stable;
+
+  /* soft fade under banner and chips */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--bg) 12px,
+    var(--bg) calc(100% - 20px),
+    transparent
+  );
 }
 
 .transcript:focus-visible {

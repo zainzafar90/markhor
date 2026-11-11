@@ -153,6 +153,7 @@
   flex: 1;
   justify-content: center;
   min-height: 0;
+  border-top: var(--hairline) solid var(--border);
   background: var(--bg);
 }
 

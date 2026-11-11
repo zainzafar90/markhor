@@ -32,7 +32,7 @@ const REPLY = [
   "- [ ] swap in the tree without moving the scroll",
   "",
   "| Stage | Thread | Budget | Cache key | Notes |",
-  "| :--- | :---: | ---: | :--- | :--- |",
+  "| :--- | :--- | ---: | :--- | :--- |",
   "| Parse | worker | 50 ms | `contentHash(text)` | newest text wins |",
   "| Render | main | 16 ms | `blockId` | older blocks never re-render |",
   "",

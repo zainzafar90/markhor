@@ -59,6 +59,10 @@ button.details-row-main {
   min-width: 0;
 }
 
+.details-row-label:only-child {
+  max-width: 100%;
+}
+
 .details-row-detail {
   flex: 0 4 auto;
   min-width: 0;

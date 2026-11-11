@@ -79,7 +79,9 @@
 
 .diff-file-bar {
   align-items: center;
+  gap: var(--space-2);
   min-height: 36px;
+  padding-right: var(--space-3);
   border-bottom: 0;
   background: var(--bg-hover);
 }
@@ -91,7 +93,12 @@
 .diff-file-open {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
+  padding: 0;
+}
+
+.diff-file-bar .diff-counts {
+  flex: none;
+  margin-left: var(--space-2);
 }
 
 .diff-file-action:hover,
