@@ -89,7 +89,7 @@ export function ScheduleTaskRow(props: {
     <li className="schedule-task">
       <div className="schedule-task-head">
         <h3 className="schedule-task-name">{task.name}</h3>
-        <span className="status-chip schedule-chip">
+        <span className="schedule-made">
           {task.created_by === "agent" ? "Made by an agent" : "Made by you"}
         </span>
         <StatusChip status={status} />

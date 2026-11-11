@@ -33,7 +33,9 @@ function TaskRows(props: { session: AppSession }): ReactElement {
           title={task.name}
           note={describeSchedule(task.schedule, task.time_zone)}
         >
-          <span className="settings-unit">{task.enabled ? "On" : "Paused"}</span>
+          <span className={task.enabled ? "badge badge-green" : "badge badge-dot"}>
+            {task.enabled ? "On" : "Paused"}
+          </span>
         </SettingsRow>
       ))}
     </SettingsGroup>
@@ -79,7 +81,7 @@ export function SchedulesSection(props: { scope: SettingsScope }): ReactElement 
         <SettingsRow title="Edit schedule" note="Add, pause or run tasks, and see their history.">
           <button
             type="button"
-            className="button small quiet"
+            className="button small"
             onClick={() => props.scope.showView({ kind: "schedule", envKey })}
           >
             Open schedule
