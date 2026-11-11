@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 
 import type { MarkhorApi } from "../api/markhor-api.ts";
-import { clearToken, readStoredToken, storeToken } from "../auth/auth-token.ts";
+import { storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
 import { useTokenState } from "../auth/use-token-state.ts";
 import { resetKeys, staleKeys } from "../environments/env-invalidation.ts";
@@ -17,7 +17,6 @@ import type { MockApi } from "../mock/mock-api.ts";
 import { chatTitle } from "../conversations/use-conversations.ts";
 import { notifyRun } from "../notifications/run-notifier.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
-import { forgetPushDevice } from "../push/push-device.ts";
 import { readPushRecord } from "../push/push-record.ts";
 import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
@@ -27,33 +26,13 @@ import { seedChatOpen } from "./chat-open-seed.ts";
 import { applyTodoEvent } from "../todo/use-todo-list.ts";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
+import { dropRefusedToken } from "./refused-token.ts";
 
 const browserClock = {
   now: () => Date.now(),
   setTimeout: (run: () => void, ms: number) => window.setTimeout(run, ms),
   clearTimeout: (handle: unknown) => window.clearTimeout(Number(handle)),
 };
-
-/* current first; mock extras stand in for paired */
-type TokenSetter = ReturnType<typeof useTokenState>[1];
-
-/* a newer token saved by another window stays */
-async function dropRefusedToken(setToken: TokenSetter): Promise<void> {
-  try {
-    if (!(await clearToken(readStoredToken()))) {
-      return;
-    }
-  } catch (error) {
-    setToken({ kind: "missing", reason: String(error) });
-    return;
-  }
-
-  void forgetPushDevice();
-  setToken({
-    kind: "missing",
-    reason: "The server did not accept the token. Paste a new one.",
-  });
-}
 
 export function SessionHost(props: {
   current: EnvironmentSpec;
@@ -79,7 +58,7 @@ export function SessionHost(props: {
       const key = spec.ref.key;
       const refreshSoFar = soFarRefresher(queryClient, key);
 
-      return createAppSession({
+      const session = createAppSession({
         environment: spec.ref,
         api: spec.api,
         snapshots: spec.snapshots,
@@ -128,9 +107,11 @@ export function SessionHost(props: {
             return;
           }
 
-          void dropRefusedToken(setToken);
+          void dropRefusedToken(setToken, session);
         },
       });
+
+      return session;
     },
     [queryClient, setToken],
   );

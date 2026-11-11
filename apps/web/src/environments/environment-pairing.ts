@@ -10,8 +10,8 @@ import {
 import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 import {
   blankHeldTokens,
-  resolvePairedToken,
   settlePairedTokens,
+  withHeldTokens,
 } from "./paired-token/paired-token-vault.ts";
 
 /* routes: extra addresses; last: the one that worked */
@@ -70,10 +70,12 @@ function readPairings(value: unknown): Pairing[] {
   return value.map((item, index) => readPairing(item, `pairings[${index}]`));
 }
 
-type StoredPairings = { kind: "ok"; pairings: Pairing[] } | { kind: "unreadable"; reason: string };
+export type StoredPairings =
+  | { kind: "ok"; pairings: Pairing[] }
+  | { kind: "unreadable"; reason: string };
 
 /* storage can throw or hold junk */
-export function loadPairings(storage: StorageGetter): StoredPairings {
+export function loadRawPairings(storage: StorageGetter): StoredPairings {
   if (inMobileApp()) {
     return { kind: "ok", pairings: [] };
   }
@@ -93,16 +95,19 @@ export function loadPairings(storage: StorageGetter): StoredPairings {
   const parsed = parseJsonText(readPairings, raw);
 
   return parsed.ok
-    ? {
-        kind: "ok",
-        pairings: parsed.value.map((p) => ({ ...p, token: resolvePairedToken(p.url, p.token) })),
-      }
+    ? { kind: "ok", pairings: parsed.value }
     : { kind: "unreadable", reason: parsed.error };
+}
+
+export function loadPairings(storage: StorageGetter): StoredPairings {
+  const stored = loadRawPairings(storage);
+
+  return stored.kind === "ok" ? { kind: "ok", pairings: withHeldTokens(stored.pairings) } : stored;
 }
 
 /* Mac: drop WebView copy after read-back */
 async function settleThenRewrite(storage: StorageGetter, pairings: readonly Pairing[]) {
-  if (!(await settlePairedTokens(pairings))) {
+  if (!(await settlePairedTokens(pairings, () => loadRawPairings(storage)))) {
     return;
   }
 

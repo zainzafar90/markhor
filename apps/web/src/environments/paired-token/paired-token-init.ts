@@ -1,4 +1,4 @@
-import { loadPairings, savePairings } from "../environment-pairing.ts";
+import { loadPairings, loadRawPairings, savePairings } from "../environment-pairing.ts";
 import {
   enablePairedVault,
   hydratePairedTokens,
@@ -9,17 +9,30 @@ type PairingStorage = Parameters<typeof loadPairings>[0];
 
 /* Mac only: move tokens at start */
 export async function initializePairedTokens(storage: PairingStorage): Promise<void> {
-  const stored = loadPairings(storage);
-
-  if (!enablePairedVault() || stored.kind !== "ok") {
+  if (!enablePairedVault()) {
     return;
   }
 
-  await hydratePairedTokens(stored.pairings);
+  const loaded = await reloadPairedTokens(storage);
 
-  const loaded = loadPairings(storage);
-
-  if (loaded.kind === "ok" && (await settlePairedTokens(loaded.pairings))) {
+  if (
+    loaded.kind === "ok" &&
+    (await settlePairedTokens(loaded.pairings, () => loadRawPairings(storage)))
+  ) {
     savePairings(storage, loaded.pairings);
   }
+}
+
+/* another window moved or replaced tokens */
+export async function reloadPairedTokens(
+  storage: PairingStorage,
+): Promise<ReturnType<typeof loadPairings>> {
+  const stored = loadRawPairings(storage);
+
+  if (stored.kind !== "ok") {
+    return stored;
+  }
+
+  await hydratePairedTokens(stored.pairings);
+  return loadPairings(storage);
 }
