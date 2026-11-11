@@ -49,7 +49,7 @@ export function PrFilterBar(props: {
         <button
           key={flag}
           type="button"
-          className="button small pr-filter-toggle"
+          className="button small quiet pr-filter-toggle"
           aria-pressed={filter[flag]}
           onClick={() => props.onChange({ ...filter, [flag]: !filter[flag] })}
         >
@@ -58,7 +58,7 @@ export function PrFilterBar(props: {
       ))}
       <button
         type="button"
-        className="button small pr-filter-toggle"
+        className="button small quiet pr-filter-toggle"
         aria-pressed={props.grouped}
         onClick={() => props.onGroupedChange(!props.grouped)}
       >
