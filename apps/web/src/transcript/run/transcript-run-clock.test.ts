@@ -119,3 +119,15 @@ test("a block with no stored times gives no timing", () => {
   assert.equal(runTiming(createRunClock(), "run-1", bare), null);
   assert.equal(runTiming(createRunClock(), "run-1", undefined), null);
 });
+
+test("reacts once to a live run end, never to replay", () => {
+  const clock = createRunClock();
+
+  clock.track(event("r1", "2026-01-01T00:00:00Z", started));
+  assert.equal(clock.reaction("r1"), null);
+  clock.track(event("r1", "2026-01-01T00:00:05Z", ended));
+  assert.equal(clock.reaction("r1"), "done");
+  clock.reacted("r1");
+  assert.equal(clock.reaction("r1"), null);
+  assert.equal(clock.reaction("old"), null);
+});

@@ -46,6 +46,17 @@ export const CHAT_STEPS = [
     keepMouse: true,
   },
   { name: "chat-working", query: MOCK, run: (page) => pickChat(page, BUSY) },
+  {
+    name: "chat-working-phone",
+    query: MOCK,
+    run: async (page) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(500);
+      await page.getByRole("button", { name: "Open conversations" }).first().click();
+      await page.waitForTimeout(400);
+      await pickChat(page, BUSY);
+    },
+  },
   ...["Details", "Terminal", "Diff", "Preview", "Files"].map(panelStep),
   {
     name: "chat-panel-preview-loaded",

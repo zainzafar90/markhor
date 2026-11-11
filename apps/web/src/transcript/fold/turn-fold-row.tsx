@@ -1,6 +1,7 @@
 import { Suspense, type ReactElement } from "react";
 
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
+import { RunEndMark } from "../activity/run-end-mark.tsx";
 import { ReadAloudButton } from "../store/block-row-lazy.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
@@ -41,6 +42,7 @@ export function TurnFoldRow(props: {
       >
         <span className="turn-fold-label">{worked}</span>
         <span className="tool-chevron" aria-hidden="true" />
+        <RunEndMark store={props.store} runId={fold.runId} />
       </button>
       {!props.open && <StepThumbs paths={images} />}
     </div>
