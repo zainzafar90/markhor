@@ -110,8 +110,8 @@
 .pr-toolbar .input,
 .pr-filter .input,
 .pr-filter .select-field {
-  border-color: transparent;
-  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  background: var(--bg-raised);
 }
 
 .pr-toolbar .input,
