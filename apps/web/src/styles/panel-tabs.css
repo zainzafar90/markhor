@@ -62,17 +62,6 @@
   background: var(--bg-active, var(--bg-hover));
 }
 
-.panel-tab[aria-selected="true"]::after {
-  position: absolute;
-  right: 9px;
-  bottom: -5px;
-  left: 9px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--text);
-  content: "";
-}
-
 .panel-tab:focus-visible {
   outline: none;
 }
