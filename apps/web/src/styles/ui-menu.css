@@ -168,3 +168,13 @@
     opacity: 1;
   }
 }
+
+/* descriptive hints share one left edge */
+.menu[aria-label="Permissions"] .menu-item-label {
+  flex: 0 0 9.5em;
+}
+
+.menu[aria-label="Permissions"] .menu-hint {
+  flex: 1 1 auto;
+  text-align: left;
+}
