@@ -5,8 +5,7 @@ use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::acp::stored_acp_agent;
+use crate::command::receipt::parse_uuid;
 use crate::conversation::base_fetch;
 use crate::conversation::create::{Stored, reply};
 use crate::conversation::settings::{parse_subagents, requested_subagents};
@@ -117,16 +116,16 @@ pub fn replay(
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
 
-    let created_harness = parse_harness(&created_harness)?;
+    let created = AgentKey::from_columns(&created_harness, created_acp, None)?;
 
     let same = existing.request_title == body.title
         && existing.request_cwd == body.cwd
-        && created_harness == body.harness.unwrap_or(harness)
-        && acp_matches(stored_acp_agent(created_acp)?, body)
+        && created.harness == body.harness.unwrap_or(harness)
+        && acp_matches(created.acp_agent, body)
         && existing.stored.project_id == body.project_id
         && body.mode.is_none_or(|mode| existing.mode == mode)
         && crate::conversation::worktree_branch::matches_original(conn, body)?
-        && existing.created_subagents == requested_subagents(body.subagents, created_harness);
+        && existing.created_subagents == requested_subagents(body.subagents, created.harness);
 
     if !same {
         return Err(OpError::rejected(

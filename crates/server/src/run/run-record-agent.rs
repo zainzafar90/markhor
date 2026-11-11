@@ -3,8 +3,7 @@ use markhor_contract::harness::Harness;
 use markhor_contract::ids::RunId;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::command::receipt::parse_harness;
-use crate::conversation::acp::stored_acp_agent;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 
 /* none: a run with no dispatch row */
@@ -22,6 +21,10 @@ pub fn run_agent(
         )
         .optional()?;
 
-    row.map(|(harness, acp)| Ok((parse_harness(&harness)?, stored_acp_agent(acp)?)))
-        .transpose()
+    row.map(|(harness, acp)| {
+        let agent = AgentKey::from_columns(&harness, acp, None)?;
+
+        Ok((agent.harness, agent.acp_agent))
+    })
+    .transpose()
 }

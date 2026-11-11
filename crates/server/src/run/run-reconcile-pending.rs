@@ -4,8 +4,8 @@ use markhor_contract::reconcile::ReconcileRequest;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::account::spawn::config_dir;
-use crate::account::store::stored_account;
-use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::command::receipt::parse_uuid;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::run::recovery::claimed_scope;
@@ -120,7 +120,8 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
         return Ok(Loaded::SessionUnknown);
     };
 
-    let config_dir = config_dir(conn, stored_account(account)?)?;
+    let agent = AgentKey::from_columns(&harness, None, account)?;
+    let config_dir = config_dir(conn, agent.account)?;
 
     /* missing folder reads as no history, falsely never-started */
     if config_dir.as_ref().is_some_and(|dir| !dir.is_dir()) {
@@ -129,7 +130,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
 
     Ok(Loaded::Ready(Box::new(PendingReconcile {
         scope: *scope,
-        harness: parse_harness(&harness)?,
+        harness: agent.harness,
         request: ReconcileRequest {
             run_id: scope.run_id,
             native_session_id: NativeSessionId(session),

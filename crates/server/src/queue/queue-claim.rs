@@ -9,13 +9,12 @@ use markhor_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::account::spawn::config_dir;
-use crate::account::store::stored_account;
-use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::acp::stored_acp_agent;
+use crate::command::receipt::parse_uuid;
 use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
 use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
 use crate::conversation::settings_options::parse_options;
+use crate::handoff::key::AgentKey;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::queue::claim_session::{UNBOUNDED_FORK, is_unbounded, session_for, unspent_id};
@@ -117,9 +116,9 @@ pub fn claim_next(
         return Ok(None);
     };
 
-    let harness_kind = parse_harness(&harness)?;
+    let agent = AgentKey::from_columns(&harness, acp_agent.clone(), account.clone())?;
 
-    if held.contains(&harness_kind) {
+    if held.contains(&agent.harness) {
         return Ok(None);
     }
 
@@ -128,13 +127,13 @@ pub fn claim_next(
         ..parse_controls(controls)?
     };
 
-    let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
+    let refusal = scheduled_over_cap(conn, &command_id, agent.harness, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
 
     let generated = unspent_id(conn, conversation_id, generated, reported.as_ref())?;
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
     let refusal = refusal.or_else(|| is_unbounded(cut.as_ref()).then_some(UNBOUNDED_FORK));
-    let config_dir = config_dir(conn, stored_account(account.clone())?)?;
+    let config_dir = config_dir(conn, agent.account)?;
 
     let claimed = conn.execute(
         "UPDATE command_states SET status = 'dispatching', run_id = ?2
@@ -167,7 +166,7 @@ pub fn claim_next(
         conversation_id,
         command_id: CommandId(parse_uuid(&command_id)?),
         run_id,
-        harness: harness_kind,
+        harness: agent.harness,
         text,
         model: (model != DEFAULT_MODEL).then_some(model),
         cwd,
@@ -176,7 +175,7 @@ pub fn claim_next(
         subagents: parse_subagents(&subagents)?,
         controls,
         cut,
-        acp_agent: stored_acp_agent(acp_agent)?,
+        acp_agent: agent.acp_agent,
         config_dir,
         switching,
         parent: parent

@@ -4,8 +4,7 @@ use markhor_contract::ids::AccountId;
 use markhor_contract::usage_limits::{ObservedLimits, UsageLimits};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::account::store::stored_account;
-use crate::command::receipt::parse_harness;
+use crate::handoff::key::AgentKey;
 use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
@@ -82,9 +81,9 @@ pub fn record_run_limits(
         params![scope.conversation_id.to_string()],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
-    let whose = (parse_harness(&harness)?, stored_account(account)?);
+    let agent = AgentKey::from_columns(&harness, None, account)?;
 
-    record_limits(conn, scope.meta, whose, observed).map(|_| ())
+    record_limits(conn, scope.meta, (agent.harness, agent.account), observed).map(|_| ())
 }
 
 /* Default reading is per agent; accounts per account */

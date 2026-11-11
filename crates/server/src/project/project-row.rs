@@ -4,9 +4,8 @@ use markhor_contract::project::{Project, ProjectFacts, ReferenceDir};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
-use crate::account::store::stored_account;
-use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::acp::stored_acp_agent;
+use crate::command::receipt::parse_uuid;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 
 pub const PROJECT_COLUMNS: &str =
@@ -48,15 +47,16 @@ pub struct StoredRow {
 /* references read in the same connection */
 pub fn hydrate(conn: &Connection, row: StoredRow) -> Result<Project, OpError> {
     let project_id = ProjectId(parse_uuid(&row.id)?);
+    let agent = AgentKey::from_columns(&row.harness, row.acp_agent, row.account)?;
 
     Ok(Project {
         project_id,
         references: load_references(conn, project_id)?,
         name: row.name,
         path: row.path,
-        default_harness: parse_harness(&row.harness)?,
-        default_acp_agent: stored_acp_agent(row.acp_agent)?,
-        default_account_id: stored_account(row.account)?,
+        default_harness: agent.harness,
+        default_acp_agent: agent.acp_agent,
+        default_account_id: agent.account,
         created_at: row.created_at,
         last_active_at: row.last_active_at,
     })

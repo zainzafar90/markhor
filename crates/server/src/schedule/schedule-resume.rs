@@ -6,9 +6,9 @@ use markhor_contract::schedule_task::{ArmedResume, ResumeAtReset, ResumeOffer, S
 use markhor_contract::usage_limits::rfc3339_from_unix;
 use rusqlite::{Connection, OptionalExtension};
 
-use crate::account::store::stored_account;
 use crate::adapter_select::Adapters;
-use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::command::receipt::parse_uuid;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 use crate::schedule::resume_arm::resume_in;
 use crate::schedule::task_row::{TaskRow, open_resume};
@@ -62,8 +62,8 @@ fn reset_time(conn: &Connection, chat: ConversationId, now: i64) -> Result<Optio
         )
         .optional()?
         .ok_or_else(|| OpError::not_found("chat not found"))?;
-    let whose = (parse_harness(&harness)?, stored_account(account)?);
-    let Some(limits) = stored_limits(conn, whose)? else {
+    let agent = AgentKey::from_columns(&harness, None, account)?;
+    let Some(limits) = stored_limits(conn, (agent.harness, agent.account))? else {
         return Ok(None);
     };
 
