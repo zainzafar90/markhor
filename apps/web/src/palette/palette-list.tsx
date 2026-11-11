@@ -1,8 +1,10 @@
 import { useEffect, type ReactElement } from "react";
 
-import { CaretIcon } from "../art/icon.tsx";
+import { CaretIcon, CheckIcon } from "../art/icon.tsx";
 import { HighlightedText } from "../search/highlighted-text.ts";
 import { ThemeSwatch } from "../theme/theme-list.tsx";
+import { serializeThemeChoice, type ThemeChoice } from "../theme/theme-choice.ts";
+import { useThemeState } from "../theme/use-theme-choice.ts";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
 type PaletteListProps = {
@@ -14,6 +16,16 @@ type PaletteListProps = {
   onActive(index: number): void;
   onPick(item: PaletteItem): void;
 };
+
+function CurrentMark(props: { choice: ThemeChoice }): ReactElement | null {
+  const { choice } = useThemeState();
+
+  return serializeThemeChoice(choice) === serializeThemeChoice(props.choice) ? (
+    <span className="palette-more" aria-label="Current theme">
+      <CheckIcon size={14} />
+    </span>
+  ) : null;
+}
 
 function Row(props: {
   item: PaletteItem;
@@ -45,6 +57,7 @@ function Row(props: {
         <HighlightedText text={item.label} query={props.query} />
       </span>
       {item.detail !== "" && <span className="palette-detail">{item.detail}</span>}
+      {item.target.kind === "theme" && <CurrentMark choice={item.target.choice} />}
       {opens && (
         <span className="palette-more" aria-hidden="true">
           <CaretIcon size={11} />
