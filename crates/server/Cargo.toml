@@ -4,6 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Markhor server core: durable intake, journal, dispatcher, HTTP and SSE"
 
 [[bin]]
