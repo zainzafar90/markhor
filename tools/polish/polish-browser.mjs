@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { ORIGIN } from "./polish-server.mjs";
 
-/* default light and dark: the app's own choices, not the OS scheme */
+/* the app's own light and dark */
 export const THEMES = { dark: "named:markhor", light: "light" };
 
 function npxCandidates() {
@@ -28,7 +28,7 @@ function loadPlaywright() {
   throw new Error("playwright not found: run `npx -y playwright@1.65 --version` or set PLAYWRIGHT_DIR");
 }
 
-/* any installed headless shell works when the pinned build is missing */
+/* falls back to any installed headless shell */
 function shellPath() {
   const cache = join(homedir(), "Library", "Caches", "ms-playwright");
   const dirs = existsSync(cache) ? readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell")) : [];

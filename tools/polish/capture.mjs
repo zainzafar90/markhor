@@ -16,7 +16,7 @@ const STEPS = [...CHAT_STEPS, ...MENU_STEPS, ...PAGE_STEPS].filter((step) => ONL
 const STEP_LIMIT_MS = 40_000;
 
 async function capture(browser, step, theme, out) {
-  /* own context per step: no stored panel or draft state leaks */
+  /* fresh context per step, no leaked state */
   const context = await themedContext(browser, theme);
   const page = await openPage(context, step.query);
 

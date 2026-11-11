@@ -2,7 +2,7 @@ import { MOCK, pickChat, headerMore, viaPalette } from "./polish-actions.mjs";
 
 const IDLE = "Model picker polish";
 
-/* each step opens one thing on the idle chat */
+/* one thing per step, idle chat */
 const click = (name, role, label, extra = async () => {}) => ({
   name,
   query: MOCK,
