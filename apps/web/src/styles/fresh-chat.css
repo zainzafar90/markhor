@@ -1,4 +1,9 @@
 .composer-dock {
+  --fresh-mark-size: 44px;
+  --fresh-mark-tilt: -6deg;
+  --fresh-mark-enter: 200ms;
+  --fresh-mark-nod: 150ms;
+
   display: flex;
   flex: none;
   flex-direction: column;
@@ -12,6 +17,23 @@
 
 .main:has(.composer-dock[data-fresh]) .transcript-frame {
   display: none;
+}
+
+.fresh-mark {
+  flex: none;
+  width: var(--fresh-mark-size);
+  height: var(--fresh-mark-size);
+  align-self: center;
+  margin-bottom: var(--space-3);
+  color: var(--accent-tint);
+  animation: fresh-mark-in var(--fresh-mark-enter) var(--ease-pane) both;
+}
+
+@keyframes fresh-mark-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .fresh-headline {
@@ -70,7 +92,17 @@
   outline-offset: 2px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .fresh-mark {
+    animation: none;
+  }
+}
+
 @media (max-width: 640px) {
+  .composer-dock {
+    --fresh-mark-size: 36px;
+  }
+
   .fresh-row {
     padding-inline: calc(var(--space-3) + var(--hairline));
   }
