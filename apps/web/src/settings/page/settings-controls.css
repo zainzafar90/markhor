@@ -67,6 +67,10 @@
   font-size: var(--settings-note-size);
 }
 
+.settings-input::placeholder {
+  font-family: var(--font-sans);
+}
+
 .settings-input:focus-visible,
 .settings-area:focus-visible {
   border-color: var(--focus);
@@ -99,7 +103,7 @@
   height: 21px;
   box-sizing: border-box;
   padding: 0;
-  border: var(--hairline) solid var(--tone-gray);
+  border: var(--hairline) solid light-dark(var(--text-faint), var(--tone-gray));
   border-radius: var(--radius-pill);
   background: var(--bg-active);
   cursor: pointer;
@@ -113,7 +117,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: light-dark(var(--bg-raised), var(--text-muted));
+  background: light-dark(var(--text-faint), var(--text-muted));
   transition:
     transform var(--motion-quick) var(--ease-standard),
     background-color var(--motion-quick) var(--ease-standard);
@@ -149,17 +153,30 @@
 .settings-value {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   min-width: 5ch;
-  height: 28px;
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--settings-note-size);
   font-variant-numeric: tabular-nums;
-  justify-content: center;
+}
+
+.settings-value-plain {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--settings-row-size);
+}
+
+.settings-paths-list {
+  max-width: 280px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+  list-style: none;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .settings-select .control-trigger:hover,
@@ -191,4 +208,36 @@
 
 .settings-mono {
   font-family: var(--font-mono);
+}
+
+.keycaps {
+  display: inline-flex;
+  gap: var(--space-1);
+  vertical-align: middle;
+}
+
+.accelerator-button {
+  display: inline-flex;
+  align-items: center;
+  width: 180px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-faint);
+  font-size: var(--settings-row-size);
+  cursor: pointer;
+}
+
+.accelerator-button:hover {
+  border-color: var(--text-faint);
+}
+
+.accelerator-button .kbd {
+  min-width: 22px;
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+  text-align: center;
+  color: var(--text);
 }

@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { PlusIcon } from "../art/panel-icons.tsx";
 import {
   actionById,
   defaultCombo,
@@ -43,11 +44,12 @@ type ChipProps = {
 
 function SlotChip(props: ChipProps): ReactElement {
   const { recorder, label } = props;
+  const adding = props.combo === null && !recorder.recording && props.empty === "Add key";
 
   return (
     <button
       type="button"
-      className="shortcut-chip"
+      className={adding ? "shortcut-add" : "shortcut-chip"}
       aria-labelledby={label.id}
       aria-label={label.text}
       aria-pressed={recorder.recording}
@@ -55,6 +57,7 @@ function SlotChip(props: ChipProps): ReactElement {
       onKeyDown={recorder.onKeyDown}
       onBlur={recorder.cancel}
     >
+      {adding && <PlusIcon size={12} />}
       {chipText(recorder.recording, props.combo, props.empty, props.platform)}
     </button>
   );

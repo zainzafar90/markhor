@@ -52,7 +52,11 @@ function VoiceModeRows(): ReactElement {
   return (
     <SettingsGroup title="Voice mode">
       <PhoneSpeechRow />
-      <SettingsRow title="Read aloud" note={speechNote(shellSpeech() !== null)} />
+      <SettingsRow title="Read aloud" note={speechNote(shellSpeech() !== null)}>
+        <span className="settings-value settings-value-plain">
+          {shellSpeech() !== null ? "System voice" : "Browser voice"}
+        </span>
+      </SettingsRow>
       <SettingsRow
         title="Pause that ends your turn"
         note="How long you stay quiet before it sends."

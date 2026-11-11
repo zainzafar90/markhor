@@ -121,3 +121,18 @@
 .diff-path .muted {
   flex: none;
 }
+
+.diff-find-step {
+  display: inline-flex;
+}
+
+.diff-find-step .button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.diff-find-step .button + .button {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}

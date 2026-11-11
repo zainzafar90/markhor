@@ -11,6 +11,8 @@ export function SettingsTextField(props: {
   width?: number;
   numeric?: boolean;
   disabled?: boolean;
+  autoFocus?: boolean;
+  onDone?(): void;
   onCommit(value: string): void;
 }): ReactElement {
   const { value, onCommit } = props;
@@ -39,14 +41,19 @@ export function SettingsTextField(props: {
       value={text}
       placeholder={props.placeholder}
       disabled={props.disabled}
+      autoFocus={props.autoFocus}
       spellCheck={false}
       autoComplete="off"
       autoCapitalize="none"
       onChange={(event) => setText(event.target.value)}
-      onBlur={commit}
+      onBlur={() => {
+        commit();
+        props.onDone?.();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           commit();
+          props.onDone?.();
         }
       }}
     />

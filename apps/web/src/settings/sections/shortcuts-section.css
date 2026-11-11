@@ -26,9 +26,46 @@
 .settings-rows .shortcut-chip {
   min-width: 88px;
   height: 28px;
+  border-color: transparent;
   border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+}
+
+.settings-rows .shortcut-chip:hover {
+  background: var(--bg-hover);
+}
+
+.settings-rows .shortcut-chip[aria-pressed="true"] {
+  border-color: var(--focus);
+}
+
+.shortcut-add {
+  display: inline-flex;
+  grid-column: 3;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: var(--settings-row-size);
+  font-size: var(--settings-note-size);
+  cursor: pointer;
+}
+
+.shortcut-add:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.shortcut-add:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 1px;
 }
 
 .settings-rows .shortcut-reset,
@@ -40,12 +77,4 @@
 
 .settings-rows .shortcut-note {
   margin-top: calc(var(--space-1) * -1);
-}
-
-.shortcut-reset-all {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--settings-note-size);
 }
