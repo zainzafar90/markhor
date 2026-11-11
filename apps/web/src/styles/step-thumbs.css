@@ -20,8 +20,8 @@
   height: 100%;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
   background: transparent;
   cursor: zoom-in;
 }
@@ -58,7 +58,7 @@
 .tool-line > .step-thumbs {
   position: absolute;
   top: 50%;
-  right: calc(var(--space-2) * 2 + 8px);
+  right: calc(var(--space-2) * 2 + 6px);
   translate: 0 -50%;
 }
 

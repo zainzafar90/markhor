@@ -8,6 +8,7 @@ import {
   HammerIcon,
   PenIcon,
   PlanIcon,
+  StopSquareIcon,
   TerminalIcon,
   WrenchIcon,
 } from "../../art/kind-icons.tsx";
@@ -15,7 +16,11 @@ import type { ToolKind } from "../../contract/run/tool-facts-contract.ts";
 
 const SIZE = 16;
 
-export function ToolKindIcon(props: { kind: ToolKind }): ReactElement {
+export function ToolKindIcon(props: { kind: ToolKind; stops?: boolean }): ReactElement {
+  if (props.stops === true) {
+    return <StopSquareIcon size={SIZE} />;
+  }
+
   switch (props.kind) {
     case "read": {
       return <EyeIcon size={SIZE} />;

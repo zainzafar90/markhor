@@ -9,6 +9,13 @@ const panelStep = (tab) => ({
   query: MOCK,
   run: async (page) => { await pickChat(page, BUSY); await openPanel(page, tab); },
 });
+/* CALM hovers a row; park clear */
+const PARK = [1400, 330];
+const parked = (step) => ({
+  ...step,
+  keepMouse: true,
+  run: async (page) => { await step.run(page); await page.mouse.move(...PARK); },
+});
 const flagged = (name, text) => ({ name, query: MOCK, run: (page) => newChatWith(page, text) });
 const finished = (name, text, after = async () => {}) => ({
   name,
@@ -75,22 +82,30 @@ export const CHAT_STEPS = [
   },
   flagged("chat-approval", "/approve"),
   flagged("chat-plan-approval", "/plan-approve"),
-  flagged("chat-question-choices", "/question"),
+  {
+    /* thought row sits in top fade */
+    ...flagged("chat-question-choices", "/question"),
+    run: async (page) => {
+      await newChatWith(page, "/question");
+      await page.locator(".transcript").evaluate((node) => { node.scrollTop -= 14; });
+      await page.waitForTimeout(300);
+    },
+  },
   flagged("chat-question-text", "/question-text"),
   finished("chat-todo", "/todo-done"),
-  finished("chat-tools-turn", "/tool /mix", async (page) => {
+  parked(finished("chat-tools-turn", "/tool /mix", async (page) => {
     await page.locator(".turn-fold").first().scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-  }),
-  finished("chat-tools-group", "/tool /mix", async (page) => {
+  })),
+  parked(finished("chat-tools-group", "/tool /mix", async (page) => {
     await page.getByRole("button", { name: /^Worked for/ }).first().click();
     await page.waitForTimeout(800);
-  }),
-  finished("chat-tools", "/tool /mix", async (page) => {
+  })),
+  parked(finished("chat-tools", "/tool /mix", async (page) => {
     await page.getByRole("button", { name: /^Worked for/ }).first().click();
     await page.locator(".tool-group-head").first().click();
     await page.waitForTimeout(800);
-  }),
+  })),
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
   flagged("chat-usage-limit", "/usage-limit"),

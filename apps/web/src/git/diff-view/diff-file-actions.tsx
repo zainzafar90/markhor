@@ -61,7 +61,7 @@ export function OpenInEditorButton(props: { fileRef: FileRef }): ReactElement | 
   return (
     <button
       type="button"
-      className="diff-file-action"
+      className="diff-file-action diff-file-editor"
       title="Open in editor"
       onClick={() => links.openEditor(props.fileRef)}
     >

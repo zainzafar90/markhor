@@ -67,7 +67,7 @@ function Actions(props: { view: NoticeView; control: UpdateControl }): ReactElem
         {view.kind === "available" ? "Later" : "OK"}
       </button>
       {notesHref !== null && (
-        <a className="update-notice-link" href={notesHref} target="_blank" rel="noreferrer">
+        <a className="button small quiet" href={notesHref} target="_blank" rel="noreferrer">
           What's new
         </a>
       )}

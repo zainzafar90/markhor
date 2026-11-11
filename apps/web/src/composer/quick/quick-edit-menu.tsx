@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from "react";
 
+import { CloseIcon } from "../../art/icon.tsx";
 import { PlusGlyph } from "../../art/menu-icons.tsx";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 import { Tooltip } from "../../ui/tooltip.tsx";
@@ -12,7 +13,12 @@ function replyItem(text: string, pinned: boolean): MenuItem {
     label: pinned ? `Unpin ${text}` : `Pin ${text}`,
     icon: <QuickChipIcon text={text} />,
     run: () => togglePin(text),
-    toggle: { label: `Remove ${text}`, pressed: false, glyph: "×", run: () => removeReply(text) },
+    toggle: {
+      label: `Remove ${text}`,
+      pressed: false,
+      glyph: <CloseIcon size={12} />,
+      run: () => removeReply(text),
+    },
   };
 }
 

@@ -32,16 +32,6 @@
   font-size: var(--text-xs);
 }
 
-.update-notice-link {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  text-decoration: none;
-}
-
-.update-notice-link:hover {
-  color: var(--text);
-}
-
 .update-notice-actions {
   display: flex;
   flex-wrap: wrap;
