@@ -2,8 +2,12 @@
   font-size: var(--settings-row-size);
 }
 
+.settings-agents .agents-bar {
+  margin-bottom: var(--space-3);
+}
+
 .settings-agents .view-subtitle,
-.settings-agents .agents-name {
+.settings-agents .agent-group-title {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
@@ -13,83 +17,235 @@
   text-transform: none;
 }
 
-.settings-agents .agents-name {
-  font-weight: 500;
-}
-
-.settings-agents .agents-bar {
-  margin-bottom: var(--space-1);
-}
-
-.settings-agents .agents-list {
-  margin: 0 0 var(--space-6);
-  gap: 0;
-  border-top: var(--hairline) solid var(--border);
-}
-
-.settings-agents .agents-card {
-  padding: var(--space-3) 0;
-  border: 0;
-  border-bottom: var(--hairline) solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
-
-.settings-agents .agents-facts,
-.settings-agents .agents-install,
-.settings-agents .agents-host-line {
-  font-size: var(--settings-note-size);
-}
-
-.settings-agents .agents-facts dt,
-.settings-agents .status-chip,
-.settings-agents .accounts-rename-label {
-  font-family: var(--font-sans);
-  font-size: var(--settings-note-size);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.settings-agents .agents-facts dt {
-  color: var(--text-muted);
-}
-
 .settings-agents .accounts {
   margin-top: var(--space-8);
 }
 
-.settings-agents .button {
+.agent-panel {
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.agent-group-title {
+  margin: 0 var(--space-1) var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--settings-note-size);
+  font-weight: 500;
+}
+
+.agent-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.agent-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.agent-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--settings-row-size);
+  font-weight: 500;
+}
+
+.agent-version {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.agent-line {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  overflow-wrap: anywhere;
+}
+
+.agent-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.agent-logo svg {
+  width: 20px;
+  height: 20px;
+}
+
+.agent-logo-initial {
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.agent-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--settings-note-size);
+  font-weight: 500;
+}
+
+.agent-status svg {
+  width: 14px;
+  height: 14px;
+}
+
+.agent-status-ok {
+  color: var(--tone-green);
+}
+
+.agent-status-warn {
+  color: var(--tone-amber);
+}
+
+.agent-status-bad {
+  color: var(--tone-red);
+}
+
+.agent-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.agent-button,
+.agent-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--settings-note-size);
+  font-weight: 500;
+}
+
+.agent-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.agent-chevron {
+  display: grid;
+}
+
+.agent-chevron[data-open="true"] {
+  rotate: 180deg;
+}
+
+.agent-details {
+  margin: 0 var(--space-4) var(--space-4) calc(var(--space-4) * 2 + 36px);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.agent-fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 36px;
+  padding: 0 var(--space-3);
   font-size: var(--settings-note-size);
 }
 
-.settings-agents .agents-card-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2) 0;
-  align-items: center;
+.agent-fact + .agent-fact {
+  border-top: var(--hairline) solid var(--border);
 }
 
-.settings-agents .agents-card-split > * {
-  grid-column: 1 / -1;
-}
-
-.settings-agents .agents-card-split > .agents-card-head {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.settings-agents .agents-card-split > .agents-card-buttons {
-  grid-column: 2;
-  grid-row: 1;
-  justify-content: flex-end;
-  margin-left: var(--space-3);
-}
-
-.settings-agents .agents-card-split > .agents-card-buttons:not(:has(*)),
-.settings-agents .agents-card-split > .agents-card-more:not(:has(*)) {
-  display: none;
-}
-
-.settings-agents .agents-install {
+.agent-fact dt {
+  flex: none;
+  width: 96px;
   color: var(--text-faint);
+}
+
+.agent-fact dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.agent-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.agent-copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.agent-copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.agent-copy:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.agent-note {
+  margin: 0 var(--space-4) var(--space-3) calc(var(--space-4) * 2 + 36px);
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  overflow-wrap: anywhere;
+}
+
+.agent-note code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.agent-row > .agents-update,
+.agent-row > .agents-sign-in-terminal {
+  margin: 0 var(--space-4) var(--space-4) calc(var(--space-4) * 2 + 36px);
+}
+
+.agent-actions .button.primary,
+.agent-actions .button.primary:hover:not(:disabled),
+.agent-actions .button.primary:disabled {
+  border-color: var(--accent-tint);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }

@@ -8,6 +8,14 @@ const nothing = async () => {};
 
 export const PAGE_STEPS = [
   ...SECTIONS.map((id) => ({ name: `settings-${id}`, query: `${MOCK}&view=settings&section=${id}`, run: nothing })),
+  {
+    name: "settings-agents-details",
+    query: `${MOCK}&view=settings&section=agents`,
+    run: async (page) => {
+      await page.getByRole("button", { name: "Details", exact: true }).nth(1).click();
+      await page.waitForTimeout(300);
+    },
+  },
   { name: "settings-index", query: `${MOCK}&view=settings`, run: nothing },
   { name: "settings-about-update-available", query: `${MOCK}&view=settings&section=about&update=available`, run: nothing },
   { name: "settings-about-update-failed", query: `${MOCK}&view=settings&section=about&update=failed`, run: nothing },

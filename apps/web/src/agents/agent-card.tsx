@@ -1,48 +1,50 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
-import { HarnessMark } from "../harness/harness-mark.tsx";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
-import {
-  type TerminalAnswer,
-  accountLine,
-  installPlan,
-  loginPlan,
-  statusFacts,
-  versionLine,
-} from "./agent-card-model.ts";
+import { accountLine, type TerminalAnswer } from "./agent-card-model.ts";
 import { AgentActions } from "./agent-actions.tsx";
+import { AgentDetails } from "./agent-details.tsx";
+import { AgentRowShell } from "./agent-row-shell.tsx";
+import { rowStatus } from "./agent-status.tsx";
 import { AgentUpdatePanel } from "./agent-update-panel.tsx";
-import { useAgentUpdate } from "./use-agent-update.ts";
+import { LoginTerminalPanel } from "./login-terminal-panel.tsx";
+import { useAgentRow, type AgentRowState } from "./use-agent-row.ts";
 
-function Facts(props: { view: AgentCliView }): ReactElement {
-  const { view } = props;
-  const account = accountLine(view);
+function mutedLine(view: AgentCliView): string | null {
+  if (view.status === "not_installed") {
+    return view.fix ?? "Not installed";
+  }
+
+  return view.fix ?? accountLine(view);
+}
+
+function Below(props: {
+  view: AgentCliView;
+  row: AgentRowState;
+  open: boolean;
+  id: string;
+}): ReactElement {
+  const { row } = props;
+  const host = [row.signIn, row.install].find((plan) => plan.kind === "host");
 
   return (
-    <dl className="agents-facts">
-      <div>
-        <dt>Version</dt>
-        <dd className="tabular">{versionLine(view)}</dd>
-      </div>
-      {view.binary_path !== null && (
-        <div>
-          <dt>Binary</dt>
-          <dd className="agents-path">{view.binary_path}</dd>
-        </div>
+    <>
+      {props.open && <AgentDetails view={props.view} id={props.id} />}
+      {row.problem !== null && (
+        <p className="form-error agent-note" role="alert">
+          {row.problem}
+        </p>
       )}
-      {account !== null && (
-        <div>
-          <dt>Account</dt>
-          <dd>{account}</dd>
-        </div>
+      {host?.kind === "host" && (
+        <p className="agent-note agent-note-host">
+          {host.why} Run <code>{host.command}</code> on the host.
+        </p>
       )}
-      <div>
-        <dt>On this server</dt>
-        <dd>{view.enabled ? "Enabled" : "Not enabled (start the server with --harness)"}</dd>
-      </div>
-    </dl>
+      <LoginTerminalPanel login={row.signing} />
+      {row.control.update !== null && <AgentUpdatePanel update={row.control.update} />}
+    </>
   );
 }
 
@@ -54,38 +56,33 @@ export function AgentCard(props: {
   onShowTerminal(chatId: string): void;
 }): ReactElement {
   const { view } = props;
-  const control = useAgentUpdate(props.session, view);
-  const name = HARNESS_LABEL[view.harness];
-  const status = statusFacts(view);
+  const [open, setOpen] = useState(false);
+  const row = useAgentRow(
+    props.session,
+    view,
+    props.permission,
+    props.chatId,
+    props.onShowTerminal,
+  );
+  const detailsId = `agent-details-${view.harness}`;
 
   return (
-    <li className="agents-card agents-card-split" aria-label={name}>
-      <div className="agents-card-head">
-        <h3 className="agents-name">
-          <HarnessMark harness={view.harness} label="" size={14} />
-          {name}
-        </h3>
-        <span className={`status-chip agents-chip agents-chip-${status.tone}`}>{status.label}</span>
-      </div>
-      {view.fix !== null && <p className="agents-fix">{view.fix}</p>}
-      <details className="agents-more">
-        <summary>Details</summary>
-        <Facts view={view} />
-      </details>
-      {view.install_command !== null && (
-        <p className="agents-install">
-          Install: <code>{view.install_command}</code>
-        </p>
-      )}
-      <AgentActions
-        session={props.session}
-        view={view}
-        control={control}
-        signIn={loginPlan(view, props.permission)}
-        install={installPlan(view, props.permission, props.chatId)}
-        onShowTerminal={props.onShowTerminal}
-      />
-      {control.update !== null && <AgentUpdatePanel update={control.update} />}
-    </li>
+    <AgentRowShell
+      harness={view.harness}
+      name={HARNESS_LABEL[view.harness]}
+      version={view.version}
+      line={mutedLine(view)}
+      status={rowStatus(view)}
+      actions={
+        <AgentActions
+          session={props.session}
+          view={view}
+          row={row}
+          open={open}
+          onToggle={() => setOpen((was) => !was)}
+        />
+      }
+      below={<Below view={view} row={row} open={open} id={detailsId} />}
+    />
   );
 }
