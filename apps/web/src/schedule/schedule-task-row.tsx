@@ -56,6 +56,9 @@ function LastRun(props: {
   return (
     <>
       <ScheduleRunChip run={run} />
+      <span className="schedule-sep" aria-hidden="true">
+        ·
+      </span>
       <span className="tabular">{formatInstant(run.due_at, props.task.time_zone)}</span>
       {chat !== null && (
         <button type="button" className="button small quiet" onClick={() => props.onOpenChat(chat)}>

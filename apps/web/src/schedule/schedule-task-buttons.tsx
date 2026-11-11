@@ -41,12 +41,12 @@ export function ScheduleTaskButtons(props: {
       >
         {busy ? "Working…" : "Run now"}
       </button>
-      <button type="button" className="button small quiet" disabled={busy} onClick={props.onEdit}>
+      <button type="button" className="button small" disabled={busy} onClick={props.onEdit}>
         Edit
       </button>
       <button
         type="button"
-        className="button small quiet danger"
+        className="button small quiet schedule-delete"
         disabled={busy}
         onClick={props.onDelete}
       >
