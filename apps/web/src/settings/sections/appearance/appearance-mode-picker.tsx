@@ -5,7 +5,7 @@ import { parseThemeChoice, serializeThemeChoice } from "../../../theme/theme-cho
 import { revealTheme } from "../../../theme/theme-reveal.ts";
 import type { Theme, ThemeScheme } from "../../../theme/theme-roles.ts";
 import { themeStore } from "../../../theme/theme-store.ts";
-import { namedThemes } from "../../../theme/theme-named.ts";
+import { DARK_THEME, LIGHT_THEME } from "../../../theme/theme-builtins.ts";
 import { useNamedThemes } from "../../../theme/use-named-themes.ts";
 import { useThemeState } from "../../../theme/use-theme-choice.ts";
 import "./appearance-mode-picker.css";
@@ -18,24 +18,24 @@ const MODES: readonly { value: Mode; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-function schemeTheme(scheme: ThemeScheme): Theme | undefined {
-  return namedThemes().find((theme) => theme.scheme === scheme);
+function schemeTheme(scheme: ThemeScheme): Theme {
+  return scheme === "light" ? LIGHT_THEME : DARK_THEME;
 }
 
-function Pane(props: { theme: Theme | undefined }): ReactElement {
-  const colors = props.theme?.colors;
+function Pane(props: { theme: Theme }): ReactElement {
+  const colors = props.theme.colors;
 
   return (
     <span
       className="mode-pane"
-      style={{ background: colors?.["bg-sidebar"], color: colors?.["text-faint"] }}
+      style={{ background: colors["bg-sidebar"], color: colors["text-faint"] }}
     >
       <span className="mode-pane-bar" />
       <span
         className="mode-pane-card"
-        style={{ background: colors?.["bg-raised"], borderColor: colors?.border }}
+        style={{ background: colors["bg-raised"], borderColor: colors?.border }}
       />
-      <span className="mode-pane-accent" style={{ background: colors?.["accent-tint"] }} />
+      <span className="mode-pane-accent" style={{ background: colors["accent-tint"] }} />
     </span>
   );
 }
