@@ -159,6 +159,10 @@
   text-align: right;
 }
 
+.md-table .md-align-center {
+  text-align: center;
+}
+
 .md-omitted {
   margin: var(--md-gap) 0 var(--space-1);
   color: var(--text-muted);
