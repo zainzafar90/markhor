@@ -58,7 +58,7 @@ export function projectItems(envs: readonly EnvSnapshot[]): PaletteItem[] {
   );
 }
 
-type ThemeRow = { choice: ThemeChoice; label: string; detail: string };
+type ThemeRow = { choice: ThemeChoice; label: string; detail: string; swatch?: Theme };
 
 const BASE_CHOICES: readonly ThemeRow[] = [
   { choice: { kind: "system" }, label: "System", detail: "Follows the OS" },
@@ -73,6 +73,7 @@ export function themeItems(named: readonly Theme[]): PaletteItem[] {
       choice: { kind: "named", name: theme.name },
       label: theme.label,
       detail: theme.name.startsWith("custom-") ? "Imported" : theme.scheme,
+      swatch: theme,
     })),
   ];
 
@@ -81,7 +82,7 @@ export function themeItems(named: readonly Theme[]): PaletteItem[] {
       `theme:${serializeThemeChoice(row.choice)}`,
       row.label,
       [row.detail],
-      { kind: "theme", choice: row.choice },
+      { kind: "theme", choice: row.choice, swatch: row.swatch },
       { keywords: "theme" },
     ),
   );
