@@ -96,10 +96,14 @@
   gap: 6px;
   width: min(100%, 380px);
   padding: var(--space-6);
-  border: var(--hairline) solid var(--border-strong);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
-  box-shadow: var(--shadow-raised);
+}
+
+.token-card input:focus-visible {
+  border-color: var(--accent-tint);
+  outline: none;
 }
 
 .token-card h1 {
