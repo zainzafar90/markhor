@@ -127,13 +127,13 @@ input[type="checkbox"] {
   margin: 0;
   border-radius: var(--radius-xs);
   appearance: none;
-  background: var(--bg-active);
+  background: var(--border-strong);
   cursor: pointer;
   transition: background var(--motion-in) var(--ease-float);
 }
 
 input[type="checkbox"]:hover {
-  background: var(--border-strong);
+  background: var(--text-faint);
 }
 
 input[type="checkbox"]:checked {
