@@ -41,11 +41,10 @@ pub enum MarkChange {
     AutoResume {
         auto_resume: bool,
     },
-    /* run: shown chats, one project */
+    /* beside target, same project */
     Move {
         target: ConversationId,
         place: MovePlace,
-        run: Vec<ConversationId>,
     },
 }
 

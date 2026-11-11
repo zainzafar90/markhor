@@ -8,18 +8,23 @@ const ORDER_MIME = "application/x-markhor-chat-order";
 
 export type ChatMove = (target: string, place: DropPlace) => void;
 
+/* drag data unreadable before drop */
+let draggedScope: string | null = null;
+
 /* data attributes: no re-render, no shift */
-export function startChatMove(event: DragEvent<HTMLElement>, id: string): void {
+export function startChatMove(event: DragEvent<HTMLElement>, id: string, scope: string): void {
+  draggedScope = scope;
   event.dataTransfer.setData(ORDER_MIME, id);
   event.currentTarget.dataset.dragging = "true";
 }
 
 export function endChatMove(event: DragEvent<HTMLElement>): void {
+  draggedScope = null;
   delete event.currentTarget.dataset.dragging;
 }
 
-export function overChat(event: DragEvent<HTMLElement>): void {
-  if (event.dataTransfer.types.includes(ORDER_MIME)) {
+export function overChat(event: DragEvent<HTMLElement>, scope: string): void {
+  if (event.dataTransfer.types.includes(ORDER_MIME) && scope === draggedScope) {
     event.preventDefault();
     event.currentTarget.dataset.drop = placeOf(event);
   }
@@ -32,6 +37,7 @@ export function leaveChat(event: DragEvent<HTMLElement>): void {
 export function dropChat(
   event: DragEvent<HTMLElement>,
   target: string,
+  scope: string,
   move: (id: string, target: string, place: DropPlace) => void,
 ): void {
   const moved = event.dataTransfer.getData(ORDER_MIME);
@@ -39,7 +45,7 @@ export function dropChat(
 
   delete event.currentTarget.dataset.drop;
 
-  if (moved !== "") {
+  if (moved !== "" && scope === draggedScope) {
     event.preventDefault();
     move(moved, target, place);
   }

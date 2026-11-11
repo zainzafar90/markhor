@@ -37,19 +37,28 @@ export function rankedIds(
     .map((chat) => chat.id);
 }
 
-export type ChatNeighbours = { up: string | null; down: string | null };
+export type ChatNeighbours = { up: string | null; down: string | null; scope: string };
 
-/* consecutive known rows, no heading between */
+/* the server orders chats per environment and project */
+export function chatScope(row: { envKey: string; projectId: string | null }): string {
+  return `${row.envKey}\u0000${row.projectId ?? ""}`;
+}
+
+/* consecutive known rows, one scope */
 export function chatRuns(items: readonly SidebarItem[]): string[][] {
   const runs: string[][] = [];
   let open: string[] | null = null;
+  let openScope = "";
 
   for (const item of items) {
     if (item.kind !== "row") {
       open = null;
     } else if (item.row.known && !item.agentChild?.under && !item.inGroup) {
-      if (open === null) {
+      const scope = chatScope(item.row);
+
+      if (open === null || scope !== openScope) {
         open = [];
+        openScope = scope;
         runs.push(open);
       }
 
@@ -60,11 +69,32 @@ export function chatRuns(items: readonly SidebarItem[]): string[][] {
   return runs;
 }
 
-export function neighbourMap(runs: readonly string[][]): Map<string, ChatNeighbours> {
+export function chatScopes(items: readonly SidebarItem[]): Map<string, string> {
+  const scopes = new Map<string, string>();
+
+  for (const item of items) {
+    if (item.kind === "row") {
+      scopes.set(item.row.id, chatScope(item.row));
+    }
+  }
+
+  return scopes;
+}
+
+export function neighbourMap(
+  runs: readonly string[][],
+  scopes: ReadonlyMap<string, string>,
+): Map<string, ChatNeighbours> {
   const map = new Map<string, ChatNeighbours>();
 
   for (const run of runs) {
-    run.forEach((id, at) => map.set(id, { up: run[at - 1] ?? null, down: run[at + 1] ?? null }));
+    run.forEach((id, at) =>
+      map.set(id, {
+        up: run[at - 1] ?? null,
+        down: run[at + 1] ?? null,
+        scope: scopes.get(id) ?? "",
+      }),
+    );
   }
 
   return map;

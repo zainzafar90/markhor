@@ -35,8 +35,8 @@ pub fn mark_in(
     conversation_id: ConversationId,
     change: MarkChange,
 ) -> Result<MarksReply, OpError> {
-    if let MarkChange::Move { target, place, run } = change {
-        return move_in(tx, meta, conversation_id, target, place, &run);
+    if let MarkChange::Move { target, place } = change {
+        return move_in(tx, meta, conversation_id, target, place);
     }
 
     /* only pins and snoozes travel */

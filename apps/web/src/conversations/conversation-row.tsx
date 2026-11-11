@@ -48,7 +48,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
   const [mode, setMode] = useState<RowMode>("view");
   const returnFocus = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
-  const { onRename, onArchive } = props;
+  const { onRename, onArchive, near } = props;
   const hold = useLongPress(() => setMode("menu"));
 
   useEffect(() => {
@@ -102,14 +102,14 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         onDragStart={(event) => {
           writeChatDrag(event.dataTransfer, props.id, props.title);
 
-          if (props.near) {
-            startChatMove(event, props.id);
+          if (near) {
+            startChatMove(event, props.id, near.scope);
           }
         }}
         onDragEnd={endChatMove}
-        onDragOver={props.near ? overChat : undefined}
+        onDragOver={near ? (event) => overChat(event, near.scope) : undefined}
         onDragLeave={leaveChat}
-        onDrop={props.near ? (event) => dropChat(event, props.id, props.onMove) : undefined}
+        onDrop={near ? (event) => dropChat(event, props.id, near.scope, props.onMove) : undefined}
         onClick={(event) => {
           const toggle = props.onToggleSelect;
 
