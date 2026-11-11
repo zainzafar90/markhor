@@ -1,7 +1,7 @@
 @media (width >= 1024px) {
   .todo-panel {
     border-radius: var(--radius-card);
-    background: var(--bg-raised);
+    background: var(--bg-subtle);
   }
 
   .todo-panel .todo-title {
