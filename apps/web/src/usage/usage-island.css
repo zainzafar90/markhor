@@ -97,7 +97,7 @@
 
 .island-row {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr) 36px 52px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(56px, 1fr) 32px 44px;
   align-items: center;
   gap: var(--space-2);
   min-height: 32px;
