@@ -4,7 +4,7 @@ import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { MoreIcon } from "../ui/icons.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 
-/* IconButton cannot anchor a menu, so this owns the ref */
+/* menu needs the button ref */
 export function ServerMoreMenu(props: { label: string; items: readonly MenuItem[] }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
