@@ -38,7 +38,6 @@
 /* running group shows its newest call */
 .tool-group-latest {
   display: flow-root;
-  margin-left: var(--space-3);
 }
 
 /* each member is its own virtual row */
