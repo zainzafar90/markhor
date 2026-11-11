@@ -6,6 +6,9 @@ pub mod candidates;
 pub mod list;
 #[path = "import-owner.rs"]
 pub mod owner;
+#[cfg(test)]
+#[path = "import-owner-tests.rs"]
+mod owner_tests;
 #[path = "import-replay.rs"]
 pub mod replay;
 #[path = "import-session.rs"]
