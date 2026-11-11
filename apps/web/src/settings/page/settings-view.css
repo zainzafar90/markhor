@@ -266,7 +266,9 @@
     margin-left: 0;
   }
 
-  .settings-nav-restore {
+  .settings-nav-restore,
+  .settings-nav-restore.button {
     margin-left: 0;
+    padding-left: 0;
   }
 }
