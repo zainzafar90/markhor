@@ -76,6 +76,7 @@ pub fn rig_in(
             || request.path.ends_with("/commands")
             || request.path.ends_with("/settings")
             || request.path.ends_with("/archive")
+            || request.path.ends_with("/attachments")
             || request.path.starts_with("/v1/projects")
             || request.path.starts_with("/v1/models")
         {

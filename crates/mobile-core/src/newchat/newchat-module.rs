@@ -103,3 +103,7 @@ mod newchat_unsent_tests;
 #[cfg(test)]
 #[path = "newchat-write-tests.rs"]
 mod newchat_write_tests;
+
+#[cfg(test)]
+#[path = "newchat-claim-meta-tests.rs"]
+mod newchat_claim_meta_tests;
