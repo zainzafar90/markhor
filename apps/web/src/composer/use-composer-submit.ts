@@ -24,6 +24,7 @@ import { useDeclineBeforeSend } from "../approvals/use-decline-before-send.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import { checkQueue, waitingFor } from "./composer-submit-check.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
+import { recordSent } from "./quick/quick-store.ts";
 import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
@@ -138,6 +139,7 @@ export function useComposerSubmit(input: {
   }
 
   function finishSend(sent: Submitted): void {
+    recordSent(text);
     consumeSubmitted(
       { conversationId, draft, staging: session.staging, tray: { remove: dropComments } },
       sent,
