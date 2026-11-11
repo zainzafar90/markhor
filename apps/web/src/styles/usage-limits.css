@@ -80,33 +80,6 @@
 
 .usage-meter {
   grid-column: 1 / -1;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--bg-hover);
-}
-
-.usage-meter[data-unknown="true"] {
-  background: var(--bg-hover);
-}
-
-.usage-meter-fill {
-  display: block;
-  height: 100%;
-  background: var(--tone-green);
-  transition: inline-size var(--motion-pane) var(--ease-pane);
-}
-
-.usage-window[data-level="warning"] .usage-meter-fill {
-  background: var(--tone-amber);
-}
-
-.usage-window[data-level="critical"] .usage-meter-fill {
-  background: var(--tone-red);
-}
-
-.usage-window[data-stale="true"] .usage-meter-fill {
-  background: var(--tone-gray);
 }
 
 .usage-reset {

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { PaneHeader } from "../shell/pane-header.tsx";
 import "../styles/usage-limits.css";
+import "../styles/usage-meter.css";
 import "../styles/usage-summary.css";
 import { UsageLimitsSection } from "./usage-limits-section.tsx";
 import { UsageSummarySection } from "./usage-summary-section.tsx";

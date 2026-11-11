@@ -11,6 +11,7 @@ import { islandView, resetShort } from "./usage-island-model.ts";
 import { islandChatSession } from "./usage-island-session.ts";
 import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
 import "./usage-island.css";
+import "../styles/usage-meter.css";
 import { lazyPane } from "../ui/lazy-pane.tsx";
 import { useDismiss } from "../ui/use-dismiss.ts";
 
