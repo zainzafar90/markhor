@@ -33,7 +33,7 @@ pub fn full_window(dir: &std::path::Path, resets_at: i64) {
 
     database(dir)
         .execute(
-            "INSERT OR REPLACE INTO usage_limits (harness, limits) VALUES ('fake', ?1)",
+            "INSERT OR REPLACE INTO agent_limits (harness, account_id, limits) VALUES ('fake', '', ?1)",
             [limits.to_string()],
         )
         .unwrap();

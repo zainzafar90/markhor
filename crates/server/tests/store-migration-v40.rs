@@ -12,7 +12,7 @@ use support::server::TestServer;
 fn tables(conn: &Connection) -> i64 {
     conn.query_row(
         "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table'
-         AND name IN ('accounts', 'account_limits')",
+         AND name IN ('accounts', 'agent_limits')",
         [],
         |row| row.get(0),
     )

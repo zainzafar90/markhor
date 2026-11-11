@@ -3,6 +3,7 @@ use crate::store::schema_abandoned::ABANDONED_DDL;
 use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_agent_options::{V_AGENT_OPTIONS, add_agent_options};
+use crate::store::schema_agent_limits::{V_AGENT_LIMITS, add_agent_limits};
 use crate::store::schema_chat_order::{V_CHAT_ORDER, add_chat_order};
 use crate::store::schema_proof_keys::{PROOF_KEYS_DDL, V_PROOF_KEYS};
 use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
@@ -127,4 +128,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_AGENT_OPTIONS, |conn, _| add_agent_options(conn)),
     (V_PROOF_KEYS, |conn, _| Ok(conn.execute_batch(PROOF_KEYS_DDL)?)),
     (V_CHAT_ORDER, |conn, _| add_chat_order(conn)),
+    (V_AGENT_LIMITS, |conn, _| add_agent_limits(conn)),
 ];

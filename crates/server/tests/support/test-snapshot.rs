@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use crate::support::client::Client;
 use crate::support::recovery::database;
 
-const TABLES: [&str; 14] = [
+const TABLES: [&str; 13] = [
     "SELECT * FROM command_states ORDER BY command_id",
     "SELECT * FROM approvals ORDER BY approval_id",
     "SELECT * FROM questions ORDER BY question_id",
@@ -17,11 +17,10 @@ const TABLES: [&str; 14] = [
     "SELECT * FROM project_references ORDER BY project_id, position",
     "SELECT * FROM worktrees ORDER BY worktree_id",
     "SELECT * FROM usage_checkpoints ORDER BY conversation_id, native_session_id",
-    "SELECT * FROM usage_limits ORDER BY harness",
+    "SELECT * FROM agent_limits ORDER BY harness, account_id",
     "SELECT * FROM imported_sessions ORDER BY conversation_id",
     "SELECT * FROM todo_lists ORDER BY conversation_id",
     "SELECT * FROM chat_sessions ORDER BY conversation_id, harness, acp_agent, account_id",
-    "SELECT * FROM account_limits ORDER BY account_id",
 ];
 
 /* everything a reader can see, plus raw projections */

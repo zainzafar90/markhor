@@ -38,7 +38,7 @@ UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = '
     project_id = NULL, worktree_id = NULL, archived_at = NULL, subagents = 'off',
     default_model = 'tampered', permission_mode = 'auto', plan = 'on', effort = 'x';
 DELETE FROM usage_checkpoints;
-DELETE FROM usage_limits;
+DELETE FROM agent_limits;
 DELETE FROM worktrees;
 DELETE FROM project_references; DELETE FROM projects;
 DELETE FROM imported_sessions; DELETE FROM todo_lists;

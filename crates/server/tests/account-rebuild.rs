@@ -15,7 +15,7 @@ const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;
 DELETE FROM chat_sessions;
-DELETE FROM account_limits;
+DELETE FROM agent_limits;
 DELETE FROM usage_checkpoints;
 UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL, edited_text = NULL;
 UPDATE conversations SET revision = 0, next_queue_position = 1, next_ordinal = 1,
