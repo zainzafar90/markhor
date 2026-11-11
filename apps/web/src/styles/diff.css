@@ -141,11 +141,11 @@
 }
 
 .diff-line-add {
-  background: var(--syntax-addition-bg);
+  background: color-mix(in srgb, var(--syntax-addition-bg) 60%, var(--bg-raised));
 }
 
 .diff-line-del {
-  background: var(--syntax-deletion-bg);
+  background: color-mix(in srgb, var(--syntax-deletion-bg) 60%, var(--bg-raised));
 }
 
 .diff-text::before {

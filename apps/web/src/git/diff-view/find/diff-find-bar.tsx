@@ -133,24 +133,26 @@ export function DiffFindBar(props: { rendered: object; children?: ReactNode }): 
         {positionLabel(state.current, state.count, query)}
         {capped ? "+" : ""}
       </span>
-      <button
-        type="button"
-        className="button"
-        aria-label="Previous match"
-        disabled={state.count === 0}
-        onClick={() => step(-1)}
-      >
-        Previous
-      </button>
-      <button
-        type="button"
-        className="button"
-        aria-label="Next match"
-        disabled={state.count === 0}
-        onClick={() => step(1)}
-      >
-        Next
-      </button>
+      <span className="diff-find-step">
+        <button
+          type="button"
+          className="button"
+          aria-label="Previous match"
+          disabled={state.count === 0}
+          onClick={() => step(-1)}
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          className="button"
+          aria-label="Next match"
+          disabled={state.count === 0}
+          onClick={() => step(1)}
+        >
+          Next
+        </button>
+      </span>
       {props.children}
     </div>
   );
