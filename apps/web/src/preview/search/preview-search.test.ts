@@ -41,6 +41,30 @@ test("addresses are not searches and parse as before", () => {
   assert.equal(parseAddress("foo.localhost").kind, "external");
 });
 
+test("address-shaped text with spaces is never searched", () => {
+  const local = ["localhost:3000/a b", "http://127.0.0.1:5173/my page", "192.168.1.5/x y"];
+
+  for (const text of [...local, "example.com/a b", "foo.localhost/x y"]) {
+    assert.equal(isSearchText(text), false, text);
+  }
+
+  const went: string[] = [];
+  const go = (text: string): string | null => {
+    went.push(text);
+
+    return null;
+  };
+
+  assert.equal(
+    submitTyped("localhost:3000/a b", "bing", go, () => assert.fail("searched")),
+    null,
+  );
+  assert.deepEqual(went, ["localhost:3000/a%20b"]);
+  assert.equal(parseAddress("localhost:3000/a%20b").kind, "local");
+  assert.equal(parseAddress("192.168.1.5/x%20y").kind, "external");
+  assert.equal(isSearchText("see example.com/x y"), true);
+});
+
 test("empty and huge text are not searches", () => {
   assert.equal(isSearchText("  "), false);
   assert.equal(isSearchText("a ".repeat(300)), false);
