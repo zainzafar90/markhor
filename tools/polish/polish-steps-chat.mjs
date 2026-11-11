@@ -71,6 +71,34 @@ export const CHAT_STEPS = [
   { name: "shelf", query: MOCK, run: (page) => page.getByRole("button", { name: /^Shelf/ }).click() },
   { name: "new-chat", query: MOCK, run: (page) => page.getByRole("button", { name: "New chat", exact: true }).first().click() },
   {
+    name: "new-chat-typed",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "New chat", exact: true }).first().click();
+      await page.getByRole("combobox").last().fill("Fix the flaky test");
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    name: "new-chat-phone",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "New chat", exact: true }).first().click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(600);
+    },
+  },
+  {
+    name: "new-chat-typed-phone",
+    query: MOCK,
+    run: async (page) => {
+      await page.getByRole("button", { name: "New chat", exact: true }).first().click();
+      await page.getByRole("combobox").last().fill("Fix the flaky test");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(600);
+    },
+  },
+  {
     /* photo-sorter has no chats */
     name: "empty-state",
     query: MOCK,
