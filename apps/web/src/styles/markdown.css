@@ -81,8 +81,21 @@
 
 .md-task-box {
   flex: none;
-  margin: 0.55em 0 0;
+  width: 1em;
+  height: 1em;
+  margin: 0.3em 0 0;
+  appearance: none;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: transparent;
   opacity: 1;
+}
+
+.md-task-box:checked {
+  border-color: var(--accent-tint);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.8 2.8L12 5.5'/%3E%3C/svg%3E")
+      center / 100% no-repeat var(--accent-tint);
 }
 
 .md-quote {
