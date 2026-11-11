@@ -39,7 +39,7 @@ export const MENU_STEPS = [
   click("permissions-menu", "button", { name: /Change permissions/ }),
   click("composer-more-menu", "button", { name: "More composer options" }),
   {
-    /* the paperclip opens the OS file chooser; show a staged file */
+    /* paperclip opens the OS chooser; stage a file */
     name: "attach-chip",
     query: MOCK,
     run: async (page) => {

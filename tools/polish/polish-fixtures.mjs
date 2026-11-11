@@ -1,4 +1,4 @@
-/* init scripts run before the app loads; must be self-contained */
+/* init scripts must be self-contained */
 /* stands in for the Mac app's injected bridge */
 export const FAKE_DESKTOP = {
   fn: () => {

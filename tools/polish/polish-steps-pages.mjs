@@ -45,15 +45,15 @@ export const PAGE_STEPS = [
       await page.waitForTimeout(300);
     },
   },
-  /* the desktop bridge is faked so the loaded rows show */
+  /* fake desktop bridge shows loaded rows */
   { name: "settings-desktop", query: `${MOCK}&view=settings&section=desktop`, init: FAKE_DESKTOP, run: nothing },
-  /* desktop always lists the nav; the bare index only exists at phone width */
+  /* bare index exists only at phone width */
   {
     name: "settings-index-phone",
     query: `${MOCK}&view=settings`,
     run: async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600); },
   },
-  /* update status shows as a sidebar notice, not in About */
+  /* update status is a sidebar notice */
   { name: "update-notice-available", query: `${MOCK}&update=available`, run: nothing },
   { name: "update-notice-failed", query: `${MOCK}&update=failed`, run: nothing },
   { name: "settings-about-update-available", query: `${MOCK}&view=settings&section=about&update=available`, run: nothing },
