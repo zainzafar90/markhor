@@ -68,11 +68,10 @@ export function CopyIcon(): ReactElement {
   );
 }
 
-export function RevokeIcon(): ReactElement {
+export function TrashIcon(): ReactElement {
   return (
     <Line>
-      <circle cx="8" cy="8" r="6" />
-      <path d="m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4" />
+      <path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.8 7v4M9.2 7v4" />
     </Line>
   );
 }

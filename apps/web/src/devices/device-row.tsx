@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
 import { IconButton } from "../ui/icon-button.tsx";
-import { RenameIcon, RevokeIcon } from "../ui/icons.tsx";
+import { RenameIcon, TrashIcon } from "../ui/icons.tsx";
 import { ComputerIcon, PhoneIcon, ServerIcon, TabletIcon } from "../connections/panel-icons.tsx";
 import { PanelTile } from "../connections/panel-tile.tsx";
 import { SettingsMenu } from "../settings/page/settings-menu.tsx";
@@ -125,7 +125,7 @@ export function DeviceRow(props: {
             disabled={anyBusy || props.lastOwner}
             onClick={() => setMode("revoking")}
           >
-            <RevokeIcon />
+            <TrashIcon />
           </IconButton>
         </div>
       )}
