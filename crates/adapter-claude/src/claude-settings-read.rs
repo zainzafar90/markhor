@@ -1,6 +1,6 @@
 use std::path::Path;
 
-/* None for missing or unreadable; the cause is logged once */
+/* None when missing or unreadable */
 pub fn settings_text(path: &Path) -> Option<String> {
     #[cfg(target_os = "macos")]
     if crate::managed_plist::is_plist(path) {
