@@ -18,13 +18,13 @@ import { assignProject, sectionOf } from "../sidebar/sidebar-sections.ts";
 import { useSectionActions, type SectionActions } from "../sidebar/use-section-actions.ts";
 import {
   chatRuns,
-  moveChatOrder,
   neighbourMap,
+  rankedIds,
   withChatOrder,
   type ChatNeighbours,
 } from "../sidebar/chat-order/sidebar-chat-order.ts";
 import { announceChatMove, moveAnnouncement } from "../sidebar/chat-order/chat-move-announce.ts";
-import { saveChatOrder, useChatOrder } from "../sidebar/chat-order/sidebar-chat-order-store.ts";
+import { useChatMarks } from "../conversations/use-chat-marks.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { pinnedFirst, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
@@ -63,7 +63,9 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();
-  const chatOrder = useChatOrder();
+  const marker = useChatMarks();
+  const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
+  const chatOrder = useMemo(() => rankedIds(allChats), [allChats]);
   const compare = useMemo(() => withChatOrder(rowCompare(sort), chatOrder), [sort, chatOrder]);
   const projectPins = useProjectPins();
   const shelf = workingShelfSetting.use() === "on" && grouping !== "status";
@@ -102,7 +104,6 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const runs = useMemo(() => chatRuns(items), [items]);
   const chatMoves = useMemo(() => neighbourMap(runs), [runs]);
-  const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
   const showMoreProjects = useCallback(
     () => setLimit((current) => current + PROJECT_PAGE_LIMIT),
     [],
@@ -129,22 +130,19 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const moveChat = useCallback(
     (id: string, target: string, place: DropPlace) => {
       const run = runs.find((ids) => ids.includes(id) && ids.includes(target));
-      const live = new Set(allChats.map((chat) => chat.conversation_id));
+      const home = index.chat(id);
 
-      if (run === undefined) {
+      if (run === undefined || home === null) {
         return;
       }
 
-      if (!saveChatOrder(moveChatOrder(chatOrder, run, id, target, place, live))) {
-        console.warn("markhor: chat order not saved");
-        return;
-      }
-
-      const title = allChats.find((chat) => chat.conversation_id === id)?.title ?? "chat";
-
-      announceChatMove(moveAnnouncement(title, run, id, target, place));
+      void marker(home.envKey, id, { mark: "move", target, place, run }).then((saved) => {
+        if (saved) {
+          announceChatMove(moveAnnouncement(home.summary.title ?? "chat", run, id, target, place));
+        }
+      });
     },
-    [runs, allChats, chatOrder],
+    [runs, index, marker],
   );
 
   return {

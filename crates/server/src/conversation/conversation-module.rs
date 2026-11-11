@@ -30,6 +30,10 @@ pub mod marks_row;
 pub mod marks_rule;
 #[path = "conversation-new-chat.rs"]
 pub mod new_chat;
+#[path = "conversation-order.rs"]
+pub mod order;
+#[path = "conversation-order-rule.rs"]
+pub mod order_rule;
 #[path = "conversation-project.rs"]
 pub mod project;
 #[path = "conversation-project-insert.rs"]

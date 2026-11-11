@@ -218,6 +218,7 @@ pub use store::schema::SCHEMA_VERSION;
 pub use store::schema_agent_options::V_AGENT_OPTIONS;
 pub use store::schema_agent_updates::V_AGENT_UPDATES;
 pub use store::schema_auto_resume::V_AUTO_RESUME;
+pub use store::schema_chat_order::V_CHAT_ORDER;
 pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_create_fetch::V_CREATE_FETCH;
 pub use store::schema_owned_processes::V_OWNED_PROCESSES;

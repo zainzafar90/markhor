@@ -189,6 +189,7 @@ pub fn mark(
         }
         MarkChange::Wake {} => chat.marks.snooze = None,
         MarkChange::AutoResume { auto_resume } => chat.marks.auto_resume = *auto_resume,
+        MarkChange::Move { .. } => {}
     }
 
     Ok(MarksReply {

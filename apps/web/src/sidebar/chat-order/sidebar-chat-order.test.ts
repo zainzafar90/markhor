@@ -10,6 +10,7 @@ import {
   moveChatOrder,
   neighbourMap,
   parseChatOrder,
+  rankedIds,
   withChatOrder,
 } from "./sidebar-chat-order.ts";
 
@@ -138,4 +139,18 @@ test("missing order is quiet and invalid order is reported", () => {
   } finally {
     console.warn = original;
   }
+});
+
+const chat = (conversation_id: string, order?: number) => ({
+  conversation_id,
+  marks: order === undefined ? {} : { order },
+});
+
+test("rankedIds lists server-ranked chats by rank and skips the rest", () => {
+  assert.deepEqual(rankedIds([chat("a", 30), chat("b"), chat("c", 10), chat("d", 20)]), [
+    "c",
+    "d",
+    "a",
+  ]);
+  assert.deepEqual(rankedIds([chat("a")]), []);
 });

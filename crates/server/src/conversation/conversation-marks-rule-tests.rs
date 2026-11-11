@@ -20,6 +20,7 @@ fn seen(seen_seq: u64) -> ConversationMarks {
         pinned: false,
         snooze: None,
         auto_resume: false,
+        order: None,
     }
 }
 
@@ -81,6 +82,7 @@ fn wake_and_pin_leave_the_other_marks_alone() {
             pinned: true,
             snooze: None,
             auto_resume: false,
+            order: None,
         }
     );
 }

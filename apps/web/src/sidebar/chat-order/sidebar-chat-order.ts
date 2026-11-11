@@ -74,6 +74,18 @@ export function moveChatOrder(
   return [...next, ...kept];
 }
 
+/* chats the server ranked, in rank order */
+export function rankedIds(
+  chats: readonly { conversation_id: string; marks: { order?: number } }[],
+): string[] {
+  return chats
+    .flatMap((chat) =>
+      chat.marks.order === undefined ? [] : [{ id: chat.conversation_id, order: chat.marks.order }],
+    )
+    .toSorted((left, right) => left.order - right.order)
+    .map((chat) => chat.id);
+}
+
 export type ChatNeighbours = { up: string | null; down: string | null };
 
 /* consecutive known rows, no heading between */
