@@ -46,7 +46,6 @@ use crate::http::settings_routes::post_settings;
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
-use crate::http::subagent_routes::post_subagent_stop;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::web_dir::serve_web_dir;
@@ -121,10 +120,6 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route(
             "/questions/{question_id}/answer",
             post(post_question_answer),
-        )
-        .route(
-            "/runs/{run_id}/subagents/{task_id}/stop",
-            post(post_subagent_stop),
         )
         .route("/projects", get(get_projects).post(post_project))
         .route("/projects/{project_id}/icon", get(get_project_icon))

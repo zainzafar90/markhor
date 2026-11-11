@@ -27,6 +27,7 @@ use crate::http::rewind_routes::rewind_router;
 use crate::http::schedule_routes::schedule_router;
 use crate::http::settings_routes::agent_options_router;
 use crate::http::share_routes::share_router;
+use crate::http::subagent_routes::post_subagent_stop;
 use crate::http::tailnet_routes::tailnet_router;
 use crate::http::terminal_routes::terminal_router;
 use crate::http::theme_routes::theme_router;
@@ -66,6 +67,10 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(update_router())
         .merge(tailnet_router())
         .merge(agent_options_router())
+        .route(
+            "/runs/{run_id}/subagents/{task_id}/stop",
+            post(post_subagent_stop),
+        )
         .merge(transfer_router(app))
 }
 
