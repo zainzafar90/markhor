@@ -67,3 +67,29 @@ test("the Mac app moves the token to the Keychain and signs out by removing it",
     assert.deepEqual(saves, ["fake-legacy", "fake-next", null]);
   });
 });
+
+test("a window keeps a newer Keychain token that another window saved", async () => {
+  const storage = memoryStorage();
+  let item: string | null = "fake-old";
+  const shell = {
+    mac: true,
+    token: {
+      read: async () => item,
+      save: async (token: string | null) => {
+        item = token;
+      },
+    },
+  };
+
+  await withGlobals(shell, storage, async () => {
+    await auth.initializeDesktopToken();
+    item = "fake-newer";
+
+    assert.equal(await auth.clearToken("fake-old"), false);
+    assert.equal(item, "fake-newer");
+    assert.equal(auth.readStoredToken(), "fake-newer");
+
+    assert.equal(await auth.clearToken("fake-newer"), true);
+    assert.equal(item, null);
+  });
+});

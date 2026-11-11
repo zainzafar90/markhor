@@ -67,22 +67,35 @@ export async function storeToken(token: string): Promise<void> {
   localStorage.setItem(TOKEN_KEY, next);
 }
 
-export async function clearToken(): Promise<void> {
+/* newer stored token is kept */
+export async function clearToken(rejected: string | null = null): Promise<boolean> {
   const shell = mobileShell();
 
   if (shell) {
     await shell.storeToken(null);
     mobileToken = null;
-    return;
+    return true;
   }
 
   if (desktop) {
+    const current = await desktop.vault.read();
+
+    if (rejected !== null && current !== null && current !== rejected) {
+      desktop.token = current;
+      return false;
+    }
+
     await desktop.vault.save(null);
     desktop.token = null;
-    return;
+    return true;
+  }
+
+  if (rejected !== null && localStorage.getItem(TOKEN_KEY) !== rejected) {
+    return false;
   }
 
   localStorage.removeItem(TOKEN_KEY);
+  return true;
 }
 
 function adoptLinkedToken(token: string): void {
