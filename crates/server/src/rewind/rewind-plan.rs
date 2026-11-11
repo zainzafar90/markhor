@@ -8,8 +8,7 @@ use markhor_contract::session_cut::StoredCut;
 use rusqlite::{Connection, params};
 
 use crate::account::spawn::config_dir;
-use crate::account::store::stored_account;
-use crate::command::receipt::parse_harness;
+use crate::handoff::key::AgentKey;
 use crate::handoff::rewind::{Back, back_to};
 use crate::handoff::rewind_floor::divider_floor;
 use crate::handoff::run_session::session_of_run;
@@ -74,11 +73,11 @@ pub fn read_facts(
                 .map(|id| id.0.clone()),
             switched.agent.account,
         ),
-        _ => (
-            parse_harness(&harness)?,
-            ran_in.or(resume),
-            stored_account(account)?,
-        ),
+        _ => {
+            let agent = AgentKey::from_columns(&harness, None, account)?;
+
+            (agent.harness, ran_in.or(resume), agent.account)
+        }
     };
 
     Ok(Facts {

@@ -6,9 +6,8 @@ use markhor_contract::schedule_plan::ScheduleTarget;
 use markhor_contract::schedule_task::MAX_RUNS_PER_DAY;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::account::store::stored_account;
-use crate::command::receipt::parse_harness;
 use crate::conversation::controls::parse_mode;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 use crate::project::defaults::chat_account;
 use crate::project::row::find_project;
@@ -46,10 +45,11 @@ pub fn chat_facts(
         .optional()?;
 
     match row {
-        Some((None, harness, mode, account)) => Ok(Some((
-            (parse_harness(&harness)?, stored_account(account)?),
-            parse_mode(&mode)?,
-        ))),
+        Some((None, harness, mode, account)) => {
+            let agent = AgentKey::from_columns(&harness, None, account)?;
+
+            Ok(Some(((agent.harness, agent.account), parse_mode(&mode)?)))
+        }
         _ => {
             tracing::info!(task_id = %task.task_id, "scheduled chat is gone");
 
