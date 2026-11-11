@@ -29,8 +29,7 @@
 .settings-rows {
   display: flex;
   flex-direction: column;
-  margin-top: var(--space-1);
-  border-top: var(--hairline) solid var(--border);
+  margin-top: var(--space-2);
 }
 
 .settings-row {
@@ -39,8 +38,7 @@
   justify-content: space-between;
   gap: var(--space-6);
   min-height: calc(52px * var(--ui-scale, 1));
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline) solid var(--border);
+  padding: var(--space-3) var(--space-4);
   font-size: var(--settings-row-size);
 }
 

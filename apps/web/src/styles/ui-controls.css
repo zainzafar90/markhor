@@ -162,3 +162,14 @@
   opacity: 0.45;
   cursor: default;
 }
+
+.panel-group {
+  overflow: hidden;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+}
+
+.panel-group > * + * {
+  border-top: var(--hairline) solid var(--border);
+}
