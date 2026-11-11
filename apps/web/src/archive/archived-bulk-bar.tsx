@@ -48,6 +48,7 @@ export function ArchivedBulkBar(props: {
       <button
         type="button"
         className="button small"
+        hidden={picked.length === 0}
         disabled={busy || picked.length === 0}
         onClick={() => void restore()}
       >

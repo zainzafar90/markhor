@@ -76,8 +76,10 @@ export function AgentActions(props: {
 
   return (
     <>
-      <PrimaryAction view={view} row={row} busy={busy} here={here} />
-      {optionalUpdate && (
+      <span className="agent-slot-primary">
+        <PrimaryAction view={view} row={row} busy={busy} here={here} />
+      </span>
+      {optionalUpdate ? (
         <IconButton
           label={busy ? "Updating…" : `Update ${HARNESS_LABEL[view.harness]}`}
           disabled={!canUpdate(view, row.control.update) || row.control.starting}
@@ -85,7 +87,7 @@ export function AgentActions(props: {
         >
           <UpdateIcon />
         </IconButton>
-      )}
+      ) : null}
       <IconButton label={props.open ? "Hide details" : "Details"} onClick={props.onToggle}>
         <span className="agent-chevron" data-open={props.open}>
           <DetailsIcon />

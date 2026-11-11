@@ -8,11 +8,30 @@
 
 .row-unread {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   margin-right: 3px;
   border-radius: 50%;
   background: var(--accent-tint);
+  box-shadow: none;
+}
+
+.row-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-note::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone-red);
+  content: "";
+}
+
+.row-note:not(.row-word-danger)::before {
+  background: var(--text-faint);
 }
 
 .conversation-title {
@@ -37,7 +56,6 @@
   margin-right: 4px;
   border-radius: 50%;
   background: var(--accent-tint);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-tint) 20%, transparent);
   animation: breathe var(--motion-pulse) ease-in-out infinite;
 }
 

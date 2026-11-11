@@ -58,8 +58,16 @@
   content: "";
 }
 
-.pr-reason[data-reason="ready_to_merge"]::before {
+.pr-reason[data-tone="good"]::before {
   background: var(--tone-green);
+}
+
+.pr-reason[data-tone="bad"]::before {
+  background: var(--tone-red);
+}
+
+.pr-reason[data-tone="muted"]::before {
+  background: var(--text-faint);
 }
 
 .pr-failure {

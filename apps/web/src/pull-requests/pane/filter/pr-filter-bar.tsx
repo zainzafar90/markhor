@@ -6,7 +6,6 @@ import {
   type PrListState,
 } from "../../../contract/git/pull-request-list-contract.ts";
 import { SelectField } from "../../../ui/select-field.tsx";
-import { Segmented } from "../../../ui/segmented.tsx";
 
 const STATE_LABELS: Record<PrListState, string> = {
   open: "Open",
@@ -39,12 +38,17 @@ export function PrFilterBar(props: {
 
   return (
     <div className="pr-filter" role="group" aria-label="Pull request filters">
-      <Segmented
-        label="State"
-        value={filter.state}
-        options={PR_LIST_STATES.map((value) => ({ value, label: STATE_LABELS[value] }))}
-        onChange={(state) => props.onChange({ ...filter, state })}
-      />
+      {PR_LIST_STATES.map((state) => (
+        <button
+          key={state}
+          type="button"
+          className="button small quiet pr-filter-toggle"
+          aria-pressed={filter.state === state}
+          onClick={() => props.onChange({ ...filter, state })}
+        >
+          {STATE_LABELS[state]}
+        </button>
+      ))}
       {FLAGS.map(({ flag, label }) => (
         <button
           key={flag}

@@ -8,16 +8,40 @@ import type { PrListRow } from "../../contract/git/pull-request-list-contract.ts
 import { ageText, decisionText, reasonText } from "./pr-format.ts";
 
 const CHECKS: Record<ChecksSummary, string> = {
-  passing: "checks passing",
-  failing: "checks failing",
-  pending: "checks pending",
-  none: "no checks",
+  passing: "Checks passing",
+  failing: "Checks failing",
+  pending: "Checks pending",
+  none: "No checks",
 };
 
-function changes(row: PrListRow): string {
-  return row.additions === null || row.deletions === null
-    ? "unknown changes"
-    : `+${row.additions} −${row.deletions}`;
+const CHECK_TONE: Record<ChecksSummary, string> = {
+  passing: "good",
+  failing: "bad",
+  pending: "muted",
+  none: "muted",
+};
+
+function statusOf(row: PrListRow): { text: string; tone: string } {
+  const reason = reasonText(row.reason);
+
+  if (reason !== null) {
+    return { text: reason, tone: row.reason === "ready_to_merge" ? "good" : "warn" };
+  }
+
+  return row.checks === null
+    ? { text: "No checks reported", tone: "muted" }
+    : { text: CHECKS[row.checks], tone: CHECK_TONE[row.checks] };
+}
+
+function metaParts(row: PrListRow, now: number): string[] {
+  const changes =
+    row.additions === null || row.deletions === null ? null : `+${row.additions} −${row.deletions}`;
+
+  return [
+    row.review === null ? null : decisionText(row.review),
+    changes,
+    ageText(row.updated_at, now),
+  ].filter((part): part is string => part !== null && part !== "");
 }
 
 export function PrListRowView(props: {
@@ -27,7 +51,7 @@ export function PrListRowView(props: {
   onOpen(): void;
 }): ReactElement {
   const { row } = props;
-  const reason = reasonText(row.reason);
+  const status = statusOf(row);
 
   return (
     <li>
@@ -53,15 +77,11 @@ export function PrListRowView(props: {
         <span className="pr-row-meta panel-muted">
           {row.author} · <span className="panel-mono">{row.head_branch}</span>{" "}
           <ArrowIcon to="right" size={11} /> {row.base_branch}
-          {" · "}
-          {row.checks === null ? "checks unknown" : CHECKS[row.checks]} · {decisionText(row.review)}{" "}
-          · <span className="tabular">{changes(row)}</span> · {ageText(row.updated_at, props.now)}
+          {metaParts(row, props.now).map((part) => ` · ${part}`)}
         </span>
-        {reason && (
-          <span className="pr-reason" data-reason={row.reason}>
-            {reason}
-          </span>
-        )}
+        <span className="pr-reason" data-tone={status.tone}>
+          {status.text}
+        </span>
       </button>
     </li>
   );
