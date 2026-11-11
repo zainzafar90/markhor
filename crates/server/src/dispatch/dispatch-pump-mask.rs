@@ -4,23 +4,24 @@ use markhor_contract::adapter::AdapterEvent;
 
 use super::Pump;
 use crate::op_error::OpError;
-use crate::secrets::mask_fields::{mask_clipped, mask_json_text, mask_subagent, push_clipped};
+use crate::secrets::mask_clip_stream::ClipStream;
+use crate::secrets::mask_fields::{mask_clipped, mask_json_text, mask_subagent};
 use crate::secrets::mask_stream::SecretMask;
 
 /* agent output masked before journal, blobs or live */
 #[derive(Default)]
 pub(super) struct AgentMask {
     base: SecretMask,
-    text: SecretMask,
-    reasoning: SecretMask,
-    tools: HashMap<String, SecretMask>,
+    text: ClipStream,
+    reasoning: ClipStream,
+    tools: HashMap<String, ClipStream>,
 }
 
 impl AgentMask {
     pub(super) fn new(base: SecretMask) -> Self {
         Self {
-            text: base.fresh(),
-            reasoning: base.fresh(),
+            text: ClipStream::new(&base),
+            reasoning: ClipStream::new(&base),
             base,
             tools: HashMap::new(),
         }
@@ -36,17 +37,14 @@ impl AgentMask {
             AdapterEvent::TextDelta(text) => {
                 let mut out = held(&mut self.reasoning, AdapterEvent::ReasoningDelta);
 
-                out.extend(shown(
-                    push_clipped(&mut self.text, &text),
-                    AdapterEvent::TextDelta,
-                ));
+                out.extend(shown(self.text.push(&text), AdapterEvent::TextDelta));
                 out
             }
             AdapterEvent::ReasoningDelta(text) => {
                 let mut out = held(&mut self.text, AdapterEvent::TextDelta);
 
                 out.extend(shown(
-                    push_clipped(&mut self.reasoning, &text),
+                    self.reasoning.push(&text),
                     AdapterEvent::ReasoningDelta,
                 ));
                 out
@@ -63,10 +61,10 @@ impl AgentMask {
                 let stream = self
                     .tools
                     .entry(tool_id.clone())
-                    .or_insert_with(|| self.base.fresh());
+                    .or_insert_with(|| ClipStream::new(&self.base));
 
                 vec![AdapterEvent::ToolOutput {
-                    delta: push_clipped(stream, &delta),
+                    delta: stream.push(&delta),
                     tool_id,
                     replace,
                 }]
@@ -155,8 +153,8 @@ fn ends_text(event: &AdapterEvent) -> bool {
     )
 }
 
-fn held(stream: &mut SecretMask, wrap: fn(String) -> AdapterEvent) -> Vec<AdapterEvent> {
-    shown(stream.finish_text(), wrap)
+fn held(stream: &mut ClipStream, wrap: fn(String) -> AdapterEvent) -> Vec<AdapterEvent> {
+    shown(stream.finish(), wrap)
 }
 
 fn shown(text: String, wrap: fn(String) -> AdapterEvent) -> Vec<AdapterEvent> {

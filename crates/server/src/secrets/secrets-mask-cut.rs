@@ -1,4 +1,4 @@
-use super::{MASKED, SecretMask};
+use super::SecretMask;
 
 impl SecretMask {
     /* whole text, plus secret starts reaching a cut */
@@ -26,7 +26,7 @@ impl SecretMask {
             }
 
             out.extend(self.push(&bytes[from..cut]));
-            out.extend_from_slice(self.cut());
+            self.cut();
             from = cut;
         }
 
@@ -35,15 +35,10 @@ impl SecretMask {
         String::from_utf8_lossy(&out).into_owned()
     }
 
-    fn cut(&mut self) -> &'static [u8] {
-        let held = self.window.len() > self.sent;
-
-        self.window.clear();
-        self.sent = 0;
-
-        match held {
-            true => MASKED,
-            false => b"",
+    /* held starts reaching here form one span */
+    fn cut(&mut self) {
+        if let Some(start) = self.held_from() {
+            self.spans.push((start, self.end()));
         }
     }
 }

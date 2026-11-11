@@ -83,3 +83,34 @@ fn many_inner_cuts_mask_in_linear_time() {
     assert!(started.elapsed() < std::time::Duration::from_secs(2));
     assert_eq!(text.len(), 64 * 1024);
 }
+
+#[test]
+fn secrets_overlapping_at_other_offsets_merge_into_one_mask() {
+    let mask = SecretMask::new(&["abcdef".to_owned(), "defghijkl".to_owned()], 1);
+    let mut cut = "abcdefgh\n[output cut]".to_owned();
+
+    mask_clipped(&mask, &mut cut);
+
+    assert_eq!(cut, "***\n[output cut]");
+}
+
+#[test]
+fn clipped_json_escaped_twice_hides_the_secret_start() {
+    let mask = agent_secrets(&["a\"bcdef".to_owned()]);
+    let text = "{\"command\":\"run a\\\\\\\"bc\n[output cut]";
+
+    assert_eq!(
+        mask_json_text(&mask, text),
+        "{\"command\":\"run ***\n[output cut]"
+    );
+}
+
+#[test]
+fn a_secret_containing_a_clip_mark_is_masked_whole() {
+    let mask = agent_secrets(&["alpha…\nprivateToken987".to_owned()]);
+    let mut text = "alpha…\nprivateToken987".to_owned();
+
+    mask_clipped(&mask, &mut text);
+
+    assert_eq!(text, "***");
+}

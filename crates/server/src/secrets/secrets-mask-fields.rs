@@ -55,7 +55,7 @@ pub fn mask_in(mask: &SecretMask, text: &mut String) {
 const CLIP_MARKS: [&str; 3] = ["\n… [truncated]", "\n[output cut]", "…"];
 
 /* streamed output never ends in a bare ellipsis */
-const STREAM_MARKS: [&str; 2] = [CLIP_MARKS[0], CLIP_MARKS[1]];
+pub(crate) const STREAM_MARKS: [&str; 2] = [CLIP_MARKS[0], CLIP_MARKS[1]];
 
 /* a cut stderr line inside the text */
 const LINE_CUT: &str = "…\n";
@@ -75,12 +75,6 @@ pub fn mask_clipped(mask: &SecretMask, text: &mut String) {
     *text = mask.clipped_at(text, &cuts);
 }
 
-pub fn push_clipped(stream: &mut SecretMask, text: &str) -> String {
-    let cuts: Vec<usize> = end_cut(text, &STREAM_MARKS).into_iter().collect();
-
-    stream.push_cut_text(text, &cuts)
-}
-
 pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
     mask_clipped(mask, &mut update.description);
     update
@@ -95,19 +89,22 @@ pub fn mask_subagent(mask: &SecretMask, update: &mut SubagentUpdate) {
 
 /* decoded strings first, so escapes cannot hide */
 pub fn mask_json_text(mask: &SecretMask, text: &str) -> String {
-    let walked = match serde_json::from_str::<Value>(text) {
+    let (mut masked, outer) = match serde_json::from_str::<Value>(text) {
         Ok(mut value) => match mask_value(mask, &mut value) {
-            true => value.to_string(),
-            false => text.to_owned(),
+            true => (value.to_string(), mask.clone()),
+            false => (text.to_owned(), mask.clone()),
         },
-        Err(_) => text.to_owned(),
+        Err(_) => (text.to_owned(), escaped_again(mask)),
     };
 
-    let mut masked = walked;
-
-    mask_clipped(mask, &mut masked);
+    mask_clipped(&outer, &mut masked);
 
     masked
+}
+
+/* unparsed JSON may hold JSON-encoded strings */
+fn escaped_again(mask: &SecretMask) -> SecretMask {
+    mask.joined(&SecretMask::new(&with_json_forms(&mask.forms()), 1))
 }
 
 fn mask_value(mask: &SecretMask, value: &mut Value) -> bool {
@@ -145,3 +142,7 @@ mod tests;
 #[cfg(test)]
 #[path = "secrets-mask-sweep-tests.rs"]
 pub(crate) mod sweep;
+
+#[cfg(test)]
+#[path = "secrets-mask-leak-tests.rs"]
+pub(crate) mod leak;

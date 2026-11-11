@@ -14,6 +14,8 @@ pub mod error;
 #[cfg(test)]
 #[path = "secrets-gate-tests.rs"]
 mod gate_tests;
+#[path = "secrets-mask-clip-stream.rs"]
+pub mod mask_clip_stream;
 #[path = "secrets-mask-fields.rs"]
 pub mod mask_fields;
 #[path = "secrets-mask-stream.rs"]

@@ -6,6 +6,8 @@ use markhor_contract::run_end::{NoticeKind, RunNotice};
 use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
 
 use super::AgentMask;
+use crate::secrets::mask_clip_stream::ClipStream;
+use crate::secrets::mask_fields::leak::leak;
 use crate::secrets::mask_fields::sweep::{Case, cases, fragment};
 
 fn whole_events(text: &str) -> Vec<(AdapterEvent, usize)> {
@@ -114,29 +116,34 @@ fn whole_events(text: &str) -> Vec<(AdapterEvent, usize)> {
     ]
 }
 
-fn streamed(case: &Case) -> Vec<(&'static str, String)> {
-    let events = [
-        ("text", AdapterEvent::TextDelta(case.text.clone())),
-        ("reasoning", AdapterEvent::ReasoningDelta(case.text.clone())),
+fn streamed(case: &Case, split: usize) -> Vec<(&'static str, String)> {
+    let (head, tail) = case.text.split_at(split);
+    let tool = |delta| AdapterEvent::ToolOutput {
+        tool_id: "t".into(),
+        delta,
+        replace: false,
+    };
+    let wraps = [
         (
-            "tool output",
-            AdapterEvent::ToolOutput {
-                tool_id: "t".into(),
-                delta: case.text.clone(),
-                replace: true,
-            },
+            "text",
+            AdapterEvent::TextDelta as fn(String) -> AdapterEvent,
         ),
+        ("reasoning", AdapterEvent::ReasoningDelta),
+        ("tool output", tool),
     ];
 
-    events
+    wraps
         .into_iter()
-        .map(|(path, event)| {
+        .map(|(path, wrap)| {
             let mut mask = AgentMask::new(case.mask.clone());
-            let mut out = mask.event(event);
+            let mut out = mask.event(wrap(head.to_owned()));
 
+            out.extend(mask.event(wrap(tail.to_owned())));
             out.extend(mask.drain());
 
-            (path, out.iter().map(delta_text).collect())
+            let held: String = mask.tools.values_mut().map(ClipStream::finish).collect();
+
+            (path, out.iter().map(delta_text).collect::<String>() + &held)
         })
         .collect()
 }
@@ -164,15 +171,22 @@ fn every_cut_of_every_secret_is_hidden_by_every_event_field() {
 
         for (event, fields) in whole_events(&case.text) {
             let shown = format!("{:?}", AgentMask::new(case.mask.clone()).event(event));
+            let leaked = leak(&shown, &case.secrets, debug_inner);
 
-            if shown.matches(&expected).count() != fields {
-                leaks.push(format!("{:?} -> {shown}", case.text));
+            if shown.matches(&expected).count() != fields || leaked.is_some() {
+                leaks.push(format!("{:?} -> {shown} {leaked:?}", case.text));
             }
         }
 
-        for (path, shown) in streamed(&case).into_iter().filter(|_| case.streamed) {
-            if shown != case.expected {
-                leaks.push(format!("{path}: {:?} -> {shown:?}", case.text));
+        let ends = case.text.char_indices().map(|(at, _)| at);
+
+        for split in ends.chain([case.text.len()]).filter(|_| case.streamed) {
+            for (path, shown) in streamed(&case, split) {
+                let leaked = leak(&shown, &case.secrets, str::to_owned);
+
+                if shown != case.expected || leaked.is_some() {
+                    leaks.push(format!("{path} {split}: {:?} -> {shown:?}", case.text));
+                }
             }
         }
     }

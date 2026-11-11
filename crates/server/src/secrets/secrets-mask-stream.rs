@@ -1,30 +1,39 @@
 use std::sync::Arc;
 
-const MASKED: &[u8] = b"***";
-/* hold value meaning no more bytes come */
-const END: usize = usize::MAX;
+use spans::Live;
 
-/* masks secrets in a stream split anywhere */
+/* masks the union of all secret spans, streamed */
 #[derive(Clone, Default)]
 pub struct SecretMask {
+    /* sorted, so a prefix's values are contiguous */
     values: Arc<[Box<[u8]>]>,
     /* shorter unfinished prefixes are sent, rest masked */
     min_hold: usize,
+    /* undecided bytes, from absolute offset `sent` */
     window: Vec<u8>,
     sent: usize,
+    live: Vec<Live>,
+    spans: Vec<(usize, usize)>,
+    masked_to: usize,
 }
 
 impl SecretMask {
     pub fn new(values: &[String], min_hold: usize) -> Self {
+        Self::from_bytes(
+            values.iter().map(|value| value.as_bytes().into()).collect(),
+            min_hold,
+        )
+    }
+
+    fn from_bytes(mut values: Vec<Box<[u8]>>, min_hold: usize) -> Self {
+        values.retain(|value| !value.is_empty());
+        values.sort_unstable();
+        values.dedup();
+
         Self {
-            values: values
-                .iter()
-                .filter(|value| !value.is_empty())
-                .map(|value| value.as_bytes().into())
-                .collect(),
+            values: values.into(),
             min_hold: min_hold.max(1),
-            window: Vec::new(),
-            sent: 0,
+            ..Self::default()
         }
     }
 
@@ -38,16 +47,15 @@ impl SecretMask {
             return chunk.to_vec();
         }
 
-        self.window.extend_from_slice(chunk);
-        self.scan(self.min_hold)
+        chunk.iter().for_each(|&byte| self.step(byte));
+        self.flush(self.held_from().unwrap_or(self.end()).max(self.sent))
     }
 
     /* the held tail, at the stream's end */
     pub fn finish(&mut self) -> Vec<u8> {
-        let out = self.scan(END);
+        let out = self.flush(self.end());
 
-        self.window.clear();
-        self.sent = 0;
+        *self = self.fresh();
 
         out
     }
@@ -65,27 +73,23 @@ impl SecretMask {
         Self {
             values: self.values.clone(),
             min_hold: self.min_hold,
-            window: Vec::new(),
-            sent: 0,
+            ..Self::default()
         }
     }
 
     /* both secret sets, a new stream */
     pub fn joined(&self, other: &Self) -> Self {
-        let mut values = self.values.to_vec();
+        let values = self.values.iter().chain(other.values.iter()).cloned();
 
-        for value in other.values.iter() {
-            if !values.contains(value) {
-                values.push(value.clone());
-            }
-        }
+        Self::from_bytes(values.collect(), self.min_hold.max(other.min_hold))
+    }
 
-        Self {
-            values: values.into(),
-            min_hold: self.min_hold.max(other.min_hold),
-            window: Vec::new(),
-            sent: 0,
-        }
+    /* the secret forms, for deriving more forms */
+    pub(crate) fn forms(&self) -> Vec<String> {
+        self.values
+            .iter()
+            .map(|value| String::from_utf8_lossy(value).into_owned())
+            .collect()
     }
 
     /* one complete text, without touching this stream */
@@ -102,66 +106,19 @@ impl SecretMask {
         out
     }
 
-    fn scan(&mut self, min_hold: usize) -> Vec<u8> {
-        let mut out = Vec::with_capacity(self.window.len());
-        let mut keep = None;
-        let mut at = 0;
-
-        while at < self.window.len() {
-            let rest = &self.window[at..];
-
-            if let Some(len) = self.full_at(rest) {
-                if min_hold != END && self.starts_one(rest) {
-                    keep.get_or_insert(at);
-
-                    break;
-                }
-
-                if at + len > self.sent {
-                    out.extend_from_slice(MASKED);
-                }
-
-                at += len;
-                keep = None;
-
-                continue;
-            }
-
-            if self.starts_one(rest) {
-                keep.get_or_insert(at);
-
-                if rest.len() >= min_hold {
-                    break;
-                }
-            }
-
-            if at >= self.sent {
-                out.push(rest[0]);
-            }
-
-            at += 1;
-        }
-
-        let keep = keep.unwrap_or(self.window.len());
-
-        self.sent = self.sent.max(at) - keep;
-        self.window.drain(..keep);
-
-        out
+    fn end(&self) -> usize {
+        self.sent + self.window.len()
     }
 
-    fn full_at(&self, rest: &[u8]) -> Option<usize> {
-        self.values
-            .iter()
-            .filter(|value| rest.starts_with(value))
-            .map(|value| value.len())
-            .max()
-    }
+    /* earliest start long enough to hold back */
+    fn held_from(&self) -> Option<usize> {
+        let end = self.end();
 
-    fn starts_one(&self, rest: &[u8]) -> bool {
-        self.values
+        self.live
             .iter()
-            .any(|value| value.len() > rest.len() && value.starts_with(rest))
+            .filter(|live| end - live.start >= self.min_hold)
+            .map(|live| live.start)
+            .min()
     }
 }
 
@@ -172,6 +129,9 @@ impl std::fmt::Debug for SecretMask {
             .finish()
     }
 }
+
+#[path = "secrets-mask-spans.rs"]
+mod spans;
 
 #[path = "secrets-mask-cut.rs"]
 mod cut;
