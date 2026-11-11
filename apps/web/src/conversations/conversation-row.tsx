@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 
 import { writeChatDrag } from "../composer/chat/chat-drag.ts";
 import { DotsIcon } from "../art/icon.tsx";
+import { withMenuIcons } from "../art/menu-icons.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useLongPress } from "../ui/use-long-press.ts";
 import {
@@ -162,7 +163,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         </button>
       )}
       {mode === "menu" && (
-        <Menu label={`Actions for ${props.title}`} items={items} anchor={button} onClose={close} />
+        <Menu label={`Actions for ${props.title}`} items={withMenuIcons(items)} anchor={button} onClose={close} />
       )}
     </>
   );

@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from "react";
 
+import { PlusGlyph } from "../../art/menu-icons.tsx";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 import { Tooltip } from "../../ui/tooltip.tsx";
 import { QuickChipIcon } from "./quick-chip-icon.tsx";
@@ -42,7 +43,7 @@ export function QuickEditMenu(props: {
   const trigger = useRef<HTMLButtonElement>(null);
   const items: MenuItem[] = [
     ...props.replies.map((text) => replyItem(text, props.pinned.includes(text))),
-    { id: "add", label: "Add reply", run: props.onAdd },
+    { id: "add", label: "Add reply", icon: <PlusGlyph />, run: props.onAdd },
   ];
 
   return (

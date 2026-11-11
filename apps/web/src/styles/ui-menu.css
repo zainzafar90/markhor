@@ -64,7 +64,20 @@
 
 .menu-item:is(:hover, :focus) {
   outline: none;
-  background: var(--bg-hover);
+  background: var(--bg-active);
+}
+
+.menu-item[data-divided] {
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+.menu-item[data-divided]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-0.5 * var(--space-2)) calc(-1 * var(--space-1)) auto;
+  height: var(--hairline);
+  background: var(--border);
 }
 
 .menu-item:focus-visible {

@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { useSidebarActions } from "../../conversations/sidebar-actions.ts";
+import { withMenuIcons } from "../../art/menu-icons.tsx";
 import type { MenuItem } from "../../ui/menu.tsx";
 import { Menu } from "../../ui/menu.tsx";
 import { DeckFilterIcon } from "../deck-icons.tsx";
@@ -18,6 +19,7 @@ function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[
   return [
     {
       id: "project-settings",
+      divided: true,
       label: "Project settings…",
       hint,
       disabled: target === null,
@@ -85,8 +87,9 @@ export function DeckFilterButton(props: {
       {open && (
         <Menu
           label="Filter by project"
-          items={items}
+          items={withMenuIcons(items)}
           anchor={anchor}
+          align="start"
           onClose={() => setOpen(false)}
         />
       )}

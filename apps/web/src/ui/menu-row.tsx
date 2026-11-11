@@ -11,6 +11,8 @@ export type MenuRowItem = {
   icon?: ReactNode;
   hint?: string;
   danger?: boolean;
+  /* hairline above: choices end, actions begin */
+  divided?: boolean;
   disabled?: boolean;
   checked?: boolean;
   /* with checked: on/off row, not a radio */
@@ -50,6 +52,13 @@ export function MenuRow(props: {
       tabIndex={-1}
       className={item.danger ? "menu-item menu-item-danger" : "menu-item"}
       aria-disabled={item.disabled || undefined}
+      data-divided={item.divided || undefined}
+      onPointerMove={(event) => {
+        /* hover and focus share one highlighted row */
+        if (!item.disabled && document.activeElement !== event.currentTarget) {
+          event.currentTarget.focus({ preventScroll: true });
+        }
+      }}
       onClick={(event) => props.onPick(event.shiftKey)}
     >
       <span className="menu-item-label">

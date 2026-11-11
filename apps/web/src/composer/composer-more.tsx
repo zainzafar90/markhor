@@ -3,6 +3,7 @@ import { useRef, useState, type ReactElement } from "react";
 import { useWindowCapture } from "../attachments/use-window-capture.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
+import { withMenuIcons } from "../art/menu-icons.tsx";
 import { Menu } from "../ui/menu.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { DotsIcon } from "../art/icon.tsx";
@@ -60,7 +61,7 @@ export function ComposerMore(props: {
       {open && (
         <Menu
           label="More composer options"
-          items={items}
+          items={withMenuIcons(items)}
           anchor={trigger}
           align="start"
           onClose={(refocus) => {
