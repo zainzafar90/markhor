@@ -62,7 +62,6 @@ const BY_ID: Record<string, ReactElement> = {
   shelve: <ArchiveIcon size={SIZE} />,
 };
 
-/* every row of a menu gets a 16px line icon */
 export function withMenuIcons(items: readonly MenuItem[]): MenuItem[] {
   return items.map((item) => ({ ...item, icon: item.icon ?? BY_ID[item.id] }));
 }
