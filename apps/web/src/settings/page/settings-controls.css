@@ -19,6 +19,24 @@
   font-size: var(--settings-row-size);
 }
 
+.settings-page .segmented {
+  height: 36px;
+  padding: 3px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.settings-page .segment {
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.settings-page .segment[aria-checked="true"] {
+  border-color: var(--border-strong);
+  background: var(--bg-active);
+}
+
 .settings-page code {
   font-size: inherit;
 }
@@ -36,7 +54,7 @@
 .settings-input {
   width: 240px;
   max-width: 100%;
-  height: 28px;
+  height: 32px;
 }
 
 .settings-input[data-wide="true"] {
@@ -77,37 +95,36 @@
 .settings-switch {
   position: relative;
   flex: none;
-  width: 34px;
-  height: 20px;
+  width: 36px;
+  height: 21px;
   padding: 0;
-  border: var(--hairline) solid var(--border-strong);
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--bg-active);
+  background: var(--border-strong);
   cursor: pointer;
   transition: background-color var(--motion-quick) var(--ease-standard);
 }
 
 .settings-switch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
+  top: 2.5px;
+  left: 2.5px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--text);
   transition:
     transform var(--motion-quick) var(--ease-standard),
     background-color var(--motion-quick) var(--ease-standard);
 }
 
 .settings-switch[aria-checked="true"] {
-  border-color: var(--accent-tint);
   background: var(--accent-tint);
 }
 
 .settings-switch[aria-checked="true"] .settings-switch-thumb {
-  background: var(--bg);
-  transform: translateX(14px);
+  background: var(--bg-raised);
+  transform: translateX(15px);
 }
 
 .settings-switch:disabled {
@@ -117,13 +134,30 @@
 
 .settings-select .control-trigger {
   max-width: 220px;
-  height: 28px;
+  height: 32px;
   padding: 0 var(--space-2) 0 var(--space-3);
   border-color: var(--border-strong);
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--settings-row-size);
+}
+
+.settings-value {
+  display: inline-flex;
+  align-items: center;
+  min-width: 5ch;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
 }
 
 .settings-select .control-trigger:hover,
