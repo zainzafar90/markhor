@@ -205,3 +205,35 @@
 .settings-mono {
   font-family: var(--font-mono);
 }
+
+.keycaps {
+  display: inline-flex;
+  gap: var(--space-1);
+  vertical-align: middle;
+}
+
+.accelerator-button {
+  display: inline-flex;
+  align-items: center;
+  width: 180px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-faint);
+  font-size: var(--settings-row-size);
+  cursor: pointer;
+}
+
+.accelerator-button:hover {
+  border-color: var(--text-faint);
+}
+
+.accelerator-button .kbd {
+  min-width: 22px;
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+  text-align: center;
+  color: var(--text);
+}

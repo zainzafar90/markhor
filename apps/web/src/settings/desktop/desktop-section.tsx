@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSwitch } from "../page/settings-switch.tsx";
-import { SettingsTextField } from "../page/settings-text-field.tsx";
+import { AcceleratorField, Keycaps } from "./accelerator-field.tsx";
 import { CliShimRow } from "./cli-shim-row.tsx";
 import { UpdatesRow } from "./updates-row.tsx";
 import { useDesktopPrefs } from "./use-desktop-prefs.ts";
@@ -22,14 +22,16 @@ export function DesktopSection(): ReactElement {
     <SettingsGroup title="This Mac" note="Saved on this Mac, not on your server.">
       <SettingsRow
         title="Focus shortcut"
-        note="Works from any app. Use a modifier, such as CmdOrCtrl+Shift+K. Leave empty for none."
+        note={
+          <>
+            Works from any app. Use a modifier, such as <Keycaps token="CmdOrCtrl+Shift+K" />. Leave
+            empty for none.
+          </>
+        }
       >
-        <SettingsTextField
+        <AcceleratorField
           label="Focus shortcut"
           value={prefs.global_shortcut ?? ""}
-          placeholder="None"
-          mono
-          width={180}
           onCommit={(global_shortcut) =>
             change({ global_shortcut: global_shortcut.trim() === "" ? null : global_shortcut })
           }
