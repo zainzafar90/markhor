@@ -130,7 +130,7 @@
   }
 }
 
-.icon-button {
+.tool-button {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -144,21 +144,21 @@
   cursor: pointer;
 }
 
-.icon-button svg {
+.tool-button svg {
   width: 16px;
   height: 16px;
 }
 
-.icon-button:hover:not(:disabled) {
+.tool-button:hover:not(:disabled) {
   background: var(--bg-hover);
   color: var(--text);
 }
 
-.icon-button[data-tone="danger"]:hover:not(:disabled) {
+.tool-button[data-tone="danger"]:hover:not(:disabled) {
   color: var(--tone-red);
 }
 
-.icon-button:disabled {
+.tool-button:disabled {
   opacity: 0.45;
   cursor: default;
 }

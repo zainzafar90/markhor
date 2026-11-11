@@ -14,7 +14,7 @@ export function IconButton(props: {
     <Tooltip label={props.label}>
       <button
         type="button"
-        className="icon-button"
+        className="tool-button"
         data-tone={props.tone ?? "plain"}
         aria-label={props.label}
         disabled={props.disabled}
