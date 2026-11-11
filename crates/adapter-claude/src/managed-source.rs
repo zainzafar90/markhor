@@ -18,7 +18,7 @@ impl Selection {
             .filter_map(|(doc, applied)| applied.then_some(doc))
     }
 
-    /* top applied source with a list owns it; sources never merge */
+    /* top source with a list owns it */
     pub(crate) fn available_models(&self) -> Option<Vec<String>> {
         let owner = self
             .active_indexed()

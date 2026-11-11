@@ -36,7 +36,7 @@ impl Fixture {
 
 const PERMISSIONS_ONLY: &str = r#"{"permissions":{"deny":["Read(./.env)"]}}"#;
 
-/* a json file stands in for the plist reader */
+/* a json file replaces the plist reader */
 fn plist_with(fixture: &Fixture, body: &str) -> PathBuf {
     let path = fixture.root.path().join("mdm/policy.json");
 

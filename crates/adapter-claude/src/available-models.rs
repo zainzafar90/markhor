@@ -5,7 +5,7 @@ use crate::configured_model::{
 };
 use crate::managed_source::select;
 
-/* managed list replaces others; else scopes join; empty means no limit */
+/* managed list replaces others; empty means unlimited */
 pub fn native_available_models(cwd: &Path, config_root: Option<&Path>) -> Vec<String> {
     available_from(&native_roots(cwd, config_root))
 }
