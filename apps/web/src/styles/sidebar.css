@@ -58,8 +58,11 @@
   opacity: 1;
 }
 
+.conversation-row:hover {
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-subtle));
+}
+
 .sidebar-action:hover,
-.conversation-row:hover,
 .settled-toggle:hover {
   background: var(--bg-hover);
   color: var(--text);
@@ -101,9 +104,9 @@
   gap: var(--deck-card-gap);
   width: 100%;
   padding: var(--deck-card-pad) var(--space-3);
-  border: var(--hairline) solid var(--border);
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-card);
-  background: var(--bg-raised);
+  background: var(--bg-subtle);
   color: var(--text);
   font-size: calc(13.5px * var(--ui-scale, 1));
   font-weight: 500;
@@ -119,6 +122,7 @@
 }
 
 .conversation-row[aria-current="page"] {
+  border-color: var(--border-strong);
   background: var(--bg-active);
 }
 
