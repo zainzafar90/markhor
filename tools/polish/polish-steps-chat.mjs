@@ -78,10 +78,18 @@ export const CHAT_STEPS = [
   flagged("chat-question-choices", "/question"),
   flagged("chat-question-text", "/question-text"),
   finished("chat-todo", "/todo-done"),
+  finished("chat-tools-turn", "/tool /mix", async (page) => {
+    await page.locator(".turn-fold").first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+  }),
+  finished("chat-tools-group", "/tool /mix", async (page) => {
+    await page.getByRole("button", { name: /^Worked for/ }).first().click();
+    await page.waitForTimeout(800);
+  }),
   finished("chat-tools", "/tool /mix", async (page) => {
     await page.getByRole("button", { name: /^Worked for/ }).first().click();
-    await page.getByRole("button", { name: /^Ran 1 command/ }).first().click();
-    await page.waitForTimeout(500);
+    await page.locator(".tool-group-head").first().click();
+    await page.waitForTimeout(800);
   }),
   flagged("chat-work", "/work"),
   flagged("chat-failed", "/fail"),
