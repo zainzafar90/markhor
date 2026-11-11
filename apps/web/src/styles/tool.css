@@ -146,3 +146,10 @@
     animation: none;
   }
 }
+
+/* plain muted word after the title, no pill */
+.tool-tag {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}

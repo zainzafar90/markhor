@@ -9,13 +9,18 @@ import type { ToolBlockData } from "./tool-detail-output.tsx";
 import { ToolElapsed } from "./tool-elapsed.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
+import type { BackgroundTag } from "./background-tag.ts";
 import { imagePathOf } from "./step-image.ts";
 import { StepThumbs } from "./step-thumbs.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
 import { rowKind, rowLabelOf } from "./tool-row-label.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
-function RowText(props: { block: ToolBlockData; live: boolean }): ReactElement {
+function RowText(props: {
+  block: ToolBlockData;
+  live: boolean;
+  tag: BackgroundTag | null;
+}): ReactElement {
   const { block } = props;
   const label = rowLabelOf(block, props.live);
   const facts = toolFactsOf(block);
@@ -30,12 +35,17 @@ function RowText(props: { block: ToolBlockData; live: boolean }): ReactElement {
           <span className="tool-target-plain">{label.target}</span>
         ))}
       {label.counts !== null && <RowCounts added={facts.added} removed={facts.removed} />}
+      {props.tag !== null && <span className="tool-tag">{props.tag}</span>}
     </span>
   );
 }
 
 /* one quiet row per call */
-export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): ReactElement {
+export function ToolBlock(props: {
+  block: ToolBlockData;
+  live?: boolean;
+  tag?: BackgroundTag | null;
+}): ReactElement {
   const { block } = props;
   const live = (props.live ?? false) && block.is_error === null;
   const stepped = useFindStepsOnto(block.ordinal);
@@ -51,7 +61,7 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
           <span className="tool-icon">
             <ToolKindIcon kind={rowKind(block)} />
           </span>
-          <RowText block={block} live={live} />
+          <RowText block={block} live={live} tag={props.tag ?? null} />
           {live && <ToolElapsed rowKey={block.block_id} />}
           {failed && (
             <span className="tool-fail" role="img" aria-label="Failed">

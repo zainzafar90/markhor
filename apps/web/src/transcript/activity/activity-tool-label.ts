@@ -120,7 +120,11 @@ export function toolLabel(tool: Tool, tense: Tense = "live"): string {
     return clampLabel(subagentLabel(tool.input_preview, tense));
   }
 
-  const described = toolFactsOf(tool).description;
+  const { description: described, stops } = toolFactsOf(tool);
+
+  if (stops !== undefined) {
+    return tense === "live" ? "Stopping a background task" : "Stopped a background task";
+  }
 
   if (described !== undefined && activityOf(tool) === "command") {
     return clampLabel(described);
