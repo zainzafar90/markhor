@@ -32,6 +32,11 @@
 }
 
 .pane-title-editor .title-input {
+  align-self: flex-start;
+  width: auto;
+  min-width: 16ch;
+  max-width: min(420px, 100%);
+  field-sizing: content;
   font-size: var(--text-md);
   font-weight: 600;
 }
