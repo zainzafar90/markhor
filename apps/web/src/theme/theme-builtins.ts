@@ -25,7 +25,7 @@ export const LIGHT_THEME: Theme = {
     focus: "#0a7563",
     selection: "#0a756333",
     "scrollbar-thumb": "#00000033",
-    backdrop: "#17171752",
+    backdrop: "#17171738",
     shadow: "#17171714",
     "tone-blue": "#1f5bd6",
     "tone-amber": "#965800",

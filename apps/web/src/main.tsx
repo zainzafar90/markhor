@@ -27,6 +27,7 @@ import "./styles/typography/typography.css";
 import "./styles/buttons.css";
 import "./styles/ui-controls.css";
 import "./styles/ui-menu.css";
+import "./styles/scroll-fade.css";
 import "./styles/shell.css";
 import "./styles/connection.css";
 import "./styles/sidebar.css";

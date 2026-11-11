@@ -1,0 +1,17 @@
+/* fades only while more rows lie below */
+@property --fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade {
+  0%,
+  92% {
+    --fade: 24px;
+  }
+
+  100% {
+    --fade: 0px;
+  }
+}

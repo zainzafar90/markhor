@@ -8,7 +8,7 @@
   padding: 0 0 var(--space-4);
   overflow-y: auto;
   list-style: none;
-  mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(black calc(100% - var(--fade)), transparent);
   animation: scroll-fade linear both;
   animation-timeline: scroll(self);
 }
