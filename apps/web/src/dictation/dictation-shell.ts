@@ -1,4 +1,4 @@
-import { shellPart } from "../shell/shell-bridge.ts";
+import { shellDictation, type ShellDictation } from "./dictation-shell-bridge.ts";
 import {
   readFailure,
   type Failure,
@@ -7,15 +7,7 @@ import {
   type TakeHandle,
 } from "./dictation-recognizer.ts";
 
-/* what the desktop app's page bridge offers */
-export type ShellDictation = {
-  start(language: string | null): Promise<number>;
-  stop(): Promise<void>;
-  cancel(): Promise<void>;
-  languages(): Promise<string[]>;
-  openSettings(): Promise<void>;
-  subscribe(listener: (event: unknown) => void): () => void;
-};
+export { shellDictation, type ShellDictation };
 
 const closingTakes = new WeakMap<ShellDictation, Promise<boolean>>();
 
@@ -27,17 +19,6 @@ async function cancelShell(shell: ShellDictation): Promise<boolean> {
     console.warn("markhor: dictation cancel", error);
     return false;
   }
-}
-
-export function shellDictation(): ShellDictation | null {
-  return shellPart<ShellDictation>("dictation", [
-    "start",
-    "stop",
-    "cancel",
-    "languages",
-    "openSettings",
-    "subscribe",
-  ]);
 }
 
 function unreadable(raw: unknown): RecognizerEvent {

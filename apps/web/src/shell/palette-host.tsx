@@ -2,14 +2,11 @@ import { lazy, Suspense, type ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { useOwnedScriptLauncher } from "../scripts/use-script-launcher.ts";
-import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
-import { paletteActionState, paletteCommands } from "./palette-commands.ts";
 import type { PaletteInputs } from "./palette-inputs.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
-const CommandPalette = lazy(() =>
-  import("../palette/command-palette.tsx").then((module) => ({ default: module.CommandPalette })),
+const ScopedPalette = lazy(() =>
+  import("./palette-scoped.tsx").then((module) => ({ default: module.ScopedPalette })),
 );
 
 type PaletteHostProps = {
@@ -35,40 +32,14 @@ export function PaletteHost(props: PaletteHostProps): ReactElement | null {
 
   return (
     <AppSessionContext.Provider value={session ?? props.inputs.session}>
-      <ScopedPalette key={session?.environment.key} {...props} inputs={inputs} />
+      <Suspense fallback={null}>
+        <ScopedPalette
+          key={session?.environment.key}
+          index={props.index}
+          inputs={inputs}
+          onClose={props.onClose}
+        />
+      </Suspense>
     </AppSessionContext.Provider>
-  );
-}
-
-function ScopedPalette(props: PaletteHostProps): ReactElement {
-  const environments = useEnvironments();
-  const startScript = useOwnedScriptLauncher();
-  const owners = { sessionFor: (key: string) => sessionFor(environments, key), startScript };
-  const newChat = useShortcutHint("chat.new");
-  const projectSearch = useShortcutHint("search.project");
-  const panelKeys = {
-    terminal: useShortcutHint("panel.terminal")?.cap,
-    diff: useShortcutHint("panel.diff")?.cap,
-    preview: useShortcutHint("panel.preview")?.cap,
-    files: useShortcutHint("panel.files")?.cap,
-  };
-
-  return (
-    <Suspense fallback={null}>
-      <CommandPalette
-        index={props.index}
-        actions={paletteActionState(
-          props.inputs,
-          (id) => props.index.chat(id)?.summary.project_id ?? null,
-          {
-            newChatKeys: newChat?.cap ?? "",
-            projectSearchKeys: projectSearch?.cap ?? "",
-            panelKeys,
-          },
-        )}
-        commands={paletteCommands(props.inputs, owners)}
-        onClose={props.onClose}
-      />
-    </Suspense>
   );
 }

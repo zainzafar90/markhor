@@ -1,9 +1,11 @@
+import { loadConditionalChunks } from "./conditional-chunks.ts";
 import { warmAllPanes } from "./pane-chunks.ts";
 
 const IDLE_FALLBACK_MS = 500;
 
 function fetchDeferredChunks(): void {
   Promise.all([
+    import("./palette-scoped.tsx"),
     import("../palette/command-palette.tsx"),
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),
@@ -11,6 +13,7 @@ function fetchDeferredChunks(): void {
     import("../deck/peek/deck-peek.tsx"),
     import("../find/find-bar.tsx"),
     import("../deck/wall/deck-wall.tsx"),
+    loadConditionalChunks(),
     warmAllPanes(),
   ]).catch((error: unknown) => console.warn("markhor: a deferred chunk failed to load", error));
 }

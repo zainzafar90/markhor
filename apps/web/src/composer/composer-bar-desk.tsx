@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { AttachmentPicker } from "../attachments/attachment-picker.tsx";
-import { DictationMic } from "../dictation/dictation-mic.tsx";
+import { DictationMic } from "../dictation/dictation-slot.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { ComposerActions } from "./composer-actions.tsx";

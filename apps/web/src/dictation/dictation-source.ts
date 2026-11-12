@@ -1,3 +1,4 @@
+import { injectedRecognizer } from "./dictation-injected.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { browserMaker, browserRecognizer, type BrowserRecognition } from "./dictation-browser.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
@@ -9,13 +10,6 @@ export type SourceEnv = {
   browser: (() => BrowserRecognition) | null;
   touchOnly: boolean;
 };
-
-/* mock mode puts a fake recognizer here */
-let injected: Recognizer | null = null;
-
-export function injectRecognizer(recognizer: Recognizer | null): void {
-  injected = recognizer;
-}
 
 /* app first, then opted-in browser */
 export function chooseRecognizer(
@@ -39,7 +33,12 @@ export function chooseRecognizer(
 
 export function pickRecognizer(settings: { browserSpeech: boolean }): Recognizer | null {
   return chooseRecognizer(
-    { injected, shell: shellDictation(), browser: browserMaker(), touchOnly: isTouchOnly() },
+    {
+      injected: injectedRecognizer(),
+      shell: shellDictation(),
+      browser: browserMaker(),
+      touchOnly: isTouchOnly(),
+    },
     settings,
   );
 }
@@ -47,7 +46,12 @@ export function pickRecognizer(settings: { browserSpeech: boolean }): Recognizer
 /* a phone may use the opted-in browser recognizer */
 export function pickVoiceRecognizer(settings: { browserSpeech: boolean }): Recognizer | null {
   return chooseRecognizer(
-    { injected, shell: shellDictation(), browser: browserMaker(), touchOnly: false },
+    {
+      injected: injectedRecognizer(),
+      shell: shellDictation(),
+      browser: browserMaker(),
+      touchOnly: false,
+    },
     settings,
   );
 }

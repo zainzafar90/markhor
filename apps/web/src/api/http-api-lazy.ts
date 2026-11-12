@@ -13,6 +13,7 @@ import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { ShareApi } from "../share/share-api.ts";
 import type { TransferApi } from "../transfer/transfer-api.ts";
 import type { WorktreeApi } from "../worktrees/worktree-api.ts";
+import type { WorkspaceGitApi } from "./workspace-api.ts";
 import type { HttpCall } from "./http-call.ts";
 import { createLazyApi } from "./lazy-api.ts";
 
@@ -30,7 +31,8 @@ type LazyClients = AccountsApi &
   ScriptsApi &
   ShareApi &
   TransferApi &
-  WorktreeApi;
+  WorktreeApi &
+  WorkspaceGitApi;
 
 export function createLazyClients(call: HttpCall): LazyClients {
   return {
@@ -150,6 +152,23 @@ export function createLazyClients(call: HttpCall): LazyClients {
         cancelMove: true,
       },
       () => import("../transfer/transfer-api.ts").then((m) => m.createHttpTransferApi(call)),
+    ),
+    ...createLazyApi<WorkspaceGitApi>(
+      {
+        listWorktrees: true,
+        removeWorktree: true,
+        getDiff: true,
+        getTurnDiffs: true,
+        getTurnDiff: true,
+        getTurnPatch: true,
+        publish: true,
+        gitStatus: true,
+        gitRefresh: true,
+        gitBranches: true,
+        gitMergeOptions: true,
+        gitAction: true,
+      },
+      () => import("./http-workspace-git-api.ts").then((m) => m.createHttpWorkspaceGitApi(call)),
     ),
     ...createLazyApi<WorktreeApi>(
       {

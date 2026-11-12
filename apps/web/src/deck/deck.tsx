@@ -24,7 +24,7 @@ import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./state/use-deck-state.ts";
 import "./deck.css";
 import { lazyPane } from "../ui/lazy-pane.tsx";
-import { UpdateNotices } from "../update/update-notice.tsx";
+import { UpdateNotices } from "../shell/conditional-chunks.ts";
 
 const DeckPeek = lazyPane(
   () => import("./peek/deck-peek.tsx"),

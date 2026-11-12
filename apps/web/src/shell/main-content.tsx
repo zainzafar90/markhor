@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
 import { ConnectionNotice } from "../connection/connection-status.tsx";
@@ -12,7 +12,7 @@ import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
-import { RightPane } from "./right-pane.tsx";
+import { RightPane } from "./pane-chunks.ts";
 import { SideChatColumn } from "./side-chat/side-chat-column.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import { OtherView } from "./main-other-view.tsx";
@@ -74,19 +74,21 @@ export function MainContent(props: MainContentProps): ReactElement {
         </main>
       </SideChatColumn>
       {selected !== null && workspace && props.panel.pane !== "closed" && (
-        <RightPane
-          pane={props.panel.pane}
-          conversationId={selected}
-          workspace={workspace}
-          onSearchProject={props.onSearchProject}
-          onOpenTab={props.panel.openTab}
-          address={address}
-          onOpenAddress={openAddress}
-          onAddressUsed={() => setAddress(null)}
-          onCloseTab={props.panel.closeTab}
-          onClose={props.panel.close}
-          inert={props.inert}
-        />
+        <Suspense fallback={<div className="right-pane" data-pane={props.panel.pane} inert />}>
+          <RightPane
+            pane={props.panel.pane}
+            conversationId={selected}
+            workspace={workspace}
+            onSearchProject={props.onSearchProject}
+            onOpenTab={props.panel.openTab}
+            address={address}
+            onOpenAddress={openAddress}
+            onAddressUsed={() => setAddress(null)}
+            onCloseTab={props.panel.closeTab}
+            onClose={props.panel.close}
+            inert={props.inert}
+          />
+        </Suspense>
       )}
     </>
   );

@@ -16,6 +16,7 @@ import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { DevPanels } from "./dev-panels.tsx";
+import { warmRightPane } from "./pane-chunks.ts";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatMarkHotkeys } from "./chat-marks/use-chat-mark-hotkeys.ts";
@@ -48,6 +49,7 @@ export function AppShell(props: {
   const drawerScope = useDrawerScope();
   const drawer = useDrawer(drawerScope);
   const panel = usePanelState(usePanelWidth());
+  if (panel.pane !== "closed") warmRightPane();
   const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
   const palette = usePaletteOpen();
   const harnessChoice = useHarnessPicker();

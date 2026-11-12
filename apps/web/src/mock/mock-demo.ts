@@ -1,4 +1,4 @@
-import { injectRecognizer } from "../dictation/dictation-source.ts";
+import { injectRecognizer } from "../dictation/dictation-injected.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedAgentChildDemo } from "./mock-demo-agent-tools.ts";

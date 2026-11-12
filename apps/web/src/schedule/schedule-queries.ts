@@ -8,7 +8,7 @@ import type {
   ScheduleTaskList,
 } from "../contract/schedule/schedule-task-contract.ts";
 import { chatKey, familyKey } from "../environments/env-query-keys.ts";
-import { RUN_HISTORY_LIMIT } from "./schedule-api.ts";
+import { RUN_HISTORY_LIMIT } from "./schedule-run-limit.ts";
 
 const HEADER_STALE_MS = 60_000;
 

@@ -14,15 +14,11 @@ import { useConversationRename } from "../conversations/use-conversation-rename.
 import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
-import { ImportBanner, TerminalWarning } from "../import/import-banner.tsx";
 import { ShareStartContext } from "../share/share-open.ts";
 import { ScheduleChatClock } from "../schedule/schedule-chat-clock.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { MoveChatButton } from "../transfer/move-chat-button.tsx";
-import { TransferChatBanner } from "../transfer/transfer-chat-banner.tsx";
-import { WorktreeSetupSection } from "../worktrees/setup/worktree-setup-section.tsx";
 import { ChatAcpAgentContext, ChatHarnessContext } from "../steer/use-steer-turn.ts";
-import { TodoPanel } from "../todo/todo-panel.tsx";
 import { LazyReplyCommentPopover } from "../markdown/reply-comment/reply-comment-popover-lazy.tsx";
 import { TranscriptView } from "../transcript/view/transcript-view.tsx";
 import { usePlanOffOnAllow } from "../plans/use-plan-off-on-allow.ts";
@@ -30,6 +26,13 @@ import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 import { ConversationComposer } from "./conversation-composer.tsx";
 import { useDrawerScope } from "./use-shell-width.ts";
+import {
+  ImportBanner,
+  TerminalWarning,
+  TodoPanel,
+  TransferChatBanner,
+  WorktreeSetupSection,
+} from "./conditional-chunks.ts";
 import { useFreshChat } from "./use-fresh-chat.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
 
