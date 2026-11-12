@@ -10,17 +10,16 @@ import { waitConnectionInPage } from "./page-connection.ts";
 
 const CONNECT_TIMEOUT_MS = 30_000;
 const END_TIMEOUT_MS = 60_000;
-/* keeps window B from hiding A, which would throttle it */
+/* a hidden window is throttled */
 const WINDOW_OFFSET = 60;
 
 type Reading = { warmup: number; end: number };
 
-/* bytes of WebContent footprint, measured in the real WKWebView */
 export type WebviewStream = {
   a: Reading;
   b: Reading;
   switching: Reading & {
-    /* compositor buffers inside warmup and end; they swing with repaint */
+    /* compositor share of warmup and end */
     warmupGraphics: number;
     endGraphics: number;
     cyclesDone: number;
@@ -51,7 +50,6 @@ async function closeViewer(viewer: Viewer): Promise<void> {
   await viewer.proxy.close();
 }
 
-/* a proxy cut, the app notices, the proxy returns, the app reconnects */
 async function reconnect(viewer: Viewer): Promise<void> {
   const lost = viewer.host.evaluate(waitConnectionInPage, {
     state: "lost",
@@ -108,7 +106,6 @@ async function offlineOnce(viewer: Viewer, seconds: number): Promise<void> {
   viewer.proxy.restore();
 }
 
-/* the S3 load and S4 cycles, in a real window rather than Playwright's */
 export async function runWebviewStream(
   binary: string,
   dir: string,

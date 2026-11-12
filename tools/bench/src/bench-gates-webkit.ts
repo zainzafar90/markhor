@@ -40,7 +40,7 @@ function snapshotGate(phases: readonly string[]): Gate {
   };
 }
 
-/* the compositor buffers swing 200 MiB with repaint, not with cycles */
+/* compositor buffers swing with repaint, not cycles */
 function growthGate(switching: WebviewStream["switching"]): Gate {
   const { cyclesDone: done, warmup, end, warmupGraphics, endGraphics } = switching;
   const before = warmup - warmupGraphics;
@@ -60,7 +60,6 @@ function growthGate(switching: WebviewStream["switching"]): Gate {
   };
 }
 
-/* WebKit only: snapshot use, footprint from the system WKWebView alone */
 export function webkitGates(results: Pick<Results, "cold">, webview: WebviewOutcome): Gate[] {
   const gates = [snapshotGate(results.cold.snapshotPhases)];
 
@@ -78,7 +77,6 @@ export function webkitGates(results: Pick<Results, "cold">, webview: WebviewOutc
   ];
 }
 
-/* a footprint gate that cannot run must show in the report */
 export function webviewNotes(webview: WebviewOutcome): Note[] {
   if (webview.kind === "measured") {
     const { cyclesDone, cyclesPlanned } = webview.stream.switching;

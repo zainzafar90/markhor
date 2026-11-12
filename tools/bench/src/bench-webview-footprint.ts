@@ -9,7 +9,6 @@ import { runWebviewStream, type WebviewStream } from "./bench-wkwebview-stream.t
 
 const SOURCE = resolve(import.meta.dirname, "../wkwebview/wkwebview-host.swift");
 
-/* the WebKit footprint gates read the real system WKWebView or nothing */
 export type WebviewOutcome =
   | { kind: "measured"; stream: WebviewStream }
   | { kind: "unmeasurable"; why: string };

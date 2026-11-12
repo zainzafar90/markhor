@@ -32,7 +32,7 @@ export function installProbe(): void {
   const frameStarts: number[] = [];
   const paintChannel = new MessageChannel();
 
-  /* ticker: rAF, then a task that runs after that frame's paint */
+  /* rAF, then a task after its paint */
   paintChannel.port1.addEventListener("message", () => {
     const frameStart = frameStarts.shift() ?? 0;
     const end = performance.now();
@@ -186,5 +186,5 @@ export function installProbe(): void {
   });
 }
 
-/* the init script: the ledger is stringified beside the probe */
+/* ledger is stringified beside the probe */
 export const PROBE_SCRIPT = `const createFrameLedger = ${createFrameLedger.toString()};(${installProbe.toString()})();`;

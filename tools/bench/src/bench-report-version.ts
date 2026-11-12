@@ -1,5 +1,5 @@
-/* bump when a stopwatch or a gate's source changes meaning */
-export const PROBE_VERSION = 2;
+/* bump when a measurement changes meaning */
+export const PROBE_VERSION = 3;
 
 export const VERSION_LINE =
   `Probe/method version ${PROBE_VERSION}: paint stamps are frame-credited and WebKit footprint ` +
@@ -19,4 +19,7 @@ export const VERSION_METHOD = [
     "rate; the same bare page in the system WKWebView stays flat. So the S3 A/B footprint and S4 growth gates " +
     "now run in the system WKWebView (macOS only, the same targets). Elsewhere they are reported as not " +
     "measurable. The Playwright WebKit footprint stays in the notes as harness-inflated, not a gate.",
+  "- **Method version 3, S4 growth:** WebKit's compositor buffers (the `graphics` row of `footprint`) swing by " +
+    "about 200 MiB with repaint and not with cycles, so the S4 growth gate subtracts that row from both readings. " +
+    "The totals are still printed. The S3 A/B gates stay on total footprint.",
 ];
