@@ -33,12 +33,13 @@ export function installProbe(): void {
   const paintChannel = new MessageChannel();
 
   /* ticker: rAF, then a task that runs after that frame's paint */
-  paintChannel.port1.onmessage = () => {
+  paintChannel.port1.addEventListener("message", () => {
     const frameStart = frameStarts.shift() ?? 0;
     const end = performance.now();
 
     ledger.settle().forEach((resolve) => resolve({ frameStart, end }));
-  };
+  });
+  paintChannel.port1.start();
 
   const tick = (frameStart: number): void => {
     frameStarts.push(frameStart);

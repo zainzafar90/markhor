@@ -1,5 +1,5 @@
 /* A WKWebView window driven by JSON lines on stdin. */
-/* usage: wkwebview-host <init-script.js> */
+/* usage: wkwebview-host <init-script.js> [window offset in points] */
 import AppKit
 import WebKit
 
@@ -35,7 +35,9 @@ final class Host: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             }
         }
 
-        let frame = NSRect(x: 80, y: 80, width: 1280, height: 800)
+        /* a second host must not hide the first */
+        let offset = CommandLine.arguments.count > 2 ? Double(CommandLine.arguments[2]) ?? 0 : 0
+        let frame = NSRect(x: 80 + offset, y: 80 + offset, width: 1280, height: 800)
         view = WKWebView(frame: frame, configuration: config)
         view.navigationDelegate = self
         window = NSWindow(

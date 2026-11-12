@@ -84,13 +84,14 @@ export async function launchHost(
   binary: string,
   initScript: string,
   dir: string,
+  offset = 0,
 ): Promise<WebviewHost> {
   const scriptPath = join(dir, "init-script.js");
 
   await writeFile(scriptPath, initScript);
 
   const before = await systemWebContentPids();
-  const child = spawn(binary, [scriptPath], { stdio: ["pipe", "pipe", "inherit"] });
+  const child = spawn(binary, [scriptPath, String(offset)], { stdio: ["pipe", "pipe", "inherit"] });
   const waiting = new Map<number, (reply: Reply) => void>();
   let next = 1;
 
