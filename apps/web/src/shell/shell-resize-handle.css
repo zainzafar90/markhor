@@ -70,7 +70,7 @@
     );
   }
 
-  .app.app:has(.deck) {
+  .app.app[data-deck] {
     --deck-width: min(
       var(--shell-sidebar-preferred, 330px),
       var(--shell-sidebar-max),

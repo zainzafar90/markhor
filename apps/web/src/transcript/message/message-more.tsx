@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { DotsIcon } from "../../art/icon.tsx";
 import type { Block } from "../../contract/run/block-contract.ts";
@@ -11,9 +11,16 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
-export function MessageMore(props: { store: TranscriptStore; block: UserBlock }): ReactElement {
-  const { store, block } = props;
+export function MessageMore(props: {
+  store: TranscriptStore;
+  block: UserBlock;
+  onOpenChange(open: boolean): void;
+}): ReactElement {
+  const { store, block, onOpenChange } = props;
   const [open, setOpen] = useState(false);
+
+  useEffect(() => onOpenChange(open), [open, onOpenChange]);
+
   const trigger = useRef<HTMLButtonElement>(null);
   const share = useShareStart();
   const marked = block.bookmarked === true;

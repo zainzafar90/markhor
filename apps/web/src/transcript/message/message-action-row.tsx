@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { exactTime } from "../../conversations/relative-time.ts";
@@ -26,6 +26,7 @@ export function MessageActionRow(props: {
   const label = useMessageTime(block.sent_at);
   const row = useRef<HTMLDivElement>(null);
   const renders = useRef(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   /* bench reads it: renders per streamed token */
   useLayoutEffect(() => {
@@ -39,6 +40,7 @@ export function MessageActionRow(props: {
       className="message-row"
       data-shown={props.shown || undefined}
       data-revealed={props.revealed || undefined}
+      data-menu-open={menuOpen || undefined}
     >
       {block.sent_at !== undefined && label !== null && (
         <time
@@ -51,7 +53,7 @@ export function MessageActionRow(props: {
       )}
       {props.children}
       <MessageCopyButton text={block.text} />
-      <MessageMore store={props.store} block={block} />
+      <MessageMore store={props.store} block={block} onOpenChange={setMenuOpen} />
     </div>
   );
 }

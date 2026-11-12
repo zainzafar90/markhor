@@ -17,7 +17,7 @@
 
 .message-row[data-shown] > .message-row-time,
 .message-row[data-revealed] > *,
-.message-row:has([aria-expanded="true"]) > *,
+.message-row[data-menu-open] > *,
 .user-message:focus-within .message-row > * {
   opacity: 1;
 }

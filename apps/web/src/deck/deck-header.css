@@ -5,7 +5,7 @@
 }
 
 @media (width >= 1024px) {
-  .app:has(.deck) {
+  .app[data-deck] {
     grid-template-columns: var(--deck-width) minmax(0, 1fr);
   }
 }
