@@ -106,6 +106,7 @@ export function AppShell(props: {
       data-drawer={drawer.open ? "open" : "closed"}
       data-sidebar={sidebarHidden || (settings.open && drawerScope === null) ? "hidden" : "shown"}
       data-pane={view.kind === "chat" && selected ? panel.pane : "closed"}
+      data-deck={deck === null ? undefined : ""}
     >
       <ShellSidebar
         scope={drawerScope}

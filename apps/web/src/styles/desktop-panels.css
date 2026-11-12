@@ -1,36 +1,36 @@
 /* edge to edge; one hairline divides columns */
 @media (width >= 1024px) {
-  .app:has(.deck) {
+  .app[data-deck] {
     --rail-width: 0px;
     --sidebar-width: var(--deck-width);
 
     background: var(--bg);
   }
 
-  .app:has(.deck) .sidebar-wrap {
+  .app[data-deck] .sidebar-wrap {
     border-right: var(--hairline) solid var(--border);
   }
 
-  .app:has(.deck) .main {
+  .app[data-deck] .main {
     background: var(--bg);
   }
 }
 
 /* column panes share the hairline; sheets overlay */
 @media (width >= 981px) {
-  .app:has(.deck)[data-pane="panel"] .right-pane {
+  .app[data-deck][data-pane="panel"] .right-pane {
     border-left: var(--hairline) solid var(--border);
     background: var(--bg);
   }
 
-  .app:has(.deck)[data-pane="panel"] .right-pane > :not(.sheet-backdrop) {
+  .app[data-deck][data-pane="panel"] .right-pane > :not(.sheet-backdrop) {
     border-left: 0;
     background: transparent;
   }
 }
 
 @media (width >= 981px) {
-  .app:has(.deck):is(
+  .app[data-deck]:is(
       [data-pane="diff"],
       [data-pane="files"],
       [data-pane="terminal"],
@@ -41,7 +41,7 @@
     background: var(--bg);
   }
 
-  .app:has(.deck):is(
+  .app[data-deck]:is(
       [data-pane="diff"],
       [data-pane="files"],
       [data-pane="terminal"],
