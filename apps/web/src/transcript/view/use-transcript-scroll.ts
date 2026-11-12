@@ -1,6 +1,6 @@
-import { estimateFor, openingOf } from "./transcript-row-estimate.ts";
+import { estimateFor, openingOffset } from "./transcript-row-estimate.ts";
 import { elementScroll, useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
@@ -9,7 +9,7 @@ import { pinAfterShift } from "./transcript-scroll-shift.ts";
 import { observeTranscriptHeights } from "./transcript-resize.ts";
 import { useFollowState } from "./use-follow-state.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
-import { useSettledOverscan } from "./use-settled-overscan.ts";
+import { useOpeningFloor, useSettledOverscan } from "./use-settled-overscan.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
 const LOAD_OLDER_DISTANCE_PX = 800;
@@ -58,21 +58,20 @@ export function useTranscriptScroll(
     () => pinAfterShift(elementScroll, () => follow.current.stuck, pin),
     [follow, pin],
   );
-  const settled = useSettledOverscan();
-  const [opening] = useState(() => openingOf(rows, window.innerHeight, 84));
-  /* 0 until settled; then the opening floor retires */
-  const overscan = settled > 0 ? settled : opening.rows;
+  const overscan = useSettledOverscan();
+  const floor = useOpeningFloor(rows, overscan > 0);
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => viewport.current,
     estimateSize: (index) => estimateFor(rows[index]),
     getItemKey: (index) => rows[index]?.key ?? index,
     overscan,
+    rangeExtractor: floor.extract,
     scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 28,
     /* short chats never scroll to fix range */
-    initialOffset: opening.offset,
+    initialOffset: () => openingOffset(rows, window.innerHeight, 84),
     /* rows mount on first render, not a second */
     initialRect: { width: 0, height: window.innerHeight },
     /* height lands with the pin, not later */
@@ -80,6 +79,8 @@ export function useTranscriptScroll(
     /* pin before paint, not a render later */
     onChange: (instance) => {
       const total = instance.getTotalSize();
+
+      floor.fill(instance);
 
       if (total === totalSize.current) {
         return;
