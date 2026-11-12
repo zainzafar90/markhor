@@ -18,7 +18,7 @@ export function isDelta(event: MarkhorEvent): event is DeltaEvent {
   return event.type === "run.text" || event.type === "run.reasoning";
 }
 
-/* null outside a browser; one microtask flush per frame */
+/* null outside a browser */
 export function browserFrames(): FrameScheduler | null {
   if (typeof globalThis.requestAnimationFrame !== "function") {
     return null;
@@ -26,6 +26,7 @@ export function browserFrames(): FrameScheduler | null {
 
   const pending = new Set<number>();
   let next = 0;
+  /* one microtask flush per frame */
   let spent = false;
 
   function spend(): void {
