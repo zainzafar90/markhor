@@ -3,8 +3,9 @@ use std::collections::HashMap;
 use rusqlite::{Connection, params};
 
 use crate::find::count::count_matches;
+use crate::find::hidden::hides_match;
 use crate::find::query::phrase_expression;
-use crate::find::visible::{HIDING_MARKS, visible_text};
+use crate::find::visible::visible_text;
 use crate::op_error::OpError;
 
 const CANDIDATES_SQL: &str = "SELECT rowid FROM block_search WHERE block_search MATCH ?1";
@@ -55,18 +56,8 @@ pub fn text_counts(
     Ok(counts)
 }
 
-fn hiding_sql() -> String {
-    let marks: Vec<String> = HIDING_MARKS
-        .iter()
-        .map(|mark| format!("instr(text, '{mark}') > 0"))
-        .collect();
-
-    format!(
-        "SELECT rowid, text FROM blocks WHERE kind = '{REPLY_KIND}' AND ({})
-            AND rowid IN (SELECT rowid FROM block_search WHERE block_search MATCH ?1)",
-        marks.join(" OR ")
-    )
-}
+const REPLIES_SQL: &str = "SELECT rowid, text FROM blocks WHERE kind = 'assistant_text'
+    AND rowid IN (SELECT rowid FROM block_search WHERE block_search MATCH ?1)";
 
 /* index counts link targets; recount as shown */
 pub fn shown_recount(
@@ -75,7 +66,7 @@ pub fn shown_recount(
     in_chat: &dyn Fn(i64) -> bool,
     counts: &mut HashMap<i64, u32>,
 ) -> Result<(), OpError> {
-    let mut statement = conn.prepare_cached(&hiding_sql())?;
+    let mut statement = conn.prepare_cached(REPLIES_SQL)?;
     let mut rows = statement.query(params![phrase_expression(words)])?;
 
     while let Some(row) = rows.next()? {
@@ -85,9 +76,19 @@ pub fn shown_recount(
             continue;
         }
 
-        let text: String = row.get(1)?;
+        let text = row.get_ref(1)?.as_str().map_err(|error| {
+            rusqlite::Error::FromSqlConversionFailure(
+                1,
+                rusqlite::types::Type::Text,
+                Box::new(error),
+            )
+        })?;
 
-        match count_matches(&visible_text(&text), words) {
+        if !hides_match(text, words) {
+            continue;
+        }
+
+        match count_matches(&visible_text(text), words) {
             0 => counts.remove(&rowid),
             count => counts.insert(rowid, count),
         };
