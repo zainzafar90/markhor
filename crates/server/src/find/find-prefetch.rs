@@ -2,9 +2,10 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
-/* bigger files cost more than they save */
-const MAX_PREFETCH_BYTES: u64 = 1 << 30;
+/* a slow disk must not stall find */
+const BUDGET: Duration = Duration::from_millis(250);
 
 const CHUNK_BYTES: usize = 1 << 20;
 
@@ -27,14 +28,10 @@ pub fn prefetch_once(path: Option<&Path>) {
 
 fn read_through(path: &Path) -> std::io::Result<()> {
     let mut file = File::open(path)?;
-
-    if file.metadata()?.len() > MAX_PREFETCH_BYTES {
-        return Ok(());
-    }
-
     let mut chunk = vec![0_u8; CHUNK_BYTES];
+    let started = Instant::now();
 
-    while file.read(&mut chunk)? > 0 {}
+    while file.read(&mut chunk)? > 0 && started.elapsed() < BUDGET {}
 
     Ok(())
 }
