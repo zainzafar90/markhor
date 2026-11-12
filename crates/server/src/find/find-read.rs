@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use markhor_contract::chat_find::{ChatFindResults, ordinal_steps};
 use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
@@ -62,31 +60,37 @@ pub async fn find_in_chat(
         .await
 }
 
-fn chat_rows(conn: &Connection, chat: &str) -> Result<HashMap<i64, u64>, OpError> {
+/* sorted by rowid; a probe is a binary search */
+type ChatRows = Vec<(i64, u64)>;
+
+fn chat_rows(conn: &Connection, chat: &str) -> Result<ChatRows, OpError> {
     let mut statement = conn.prepare_cached(CHAT_ROWS_SQL)?;
     let mut rows = statement.query(params![chat])?;
-    let mut chat_rows = HashMap::new();
+    let mut chat_rows = ChatRows::new();
 
     while let Some(row) = rows.next()? {
-        chat_rows.insert(row.get(0)?, to_u64(row.get(1)?)?);
+        chat_rows.push((row.get(0)?, to_u64(row.get(1)?)?));
     }
+
+    chat_rows.sort_unstable();
 
     Ok(chat_rows)
 }
 
-fn list_matches(
-    conn: &Connection,
-    chat: &HashMap<i64, u64>,
-    words: &[String],
-) -> Result<Listed, OpError> {
+fn ordinal_of(chat: &ChatRows, rowid: i64) -> Option<u64> {
+    chat.binary_search_by_key(&rowid, |&(id, _)| id)
+        .ok()
+        .map(|at| chat[at].1)
+}
+
+fn list_matches(conn: &Connection, chat: &ChatRows, words: &[String]) -> Result<Listed, OpError> {
     if words.is_empty() {
         return Ok(Listed::default());
     }
 
-    let in_chat = |rowid: i64| chat.contains_key(&rowid);
+    let in_chat = |rowid: i64| ordinal_of(chat, rowid).is_some();
     let counts = if index_counts_words(words) {
         let mut counts = index_counts(conn, words, &in_chat)?;
-
         shown_recount(conn, words, &in_chat, &mut counts)?;
         counts
     } else {
@@ -94,7 +98,7 @@ fn list_matches(
     };
     let mut found: Vec<(u64, u32)> = counts
         .into_iter()
-        .filter_map(|(rowid, count)| chat.get(&rowid).map(|&ordinal| (ordinal, count)))
+        .filter_map(|(rowid, count)| ordinal_of(chat, rowid).map(|ordinal| (ordinal, count)))
         .collect();
 
     found.sort_unstable();

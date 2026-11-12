@@ -1,5 +1,7 @@
 #[path = "find-count.rs"]
 pub mod count;
+#[path = "find-hidden.rs"]
+pub mod hidden;
 #[path = "find-query.rs"]
 pub mod query;
 #[path = "find-read.rs"]
