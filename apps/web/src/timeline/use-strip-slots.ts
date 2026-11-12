@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { slotsFor } from "./timeline-groups.ts";
 
@@ -16,6 +16,18 @@ export function useStripSlots(
   fit: RefObject<number | null>,
 ): number {
   const [slots, setSlots] = useState(0);
+  const real = useRef(0);
+  const shown = useRef(0);
+
+  /* turns outgrew the slots a skip kept */
+  /* oxlint-disable-next-line react-hooks/exhaustive-deps */
+  useEffect(() => {
+    shown.current = slots;
+
+    if (real.current > 0 && real.current < slots && !sameMarks(slots, real.current, fit.current)) {
+      setSlots(real.current);
+    }
+  });
 
   useEffect(() => {
     const element = strip.current;
@@ -25,25 +37,25 @@ export function useStripSlots(
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let shown = 0;
     const observer = new ResizeObserver(([entry]) => {
       const next = slotsFor(entry?.contentRect.height ?? 0);
 
       clearTimeout(timer);
+      real.current = next;
 
-      if (shown > 0 && sameMarks(shown, next, fit.current)) {
+      if (shown.current > 0 && sameMarks(shown.current, next, fit.current)) {
         return;
       }
 
       /* first show and hiding apply at once */
-      if (shown === 0 || next === 0) {
-        shown = next;
+      if (shown.current === 0 || next === 0) {
+        shown.current = next;
         setSlots(next);
         return;
       }
 
       timer = setTimeout(() => {
-        shown = next;
+        shown.current = next;
         setSlots(next);
       }, SETTLE_MS);
     });
