@@ -1,11 +1,13 @@
 import { backtickRun, codeSpanEnd, fenceEnd, fenceAt } from "./rich-math-skip.ts";
 
-type MathOptions = { singleDollar: boolean };
+/* used: spans already taken by earlier text */
+type MathOptions = { singleDollar: boolean; used?: number };
 
 /* raw: exact source for literal code nodes */
 export type MathSpan = { tex: string; display: boolean; raw: string };
 
-type MathScan = { text: string; spans: MathSpan[] };
+/* open: a fence or run lacks a closer */
+type MathScan = { text: string; spans: MathSpan[]; open: boolean };
 
 const MAX_TEX_CHARS = 8_000;
 
@@ -103,6 +105,8 @@ function matchAt(source: string, at: number, options: MathOptions): Found | null
 export function scanMath(input: string, options: MathOptions): MathScan {
   const source = input.replaceAll(MARK_OPEN, "�").replaceAll(MARK_CLOSE, "�");
   const spans: MathSpan[] = [];
+  const used = options.used ?? 0;
+  let open = false;
   let text = "";
   let at = 0;
 
@@ -113,6 +117,7 @@ export function scanMath(input: string, options: MathOptions): MathScan {
     if (fence !== null) {
       const end = fenceEnd(source, at, fence);
 
+      open ||= end >= source.length;
       text += source.slice(at, end);
       at = end;
       continue;
@@ -121,13 +126,15 @@ export function scanMath(input: string, options: MathOptions): MathScan {
     const run = backtickRun(source, at);
     const codeEnd = run > 0 ? codeSpanEnd(source, at, run) : -1;
 
+    open ||= run > 0 && codeEnd === -1;
+
     if (codeEnd !== -1) {
       text += source.slice(at, codeEnd);
       at = codeEnd;
       continue;
     }
 
-    const found = spans.length < MAX_MATH_SPANS ? matchAt(source, at, options) : null;
+    const found = used + spans.length < MAX_MATH_SPANS ? matchAt(source, at, options) : null;
 
     if (found !== null) {
       text += `${MARK_OPEN}${spans.length}${MARK_CLOSE}`;
@@ -142,12 +149,23 @@ export function scanMath(input: string, options: MathOptions): MathScan {
     at += step;
   }
 
-  return { text, spans };
+  return { text, spans, open };
 }
 
 /* literal nodes get their source back */
 export function restoreMath(text: string, spans: readonly MathSpan[]): string {
   return text.replace(MARK, (whole, index: string) => spans[Number(index)]?.raw ?? whole);
+}
+
+/* source offset for a scanned offset */
+export function sourceOffset(scanned: MathScan, offset: number): number {
+  let shift = 0;
+
+  for (const match of scanned.text.slice(0, offset).matchAll(MARK)) {
+    shift += (scanned.spans[Number(match[1])]?.raw.length ?? 0) - match[0].length;
+  }
+
+  return offset + shift;
 }
 
 export function splitMathMarks(text: string, spans: readonly MathSpan[]): Array<string | MathSpan> {
