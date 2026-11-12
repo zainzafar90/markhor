@@ -6,6 +6,7 @@ import { readBlockPage } from "../../contract/run/block-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 import { createTranscriptStore } from "../store/transcript-store.ts";
 import {
+  browserFrames,
   createDeltaCoalescer,
   isDelta,
   type DeltaEvent,
@@ -209,4 +210,33 @@ test("a page load does not apply a delta twice", async () => {
   const block = store.blocks.get("txt:1");
 
   assert.ok(block === undefined || (block.kind === "assistant_text" && block.text === "hi"));
+});
+
+test("browser frames flush at once, then at most one flush per frame", async () => {
+  const queued: (() => void)[] = [];
+  const original = globalThis.requestAnimationFrame;
+
+  globalThis.requestAnimationFrame = ((run: () => void) => queued.push(run)) as never;
+
+  try {
+    const frames = browserFrames();
+    const flushed: number[] = [];
+
+    assert.ok(frames);
+
+    const coalescer = createDeltaCoalescer((due) => flushed.push(due.length), frames);
+
+    for (let frame = 0; frame < 3; frame += 1) {
+      for (let index = 0; index < 20; index += 1) {
+        coalescer.push(delta(frame * 20 + index + 1, `b${index}`, "x"));
+        await Promise.resolve();
+      }
+
+      queued.splice(0).forEach((run) => run());
+    }
+
+    assert.deepEqual(flushed, [1, 19, 20, 20]);
+  } finally {
+    globalThis.requestAnimationFrame = original;
+  }
 });

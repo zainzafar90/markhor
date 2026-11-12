@@ -18,7 +18,7 @@ export function isDelta(event: MarkhorEvent): event is DeltaEvent {
   return event.type === "run.text" || event.type === "run.reasoning";
 }
 
-/* null outside a browser; microtask beats frame */
+/* null outside a browser; one microtask flush per frame */
 export function browserFrames(): FrameScheduler | null {
   if (typeof globalThis.requestAnimationFrame !== "function") {
     return null;
@@ -26,17 +26,34 @@ export function browserFrames(): FrameScheduler | null {
 
   const pending = new Set<number>();
   let next = 0;
+  let spent = false;
+
+  function spend(): void {
+    if (!spent) {
+      spent = true;
+      globalThis.requestAnimationFrame(() => {
+        spent = false;
+      });
+    }
+  }
 
   return {
     request(run) {
       const handle = (next += 1);
-
-      pending.add(handle);
-      globalThis.queueMicrotask(() => {
+      const go = (): void => {
         if (pending.delete(handle)) {
+          spend();
           run();
         }
-      });
+      };
+
+      pending.add(handle);
+
+      if (spent) {
+        globalThis.requestAnimationFrame(go);
+      } else {
+        globalThis.queueMicrotask(go);
+      }
 
       return handle;
     },
