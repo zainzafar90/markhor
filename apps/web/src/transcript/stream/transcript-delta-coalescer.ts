@@ -18,7 +18,7 @@ export function isDelta(event: MarkhorEvent): event is DeltaEvent {
   return event.type === "run.text" || event.type === "run.reasoning";
 }
 
-/* null outside a browser; a frame wait would add a frame to paint */
+/* null outside a browser; microtask beats frame */
 export function browserFrames(): FrameScheduler | null {
   if (typeof globalThis.requestAnimationFrame !== "function") {
     return null;
