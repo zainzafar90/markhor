@@ -7,7 +7,7 @@ import type { Browser, Page } from "playwright";
 import type { EngineBrowser } from "./bench-engine.ts";
 import { REPO_ROOT } from "./bench-entry.ts";
 import type { Sizes } from "./bench-options.ts";
-import { installProbe } from "./page-probe.ts";
+import { PROBE_SCRIPT } from "./page-probe.ts";
 
 /* what a web-only group is given */
 export type WebGroupContext = {
@@ -110,7 +110,7 @@ export async function withMockPage<T>(
   const context = await browser.newContext({ viewport: VIEWPORT });
 
   try {
-    await context.addInitScript(installProbe);
+    await context.addInitScript({ content: PROBE_SCRIPT });
 
     const page = await context.newPage();
 

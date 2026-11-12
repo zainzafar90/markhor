@@ -10,7 +10,7 @@ import {
   type MemoryProbe,
 } from "./bench-engine-memory.ts";
 import { startCutProxy } from "./bench-proxy.ts";
-import { installProbe, type LongTask } from "./page-probe.ts";
+import { PROBE_SCRIPT, type LongTask } from "./page-probe.ts";
 import type { MarkhorServer } from "./bench-server.ts";
 
 const CONNECT_TIMEOUT_MS = 30_000;
@@ -97,7 +97,7 @@ async function openIn(
   conversation: string | null,
   { beforeGoto, wide }: ClientOptions,
 ): Promise<BenchClient> {
-  await context.addInitScript(installProbe);
+  await context.addInitScript({ content: PROBE_SCRIPT });
 
   if (wide !== undefined) {
     await context.addInitScript(closeSessionPanel);
