@@ -4,6 +4,7 @@ use markhor_contract::ids::EnvironmentId;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
 
+use crate::find::hidden_store::fill_pending_marks;
 use crate::op_error::OpError;
 use crate::store::migrate::migrate;
 use crate::store::open_ddl::create_schema;
@@ -50,6 +51,11 @@ pub fn open_writer(path: &Path) -> Result<(Connection, EnvironmentMeta), OpError
     conn.execute_batch("PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;")?;
 
     let meta = initialize(&mut conn)?;
+    let filled = fill_pending_marks(&mut conn)?;
+
+    if filled > 0 {
+        tracing::info!(filled, "stored find marks for replies");
+    }
 
     Ok((conn, meta))
 }

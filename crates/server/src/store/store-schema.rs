@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_agent_limits::V_AGENT_LIMITS;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_find_hidden::V_FIND_HIDDEN;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

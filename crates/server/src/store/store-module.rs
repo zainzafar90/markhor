@@ -31,6 +31,8 @@ pub mod schema_agent_options;
 pub mod schema_agent_limits;
 #[path = "store-schema-chat-order.rs"]
 pub mod schema_chat_order;
+#[path = "store-schema-find-hidden.rs"]
+pub mod schema_find_hidden;
 #[path = "store-schema-proof-keys.rs"]
 pub mod schema_proof_keys;
 #[path = "store-schema-agent-updates.rs"]

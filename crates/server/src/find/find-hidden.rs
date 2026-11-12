@@ -5,7 +5,7 @@ use regex_automata::meta::Regex;
 /* link marks; fence marks with their line tail */
 const MARKS: &str = r"\]\(|\]:|(?:```|~~~)[^\n]*";
 
-fn marks() -> Option<&'static Regex> {
+pub fn marks() -> Option<&'static Regex> {
     static MARKS_REGEX: OnceLock<Option<Regex>> = OnceLock::new();
 
     MARKS_REGEX.get_or_init(|| Regex::new(MARKS).ok()).as_ref()

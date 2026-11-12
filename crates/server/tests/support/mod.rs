@@ -136,6 +136,8 @@ pub mod schema_undo_checkpoints;
 pub mod schema_undo_create_fetch;
 #[path = "test-schema-undo-cursor.rs"]
 pub mod schema_undo_cursor;
+#[path = "test-schema-undo-find-hidden.rs"]
+pub mod schema_undo_find_hidden;
 #[path = "test-schema-undo-groups.rs"]
 pub mod schema_undo_groups;
 #[path = "test-schema-undo-handoff.rs"]
