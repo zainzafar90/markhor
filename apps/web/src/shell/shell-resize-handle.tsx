@@ -5,7 +5,8 @@ import "./shell-resize-handle.css";
 
 type ResizeKind = "sidebar" | "panel";
 
-type Range = { minimum: number; maximum: number; value: number };
+/* floor: declared minimum, before squeezing */
+type Range = { minimum: number; maximum: number; value: number; floor: number };
 
 function pixels(style: CSSStyleDeclaration, name: string): number {
   return Number.parseFloat(style.getPropertyValue(name)) || 0;
@@ -41,13 +42,18 @@ function rangeOf(handle: HTMLElement, kind: ResizeKind): Range | null {
   const margin = pixels(parentStyle, "margin-left") + pixels(parentStyle, "margin-right");
   const value = parent.getBoundingClientRect().width + margin - (kind === "sidebar" ? rail : 0);
 
-  return { minimum: Math.min(minimum, limit), maximum: limit, value: Math.round(value) };
+  return {
+    minimum: Math.min(minimum, limit),
+    maximum: limit,
+    value: Math.round(value),
+    floor: minimum,
+  };
 }
 
 export function ShellResizeHandle(props: { kind: ResizeKind }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; width: number } | null>(null);
-  const [range, setRange] = useState<Range>({ minimum: 0, maximum: 0, value: 0 });
+  const [range, setRange] = useState<Range>({ minimum: 0, maximum: 0, value: 0, floor: 0 });
   const { kind } = props;
 
   useLayoutEffect(() => {
@@ -96,7 +102,8 @@ export function ShellResizeHandle(props: { kind: ResizeKind }): ReactElement {
     const pane = app.dataset.pane === "panel" ? "panel" : "diff";
     const target = kind === "sidebar" ? "sidebar" : pane;
 
-    app.style.setProperty(`--shell-${target}-preferred`, `${width}px`);
+    /* a squeezed width must not outlive the squeeze */
+    app.style.setProperty(`--shell-${target}-preferred`, `${Math.max(width, bounds.floor)}px`);
     setRange({ ...bounds, value: width });
   }
 
