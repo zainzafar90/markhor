@@ -1,6 +1,7 @@
 use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
 
+use crate::find::hidden_store::fill_chat_marks;
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
@@ -80,6 +81,8 @@ pub fn copy_capped(
         "UPDATE conversations SET next_ordinal = ?2 WHERE conversation_id = ?1",
         params![new_id, copied as i64 + 1],
     )?;
+
+    fill_chat_marks(conn, &new_id)?;
 
     insert_block(
         conn,

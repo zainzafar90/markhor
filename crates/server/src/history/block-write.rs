@@ -3,7 +3,12 @@ use markhor_contract::ids::{BlobId, BlockId, CommandId, ConversationId, RunId};
 use markhor_contract::reconcile::{ReconcileOutcome, RecoveryNote};
 use rusqlite::{Connection, params};
 
+use crate::find::hidden_store::store_marks;
 use crate::op_error::OpError;
+
+pub use crate::history::block_append::append_block_text;
+
+const REPLY_KIND: &str = "assistant_text";
 
 #[derive(Default)]
 pub struct BlockRow {
@@ -69,32 +74,10 @@ pub fn insert_block(
         ],
     )?;
 
-    Ok(())
-}
-
-pub fn append_block_text(
-    conn: &Connection,
-    conversation_id: ConversationId,
-    row: BlockRow,
-    chunk: &str,
-) -> Result<(), OpError> {
-    let appended = conn.execute(
-        "UPDATE blocks SET text = text || ?2 WHERE block_id = ?1",
-        params![row.block_id, chunk],
-    )?;
-
-    if appended == 1 {
-        return Ok(());
+    match (row.kind, row.text) {
+        (REPLY_KIND, Some(text)) => store_marks(conn, conn.last_insert_rowid(), &text),
+        _ => Ok(()),
     }
-
-    insert_block(
-        conn,
-        conversation_id,
-        BlockRow {
-            text: Some(chunk.to_owned()),
-            ..row
-        },
-    )
 }
 
 pub fn set_tool_output(
