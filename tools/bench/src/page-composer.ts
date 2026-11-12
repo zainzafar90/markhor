@@ -55,22 +55,27 @@ export function armKeyPaint({ wait, endsOn }: KeyArm): void {
     const onKey = (event: KeyboardEvent): void => {
       const start = event.timeStamp;
       const dispatched = performance.now();
-      const frame = (worked: number): void => {
+      const frame = (worked: number, doneAt: number): void => {
         void bench.paint().then((stamp) => {
           if (!ready()) {
-            frame(worked);
+            frame(worked, doneAt);
             return;
           }
 
           clearTimeout(timer);
-          resolve(bench.keyPaint(start, worked, stamp));
+          resolve(bench.keyPaint(start, worked, stamp, doneAt));
         });
       };
 
       /* window bubble runs after React's root */
       window.addEventListener(
         endsOn,
-        () => queueMicrotask(() => frame(performance.now() - dispatched)),
+        () =>
+          queueMicrotask(() => {
+            const doneAt = performance.now();
+
+            frame(doneAt - dispatched, doneAt);
+          }),
         { once: true },
       );
     };

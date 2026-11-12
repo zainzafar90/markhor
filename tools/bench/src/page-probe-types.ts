@@ -18,7 +18,7 @@ export type BenchProbe = {
   paint(): Promise<PaintStamp>;
   /* inside a rAF callback: that frame's paint */
   afterPaint(): Promise<number>;
-  keyPaint(start: number, worked: number, stamp: PaintStamp): KeyPaint;
+  keyPaint(start: number, worked: number, stamp: PaintStamp, doneAt?: number): KeyPaint;
 };
 
 declare global {
