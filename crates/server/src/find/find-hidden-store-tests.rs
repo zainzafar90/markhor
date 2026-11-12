@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::time::Duration;
 
 use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
@@ -184,7 +185,44 @@ fn the_open_fill_resumes_from_its_cursor_and_ends() {
     )
     .unwrap();
 
-    assert_eq!(fill_pending_marks(&mut conn).unwrap(), 500);
-    assert_eq!(fill_pending_marks(&mut conn).unwrap(), 0);
+    assert_eq!(fill_pending_marks(&mut conn, Duration::MAX).unwrap(), 500);
+    assert_eq!(fill_pending_marks(&mut conn, Duration::MAX).unwrap(), 0);
+    assert_eq!(stale_marks(&conn), 0);
+}
+
+#[test]
+fn a_fill_past_its_budget_stops_and_the_next_open_resumes() {
+    let (dir, mut conn) = database();
+    let chat = chat(&conn);
+
+    for at in 0..1_100 {
+        insert_block(
+            &conn,
+            chat,
+            row(format!("b{at}"), "assistant_text", "x ```ts"),
+        )
+        .unwrap();
+    }
+
+    conn.execute_batch(
+        "UPDATE block_hidden SET marks = NULL;
+         INSERT INTO block_hidden_fill (id, after) VALUES (1, 0);",
+    )
+    .unwrap();
+
+    assert_eq!(fill_pending_marks(&mut conn, Duration::ZERO).unwrap(), 512);
+    drop(conn);
+
+    let (conn, _) = open_writer(&dir.path().join("markhor.db")).unwrap();
+    let left: i64 = conn
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM block_hidden WHERE marks IS NULL)
+                + (SELECT COUNT(*) FROM block_hidden_fill)",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+
+    assert_eq!(left, 0);
     assert_eq!(stale_marks(&conn), 0);
 }

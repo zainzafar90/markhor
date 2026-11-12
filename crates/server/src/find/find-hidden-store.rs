@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
 use crate::find::hidden_marks::hidden_marks;
@@ -84,8 +86,9 @@ fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
     Ok(Some(filled))
 }
 
-/* resumable; each batch is its own short write */
-pub fn fill_pending_marks(conn: &mut Connection) -> Result<usize, OpError> {
+/* one batch at least; the next open resumes */
+pub fn fill_pending_marks(conn: &mut Connection, budget: Duration) -> Result<usize, OpError> {
+    let started = Instant::now();
     let mut filled = 0;
 
     loop {
@@ -97,6 +100,10 @@ pub fn fill_pending_marks(conn: &mut Connection) -> Result<usize, OpError> {
         match batch {
             Some(count) => filled += count,
             None => return Ok(filled),
+        }
+
+        if started.elapsed() >= budget {
+            return Ok(filled);
         }
     }
 }
