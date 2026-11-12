@@ -80,12 +80,14 @@ export function StatusRing(props: {
   decorative?: boolean;
 }): ReactElement {
   const { status, shelved = false, decorative = false } = props;
+  const spins = !shelved && status === "working" && (props.progress ?? null) === null;
 
   return (
     <svg
       className="status-ring"
       data-status={status}
       data-shelved={shelved ? "true" : undefined}
+      data-spin={spins ? "true" : undefined}
       viewBox="0 0 16 16"
       width="14"
       height="14"

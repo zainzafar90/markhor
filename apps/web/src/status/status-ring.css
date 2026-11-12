@@ -46,9 +46,8 @@
   stroke-width: 1.8;
 }
 
-.status-ring .ring-spin {
-  transform-box: fill-box;
-  transform-origin: center;
+/* on the svg box: SVG child transforms repaint */
+.status-ring[data-spin] {
   animation: ring-turn 6s linear infinite;
 }
 
@@ -59,7 +58,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-ring .ring-spin {
+  .status-ring[data-spin] {
     animation: none;
   }
 }

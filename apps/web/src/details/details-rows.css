@@ -99,7 +99,7 @@ button.details-row-main {
   color: var(--accent-tint);
 }
 
-.details-row[data-status="in_progress"] .ring-spin {
+.details-row[data-status="in_progress"] .status-ring[data-spin] {
   animation: none;
 }
 
