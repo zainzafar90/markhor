@@ -22,6 +22,8 @@ export type Gate = {
   value: number;
   kind: GateKind;
   pass: boolean;
+  /* same unit as value; enables the 5% grace */
+  limit?: number;
 };
 
 export const KIB = 1024;
@@ -56,6 +58,7 @@ export function heap(scenario: string, name: string, bytes: number, limitMib: nu
     value: amount,
     kind: "heap",
     pass: atMost(amount, limitMib),
+    limit: limitMib,
   };
 }
 
@@ -75,6 +78,7 @@ export function timing(
     value,
     kind: "timing",
     pass: atMost(value, limit),
+    limit,
   };
 }
 
@@ -158,14 +162,17 @@ export function onceWithin(
 ): Gate {
   const p95 = percentile(samples, 0.95);
 
-  return once(
-    scenario,
-    name,
-    `p95 ≤ ${limit} ms`,
-    `${ms(p95)} (${samples.length} ${unit})`,
-    p95,
-    ok && atMost(p95, limit),
-  );
+  return {
+    ...once(
+      scenario,
+      name,
+      `p95 ≤ ${limit} ms`,
+      `${ms(p95)} (${samples.length} ${unit})`,
+      p95,
+      ok && atMost(p95, limit),
+    ),
+    ...(ok && { limit }),
+  };
 }
 
 export function rssGate(scenario: string, name: string, rssKib: number): Gate {
@@ -179,5 +186,6 @@ export function rssGate(scenario: string, name: string, rssKib: number): Gate {
     value: rssMib,
     kind: "server",
     pass: atMost(rssMib, RSS_LIMIT_MIB),
+    limit: RSS_LIMIT_MIB,
   };
 }

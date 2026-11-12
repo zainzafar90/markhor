@@ -3,10 +3,13 @@ import type { Classification } from "./bench-engine-classes.ts";
 const RATIO_WARN = 1.5;
 const RATIO_FAIL = 2.5;
 
+/* over the limit by this much warns */
+const GRACE = 1.05;
+
 export type Verdict = "pass" | "warn" | "fail";
 
 export type Cell =
-  | { kind: "measured"; measured: string; value: number; pass: boolean }
+  | { kind: "measured"; measured: string; value: number; pass: boolean; limit?: number }
   | { kind: "n/a"; why: string }
   | { kind: "not measured"; why: string };
 
@@ -39,14 +42,22 @@ export function ratioOf(chrome: Cell, webkit: Cell): number | null {
 
 export type Ran = { chrome: boolean; webkit: boolean };
 
+type Measured = Extract<Cell, { kind: "measured" }>;
+
+function missed(cell: Measured, label: string, why: string): Judged {
+  const near = cell.limit !== undefined && cell.value <= cell.limit * GRACE;
+
+  return near
+    ? { verdict: "warn", why: `${label} within 5% of the target` }
+    : { verdict: "fail", why: `${label} ${why}` };
+}
+
 function passOf(cell: Cell, label: string): Judged {
   if (cell.kind !== "measured") {
     return { verdict: "fail", why: `${label} not measured: ${cell.why}` };
   }
 
-  return cell.pass
-    ? { verdict: "pass", why: "" }
-    : { verdict: "fail", why: `${label} misses the target` };
+  return cell.pass ? { verdict: "pass", why: "" } : missed(cell, label, "misses the target");
 }
 
 /* no Chrome, so no ratio can pass */
@@ -74,7 +85,7 @@ function judgeWebkit(row: RowBase): Judged {
   }
 
   if (!webkit.pass) {
-    return { verdict: "fail", why: "WebKit misses the absolute target" };
+    return missed(webkit, "WebKit", "misses the absolute target");
   }
 
   if (classification.check === "equal") {
@@ -111,5 +122,11 @@ export function judge(row: RowBase, ran: Ran): Judged {
 
   const chrome = passOf(row.chrome, "Chrome");
 
-  return chrome.verdict === "fail" ? chrome : judgeWebkit(row);
+  if (chrome.verdict === "fail") {
+    return chrome;
+  }
+
+  const webkit = judgeWebkit(row);
+
+  return webkit.verdict === "pass" ? chrome : webkit;
 }

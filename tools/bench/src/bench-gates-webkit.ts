@@ -22,6 +22,7 @@ function peakGate(who: string, before: number, after: number): Gate {
     value: peak / MIB,
     kind: "footprint",
     pass: Number.isFinite(peak) && peak > 0 && peak <= FOOTPRINT_BUDGET_MIB * MIB,
+    limit: FOOTPRINT_BUDGET_MIB,
   };
 }
 
@@ -57,6 +58,7 @@ function growthGate(switching: WebviewStream["switching"]): Gate {
     value: growth / MIB,
     kind: "footprint",
     pass: before > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
+    ...(before > 0 && { limit: GROWTH_BUDGET_MIB }),
   };
 }
 

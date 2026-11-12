@@ -42,7 +42,9 @@ export const ENGINE_METHOD = [
     "it with identical sizes, so WebKit meets a warmer server. Gates pair by position; the ratio is " +
     "WebKit's gate value over Chrome's (p95 or median, as the gate states). Timing gates (ms targets) " +
     "warn above 1.5× and fail above 2.5× even when the absolute target holds; functional gates are " +
-    "absolute on both; S1 first-page numbers must be equal. A gate missing on either engine fails.",
+    "absolute on both; S1 first-page numbers must be equal. A gate missing on either engine fails. " +
+    "A number with an ms, KiB or MiB limit that misses it by 5% or less warns instead of failing; " +
+    "counts, yes/no checks and long tasks get no grace.",
   "- **Reconnect and wire bytes:** counted in the loopback proxy (server → browser wire bytes, " +
     "headers and chunk framing included) on both engines; Chromium's CDP body count is kept as a note.",
   "- **WebKit memory:** macOS `footprint`, or Linux proportional resident plus swapped pages " +

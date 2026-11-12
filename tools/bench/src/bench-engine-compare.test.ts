@@ -129,4 +129,14 @@ describe("ratioOf", () => {
     assert.equal(one(S7(0.4), S7(0.6)).ratio?.toFixed(2), "1.50");
     assert.equal(one(S7(0), S7(0)).ratio, 1);
   });
+
+  it("warns within 5% over the limit, fails beyond it", () => {
+    assert.equal(one(S7(8), S7(16.8)).verdict, "warn");
+    assert.equal(one(S7(16.5), S7(10)).verdict, "warn");
+    assert.equal(one(S7(8), S7(16.9)).verdict, "fail");
+  });
+
+  it("gives no grace to gates without a limit", () => {
+    assert.equal(one(S8(true), S8(false)).verdict, "fail");
+  });
 });

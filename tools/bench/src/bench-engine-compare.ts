@@ -18,7 +18,9 @@ function cellOf(gate: Gate | undefined, missing: string): Cell {
     return { kind: "not measured", why: missing };
   }
 
-  return { kind: "measured", measured: gate.measured, value: gate.value, pass: gate.pass };
+  const { measured, value, pass, limit } = gate;
+
+  return { kind: "measured", measured, value, pass, ...(limit !== undefined && { limit }) };
 }
 
 function rowOf(

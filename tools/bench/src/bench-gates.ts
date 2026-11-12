@@ -63,6 +63,7 @@ function openGates(open: OpenResult): Gate[] {
       value: kib,
       kind: "server-equal",
       pass: atMost(kib, 256),
+      limit: 256,
     },
   ];
 }
@@ -117,6 +118,7 @@ function heapGates(scenario: string, who: string, before: number, after: number)
       value: afterMib - beforeMib,
       kind: "heap",
       pass: atMost(afterMib - beforeMib, allowanceMib),
+      limit: allowanceMib,
     },
     {
       scenario,
@@ -126,6 +128,7 @@ function heapGates(scenario: string, who: string, before: number, after: number)
       value: afterMib,
       kind: "heap",
       pass: atMost(afterMib, CLIENT_BUDGET_MIB),
+      limit: CLIENT_BUDGET_MIB,
     },
   ];
 }
