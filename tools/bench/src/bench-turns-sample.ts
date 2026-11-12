@@ -16,7 +16,7 @@ export function summarize(samples: readonly number[]): Series | null {
 
 export type Sampler = { stop(): Promise<Series | null> };
 
-/* one read at a time; a failed read is logged and skipped */
+/* one read at a time; failed reads skipped */
 export function sampleEvery(
   name: string,
   read: () => Promise<number>,

@@ -11,7 +11,7 @@ import { sleep, waitUntil } from "./bench-stats.ts";
 import { chromiumProcs, webkitProcs, type ClientProcs } from "./bench-turns-process.ts";
 import { sampleEvery, type Sampler, type Series } from "./bench-turns-sample.ts";
 
-/* one reply: ~1,500 words of markdown at 100 words/s, plus two tools */
+/* reply: 1,500 markdown words at 100/s, two tools */
 export const TURN_SECONDS = 15;
 export const TURN_RATE = 100;
 const SAMPLE_MS = 1_000;

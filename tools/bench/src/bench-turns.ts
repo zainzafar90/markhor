@@ -5,7 +5,7 @@ import type { GroupContext } from "./bench-group-context.ts";
 import { withServer } from "./bench-server.ts";
 import { runTurns } from "./scenario-turns.ts";
 
-/* a fresh server per engine, so each pays only its own turns */
+/* fresh server per engine; each pays its turns */
 export async function turnsRun({ lanes, artifacts, sizes }: GroupContext): Promise<PerEngine<Run>> {
   return eachEngine(lanes, (browser) =>
     withServer(artifacts, async (server): Promise<Run> => {

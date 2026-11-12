@@ -19,7 +19,7 @@ export function splitProcesses(infos: readonly CdpProcess[]): {
   return { renderers: ids("renderer"), gpu: ids("GPU") };
 }
 
-/* spare renderers idle small, so the biggest is the page's */
+/* biggest renderer is the page; spares idle small */
 export async function biggestFootprint(pids: readonly number[]): Promise<number> {
   const sized = await Promise.all(
     pids.map(async (pid) => ({ pid, bytes: await footprintBytes(pid) })),
@@ -46,7 +46,7 @@ export async function chromiumProcs(browser: Browser): Promise<ClientProcs> {
   }
 }
 
-/* page pid from the open-time diff; helpers found now */
+/* page pid from open-time diff; helpers now */
 export async function webkitProcs(before: ReadonlySet<number>): Promise<ClientProcs> {
   const home = dirname(webkit.executablePath());
   const page = newPid(before, await webContentPids());

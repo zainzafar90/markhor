@@ -13,7 +13,7 @@ export function webContentCommand(line: string, home: string): boolean {
   );
 }
 
-/* macOS GPU and network helpers, not the content process */
+/* macOS GPU and network helpers only */
 export function webkitHelperCommand(line: string, home: string): boolean {
   const executable = line.trim().split(/\s+/)[1] ?? "";
 
