@@ -79,7 +79,8 @@ export function newPid(before: ReadonlySet<number>, after: ReadonlySet<number>):
   return pid;
 }
 
-const GRAPHICS = /^\s*(\d+) B\s+\d+ B\s+\d+ B\s+\d+\s+Owned physical footprint \(unmapped\) \(graphics\)/m;
+const GRAPHICS =
+  /^\s*(\d+) B\s+\d+ B\s+\d+ B\s+\d+\s+Owned physical footprint \(unmapped\) \(graphics\)/m;
 
 /* graphics: dirty compositor buffers, 0 when no row */
 export type FootprintParts = { total: number; graphics: number };
