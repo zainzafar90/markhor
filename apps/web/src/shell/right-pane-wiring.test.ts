@@ -13,8 +13,8 @@ const TABS = source("./panel-tab-model.ts");
 const DETAILS = source("../details/details-panel.tsx");
 
 test("the main view hands the generic tab opener and closer to the right pane", () => {
-  assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
-  assert.ok(MAIN.includes("onCloseTab={props.panel.closeTab}"));
+  assert.ok(MAIN.includes("onOpenTab: props.panel.openTab"));
+  assert.ok(MAIN.includes("onCloseTab: props.panel.closeTab"));
   assert.doesNotMatch(MAIN, /openDiff|closeDiff|openPr\b|closePr|openFiles|closeFiles/);
 });
 
@@ -39,6 +39,6 @@ test("one tab strip heads every pane, and the PR chip is passed down", () => {
 });
 
 test("an open drawer makes the right pane inert, not only the main view", () => {
-  assert.match(MAIN, /<RightPane[\s\S]*?inert=\{props\.inert\}/);
+  assert.ok(MAIN.includes("inert: props.inert"));
   assert.match(PANE, /className="right-pane"[\s\S]*?inert=\{props\.inert\}/);
 });

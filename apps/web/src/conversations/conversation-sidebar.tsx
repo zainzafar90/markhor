@@ -10,7 +10,7 @@ import { PlusIcon, SidebarRail } from "./sidebar-rail.tsx";
 import type { SidebarGroups } from "./sidebar-groups.ts";
 import type { SidebarItem } from "./sidebar-items.ts";
 import { BulkBar } from "../sidebar/bulk/bulk-bar.tsx";
-import { UpdateNotices } from "../shell/chunks/conditional-chunks.ts";
+import { UpdateNoticesGate } from "../shell/chunks/conditional-gates.tsx";
 
 export type SidebarProps = {
   items: readonly SidebarItem[];
@@ -81,7 +81,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           <ConversationList items={props.items} load={props.load} />
           <BulkBar groups={props.groups} />
         </div>
-        <UpdateNotices />
+        <UpdateNoticesGate />
       </nav>
     </>
   );

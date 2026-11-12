@@ -10,6 +10,7 @@ type SlotProps = { draft: ComposerText; conversationId: string };
 
 const mic = lazyWarm<SlotProps>(() =>
   import("../dictation-mic.tsx").then((module) => module.DictationMic),
+  { label: "dictation", failure: null },
 );
 
 /* holds the button's place while its code loads */

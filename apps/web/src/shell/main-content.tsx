@@ -13,6 +13,7 @@ import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-han
 import { ConversationPane } from "./conversation-pane.tsx";
 import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
 import { RightPane } from "./pane-chunks.ts";
+import { PaneSheetFallback } from "./sheet/pane-sheet-fallback.tsx";
 import { SideChatColumn } from "./side-chat/side-chat-column.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import { OtherView } from "./main-other-view.tsx";
@@ -36,6 +37,22 @@ export function MainContent(props: MainContentProps): ReactElement {
   };
 
   const session = (workspace && sessionFor(environments, workspace.envKey)) ?? current;
+  const paneProps =
+    selected !== null && workspace && props.panel.pane !== "closed"
+      ? {
+          pane: props.panel.pane,
+          conversationId: selected,
+          workspace,
+          onSearchProject: props.onSearchProject,
+          onOpenTab: props.panel.openTab,
+          address,
+          onOpenAddress: openAddress,
+          onAddressUsed: () => setAddress(null),
+          onCloseTab: props.panel.closeTab,
+          onClose: props.panel.close,
+          inert: props.inert,
+        }
+      : null;
   const body = (
     <>
       <SideChatColumn
@@ -73,21 +90,9 @@ export function MainContent(props: MainContentProps): ReactElement {
           />
         </main>
       </SideChatColumn>
-      {selected !== null && workspace && props.panel.pane !== "closed" && (
-        <Suspense fallback={<div className="right-pane" data-pane={props.panel.pane} inert />}>
-          <RightPane
-            pane={props.panel.pane}
-            conversationId={selected}
-            workspace={workspace}
-            onSearchProject={props.onSearchProject}
-            onOpenTab={props.panel.openTab}
-            address={address}
-            onOpenAddress={openAddress}
-            onAddressUsed={() => setAddress(null)}
-            onCloseTab={props.panel.closeTab}
-            onClose={props.panel.close}
-            inert={props.inert}
-          />
+      {paneProps && (
+        <Suspense fallback={<PaneSheetFallback {...paneProps} />}>
+          <RightPane {...paneProps} />
         </Suspense>
       )}
     </>
