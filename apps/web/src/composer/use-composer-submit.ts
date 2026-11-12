@@ -81,7 +81,7 @@ export function useComposerSubmit(input: {
   const { chatGroup } = input;
   const canSend =
     hasContent &&
-    environment !== null &&
+    (environment !== null || store.environmentId() !== null) &&
     (!uploading || offline) &&
     !chatGroup.sending &&
     !declining.busy &&

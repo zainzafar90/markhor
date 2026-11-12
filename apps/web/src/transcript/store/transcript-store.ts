@@ -38,6 +38,7 @@ export function createTranscriptStore(
   let buffer: MarkhorEvent[] = [];
   let seq = 0;
   let generation: number | null = null;
+  let environmentId: string | null = null;
   let nextBefore: number | null = null;
   let epoch = 0;
   let skipLoads = 0;
@@ -109,10 +110,7 @@ export function createTranscriptStore(
 
     const request = readTranscriptPage(source, conversationId, before, target, isCurrent);
 
-    if (wanted === "latest" && blocks.order().length === 0) {
-      void showSnapshot();
-    }
-
+    const snapshot = wanted === "latest" && blocks.order().length === 0 ? showSnapshot() : null;
     const result = await request;
 
     if (result.kind === "superseded" || started !== epoch) {
@@ -120,6 +118,13 @@ export function createTranscriptStore(
     }
 
     if (result.kind !== "ok") {
+      /* offline fails faster than the cache read */
+      await snapshot;
+
+      if (started !== epoch) {
+        return "superseded";
+      }
+
       setPhase({ kind: "error", message: failureMessage(result, source.onUnauthorized) });
       return "failed";
     }
@@ -130,6 +135,7 @@ export function createTranscriptStore(
     buffer = [];
     seq = page.seq;
     generation = page.journal_generation;
+    environmentId = page.environment_id;
     nextBefore = page.next_before;
     view = wanted;
     focus = focusBlockId;
@@ -158,6 +164,7 @@ export function createTranscriptStore(
     }
 
     blocks.replaceAll(cached.blocks);
+    environmentId = cached.environment_id;
     setPhase({ kind: "syncing" });
   }
 
@@ -220,6 +227,7 @@ export function createTranscriptStore(
     runClock: runs.clock,
     steerRefusals,
     appliedSeq: () => seq,
+    environmentId: () => environmentId,
     applyEvent(event) {
       if (phase.kind === "loading" || phase.kind === "syncing") {
         buffer.push(event);

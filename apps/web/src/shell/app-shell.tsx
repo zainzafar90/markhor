@@ -136,7 +136,7 @@ export function AppShell(props: {
         workspace={workspace}
         index={sidebar.index}
         creator={creator}
-        allChatsSettled={sidebar.index.allChatsSettled}
+        allChatsAnswered={sidebar.index.allChatsAnswered}
         panel={panel}
         inert={drawer.open}
         awayRows={deck?.rows ?? []}

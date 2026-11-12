@@ -11,7 +11,8 @@ export type MainContentProps = {
   workspace: ChatWorkspace | null;
   index: WorkspaceIndex;
   creator: ConversationCreator;
-  allChatsSettled: boolean;
+  /* a failed lookup is no answer */
+  allChatsAnswered: boolean;
   panel: PanelControls;
   inert: boolean;
   /* the deck's chats, for the away summary */

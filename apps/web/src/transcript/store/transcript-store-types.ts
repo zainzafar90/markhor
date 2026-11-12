@@ -35,6 +35,8 @@ export type TranscriptStore = {
   runClock: RunClock;
   steerRefusals: SteerRefusals;
   appliedSeq(): number;
+  /* from the last page or snapshot */
+  environmentId(): string | null;
   applyEvent(event: MarkhorEvent): void;
   /* an event the older window dropped */
   subscribeMissed(listener: () => void): () => void;

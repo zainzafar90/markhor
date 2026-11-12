@@ -70,7 +70,7 @@ export function MainContent(props: MainContentProps): ReactElement {
             conversationId={selected}
             workspace={workspace}
             creation={selected === null ? undefined : props.creator.creations.get(selected)}
-            lookupDone={props.allChatsSettled}
+            lookupDone={props.allChatsAnswered}
             panelOpen={props.panel.pane !== "closed"}
             onTogglePanel={props.panel.togglePanel}
             onOpenSession={() => {
