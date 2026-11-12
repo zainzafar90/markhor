@@ -1,7 +1,7 @@
 use crate::find::count::fold_text;
 use crate::op_error::OpError;
 
-const MAX_QUERY_CHARS: usize = 200;
+pub const MAX_QUERY_CHARS: usize = 200;
 const MAX_WORDS: usize = 32;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -12,14 +12,14 @@ use crate::find::vocab::index_counts;
 use crate::history::block_write::{BlockRow, append_block_text, insert_block};
 use crate::store::open::open_writer;
 
-fn database() -> (tempfile::TempDir, Connection) {
+pub(super) fn database() -> (tempfile::TempDir, Connection) {
     let dir = tempfile::tempdir().unwrap();
     let (conn, _) = open_writer(&dir.path().join("markhor.db")).unwrap();
 
     (dir, conn)
 }
 
-fn chat(conn: &Connection) -> ConversationId {
+pub(super) fn chat(conn: &Connection) -> ConversationId {
     let id = ConversationId::new_v7();
 
     conn.execute(
@@ -33,7 +33,7 @@ fn chat(conn: &Connection) -> ConversationId {
     id
 }
 
-fn row(id: String, kind: &'static str, text: &str) -> BlockRow {
+pub(super) fn row(id: String, kind: &'static str, text: &str) -> BlockRow {
     BlockRow {
         block_id: id,
         kind,
@@ -99,7 +99,7 @@ fn full_recount(conn: &Connection, words: &[String], counts: &mut HashMap<i64, u
     }
 }
 
-fn stale_marks(conn: &Connection) -> i64 {
+pub(super) fn stale_marks(conn: &Connection) -> i64 {
     let mut statement = conn
         .prepare("SELECT h.marks, b.text FROM block_hidden h JOIN blocks b ON b.rowid = h.rowid")
         .unwrap();
@@ -161,30 +161,5 @@ fn only_raw_rewrites_wait_for_marks_until_open_fills_them() {
     assert_eq!(pending(&conn).len(), 1);
     fill_chat_marks(&conn, &chat.to_string()).unwrap();
     assert!(pending(&conn).is_empty());
-    assert_eq!(stale_marks(&conn), 0);
-}
-
-#[test]
-fn the_open_fill_resumes_from_its_cursor_and_ends() {
-    let (_dir, mut conn) = database();
-    let chat = chat(&conn);
-
-    for at in 0..1_100 {
-        insert_block(
-            &conn,
-            chat,
-            row(format!("b{at}"), "assistant_text", "x ```ts"),
-        )
-        .unwrap();
-    }
-
-    conn.execute_batch(
-        "UPDATE block_hidden SET marks = NULL WHERE rowid > 600;
-         INSERT INTO block_hidden_fill (id, after) VALUES (1, 600);",
-    )
-    .unwrap();
-
-    assert_eq!(fill_pending_marks(&mut conn).unwrap(), 500);
-    assert_eq!(fill_pending_marks(&mut conn).unwrap(), 0);
     assert_eq!(stale_marks(&conn), 0);
 }

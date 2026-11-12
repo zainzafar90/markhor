@@ -13,6 +13,9 @@ use crate::store::schema::SCHEMA_VERSION;
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 pub const DATABASE_FILE: &str = "markhor.sqlite3";
 
+/* open must finish inside the store deadline */
+const MARKS_FILL_BUDGET: Duration = Duration::from_secs(2);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EnvironmentMeta {
     pub environment_id: EnvironmentId,
@@ -51,7 +54,7 @@ pub fn open_writer(path: &Path) -> Result<(Connection, EnvironmentMeta), OpError
     conn.execute_batch("PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;")?;
 
     let meta = initialize(&mut conn)?;
-    let filled = fill_pending_marks(&mut conn)?;
+    let filled = fill_pending_marks(&mut conn, MARKS_FILL_BUDGET)?;
 
     if filled > 0 {
         tracing::info!(filled, "stored find marks for replies");

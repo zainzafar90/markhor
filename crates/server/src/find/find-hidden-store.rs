@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
 use crate::find::hidden_marks::hidden_marks;
@@ -9,12 +11,13 @@ const CHAT_PENDING_SQL: &str = "SELECT h.rowid, COALESCE(b.text, '') FROM blocks
     JOIN block_hidden h ON h.rowid = b.rowid
     WHERE b.conversation_id = ?1 AND h.marks IS NULL";
 
+/* the next rowid to read, inclusive */
 const CURSOR_SQL: &str = "SELECT after FROM block_hidden_fill";
 
 /* text is read for replies only */
 const NEXT_SQL: &str = "SELECT rowid, kind = 'assistant_text',
         CASE kind WHEN 'assistant_text' THEN COALESCE(text, '') END
-    FROM blocks WHERE rowid > ?1 ORDER BY rowid LIMIT ?2";
+    FROM blocks WHERE rowid >= ?1 ORDER BY rowid LIMIT ?2";
 
 const PUT_SQL: &str = "INSERT OR REPLACE INTO block_hidden (rowid, marks) VALUES (?1, ?2)";
 
@@ -52,14 +55,14 @@ pub fn fill_chat_marks(conn: &Connection, chat: &str) -> Result<(), OpError> {
 
 /* None: the fill is done */
 fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
-    let Some(after) = conn
+    let Some(from) = conn
         .query_row(CURSOR_SQL, [], |row| row.get::<_, i64>(0))
         .optional()?
     else {
         return Ok(None);
     };
     let mut next = conn.prepare_cached(NEXT_SQL)?;
-    let mut rows = next.query(params![after, BATCH_ROWS])?;
+    let mut rows = next.query(params![from, BATCH_ROWS])?;
     let mut put = conn.prepare_cached(PUT_SQL)?;
     let (mut last, mut filled) = (None, 0);
 
@@ -76,16 +79,17 @@ fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
         }
     }
 
-    match last {
-        Some(last) => conn.execute("UPDATE block_hidden_fill SET after = ?1", [last])?,
+    match last.and_then(|last| last.checked_add(1)) {
+        Some(next) => conn.execute("UPDATE block_hidden_fill SET after = ?1", [next])?,
         None => conn.execute("DELETE FROM block_hidden_fill", [])?,
     };
 
     Ok(Some(filled))
 }
 
-/* resumable; each batch is its own short write */
-pub fn fill_pending_marks(conn: &mut Connection) -> Result<usize, OpError> {
+/* one batch at least; the next open resumes */
+pub fn fill_pending_marks(conn: &mut Connection, budget: Duration) -> Result<usize, OpError> {
+    let started = Instant::now();
     let mut filled = 0;
 
     loop {
@@ -98,9 +102,17 @@ pub fn fill_pending_marks(conn: &mut Connection) -> Result<usize, OpError> {
             Some(count) => filled += count,
             None => return Ok(filled),
         }
+
+        if started.elapsed() >= budget {
+            return Ok(filled);
+        }
     }
 }
 
 #[cfg(test)]
 #[path = "find-hidden-store-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "find-hidden-fill-tests.rs"]
+mod fill_tests;
