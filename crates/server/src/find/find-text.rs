@@ -56,9 +56,11 @@ pub fn text_counts(
     Ok(counts)
 }
 
-/* replies only; NULL marks mean not yet stored */
-const MARKS_SQL: &str = "SELECT rowid, marks FROM block_hidden
-    WHERE rowid IN (SELECT rowid FROM block_search WHERE block_search MATCH ?1)";
+/* NULL or missing marks: not yet stored */
+const MARKS_SQL: &str = "SELECT b.rowid, h.marks FROM blocks b
+    LEFT JOIN block_hidden h ON h.rowid = b.rowid
+    WHERE b.kind = 'assistant_text'
+        AND b.rowid IN (SELECT rowid FROM block_search WHERE block_search MATCH ?1)";
 
 const REPLY_SQL: &str = "SELECT text FROM blocks WHERE rowid = ?1";
 
