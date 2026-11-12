@@ -51,9 +51,8 @@ export function useFindHits(find: FindStore | null, groups: readonly TurnGroup[]
 
     const idle = !view.open || groups.length === 0;
 
-    if (!idle) {
-      grouped.current = groupedOf(grouped.current, view.list, groups);
-    }
+    /* closed find must not hold 50k-entry lists */
+    grouped.current = idle ? null : groupedOf(grouped.current, view.list, groups);
 
     const next = idle || grouped.current === null ? NO_HITS : hitsOf(view, grouped.current, groups);
     const hits = next.key === last.hits.key ? last.hits : next;

@@ -60,7 +60,8 @@ export function useTranscriptScroll(
   );
   const settled = useSettledOverscan();
   const [opening] = useState(() => openingOf(rows, window.innerHeight, 84));
-  const overscan = Math.max(settled, opening.rows);
+  /* 0 until settled; then the opening floor retires */
+  const overscan = settled > 0 ? settled : opening.rows;
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => viewport.current,
