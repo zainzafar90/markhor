@@ -24,24 +24,40 @@ function listFiles(dir: string): string[] {
 }
 
 const BUILD_STAMP = "__MARKHOR_BUILD__";
+const PRECACHE_STAMP = /(["'`])__MARKHOR_PRECACHE__\1/;
 const WORKER_FILE = "push-worker.js";
+
+function precacheList(names: string[]): string {
+  const assets = names.filter((name) => name.startsWith("assets/")).map((name) => `/${name}`);
+
+  return JSON.stringify(["/", ...assets.sort()]);
+}
 
 /* worker bytes change whenever an asset does */
 function stampWorker(): Plugin {
   return {
     name: "markhor-stamp-worker",
     apply: "build",
-    generateBundle(_options, bundle) {
-      const worker = bundle[WORKER_FILE];
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const worker = bundle[WORKER_FILE];
 
-      if (worker?.type !== "chunk" || !worker.code.includes(BUILD_STAMP)) {
-        throw new Error(`${WORKER_FILE} is missing its build stamp`);
-      }
+        if (worker?.type !== "chunk" || !worker.code.includes(BUILD_STAMP)) {
+          throw new Error(`${WORKER_FILE} is missing its build stamp`);
+        }
 
-      const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
-      const stamp = createHash("sha256").update(names.sort().join("\n")).digest("hex");
+        if (!PRECACHE_STAMP.test(worker.code)) {
+          throw new Error(`${WORKER_FILE} is missing its precache list`);
+        }
 
-      worker.code = worker.code.replaceAll(BUILD_STAMP, stamp.slice(0, 16));
+        const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
+        const stamp = createHash("sha256").update(names.sort().join("\n")).digest("hex");
+
+        worker.code = worker.code
+          .replaceAll(BUILD_STAMP, stamp.slice(0, 16))
+          .replace(PRECACHE_STAMP, precacheList(names));
+      },
     },
   };
 }
@@ -70,7 +86,11 @@ function precompress(): Plugin {
 
 export default defineConfig({
   plugins: [stampWorker(), precompress()],
-  define: { MARKHOR_VERSION: JSON.stringify(version), MARKHOR_BUILD: JSON.stringify(BUILD_STAMP) },
+  define: {
+    MARKHOR_VERSION: JSON.stringify(version),
+    MARKHOR_BUILD: JSON.stringify(BUILD_STAMP),
+    MARKHOR_PRECACHE: JSON.stringify("__MARKHOR_PRECACHE__"),
+  },
   resolve: {
     /* markdown parsing runs in a worker without document */
     conditions: ["worker", ...defaultClientConditions],

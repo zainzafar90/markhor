@@ -1,71 +1,41 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const ORIGIN = "https://mac.example.test";
-const OLDEST = "markhor-offline-a0";
-const PREVIOUS = "markhor-offline-a1";
-const CURRENT = "markhor-offline-b2";
-const NEXT = "markhor-offline-c3";
+import { buildFiles, fakeBrowser, ORIGIN, type FakeNetwork } from "./offline-cache-fake.ts";
 
-type Stored = Map<string, Response>;
-
-function keyOf(request: RequestInfo): string {
-  return new URL(typeof request === "string" ? request : request.url, ORIGIN).pathname;
-}
-
-function fakeCaches(seed: Record<string, string[]>): Map<string, Stored> {
-  const named = new Map<string, Stored>(
-    Object.entries(seed).map(([name, paths]) => [
-      name,
-      new Map(paths.map((path) => [path, new Response(`${name}${path}`)])),
-    ]),
-  );
-  const open = async (name: string) => {
-    const stored = named.get(name) ?? new Map<string, Response>();
-
-    named.set(name, stored);
-
-    return {
-      match: async (request: RequestInfo) => stored.get(keyOf(request))?.clone(),
-      put: async (request: RequestInfo, response: Response) => {
-        stored.set(keyOf(request), response);
-      },
-    };
-  };
-  const match = async (request: RequestInfo) =>
-    [...named.values()]
-      .find((stored) => stored.has(keyOf(request)))
-      ?.get(keyOf(request))
-      ?.clone();
-
-  Reflect.set(globalThis, "caches", {
-    open,
-    match,
-    keys: async () => [...named.keys()],
-    delete: async (name: string) => named.delete(name),
-  });
-
-  return named;
-}
-
-type Worker = { fire(type: string, extra?: object): Promise<Response | undefined> };
+type Build = { name: string; assets: string[] };
+type Worker = {
+  skipped: number;
+  fire(type: string, extra?: object): Promise<Response | undefined>;
+};
 type WorkerModule = typeof import("./offline-cache-worker.ts");
 
-/* a query string loads a fresh build */
-async function startWorker(build = "b2"): Promise<Worker> {
-  Reflect.set(globalThis, "MARKHOR_BUILD", build);
+const A: Build = { name: "a1", assets: ["/assets/index-a.js", "/assets/lazy-1.js"] };
+const B: Build = { name: "b2", assets: ["/assets/index-b.js", "/assets/lazy-1.js"] };
+const C: Build = { name: "c3", assets: ["/assets/index-c.js", "/assets/lazy-1.js"] };
 
-  const specifier = `./offline-cache-worker.ts?build=${build}`;
-  const { listenOffline }: WorkerModule = await import(specifier);
-  const listeners = new Map<string, (event: Event) => void>();
-
-  listenOffline({
-    location: { origin: ORIGIN },
-    skipWaiting: async () => {},
-    addEventListener: (type, listener) => listeners.set(type, listener),
-  });
-
+function network(build: Build): FakeNetwork {
   return {
+    files: buildFiles(build.name, build.assets),
+    online: true,
+    failing: new Set(),
+    fetched: [],
+  };
+}
+
+function deploy(net: FakeNetwork, build: Build): void {
+  net.files = buildFiles(build.name, build.assets);
+}
+
+/* a query string loads a fresh build */
+async function startWorker(build: Build): Promise<Worker> {
+  Reflect.set(globalThis, "MARKHOR_BUILD", build.name);
+  Reflect.set(globalThis, "MARKHOR_PRECACHE", ["/", ...build.assets]);
+
+  const { listenOffline }: WorkerModule = await import(`./offline-cache-worker.ts?b=${build.name}`);
+  const listeners = new Map<string, (event: Event) => void>();
+  const worker: Worker = {
+    skipped: 0,
     async fire(type, extra = {}) {
       const work: Promise<unknown>[] = [];
       let response: Promise<Response> | undefined;
@@ -77,17 +47,29 @@ async function startWorker(build = "b2"): Promise<Worker> {
       });
 
       listeners.get(type)?.(event);
-
-      const served = await response;
-
       await Promise.all(work);
-      return served;
+      return response;
     },
   };
+
+  listenOffline({
+    location: { origin: ORIGIN },
+    skipWaiting: async () => {
+      worker.skipped += 1;
+    },
+    addEventListener: (type, listener) => listeners.set(type, listener),
+  });
+
+  return worker;
 }
 
-function assetRequest(path: string): { request: Request } {
-  return { request: new Request(`${ORIGIN}${path}`) };
+/* install, then activate, as the browser does */
+async function update(build: Build): Promise<Worker> {
+  const worker = await startWorker(build);
+
+  await worker.fire("install");
+  await worker.fire("activate");
+  return worker;
 }
 
 function pageRequest(path: string): { request: object } {
@@ -96,56 +78,102 @@ function pageRequest(path: string): { request: object } {
   return { request: { method: "GET", url: `${ORIGIN}${path}`, mode: "navigate", headers } };
 }
 
-async function offlineReload(worker: Worker): Promise<string[]> {
-  const shell = await worker.fire("fetch", pageRequest("/chats/1"));
-  const asset = await worker.fire("fetch", assetRequest("/assets/a.js"));
+async function load(worker: Worker, path: string): Promise<string> {
+  const request = path.startsWith("/assets/")
+    ? { request: new Request(`${ORIGIN}${path}`) }
+    : pageRequest(path);
+  const response = await worker.fire("fetch", request);
 
-  return [(await shell?.text()) ?? "", (await asset?.text()) ?? ""];
+  return (await response?.text()) ?? "no response";
 }
 
-test("a new build keeps the previous build's cache", async () => {
-  const named = fakeCaches({ [PREVIOUS]: ["/", "/assets/a.js"], [CURRENT]: [] });
-  const worker = await startWorker();
+async function offlineReload(worker: Worker, build: Build): Promise<string[]> {
+  return Promise.all(["/chats/1", ...build.assets].map((path) => load(worker, path)));
+}
 
-  await worker.fire("activate");
+function expected(build: Build): string[] {
+  return [`${build.name}:shell`, ...build.assets.map((path) => `asset:${path}`)];
+}
 
-  assert.deepEqual([...named.keys()], [PREVIOUS, CURRENT]);
+test("one failing file fails the install and keeps the old worker and cache", async () => {
+  const net = network(A);
+  const named = fakeBrowser(net);
+  const workerA = await update(A);
+
+  deploy(net, B);
+  net.failing.add("/assets/index-b.js");
+
+  const workerB = await startWorker(B);
+
+  await assert.rejects(workerB.fire("install"));
+  assert.equal(workerB.skipped, 0);
+  assert.ok(named.has("markhor-offline-a1"));
+
+  net.online = false;
+  assert.deepEqual(await offlineReload(workerA, A), expected(A));
 });
 
-test("builds older than the previous one are dropped", async () => {
-  const named = fakeCaches({ [OLDEST]: ["/"], [PREVIOUS]: ["/"], [CURRENT]: [] });
-  const worker = await startWorker();
+test("A, B, offline, C, offline: each reload gets one complete build", async () => {
+  const net = network(A);
+  const named = fakeBrowser(net);
 
-  await worker.fire("activate");
+  await update(A);
+  deploy(net, B);
 
-  assert.deepEqual([...named.keys()], [PREVIOUS, CURRENT]);
+  const workerB = await update(B);
+
+  assert.equal(workerB.skipped, 1);
+  assert.deepEqual([...named.keys()], ["markhor-offline-b2"]);
+
+  net.online = false;
+  assert.deepEqual(await offlineReload(workerB, B), expected(B));
+
+  net.online = true;
+  deploy(net, C);
+
+  const workerC = await update(C);
+
+  net.online = false;
+  assert.deepEqual(await offlineReload(workerC, C), expected(C));
+  assert.deepEqual([...named.keys()], ["markhor-offline-c3"]);
 });
 
-test("an asset served from an older build is copied into this one", async () => {
-  const named = fakeCaches({ [PREVIOUS]: ["/assets/a.js"], [CURRENT]: [] });
-  const worker = await startWorker();
+test("a lazy chunk never loaded online still loads offline after an update", async () => {
+  const net = network(A);
 
-  await worker.fire("fetch", assetRequest("/assets/a.js"));
+  fakeBrowser(net);
+  await update(A);
+  deploy(net, B);
 
-  assert.ok(named.get(CURRENT)?.has("/assets/a.js"));
+  const workerB = await update(B);
+
+  net.online = false;
+  assert.equal(await load(workerB, "/assets/lazy-1.js"), "asset:/assets/lazy-1.js");
 });
 
-test("an older shell survives two updates while offline", async (t) => {
-  const named = fakeCaches({ [PREVIOUS]: ["/", "/assets/a.js"] });
-  const offline = [`${PREVIOUS}/`, `${PREVIOUS}/assets/a.js`];
+test("an update downloads only the shell and changed files", async () => {
+  const net = network(A);
 
-  t.mock.method(globalThis, "fetch", async () => {
-    throw new TypeError("offline");
-  });
+  fakeBrowser(net);
+  await update(A);
+  deploy(net, B);
+  net.fetched = [];
+  await update(B);
 
-  const second = await startWorker("b2");
+  assert.deepEqual(net.fetched.toSorted(), ["/", "/assets/index-b.js"]);
+});
 
-  await second.fire("activate");
-  assert.deepEqual(await offlineReload(second), offline);
+test("an install while offline fails and the active build keeps serving", async () => {
+  const net = network(A);
 
-  const third = await startWorker("c3");
+  fakeBrowser(net);
 
-  await third.fire("activate");
-  assert.deepEqual(await offlineReload(third), offline);
-  assert.deepEqual([...named.keys()], [PREVIOUS, NEXT]);
+  const workerA = await update(A);
+
+  net.online = false;
+
+  const workerB = await startWorker(B);
+
+  await assert.rejects(workerB.fire("install"));
+  assert.deepEqual(await offlineReload(workerA, A), expected(A));
 });
