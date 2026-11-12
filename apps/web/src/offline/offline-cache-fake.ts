@@ -34,23 +34,11 @@ function fakeFetch(network: FakeNetwork) {
   };
 }
 
-function fakeCache(stored: Stored, network: FakeNetwork) {
-  const fetchOne = fakeFetch(network);
-
+function fakeCache(stored: Stored) {
   return {
     match: async (request: RequestInfo) => stored.get(keyOf(request))?.clone(),
     put: async (request: RequestInfo, response: Response) => {
       stored.set(keyOf(request), response);
-    },
-    /* all or nothing, like Cache.addAll */
-    addAll: async (requests: RequestInfo[]) => {
-      const responses = await Promise.all(requests.map(fetchOne));
-
-      if (responses.some((response) => !response.ok)) {
-        throw new TypeError("addAll: a request failed");
-      }
-
-      requests.forEach((request, index) => stored.set(keyOf(request), responses[index]!));
     },
   };
 }
@@ -62,7 +50,7 @@ export function fakeBrowser(network: FakeNetwork): Map<string, Stored> {
     const stored = named.get(name) ?? new Map<string, Response>();
 
     named.set(name, stored);
-    return fakeCache(stored, network);
+    return fakeCache(stored);
   };
   const match = async (request: RequestInfo) =>
     [...named.values()]

@@ -41,15 +41,35 @@ async function reuseOlder(cache: Cache, path: string): Promise<boolean> {
   return true;
 }
 
+async function download(cache: Cache, origin: string, path: string): Promise<void> {
+  const response = await fetch(new Request(new URL(path, origin), { cache: "no-cache" }));
+
+  if (!response.ok) {
+    throw new Error(`precache ${path} answered ${response.status}`);
+  }
+
+  await cache.put(path, response);
+}
+
+async function drain(cache: Cache, origin: string, queue: string[]): Promise<void> {
+  for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+    try {
+      await download(cache, origin, path);
+    } catch (error) {
+      queue.length = 0;
+      throw error;
+    }
+  }
+}
+
 /* any failed file fails the install */
 async function precache(origin: string): Promise<void> {
   const cache = await caches.open(CACHE);
   const reused = await Promise.all(PRECACHE.map((path) => reuseOlder(cache, path)));
-  const missing = PRECACHE.filter((_path, index) => !reused[index]);
+  const queue = PRECACHE.filter((_path, index) => !reused[index]);
 
-  await cache.addAll(
-    missing.map((path) => new Request(new URL(path, origin), { cache: "no-cache" })),
-  );
+  /* two lanes leave sockets free for the page */
+  await Promise.all([drain(cache, origin, queue), drain(cache, origin, queue)]);
 }
 
 /* server varies on Origin; files do not */
