@@ -1,5 +1,5 @@
 import { fetchRule, SHELL_KEY } from "./offline-fetch-rule.ts";
-import { precache } from "./offline-precache.ts";
+import { COMPLETE_KEY, precache } from "./offline-precache.ts";
 
 const CACHE_PREFIX = "markhor-offline-";
 const CACHE = `${CACHE_PREFIX}${MARKHOR_BUILD}`;
@@ -26,9 +26,46 @@ function isFetch(event: Event): event is FetchLike {
   return isWaitable(event) && "request" in event && "respondWith" in event;
 }
 
+async function isComplete(name: string): Promise<boolean> {
+  if (!(await caches.has(name))) {
+    return false;
+  }
+
+  const cache = await caches.open(name);
+
+  return (await cache.match(COMPLETE_KEY)) !== undefined;
+}
+
+async function otherCaches(): Promise<string[]> {
+  const names = await caches.keys();
+
+  return names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
+}
+
+/* another build's cache may outlive ours */
+async function completeCache(): Promise<string | undefined> {
+  if (await isComplete(CACHE)) {
+    return CACHE;
+  }
+
+  for (const name of await otherCaches()) {
+    if (await isComplete(name)) {
+      return name;
+    }
+  }
+
+  return undefined;
+}
+
 /* server varies on Origin; files do not */
 async function cachedCopy(key: RequestInfo): Promise<Response | undefined> {
-  const cache = await caches.open(CACHE);
+  const name = await completeCache();
+
+  if (name === undefined) {
+    return undefined;
+  }
+
+  const cache = await caches.open(name);
 
   return cache.match(key, { ignoreVary: true });
 }
@@ -73,24 +110,15 @@ function respond(event: FetchLike, origin: string): void {
   }
 }
 
-/* unordered old-style names sort first */
-function buildOrder(name: string): number {
-  const order = /^markhor-offline-(\d+)-/.exec(name)?.[1];
+async function dropOtherCaches(): Promise<void> {
+  if (!(await isComplete(CACHE))) {
+    console.warn(`markhor: ${CACHE} is incomplete; keeping other caches`);
+    return;
+  }
 
-  return order === undefined ? -1 : Number(order);
-}
+  const others = await otherCaches();
 
-/* a newer build may be installing beside us */
-function olderCaches(names: readonly string[], own: string): string[] {
-  return names.filter(
-    (name) => name.startsWith(CACHE_PREFIX) && buildOrder(name) < buildOrder(own),
-  );
-}
-
-async function dropOlderCaches(): Promise<void> {
-  const older = olderCaches(await caches.keys(), CACHE);
-
-  await Promise.all(older.map((name) => caches.delete(name)));
+  await Promise.all(others.map((name) => caches.delete(name)));
 }
 
 async function install(scope: OfflineScope): Promise<void> {
@@ -119,10 +147,9 @@ export function listenOffline(scope: OfflineScope): void {
     }
   });
 
-  /* this build's cache is complete by now */
   scope.addEventListener("activate", (event) => {
     if (isWaitable(event)) {
-      event.waitUntil(dropOlderCaches());
+      event.waitUntil(dropOtherCaches());
     }
   });
 
