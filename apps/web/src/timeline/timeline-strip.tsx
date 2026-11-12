@@ -44,7 +44,8 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
   const { store, find, viewport } = props;
   const strip = useRef<HTMLElement>(null);
   const renders = useRef(0);
-  const slots = useStripSlots(strip);
+  const fit = useRef<number | null>(null);
+  const slots = useStripSlots(strip, fit);
   const state = useTimelineTurns(store, slots);
   const groups = state.kind === "ready" ? state.turns.groups : NO_GROUPS;
   const active = useTimelineActive(viewport, store, groups);
@@ -57,6 +58,7 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
   /* bench reads it: renders per streamed token */
   useLayoutEffect(() => {
     renders.current += 1;
+    fit.current = turns === 0 ? null : turns;
     strip.current?.setAttribute("data-renders", String(renders.current));
   });
 
