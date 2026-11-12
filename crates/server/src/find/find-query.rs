@@ -58,6 +58,14 @@ mod tests {
     }
 
     #[test]
+    fn spaces_never_make_an_empty_word() {
+        let words = parse_find(Some("  a   b \t c  ")).unwrap().words;
+
+        assert_eq!(words, ["a", "b", "c"]);
+        assert!(find_words("   ").is_empty());
+    }
+
+    #[test]
     fn a_query_of_only_symbols_is_valid_but_has_no_words() {
         assert!(parse_find(Some("**")).unwrap().words.is_empty());
     }

@@ -21,17 +21,43 @@ pub fn hides_match(text: &str, words: &[String]) -> bool {
     marks.find_iter(text).any(|found| {
         let mark = &text[found.range()];
 
-        !mark.starts_with(['`', '~']) || tail_has_word(&mark[3..], words)
+        if !mark.starts_with(['`', '~']) {
+            return true;
+        }
+
+        let tail = &mark[3..];
+
+        tail_has_word(tail, words)
+            || (!tail.trim().is_empty() && ends_phrase_word(&text[..found.start()], words))
     })
 }
 
 /* a fence tail is hidden; non-ASCII may fold into a word */
 fn tail_has_word(tail: &str, words: &[String]) -> bool {
-    !tail.is_ascii()
-        || words.iter().any(|word| {
-            tail.as_bytes()
-                .windows(word.len())
-                .any(|part| part.eq_ignore_ascii_case(word.as_bytes()))
+    !tail.is_ascii() || words.iter().any(|word| has_word(tail.as_bytes(), word))
+}
+
+/* empty words match nothing; windows(0) would panic */
+fn has_word(bytes: &[u8], word: &str) -> bool {
+    !word.is_empty()
+        && bytes
+            .windows(word.len())
+            .any(|part| part.eq_ignore_ascii_case(word.as_bytes()))
+}
+
+/* hiding a tail can join a phrase that ends right before it */
+fn ends_phrase_word(before: &str, words: &[String]) -> bool {
+    let Some((_, leading)) = words.split_last() else {
+        return false;
+    };
+    let before = before.trim_end_matches(|c: char| !c.is_alphanumeric());
+
+    !before.is_ascii() && !leading.is_empty()
+        || leading.iter().any(|word| {
+            before.len() >= word.len()
+                && !word.is_empty()
+                && before.as_bytes()[before.len() - word.len()..]
+                    .eq_ignore_ascii_case(word.as_bytes())
         })
 }
 
@@ -56,31 +82,63 @@ mod tests {
         assert!(hides_match("```é\nx\n```\n", &words("seq")));
     }
 
+    const BLOCKS: [&str; 14] = [
+        "foo\n",
+        "bar\n",
+        "seq x\n",
+        "```ts\n",
+        "```\n",
+        "~~~ts\n",
+        "~~~\n",
+        "  ```ts\n",
+        "`foo` bar\n",
+        "[a](u) foo\n",
+        "[a]: u\n",
+        "Ünï foo\n",
+        "foo ```ts bar\n",
+        "foo, \n",
+    ];
+
+    const QUERIES: [&str; 12] = [
+        "seq", "ts", "se", "foo", "bar", "foo bar", "seq ts", "bar foo", "foo ts", "foo b",
+        "seq x", "a b",
+    ];
+
     #[test]
     fn a_skipped_recount_never_changes_the_shown_count() {
         use crate::find::count::count_matches;
         use crate::find::visible::visible_text;
 
-        let texts = [
-            "Use seq now.\n\n```ts\nlet seq = 1;\n```\nseq again",
-            "~~~rust\nfn seq() {}\n~~~\n\n   ```json\n{\"seq\": 1}\n```\n",
-            "```\nplain seq\n```\nno info",
-            "a `seq` b ``` not a fence ``` seq",
-        ];
+        let mut texts = Vec::new();
 
-        for text in texts {
-            for word in ["seq", "ts", "json", "rust", "se"] {
-                let words = words(word);
+        for one in BLOCKS {
+            for two in BLOCKS {
+                for three in BLOCKS {
+                    texts.push(format!("{one}{two}{three}"));
+                }
+            }
+        }
+
+        for text in &texts {
+            for query in QUERIES {
+                let words = words(query);
 
                 if !hides_match(text, &words) {
                     assert_eq!(
                         count_matches(&visible_text(text), &words),
                         count_matches(text, &words),
-                        "{word} in {text:?}"
+                        "{query} in {text:?}"
                     );
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_phrase_straddling_a_fence_tag_recounts() {
+        assert!(hides_match("foo\n```ts\nbar\n```", &words("foo bar")));
+        assert!(hides_match("foo\n~~~ts\nbar\n~~~", &words("foo bar")));
+        assert!(!hides_match("see\n```ts\nbar\n```", &words("foo bar")));
     }
 
     #[test]
