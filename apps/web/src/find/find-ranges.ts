@@ -2,7 +2,7 @@ import { layoutRect } from "./find-layout-rect.ts";
 import { segmentWindows } from "./find-segment-windows.ts";
 import { matchSpans, type MatchSpan } from "./find-match.ts";
 import { paintSpans } from "./find-range-spans.ts";
-import { locate, place, spanRange, type Placed } from "./find-place.ts";
+import { liveRange, locate, place, spanRange, spanStatic, type Placed } from "./find-place.ts";
 
 /* longer text paints only what is on screen */
 const WHOLE_TEXT_CHARS = 20_000;
@@ -33,12 +33,12 @@ function characterRect(placed: Placed, at: number): DOMRect | ReturnType<typeof 
   return layoutRect(rect, closed);
 }
 
-function wholeRanges(placed: Placed, pattern: RegExp): (Range | null)[] {
+function wholeRanges(placed: Placed, pattern: RegExp): (StaticRange | null)[] {
   if (placed.whole?.source !== pattern.source) {
     placed.whole = {
       source: pattern.source,
       ranges: matchSpans(placed.text, pattern).map((span) =>
-        spanRange(placed, span.start, span.end),
+        spanStatic(placed, span.start, span.end),
       ),
     };
   }
@@ -46,7 +46,7 @@ function wholeRanges(placed: Placed, pattern: RegExp): (Range | null)[] {
   return placed.whole.ranges;
 }
 
-type RowPaint = { ranges: Range[]; current: Range | null; windowed: boolean };
+type RowPaint = { ranges: AbstractRange[]; current: Range | null; windowed: boolean };
 
 type MatchRequester = (text: string, pattern: RegExp, ready: (spans: MatchSpan[]) => void) => void;
 
@@ -97,7 +97,7 @@ export function rowRanges(
         }
 
         if (index === selected) {
-          paint.current = range;
+          paint.current = liveRange(range);
         } else {
           paint.ranges.push(range);
         }
@@ -131,13 +131,13 @@ export function rowRanges(
       cursor,
       spans,
     )) {
-      const range = spanRange(placed, start, end);
+      const range = selected ? spanRange(placed, start, end) : spanStatic(placed, start, end);
 
       if (range === null) {
         continue;
       }
 
-      if (selected) {
+      if (range instanceof Range) {
         paint.current = range;
       } else {
         paint.ranges.push(range);

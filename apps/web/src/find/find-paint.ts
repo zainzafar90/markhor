@@ -48,7 +48,7 @@ export function paintMatches(
     return { current: null, windowed: false };
   }
 
-  const all: Range[] = [];
+  const all: AbstractRange[] = [];
   let current: Range | null = null;
   let windowed = false;
   const view = canvas.parentElement?.getBoundingClientRect() ?? null;

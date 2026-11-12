@@ -13,7 +13,7 @@ export type Placed = {
   text: string;
   segments: Segment[];
   matches?: { source: string; spans: MatchSpan[] | null };
-  whole?: { source: string; ranges: (Range | null)[] };
+  whole?: { source: string; ranges: (StaticRange | null)[] };
 };
 
 /* only block changes separate; inline spans join */
@@ -87,6 +87,32 @@ export function spanRange(placed: Placed, startAt: number, endAt: number): Range
 
   range.setStart(...start);
   range.setEnd(...end);
+
+  return range;
+}
+
+/* highlight-only: unlike a Range, no DOM mutation tracking */
+export function spanStatic(placed: Placed, startAt: number, endAt: number): StaticRange | null {
+  const start = locate(placed, startAt);
+  const end = locate(placed, endAt);
+
+  if (start === null || end === null) {
+    return null;
+  }
+
+  return new StaticRange({
+    startContainer: start[0],
+    startOffset: start[1],
+    endContainer: end[0],
+    endOffset: end[1],
+  });
+}
+
+export function liveRange(span: StaticRange): Range {
+  const range = document.createRange();
+
+  range.setStart(span.startContainer, span.startOffset);
+  range.setEnd(span.endContainer, span.endOffset);
 
   return range;
 }
