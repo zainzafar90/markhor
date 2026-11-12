@@ -40,3 +40,8 @@ export function keepsFollowing(
 export function followLatest(): FollowState {
   return { stuck: true, lastTop: null, followWrite: null };
 }
+
+/* input would have unstuck first; else a transient clamp */
+export function isClampSuspect(wasStuck: boolean, stuck: boolean, held: boolean): boolean {
+  return wasStuck && !stuck && !held;
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { followLatest, keepsFollowing } from "./transcript-follow.ts";
+import { followLatest, isClampSuspect, keepsFollowing } from "./transcript-follow.ts";
 
 const VIEW = { clientHeight: 600 };
 
@@ -104,4 +104,17 @@ test("jump to latest follows through the clamp that the swap causes", () => {
 
   assert.equal(state.stuck, true);
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 120, scrollHeight: 9_000 }), true);
+});
+
+test("a clamp with nothing held is layout, not a reader", () => {
+  assert.equal(isClampSuspect(true, false, false), true);
+});
+
+test("dragging a selection upward while streaming stops following", () => {
+  const state = { stuck: true, lastTop: 800, followWrite: 800 };
+  const reading = { ...VIEW, scrollTop: 700, scrollHeight: 2_000 };
+  const stuck = keepsFollowing(state, reading, true);
+
+  assert.equal(stuck, false);
+  assert.equal(isClampSuspect(true, stuck, true), false);
 });
