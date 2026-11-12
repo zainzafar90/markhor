@@ -4,6 +4,7 @@ import type { Results } from "./bench-gates.ts";
 import { percentile } from "./bench-stats.ts";
 import type { Note } from "./bench-notes.ts";
 import type { WebviewOutcome } from "./bench-webview-footprint.ts";
+import type { WebviewStream } from "./bench-wkwebview-stream.ts";
 
 /* 660 MiB measured in the WKWebView window */
 const FOOTPRINT_BUDGET_MIB = 700;
@@ -39,17 +40,23 @@ function snapshotGate(phases: readonly string[]): Gate {
   };
 }
 
-function growthGate(done: number, warmup: number, end: number): Gate {
-  const growth = end - warmup;
+/* the compositor buffers swing 200 MiB with repaint, not with cycles */
+function growthGate(switching: WebviewStream["switching"]): Gate {
+  const { cyclesDone: done, warmup, end, warmupGraphics, endGraphics } = switching;
+  const before = warmup - warmupGraphics;
+  const after = end - endGraphics;
+  const growth = after - before;
 
   return {
     scenario: "S4",
-    name: `WebContent footprint growth in WKWebView after ${done} cycles`,
+    name: `WebContent footprint growth in WKWebView after ${done} cycles, without compositor buffers`,
     target: `≤ +${GROWTH_BUDGET_MIB} MiB`,
-    measured: `${mib(warmup)} → ${mib(end)} (${growth >= 0 ? "+" : ""}${mib(growth)})`,
+    measured:
+      `${mib(before)} → ${mib(after)} (${growth >= 0 ? "+" : ""}${mib(growth)}); ` +
+      `with them ${mib(warmup)} → ${mib(end)}`,
     value: growth / MIB,
     kind: "footprint",
-    pass: warmup > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
+    pass: before > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
   };
 }
 
@@ -67,7 +74,7 @@ export function webkitGates(results: Pick<Results, "cold">, webview: WebviewOutc
     ...gates,
     peakGate("A", a.warmup, a.end),
     peakGate("B", b.warmup, b.end),
-    growthGate(switching.cyclesDone, switching.warmup, switching.end),
+    growthGate(switching),
   ];
 }
 
