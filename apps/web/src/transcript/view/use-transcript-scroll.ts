@@ -37,7 +37,7 @@ export function useTranscriptScroll(
   reveal: (blockId: string) => void,
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
-  const { state: follow, unstick, press, read, layoutChanged } = useFollowState();
+  const { state: follow, unstick, press, hold, read, layoutChanged } = useFollowState();
   const anchor = useRef<Anchor | null>(null);
   const column = useRef<HTMLDivElement | null>(null);
   const totalSize = useRef(0);
@@ -161,7 +161,7 @@ export function useTranscriptScroll(
   }, [rows, virtualizer]);
 
   const focus = useTranscriptFocus(store, rows, virtualizer, { unstick: stop, reveal });
-  const intent = useScrollIntent(stop, press);
+  const intent = useScrollIntent(stop, press, hold);
 
   /* content outside the canvas, or a shorter viewport */
   useLayoutEffect(() => {
