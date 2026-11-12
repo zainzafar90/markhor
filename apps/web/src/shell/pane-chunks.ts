@@ -3,7 +3,7 @@ import type { FileTreePaneProps } from "../file-tree/file-tree-pane-props.ts";
 import type { FileViewerDialog as FileViewerDialogType } from "../files/file-viewer-dialog.tsx";
 import type { PreviewPaneProps } from "../preview/preview-pane-props.ts";
 import type { RightPane as RightPaneType } from "./right-pane.tsx";
-import { lazyWarm } from "../ui/lazy-warm.ts";
+import { lazyWarm } from "../ui/lazy/lazy-warm.ts";
 
 const fileViewer = lazyWarm<Parameters<typeof FileViewerDialogType>[0]>(() =>
   import("../files/file-viewer-dialog.tsx").then((module) => module.FileViewerDialog),
@@ -40,10 +40,6 @@ export function warmPane(id: string): void {
   } else if (id === "preview") {
     preview.load().catch(ignoreFailure);
   }
-}
-
-export function warmRightPane(): void {
-  rightPane.load().catch(ignoreFailure);
 }
 
 export function warmFileViewer(): void {

@@ -1,36 +1,36 @@
-import { lazyWarm } from "../ui/lazy-warm.ts";
+import { lazyWarm } from "../../ui/lazy/lazy-warm.ts";
 import type {
   ImportBanner as ImportBannerType,
   TerminalWarning as TerminalWarningType,
-} from "../import/import-banner.tsx";
-import type { ScheduleResumeButton as ScheduleResumeButtonType } from "../schedule/schedule-resume-button.tsx";
-import type { TodoPanel as TodoPanelType } from "../todo/todo-panel.tsx";
-import type { TransferChatBanner as TransferChatBannerType } from "../transfer/transfer-chat-banner.tsx";
-import type { WorktreeSetupSection as WorktreeSetupSectionType } from "../worktrees/setup/worktree-setup-section.tsx";
+} from "../../import/import-banner.tsx";
+import type { ScheduleResumeButton as ScheduleResumeButtonType } from "../../schedule/schedule-resume-button.tsx";
+import type { TodoPanel as TodoPanelType } from "../../todo/todo-panel.tsx";
+import type { TransferChatBanner as TransferChatBannerType } from "../../transfer/transfer-chat-banner.tsx";
+import type { WorktreeSetupSection as WorktreeSetupSectionType } from "../../worktrees/setup/worktree-setup-section.tsx";
 
 /* each renders nothing until its data arrives */
 const todo = lazyWarm<Parameters<typeof TodoPanelType>[0]>(() =>
-  import("../todo/todo-panel.tsx").then((module) => module.TodoPanel),
+  import("../../todo/todo-panel.tsx").then((module) => module.TodoPanel),
 );
 const setup = lazyWarm<Parameters<typeof WorktreeSetupSectionType>[0]>(() =>
-  import("../worktrees/setup/worktree-setup-section.tsx").then(
+  import("../../worktrees/setup/worktree-setup-section.tsx").then(
     (module) => module.WorktreeSetupSection,
   ),
 );
 const transfer = lazyWarm<Parameters<typeof TransferChatBannerType>[0]>(() =>
-  import("../transfer/transfer-chat-banner.tsx").then((module) => module.TransferChatBanner),
+  import("../../transfer/transfer-chat-banner.tsx").then((module) => module.TransferChatBanner),
 );
 const imported = lazyWarm<Parameters<typeof ImportBannerType>[0]>(() =>
-  import("../import/import-banner.tsx").then((module) => module.ImportBanner),
+  import("../../import/import-banner.tsx").then((module) => module.ImportBanner),
 );
 const warning = lazyWarm<Parameters<typeof TerminalWarningType>[0]>(() =>
-  import("../import/import-banner.tsx").then((module) => module.TerminalWarning),
+  import("../../import/import-banner.tsx").then((module) => module.TerminalWarning),
 );
 const resume = lazyWarm<Parameters<typeof ScheduleResumeButtonType>[0]>(() =>
-  import("../schedule/schedule-resume-button.tsx").then((module) => module.ScheduleResumeButton),
+  import("../../schedule/schedule-resume-button.tsx").then((module) => module.ScheduleResumeButton),
 );
 const updates = lazyWarm<Record<string, never>>(() =>
-  import("../update/update-notice.tsx").then((module) => module.UpdateNotices),
+  import("../../update/update-notice.tsx").then((module) => module.UpdateNotices),
 );
 
 export const TodoPanel = todo.Pane;

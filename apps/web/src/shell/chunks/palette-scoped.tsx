@@ -1,14 +1,16 @@
 import { Suspense, lazy, type ReactElement } from "react";
 
-import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { useOwnedScriptLauncher } from "../scripts/use-script-launcher.ts";
-import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
-import { paletteActionState, paletteCommands } from "./palette-commands.ts";
-import type { PaletteInputs } from "./palette-inputs.ts";
-import type { WorkspaceIndex } from "./use-workspace-index.ts";
+import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
+import { useOwnedScriptLauncher } from "../../scripts/use-script-launcher.ts";
+import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
+import { paletteActionState, paletteCommands } from "../palette-commands.ts";
+import type { PaletteInputs } from "../palette-inputs.ts";
+import type { WorkspaceIndex } from "../use-workspace-index.ts";
 
 const CommandPalette = lazy(() =>
-  import("../palette/command-palette.tsx").then((module) => ({ default: module.CommandPalette })),
+  import("../../palette/command-palette.tsx").then((module) => ({
+    default: module.CommandPalette,
+  })),
 );
 
 export type ScopedPaletteProps = {

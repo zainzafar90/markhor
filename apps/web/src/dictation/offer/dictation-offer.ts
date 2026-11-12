@@ -1,9 +1,9 @@
-import { isTouchOnly } from "../file-links/touch-device.ts";
+import { isTouchOnly } from "../../file-links/touch-device.ts";
 import { browserMaker } from "./dictation-browser-support.ts";
 import { injectedRecognizer } from "./dictation-injected.ts";
 import { shellDictation } from "./dictation-shell-bridge.ts";
-import { recoveredFor } from "./recovery/dictation-recovery.ts";
-import { useDictationSettings } from "./use-dictation-settings.ts";
+import { recoveredFor } from "../recovery/dictation-recovery.ts";
+import { useDictationSettings } from "../use-dictation-settings.ts";
 
 /* same test as pickRecognizer, without loading it */
 export function useDictationOffer(conversationId: string): { offered: boolean; showMic: boolean } {

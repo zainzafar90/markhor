@@ -1,15 +1,15 @@
 import { Suspense, type ReactElement } from "react";
 
-import { MicIcon } from "../art/icon.tsx";
-import type { ComposerText } from "../composer/use-composer-text.ts";
-import { lazyWarm } from "../ui/lazy-warm.ts";
+import { MicIcon } from "../../art/icon.tsx";
+import type { ComposerText } from "../../composer/use-composer-text.ts";
+import { lazyWarm } from "../../ui/lazy/lazy-warm.ts";
 import { useDictationOffer } from "./dictation-offer.ts";
-import "../styles/dictation.css";
+import "../../styles/dictation.css";
 
 type SlotProps = { draft: ComposerText; conversationId: string };
 
 const mic = lazyWarm<SlotProps>(() =>
-  import("./dictation-mic.tsx").then((module) => module.DictationMic),
+  import("../dictation-mic.tsx").then((module) => module.DictationMic),
 );
 
 /* holds the button's place while its code loads */
@@ -27,7 +27,7 @@ function MicPlaceholder(): ReactElement {
   );
 }
 
-/* the dictation code loads only where a recognizer exists */
+/* loads only where a recognizer exists */
 export function DictationMic(props: SlotProps): ReactElement | null {
   const { offered, showMic } = useDictationOffer(props.conversationId);
 

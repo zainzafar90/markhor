@@ -1,4 +1,4 @@
-import type { Recognizer } from "./dictation-recognizer.ts";
+import type { Recognizer } from "../dictation-recognizer.ts";
 
 /* mock mode puts a fake recognizer here */
 let injected: Recognizer | null = null;

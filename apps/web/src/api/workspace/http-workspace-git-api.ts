@@ -1,15 +1,15 @@
-import { readGitActionReply, readGitMergeOptions } from "../contract/git/git-action-contract.ts";
-import { readDiffReply, readPublishReply } from "../contract/git/git-contract.ts";
-import { readGitBranchList, readGitStatusReply } from "../contract/git/git-status-contract.ts";
+import { readGitActionReply, readGitMergeOptions } from "../../contract/git/git-action-contract.ts";
+import { readDiffReply, readPublishReply } from "../../contract/git/git-contract.ts";
+import { readGitBranchList, readGitStatusReply } from "../../contract/git/git-status-contract.ts";
 import {
   readTurnDiffReply,
   readTurnList,
   type TurnUntil,
-} from "../contract/git/turn-diff-contract.ts";
-import { readTurnPatchReply } from "../contract/git/turn-patch-contract.ts";
-import { readRemoveWorktreeReply, readWorktreeList } from "../contract/git/worktree-contract.ts";
-import { chatPath, json, type HttpCall } from "./http-call.ts";
-import type { TurnPatchRequest, WorkspaceGitApi } from "./workspace-api.ts";
+} from "../../contract/git/turn-diff-contract.ts";
+import { readTurnPatchReply } from "../../contract/git/turn-patch-contract.ts";
+import { readRemoveWorktreeReply, readWorktreeList } from "../../contract/git/worktree-contract.ts";
+import { chatPath, json, type HttpCall } from "../http-call.ts";
+import type { TurnPatchRequest, WorkspaceGitApi } from "../workspace-api.ts";
 
 /* client waits past the server's git timeouts */
 const GIT_MS = 60_000;

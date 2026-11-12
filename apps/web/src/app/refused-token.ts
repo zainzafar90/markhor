@@ -1,5 +1,4 @@
 import { clearToken, readStoredToken } from "../auth/auth-token.ts";
-import { forgetPushDevice } from "../push/push-device.ts";
 import type { AppSession } from "./app-session.ts";
 
 type MissingToken = (state: { kind: "missing"; reason: string }) => void;
@@ -24,7 +23,9 @@ export async function dropRefusedToken(
     return;
   }
 
-  void forgetPushDevice();
+  import("../push/push-device.ts")
+    .then((push) => push.forgetPushDevice())
+    .catch((error: unknown) => console.warn("markhor: push device not forgotten", error));
   setToken({
     kind: "missing",
     reason: "The server did not accept the token. Paste a new one.",

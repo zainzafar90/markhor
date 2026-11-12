@@ -14,7 +14,7 @@ import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts"
 import { ChatGroupContext } from "../chat-group/chat-group-context.tsx";
 import { ChatGroupStrip } from "../chat-group/chat-group-strip.tsx";
 import { useChatGroup } from "../chat-group/use-chat-group.ts";
-import { DictationMic } from "../dictation/dictation-slot.tsx";
+import { DictationMic } from "../dictation/offer/dictation-slot.tsx";
 import { HandoffChip } from "../handoff/handoff-chip.tsx";
 import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { openModelPicker } from "../models/model-picker.tsx";

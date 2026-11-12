@@ -12,7 +12,7 @@ import { canVeil, veilStream } from "../../markdown/streaming/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../../perf/paint-latency.ts";
 import { HandoffDivider } from "../../handoff/handoff-divider.tsx";
 import { ForkSeam } from "../../rewind/fork-seam.tsx";
-import { ScheduleResumeButton } from "../../shell/conditional-chunks.ts";
+import { ScheduleResumeButton } from "../../shell/chunks/conditional-chunks.ts";
 import { useReducedMotion } from "../../ui/use-reduced-motion.ts";
 import { replyBlocks } from "../../voice/voice-reply-source.ts";
 import { RunEndMark } from "../activity/run-end-mark.tsx";

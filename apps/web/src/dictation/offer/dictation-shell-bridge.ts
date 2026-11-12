@@ -1,4 +1,4 @@
-import { shellPart } from "../shell/shell-bridge.ts";
+import { shellPart } from "../../shell/shell-bridge.ts";
 
 /* what the desktop app's page bridge offers */
 export type ShellDictation = {

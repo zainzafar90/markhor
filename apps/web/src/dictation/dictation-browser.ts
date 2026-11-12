@@ -10,7 +10,7 @@ import {
   type Make,
   type RecognitionEvent,
   type ResultList,
-} from "./dictation-browser-support.ts";
+} from "./offer/dictation-browser-support.ts";
 import { STOP_GRACE_MS } from "./dictation-take.ts";
 
 export { browserMaker, type BrowserRecognition, type RecognitionEvent };

@@ -1,6 +1,6 @@
 import { createElement, lazy, useState, type ComponentType, type ReactElement } from "react";
 
-import { loadOnce } from "../shell/load-once.ts";
+import { loadOnce } from "../../shell/load-once.ts";
 
 export type Warm<Props extends object> = {
   load(): Promise<{ default: ComponentType<Props> }>;

@@ -6,7 +6,7 @@ import type { PaletteInputs } from "./palette-inputs.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
 const ScopedPalette = lazy(() =>
-  import("./palette-scoped.tsx").then((module) => ({ default: module.ScopedPalette })),
+  import("./chunks/palette-scoped.tsx").then((module) => ({ default: module.ScopedPalette })),
 );
 
 type PaletteHostProps = {

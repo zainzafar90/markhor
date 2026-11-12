@@ -1,11 +1,11 @@
-import { loadConditionalChunks } from "./conditional-chunks.ts";
+import { loadConditionalChunks } from "./chunks/conditional-chunks.ts";
 import { warmAllPanes } from "./pane-chunks.ts";
 
 const IDLE_FALLBACK_MS = 500;
 
 function fetchDeferredChunks(): void {
   Promise.all([
-    import("./palette-scoped.tsx"),
+    import("./chunks/palette-scoped.tsx"),
     import("../palette/command-palette.tsx"),
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),

@@ -1,4 +1,4 @@
-import { injectedRecognizer } from "./dictation-injected.ts";
+import { injectedRecognizer } from "./offer/dictation-injected.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { browserMaker, browserRecognizer, type BrowserRecognition } from "./dictation-browser.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";

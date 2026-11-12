@@ -168,7 +168,10 @@ export function createLazyClients(call: HttpCall): LazyClients {
         gitMergeOptions: true,
         gitAction: true,
       },
-      () => import("./http-workspace-git-api.ts").then((m) => m.createHttpWorkspaceGitApi(call)),
+      () =>
+        import("./workspace/http-workspace-git-api.ts").then((m) =>
+          m.createHttpWorkspaceGitApi(call),
+        ),
     ),
     ...createLazyApi<WorktreeApi>(
       {

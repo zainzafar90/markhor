@@ -1,4 +1,4 @@
-import { shellDictation, type ShellDictation } from "./dictation-shell-bridge.ts";
+import { shellDictation, type ShellDictation } from "./offer/dictation-shell-bridge.ts";
 import {
   readFailure,
   type Failure,

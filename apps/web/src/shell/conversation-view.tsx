@@ -32,7 +32,7 @@ import {
   TodoPanel,
   TransferChatBanner,
   WorktreeSetupSection,
-} from "./conditional-chunks.ts";
+} from "./chunks/conditional-chunks.ts";
 import { useFreshChat } from "./use-fresh-chat.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
 
