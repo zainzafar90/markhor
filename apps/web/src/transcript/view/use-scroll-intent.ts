@@ -11,7 +11,7 @@ const UP_KEYS = new Set(["ArrowUp", "PageUp", "Home"]);
 
 export type KeyIntent = "unstick" | "hold" | null;
 
-/* Tab's focus scroll lands after keydown; Shift+Space pages up */
+/* Tab scrolls after keydown; Shift+Space pages up */
 export function keyIntent(key: string, shiftKey: boolean): KeyIntent {
   if (UP_KEYS.has(key) || (key === " " && shiftKey)) {
     return "unstick";

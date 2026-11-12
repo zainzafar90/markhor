@@ -18,7 +18,7 @@ pub const MAX_LISTED_BLOCKS: usize = 50_000;
 /* the primary key index covers this */
 const CHAT_ROWS_SQL: &str = "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1";
 
-/* the partial index is tiny; no row reads for the rest */
+/* tiny partial index; no other row reads */
 const REWOUND_ROWS_SQL: &str = "SELECT rowid FROM blocks INDEXED BY blocks_rewound
     WHERE conversation_id = ?1 AND rewind_id IS NOT NULL";
 
@@ -65,7 +65,7 @@ pub async fn find_in_chat(
         .await
 }
 
-/* sorted by rowid; a probe is a binary search */
+/* sorted by rowid: probes binary search */
 type ChatRows = Vec<(i64, u64)>;
 
 fn chat_rows(conn: &Connection, chat: &str) -> Result<ChatRows, OpError> {

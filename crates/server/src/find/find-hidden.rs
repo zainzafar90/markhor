@@ -2,7 +2,7 @@ use std::sync::OnceLock;
 
 use regex_automata::meta::Regex;
 
-/* a link mark, or a fence mark with its line tail */
+/* link marks; fence marks with their line tail */
 const MARKS: &str = r"\]\(|\]:|(?:```|~~~)[^\n]*";
 
 fn marks() -> Option<&'static Regex> {
@@ -32,7 +32,7 @@ pub fn hides_match(text: &str, words: &[String]) -> bool {
     })
 }
 
-/* a fence tail is hidden; non-ASCII may fold into a word */
+/* tail is hidden; non-ASCII may fold */
 fn tail_has_word(tail: &str, words: &[String]) -> bool {
     !tail.is_ascii() || words.iter().any(|word| has_word(tail.as_bytes(), word))
 }
@@ -45,7 +45,7 @@ fn has_word(bytes: &[u8], word: &str) -> bool {
             .any(|part| part.eq_ignore_ascii_case(word.as_bytes()))
 }
 
-/* hiding a tail can join a phrase that ends right before it */
+/* a hidden tail can join a phrase */
 fn ends_phrase_word(before: &str, words: &[String]) -> bool {
     let Some((_, leading)) = words.split_last() else {
         return false;
