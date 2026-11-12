@@ -1,5 +1,5 @@
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
-import { footprintBytes } from "./bench-engine-memory.ts";
+import { footprintBytes, footprintParts } from "./bench-engine-memory.ts";
 import type { Sizes } from "./bench-options.ts";
 import { startCutProxy } from "./bench-proxy.ts";
 import type { MarkhorServer } from "./bench-server.ts";
@@ -19,7 +19,13 @@ type Reading = { warmup: number; end: number };
 export type WebviewStream = {
   a: Reading;
   b: Reading;
-  switching: Reading & { cyclesDone: number; cyclesPlanned: number };
+  switching: Reading & {
+    /* compositor buffers inside warmup and end; they swing with repaint */
+    warmupGraphics: number;
+    endGraphics: number;
+    cyclesDone: number;
+    cyclesPlanned: number;
+  };
 };
 
 type Viewer = { host: WebviewHost; pid: number; proxy: Awaited<ReturnType<typeof startCutProxy>> };
@@ -69,7 +75,7 @@ async function cycles(
   deadline: number,
 ): Promise<WebviewStream["switching"]> {
   const warmupCycles = Math.max(1, Math.round(planned / 10));
-  let warmup = Number.NaN;
+  let warmup = { total: Number.NaN, graphics: Number.NaN };
   let done = 0;
 
   for (let cycle = 0; cycle < planned && Date.now() < deadline; cycle += 1) {
@@ -80,13 +86,17 @@ async function cycles(
     done += 1;
 
     if (done === warmupCycles) {
-      warmup = await footprintBytes(viewer.pid);
+      warmup = await footprintParts(viewer.pid);
     }
   }
 
+  const end = await footprintParts(viewer.pid);
+
   return {
-    warmup,
-    end: await footprintBytes(viewer.pid),
+    warmup: warmup.total,
+    end: end.total,
+    warmupGraphics: warmup.graphics,
+    endGraphics: end.graphics,
     cyclesDone: done,
     cyclesPlanned: planned,
   };

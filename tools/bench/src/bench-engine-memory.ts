@@ -79,21 +79,41 @@ export function newPid(before: ReadonlySet<number>, after: ReadonlySet<number>):
   return pid;
 }
 
+const GRAPHICS = /^\s*(\d+) B\s+\d+ B\s+\d+ B\s+\d+\s+Owned physical footprint \(unmapped\) \(graphics\)/m;
+
+/* graphics: dirty compositor buffers, 0 when no row */
+export type FootprintParts = { total: number; graphics: number };
+
+export function parseFootprint(stdout: string): FootprintParts | null {
+  const total = FOOTPRINT.exec(stdout)?.[1];
+
+  if (total === undefined) {
+    return null;
+  }
+
+  return { total: Number(total), graphics: Number(GRAPHICS.exec(stdout)?.[1] ?? 0) };
+}
+
+/* macOS only: Linux has no graphics split */
+export async function footprintParts(pid: number): Promise<FootprintParts> {
+  const { stdout } = await run("footprint", ["-p", String(pid), "-f", "bytes"], {
+    timeout: TOOL_TIMEOUT_MS,
+  });
+  const parts = parseFootprint(stdout);
+
+  if (parts === null) {
+    throw new Error(`footprint printed no Footprint line for pid ${pid}`);
+  }
+
+  return parts;
+}
+
 export async function footprintBytes(pid: number): Promise<number> {
   if (process.platform === "linux") {
     return linuxFootprint(await readFile(`/proc/${pid}/smaps_rollup`, "utf8"));
   }
 
-  const { stdout } = await run("footprint", ["-p", String(pid), "--noCategories", "-f", "bytes"], {
-    timeout: TOOL_TIMEOUT_MS,
-  });
-  const found = FOOTPRINT.exec(stdout)?.[1];
-
-  if (found === undefined) {
-    throw new Error(`footprint printed no Footprint line for pid ${pid}`);
-  }
-
-  return Number(found);
+  return (await footprintParts(pid)).total;
 }
 
 export function webkitMemory(pid: number): MemoryProbe {
