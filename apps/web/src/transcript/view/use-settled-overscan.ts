@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /* few rows on switch; rest after paint */
-const FIRST_OVERSCAN = 2;
+const FIRST_OVERSCAN = 0;
 const SETTLED_OVERSCAN = 6;
 const SETTLE_DELAY_MS = 150;
 

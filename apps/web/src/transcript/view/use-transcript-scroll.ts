@@ -70,6 +70,8 @@ export function useTranscriptScroll(
     paddingEnd: 28,
     /* opens at end; first render mounts only that */
     initialOffset: Number.MAX_SAFE_INTEGER,
+    /* rows mount on first render, not a second */
+    initialRect: { width: 0, height: window.innerHeight },
     /* height lands with the pin, not later */
     directDomUpdates: true,
     /* pin before paint, not a render later */
