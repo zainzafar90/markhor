@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ConversationMarks } from "../contract/conversation/conversation-marks-contract.ts";
+import { shownThrough, type TranscriptPhase } from "../transcript/run/transcript-phase.ts";
 import { applyMark, isSnoozed, isUnread, seenTarget, snoozeUntil } from "./chat-marks.ts";
 
 const NOW = new Date(2026, 9, 25, 15, 30).getTime();
@@ -14,15 +15,13 @@ test("a chat is unread only when its output is newer than the shared seen point"
 });
 
 test("an open chat marks its newest output seen only while the page is visible", () => {
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 12), 12);
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, false, 12), null);
-  assert.equal(seenTarget({ output_seq: 10, marks: SEEN }, true, 12), null);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, true), 12);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, false, true), null);
+  assert.equal(seenTarget({ output_seq: 10, marks: SEEN }, true, true), null);
 });
 
 test("output the transcript hasn't loaded or shown yet isn't marked seen", () => {
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, null), null);
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 11), null);
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 15), 12);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, false), null);
 });
 
 test("a snooze hides until newer output or its wake time, whichever comes first", () => {
@@ -57,4 +56,23 @@ test("the optimistic patch mirrors the server: seen never moves back", () => {
     applyMark(applyMark(SEEN, { mark: "pin", pinned: true }, 12), { mark: "wake" }, 12).pinned,
     true,
   );
+});
+
+const LATEST: TranscriptPhase = {
+  kind: "ready",
+  hasOlder: false,
+  older: { kind: "idle" },
+  window: "latest",
+};
+
+test("output counts as shown once the live window has applied its seq", () => {
+  assert.equal(shownThrough(LATEST, 12, 12), true);
+  assert.equal(shownThrough(LATEST, 15, 12), true);
+  assert.equal(shownThrough(LATEST, 11, 12), false);
+});
+
+test("a loading, syncing or history window shows no live output", () => {
+  assert.equal(shownThrough({ kind: "loading" }, 15, 12), false);
+  assert.equal(shownThrough({ kind: "syncing" }, 15, 12), false);
+  assert.equal(shownThrough({ ...LATEST, window: "history" }, 15, 12), false);
 });

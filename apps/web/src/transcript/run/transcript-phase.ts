@@ -13,6 +13,11 @@ export type TranscriptPhase =
   | { kind: "ready"; hasOlder: boolean; older: OlderState; window: TranscriptWindow }
   | { kind: "error"; message: string };
 
+/* the live window has put `seq` on screen */
+export function shownThrough(phase: TranscriptPhase, appliedSeq: number, seq: number): boolean {
+  return phase.kind === "ready" && phase.window === "latest" && appliedSeq >= seq;
+}
+
 export type JumpTarget = { blockId: string; ordinal: number };
 
 export type LoadAroundResult = "applied" | "missing" | "superseded" | "failed";
