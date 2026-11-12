@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { slotsFor } from "./timeline-groups.ts";
 
@@ -29,11 +29,20 @@ export function useStripSlots(
     }
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = strip.current;
 
     if (!element) {
       return;
+    }
+
+    /* skip the observer's first-frame wait */
+    const initial = slotsFor(element.clientHeight);
+
+    if (initial > 0) {
+      real.current = initial;
+      shown.current = initial;
+      setSlots(initial);
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -42,6 +51,10 @@ export function useStripSlots(
 
       clearTimeout(timer);
       real.current = next;
+
+      if (next === shown.current) {
+        return;
+      }
 
       if (shown.current > 0 && sameMarks(shown.current, next, fit.current)) {
         return;
