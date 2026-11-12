@@ -1,4 +1,5 @@
 import type { AppSession } from "../app/app-session.ts";
+import { sendTarget } from "../send/route/send-route.ts";
 import { NO_EXTRAS, type SendExtras } from "../send/send-entry.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
@@ -21,16 +22,17 @@ export function sendChatMessage(
   extras: SendExtras = NO_EXTRAS,
   commandId?: string,
 ): ChatSendResult {
-  /* offline: the cached page names the server */
-  const environmentId =
-    session.sync.snapshot().environment?.environment_id ?? store.environmentId();
+  const target = sendTarget(
+    session.sync.snapshot().environment?.environment_id ?? null,
+    store.environmentId(),
+  );
 
-  if (environmentId === null) {
-    return { kind: "failed", message: "Not sent: still connecting. Try again in a moment." };
+  if (target.kind === "refused") {
+    return { kind: "failed", message: target.message };
   }
 
   try {
-    session.outbox.send(store.conversationId, text, environmentId, model, extras, commandId);
+    session.outbox.send(store.conversationId, text, target.environmentId, model, extras, commandId);
   } catch (failure) {
     console.error("markhor: could not save the send before posting", failure);
     return { kind: "failed", message: "Not sent: this browser could not save the message first." };
