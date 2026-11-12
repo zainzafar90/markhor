@@ -7,7 +7,6 @@ export type Worker = {
 };
 type WorkerModule = typeof import("./offline-cache-worker.ts");
 
-/* names lead with the ordered build key */
 export const A: Build = {
   name: "1-a",
   assets: ["/favicon.svg", "/assets/index-a.js", "/assets/lazy-1.js"],

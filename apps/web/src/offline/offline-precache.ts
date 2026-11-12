@@ -2,6 +2,9 @@ import { SHELL_KEY } from "./offline-fetch-rule.ts";
 
 export type Precache = { cache: string; build: string; paths: readonly string[]; origin: string };
 
+/* written last: its presence means complete */
+export const COMPLETE_KEY = "/__markhor-complete";
+
 function isAsset(path: string): boolean {
   return path.startsWith("/assets/");
 }
@@ -32,7 +35,7 @@ async function reuseOlder(cache: Cache, path: string): Promise<boolean> {
 
 /* a 200 may be the SPA fallback */
 async function checkBody(path: string, response: Response, build: string): Promise<void> {
-  if (isAsset(path) && isHtml(response)) {
+  if (path !== SHELL_KEY && isHtml(response)) {
     throw new Error(`precache ${path} answered html`);
   }
 
@@ -71,6 +74,7 @@ export async function precache(job: Precache): Promise<void> {
 
   /* two lanes leave sockets free for the page */
   await Promise.all([drain(cache, job, queue), drain(cache, job, queue)]);
+  await cache.put(COMPLETE_KEY, new Response(job.build));
 
   if (!(await caches.has(job.cache))) {
     throw new Error(`precache ${job.cache} no longer exists`);

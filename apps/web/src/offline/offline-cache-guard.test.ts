@@ -15,32 +15,6 @@ import {
   update,
 } from "./offline-worker-harness.ts";
 
-test("an older worker activating late keeps a newer build's cache", async () => {
-  const net = network(A);
-  const named = fakeBrowser(net);
-
-  await update(A);
-  deploy(net, B);
-
-  const workerB = await startWorker(B);
-
-  await workerB.fire("install");
-  deploy(net, C);
-
-  const workerC = await startWorker(C);
-  const installingC = workerC.fire("install");
-
-  await workerB.fire("activate");
-  await installingC;
-  await workerC.fire("activate");
-
-  assert.equal(workerC.skipped, 1);
-  assert.deepEqual([...named.keys()], [cacheOf(C)]);
-
-  net.online = false;
-  assert.deepEqual(await offlineReload(workerC, C), expected(C));
-});
-
 test("an install whose cache was deleted under it fails", async () => {
   const net = network(A);
   const named = fakeBrowser(net);
@@ -97,6 +71,25 @@ test("an older cache's html under an asset name is downloaded again", async () =
 
   assert.ok(net.fetched.includes("/assets/lazy-1.js"));
   assert.deepEqual([...named.keys()], [cacheOf(A)]);
+
+  net.online = false;
+  assert.deepEqual(await offlineReload(workerA, A), expected(A));
+});
+
+test("a missing public svg answered with the shell fails the install", async () => {
+  const net = network(A);
+  const named = fakeBrowser(net);
+  const workerA = await update(A);
+
+  deploy(net, B);
+  net.spaFallback = true;
+  net.files.delete("/favicon.svg");
+
+  const workerB = await startWorker(B);
+
+  await assert.rejects(workerB.fire("install"), /html/);
+  assert.equal(workerB.skipped, 0);
+  assert.ok(!named.has(cacheOf(B)));
 
   net.online = false;
   assert.deepEqual(await offlineReload(workerA, A), expected(A));

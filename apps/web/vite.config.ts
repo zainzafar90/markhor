@@ -1,9 +1,10 @@
-import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 
 import { defaultClientConditions, defineConfig, type Plugin, type Rollup } from "vite";
+
+import { type BuildFile, offlineBuildKey } from "./src/offline/offline-build-key.ts";
 
 const { version }: { version: string } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -41,12 +42,16 @@ function precacheList(names: string[], svgs: string[]): string {
   return JSON.stringify(["/", ...svgs, ...assets.sort()]);
 }
 
-/* build time leads: newer caches sort later */
-function buildStamp(names: string[], publicDir: string, svgs: string[]): string {
-  const hash = createHash("sha256").update(names.toSorted().join("\n"));
+function buildStamp(bundle: Rollup.OutputBundle, publicDir: string, svgs: string[]): string {
+  const files: BuildFile[] = Object.values(bundle).map((file) => ({
+    name: file.fileName,
+    bytes: file.type === "chunk" ? file.code : file.source,
+  }));
 
-  svgs.forEach((svg) => hash.update(readFileSync(join(publicDir, svg))));
-  return `${Date.now()}-${hash.digest("hex").slice(0, 16)}`;
+  return offlineBuildKey([
+    ...files,
+    ...svgs.map((svg) => ({ name: svg, bytes: readFileSync(join(publicDir, svg)) })),
+  ]);
 }
 
 /* the worker checks its shell carries this */
@@ -88,7 +93,7 @@ function stampWorker(): Plugin {
 
         const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
         const svgs = publicSvgs(publicDir);
-        const stamp = buildStamp(names, publicDir, svgs);
+        const stamp = buildStamp(bundle, publicDir, svgs);
 
         stampShell(bundle, stamp);
         worker.code = worker.code
