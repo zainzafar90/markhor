@@ -1,5 +1,5 @@
 /* bump when a measurement changes meaning */
-export const PROBE_VERSION = 3;
+export const PROBE_VERSION = 4;
 
 export const VERSION_LINE =
   `Probe/method version ${PROBE_VERSION}: paint stamps are frame-credited and WebKit footprint ` +
@@ -22,4 +22,7 @@ export const VERSION_METHOD = [
   "- **Method version 3, S4 growth:** WebKit's compositor buffers (the `graphics` row of `footprint`) swing by " +
     "about 200 MiB with repaint and not with cycles, so the S4 growth gate subtracts that row from both readings. " +
     "The totals are still printed. The S3 A/B gates stay on total footprint.",
+  "- **Method version 4, frame-aligned key paint:** version 3 added the key's work to the whole paint frame, " +
+    "counting the work twice when that frame began before the key's render finished. Version 4 counts the " +
+    "frame only from the later of its start and the render's end. Affects the S11 composer rows.",
 ];
