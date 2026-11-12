@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { followLatest, isClampSuspect, keepsFollowing } from "./transcript-follow.ts";
+import { unstickBeforeJump } from "../stream/transcript-jump-intent.ts";
 import { keyIntent } from "./use-scroll-intent.ts";
 
 const VIEW = { clientHeight: 600 };
@@ -135,4 +136,33 @@ test("Tab focus scroll counts as input while held", () => {
 
 test("up keys stop following", () => {
   assert.equal(keyIntent("PageUp", false), "unstick");
+});
+
+test("a jump sends the scroll-up wheel the reader would", () => {
+  const sent: { type: string; deltaY: number }[] = [];
+  const scroller = { dispatchEvent: (event: { type: string; deltaY: number }) => sent.push(event) };
+  const target = { closest: (selector: string) => (selector === ".transcript" ? scroller : null) };
+  const original = globalThis.WheelEvent;
+
+  globalThis.WheelEvent = class {
+    readonly type: string;
+    readonly deltaY: number;
+
+    constructor(type: string, init: { deltaY: number }) {
+      this.type = type;
+      this.deltaY = init.deltaY;
+    }
+  } as unknown as typeof WheelEvent;
+
+  try {
+    unstickBeforeJump(target as unknown as Element);
+    unstickBeforeJump(null);
+  } finally {
+    globalThis.WheelEvent = original;
+  }
+
+  assert.deepEqual(
+    sent.map(({ type, deltaY }) => [type, deltaY]),
+    [["wheel", -1]],
+  );
 });

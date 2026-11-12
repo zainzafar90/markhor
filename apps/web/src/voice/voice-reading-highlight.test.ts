@@ -10,6 +10,7 @@ test("a newly spoken paragraph is highlighted and scrolled into view once", () =
     setAttribute: (name: string) => attributes.add(name),
     removeAttribute: (name: string) => attributes.delete(name),
     hasAttribute: (name: string) => attributes.has(name),
+    closest: () => null,
     scrollIntoView: () => (scrolled += 1),
   };
   const root = {

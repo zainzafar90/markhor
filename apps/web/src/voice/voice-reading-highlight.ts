@@ -1,3 +1,4 @@
+import { unstickBeforeJump } from "../transcript/stream/transcript-jump-intent.ts";
 import type { ReadState } from "./voice-reader-types.ts";
 
 const MARK = "data-reading";
@@ -24,5 +25,6 @@ export function highlightReading(state: ReadState, root: ParentNode = document):
 
   clear(root);
   paragraph?.setAttribute(MARK, "");
+  unstickBeforeJump(paragraph);
   paragraph?.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
