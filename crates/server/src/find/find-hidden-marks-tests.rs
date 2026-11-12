@@ -47,6 +47,37 @@ fn plain_replies_store_nothing_and_fences_store_little() {
     same_answer(&reply, &find_words("word ts"));
 }
 
+fn timed_marks(text: &str) -> String {
+    let started = std::time::Instant::now();
+    let marks = hidden_marks(text);
+
+    assert!(started.elapsed().as_secs() < 1, "{:?}", started.elapsed());
+
+    marks
+}
+
+#[test]
+fn a_huge_word_before_many_fences_keeps_small_marks() {
+    let word = "a".repeat(1 << 20);
+    let text = format!("{word}{}\n```ts\nx", "\n```".repeat(512));
+    let marks = timed_marks(&text);
+
+    assert!(marks.len() < 4096, "{} bytes", marks.len());
+
+    for query in [&format!("{} x", &word[..190]), "a x", "b x", "ts"] {
+        same_answer(&text, &find_words(query));
+    }
+}
+
+#[test]
+fn long_bare_fence_runs_stay_linear() {
+    let text = format!("intro foo{}", "\n```".repeat(20_000));
+    let marks = timed_marks(&text);
+
+    assert!(marks.len() < 2 * text.len(), "{} bytes", marks.len());
+    same_answer(&text, &find_words("foo ts"));
+}
+
 #[test]
 fn wide_text_before_a_fence_keeps_its_phrase_answer() {
     for text in ["Ünï foo\n```ts\nbar", "foo — \n```ts\nbar", "é```ts\nbar"] {
