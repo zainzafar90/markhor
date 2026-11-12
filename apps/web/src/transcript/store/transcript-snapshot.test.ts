@@ -70,6 +70,27 @@ test("a failed server load keeps the snapshot visible with the error", async () 
   assert.equal(store.blocks.order().length, cached.blocks.length);
 });
 
+test("an offline failure faster than the snapshot read still shows the snapshot", async () => {
+  const snapshot = Promise.withResolvers<BlockPage | null>();
+  const store = createTranscriptStore(text.conversation_id ?? "", {
+    getBlocks: async () => ({ kind: "unknown", reason: "offline" }),
+    onUnauthorized: () => assert.fail("unexpected 401"),
+    snapshots: {
+      read: () => snapshot.promise,
+      save: async () => {},
+    },
+  });
+  const loading = store.load();
+
+  await tick();
+  snapshot.resolve(cached);
+  await loading;
+
+  assert.equal(store.phase().kind, "error");
+  assert.equal(store.blocks.order().length, cached.blocks.length);
+  assert.equal(store.environmentId(), cached.environment_id);
+});
+
 test("a snapshot that arrives after the server page is ignored", async () => {
   const server = Promise.withResolvers<ApiResult<BlockPage>>();
   const snapshot = Promise.withResolvers<BlockPage | null>();

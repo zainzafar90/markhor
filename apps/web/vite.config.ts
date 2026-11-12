@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
@@ -11,7 +12,8 @@ const { version }: { version: string } = JSON.parse(
 const COMPRESSIBLE = /\.(js|css|html|svg|json|webmanifest)$/;
 const MIN_BYTES = 1024;
 /* the push worker must stay standalone */
-const WORKER_MODULE = /src[\\/]push[\\/]push-(worker|click-route|notice-read)\.ts/;
+const WORKER_MODULE =
+  /src[\\/](push[\\/]push-(worker|click-route|notice-read)|offline[\\/]offline-(cache-worker|fetch-rule))\.ts/;
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -19,6 +21,29 @@ function listFiles(dir: string): string[] {
 
     return statSync(path).isDirectory() ? listFiles(path) : [path];
   });
+}
+
+const BUILD_STAMP = "__MARKHOR_BUILD__";
+const WORKER_FILE = "push-worker.js";
+
+/* worker bytes change whenever an asset does */
+function stampWorker(): Plugin {
+  return {
+    name: "markhor-stamp-worker",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const worker = bundle[WORKER_FILE];
+
+      if (worker?.type !== "chunk" || !worker.code.includes(BUILD_STAMP)) {
+        throw new Error(`${WORKER_FILE} is missing its build stamp`);
+      }
+
+      const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
+      const stamp = createHash("sha256").update(names.sort().join("\n")).digest("hex");
+
+      worker.code = worker.code.replaceAll(BUILD_STAMP, stamp.slice(0, 16));
+    },
+  };
 }
 
 /* the Rust static handler serves these siblings */
@@ -44,8 +69,8 @@ function precompress(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [precompress()],
-  define: { MARKHOR_VERSION: JSON.stringify(version) },
+  plugins: [stampWorker(), precompress()],
+  define: { MARKHOR_VERSION: JSON.stringify(version), MARKHOR_BUILD: JSON.stringify(BUILD_STAMP) },
   resolve: {
     /* markdown parsing runs in a worker without document */
     conditions: ["worker", ...defaultClientConditions],
@@ -68,7 +93,7 @@ export default defineConfig({
         },
         /* service workers need a fixed root URL */
         entryFileNames: (chunk) =>
-          chunk.name === "push-worker" ? "push-worker.js" : "assets/[name]-[hash].js",
+          chunk.name === "push-worker" ? WORKER_FILE : "assets/[name]-[hash].js",
       },
     },
   },

@@ -8,6 +8,7 @@ import { deviceStorage } from "./settings/device-storage.ts";
 import { trackHistory } from "./shell/history-position.ts";
 import { watchMacFullScreen } from "./shell/mac-full-screen.ts";
 import { inMacApp } from "./shell/shell-bridge.ts";
+import { registerOfflineWorker } from "./offline/offline-register.ts";
 import { hydrateShortcutFile } from "./settings/shortcuts-file-mirror.ts";
 import { SHORTCUTS_KEY } from "./shortcuts/shortcut-storage.ts";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
@@ -101,6 +102,7 @@ applySavedRoundness();
 applySavedTypography();
 applyPanelMotion(document.documentElement);
 followVisualViewport();
+registerOfflineWorker();
 
 const root = document.getElementById("root");
 

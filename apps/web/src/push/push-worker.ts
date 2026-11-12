@@ -1,5 +1,6 @@
 /* service worker entry; built to /push-worker.js */
 
+import { isOfflineScope, listenOffline } from "../offline/offline-cache-worker.ts";
 import {
   chatPath,
   clickedChat,
@@ -132,6 +133,10 @@ function listen(scope: WorkerScope): void {
 }
 
 const scope: unknown = globalThis;
+
+if (isOfflineScope(scope)) {
+  listenOffline(scope);
+}
 
 if (isWorkerScope(scope)) {
   listen(scope);

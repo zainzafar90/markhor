@@ -28,6 +28,7 @@ export type WorkspaceIndex = {
   envs: EnvSnapshot[];
   currentChats: ChatsLoad;
   allChatsSettled: boolean;
+  allChatsAnswered: boolean;
   chat(id: string): { envKey: string; summary: ConversationSummary } | null;
   project(envKey: string, projectId: string): Project | null;
   worktree(envKey: string, worktreeId: string): WorktreeStatus | null;
@@ -45,6 +46,7 @@ function chatsOf(results: UseQueryResult<ConversationSummary[]>[]) {
     data: results.map((result) => result.data),
     load: chatsLoad(current),
     settled: results.every((result) => result.isSuccess || result.isError),
+    answered: results.every((result) => result.isSuccess),
   };
 }
 
@@ -131,6 +133,7 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
       envs,
       currentChats: chats.load,
       allChatsSettled: chats.settled,
+      allChatsAnswered: chats.answered,
       chat(id) {
         for (const env of envs) {
           const summary = chats.data[at(env.key)]?.find((item) => item.conversation_id === id);
