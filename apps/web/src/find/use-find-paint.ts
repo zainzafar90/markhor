@@ -26,7 +26,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
   let watching = false;
   let stepToken: number | null = null;
   let nestedToken: number | null = null;
-  const cache: RowCache = new WeakMap();
+  let cache: RowCache = new WeakMap();
   let worker: Worker | null = null;
   let windowed = false;
   const matches = createMatchQueue((request) => {
@@ -121,6 +121,8 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
       watching = open;
 
       if (open) {
+        /* closed find saw no mutations; cache is stale */
+        cache = new WeakMap();
         observer.observe(canvas, WATCHED);
       } else {
         observer.disconnect();
