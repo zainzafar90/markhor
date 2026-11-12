@@ -13,6 +13,15 @@ export function webContentCommand(line: string, home: string): boolean {
   );
 }
 
+/* macOS GPU and network helpers, not the content process */
+export function webkitHelperCommand(line: string, home: string): boolean {
+  const executable = line.trim().split(/\s+/)[1] ?? "";
+
+  return ["com.apple.WebKit.GPU.xpc", "com.apple.WebKit.Networking.xpc"].some((name) =>
+    executable.startsWith(`${home}/${name}/`),
+  );
+}
+
 export function linuxFootprint(rollup: string): number {
   const resident = /^Pss:\s+(\d+) kB$/m.exec(rollup)?.[1];
   const swapped = /^SwapPss:\s+(\d+) kB$/m.exec(rollup)?.[1];

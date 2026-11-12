@@ -1,6 +1,7 @@
 use markhor_contract::adapter::TurnRequest;
 
 use crate::fake_context::{FAKE_WINDOW, compact_script, echo_fill};
+use crate::fake_mixed::mixed_script;
 use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
 use crate::fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script};
 use crate::fake_stream::stream_script;
@@ -22,6 +23,10 @@ impl Script {
 
         if let Some(worked) = work_script(started.clone(), &request.text) {
             return worked;
+        }
+
+        if let Some(mixed) = mixed_script(started.clone(), &request.text) {
+            return mixed;
         }
 
         if request.text.contains(TODOS_DIRECTIVE) {

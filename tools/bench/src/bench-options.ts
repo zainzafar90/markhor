@@ -54,6 +54,8 @@ export type Sizes = {
   dictationSeconds: number;
   prs: PrsTraceSizes;
   schedule: ScheduleSizes;
+  /* S58: prompt-and-reply turns in one chat */
+  turns: number;
 };
 
 /* merge gate; others run on request */
@@ -112,6 +114,7 @@ const FULL: Sizes = {
   dictationSeconds: 6,
   prs: PRS_FULL,
   schedule: SCHEDULE_FULL,
+  turns: 20,
 };
 
 const QUICK: Sizes = {
@@ -144,6 +147,7 @@ const QUICK: Sizes = {
   dictationSeconds: 3,
   prs: PRS_QUICK,
   schedule: SCHEDULE_QUICK,
+  turns: 3,
 };
 
 export function parseOptions(argv: readonly string[]): BenchOptions {

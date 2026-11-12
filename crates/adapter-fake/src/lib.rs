@@ -22,6 +22,8 @@ mod fake_lock;
 mod fake_markdown;
 #[path = "fake-mcp.rs"]
 mod fake_mcp;
+#[path = "fake-mixed.rs"]
+mod fake_mixed;
 #[path = "fake-notes.rs"]
 mod fake_notes;
 #[path = "fake-plans.rs"]
