@@ -1,5 +1,5 @@
 import { captureActionItem } from "./capture/palette-capture-action.ts";
-import { chatActionItems } from "./palette-chat-actions.ts";
+import { chatActionItems, type ChatActionState } from "./palette-chat-actions.ts";
 import { SETTINGS_ROWS } from "../settings/registry/settings-registry.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 import {
@@ -10,11 +10,9 @@ import {
 import { settingRowItems } from "./settings-rows/palette-settings-rows.ts";
 
 /* read at each render, never cached */
-export type ActionState = {
+export type ActionState = ChatActionState & {
   hasProjects: boolean;
   panel: PanelAvailability;
-  canReopen?: boolean;
-  sideOpen?: boolean;
   canCapture?: boolean;
   newChatKeys: string;
   projectSearchKeys: string;
@@ -179,7 +177,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
         keywords: "appearance colour color dark light",
       },
     ),
-    ...chatActionItems(chatOpen, state.canReopen === true, state.sideOpen === true),
+    ...chatActionItems(chatOpen, state),
     ...(state.canCapture === true ? [captureActionItem(chatOpen)] : []),
     ...panelTabItems(state.panel, state.panelKeys),
     paletteItem(

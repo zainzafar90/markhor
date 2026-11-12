@@ -1,6 +1,5 @@
 import { windowCaptureSupported } from "../attachments/window-capture.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { compactChat } from "../context/compact-chat.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
@@ -10,6 +9,7 @@ import type { PaletteInputs } from "./palette-inputs.ts";
 import { requestWindowCapture } from "../attachments/capture/window-capture-request.ts";
 import { runChatClick } from "./palette-click/palette-chat-clicks.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
+import { compactFromPalette } from "../context/compact-palette-gate.ts";
 import { aimAtRow } from "../settings/registry/settings-row-aim.ts";
 import type { PanelTab } from "./panel-memory.ts";
 import { sideChat } from "./side-chat/side-chat-store.ts";
@@ -160,9 +160,7 @@ export function paletteCommands(
           return;
         }
         case "compact-context": {
-          if (inputs.selected !== null) {
-            compactChat(inputs.session, inputs.session.sync.view(inputs.selected));
-          }
+          compactFromPalette(inputs.session, inputs.selected);
         }
       }
     },
