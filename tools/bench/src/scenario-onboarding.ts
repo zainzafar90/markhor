@@ -12,7 +12,7 @@ import {
   armScanClock,
   welcomePaintMs,
 } from "./page-onboarding.ts";
-import { installProbe, type LongTask } from "./page-probe.ts";
+import { PROBE_SCRIPT, type LongTask } from "./page-probe.ts";
 import { repeat } from "./bench-stats.ts";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -40,7 +40,7 @@ async function inFreshPage<T>(
   const context = await browser.newContext({ viewport: VIEWPORT });
 
   try {
-    await context.addInitScript(installProbe);
+    await context.addInitScript({ content: PROBE_SCRIPT });
     await context.addInitScript(installFirstRunMarks);
 
     const page = await context.newPage();

@@ -1,3 +1,4 @@
+import { createFrameLedger } from "./page-frame-ledger.ts";
 import type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent } from "./page-probe-types.ts";
 
 export type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent };
@@ -17,33 +18,36 @@ export function installProbe(): void {
       probe.toolEvents.length = 0;
     },
     paint() {
-      return new Promise((resolve) => {
-        requestAnimationFrame((frameStart) => {
-          void probe.afterPaint().then((end) => resolve({ frameStart, end }));
-        });
-      });
+      return new Promise((resolve) => ledger.add(resolve));
     },
     afterPaint() {
-      return new Promise((resolve) => {
-        const channel = new MessageChannel();
-
-        channel.port1.addEventListener(
-          "message",
-          () => {
-            resolve(performance.now());
-            channel.port1.close();
-          },
-          { once: true },
-        );
-        channel.port1.start();
-        channel.port2.postMessage(null);
-      });
+      return probe.paint().then(({ end }) => end);
     },
     keyPaint(start, worked, { frameStart, end }) {
       return { rawMs: end - start, alignedMs: worked + (end - frameStart) };
     },
   };
   let received: number[] = [];
+  const ledger = createFrameLedger<(stamp: PaintStamp) => void>();
+  const frameStarts: number[] = [];
+  const paintChannel = new MessageChannel();
+
+  /* ticker: rAF, then a task that runs after that frame's paint */
+  paintChannel.port1.addEventListener("message", () => {
+    const frameStart = frameStarts.shift() ?? 0;
+    const end = performance.now();
+
+    ledger.settle().forEach((resolve) => resolve({ frameStart, end }));
+  });
+  paintChannel.port1.start();
+
+  const tick = (frameStart: number): void => {
+    frameStarts.push(frameStart);
+    paintChannel.port2.postMessage(null);
+    requestAnimationFrame(tick);
+  };
+
+  requestAnimationFrame(tick);
 
   window.markhorBench = probe;
 
@@ -181,3 +185,6 @@ export function installProbe(): void {
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
   });
 }
+
+/* the init script: the ledger is stringified beside the probe */
+export const PROBE_SCRIPT = `const createFrameLedger = ${createFrameLedger.toString()};(${installProbe.toString()})();`;

@@ -4,8 +4,8 @@ export const METHOD = [
     "crosses every preloaded block in a fixed time.",
   "- **Event → paint:** the app exposes no SSE hook outside mock mode, so the bench wraps `fetch` for " +
     "`/v1/events`, tees the body and timestamps each `run.text` chunk for the viewed chat on receipt; a " +
-    "`MutationObserver` on `.assistant-text` then waits one `requestAnimationFrame` plus a `MessageChannel` " +
-    "turn for the paint. Clients reach the server through a loopback TCP proxy.",
+    "`MutationObserver` on `.assistant-text` then takes the paint of the first frame after it (method version 2: " +
+    "a `requestAnimationFrame` ticker plus a `MessageChannel` turn). Clients reach the server through a loopback TCP proxy.",
   "- **Client memory:** CDP `HeapProfiler.collectGarbage`, then `Performance.getMetrics` `JSHeapUsedSize`.",
   "- **Server RSS:** `ps -o rss=` on the `markhor` process every second.",
   "- **Reconnect bytes:** CDP `Network.dataReceived` body bytes from going online until the client has seen the " +
@@ -47,7 +47,7 @@ export const ENGINE_METHOD = [
     "headers and chunk framing included) on both engines; Chromium's CDP body count is kept as a note.",
   "- **WebKit memory:** macOS `footprint`, or Linux proportional resident plus swapped pages " +
     "(`Pss + SwapPss` from the page's `smaps_rollup`); no CDP, no `performance.memory`, " +
-    "no forced GC); the JS heap gates are n/a on WebKit (allowlisted) and footprint gates stand in.",
+    "no forced GC); the JS heap gates are n/a on WebKit (allowlisted); the S3 and S4 footprint gates read the system WKWebView (see method version 2).",
   "- **WebKit long tasks:** no Long Tasks API, so a `requestAnimationFrame` gap over 50 ms counts as one; " +
     "S17's trace becomes the worst rAF gap minus one frame. WebKit's clock is coarsened to 1 ms.",
   "- **S7 on WebKit:** the click is a script `click()` inside a `requestAnimationFrame` callback on both " +

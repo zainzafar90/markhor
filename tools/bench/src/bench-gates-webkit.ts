@@ -3,6 +3,7 @@ import { KIB, mib, MIB, timing, type Gate } from "./bench-gate-builders.ts";
 import type { Results } from "./bench-gates.ts";
 import { percentile } from "./bench-stats.ts";
 import type { Note } from "./bench-notes.ts";
+import type { WebviewOutcome } from "./bench-webview-footprint.ts";
 
 /* 660 MiB measured in the WKWebView window */
 const FOOTPRINT_BUDGET_MIB = 700;
@@ -14,7 +15,7 @@ function peakGate(who: string, before: number, after: number): Gate {
 
   return {
     scenario: "S3",
-    name: `Client ${who} WebContent footprint, warm-up and end of 5 streams`,
+    name: `Client ${who} WebContent footprint in WKWebView, warm-up and end of 5 streams`,
     target: `≤ ${FOOTPRINT_BUDGET_MIB} MiB`,
     measured: `${mib(peak)} (${mib(before)} → ${mib(after)})`,
     value: peak / MIB,
@@ -38,23 +39,57 @@ function snapshotGate(phases: readonly string[]): Gate {
   };
 }
 
-/* WebKit only: footprint for JS heap, snapshot use */
-export function webkitGates(results: Pick<Results, "stream" | "cold">): Gate[] {
-  const { clients, switching } = results.stream;
-  const growth = switching.heapAtEnd - switching.heapAfterWarmup;
+function growthGate(done: number, warmup: number, end: number): Gate {
+  const growth = end - warmup;
+
+  return {
+    scenario: "S4",
+    name: `WebContent footprint growth in WKWebView after ${done} cycles`,
+    target: `≤ +${GROWTH_BUDGET_MIB} MiB`,
+    measured: `${mib(warmup)} → ${mib(end)} (${growth >= 0 ? "+" : ""}${mib(growth)})`,
+    value: growth / MIB,
+    kind: "footprint",
+    pass: warmup > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
+  };
+}
+
+/* WebKit only: snapshot use, footprint from the system WKWebView alone */
+export function webkitGates(results: Pick<Results, "cold">, webview: WebviewOutcome): Gate[] {
+  const gates = [snapshotGate(results.cold.snapshotPhases)];
+
+  if (webview.kind === "unmeasurable") {
+    return gates;
+  }
+
+  const { a, b, switching } = webview.stream;
 
   return [
-    snapshotGate(results.cold.snapshotPhases),
-    peakGate("A", clients.a.heapAfterWarmup, clients.a.heapAtEnd),
-    peakGate("B", clients.b.heapAfterWarmup, clients.b.heapAtEnd),
+    ...gates,
+    peakGate("A", a.warmup, a.end),
+    peakGate("B", b.warmup, b.end),
+    growthGate(switching.cyclesDone, switching.warmup, switching.end),
+  ];
+}
+
+/* a footprint gate that cannot run must show in the report */
+export function webviewNotes(webview: WebviewOutcome): Note[] {
+  if (webview.kind === "measured") {
+    const { cyclesDone, cyclesPlanned } = webview.stream.switching;
+
+    return [
+      {
+        scenario: "S4",
+        name: "Switch and reconnect cycles done in WKWebView",
+        value: `${cyclesDone} of ${cyclesPlanned}`,
+      },
+    ];
+  }
+
+  return [
     {
-      scenario: "S4",
-      name: `WebContent footprint growth after ${switching.cyclesDone} cycles`,
-      target: `≤ +${GROWTH_BUDGET_MIB} MiB`,
-      measured: `${mib(switching.heapAfterWarmup)} → ${mib(switching.heapAtEnd)} (${growth >= 0 ? "+" : ""}${mib(growth)})`,
-      value: growth / MIB,
-      kind: "footprint",
-      pass: switching.heapAfterWarmup > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
+      scenario: "S3",
+      name: "WebKit footprint gates (S3 A, B and S4 growth)",
+      value: `NOT MEASURABLE: ${webview.why}; Playwright WebKit rows are harness-inflated, not a gate`,
     },
   ];
 }

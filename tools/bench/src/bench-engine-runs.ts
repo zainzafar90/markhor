@@ -27,7 +27,9 @@ export function sideOf(
 }
 
 function webkitValue(note: Note): string {
-  return /\bheap\b/i.test(note.name) ? `${note.value} (WebContent footprint)` : note.value;
+  return /\bheap\b/i.test(note.name)
+    ? `${note.value} (WebContent footprint in Playwright WebKit: harness-inflated, not a gate)`
+    : note.value;
 }
 
 /* notes pair by position; keep order identical */

@@ -5,10 +5,11 @@ import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
-import { engineNotes, reconnectGate, webkitGates } from "./bench-gates-webkit.ts";
+import { engineNotes, reconnectGate, webkitGates, webviewNotes } from "./bench-gates-webkit.ts";
 import { describeRun } from "./bench-notes.ts";
+import type { WebviewOutcome } from "./bench-webview-footprint.ts";
 
-export function phaseGates(engine: Engine, results: Results): Run {
+export function phaseGates(engine: Engine, results: Results, webview: WebviewOutcome): Run {
   const gates = [
     ...evaluateGates(results),
     ...switchingGates(results),
@@ -25,8 +26,13 @@ export function phaseGates(engine: Engine, results: Results): Run {
 
   return {
     gates,
-    own: engine === "webkit" ? webkitGates(results) : [],
-    notes: [...describeRun(results), ...findNotes(results), ...engineNotes(engine, results)],
+    own: engine === "webkit" ? webkitGates(results, webview) : [],
+    notes: [
+      ...describeRun(results),
+      ...findNotes(results),
+      ...engineNotes(engine, results),
+      ...(engine === "webkit" ? webviewNotes(webview) : []),
+    ],
     results,
   };
 }
