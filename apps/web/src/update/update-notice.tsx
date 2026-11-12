@@ -9,7 +9,6 @@ import { INSTALL_COMMAND, noticeView, type NoticeView } from "./update-notice-mo
 import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { updateQuery } from "./update-queries.ts";
 import { useUpdate, type UpdateControl } from "./use-update.ts";
-import { useUpdateFollow } from "./use-update-follow.ts";
 import "./update-notice.css";
 
 function ByHand(): ReactElement {
@@ -114,10 +113,6 @@ export function UpdateNotices(): ReactElement | null {
   const results = useQueries({ queries: sessions.map(updateQuery) });
   const [, recount] = useReducer((count: number) => count + 1, 0);
 
-  useUpdateFollow(
-    sessions,
-    results.map((result) => result.data),
-  );
   const index = results.findIndex((result, at) => {
     const key = sessions[at]?.environment.key ?? "";
 

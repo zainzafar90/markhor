@@ -26,13 +26,12 @@ import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 import { ConversationComposer } from "./conversation-composer.tsx";
 import { useDrawerScope } from "./use-shell-width.ts";
+import { TodoPanel, WorktreeSetupSection } from "./chunks/conditional-chunks.ts";
 import {
-  ImportBanner,
-  TerminalWarning,
-  TodoPanel,
-  TransferChatBanner,
-  WorktreeSetupSection,
-} from "./chunks/conditional-chunks.ts";
+  ImportBannerGate,
+  TerminalWarningGate,
+  TransferBannerGate,
+} from "./chunks/conditional-gates.tsx";
 import { useFreshChat } from "./use-fresh-chat.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
 
@@ -103,13 +102,13 @@ export function ConversationView(props: {
       </PaneHeader>
       {summary && <QueueBanner summary={summary} />}
       {summary && (
-        <TransferChatBanner
+        <TransferBannerGate
           summary={summary}
           envKey={workspace.envKey}
           onOpenChat={props.onOpenChat}
         />
       )}
-      <ImportBanner conversationId={props.conversationId} store={store} />
+      <ImportBannerGate conversationId={props.conversationId} store={store} />
       {summary?.worktree_id && <WorktreeSetupSection conversationId={props.conversationId} />}
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
@@ -138,7 +137,7 @@ export function ConversationView(props: {
           />
         </Suspense>
       )}
-      <TerminalWarning conversationId={props.conversationId} store={store} />
+      <TerminalWarningGate conversationId={props.conversationId} store={store} />
       {!desktop && <TodoPanel conversationId={props.conversationId} store={store} />}
       <div ref={setVoiceSlot} />
       <ConversationComposer
