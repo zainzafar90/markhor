@@ -1,6 +1,6 @@
-import { estimateFor, openingOffset } from "./transcript-row-estimate.ts";
+import { estimateFor, openingOf } from "./transcript-row-estimate.ts";
 import { elementScroll, useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
-import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
@@ -58,7 +58,9 @@ export function useTranscriptScroll(
     () => pinAfterShift(elementScroll, () => follow.current.stuck, pin),
     [follow, pin],
   );
-  const overscan = useSettledOverscan();
+  const settled = useSettledOverscan();
+  const [opening] = useState(() => openingOf(rows, window.innerHeight, 84));
+  const overscan = Math.max(settled, opening.rows);
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => viewport.current,
@@ -69,7 +71,7 @@ export function useTranscriptScroll(
     paddingStart: 56,
     paddingEnd: 28,
     /* short chats never scroll to fix range */
-    initialOffset: () => openingOffset(rows, window.innerHeight, 84),
+    initialOffset: opening.offset,
     /* rows mount on first render, not a second */
     initialRect: { width: 0, height: window.innerHeight },
     /* height lands with the pin, not later */

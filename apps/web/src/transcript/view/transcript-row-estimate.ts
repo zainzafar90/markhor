@@ -19,21 +19,21 @@ export function estimateFor(row: TranscriptRow | undefined): number {
   return ESTIMATES[row === undefined ? "" : (firstBlockId(row).split(":")[0] ?? "")] ?? 80;
 }
 
-/* fits: start at top; else past the end */
-export function openingOffset(
+/* fits: top; else end, with a screenful mounted */
+export function openingOf(
   rows: readonly TranscriptRow[],
   view: number,
   padding: number,
-): number {
+): { offset: number; rows: number } {
   let height = padding;
 
   for (let index = rows.length - 1; index >= 0; index -= 1) {
     height += estimateFor(rows[index]);
 
     if (height > view) {
-      return Number.MAX_SAFE_INTEGER;
+      return { offset: Number.MAX_SAFE_INTEGER, rows: rows.length - index };
     }
   }
 
-  return 0;
+  return { offset: 0, rows: rows.length };
 }
