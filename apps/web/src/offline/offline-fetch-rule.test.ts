@@ -17,10 +17,10 @@ function facts(patch: Partial<FetchFacts>): FetchFacts {
   };
 }
 
-test("hashed assets are cache-first, pages are the shell, the rest passes", () => {
+test("files are cache-first and pages are the shell", () => {
   assert.equal(fetchRule(facts({ url: `${ORIGIN}/assets/index-Ab12.js` })), "cache_first");
   assert.equal(fetchRule(facts({ url: `${ORIGIN}/c/123?token=x`, mode: "navigate" })), "shell");
-  assert.equal(fetchRule(facts({ url: `${ORIGIN}/favicon.svg` })), "pass");
+  assert.equal(fetchRule(facts({ url: `${ORIGIN}/favicon.svg` })), "cache_first");
 });
 
 test("API, streams, auth, uploads, other origins and the worker pass through", () => {

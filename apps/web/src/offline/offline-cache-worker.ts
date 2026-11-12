@@ -27,7 +27,7 @@ function isFetch(event: Event): event is FetchLike {
 
 /* hashed names: same url, same bytes */
 async function reuseOlder(cache: Cache, path: string): Promise<boolean> {
-  if (path === SHELL_KEY) {
+  if (!path.startsWith("/assets/")) {
     return false;
   }
 

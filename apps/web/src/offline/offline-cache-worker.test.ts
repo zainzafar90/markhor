@@ -10,9 +10,18 @@ type Worker = {
 };
 type WorkerModule = typeof import("./offline-cache-worker.ts");
 
-const A: Build = { name: "a1", assets: ["/assets/index-a.js", "/assets/lazy-1.js"] };
-const B: Build = { name: "b2", assets: ["/assets/index-b.js", "/assets/lazy-1.js"] };
-const C: Build = { name: "c3", assets: ["/assets/index-c.js", "/assets/lazy-1.js"] };
+const A: Build = {
+  name: "a1",
+  assets: ["/favicon.svg", "/assets/index-a.js", "/assets/lazy-1.js"],
+};
+const B: Build = {
+  name: "b2",
+  assets: ["/favicon.svg", "/assets/index-b.js", "/assets/lazy-1.js"],
+};
+const C: Build = {
+  name: "c3",
+  assets: ["/favicon.svg", "/assets/index-c.js", "/assets/lazy-1.js"],
+};
 
 function network(build: Build): FakeNetwork {
   return {
@@ -79,7 +88,7 @@ function pageRequest(path: string): { request: object } {
 }
 
 async function load(worker: Worker, path: string): Promise<string> {
-  const request = path.startsWith("/assets/")
+  const request = !path.startsWith("/chats/")
     ? { request: new Request(`${ORIGIN}${path}`) }
     : pageRequest(path);
   const response = await worker.fire("fetch", request);
@@ -151,7 +160,7 @@ test("a lazy chunk never loaded online still loads offline after an update", asy
   assert.equal(await load(workerB, "/assets/lazy-1.js"), "asset:/assets/lazy-1.js");
 });
 
-test("an update downloads only the shell and changed files", async () => {
+test("an update downloads only unhashed and changed files", async () => {
   const net = network(A);
 
   fakeBrowser(net);
@@ -160,7 +169,7 @@ test("an update downloads only the shell and changed files", async () => {
   net.fetched = [];
   await update(B);
 
-  assert.deepEqual(net.fetched.toSorted(), ["/", "/assets/index-b.js"]);
+  assert.deepEqual(net.fetched.toSorted(), ["/", "/assets/index-b.js", "/favicon.svg"]);
 });
 
 test("an install while offline fails and the active build keeps serving", async () => {

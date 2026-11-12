@@ -28,9 +28,10 @@ export function fetchRule(facts: FetchFacts): FetchRule {
     return "pass";
   }
 
-  if (facts.mode === "navigate") {
-    return "shell";
+  if (url.pathname === "/push-worker.js") {
+    return "pass";
   }
 
-  return url.pathname.startsWith("/assets/") ? "cache_first" : "pass";
+  /* a miss in this build's cache goes to network */
+  return facts.mode === "navigate" ? "shell" : "cache_first";
 }
