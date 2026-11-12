@@ -34,6 +34,23 @@ export function subscribeBody(subscription: PushSubscription): PushSubscribeBody
   return { endpoint, keys: { p256dh, auth } };
 }
 
+/* a slow first precache delays activation */
+const READY_MS = 60_000;
+
+/* a failed precache never activates a worker */
+export async function activeRegistration(ms = READY_MS): Promise<ServiceWorkerRegistration> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`no active service worker after ${ms} ms`)), ms);
+  });
+
+  try {
+    return await Promise.race([navigator.serviceWorker.ready, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* a subscription for an old key is dead */
 export async function deviceSubscription(
   registration: ServiceWorkerRegistration,

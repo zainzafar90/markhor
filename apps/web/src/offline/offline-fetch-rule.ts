@@ -32,6 +32,6 @@ export function fetchRule(facts: FetchFacts): FetchRule {
     return "pass";
   }
 
-  /* a miss in this build's cache goes to network */
+  /* a cache miss goes to network */
   return facts.mode === "navigate" ? "shell" : "cache_first";
 }

@@ -7,12 +7,25 @@ export type FakeNetwork = {
   online: boolean;
   failing: Set<string>;
   fetched: string[];
+  /* old server: missing paths get the shell */
+  spaFallback: boolean;
+  onFetch?: (path: string) => void;
 };
 
 export function keyOf(request: RequestInfo | URL): string {
   const url = request instanceof Request ? request.url : request;
 
   return new URL(url, ORIGIN).pathname;
+}
+
+export function htmlResponse(body: string): Response {
+  return new Response(body, { headers: { "content-type": "text/html" } });
+}
+
+function fileResponse(path: string, body: string): Response {
+  return path === "/"
+    ? htmlResponse(body)
+    : new Response(body, { headers: { "content-type": "text/javascript" } });
 }
 
 function fakeFetch(network: FakeNetwork) {
@@ -24,13 +37,20 @@ function fakeFetch(network: FakeNetwork) {
     }
 
     network.fetched.push(path);
+    network.onFetch?.(path);
     const body = network.files.get(path);
 
-    if (body === undefined || network.failing.has(path)) {
+    if (network.failing.has(path)) {
       return new Response("missing", { status: 404 });
     }
 
-    return new Response(body);
+    if (body === undefined) {
+      return network.spaFallback
+        ? htmlResponse(network.files.get("/") ?? "")
+        : new Response("missing", { status: 404 });
+    }
+
+    return fileResponse(path, body);
   };
 }
 
@@ -61,6 +81,7 @@ export function fakeBrowser(network: FakeNetwork): Map<string, Stored> {
   Reflect.set(globalThis, "caches", {
     open,
     match,
+    has: async (name: string) => named.has(name),
     keys: async () => [...named.keys()],
     delete: async (name: string) => named.delete(name),
   });
@@ -69,10 +90,14 @@ export function fakeBrowser(network: FakeNetwork): Map<string, Stored> {
   return named;
 }
 
+export function shellOf(build: string): string {
+  return `<meta name="markhor-build" content="${build}" />`;
+}
+
 /* hashed asset bytes depend only on the path */
 export function buildFiles(build: string, assets: string[]): Map<string, string> {
   return new Map([
-    ["/", `${build}:shell`],
+    ["/", shellOf(build)],
     ...assets.map((path): [string, string] => [path, `asset:${path}`]),
   ]);
 }

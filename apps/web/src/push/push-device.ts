@@ -2,6 +2,7 @@ import { deviceStorage } from "../settings/device-storage.ts";
 import { DELIVERY_UNCERTAIN, failed, type PushOutcome } from "./push-outcome.ts";
 import type { PushApi } from "./push-api.ts";
 import {
+  activeRegistration,
   decodeKey,
   deviceSubscription,
   subscribeBody,
@@ -69,7 +70,7 @@ async function subscribeDevice(
 
   await navigator.serviceWorker.register("/push-worker.js");
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await activeRegistration();
   const key = await api.publicKey();
 
   if (!current(at)) {
