@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/api-result.ts";
+import { activeRegistration } from "./push-browser.ts";
 import { PushDeviceFake, SUBSCRIPTION_ID, deferred } from "./push-device-fake.ts";
 import { forgetPushDevice, turnPushOff, turnPushOn } from "./push-device.ts";
 import { readPushRecord, readPushState, savePushRecord } from "./push-record.ts";
@@ -169,4 +170,25 @@ test("failed first-enable key fetching also cleans up an unrecorded browser subs
 
   assert.equal(result.kind, "failed");
   assert.equal(fake.active, false);
+});
+
+function fakeReady(ready: Promise<unknown>): void {
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { serviceWorker: { ready } },
+  });
+}
+
+test("a worker that never activates fails push instead of hanging", async () => {
+  fakeReady(new Promise(() => {}));
+
+  await assert.rejects(activeRegistration(10), /no active service worker after 10 ms/);
+});
+
+test("an active worker's registration is returned", async () => {
+  const registration = { scope: "/" };
+
+  fakeReady(Promise.resolve(registration));
+
+  assert.equal(await activeRegistration(10), registration);
 });
