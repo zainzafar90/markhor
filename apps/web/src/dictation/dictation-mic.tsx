@@ -16,7 +16,6 @@ import {
 import { DictationStrip } from "./dictation-strip.tsx";
 import type { TakeController, TakeView } from "./dictation-take-types.ts";
 import { useDictation } from "./use-dictation.ts";
-import "../styles/dictation.css";
 
 function openSystemSettings(): void {
   shellDictation()

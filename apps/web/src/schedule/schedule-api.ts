@@ -22,8 +22,6 @@ import {
   type ScheduleTaskReply,
 } from "../contract/schedule/schedule-task-contract.ts";
 
-export const RUN_HISTORY_LIMIT = 20;
-
 export type ScheduleApi = {
   listScheduleTasks(): Promise<ApiResult<ScheduleTaskList>>;
   createScheduleTask(body: CreateScheduleTask): Promise<ApiResult<ScheduleTaskReply>>;

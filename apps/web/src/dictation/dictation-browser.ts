@@ -4,34 +4,16 @@ import type {
   RecognizerEvent,
   TakeHandle,
 } from "./dictation-recognizer.ts";
+import {
+  browserMaker,
+  type BrowserRecognition,
+  type Make,
+  type RecognitionEvent,
+  type ResultList,
+} from "./offer/dictation-browser-support.ts";
 import { STOP_GRACE_MS } from "./dictation-take.ts";
 
-type Alternative = { transcript: string };
-
-type ResultList = ArrayLike<ArrayLike<Alternative> & { isFinal: boolean }>;
-
-/* browser events carry type, results or error */
-export type RecognitionEvent =
-  | { type: "start" }
-  | { type: "result"; results: ResultList }
-  | { type: "error"; error: string }
-  | { type: "end" };
-
-/* the web speech api subset markhor uses */
-export type BrowserRecognition = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  addEventListener(
-    type: RecognitionEvent["type"],
-    listener: (event: RecognitionEvent) => void,
-  ): void;
-  start(): void;
-  stop(): void;
-  abort(): void;
-};
-
-type Make = () => BrowserRecognition;
+export { browserMaker, type BrowserRecognition, type RecognitionEvent };
 
 const EVENT_TYPES: readonly RecognitionEvent["type"][] = ["start", "result", "error", "end"];
 
@@ -55,19 +37,6 @@ function noop(): void {}
 
 function transcript(results: ResultList): string {
   return Array.from(results, (result) => result[0]?.transcript ?? "").join("");
-}
-
-function isConstructor(value: unknown): value is new () => BrowserRecognition {
-  return typeof value === "function";
-}
-
-/* null: this browser has no speech API */
-export function browserMaker(): Make | null {
-  const standard: unknown = Reflect.get(window, "SpeechRecognition");
-  const prefixed: unknown = Reflect.get(window, "webkitSpeechRecognition");
-  const Ctor = [standard, prefixed].find(isConstructor);
-
-  return Ctor === undefined ? null : () => new Ctor();
 }
 
 /* audio goes to the browser's service only */
