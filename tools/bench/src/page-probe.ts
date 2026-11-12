@@ -1,4 +1,5 @@
 import { createFrameLedger } from "./page-frame-ledger.ts";
+import { alignedKeyMs } from "./page-key-paint.ts";
 import type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent } from "./page-probe-types.ts";
 
 export type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent };
@@ -23,8 +24,8 @@ export function installProbe(): void {
     afterPaint() {
       return probe.paint().then(({ end }) => end);
     },
-    keyPaint(start, worked, { frameStart, end }) {
-      return { rawMs: end - start, alignedMs: worked + (end - frameStart) };
+    keyPaint(start, worked, stamp, doneAt) {
+      return { rawMs: stamp.end - start, alignedMs: alignedKeyMs(worked, stamp, doneAt) };
     },
   };
   let received: number[] = [];
@@ -187,4 +188,4 @@ export function installProbe(): void {
 }
 
 /* ledger is stringified beside the probe */
-export const PROBE_SCRIPT = `const createFrameLedger = ${createFrameLedger.toString()};(${installProbe.toString()})();`;
+export const PROBE_SCRIPT = `const createFrameLedger = ${createFrameLedger.toString()};const alignedKeyMs = ${alignedKeyMs.toString()};(${installProbe.toString()})();`;
