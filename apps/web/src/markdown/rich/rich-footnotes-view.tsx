@@ -1,5 +1,6 @@
 import { useContext, useId, type ReactElement, type ReactNode } from "react";
 
+import { unstickBeforeJump } from "../../transcript/stream/transcript-jump-intent.ts";
 import { footnoteLink, MarkdownFootnoteContext } from "./rich-footnote-link.ts";
 
 type FootnoteRow = { number: number; id: string; body: ReactNode };
@@ -8,6 +9,7 @@ function jump(from: Element, number: number, target: "note" | "ref"): void {
   const root = from.closest(".markdown");
   const found = root?.querySelector(`[data-footnote-${target}="${number}"]`);
 
+  unstickBeforeJump(found);
   found?.scrollIntoView({ block: "center" });
 
   if (found?.id) {
