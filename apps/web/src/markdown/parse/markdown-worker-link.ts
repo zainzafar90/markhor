@@ -3,6 +3,7 @@ import {
   type WatchedHandlers,
   type WatchedPort,
 } from "../../workers/watched-worker-link.ts";
+import type { Freeze, ParseHint, TailBase } from "../incremental/markdown-tail-types.ts";
 import type { ParseInput, ParseRequest, ParseResponse } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
@@ -13,12 +14,13 @@ export type WorkerHandlers = WatchedHandlers<ParseResponse>;
 type SpawnWorker = (handlers: WorkerHandlers) => WorkerPort;
 
 export type ParseOutcome =
-  | { kind: "parsed"; doc: MdDocument; bytes: number }
+  | { kind: "parsed"; doc: MdDocument; bytes: number; freeze?: Freeze }
   | { kind: "failed"; message: string };
 
 export type WorkerLink = {
-  parse(input: ParseInput, done: (outcome: ParseOutcome) => void): void;
+  parse(input: ParseInput, done: (outcome: ParseOutcome) => void, hint?: ParseHint): void;
   restarts(): number;
+  forget?(key: string): void;
 };
 
 export type WorkerLinkOptions = {
@@ -28,7 +30,18 @@ export type WorkerLinkOptions = {
   onIssue(message: string): void;
 };
 
-type Pending = { input: ParseInput; attempts: number; done(outcome: ParseOutcome): void };
+type Pending = {
+  input: ParseInput;
+  base: TailBase | undefined;
+  attempts: number;
+  done(outcome: ParseOutcome): void;
+};
+
+function requestOf(id: number, entry: Pending): ParseRequest {
+  return entry.base === undefined
+    ? { id, ...entry.input }
+    : { id, ...entry.input, base: entry.base };
+}
 
 /* one worker; a crash or hang restarts it */
 export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
@@ -39,7 +52,12 @@ export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
     stallReason: "worker timed out",
     onAnswer(request, response) {
       if (response.kind === "parsed") {
-        request.done({ kind: "parsed", doc: response.doc, bytes: response.bytes });
+        request.done({
+          kind: "parsed",
+          doc: response.doc,
+          bytes: response.bytes,
+          ...(response.freeze !== undefined && { freeze: response.freeze }),
+        });
         return;
       }
 
@@ -56,7 +74,7 @@ export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
         entry.attempts += 1;
 
         if (entry.attempts <= options.maxAttempts) {
-          worker.resubmit(id, entry, { id, ...entry.input });
+          worker.resubmit(id, entry, requestOf(id, entry));
         } else {
           entry.done({ kind: "failed", message: `markdown worker gave up: ${reason}` });
         }
@@ -65,8 +83,10 @@ export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
   });
 
   return {
-    parse(input, done) {
-      worker.submit({ input, attempts: 1, done }, (id) => ({ id, ...input }));
+    parse(input, done, hint) {
+      const entry: Pending = { input, base: hint?.base, attempts: 1, done };
+
+      worker.submit(entry, (id) => requestOf(id, entry));
     },
     restarts: () => restarts,
   };

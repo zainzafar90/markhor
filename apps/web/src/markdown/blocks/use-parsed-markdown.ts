@@ -6,6 +6,7 @@ import {
   type MarkdownClient,
   type ParsedMarkdown,
 } from "../parse/markdown-client.ts";
+import { createTailLink } from "../incremental/markdown-tail-link.ts";
 import { sameInput } from "../parse/markdown-cache.ts";
 import type { ParseInput, ParseRequest, ParseResponse } from "../parse/markdown-protocol.ts";
 import {
@@ -31,12 +32,14 @@ function spawnParseWorker(handlers: WorkerHandlers): WorkerPort {
 
 export function markdownClient(): MarkdownClient {
   shared ??= createMarkdownClient({
-    link: createWorkerLink({
-      spawn: spawnParseWorker,
-      timeoutMs: WORKER_TIMEOUT_MS,
-      maxAttempts: WORKER_ATTEMPTS,
-      onIssue: (message) => console.warn(message),
-    }),
+    link: createTailLink(
+      createWorkerLink({
+        spawn: spawnParseWorker,
+        timeoutMs: WORKER_TIMEOUT_MS,
+        maxAttempts: WORKER_ATTEMPTS,
+        onIssue: (message) => console.warn(message),
+      }),
+    ),
   });
 
   return shared;

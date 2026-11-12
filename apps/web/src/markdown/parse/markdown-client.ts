@@ -1,7 +1,7 @@
 import { createMarkdownCache, sameInput, type MarkdownCache } from "./markdown-cache.ts";
 import type { ParseInput } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
-import type { WorkerLink } from "./markdown-worker-link.ts";
+import type { ParseOutcome, WorkerLink } from "./markdown-worker-link.ts";
 
 export const STREAM_THROTTLE_MS = 50;
 
@@ -81,30 +81,32 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
     slot.queued = null;
     slot.busy = true;
     slot.sentAt = Date.now();
-    options.link.parse(input, (outcome) => {
-      const live = slots.get(key) === slot;
-      const useful = outcome.kind === "parsed" && (!live || !isStale(slot, input));
+    options.link.parse(input, (outcome) => answered(key, slot, input, outcome), { key });
+  }
 
-      if (useful) {
-        cache.put(input, outcome.doc, outcome.bytes, key);
-      }
+  function answered(key: string, slot: Slot, input: ParseInput, outcome: ParseOutcome): void {
+    const live = slots.get(key) === slot;
+    const useful = outcome.kind === "parsed" && (!live || !isStale(slot, input));
 
-      if (!live) {
-        return;
-      }
+    if (useful) {
+      cache.put(input, outcome.doc, outcome.bytes, key);
+    }
 
-      slot.busy = false;
+    if (!live) {
+      return;
+    }
 
-      if (useful) {
-        show(slot, input, outcome.doc);
-      }
+    slot.busy = false;
 
-      if (outcome.kind === "failed") {
-        slot.fail?.(outcome.message);
-      }
+    if (useful) {
+      show(slot, input, outcome.doc);
+    }
 
-      schedule(key, slot);
-    });
+    if (outcome.kind === "failed") {
+      slot.fail?.(outcome.message);
+    }
+
+    schedule(key, slot);
   }
 
   function schedule(key: string, slot: Slot): void {
@@ -167,6 +169,7 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
       }
 
       slots.delete(key);
+      options.link.forget?.(key);
     },
   };
 }

@@ -18,7 +18,7 @@ export { MAX_SOURCE_CHARS };
 
 type ParseOptions = { singleDollar?: boolean };
 
-type Shown = Pick<MdDocument, "blocks" | "fence">;
+export type Shown = Pick<MdDocument, "blocks" | "fence">;
 
 /* open fence stays source until it closes */
 function openCode(root: MdastRoot, fence: CodeFence | null, streaming: boolean): MdastNode | null {
@@ -41,7 +41,22 @@ function withFootnotes(shown: MdBlock[], context: ParseContext): MdBlock[] {
   return items.length === 0 ? shown : [...shown, { kind: "footnotes", items }];
 }
 
-function mendedDocument(root: MdastRoot, source: string, context: ParseContext): Shown {
+/* a lone tail node inherits the frozen fence */
+function fenceBefore(
+  root: MdastRoot,
+  source: string,
+  previous: CodeFence | null,
+): CodeFence | null {
+  return root.children.length === 0 ? previous : leafFence(root, source);
+}
+
+/* previous: fence before a tail parse */
+export function mendedDocument(
+  root: MdastRoot,
+  source: string,
+  context: ParseContext,
+  previous: CodeFence | null = null,
+): Shown {
   const fence = leafFence(root, source);
   const mended = mendSource(root, source);
 
@@ -59,7 +74,7 @@ function mendedDocument(root: MdastRoot, source: string, context: ParseContext):
   const last =
     reparsed.children.length > 0
       ? leafFence(reparsed, text)
-      : leafFence({ ...root, children: before }, source.slice(0, mended.start));
+      : fenceBefore({ ...root, children: before }, source.slice(0, mended.start), previous);
   /* only the unmended text shows a hidden closer */
   const shown = fence !== null && fence.partial > 0 ? fence : last;
 
