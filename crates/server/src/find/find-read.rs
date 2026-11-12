@@ -1,9 +1,11 @@
 use std::collections::HashSet;
+use std::path::Path;
 
 use markhor_contract::chat_find::{ChatFindResults, ordinal_steps};
 use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
 
+use crate::find::prefetch::prefetch_once;
 use crate::find::query::FindQuery;
 use crate::find::text::{shown_recount, text_counts};
 use crate::find::vocab::{index_counts, index_counts_words};
@@ -41,6 +43,8 @@ pub async fn find_in_chat(
 
     store
         .read(move |conn| {
+            prefetch_once(conn.path().map(Path::new));
+
             let tx = conn.transaction()?;
 
             ensure_conversation(&tx, conversation_id)?;

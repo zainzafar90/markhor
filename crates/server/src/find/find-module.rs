@@ -2,6 +2,8 @@
 pub mod count;
 #[path = "find-hidden.rs"]
 pub mod hidden;
+#[path = "find-prefetch.rs"]
+pub mod prefetch;
 #[path = "find-query.rs"]
 pub mod query;
 #[path = "find-read.rs"]
