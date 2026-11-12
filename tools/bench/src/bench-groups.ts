@@ -31,6 +31,7 @@ export const GROUPS = [
   "acp",
   "shortcuts",
   "onboarding",
+  "turns",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];

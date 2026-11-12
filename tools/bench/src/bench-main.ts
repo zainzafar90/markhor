@@ -45,6 +45,7 @@ import { moveRun } from "./bench-move.ts";
 import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
+import { turnsRun } from "./bench-turns.ts";
 import { voiceRun } from "./bench-voice.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
@@ -82,6 +83,7 @@ const GROUP_RUNS: Record<
   accounts: accountsRun,
   move: moveRun,
   acp: acpRun,
+  turns: turnsRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

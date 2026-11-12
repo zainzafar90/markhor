@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { linuxFootprint, webContentCommand } from "./bench-webkit-process.ts";
+import { linuxFootprint, webContentCommand, webkitHelperCommand } from "./bench-webkit-process.ts";
+
+test("WebKit helper discovery matches the GPU and network processes", () => {
+  const gpu = ` 40 /tmp/pw/webkit-1/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU`;
+  const content = " 38 /tmp/pw/webkit-1/com.apple.WebKit.WebContent.xpc/Contents/MacOS/x";
+
+  assert.equal(webkitHelperCommand(gpu, "/tmp/pw/webkit-1"), true);
+  assert.equal(webkitHelperCommand(gpu, "/other"), false);
+  assert.equal(webkitHelperCommand(content, "/tmp/pw/webkit-1"), false);
+});
 
 const HOME = "/tmp/playwright/webkit-2370";
 
