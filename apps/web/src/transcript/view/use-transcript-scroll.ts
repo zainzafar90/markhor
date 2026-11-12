@@ -1,4 +1,4 @@
-import { estimateFor } from "./transcript-row-estimate.ts";
+import { estimateFor, openingOffset } from "./transcript-row-estimate.ts";
 import { elementScroll, useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 
@@ -68,9 +68,8 @@ export function useTranscriptScroll(
     scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 28,
-    /* estimated end, so short chats mount every row */
-    initialOffset: () =>
-      Math.max(0, rows.reduce((sum, row) => sum + estimateFor(row), 84) - window.innerHeight),
+    /* short chats never scroll to fix range */
+    initialOffset: () => openingOffset(rows, window.innerHeight, 84),
     /* rows mount on first render, not a second */
     initialRect: { width: 0, height: window.innerHeight },
     /* height lands with the pin, not later */

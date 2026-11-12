@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { followLatest, isClampSuspect, keepsFollowing } from "./transcript-follow.ts";
 import { unstickBeforeJump } from "../stream/transcript-jump-intent.ts";
 import { keyIntent } from "./use-scroll-intent.ts";
+import { openingOffset } from "./transcript-row-estimate.ts";
+import type { TranscriptRow } from "./transcript-rows.ts";
 
 const VIEW = { clientHeight: 600 };
 
@@ -164,5 +166,19 @@ test("a jump sends the scroll-up wheel the reader would", () => {
   assert.deepEqual(
     sent.map(({ type, deltaY }) => [type, deltaY]),
     [["wheel", -1]],
+  );
+});
+
+test("a short chat opens at the top, a long one past the end", () => {
+  const turn = { kind: "turn" } as unknown as TranscriptRow;
+
+  assert.equal(openingOffset([turn, turn], 600, 84), 0);
+  assert.equal(
+    openingOffset(
+      Array.from({ length: 50_000 }, () => turn),
+      600,
+      84,
+    ),
+    Number.MAX_SAFE_INTEGER,
   );
 });

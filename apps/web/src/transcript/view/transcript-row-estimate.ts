@@ -18,3 +18,22 @@ export function estimateFor(row: TranscriptRow | undefined): number {
 
   return ESTIMATES[row === undefined ? "" : (firstBlockId(row).split(":")[0] ?? "")] ?? 80;
 }
+
+/* fits: start at top; else past the end */
+export function openingOffset(
+  rows: readonly TranscriptRow[],
+  view: number,
+  padding: number,
+): number {
+  let height = padding;
+
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    height += estimateFor(rows[index]);
+
+    if (height > view) {
+      return Number.MAX_SAFE_INTEGER;
+    }
+  }
+
+  return 0;
+}
