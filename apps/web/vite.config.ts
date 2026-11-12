@@ -24,24 +24,59 @@ function listFiles(dir: string): string[] {
 }
 
 const BUILD_STAMP = "__MARKHOR_BUILD__";
+const PRECACHE_STAMP = /(["'`])__MARKHOR_PRECACHE__\1/;
 const WORKER_FILE = "push-worker.js";
 
-/* worker bytes change whenever an asset does */
+/* the page itself renders only these public files */
+function publicSvgs(publicDir: string): string[] {
+  return readdirSync(publicDir)
+    .filter((name) => name.endsWith(".svg"))
+    .map((name) => `/${name}`);
+}
+
+function precacheList(names: string[], svgs: string[]): string {
+  const assets = names.filter((name) => name.startsWith("assets/")).map((name) => `/${name}`);
+
+  return JSON.stringify(["/", ...svgs, ...assets.sort()]);
+}
+
+/* worker bytes change whenever a precached file does */
+function buildStamp(names: string[], publicDir: string, svgs: string[]): string {
+  const hash = createHash("sha256").update(names.toSorted().join("\n"));
+
+  svgs.forEach((svg) => hash.update(readFileSync(join(publicDir, svg))));
+  return hash.digest("hex").slice(0, 16);
+}
+
 function stampWorker(): Plugin {
+  let publicDir = "";
+
   return {
     name: "markhor-stamp-worker",
     apply: "build",
-    generateBundle(_options, bundle) {
-      const worker = bundle[WORKER_FILE];
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const worker = bundle[WORKER_FILE];
 
-      if (worker?.type !== "chunk" || !worker.code.includes(BUILD_STAMP)) {
-        throw new Error(`${WORKER_FILE} is missing its build stamp`);
-      }
+        if (worker?.type !== "chunk" || !worker.code.includes(BUILD_STAMP)) {
+          throw new Error(`${WORKER_FILE} is missing its build stamp`);
+        }
 
-      const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
-      const stamp = createHash("sha256").update(names.sort().join("\n")).digest("hex");
+        if (!PRECACHE_STAMP.test(worker.code)) {
+          throw new Error(`${WORKER_FILE} is missing its precache list`);
+        }
 
-      worker.code = worker.code.replaceAll(BUILD_STAMP, stamp.slice(0, 16));
+        const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
+        const svgs = publicSvgs(publicDir);
+
+        worker.code = worker.code
+          .replaceAll(BUILD_STAMP, buildStamp(names, publicDir, svgs))
+          .replace(PRECACHE_STAMP, precacheList(names, svgs));
+      },
     },
   };
 }
@@ -70,7 +105,11 @@ function precompress(): Plugin {
 
 export default defineConfig({
   plugins: [stampWorker(), precompress()],
-  define: { MARKHOR_VERSION: JSON.stringify(version), MARKHOR_BUILD: JSON.stringify(BUILD_STAMP) },
+  define: {
+    MARKHOR_VERSION: JSON.stringify(version),
+    MARKHOR_BUILD: JSON.stringify(BUILD_STAMP),
+    MARKHOR_PRECACHE: JSON.stringify("__MARKHOR_PRECACHE__"),
+  },
   resolve: {
     /* markdown parsing runs in a worker without document */
     conditions: ["worker", ...defaultClientConditions],
