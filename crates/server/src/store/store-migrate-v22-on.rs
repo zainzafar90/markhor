@@ -16,6 +16,7 @@ use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_create_fetch::V_CREATE_FETCH;
 use crate::store::schema_fence::FENCE_DDL;
+use crate::store::schema_find_hidden::{V_FIND_HIDDEN, add_find_hidden};
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::{allow_acp_harness, allow_cursor_harness};
@@ -129,4 +130,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_PROOF_KEYS, |conn, _| Ok(conn.execute_batch(PROOF_KEYS_DDL)?)),
     (V_CHAT_ORDER, |conn, _| add_chat_order(conn)),
     (V_AGENT_LIMITS, |conn, _| add_agent_limits(conn)),
+    (V_FIND_HIDDEN, |conn, _| add_find_hidden(conn)),
 ];

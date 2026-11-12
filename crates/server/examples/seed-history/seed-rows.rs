@@ -167,6 +167,8 @@ pub fn seed_conversation(
         ],
     )
     .map_err(context)?;
+    markhor_server::fill_chat_marks(&tx, conversation)
+        .map_err(|error| format!("seeding {conversation}: {error}"))?;
     tx.commit().map_err(context)
 }
 

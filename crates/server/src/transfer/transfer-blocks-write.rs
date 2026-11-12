@@ -2,6 +2,7 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::transfer_manifest::MovedBlock;
 use rusqlite::{Connection, params};
 
+use crate::find::hidden_store::fill_chat_marks;
 use crate::op_error::OpError;
 use crate::transfer::ids::moved_block_id;
 
@@ -54,5 +55,5 @@ pub fn insert_moved_blocks(
     )?
     .execute(params![chat_id, blocks.len() as i64])?;
 
-    Ok(())
+    fill_chat_marks(conn, &chat_id)
 }
