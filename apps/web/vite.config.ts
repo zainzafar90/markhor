@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 
-import { defaultClientConditions, defineConfig, type Plugin } from "vite";
+import { defaultClientConditions, defineConfig, type Plugin, type Rollup } from "vite";
 
 const { version }: { version: string } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -13,7 +13,7 @@ const COMPRESSIBLE = /\.(js|css|html|svg|json|webmanifest)$/;
 const MIN_BYTES = 1024;
 /* the push worker must stay standalone */
 const WORKER_MODULE =
-  /src[\\/](push[\\/]push-(worker|click-route|notice-read)|offline[\\/]offline-(cache-worker|fetch-rule))\.ts/;
+  /src[\\/](push[\\/]push-(worker|click-route|notice-read)|offline[\\/]offline-(cache-worker|fetch-rule|precache))\.ts/;
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -26,6 +26,7 @@ function listFiles(dir: string): string[] {
 const BUILD_STAMP = "__MARKHOR_BUILD__";
 const PRECACHE_STAMP = /(["'`])__MARKHOR_PRECACHE__\1/;
 const WORKER_FILE = "push-worker.js";
+const SHELL_FILE = "index.html";
 
 /* the page itself renders only these public files */
 function publicSvgs(publicDir: string): string[] {
@@ -40,12 +41,27 @@ function precacheList(names: string[], svgs: string[]): string {
   return JSON.stringify(["/", ...svgs, ...assets.sort()]);
 }
 
-/* worker bytes change whenever a precached file does */
+/* build time leads: newer caches sort later */
 function buildStamp(names: string[], publicDir: string, svgs: string[]): string {
   const hash = createHash("sha256").update(names.toSorted().join("\n"));
 
   svgs.forEach((svg) => hash.update(readFileSync(join(publicDir, svg))));
-  return hash.digest("hex").slice(0, 16);
+  return `${Date.now()}-${hash.digest("hex").slice(0, 16)}`;
+}
+
+/* the worker checks its shell carries this */
+function stampShell(bundle: Rollup.OutputBundle, stamp: string): void {
+  const shell = bundle[SHELL_FILE];
+
+  if (shell?.type !== "asset" || typeof shell.source !== "string") {
+    throw new Error(`${SHELL_FILE} is missing from the bundle`);
+  }
+
+  if (!shell.source.includes(BUILD_STAMP)) {
+    throw new Error(`${SHELL_FILE} is missing its build stamp`);
+  }
+
+  shell.source = shell.source.replaceAll(BUILD_STAMP, stamp);
 }
 
 function stampWorker(): Plugin {
@@ -72,9 +88,11 @@ function stampWorker(): Plugin {
 
         const names = Object.keys(bundle).filter((name) => name !== WORKER_FILE);
         const svgs = publicSvgs(publicDir);
+        const stamp = buildStamp(names, publicDir, svgs);
 
+        stampShell(bundle, stamp);
         worker.code = worker.code
-          .replaceAll(BUILD_STAMP, buildStamp(names, publicDir, svgs))
+          .replaceAll(BUILD_STAMP, stamp)
           .replace(PRECACHE_STAMP, precacheList(names, svgs));
       },
     },

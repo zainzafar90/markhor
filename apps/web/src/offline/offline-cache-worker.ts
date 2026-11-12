@@ -1,4 +1,5 @@
 import { fetchRule, SHELL_KEY } from "./offline-fetch-rule.ts";
+import { precache } from "./offline-precache.ts";
 
 const CACHE_PREFIX = "markhor-offline-";
 const CACHE = `${CACHE_PREFIX}${MARKHOR_BUILD}`;
@@ -23,53 +24,6 @@ function isWaitable(event: Event): event is Waitable {
 
 function isFetch(event: Event): event is FetchLike {
   return isWaitable(event) && "request" in event && "respondWith" in event;
-}
-
-/* hashed names: same url, same bytes */
-async function reuseOlder(cache: Cache, path: string): Promise<boolean> {
-  if (!path.startsWith("/assets/")) {
-    return false;
-  }
-
-  const older = await caches.match(path, { ignoreVary: true });
-
-  if (older === undefined) {
-    return false;
-  }
-
-  await cache.put(path, older);
-  return true;
-}
-
-async function download(cache: Cache, origin: string, path: string): Promise<void> {
-  const response = await fetch(new Request(new URL(path, origin), { cache: "no-cache" }));
-
-  if (!response.ok) {
-    throw new Error(`precache ${path} answered ${response.status}`);
-  }
-
-  await cache.put(path, response);
-}
-
-async function drain(cache: Cache, origin: string, queue: string[]): Promise<void> {
-  for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
-    try {
-      await download(cache, origin, path);
-    } catch (error) {
-      queue.length = 0;
-      throw error;
-    }
-  }
-}
-
-/* any failed file fails the install */
-async function precache(origin: string): Promise<void> {
-  const cache = await caches.open(CACHE);
-  const reused = await Promise.all(PRECACHE.map((path) => reuseOlder(cache, path)));
-  const queue = PRECACHE.filter((_path, index) => !reused[index]);
-
-  /* two lanes leave sockets free for the page */
-  await Promise.all([drain(cache, origin, queue), drain(cache, origin, queue)]);
 }
 
 /* server varies on Origin; files do not */
@@ -119,18 +73,39 @@ function respond(event: FetchLike, origin: string): void {
   }
 }
 
-async function dropOtherCaches(): Promise<void> {
-  const names = await caches.keys();
-  const other = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
+/* unordered old-style names sort first */
+function buildOrder(name: string): number {
+  const order = /^markhor-offline-(\d+)-/.exec(name)?.[1];
 
-  await Promise.all(other.map((name) => caches.delete(name)));
+  return order === undefined ? -1 : Number(order);
+}
+
+/* a newer build may be installing beside us */
+function olderCaches(names: readonly string[], own: string): string[] {
+  return names.filter(
+    (name) => name.startsWith(CACHE_PREFIX) && buildOrder(name) < buildOrder(own),
+  );
+}
+
+async function dropOlderCaches(): Promise<void> {
+  const older = olderCaches(await caches.keys(), CACHE);
+
+  await Promise.all(older.map((name) => caches.delete(name)));
 }
 
 async function install(scope: OfflineScope): Promise<void> {
+  const job = {
+    cache: CACHE,
+    build: MARKHOR_BUILD,
+    paths: PRECACHE,
+    origin: scope.location.origin,
+  };
+
   try {
-    await precache(scope.location.origin);
+    await precache(job);
   } catch (error) {
     console.error(`markhor: offline precache of ${CACHE} failed`, error);
+    await caches.delete(CACHE);
     throw error;
   }
 
@@ -147,7 +122,7 @@ export function listenOffline(scope: OfflineScope): void {
   /* this build's cache is complete by now */
   scope.addEventListener("activate", (event) => {
     if (isWaitable(event)) {
-      event.waitUntil(dropOtherCaches());
+      event.waitUntil(dropOlderCaches());
     }
   });
 
