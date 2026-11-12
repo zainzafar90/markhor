@@ -34,6 +34,8 @@ export type AppSession = {
   storage: StorageLike;
   preloader: ChatPreloader;
   reportUnauthorized(): void;
+  /* the network is back: resend and reconnect */
+  wake(): void;
   dispose(): void;
   /* terminal; dispose stays reusable */
   close(): Promise<void>;
@@ -89,6 +91,18 @@ export function createAppSession(options: AppSessionOptions): AppSession {
   });
 
   const preloader = createChatPreloader({ load: sync.preload, clock: options.clock });
+  let wasConnected = false;
+
+  /* a reconnected stream proves the server reachable */
+  sync.subscribe(() => {
+    const connected = sync.snapshot().connection === "connected";
+
+    if (connected && !wasConnected) {
+      outbox.retryNow();
+    }
+
+    wasConnected = connected;
+  });
 
   return {
     environment: options.environment,
@@ -99,6 +113,13 @@ export function createAppSession(options: AppSessionOptions): AppSession {
     storage: options.storage,
     preloader,
     reportUnauthorized: options.onUnauthorized,
+    wake: () => {
+      outbox.retryNow();
+
+      if (sync.snapshot().connection !== "connected") {
+        void sync.connect();
+      }
+    },
     dispose: () => {
       preloader.dispose();
       sync.stop();

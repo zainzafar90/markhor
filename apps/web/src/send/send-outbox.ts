@@ -16,8 +16,7 @@ import {
   type SendExtras,
 } from "./send-entry.ts";
 import { listStoredSends, saveSendRecord } from "./send-record.ts";
-
-export type { OutboxOptions } from "./send-attempt.ts";
+import { unauthorizedKeys, waitingRetries } from "./wake/send-wake.ts";
 
 export type Outbox = ReturnType<typeof createOutbox>;
 
@@ -159,14 +158,12 @@ export function createOutbox(options: OutboxOptions) {
       return { kind: "sent" };
     },
     resumeUnauthorized(): void {
-      for (const [key, entry] of entries) {
-        if (
-          entry.kind === "pending" &&
-          entry.state.kind === "blocked" &&
-          entry.state.code === "unauthorized"
-        ) {
-          void attempt(key, 0);
-        }
+      unauthorizedKeys(entries).forEach((key) => void attempt(key, 0));
+    },
+    retryNow(): void {
+      for (const { key, next } of waitingRetries(entries, timers)) {
+        clearTimer(key);
+        void attempt(key, next);
       }
     },
     restore(): void {

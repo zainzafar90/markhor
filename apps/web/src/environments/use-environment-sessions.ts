@@ -38,6 +38,13 @@ export function useEnvironmentSessions(
     }
   }, [connected, resolved, started]);
 
+  useEffect(() => {
+    const wake = (): void => started.forEach((session) => session.wake());
+
+    window.addEventListener("online", wake);
+    return () => window.removeEventListener("online", wake);
+  }, [started]);
+
   useEffect(
     () => () => {
       cache.all().forEach((session) => {
