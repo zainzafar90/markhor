@@ -94,3 +94,17 @@ test("a missing public svg answered with the shell fails the install", async () 
   net.online = false;
   assert.deepEqual(await offlineReload(workerA, A), expected(A));
 });
+
+test("reinstalling a complete build never deletes its cache", async () => {
+  const net = network(A);
+  const named = fakeBrowser(net);
+
+  await update(A);
+  net.spaFallback = true;
+  net.files.delete("/favicon.svg");
+
+  const again = await startWorker(A);
+
+  await again.fire("install");
+  assert.ok(named.has(cacheOf(A)));
+});

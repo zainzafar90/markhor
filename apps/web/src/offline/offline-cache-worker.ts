@@ -129,11 +129,23 @@ async function install(scope: OfflineScope): Promise<void> {
     origin: scope.location.origin,
   };
 
+  if (await isComplete(CACHE)) {
+    await scope.skipWaiting();
+    return;
+  }
+
+  /* never delete a cache another worker filled */
+  const existed = await caches.has(CACHE);
+
   try {
     await precache(job);
   } catch (error) {
     console.error(`markhor: offline precache of ${CACHE} failed`, error);
-    await caches.delete(CACHE);
+
+    if (!existed) {
+      await caches.delete(CACHE);
+    }
+
     throw error;
   }
 
