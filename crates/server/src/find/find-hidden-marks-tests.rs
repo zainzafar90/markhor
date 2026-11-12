@@ -75,7 +75,7 @@ fn long_bare_fence_runs_stay_linear() {
     let marks = timed_marks(&text);
 
     assert!(marks.len() < 2 * text.len(), "{} bytes", marks.len());
-    same_answer(&text, &find_words("foo ts"));
+    assert!(hides_match(&marks, &find_words("foo ts")));
 }
 
 #[test]
@@ -85,4 +85,11 @@ fn wide_text_before_a_fence_keeps_its_phrase_answer() {
             same_answer(text, &find_words(query));
         }
     }
+}
+
+#[test]
+fn marks_past_the_cap_fall_back_to_the_whole_reply() {
+    let text = format!("x ```{}", "a".repeat(MAX_MARKS_BYTES));
+
+    assert_eq!(hidden_marks(&text), ALWAYS_HIDES);
 }

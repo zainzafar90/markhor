@@ -9,6 +9,9 @@ pub const ALWAYS_HIDES: &str = "](";
 /* no ASCII query word is longer */
 const KEPT_WORD: usize = MAX_QUERY_CHARS;
 
+/* past this, find reads the whole reply */
+pub const MAX_MARKS_BYTES: usize = 64 * 1024;
+
 /* hides_match reads this exactly as the reply */
 pub fn hidden_marks(text: &str) -> String {
     let Some(marks) = marks() else {
@@ -42,6 +45,10 @@ pub fn hidden_marks(text: &str) -> String {
         kept.push_str(mark);
         word = last_word(text, found.range()).unwrap_or(word);
         from = found.end();
+
+        if kept.len() > MAX_MARKS_BYTES {
+            return ALWAYS_HIDES.to_owned();
+        }
     }
 
     kept

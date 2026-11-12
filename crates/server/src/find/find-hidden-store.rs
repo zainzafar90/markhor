@@ -5,11 +5,10 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use crate::find::hidden_marks::hidden_marks;
 use crate::op_error::OpError;
 
-const SET_SQL: &str = "UPDATE block_hidden SET marks = ?2 WHERE rowid = ?1";
-
-const CHAT_PENDING_SQL: &str = "SELECT h.rowid, COALESCE(b.text, '') FROM blocks b
-    JOIN block_hidden h ON h.rowid = b.rowid
-    WHERE b.conversation_id = ?1 AND h.marks IS NULL";
+/* a missing row counts as NULL marks */
+const CHAT_PENDING_SQL: &str = "SELECT b.rowid, COALESCE(b.text, '') FROM blocks b
+    LEFT JOIN block_hidden h ON h.rowid = b.rowid
+    WHERE b.conversation_id = ?1 AND b.kind = 'assistant_text' AND h.marks IS NULL";
 
 /* the next rowid to read, inclusive */
 const CURSOR_SQL: &str = "SELECT after FROM block_hidden_fill";
@@ -26,7 +25,7 @@ const BATCH_ROWS: i64 = 512;
 
 /* the reply's write path calls this */
 pub fn store_marks(conn: &Connection, rowid: i64, text: &str) -> Result<(), OpError> {
-    conn.prepare_cached(SET_SQL)?
+    conn.prepare_cached(PUT_SQL)?
         .execute(params![rowid, hidden_marks(text)])?;
 
     Ok(())
@@ -44,7 +43,7 @@ pub fn fill_chat_marks(conn: &Connection, chat: &str) -> Result<(), OpError> {
         found.push((row.get::<_, i64>(0)?, hidden_marks(&text)));
     }
 
-    let mut set = conn.prepare_cached(SET_SQL)?;
+    let mut set = conn.prepare_cached(PUT_SQL)?;
 
     for (rowid, marks) in found {
         set.execute(params![rowid, marks])?;
@@ -54,7 +53,7 @@ pub fn fill_chat_marks(conn: &Connection, chat: &str) -> Result<(), OpError> {
 }
 
 /* None: the fill is done */
-fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
+fn fill_batch(conn: &Connection, deadline: Option<Instant>) -> Result<Option<usize>, OpError> {
     let Some(from) = conn
         .query_row(CURSOR_SQL, [], |row| row.get::<_, i64>(0))
         .optional()?
@@ -77,6 +76,10 @@ fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
             put.execute(params![rowid, hidden_marks(&text)])?;
             filled += 1;
         }
+
+        if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+            break;
+        }
     }
 
     match last.and_then(|last| last.checked_add(1)) {
@@ -87,14 +90,15 @@ fn fill_batch(conn: &Connection) -> Result<Option<usize>, OpError> {
     Ok(Some(filled))
 }
 
-/* one batch at least; the next open resumes */
+/* one row at least; the next open resumes */
 pub fn fill_pending_marks(conn: &mut Connection, budget: Duration) -> Result<usize, OpError> {
     let started = Instant::now();
+    let deadline = started.checked_add(budget);
     let mut filled = 0;
 
     loop {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let batch = fill_batch(&tx)?;
+        let batch = fill_batch(&tx, deadline)?;
 
         tx.commit()?;
 
