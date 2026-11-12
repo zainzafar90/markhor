@@ -14,8 +14,18 @@ export function isBroad(query: string): boolean {
   return [...query.trim()].length === 1;
 }
 
-export function settleMs(query: string, debounceMs: number): number {
-  return isBroad(query) ? debounceMs * 4 : debounceMs;
+/* fast typing waits the full debounce */
+export function settleMs(
+  query: string,
+  debounceMs: number,
+  quickMs: number = debounceMs,
+  sinceKeyMs: number = 0,
+): number {
+  if (isBroad(query)) {
+    return debounceMs * 4;
+  }
+
+  return sinceKeyMs >= debounceMs ? quickMs : debounceMs;
 }
 
 export function clipQuery(raw: string): { query: string; cut: boolean } {

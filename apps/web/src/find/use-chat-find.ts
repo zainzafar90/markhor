@@ -7,8 +7,10 @@ import type { FindStore } from "./find-types.ts";
 import { watchFindQuery } from "./find-handoff.ts";
 import { useFindHotkey } from "./use-find-hotkey.ts";
 
-/* typing settles this long before a request */
+/* fast typing settles this long before a request */
 const DEBOUNCE_MS = 60;
+/* slow keys are likely the last */
+const QUICK_MS = 20;
 /* one retry, past a quick server restart */
 const RETRY_MS = 400;
 /* older-window recounts wait this long between requests */
@@ -24,6 +26,7 @@ export function useChatFind(store: TranscriptStore): FindStore {
         onUnauthorized: session.reportUnauthorized,
         retryMs: RETRY_MS,
         debounceMs: DEBOUNCE_MS,
+        quickMs: QUICK_MS,
         missed: { watch: store.subscribeMissed, refreshMs: MISSED_REFRESH_MS },
       }),
     [store, session],
