@@ -91,6 +91,7 @@
 @media (width >= 981px) {
   .app.app[data-pane="panel"] {
     --shell-pane-reserve: var(--shell-panel-min);
+    --chat-floor: 480px;
 
     grid-template-columns:
       var(--side-column) minmax(0, 1fr)
