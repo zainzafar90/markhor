@@ -1,13 +1,19 @@
+import { compactActionItem } from "./compact/palette-compact-action.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 
+export type ChatActionState = {
+  canReopen?: boolean;
+  sideOpen?: boolean;
+  /* null: this chat can send now */
+  compactRefusal?: string | null;
+};
+
 /* actions that need an open chat */
-export function chatActionItems(
-  chatOpen: boolean,
-  canReopen: boolean,
-  sideOpen: boolean,
-): PaletteItem[] {
+export function chatActionItems(chatOpen: boolean, state: ChatActionState): PaletteItem[] {
+  const canReopen = state.canReopen === true;
+
   return [
-    ...(sideOpen
+    ...(state.sideOpen === true
       ? [
           paletteItem("action:close-side-chat", "Close side chat", [], {
             kind: "action",
@@ -81,16 +87,6 @@ export function chatActionItems(
         hint: chatOpen ? "" : "Open a chat first",
       },
     ),
-    paletteItem(
-      "action:compact-context",
-      "Compact context",
-      [],
-      { kind: "action", action: "compact-context" },
-      {
-        disabled: !chatOpen,
-        keywords: "compact summarize context window tokens",
-        hint: chatOpen ? "" : "Open a chat first",
-      },
-    ),
+    compactActionItem(chatOpen, state.compactRefusal ?? null),
   ];
 }

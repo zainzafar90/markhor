@@ -132,12 +132,20 @@ function respond(event: FetchLike, origin: string): void {
   }
 }
 
+async function hasShell(name: string): Promise<boolean> {
+  const cache = await caches.open(name);
+
+  return (await cache.match(SHELL_KEY, { ignoreVary: true })) !== undefined;
+}
+
 /* keys() lists caches oldest first */
 async function dropOldCaches(): Promise<void> {
   const names = await caches.keys();
   const old = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
+  const shells = await Promise.all(old.map(hasShell));
+  const fallback = old.findLast((_name, index) => shells[index]);
 
-  await Promise.all(old.slice(0, -1).map((name) => caches.delete(name)));
+  await Promise.all(old.filter((name) => name !== fallback).map((name) => caches.delete(name)));
 }
 
 async function warm(urls: string[]): Promise<void> {
@@ -155,7 +163,7 @@ export function listenOffline(scope: OfflineScope): void {
     }
   });
 
-  /* the previous build stays complete offline */
+  /* the newest older shell stays usable offline */
   scope.addEventListener("activate", (event) => {
     if (isWaitable(event)) {
       event.waitUntil(logged(dropOldCaches(), "drop old caches"));
