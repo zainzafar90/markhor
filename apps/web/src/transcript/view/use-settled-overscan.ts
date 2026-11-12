@@ -26,17 +26,20 @@ export type OpeningFloor = {
   fill(instance: Virtualizer<HTMLDivElement, Element>): void;
 };
 
+/* floor applies only while the bottom shows */
+export function floorRange(range: Range, back: number): Range {
+  return back === 0 || range.endIndex < range.count - 1
+    ? range
+    : { ...range, startIndex: Math.min(range.startIndex, range.count - back) };
+}
+
 /* last row first; measured rows fill the view */
 export function useOpeningFloor(rows: readonly TranscriptRow[], settled: boolean): OpeningFloor {
-  const [floor, setFloor] = useState<number | null>(null);
+  /* rows from the end: prepends keep it */
+  const [back, setBack] = useState(0);
   const extract = useCallback(
-    (range: Range) =>
-      defaultRangeExtractor(
-        settled || floor === null
-          ? range
-          : { ...range, startIndex: Math.min(range.startIndex, floor) },
-      ),
-    [floor, settled],
+    (range: Range) => defaultRangeExtractor(floorRange(range, settled ? 0 : back)),
+    [back, settled],
   );
   const fill = useCallback(
     (instance: Virtualizer<HTMLDivElement, Element>) => {
@@ -52,11 +55,11 @@ export function useOpeningFloor(rows: readonly TranscriptRow[], settled: boolean
       const view = (instance.scrollRect ?? instance.options.initialRect)?.height ?? 0;
       const next = fillFrom(rows, first.index, last.end - first.start, view);
 
-      if (next < first.index && (floor === null || next < floor)) {
-        setFloor(next);
+      if (next < first.index && rows.length - next > back) {
+        setBack(rows.length - next);
       }
     },
-    [floor, rows, settled],
+    [back, rows, settled],
   );
 
   return { extract, fill };

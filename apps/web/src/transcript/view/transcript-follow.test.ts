@@ -6,6 +6,7 @@ import { unstickBeforeJump } from "../stream/transcript-jump-intent.ts";
 import { keyIntent } from "./use-scroll-intent.ts";
 import { fillFrom, openingOffset } from "./transcript-row-estimate.ts";
 import type { TranscriptRow } from "./transcript-rows.ts";
+import { floorRange } from "./use-settled-overscan.ts";
 
 const VIEW = { clientHeight: 600 };
 
@@ -142,8 +143,12 @@ test("up keys stop following", () => {
 
 test("a jump sends the scroll-up wheel the reader would", () => {
   const sent: { type: string; deltaY: number }[] = [];
-  const scroller = { dispatchEvent: (event: { type: string; deltaY: number }) => sent.push(event) };
-  const target = { closest: (selector: string) => (selector === ".transcript" ? scroller : null) };
+  const scroller = {
+    dispatchEvent: (event: { type: string; deltaY: number }) => sent.push(event),
+  };
+  const target = {
+    closest: (selector: string) => (selector === ".transcript" ? scroller : null),
+  };
   const original = globalThis.WheelEvent;
 
   globalThis.WheelEvent = class {
@@ -183,4 +188,16 @@ test("a short last row mounts estimated rows above it", () => {
   assert.equal(fillFrom(rows, 99, 800, 600), 99);
   assert.equal(fillFrom(rows, 99, 500, 600), 95);
   assert.equal(fillFrom(rows.slice(0, 2), 1, 10, 600), 0);
+});
+
+test("the opening floor counts from the end and only at the bottom", () => {
+  const range = { startIndex: 195, endIndex: 199, overscan: 0, count: 200 };
+
+  assert.equal(floorRange(range, 10).startIndex, 190);
+  assert.equal(
+    floorRange({ ...range, startIndex: 295, endIndex: 299, count: 300 }, 10).startIndex,
+    290,
+  );
+  assert.equal(floorRange({ ...range, startIndex: 20, endIndex: 34 }, 10).startIndex, 20);
+  assert.equal(floorRange(range, 0).startIndex, 195);
 });
