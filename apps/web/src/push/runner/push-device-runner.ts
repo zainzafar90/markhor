@@ -29,6 +29,15 @@ function onScreenChat(): string | null {
   return document.visibilityState === "visible" ? openChatId() : null;
 }
 
+function openRequested(event: MessageEvent): void {
+  const chat = openChatRequest(event.data);
+
+  if (chat !== null) {
+    selectConversation(chat);
+    event.ports[0]?.postMessage("opened");
+  }
+}
+
 /* keeps this device's push subscription and presence current */
 export function startPushDevice(): (() => void) | null {
   if (browserPushSupport() !== "ready") {
@@ -51,14 +60,6 @@ export function startPushDevice(): (() => void) | null {
     void api.presence(presenceBody(id, chat, windowId));
   }
 
-  function openRequested(event: MessageEvent): void {
-    const chat = openChatRequest(event.data);
-
-    if (chat !== null) {
-      selectConversation(chat);
-      event.ports[0]?.postMessage("opened");
-    }
-  }
 
   void resync(api);
   navigator.serviceWorker.addEventListener("message", openRequested);
