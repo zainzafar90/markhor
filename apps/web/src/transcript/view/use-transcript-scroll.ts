@@ -68,8 +68,9 @@ export function useTranscriptScroll(
     scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 28,
-    /* opens at end; first render mounts only that */
-    initialOffset: Number.MAX_SAFE_INTEGER,
+    /* estimated end, so short chats mount every row */
+    initialOffset: () =>
+      Math.max(0, rows.reduce((sum, row) => sum + estimateFor(row), 84) - window.innerHeight),
     /* rows mount on first render, not a second */
     initialRect: { width: 0, height: window.innerHeight },
     /* height lands with the pin, not later */
