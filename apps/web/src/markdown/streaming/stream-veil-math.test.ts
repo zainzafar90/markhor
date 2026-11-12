@@ -7,6 +7,7 @@ import {
   commonPrefix,
   nextEmaMs,
   veilDurationMs,
+  veilFrameDue,
   veilOpacity,
   veilStep,
 } from "./stream-veil-math.ts";
@@ -50,4 +51,11 @@ test("opacity rises from hidden to shown and maps onto the alpha steps", () => {
   assert.equal(veilOpacity(1), 1);
   assert.equal(veilStep(0, 8), 0);
   assert.equal(veilStep(0.99, 8), 7);
+});
+
+test("fades step at most every 30 ms, whatever the display's frame rate", () => {
+  assert.equal(veilFrameDue(1_000, null), true);
+  assert.equal(veilFrameDue(1_016, 1_000), false);
+  assert.equal(veilFrameDue(1_033, 1_000), true);
+  assert.equal(veilFrameDue(1_025, 1_000), false);
 });
