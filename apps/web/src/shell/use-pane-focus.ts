@@ -10,6 +10,7 @@ export function usePaneFocus(
   pane: string,
   conversationId: string,
   close: () => void,
+  handoff = false,
 ): RefObject<HTMLDivElement | null> {
   const root = useRef<HTMLDivElement>(null);
 
@@ -26,14 +27,27 @@ export function usePaneFocus(
       document.removeEventListener("focusin", onFocus);
 
       if (
-        focused &&
-        (node?.contains(document.activeElement) || document.activeElement === document.body)
+        !focused ||
+        !(node?.contains(document.activeElement) || document.activeElement === document.body)
       ) {
-        document.querySelector<HTMLElement>(PANEL_TOGGLE)?.focus();
+        return;
       }
+
+      if (!handoff) {
+        document.querySelector<HTMLElement>(PANEL_TOGGLE)?.focus();
+        return;
+      }
+
+      /* loading sheet: focus moves into the real pane */
+      queueMicrotask(() =>
+        (
+          document.querySelector<HTMLElement>(".right-pane .sheet-backdrop") ??
+          document.querySelector<HTMLElement>(PANEL_TOGGLE)
+        )?.focus(),
+      );
     };
     /* oxlint-disable-next-line react/exhaustive-effect-dependencies -- rerun on pane or chat change */
-  }, [pane, conversationId]);
+  }, [pane, conversationId, handoff]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {

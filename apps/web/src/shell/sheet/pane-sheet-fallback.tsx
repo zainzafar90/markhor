@@ -8,7 +8,7 @@ type SheetProps = Parameters<typeof RightPaneType>[0];
 
 /* same backdrop, Escape and focus as pane */
 function PaneSheet(props: SheetProps & { onRetry: (() => void) | null }): ReactElement {
-  const root = usePaneFocus(props.pane, props.conversationId, props.onClose);
+  const root = usePaneFocus(props.pane, props.conversationId, props.onClose, true);
 
   return (
     <div ref={root} className="right-pane" data-pane={props.pane} inert={props.inert}>
