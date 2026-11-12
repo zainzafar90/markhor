@@ -1,8 +1,8 @@
-#[path = "find-count.rs"]
-pub mod count;
 #[cfg(test)]
 #[path = "find-hidden-corpus.rs"]
 mod corpus;
+#[path = "find-count.rs"]
+pub mod count;
 #[path = "find-hidden.rs"]
 pub mod hidden;
 #[path = "find-hidden-marks.rs"]

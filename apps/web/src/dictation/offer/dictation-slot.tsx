@@ -8,8 +8,8 @@ import "../../styles/dictation.css";
 
 type SlotProps = { draft: ComposerText; conversationId: string };
 
-const mic = lazyWarm<SlotProps>(() =>
-  import("../dictation-mic.tsx").then((module) => module.DictationMic),
+const mic = lazyWarm<SlotProps>(
+  () => import("../dictation-mic.tsx").then((module) => module.DictationMic),
   { label: "dictation", failure: null },
 );
 

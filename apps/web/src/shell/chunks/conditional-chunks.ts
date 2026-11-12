@@ -21,7 +21,8 @@ const setup = lazyWarm<Parameters<typeof WorktreeSetupSectionType>[0]>(
   { label: "worktree setup", quiet: true, failure: null },
 );
 const transfer = lazyWarm<Parameters<typeof TransferChatBannerType>[0]>(
-  () => import("../../transfer/transfer-chat-banner.tsx").then((module) => module.TransferChatBanner),
+  () =>
+    import("../../transfer/transfer-chat-banner.tsx").then((module) => module.TransferChatBanner),
   { label: "the transfer banner", quiet: true, failure: null },
 );
 const imported = lazyWarm<Parameters<typeof ImportBannerType>[0]>(
@@ -34,7 +35,9 @@ const warning = lazyWarm<Parameters<typeof TerminalWarningType>[0]>(
 );
 const resume = lazyWarm<Parameters<typeof ScheduleResumeButtonType>[0]>(
   () =>
-    import("../../schedule/schedule-resume-button.tsx").then((module) => module.ScheduleResumeButton),
+    import("../../schedule/schedule-resume-button.tsx").then(
+      (module) => module.ScheduleResumeButton,
+    ),
   { label: "the resume button", quiet: true, failure: null },
 );
 const updates = lazyWarm<Record<string, never>>(

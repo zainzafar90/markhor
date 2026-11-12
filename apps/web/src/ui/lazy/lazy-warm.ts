@@ -1,4 +1,11 @@
-import { createElement, lazy, Suspense, useState, type ComponentType, type ReactElement } from "react";
+import {
+  createElement,
+  lazy,
+  Suspense,
+  useState,
+  type ComponentType,
+  type ReactElement,
+} from "react";
 
 import { loadOnce } from "../../shell/load-once.ts";
 import { LazyLoadBoundary, RetryNotice, type FailureProps } from "./lazy-load-boundary.ts";

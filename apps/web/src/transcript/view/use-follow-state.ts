@@ -56,7 +56,8 @@ export function useFollowState(): FollowControl {
     requestAnimationFrame(() => requestAnimationFrame(() => (pressed.current = false)));
   }, []);
   const holdKind = useCallback(
-    (kind: "pointer" | "key") => (kind === "key" ? holdKey() : hold(["pointerup", "pointercancel"], false)),
+    (kind: "pointer" | "key") =>
+      kind === "key" ? holdKey() : hold(["pointerup", "pointercancel"], false),
     [hold, holdKey],
   );
 

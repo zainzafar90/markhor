@@ -17,7 +17,9 @@ import {
 } from "./conditional-chunks.ts";
 
 /* mounts the chunk once data shows */
-export function TransferBannerGate(props: ComponentProps<typeof TransferChatBanner>): ReactElement | null {
+export function TransferBannerGate(
+  props: ComponentProps<typeof TransferChatBanner>,
+): ReactElement | null {
   return chatMoveNote(props.summary.chat_move) === null ? null : <TransferChatBanner {...props} />;
 }
 

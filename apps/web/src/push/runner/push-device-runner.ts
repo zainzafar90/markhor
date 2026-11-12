@@ -60,7 +60,6 @@ export function startPushDevice(): (() => void) | null {
     void api.presence(presenceBody(id, chat, windowId));
   }
 
-
   void resync(api);
   navigator.serviceWorker.addEventListener("message", openRequested);
   navigator.serviceWorker.startMessages();

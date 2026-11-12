@@ -29,7 +29,8 @@ export type ScrollIntent = {
 };
 
 /* input precedes scroll; follow write can't win */
-export function useScrollIntent(unstick: () => void,
+export function useScrollIntent(
+  unstick: () => void,
   press: () => void,
   hold: (kind: "pointer" | "key") => void,
 ): ScrollIntent {
