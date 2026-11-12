@@ -21,6 +21,7 @@ import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useDeclineBeforeSend } from "../approvals/use-decline-before-send.ts";
+import { useSendGate } from "../send/route/use-send-gate.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import { checkQueue, waitingFor } from "./composer-submit-check.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
@@ -41,7 +42,7 @@ export function useComposerSubmit(input: {
 }): ComposerSubmit {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
-  const { store, draft } = input;
+  const { store, draft, chatGroup } = input;
   const conversationId = store.conversationId;
   const activeRunId = useActiveRunId(store);
   const declining = useDeclineBeforeSend(store);
@@ -78,10 +79,10 @@ export function useComposerSubmit(input: {
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
-  const { chatGroup } = input;
+  const gate = useSendGate(store, hasContent);
   const canSend =
     hasContent &&
-    (environment !== null || store.environmentId() !== null) &&
+    gate.open &&
     (!uploading || offline) &&
     !chatGroup.sending &&
     !declining.busy &&
@@ -103,10 +104,9 @@ export function useComposerSubmit(input: {
       return;
     }
 
-    const images = sendable.some((tile) => tile.kind === "image");
     const extras = {
       attachments: sendable.map((tile) => tile.id),
-      images_as_files: input.imagesAsFiles && images,
+      images_as_files: input.imagesAsFiles && sendable.some((tile) => tile.kind === "image"),
     };
 
     const sent = submittedOf(draft.text, tiles, comments, draft.revision());
@@ -167,7 +167,7 @@ export function useComposerSubmit(input: {
 
   const result: ComposerSubmit = {
     canSend,
-    waiting: input.blocked ?? waitingFor(uploading && !offline, chatGroup.blocked),
+    waiting: input.blocked ?? waitingFor(uploading && !offline, chatGroup.blocked ?? gate.reason),
     error,
     mode,
     setting,

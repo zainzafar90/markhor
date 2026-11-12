@@ -44,18 +44,37 @@ async function store(key: RequestInfo, response: Response): Promise<void> {
 }
 
 /* server varies on Origin; files do not */
-function cachedCopy(key: RequestInfo): Promise<Response | undefined> {
+function anyCopy(key: RequestInfo): Promise<Response | undefined> {
   return caches.match(key, { ignoreVary: true });
+}
+
+async function ownCopy(key: RequestInfo): Promise<Response | undefined> {
+  const own = await caches.open(CACHE);
+
+  return own.match(key, { ignoreVary: true });
+}
+
+/* this build first; older builds fill gaps */
+async function cachedCopy(key: RequestInfo): Promise<Response | undefined> {
+  return (await ownCopy(key)) ?? anyCopy(key);
 }
 
 function isHtml(response: Response): boolean {
   return (response.headers.get("content-type") ?? "").includes("text/html");
 }
 
+/* copy older builds' hits so this stands alone */
 async function cacheFirst(event: FetchLike): Promise<Response> {
-  const hit = await cachedCopy(event.request);
+  const mine = await ownCopy(event.request);
+
+  if (mine) {
+    return mine;
+  }
+
+  const hit = await anyCopy(event.request);
 
   if (hit) {
+    event.waitUntil(logged(store(event.request, hit.clone()), "keep an older asset"));
     return hit;
   }
 
@@ -113,11 +132,12 @@ function respond(event: FetchLike, origin: string): void {
   }
 }
 
+/* keys() lists caches oldest first */
 async function dropOldCaches(): Promise<void> {
   const names = await caches.keys();
   const old = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
 
-  await Promise.all(old.map((name) => caches.delete(name)));
+  await Promise.all(old.slice(0, -1).map((name) => caches.delete(name)));
 }
 
 async function warm(urls: string[]): Promise<void> {
@@ -135,6 +155,7 @@ export function listenOffline(scope: OfflineScope): void {
     }
   });
 
+  /* the previous build stays complete offline */
   scope.addEventListener("activate", (event) => {
     if (isWaitable(event)) {
       event.waitUntil(logged(dropOldCaches(), "drop old caches"));
