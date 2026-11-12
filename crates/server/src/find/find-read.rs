@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use markhor_contract::chat_find::{ChatFindResults, ordinal_steps};
 use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
@@ -14,8 +16,11 @@ use crate::store::handle::Store;
 pub const MAX_LISTED_BLOCKS: usize = 50_000;
 
 /* the primary key index covers this */
-const CHAT_ROWS_SQL: &str =
-    "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1 AND rewind_id IS NULL";
+const CHAT_ROWS_SQL: &str = "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1";
+
+/* the partial index is tiny; no row reads for the rest */
+const REWOUND_ROWS_SQL: &str = "SELECT rowid FROM blocks INDEXED BY blocks_rewound
+    WHERE conversation_id = ?1 AND rewind_id IS NOT NULL";
 
 /* hidden blocks still count: client holds them too */
 const NEWEST_SQL: &str = "SELECT COALESCE(MAX(ordinal), 0) FROM blocks WHERE conversation_id = ?1";
@@ -73,6 +78,13 @@ fn chat_rows(conn: &Connection, chat: &str) -> Result<ChatRows, OpError> {
     }
 
     chat_rows.sort_unstable();
+
+    let mut statement = conn.prepare_cached(REWOUND_ROWS_SQL)?;
+    let rewound = statement
+        .query_map(params![chat], |row| row.get::<_, i64>(0))?
+        .collect::<Result<HashSet<_>, _>>()?;
+
+    chat_rows.retain(|(rowid, _)| !rewound.contains(rowid));
 
     Ok(chat_rows)
 }
