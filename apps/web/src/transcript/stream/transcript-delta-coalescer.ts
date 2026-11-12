@@ -18,15 +18,29 @@ export function isDelta(event: MarkhorEvent): event is DeltaEvent {
   return event.type === "run.text" || event.type === "run.reasoning";
 }
 
-/* null outside a browser: deltas apply at once */
+/* null outside a browser; a frame wait would add a frame to paint */
 export function browserFrames(): FrameScheduler | null {
   if (typeof globalThis.requestAnimationFrame !== "function") {
     return null;
   }
 
+  const pending = new Set<number>();
+  let next = 0;
+
   return {
-    request: (run) => globalThis.requestAnimationFrame(run),
-    cancel: (handle) => globalThis.cancelAnimationFrame(handle),
+    request(run) {
+      const handle = (next += 1);
+
+      pending.add(handle);
+      globalThis.queueMicrotask(() => {
+        if (pending.delete(handle)) {
+          run();
+        }
+      });
+
+      return handle;
+    },
+    cancel: (handle) => void pending.delete(handle),
   };
 }
 
