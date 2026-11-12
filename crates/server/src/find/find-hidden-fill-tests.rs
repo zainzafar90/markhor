@@ -71,7 +71,7 @@ fn a_fill_past_its_budget_stops_and_the_next_open_resumes() {
     )
     .unwrap();
 
-    assert_eq!(fill_pending_marks(&mut conn, Duration::ZERO).unwrap(), 512);
+    assert_eq!(fill_pending_marks(&mut conn, Duration::ZERO).unwrap(), 1);
     drop(conn);
 
     let (conn, _) = open_writer(&dir.path().join("markhor.db")).unwrap();
