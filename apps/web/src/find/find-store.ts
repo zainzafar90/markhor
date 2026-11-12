@@ -31,7 +31,7 @@ import {
   type FindView,
 } from "./find-types.ts";
 
-type FindOptions = FindSource & { debounceMs: number; missed?: MissedSource };
+type FindOptions = FindSource & { debounceMs: number; quickMs?: number; missed?: MissedSource };
 
 export function createFindStore(
   conversationId: string,
@@ -48,6 +48,7 @@ export function createFindStore(
   let stepWaiting = false;
   let stopBlocks: (() => void) | null = null;
   let viewportStart = NO_VIEWPORT;
+  let lastKeyAt = Number.NEGATIVE_INFINITY;
   const requests = createFindRequest(options, conversationId, (outcome) => {
     settle(serverOf(outcome), statusOf(outcome));
   });
@@ -112,8 +113,12 @@ export function createFindStore(
       return;
     }
 
+    const now = performance.now();
+    const waitMs = settleMs(query, options.debounceMs, options.quickMs, now - lastKeyAt);
+
+    lastKeyAt = now;
     publish({ ...SEARCHING, query, cut });
-    requests.start(query.trim(), settleMs(query, options.debounceMs), () => {
+    requests.start(query.trim(), waitMs, () => {
       publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern, query) } });
     });
   }

@@ -8,6 +8,12 @@ test("a one-letter query waits longer before asking the server", () => {
   assert.equal(settleMs("se", 60), 60);
 });
 
+test("a query after a slow key settles quickly; fast typing waits", () => {
+  assert.equal(settleMs("se", 60, 20, 90), 20);
+  assert.equal(settleMs("se", 60, 20, 30), 60);
+  assert.equal(settleMs(" s ", 60, 20, 90), 240);
+});
+
 function count(text: string, query: string): number {
   return countMatches(text, phrasePattern(findWords(query)));
 }
