@@ -56,7 +56,7 @@ describe("pairNotes", () => {
       scenario: "S3",
       name: "JS heap A",
       chrome: "9 MiB",
-      webkit: "300 MiB (WebContent footprint)",
+      webkit: "300 MiB (WebContent footprint in Playwright WebKit: harness-inflated, not a gate)",
     });
   });
 });
