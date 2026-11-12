@@ -3,6 +3,7 @@ import {
   commonPrefix,
   nextEmaMs,
   VEIL_EMA_SEED_MS,
+  veilFrameDue,
   veilDurationMs,
 } from "./stream-veil-math.ts";
 import type { TextIndex } from "./stream-veil-index.ts";
@@ -30,6 +31,8 @@ let steps: Highlight[] | null = null;
 
 let painting = false;
 
+let lastStep: number | null = null;
+
 function veilSteps(): Highlight[] {
   if (steps === null) {
     steps = Array.from({ length: VEIL_STEPS }, (_, index) => {
@@ -44,6 +47,12 @@ function veilSteps(): Highlight[] {
 }
 
 function paint(now: number): void {
+  if (!veilFrameDue(now, lastStep)) {
+    requestAnimationFrame(paint);
+    return;
+  }
+
+  lastStep = now;
   let fading = false;
 
   for (const tracker of trackers) {

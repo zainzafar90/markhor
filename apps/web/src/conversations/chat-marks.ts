@@ -15,14 +15,8 @@ export function isUnread(chat: MarkedChat): boolean {
   return chat.output_seq > chat.marks.seen_seq;
 }
 
-/* shownSeq: the journal point the transcript shows */
-export function seenTarget(
-  chat: MarkedChat,
-  visible: boolean,
-  shownSeq: number | null,
-): number | null {
-  const shown = shownSeq !== null && shownSeq >= chat.output_seq;
-
+/* shown: this output is on screen */
+export function seenTarget(chat: MarkedChat, visible: boolean, shown: boolean): number | null {
   return visible && shown && isUnread(chat) ? chat.output_seq : null;
 }
 

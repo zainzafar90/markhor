@@ -8,6 +8,9 @@ const GAP_CLAMP_MS = 1_000;
 
 const CURVE_POW = 1.6;
 
+/* every repaint redraws the veiled text */
+const STEP_GAP_MS = 30;
+
 export type VeilChunk = {
   start: number;
   end: number;
@@ -79,4 +82,8 @@ export function advanceChunk(chunk: VeilChunk, now: number, boost: number): Veil
 
 export function veilStep(progress: number, steps: number): number {
   return Math.min(steps - 1, Math.floor(veilOpacity(progress) * steps));
+}
+
+export function veilFrameDue(now: number, lastStep: number | null): boolean {
+  return lastStep === null || now - lastStep >= STEP_GAP_MS;
 }

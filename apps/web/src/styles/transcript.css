@@ -5,15 +5,30 @@
   overflow-y: auto;
   overflow-anchor: none;
   scrollbar-gutter: stable;
+  isolation: isolate;
+}
 
-  /* soft fade under banner and chips */
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    var(--bg) 12px,
-    var(--bg) calc(100% - 20px),
-    transparent
-  );
+/* soft fade; a mask recomposites every frame */
+.transcript-frame::before,
+.transcript-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.transcript-frame::before {
+  top: 0;
+  height: 12px;
+  background: linear-gradient(var(--bg), transparent);
+}
+
+.transcript-frame::after {
+  bottom: 0;
+  height: 20px;
+  background: linear-gradient(transparent, var(--bg));
 }
 
 .transcript:focus-visible {

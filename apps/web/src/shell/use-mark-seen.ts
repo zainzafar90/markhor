@@ -9,7 +9,7 @@ import {
   startAttempt,
 } from "../conversations/seen-attempt.ts";
 import { useChatMarks } from "../conversations/use-chat-marks.ts";
-import { useShownSeq } from "../transcript/view/transcript-hooks.ts";
+import { useShownThrough } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 function subscribeVisibility(listener: () => void): () => void {
@@ -30,8 +30,8 @@ export function useMarkSeen(
 ): void {
   const mark = useChatMarks();
   const visible = useSyncExternalStore(subscribeVisibility, isVisible);
-  const shownSeq = useShownSeq(store);
-  const target = summary === null ? null : seenTarget(summary, visible, shownSeq);
+  const shown = useShownThrough(store, summary?.output_seq ?? null);
+  const target = summary === null ? null : seenTarget(summary, visible, shown);
   const [attempt, setAttempt] = useState<SeenAttempt | null>(null);
 
   useEffect(() => {

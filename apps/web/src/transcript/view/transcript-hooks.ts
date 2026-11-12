@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { Block, QueueSkipReason } from "../../contract/run/block-contract.ts";
-import type { TranscriptPhase } from "../run/transcript-phase.ts";
+import { shownThrough, type TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 
 export function useBlock(store: TranscriptStore, blockId: string): Block | undefined {
@@ -58,14 +58,10 @@ function subscribeShown(store: TranscriptStore, listener: () => void): () => voi
   };
 }
 
-/* journal point on screen; null when not shown */
-export function useShownSeq(store: TranscriptStore): number | null {
+/* boolean, so each streamed seq skips re-rendering */
+export function useShownThrough(store: TranscriptStore, seq: number | null): boolean {
   return useSyncExternalStore(
     (listener) => subscribeShown(store, listener),
-    () => {
-      const phase = store.phase();
-
-      return phase.kind === "ready" && phase.window === "latest" ? store.appliedSeq() : null;
-    },
+    () => seq !== null && shownThrough(store.phase(), store.appliedSeq(), seq),
   );
 }
