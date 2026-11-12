@@ -5,18 +5,28 @@ import { isCoupled } from "./markdown-tail-guard.ts";
 import type { Freeze } from "./markdown-tail-types.ts";
 
 /* a blank line closes everything above it */
-const BLANK_GAP = /^[ \t]*\n(?:[ \t]*\n)+$/;
+const BLANK_GAP = /^[ \t]*\n\n+$/;
 
 const INDENT = /^[ \t]*$/;
 
 type Scanned = ReturnType<typeof scanMath>;
 
+type Above = MdastRoot["children"][number] | undefined;
+
+/* list markers merge; indented code skews */
+function joinsAbove(above: Above, text: string): boolean {
+  const start = above?.position?.start.offset ?? 0;
+
+  return above?.type === "list" || (above?.type === "code" && /[ \t]/.test(text.charAt(start)));
+}
+
 /* last node line, if a blank line precedes */
 function boundaryOf(root: MdastRoot, text: string): { line: number; top: number } | null {
   const top = root.children.at(-1)?.position?.start.offset;
-  const end = root.children.at(-2)?.position?.end.offset;
+  const above = root.children.at(-2);
+  const end = above?.position?.end.offset;
 
-  if (top === undefined || end === undefined) {
+  if (top === undefined || end === undefined || joinsAbove(above, text)) {
     return null;
   }
 

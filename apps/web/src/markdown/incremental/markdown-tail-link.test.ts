@@ -102,7 +102,7 @@ test("streamed tails equal a full parse at every step", () => {
 
 test("generated documents equal a full parse at every step", () => {
   for (let seed = 1; seed <= 60; seed += 1) {
-    streamAndCompare(generated(seed), seed % 3 === 0, seed);
+    streamAndCompare(generated(seed), seed % 3 === 0, seed, [9, 40, 300][seed % 3]);
   }
 });
 

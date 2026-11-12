@@ -17,6 +17,8 @@ export const CORPUS: readonly string[] = [
   "> ```\n> quoted fence\n\nafter quote\n\n- item\n  ```\n  list fence\n\nend",
   "Line one\r\n\r\nLine two\r\n\r\n| a |\r\n|---|\r\n| 1 |\r\n\r\nEnd",
   "<div>\nhtml block\n\nstill html?\n</div>\n\nPlain.\n\n<!-- comment\n\nstill comment -->\n\nEnd.",
+  "Intro\n\n1. one\n2. two\n\n   continued\n3. three\n\n\n1. again\n2. more",
+  "Intro\n\n    indented code\n\n\n- \n\n- x\n\n    code\n\n* \n\nend",
   "# Title\n\nPara one.\n\n## Sub\n\nPara two with trailing  \nhard break.\n\n###### Deep\n\nDone",
 ];
 
@@ -52,6 +54,18 @@ const FRAGMENTS: readonly string[] = [
   "Stray ` tick",
   "Hard break  \nnext line",
   "![alt](https://x.dev/i.png) and https://auto.link",
+  "- item\n\n  para in item\n\n- next",
+  "   - indented list\n   - again",
+  "* star item\n* star two",
+  "***",
+  "| no | lead |\n--|--\nx | y",
+  "trailing spaces   ",
+  "<!-- note -->",
+  "\\*escaped\\* and ***both***",
+  "- a\n\n\n- b",
+  "10. ten\n11. eleven",
+  "\ttabbed line",
+  "#hashtag and > not quote",
 ];
 
 const JOINERS: readonly string[] = ["\n\n", "\n\n", "\n\n", "\n", "\n\n\n", "\n  \n"];
