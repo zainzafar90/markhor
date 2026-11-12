@@ -19,6 +19,7 @@ import {
   METHOD,
   PROJECT_SEARCH_METHOD,
 } from "./bench-report-method.ts";
+import { VERSION_LINE, VERSION_METHOD } from "./bench-report-version.ts";
 
 export type Report = {
   startedAt: Date;
@@ -63,6 +64,8 @@ export function renderMarkdown(report: Report): string {
     `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with ` +
       `\`${commandLine(options)}\`. ${verdictCounts(report.rows)}.`,
     "",
+    VERSION_LINE,
+    "",
     ...engineLines(machine),
     ...loadLines(machine.load),
     ...failures,
@@ -88,6 +91,7 @@ export function renderMarkdown(report: Report): string {
     "",
     ...METHOD,
     ...ENGINE_METHOD,
+    ...VERSION_METHOD,
     ...input,
     ...checkpoints,
     ...projectSearch,
