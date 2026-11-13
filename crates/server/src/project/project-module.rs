@@ -2,6 +2,8 @@
 pub mod browse;
 #[path = "project-chat.rs"]
 pub mod chat;
+#[path = "project-clone.rs"]
+pub mod clone;
 #[path = "project-clone-run.rs"]
 pub mod clone_run;
 #[path = "project-clone-turn.rs"]
