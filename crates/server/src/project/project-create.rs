@@ -49,7 +49,7 @@ pub async fn create_project(
     };
 
     if let Err(error) = made.await {
-        discard(&path);
+        discard(&path).await;
 
         return Err(error.into());
     }
@@ -114,11 +114,17 @@ pub fn make_folder(path: &Path) -> Result<(), OpError> {
     })
 }
 
-/* only folders this request created */
-pub fn discard(path: &Path) {
-    if let Err(error) = std::fs::remove_dir_all(path) {
-        tracing::warn!(path = %path.display(), %error, "could not remove a half-made project folder");
-    }
+/* only folders this request created; off async workers */
+pub async fn discard(path: &Path) {
+    let owned = path.to_owned();
+    let removed = tokio::task::spawn_blocking(move || std::fs::remove_dir_all(owned)).await;
+    let error = match removed {
+        Ok(Ok(())) => return,
+        Ok(Err(error)) => error.to_string(),
+        Err(error) => error.to_string(),
+    };
+
+    tracing::warn!(path = %path.display(), %error, "could not remove a half-made project folder");
 }
 
 fn base_name(path: &Path) -> String {

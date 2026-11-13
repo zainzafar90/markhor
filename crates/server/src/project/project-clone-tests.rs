@@ -43,10 +43,10 @@ async fn stopping_kills_the_whole_git_group_and_removes_the_half_made_folder() {
     let (path, facts) =
         new_folder_facts(&dir, ProjectId::new_v7(), "site", Harness::Claude).unwrap();
     let slots = CloneSlots::default();
-    let slot = slots.admit().unwrap();
+    let mut slot = slots.admit().unwrap();
     let into = path.clone();
     let running =
-        tokio::spawn(async move { slot.run(clone_once(&store, facts, &into, &url)).await });
+        tokio::spawn(async move { clone_once(&store, facts, &into, &url, &mut slot).await });
 
     assert!(
         settles(&format!("remote-https origin https://{marker}"), true).await,
@@ -57,8 +57,8 @@ async fn stopping_kills_the_whole_git_group_and_removes_the_half_made_folder() {
         .await
         .unwrap();
 
+    assert!(!path.exists(), "the slot freed before the folder went");
     assert!(running.await.unwrap().is_err());
-    assert!(!path.exists(), "half-made folder left behind");
     assert!(
         settles(&marker, false).await,
         "a git helper outlived the stop"

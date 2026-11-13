@@ -5,6 +5,7 @@ use markhor_contract::project::{CloneProject, ProjectFacts, ProjectReply};
 use crate::op_error::OpError;
 use crate::project::clone_claim::{CloneKey, claim_clone};
 use crate::project::clone_run::clone_with_progress;
+use crate::project::clone_slots::CloneSlot;
 use crate::project::create::{ProjectContext, discard, make_folder, new_folder_facts};
 use crate::project::input::{chosen_harness, clone_url, folder_name, name_from_url};
 use crate::project::paths::path_text;
@@ -36,54 +37,45 @@ pub async fn clone_project(
         return Ok(reply);
     }
 
-    let slot = ctx.clones.admit()?;
+    let mut slot = ctx.clones.admit()?;
     let store = ctx.store.clone();
     /* a dropped request must not kill git */
     let run = tokio::spawn(async move {
         let _turn = turn;
 
-        slot.run(clone_once(&store, facts, &path, &body.url)).await
+        clone_once(&store, facts, &path, &body.url, &mut slot).await
     });
 
     run.await
         .map_err(|error| OpError::Persistence(format!("clone task: {error}")))?
 }
 
+/* a failed or stopped clone leaves no folder */
 async fn clone_once(
     store: &Store,
     facts: ProjectFacts,
     path: &Path,
     url: &str,
+    slot: &mut CloneSlot,
 ) -> Result<ProjectReply, OpError> {
-    make_folder(path)?;
-
-    let mut made = HalfMade { path, done: false };
     let target = path_text(path)?;
 
-    clone_with_progress(
-        store,
-        facts.project_id,
-        path,
-        &["clone", "--progress", "--", url, &target],
-    )
-    .await?;
-    made.done = true;
+    make_folder(path)?;
+
+    let args = ["clone", "--progress", "--", url, &target];
+    let cloned = tokio::select! {
+        biased;
+        stopped = slot.stopped() => Err(stopped),
+        done = clone_with_progress(store, facts.project_id, path, &args) => done.map_err(OpError::from),
+    };
+
+    if let Err(error) = cloned {
+        discard(path).await;
+
+        return Err(error);
+    }
 
     record_new(store, facts, Some(url.to_owned())).await
-}
-
-/* a failed or stopped clone leaves no folder */
-struct HalfMade<'a> {
-    path: &'a Path,
-    done: bool,
-}
-
-impl Drop for HalfMade<'_> {
-    fn drop(&mut self) {
-        if !self.done {
-            discard(self.path);
-        }
-    }
 }
 
 /* same rules as opening a folder */

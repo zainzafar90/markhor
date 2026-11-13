@@ -1,4 +1,3 @@
-use std::future::Future;
 use std::sync::Arc;
 
 use markhor_contract::reply::ErrorCode;
@@ -67,16 +66,13 @@ impl CloneSlots {
 }
 
 impl CloneSlot {
-    /* the slot frees only after work's guards ran */
-    pub async fn run<T>(
-        mut self,
-        work: impl Future<Output = Result<T, OpError>>,
-    ) -> Result<T, OpError> {
-        tokio::select! {
-            biased;
-            _ = self.stop.wait_for(|stop| *stop) => Err(stopping()),
-            done = work => done,
+    /* stop waits until this slot drops */
+    pub async fn stopped(&mut self) -> OpError {
+        if self.stop.wait_for(|stop| *stop).await.is_err() {
+            std::future::pending::<()>().await;
         }
+
+        stopping()
     }
 }
 
