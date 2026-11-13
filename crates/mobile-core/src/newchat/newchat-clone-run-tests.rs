@@ -18,14 +18,14 @@ fn only_the_running_clones_frames_show() {
 
     assert!(!run.accept(frame(mine, "Receiving objects", Some(1))));
 
-    run.begin(mine);
+    let stop = run.begin(mine);
 
     assert!(!run.accept(frame(ProjectId::new_v7(), "Other", Some(9))));
     assert_eq!(run.label(), "");
     assert!(run.accept(frame(mine, "Receiving objects", Some(42))));
     assert_eq!(run.label(), "Receiving objects 42%");
 
-    run.end(mine);
+    run.end(&stop);
 
     assert_eq!(run.label(), "");
 }
@@ -44,4 +44,18 @@ fn labels_clamp_percent_and_cut_the_phase() {
 
     run.accept(frame(id, &"x".repeat(60), None));
     assert_eq!(run.label().chars().count(), 40);
+}
+
+#[test]
+fn an_older_same_id_clone_ending_keeps_the_newer_one() {
+    let id = ProjectId::new_v7();
+    let mut run = CloneRun::default();
+    let older = run.begin(id);
+    let newer = run.begin(id);
+
+    run.end(&older);
+
+    let (kept, stop) = run.stopper().expect("newer clone still active");
+    assert_eq!(kept, id);
+    assert!(std::sync::Arc::ptr_eq(&stop, &newer));
 }

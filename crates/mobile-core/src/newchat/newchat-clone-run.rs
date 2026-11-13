@@ -39,8 +39,12 @@ impl CloneRun {
     }
 
     /* a newer clone keeps its state */
-    pub fn end(&mut self, id: ProjectId) {
-        if self.active.as_ref().map(|(active, _)| *active) != Some(id) {
+    pub fn end(&mut self, stop: &Arc<watch::Sender<bool>>) {
+        if !self
+            .active
+            .as_ref()
+            .is_some_and(|(_, own)| Arc::ptr_eq(own, stop))
+        {
             return;
         }
 
@@ -86,11 +90,11 @@ impl Session {
             .begin(id)
     }
 
-    fn end_clone(&self, id: ProjectId) {
+    fn end_clone(&self, stop: &Arc<watch::Sender<bool>>) {
         self.clone_run
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .end(id);
+            .end(stop);
     }
 
     /* local stop and server cancel end silently */
@@ -107,7 +111,7 @@ impl Session {
         )
         .await;
 
-        self.end_clone(body.project_id);
+        self.end_clone(&stop);
 
         let Some(sent) = sent else {
             return Err(CoreError::Cancelled);
