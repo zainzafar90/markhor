@@ -81,3 +81,28 @@ async fn a_stopped_wait_drops_its_request() {
             .is_none()
     );
 }
+
+#[tokio::test]
+async fn a_github_login_error_shows_the_server_message_as_is() {
+    let message = "Run gh auth login on the server, then clone again.";
+    let body = format!(
+        r#"{{"environment_id":"01a196a2-633a-7496-b428-a94a4c54a056","error":"clone_auth_needed","message":"{message}"}}"#
+    );
+    let rig = rig(move |_, _| reply(422, &body));
+    let result = rig
+        .session
+        .clone_project("zain/site".into(), String::new(), String::new())
+        .await;
+
+    match result {
+        Err(CoreError::Rejected {
+            code,
+            message: shown,
+            ..
+        }) => {
+            assert_eq!(code, "clone_auth_needed");
+            assert_eq!(shown, message);
+        }
+        other => panic!("{other:?}"),
+    }
+}

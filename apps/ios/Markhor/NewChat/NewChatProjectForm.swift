@@ -14,7 +14,7 @@ struct NewChatProjectForm: View {
             .pickerStyle(.segmented)
             .accessibilityIdentifier("new-project-kind")
             if model.kind == .clone {
-                field("Repository URL", text: $model.url, id: "new-project-url")
+                field("owner/repo or repository URL", text: $model.url, id: "new-project-url")
             }
             field(model.kind == .clone ? "Folder name (optional)" : "Folder name", text: $model.name, id: "new-project-name")
             if model.kind == .clone {
@@ -59,7 +59,7 @@ struct NewChatProjectForm: View {
 
     private var hint: String {
         model.kind == .clone
-            ? "Use an https://, ssh:// or user@host:path address. The parent folder is a full path on the Mac; empty uses your projects folder."
+            ? "Use owner/repo, or an https://, ssh:// or user@host:path address. The parent folder is a full path on the Mac; empty uses your projects folder."
             : "Makes a folder in your projects folder with git and an empty first commit."
     }
 

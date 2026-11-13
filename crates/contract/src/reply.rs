@@ -90,6 +90,8 @@ pub enum ErrorCode {
     FileTooLarge,
     /* the phone stopped this clone */
     CloneCancelled,
+    /* the server host must run gh auth login */
+    CloneAuthNeeded,
 }
 
 impl ErrorCode {
@@ -142,6 +144,7 @@ impl ErrorCode {
             | Self::GhLoggedOut
             | Self::HookFailed
             | Self::GitIdentityMissing
+            | Self::CloneAuthNeeded
             | Self::HandoffTooLong
             | Self::FileTooLarge
             | Self::MoveRefused => 422,
