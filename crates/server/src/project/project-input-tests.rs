@@ -34,6 +34,27 @@ fn clone_urls_are_limited_to_safe_forms() {
 }
 
 #[test]
+fn https_urls_with_a_user_or_token_are_refused_without_echo() {
+    for secret in [
+        "https://user:s3cret@github.com/zain/site.git",
+        "https://s3cret@github.com/zain/site.git",
+    ] {
+        let refused = clone_url(secret);
+
+        assert!(
+            refused.as_ref().is_err_and(|error| {
+                let text = error.to_string();
+
+                text.contains("credential") && !text.contains("s3cret")
+            }),
+            "{refused:?}"
+        );
+    }
+
+    assert!(clone_url("https://github.com/zain/a@b.git").is_ok());
+}
+
+#[test]
 fn github_shorthand_becomes_the_full_url() {
     assert_eq!(
         clone_url("zain/site.git").unwrap(),

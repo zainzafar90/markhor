@@ -86,6 +86,17 @@ fn checked_url(text: &str) -> Result<(), OpError> {
         return Err(refused());
     }
 
+    if let Some(rest) = text.strip_prefix("https://")
+        && rest
+            .split('/')
+            .next()
+            .is_some_and(|host| host.contains('@'))
+    {
+        return Err(OpError::invalid(
+            "url must not carry a user or token; use a git credential helper",
+        ));
+    }
+
     if let Some(rest) = text
         .strip_prefix("https://")
         .or_else(|| text.strip_prefix("ssh://"))
