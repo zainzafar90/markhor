@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from "react";
+import { useId, useRef, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
@@ -23,6 +23,7 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
   const { session } = props;
   const { state, projectId: pendingId, submit } = useProjectSubmit(session, props.onClose);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const attempt = useRef(0);
   const tabs: Tab[] = ["create", "open", "clone"];
   const forms = {
     session,
@@ -32,7 +33,9 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
       submit((projectId) =>
         session.api.createProject({ project_id: projectId, name, default_harness: harness }),
       ),
-    onClone: (url: string, name: string | null, parent: string | null) =>
+    onClone: (url: string, name: string | null, parent: string | null) => {
+      attempt.current += 1;
+      setCancelError(null);
       submit((projectId) =>
         session.api.cloneProject({
           project_id: projectId,
@@ -41,13 +44,18 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
           default_harness: null,
           parent_path: parent,
         }),
-      ),
+      );
+    },
     cancelError: state.kind === "busy" ? cancelError : null,
     onCancelClone: () => {
+      const mine = attempt.current;
+
       setCancelError(null);
-      void session.api
-        .cancelClone(pendingId)
-        .then((result) => setCancelError(cancelProblem(result, session.environment.label)));
+      void session.api.cancelClone(pendingId).then((result) => {
+        if (mine === attempt.current) {
+          setCancelError(cancelProblem(result, session.environment.label));
+        }
+      });
     },
   };
 
