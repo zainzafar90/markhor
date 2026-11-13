@@ -116,6 +116,7 @@ export function decideSendReply(
     case "owner_only":
     case "file_too_large":
     case "clone_cancelled":
+    case "clone_auth_needed":
     case "last_owner": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }

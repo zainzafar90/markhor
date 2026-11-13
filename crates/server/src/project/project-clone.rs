@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use markhor_contract::project::{CloneProject, ProjectFacts, ProjectReply};
 
 use crate::op_error::OpError;
+use crate::project::clone_auth::clone_refusal;
 use crate::project::clone_claim::{CloneKey, claim_clone};
 use crate::project::clone_run::clone_with_progress;
 use crate::project::clone_slots::CloneSlot;
@@ -66,7 +67,7 @@ async fn clone_once(
     let cloned = tokio::select! {
         biased;
         stopped = slot.stopped() => Err(stopped),
-        done = clone_with_progress(store, facts.project_id, path, &args) => done.map_err(OpError::from),
+        done = clone_with_progress(store, facts.project_id, path, &args) => done.map_err(clone_refusal),
     };
 
     if let Err(error) = cloned {

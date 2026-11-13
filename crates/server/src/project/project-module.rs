@@ -4,6 +4,8 @@ pub mod browse;
 pub mod chat;
 #[path = "project-clone.rs"]
 pub mod clone;
+#[path = "project-clone-auth.rs"]
+pub mod clone_auth;
 #[path = "project-clone-claim.rs"]
 pub mod clone_claim;
 #[path = "project-clone-run.rs"]
