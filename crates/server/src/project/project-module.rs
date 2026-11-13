@@ -4,10 +4,10 @@ pub mod browse;
 pub mod chat;
 #[path = "project-clone.rs"]
 pub mod clone;
+#[path = "project-clone-claim.rs"]
+pub mod clone_claim;
 #[path = "project-clone-run.rs"]
 pub mod clone_run;
-#[path = "project-clone-turn.rs"]
-pub mod clone_turn;
 #[path = "project-create.rs"]
 pub mod create;
 #[path = "page-cursor.rs"]

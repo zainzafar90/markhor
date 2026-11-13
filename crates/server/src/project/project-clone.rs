@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use markhor_contract::project::{CloneProject, ProjectFacts, ProjectReply};
 
 use crate::op_error::OpError;
+use crate::project::clone_claim::{CloneKey, claim_clone};
 use crate::project::clone_run::clone_with_progress;
-use crate::project::clone_turn::clone_turn;
 use crate::project::create::{ProjectContext, discard, make_folder, new_folder_facts};
 use crate::project::input::{chosen_harness, clone_url, folder_name, name_from_url};
 use crate::project::paths::path_text;
@@ -26,7 +26,11 @@ pub async fn clone_project(
     let parent = clone_parent(ctx, body.parent_path.as_deref())?;
     let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
-    let turn = clone_turn(&path).await;
+    let key = CloneKey {
+        url: body.url.clone(),
+        path: path.clone(),
+    };
+    let turn = claim_clone(facts.project_id, key).await?;
     let store = ctx.store.clone();
     /* a dropped request must not kill git */
     let run = tokio::spawn(async move {
