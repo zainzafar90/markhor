@@ -88,7 +88,7 @@ impl Session {
             .end();
     }
 
-    /* local stop and a server cancel both end silently */
+    /* local stop and server cancel end silently */
     pub(crate) async fn run_clone(
         self: &Arc<Self>,
         transport: &Pinned,
