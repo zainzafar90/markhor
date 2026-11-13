@@ -26,6 +26,7 @@ use crate::mcp::sessions::McpSessions;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::preview::registry::Previews;
+use crate::project::clone_slots::CloneSlots;
 use crate::project::paths::WorkspaceRoots;
 use crate::project_search::index_store::IndexStore;
 use crate::pull_request::state::PrCaches;
@@ -81,6 +82,7 @@ pub struct App {
     pub local_only: bool,
     pub mcp: McpSessions,
     pub transfers: Running,
+    pub clones: CloneSlots,
     pub worktrees: WorktreeCtx,
     pub updates: Arc<Updates>,
     pub listening: crate::tailnet::loopback::Listening,

@@ -31,12 +31,18 @@ pub async fn clone_project(
         path: path.clone(),
     };
     let turn = claim_clone(facts.project_id, key).await?;
+
+    if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
+        return Ok(reply);
+    }
+
+    let slot = ctx.clones.admit()?;
     let store = ctx.store.clone();
     /* a dropped request must not kill git */
     let run = tokio::spawn(async move {
         let _turn = turn;
 
-        clone_once(&store, facts, &path, &body.url).await
+        slot.run(clone_once(&store, facts, &path, &body.url)).await
     });
 
     run.await
@@ -49,28 +55,35 @@ async fn clone_once(
     path: &Path,
     url: &str,
 ) -> Result<ProjectReply, OpError> {
-    if let Some(reply) = earlier_reply(store, facts.clone()).await? {
-        return Ok(reply);
-    }
-
     make_folder(path)?;
 
+    let mut made = HalfMade { path, done: false };
     let target = path_text(path)?;
-    let cloned = clone_with_progress(
+
+    clone_with_progress(
         store,
         facts.project_id,
         path,
         &["clone", "--progress", "--", url, &target],
     )
-    .await;
-
-    if let Err(error) = cloned {
-        discard(path);
-
-        return Err(error.into());
-    }
+    .await?;
+    made.done = true;
 
     record_new(store, facts).await
+}
+
+/* a failed or stopped clone leaves no folder */
+struct HalfMade<'a> {
+    path: &'a Path,
+    done: bool,
+}
+
+impl Drop for HalfMade<'_> {
+    fn drop(&mut self) {
+        if !self.done {
+            discard(self.path);
+        }
+    }
 }
 
 /* same rules as opening a folder */
@@ -80,3 +93,7 @@ fn clone_parent(ctx: &ProjectContext<'_>, parent: Option<&str>) -> Result<PathBu
         None => ctx.roots.ensure_projects_root(),
     }
 }
+
+#[cfg(test)]
+#[path = "project-clone-tests.rs"]
+mod tests;

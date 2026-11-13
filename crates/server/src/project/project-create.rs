@@ -8,6 +8,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::adapter_select::Adapters;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;
+use crate::project::clone_slots::CloneSlots;
 use crate::project::input::{chosen_harness, display_name, folder_name};
 use crate::project::paths::{WorkspaceRoots, path_text};
 use crate::project::record::{earlier_reply, record_new};
@@ -17,6 +18,7 @@ pub struct ProjectContext<'a> {
     pub store: &'a Store,
     pub roots: &'a WorkspaceRoots,
     pub adapters: &'a Adapters,
+    pub clones: &'a CloneSlots,
 }
 
 /* git init plus an empty first commit */

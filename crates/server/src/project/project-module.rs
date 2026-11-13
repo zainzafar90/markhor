@@ -8,6 +8,8 @@ pub mod clone;
 pub mod clone_claim;
 #[path = "project-clone-run.rs"]
 pub mod clone_run;
+#[path = "project-clone-slots.rs"]
+pub mod clone_slots;
 #[path = "project-create.rs"]
 pub mod create;
 #[path = "page-cursor.rs"]

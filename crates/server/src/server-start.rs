@@ -21,7 +21,7 @@ use crate::run::boot::recover_at_boot;
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::server_running::{ServerTasks, shutdown_drains};
-use crate::server_start_background::{spawn_background, spawn_workers};
+use crate::server_start_background::{spawn_background, spawn_workers, start_previews};
 use crate::server_start_bind::{ListenSettings, listen};
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir, use_data_dir};
 use crate::server_start_dispatcher::dispatcher_for;
@@ -83,12 +83,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let local_only = !config.terminal.public_bind;
 
-    let previews = crate::server_start_background::start_previews(
-        local_only,
-        config.bind,
-        &config.data_dir,
-        shutdown_rx.clone(),
-    );
+    let previews = start_previews(local_only, config.bind, &config.data_dir, &shutdown_rx);
 
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
     crate::terminal::idle_setting::restore(&terminals, &config.data_dir)?;
@@ -136,6 +131,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         local_only,
         mcp,
         transfers: Default::default(),
+        clones: Default::default(),
         worktrees: worktree_ctx(&store, &config.barriers, &folder_locks, &terminals),
         updates: crate::update::service::Updates::open(&config.data_dir)
             .map_err(StartError::Update)?,
@@ -194,6 +190,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             reaper: workers.reaper,
             warm,
             agent_cli,
+            clones: app.clones.clone(),
         }),
         _lock: lock,
     })

@@ -44,6 +44,7 @@ fn context(app: &App) -> ProjectContext<'_> {
         store: &app.store,
         roots: &app.roots,
         adapters: &app.submit.adapters,
+        clones: &app.clones,
     }
 }
 
