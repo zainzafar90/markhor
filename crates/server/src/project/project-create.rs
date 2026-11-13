@@ -11,6 +11,7 @@ use crate::adapter_select::Adapters;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;
 use crate::project::clone_run::clone_with_progress;
+use crate::project::clone_turn::clone_turn;
 use crate::project::input::{chosen_harness, clone_url, display_name, folder_name, name_from_url};
 use crate::project::paths::{WorkspaceRoots, path_text};
 use crate::project::record::{earlier_reply, record_new};
@@ -73,28 +74,47 @@ pub async fn clone_project(
     let parent = clone_parent(ctx, body.parent_path.as_deref())?;
     let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
-    if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
+    let turn = clone_turn(&path).await;
+    let store = ctx.store.clone();
+    /* a dropped request must not kill git */
+    let run = tokio::spawn(async move {
+        let _turn = turn;
+
+        clone_once(&store, facts, &path, &body.url).await
+    });
+
+    run.await
+        .map_err(|error| OpError::Persistence(format!("clone task: {error}")))?
+}
+
+async fn clone_once(
+    store: &Store,
+    facts: ProjectFacts,
+    path: &Path,
+    url: &str,
+) -> Result<ProjectReply, OpError> {
+    if let Some(reply) = earlier_reply(store, facts.clone()).await? {
         return Ok(reply);
     }
 
-    make_folder(&path)?;
+    make_folder(path)?;
 
-    let target = path_text(&path)?;
+    let target = path_text(path)?;
     let cloned = clone_with_progress(
-        ctx.store,
-        body.project_id,
-        &path,
-        &["clone", "--progress", "--", &body.url, &target],
+        store,
+        facts.project_id,
+        path,
+        &["clone", "--progress", "--", url, &target],
     )
     .await;
 
     if let Err(error) = cloned {
-        discard(&path);
+        discard(path);
 
         return Err(error.into());
     }
 
-    record_new(ctx.store, facts).await
+    record_new(store, facts).await
 }
 
 /* an existing folder under home; git optional */

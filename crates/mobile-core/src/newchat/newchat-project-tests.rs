@@ -111,7 +111,7 @@ async fn a_retried_create_after_a_lost_reply_keeps_its_project_id() {
     assert_ne!(ids[1], ids[2]);
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn a_retried_clone_after_a_lost_reply_keeps_its_project_id() {
     use crate::newchat::newchat_kit::{down, rig};
 

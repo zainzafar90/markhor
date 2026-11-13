@@ -1,4 +1,5 @@
 use std::sync::{Arc, PoisonError};
+use std::time::Duration;
 
 use markhor_contract::ids::ProjectId;
 use markhor_contract::project::ProjectReply;
@@ -9,6 +10,17 @@ use crate::newchat::newchat_folders::{demo_project, first_option};
 use crate::newchat::newchat_project_rules::{clone_body, create_body};
 use crate::session::session_core::Session;
 use crate::wire::wire_api_projects as api;
+use crate::wire::wire_result::{ApiResult, Failure};
+use crate::wire::wire_retry::{RetryOutcome, retry_idempotent};
+
+/* same project id joins the running clone */
+fn retried<T>(outcome: RetryOutcome<T>) -> ApiResult<T> {
+    match outcome {
+        RetryOutcome::Ok(value) => Ok(value),
+        RetryOutcome::Unauthorized => Err(Failure::Unauthorized),
+        RetryOutcome::Failed(failure) | RetryOutcome::Exhausted(failure) => Err(failure),
+    }
+}
 
 fn option_of(reply: ProjectReply) -> Result<ProjectOption, CoreError> {
     first_option(std::slice::from_ref(&reply.project))
@@ -74,7 +86,12 @@ impl Session {
         }
 
         let transport = self.transport()?;
-        let reply = self.guard(&transport, api::clone_project(&transport, &body).await);
+        let sent = retry_idempotent(
+            || api::clone_project(&transport, &body),
+            |ms| tokio::time::sleep(Duration::from_millis(ms)),
+        )
+        .await;
+        let reply = self.guard(&transport, retried(sent));
 
         self.settle_project(&key, body.project_id, &reply);
 
