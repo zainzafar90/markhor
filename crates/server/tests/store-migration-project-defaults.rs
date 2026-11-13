@@ -74,6 +74,7 @@ fn a_migrated_database_has_the_same_shape_as_a_new_one() {
     );
     assert!(columns(&database(fresh.path())).ends_with(&[
         "default_acp_agent".to_owned(),
-        "default_account_id".to_owned()
+        "default_account_id".to_owned(),
+        "clone_url".to_owned()
     ]));
 }

@@ -15,6 +15,7 @@ use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_chat_order::add_chat_order;
 use crate::store::schema_checkpoint_names::add_name_bytes;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_clone_url::add_clone_url;
 use crate::store::schema_controls::CONTROLS_DDL;
 use crate::store::schema_create_fetch::CREATE_FETCH_DDL;
 use crate::store::schema_fence::FENCE_DDL;
@@ -139,6 +140,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_chat_order(tx)?;
     add_agent_limits(tx)?;
     add_find_hidden(tx)?;
+    add_clone_url(tx)?;
 
     Ok(())
 }

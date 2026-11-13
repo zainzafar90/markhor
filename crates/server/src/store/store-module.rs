@@ -51,6 +51,8 @@ pub mod schema_checkpoint_recovery;
 pub mod schema_checkpoint_safety;
 #[path = "store-schema-checkpoints.rs"]
 pub mod schema_checkpoints;
+#[path = "store-schema-clone-url.rs"]
+pub mod schema_clone_url;
 #[path = "store-schema-controls.rs"]
 pub mod schema_controls;
 #[path = "store-schema-create-fetch.rs"]

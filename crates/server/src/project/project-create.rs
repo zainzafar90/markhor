@@ -31,7 +31,7 @@ pub async fn create_project(
     let parent = ctx.roots.ensure_projects_root()?;
     let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
-    if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
+    if let Some(reply) = earlier_reply(ctx.store, facts.clone(), None).await? {
         return Ok(reply);
     }
 
@@ -54,7 +54,7 @@ pub async fn create_project(
         return Err(error.into());
     }
 
-    record_new(ctx.store, facts).await
+    record_new(ctx.store, facts, None).await
 }
 
 /* an existing folder under home; git optional */
@@ -77,7 +77,7 @@ pub async fn open_project(
         references: Vec::new(),
     };
 
-    record_new(ctx.store, facts).await
+    record_new(ctx.store, facts, None).await
 }
 
 pub fn new_folder_facts(

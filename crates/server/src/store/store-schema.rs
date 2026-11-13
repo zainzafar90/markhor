@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_find_hidden::V_FIND_HIDDEN;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_clone_url::V_CLONE_URL;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

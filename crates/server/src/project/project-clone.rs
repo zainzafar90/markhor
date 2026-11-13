@@ -32,7 +32,7 @@ pub async fn clone_project(
     };
     let turn = claim_clone(facts.project_id, key).await?;
 
-    if let Some(reply) = earlier_reply(ctx.store, facts.clone()).await? {
+    if let Some(reply) = earlier_reply(ctx.store, facts.clone(), Some(body.url.clone())).await? {
         return Ok(reply);
     }
 
@@ -69,7 +69,7 @@ async fn clone_once(
     .await?;
     made.done = true;
 
-    record_new(store, facts).await
+    record_new(store, facts, Some(url.to_owned())).await
 }
 
 /* a failed or stopped clone leaves no folder */
