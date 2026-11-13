@@ -43,10 +43,17 @@ async fn stopping_kills_the_whole_git_group_and_removes_the_half_made_folder() {
     let (path, facts) =
         new_folder_facts(&dir, ProjectId::new_v7(), "site", Harness::Claude).unwrap();
     let slots = CloneSlots::default();
-    let mut slot = slots.admit(ProjectId::new_v7()).unwrap();
+    let mut slot = slots.admit().unwrap();
+    let key = CloneKey {
+        url: url.clone(),
+        path: path.clone(),
+    };
+    let mut turn = claim_clone(facts.project_id, key).await.unwrap();
     let into = path.clone();
     let running =
-        tokio::spawn(async move { clone_once(&store, facts, &into, &url, &mut slot).await });
+        tokio::spawn(
+            async move { clone_once(&store, facts, &into, &url, &mut slot, &mut turn).await },
+        );
 
     assert!(
         settles(&format!("remote-https origin https://{marker}"), true).await,

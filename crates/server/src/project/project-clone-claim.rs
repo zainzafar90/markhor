@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use markhor_contract::ids::ProjectId;
 use markhor_contract::reply::ErrorCode;
-use tokio::sync::{Mutex as TurnLock, OwnedMutexGuard};
+use tokio::sync::{Mutex as TurnLock, OwnedMutexGuard, watch};
 
 use crate::op_error::OpError;
 
@@ -19,6 +19,7 @@ pub struct CloneKey {
 struct Held {
     key: CloneKey,
     turn: Arc<TurnLock<()>>,
+    cancel: Arc<watch::Sender<bool>>,
     users: usize,
 }
 
@@ -36,6 +37,7 @@ fn claims() -> MutexGuard<'static, HashMap<ProjectId, Held>> {
 pub struct CloneClaim {
     id: ProjectId,
     turn: Option<OwnedMutexGuard<()>>,
+    cancel: watch::Receiver<bool>,
 }
 
 impl Drop for CloneClaim {
@@ -67,22 +69,67 @@ fn join(id: ProjectId, key: CloneKey) -> Result<(CloneClaim, Arc<TurnLock<()>>),
         Entry::Vacant(free) => free.insert(Held {
             key,
             turn: Arc::default(),
+            cancel: Arc::new(watch::channel(false).0),
             users: 0,
         }),
     };
+    let cancel = claim.cancel.subscribe();
 
     claim.users += 1;
 
-    Ok((CloneClaim { id, turn: None }, claim.turn.clone()))
+    Ok((
+        CloneClaim {
+            id,
+            turn: None,
+            cancel,
+        },
+        claim.turn.clone(),
+    ))
+}
+
+fn cancelled() -> OpError {
+    OpError::rejected(
+        ErrorCode::CloneCancelled,
+        "the clone was cancelled; nothing was kept",
+    )
+}
+
+async fn raised(flag: &mut watch::Receiver<bool>) {
+    if flag.wait_for(|raised| *raised).await.is_err() {
+        std::future::pending::<()>().await;
+    }
 }
 
 /* a retry waits, then replays the finished clone */
 pub async fn claim_clone(id: ProjectId, key: CloneKey) -> Result<CloneClaim, OpError> {
     let (mut claim, turn) = join(id, key)?;
+    let mut cancel = claim.cancel.clone();
 
-    claim.turn = Some(turn.lock_owned().await);
+    tokio::select! {
+        biased;
+        () = raised(&mut cancel) => return Err(cancelled()),
+        guard = turn.lock_owned() => claim.turn = Some(guard),
+    }
 
     Ok(claim)
+}
+
+impl CloneClaim {
+    pub async fn cancelled(&mut self) -> OpError {
+        raised(&mut self.cancel).await;
+
+        cancelled()
+    }
+}
+
+/* idempotent; returns once every request on it left */
+pub async fn cancel_clone(id: ProjectId) {
+    let Some(cancel) = claims().get(&id).map(|held| held.cancel.clone()) else {
+        return;
+    };
+
+    cancel.send_replace(true);
+    cancel.closed().await;
 }
 
 #[cfg(test)]

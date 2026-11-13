@@ -18,6 +18,7 @@ use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
 use crate::project::browse::{BrowseQuery, browse_folder};
 use crate::project::clone::clone_project;
+use crate::project::clone_claim::cancel_clone;
 use crate::project::create::{ProjectContext, create_project, open_project};
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
@@ -123,7 +124,7 @@ pub async fn post_project_clone_cancel(
 ) -> Result<StatusCode, ApiError> {
     let project_id = ProjectId(parse_id(app.environment_id(), &project_id)?);
 
-    app.clones.cancel(project_id).await;
+    cancel_clone(project_id).await;
     tracing::info!(%project_id, "project clone cancel");
 
     Ok(StatusCode::NO_CONTENT)

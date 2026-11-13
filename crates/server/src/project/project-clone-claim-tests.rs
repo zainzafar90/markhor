@@ -79,3 +79,31 @@ async fn other_ids_do_not_wait() {
 
     assert!(matches!(other, Ok(Ok(_))));
 }
+
+#[tokio::test]
+async fn cancel_ends_waiters_and_returns_once_the_holder_leaves() {
+    let id = ProjectId::new_v7();
+    let mut first = claim_clone(id, key(URL, "site")).await.unwrap();
+    let waiter = tokio::spawn(claim_clone(id, key(URL, "site")));
+    let cancel = tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        cancel_clone(id).await;
+    });
+    let ended = tokio::time::timeout(Duration::from_secs(5), first.cancelled()).await;
+
+    assert!(matches!(ended, Ok(ref error) if error.code() == ErrorCode::CloneCancelled));
+
+    let waited = tokio::time::timeout(Duration::from_secs(5), waiter).await;
+
+    assert!(
+        matches!(waited, Ok(Ok(Err(ref error))) if error.code() == ErrorCode::CloneCancelled),
+        "{waited:?}"
+    );
+    assert!(!cancel.is_finished(), "cancel returned before cleanup");
+
+    drop(first);
+    tokio::time::timeout(Duration::from_secs(5), cancel)
+        .await
+        .unwrap()
+        .unwrap();
+}

@@ -4,7 +4,7 @@ use markhor_contract::project::{CloneProject, ProjectFacts, ProjectReply};
 
 use crate::op_error::OpError;
 use crate::project::clone_auth::clone_refusal;
-use crate::project::clone_claim::{CloneKey, claim_clone};
+use crate::project::clone_claim::{CloneClaim, CloneKey, claim_clone};
 use crate::project::clone_run::clone_with_progress;
 use crate::project::clone_slots::CloneSlot;
 use crate::project::create::{ProjectContext, discard, make_folder, new_folder_facts};
@@ -32,20 +32,19 @@ pub async fn clone_project(
         url: url.clone(),
         path: path.clone(),
     };
-    let turn = claim_clone(facts.project_id, key).await?;
+    let mut turn = claim_clone(facts.project_id, key).await?;
 
     if let Some(reply) = earlier_reply(ctx.store, facts.clone(), Some(url.clone())).await? {
         return Ok(reply);
     }
 
-    let mut slot = ctx.clones.admit(facts.project_id)?;
+    let mut slot = ctx.clones.admit()?;
     let store = ctx.store.clone();
     /* a dropped request must not kill git */
-    let run = tokio::spawn(async move {
-        let _turn = turn;
-
-        clone_once(&store, facts, &path, &url, &mut slot).await
-    });
+    let run =
+        tokio::spawn(
+            async move { clone_once(&store, facts, &path, &url, &mut slot, &mut turn).await },
+        );
 
     run.await
         .map_err(|error| OpError::Persistence(format!("clone task: {error}")))?
@@ -58,6 +57,7 @@ async fn clone_once(
     path: &Path,
     url: &str,
     slot: &mut CloneSlot,
+    turn: &mut CloneClaim,
 ) -> Result<ProjectReply, OpError> {
     let target = path_text(path)?;
 
@@ -67,6 +67,7 @@ async fn clone_once(
     let cloned = tokio::select! {
         biased;
         stopped = slot.stopped() => Err(stopped),
+        cancelled = turn.cancelled() => Err(cancelled),
         done = clone_with_progress(store, facts.project_id, path, &args) => done.map_err(clone_refusal),
     };
 
