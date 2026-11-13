@@ -9,7 +9,7 @@ use tokio::sync::{Mutex as TurnLock, OwnedMutexGuard};
 
 use crate::op_error::OpError;
 
-/* the whole request a project id is bound to */
+/* the request a project id binds to */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CloneKey {
     pub url: String,
@@ -31,7 +31,7 @@ fn claims() -> MutexGuard<'static, HashMap<ProjectId, Held>> {
         .unwrap_or_else(PoisonError::into_inner)
 }
 
-/* in flight only; the stored clone_url binds finished ids */
+/* in flight only; stored clone_url binds finished */
 #[derive(Debug)]
 pub struct CloneClaim {
     id: ProjectId,
