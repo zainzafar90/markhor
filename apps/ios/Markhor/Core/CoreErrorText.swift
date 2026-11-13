@@ -10,6 +10,7 @@ extension CoreError {
         case .Rejected(_, _, let message, _): message.isEmpty ? "The server refused this." : message
         case .Storage: "Secure storage on this phone failed. Try again."
         case .NotPending: "Nothing is waiting on this any more."
+        case .Cancelled: ""
         case .RunChanged: "The run changed. Check the chat and try again."
         case .Internal: "Something went wrong inside the app."
         }
@@ -23,6 +24,7 @@ extension CoreError {
         case .Rejected(let status, let code, _, _): "rejected-\(status)-\(code)"
         case .Storage(let transient, _): transient ? "storage-transient" : "storage-corrupt"
         case .NotPending: "not-pending"
+        case .Cancelled: "cancelled"
         case .RunChanged: "run-changed"
         case .Internal: "internal"
         }

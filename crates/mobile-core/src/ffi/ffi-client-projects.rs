@@ -23,6 +23,13 @@ impl MarkhorClient {
             .await
     }
 
+    /* silent for the waiting clone; Err only if the server cannot be told */
+    pub async fn cancel_clone(&self) -> Result<(), CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.cancel_clone().await }).await
+    }
+
     /* git's latest phase of the running clone; empty if none */
     pub fn clone_progress(&self) -> String {
         self.session.clone_progress()

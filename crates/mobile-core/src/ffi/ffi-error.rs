@@ -17,6 +17,8 @@ pub enum CoreError {
     Storage { transient: bool, reason: String },
     #[error("nothing is waiting on this any more")]
     NotPending,
+    #[error("cancelled")]
+    Cancelled,
     #[error("the run changed since you looked")]
     RunChanged,
     #[error("internal error: {reason}")]
@@ -46,6 +48,7 @@ impl CoreError {
             Self::Rejected { .. } => "rejected",
             Self::Storage { .. } => "storage",
             Self::NotPending => "not pending",
+            Self::Cancelled => "cancelled",
             Self::RunChanged => "run changed",
             Self::Internal { .. } => "internal",
         }

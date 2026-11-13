@@ -29,9 +29,7 @@ struct NewChatProjectForm: View {
                 .disabled(!model.canSubmit)
                 .accessibilityIdentifier("new-project-submit")
             if model.kind == .clone {
-                Text(model.progress).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 18, alignment: .leading).padding(.leading, 4)
-                    .accessibilityIdentifier("new-project-progress")
+                cloneStatus
             }
             Spacer(minLength: 0)
         }
@@ -40,6 +38,23 @@ struct NewChatProjectForm: View {
         .padding(.bottom, 8)
         .background(Color.r4(\.ground).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var cloneStatus: some View {
+        HStack {
+            Text(model.progress).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).lineLimit(1)
+                .padding(.leading, 4)
+                .accessibilityIdentifier("new-project-progress")
+            Spacer(minLength: 8)
+            Button("Cancel") { Task { await model.cancel() } }
+                .font(.r4(15, .semibold))
+                .foregroundStyle(Color.r4(\.text))
+                .frame(minWidth: 64, minHeight: 44)
+                .opacity(model.working ? 1 : 0)
+                .disabled(!model.working)
+                .accessibilityIdentifier("new-project-cancel")
+        }
+        .frame(minHeight: 44)
     }
 
     private var hint: String {
