@@ -103,3 +103,10 @@ test("shared menu panel never outgrows the viewport", () => {
 
   assert.match(panel, /max-width:\s*min\(\d+px,\s*calc\(100vw/);
 });
+
+test("header more button centres its dots", () => {
+  const summary = rule("../shell/pane-header-overflow.css", ".header-overflow > summary");
+
+  assert.match(summary, /align-items:\s*center/);
+  assert.match(summary, /justify-content:\s*center/);
+});
