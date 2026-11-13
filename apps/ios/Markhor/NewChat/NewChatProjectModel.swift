@@ -66,10 +66,14 @@ final class NewChatProjectModel: ObservableObject {
         do {
             let client = try model.client(for: serverId, ticket: ticket)
 
+            let owner = UUID()
+
             running = client
-            model.onCloneProgress = { [weak self] in self?.progress = client.cloneProgress() }
+            model.onCloneProgress = (owner, { [weak self] in self?.progress = client.cloneProgress() })
             defer {
-                model.onCloneProgress = nil
+                if model.onCloneProgress?.owner == owner {
+                    model.onCloneProgress = nil
+                }
                 running = nil
                 progress = ""
             }

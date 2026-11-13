@@ -38,7 +38,12 @@ impl CloneRun {
         self.active.clone()
     }
 
-    pub fn end(&mut self) {
+    /* a newer clone keeps its state */
+    pub fn end(&mut self, id: ProjectId) {
+        if self.active.as_ref().map(|(active, _)| *active) != Some(id) {
+            return;
+        }
+
         self.active = None;
         self.progress = None;
     }
@@ -81,11 +86,11 @@ impl Session {
             .begin(id)
     }
 
-    fn end_clone(&self) {
+    fn end_clone(&self, id: ProjectId) {
         self.clone_run
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .end();
+            .end(id);
     }
 
     /* local stop and server cancel end silently */
@@ -101,7 +106,7 @@ impl Session {
         );
         let sent = until_stopped(&stop, retrying).await;
 
-        self.end_clone();
+        self.end_clone(body.project_id);
 
         let Some(sent) = sent else {
             return Err(CoreError::Cancelled);

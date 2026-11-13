@@ -25,7 +25,7 @@ fn only_the_running_clones_frames_show() {
     assert!(run.accept(frame(mine, "Receiving objects", Some(42))));
     assert_eq!(run.label(), "Receiving objects 42%");
 
-    run.end();
+    run.end(mine);
 
     assert_eq!(run.label(), "");
 }
