@@ -106,3 +106,33 @@ async fn a_github_login_error_shows_the_server_message_as_is() {
         other => panic!("{other:?}"),
     }
 }
+
+#[tokio::test(start_paused = true)]
+async fn cancel_during_a_retry_backoff_stops_further_attempts() {
+    let rig = rig(|request, _| {
+        if request.path.ends_with("/clone-cancel") {
+            return reply(204, "");
+        }
+
+        crate::newchat::newchat_kit::down()
+    });
+    let session = rig.session.clone();
+    let waiting = tokio::spawn(async move {
+        session
+            .clone_project(URL.into(), String::new(), String::new())
+            .await
+    });
+
+    for _ in 0..5 {
+        tokio::task::yield_now().await;
+    }
+
+    assert_eq!(rig.bodies("/v1/projects/clone").len(), 1);
+
+    rig.session.cancel_clone().await.unwrap();
+
+    let result = waiting.await.unwrap();
+
+    assert!(matches!(result, Err(CoreError::Cancelled)), "{result:?}");
+    assert_eq!(rig.bodies("/v1/projects/clone").len(), 1);
+}
