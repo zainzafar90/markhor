@@ -86,11 +86,17 @@ impl Session {
         }
 
         let transport = self.transport()?;
+
+        self.begin_clone(body.project_id);
+
         let sent = retry_idempotent(
             || api::clone_project(&transport, &body),
             |ms| tokio::time::sleep(Duration::from_millis(ms)),
         )
         .await;
+
+        self.end_clone();
+
         let reply = self.guard(&transport, retried(sent));
 
         self.settle_project(&key, body.project_id, &reply);

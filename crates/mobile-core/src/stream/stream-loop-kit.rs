@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
+use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::event::EventEnvelope;
 use markhor_contract::ids::EnvironmentId;
 
@@ -71,6 +72,7 @@ pub struct Seen {
     pub seqs: Mutex<Vec<u64>>,
     pub states: Mutex<Vec<ConnectionState>>,
     pub resyncs: Mutex<Vec<Resync>>,
+    pub clones: Mutex<Vec<CloneProgress>>,
     pub unknown: Mutex<u32>,
     pub unauthorized: Mutex<u32>,
 }
@@ -82,6 +84,10 @@ impl StreamEvents for Seen {
 
     fn on_event(&self, envelope: EventEnvelope) {
         self.seqs.lock().unwrap().push(envelope.seq);
+    }
+
+    fn on_clone_progress(&self, progress: CloneProgress) {
+        self.clones.lock().unwrap().push(progress);
     }
 
     fn on_unknown_event(&self) {

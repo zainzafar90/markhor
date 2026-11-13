@@ -28,6 +28,11 @@ struct NewChatProjectForm: View {
                 .buttonStyle(R4ButtonStyle(kind: .primary))
                 .disabled(!model.canSubmit)
                 .accessibilityIdentifier("new-project-submit")
+            if model.kind == .clone {
+                Text(model.progress).font(.r4(13)).foregroundStyle(Color.r4(\.muted)).lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: 18, alignment: .leading).padding(.leading, 4)
+                    .accessibilityIdentifier("new-project-progress")
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)

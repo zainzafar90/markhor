@@ -15,6 +15,7 @@ final class NewChatProjectModel: ObservableObject {
     @Published var url = ""
     @Published var parent = ""
     @Published private(set) var working = false
+    @Published private(set) var progress = ""
     @Published private(set) var error: String?
 
     init(model: AppModel, serverId: String, ticket: String?) {
@@ -51,6 +52,12 @@ final class NewChatProjectModel: ObservableObject {
 
         do {
             let client = try model.client(for: serverId, ticket: ticket)
+
+            model.onCloneProgress = { [weak self] in self?.progress = client.cloneProgress() }
+            defer {
+                model.onCloneProgress = nil
+                progress = ""
+            }
 
             return kind == .folder
                 ? try await client.createProject(name: name)

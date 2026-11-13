@@ -22,4 +22,9 @@ impl MarkhorClient {
         self.run(async move { session.clone_project(url, name, parent).await })
             .await
     }
+
+    /* git's latest phase of the running clone; empty if none */
+    pub fn clone_progress(&self) -> String {
+        self.session.clone_progress()
+    }
 }

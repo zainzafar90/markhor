@@ -3,6 +3,7 @@ pub enum ChangeScope {
     Inbox,
     Connection,
     Usage,
+    Clone,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
