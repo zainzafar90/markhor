@@ -17,7 +17,8 @@ use crate::http::query_number::empty_as_none;
 use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
 use crate::project::browse::{BrowseQuery, browse_folder};
-use crate::project::create::{ProjectContext, clone_project, create_project, open_project};
+use crate::project::clone::clone_project;
+use crate::project::create::{ProjectContext, create_project, open_project};
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
 use crate::project::update::update_project;
@@ -43,6 +44,7 @@ fn context(app: &App) -> ProjectContext<'_> {
         store: &app.store,
         roots: &app.roots,
         adapters: &app.submit.adapters,
+        clones: &app.clones,
     }
 }
 

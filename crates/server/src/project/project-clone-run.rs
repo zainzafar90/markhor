@@ -4,7 +4,7 @@ use std::process::Stdio;
 use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::ids::ProjectId;
 use tokio::io::{AsyncRead, AsyncReadExt};
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 
 use crate::git::command::{CLONE_STEP, Tool, ToolError, command, kill_group, spawn_in};
 use crate::git::redact::redact;
@@ -118,6 +118,15 @@ pub async fn clone_with_progress(
     run_clone(store, project_id, dir, command(Tool::Git, dir, args)).await
 }
 
+/* drop kills ssh and git helpers too */
+struct GroupChild(Child);
+
+impl Drop for GroupChild {
+    fn drop(&mut self) {
+        kill_group(self.0.id());
+    }
+}
+
 async fn run_clone(
     store: &Store,
     project_id: ProjectId,
@@ -127,15 +136,16 @@ async fn run_clone(
     /* unread stdout pipe stalls git */
     git.stdout(Stdio::null());
 
-    let mut child = spawn_in(Tool::Git, dir, git)?;
-    let group = child.id();
+    let mut child = GroupChild(spawn_in(Tool::Git, dir, git)?);
     let stderr = child
+        .0
         .stderr
         .take()
         .ok_or_else(|| ToolError::Failed("git clone: no stderr pipe".to_owned()))?;
     let work = async {
         let kept = follow(stderr, store, project_id).await?;
         let status = child
+            .0
             .wait()
             .await
             .map_err(|error| ToolError::Failed(format!("git clone: {error}")))?;
@@ -151,11 +161,7 @@ async fn run_clone(
 
     match tokio::time::timeout(CLONE_STEP, work).await {
         Ok(result) => result,
-        Err(_) => {
-            kill_group(group);
-
-            Err(ToolError::Timeout("git clone".to_owned()))
-        }
+        Err(_) => Err(ToolError::Timeout("git clone".to_owned())),
     }
 }
 

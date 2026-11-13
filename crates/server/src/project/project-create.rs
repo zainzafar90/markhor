@@ -2,17 +2,14 @@ use std::path::{Path, PathBuf};
 
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ProjectId;
-use markhor_contract::project::{
-    CloneProject, CreateProject, OpenProject, ProjectFacts, ProjectReply,
-};
+use markhor_contract::project::{CreateProject, OpenProject, ProjectFacts, ProjectReply};
 use markhor_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;
-use crate::project::clone_run::clone_with_progress;
-use crate::project::clone_turn::clone_turn;
-use crate::project::input::{chosen_harness, clone_url, display_name, folder_name, name_from_url};
+use crate::project::clone_slots::CloneSlots;
+use crate::project::input::{chosen_harness, display_name, folder_name};
 use crate::project::paths::{WorkspaceRoots, path_text};
 use crate::project::record::{earlier_reply, record_new};
 use crate::store::handle::Store;
@@ -21,6 +18,7 @@ pub struct ProjectContext<'a> {
     pub store: &'a Store,
     pub roots: &'a WorkspaceRoots,
     pub adapters: &'a Adapters,
+    pub clones: &'a CloneSlots,
 }
 
 /* git init plus an empty first commit */
@@ -59,64 +57,6 @@ pub async fn create_project(
     record_new(ctx.store, facts).await
 }
 
-/* no row unless the clone finished */
-pub async fn clone_project(
-    ctx: &ProjectContext<'_>,
-    body: CloneProject,
-) -> Result<ProjectReply, OpError> {
-    clone_url(&body.url)?;
-
-    let name = match &body.name {
-        Some(name) => folder_name(name)?,
-        None => name_from_url(&body.url)?,
-    };
-    let harness = chosen_harness(ctx.adapters, body.default_harness)?;
-    let parent = clone_parent(ctx, body.parent_path.as_deref())?;
-    let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
-
-    let turn = clone_turn(&path).await;
-    let store = ctx.store.clone();
-    /* a dropped request must not kill git */
-    let run = tokio::spawn(async move {
-        let _turn = turn;
-
-        clone_once(&store, facts, &path, &body.url).await
-    });
-
-    run.await
-        .map_err(|error| OpError::Persistence(format!("clone task: {error}")))?
-}
-
-async fn clone_once(
-    store: &Store,
-    facts: ProjectFacts,
-    path: &Path,
-    url: &str,
-) -> Result<ProjectReply, OpError> {
-    if let Some(reply) = earlier_reply(store, facts.clone()).await? {
-        return Ok(reply);
-    }
-
-    make_folder(path)?;
-
-    let target = path_text(path)?;
-    let cloned = clone_with_progress(
-        store,
-        facts.project_id,
-        path,
-        &["clone", "--progress", "--", url, &target],
-    )
-    .await;
-
-    if let Err(error) = cloned {
-        discard(path);
-
-        return Err(error.into());
-    }
-
-    record_new(store, facts).await
-}
-
 /* an existing folder under home; git optional */
 pub async fn open_project(
     ctx: &ProjectContext<'_>,
@@ -140,15 +80,7 @@ pub async fn open_project(
     record_new(ctx.store, facts).await
 }
 
-/* same rules as opening a folder */
-fn clone_parent(ctx: &ProjectContext<'_>, parent: Option<&str>) -> Result<PathBuf, OpError> {
-    match parent {
-        Some(text) => ctx.roots.folder(text),
-        None => ctx.roots.ensure_projects_root(),
-    }
-}
-
-fn new_folder_facts(
+pub fn new_folder_facts(
     parent: &Path,
     project_id: ProjectId,
     name: &str,
@@ -169,7 +101,7 @@ fn new_folder_facts(
 }
 
 /* atomic: whoever creates it owns it */
-fn make_folder(path: &Path) -> Result<(), OpError> {
+pub fn make_folder(path: &Path) -> Result<(), OpError> {
     std::fs::create_dir(path).map_err(|error| {
         if error.kind() == std::io::ErrorKind::AlreadyExists {
             return OpError::rejected(
@@ -183,7 +115,7 @@ fn make_folder(path: &Path) -> Result<(), OpError> {
 }
 
 /* only folders this request created */
-fn discard(path: &Path) {
+pub fn discard(path: &Path) {
     if let Err(error) = std::fs::remove_dir_all(path) {
         tracing::warn!(path = %path.display(), %error, "could not remove a half-made project folder");
     }

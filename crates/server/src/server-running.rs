@@ -3,6 +3,7 @@ use std::time::Duration;
 use tokio::task::JoinHandle;
 
 use crate::agent_cli::state::AgentCli;
+use crate::project::clone_slots::CloneSlots;
 use crate::scripts::runner::ScriptRunner;
 use crate::server_drains::Drains;
 use crate::server_start::RunningServer;
@@ -15,6 +16,7 @@ const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
 const SCRIPT_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 const TERMINAL_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
+const CLONE_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const UPDATE_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
 
 /* every task shutdown waits for or stops */
@@ -30,13 +32,19 @@ pub struct ServerTasks {
     pub reaper: JoinHandle<()>,
     pub warm: Arc<WarmChats>,
     pub agent_cli: Arc<AgentCli>,
+    pub clones: CloneSlots,
 }
 
 pub fn shutdown_drains(tasks: ServerTasks) -> Drains {
     let (scripts, terminals, warm) = (tasks.scripts, tasks.terminals, tasks.warm);
-    let agent_cli = tasks.agent_cli;
+    let (agent_cli, clones) = (tasks.agent_cli, tasks.clones);
 
     Drains::default()
+        .drain(
+            "clones; their folders are removed",
+            CLONE_DRAIN_TIMEOUT,
+            async move { clones.stop().await },
+        )
         .drain_task("http connections", HTTP_DRAIN_TIMEOUT, tasks.serve)
         .drain_task(
             "agent tool connections",

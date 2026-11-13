@@ -71,12 +71,12 @@ pub fn start_previews(
     local_only: bool,
     bind: std::net::SocketAddr,
     data_dir: &std::path::Path,
-    shutdown: watch::Receiver<bool>,
+    shutdown: &watch::Receiver<bool>,
 ) -> crate::preview::registry::Previews {
     crate::preview::registry::Previews::new(
         local_only.then_some(bind.ip()),
         data_dir.to_path_buf(),
         crate::preview::slot::Limits::default(),
-        shutdown,
+        shutdown.clone(),
     )
 }
