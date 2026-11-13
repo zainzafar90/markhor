@@ -25,6 +25,7 @@ final class AppModel: ObservableObject {
     private var network: NetworkWatch?
     var onPairingChange: (() -> Void)?
     var onServerLost: ((String) -> Void)?
+    var onCloneProgress: (owner: UUID, run: () -> Void)?
 
     init(options: LaunchOptions) throws {
         let listener = CoreListener()
@@ -59,6 +60,8 @@ final class AppModel: ObservableObject {
             }
         case .usage:
             usage = fleet.usageIsland()
+        case .clone:
+            onCloneProgress?.run()
         }
     }
 

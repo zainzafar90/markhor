@@ -70,6 +70,8 @@ const STATUS: Record<ErrorCode, number> = {
   hub_only: 403,
   owner_only: 403,
   last_owner: 409,
+  clone_cancelled: 409,
+  clone_auth_needed: 422,
 };
 
 export function rejection(

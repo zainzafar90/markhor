@@ -18,6 +18,7 @@ use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
 use crate::project::browse::{BrowseQuery, browse_folder};
 use crate::project::clone::clone_project;
+use crate::project::clone_claim::cancel_clone;
 use crate::project::create::{ProjectContext, create_project, open_project};
 use crate::project::list::{ProjectQuery, list_projects};
 use crate::project::remove::remove_project;
@@ -114,6 +115,19 @@ pub async fn post_project_clone(
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
     reply(&app, "clone", clone_project(&context(&app), body).await)
+}
+
+/* 204 whether or not a clone ran */
+pub async fn post_project_clone_cancel(
+    State(app): State<Arc<App>>,
+    Path(project_id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    let project_id = ProjectId(parse_id(app.environment_id(), &project_id)?);
+
+    cancel_clone(project_id).await;
+    tracing::info!(%project_id, "project clone cancel");
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn post_project_update(

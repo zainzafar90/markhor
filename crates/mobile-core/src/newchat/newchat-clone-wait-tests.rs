@@ -83,3 +83,73 @@ async fn a_refused_clone_is_not_sent_again() {
     assert!(matches!(failed, Err(CoreError::Rejected { .. })));
     assert_eq!(sent_ids(&rig).len(), 1);
 }
+
+#[tokio::test(start_paused = true)]
+async fn an_older_clone_finishing_keeps_the_newer_clone_cancellable() {
+    let first: std::sync::Mutex<Option<(String, usize)>> = std::sync::Mutex::default();
+    let rig = rig(move |request, _| {
+        if request.path.ends_with("/clone-cancel") {
+            return Ok(Reply {
+                status: 204,
+                body: String::new(),
+                retry_after_ms: None,
+            });
+        }
+
+        let sent: serde_json::Value =
+            serde_json::from_str(request.body.as_deref().unwrap()).unwrap();
+        let id = sent["project_id"].as_str().unwrap().to_owned();
+        let mut first = first.lock().unwrap();
+        let (older, tries) = first.get_or_insert((id.clone(), 0));
+
+        if *older != id {
+            return down();
+        }
+
+        *tries += 1;
+
+        if *tries == 1 {
+            down()
+        } else {
+            project_reply(request)
+        }
+    });
+    let start = |url: &str| {
+        let session = rig.session.clone();
+        let url = url.to_owned();
+
+        tokio::spawn(async move {
+            session
+                .clone_project(url, String::new(), String::new())
+                .await
+        })
+    };
+    let older = start(URL);
+
+    while sent_ids(&rig).is_empty() {
+        tokio::task::yield_now().await;
+    }
+
+    let newer = start("https://h/o/other.git");
+
+    while sent_ids(&rig).len() < 2 {
+        tokio::task::yield_now().await;
+    }
+
+    assert!(older.await.unwrap().is_ok());
+
+    rig.session.cancel_clone().await.unwrap();
+
+    let newer_id = sent_ids(&rig)[1].clone();
+    let cancels: Vec<_> = rig
+        .seen
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|request| request.path.ends_with("/clone-cancel"))
+        .map(|request| request.path.clone())
+        .collect();
+
+    assert_eq!(cancels, [format!("/v1/projects/{newer_id}/clone-cancel")]);
+    assert!(matches!(newer.await.unwrap(), Err(CoreError::Cancelled)));
+}

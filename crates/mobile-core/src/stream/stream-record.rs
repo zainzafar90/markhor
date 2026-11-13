@@ -1,3 +1,4 @@
+use markhor_contract::clone_progress::{CLONE_PROGRESS_EVENT, CloneProgress};
 use markhor_contract::event::EventEnvelope;
 use markhor_contract::ids::EnvironmentId;
 
@@ -45,6 +46,14 @@ pub fn handle_record(
         events.on_resync(Resync::ServerAsked);
 
         return Step::Stop;
+    }
+
+    if event == CLONE_PROGRESS_EVENT {
+        if let Ok(progress) = serde_json::from_str::<CloneProgress>(&data) {
+            events.on_clone_progress(progress);
+        }
+
+        return Step::Continue;
     }
 
     match serde_json::from_str::<EventEnvelope>(&data) {

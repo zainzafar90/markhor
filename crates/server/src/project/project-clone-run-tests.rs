@@ -132,3 +132,21 @@ async fn a_chatty_stdout_does_not_stall_the_clone() {
 
     assert!(matches!(done, Ok(Ok(()))), "{done:?}");
 }
+
+#[test]
+fn clone_ssh_never_waits_for_a_prompt() {
+    let built = clone_command(std::path::Path::new("."), &["clone"]);
+    let env: Vec<_> = built.as_std().get_envs().collect();
+    let pair = |name: &'static str, value: &'static str| {
+        (
+            std::ffi::OsStr::new(name),
+            Some(std::ffi::OsStr::new(value)),
+        )
+    };
+
+    assert!(env.contains(&pair("GIT_TERMINAL_PROMPT", "0")));
+
+    if std::env::var_os("GIT_SSH_COMMAND").is_none() && std::env::var_os("GIT_SSH").is_none() {
+        assert!(env.contains(&pair("GIT_SSH_COMMAND", "ssh -o BatchMode=yes")));
+    }
+}

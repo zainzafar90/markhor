@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
 
@@ -128,6 +129,10 @@ impl StreamEvents for LiveEvents {
 
     fn on_event(&self, envelope: EventEnvelope) {
         self.0.apply_event(self.1, envelope);
+    }
+
+    fn on_clone_progress(&self, progress: CloneProgress) {
+        self.0.apply_clone_progress(progress);
     }
 
     fn on_unknown_event(&self) {

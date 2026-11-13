@@ -70,6 +70,7 @@ fn accept_names_the_wire_parameters() {
     assert!(
         ACCEPT_JSON.contains("markhor-worktrees=1")
             && ACCEPT_STREAM.contains("markhor-worktrees=1")
+            && ACCEPT_STREAM.contains("markhor-clone-progress=1")
     );
     assert!(ACCEPT_JSON.contains("markhor-summary=1"));
 }

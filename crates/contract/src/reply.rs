@@ -88,6 +88,8 @@ pub enum ErrorCode {
     LastOwner,
     /* over the cap, not the wrong type */
     FileTooLarge,
+    CloneCancelled,
+    CloneAuthNeeded,
 }
 
 impl ErrorCode {
@@ -132,7 +134,8 @@ impl ErrorCode {
             | Self::AccountExists
             | Self::ChatMoving
             | Self::TransferIdConflict
-            | Self::LastOwner => 409,
+            | Self::LastOwner
+            | Self::CloneCancelled => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
@@ -141,7 +144,8 @@ impl ErrorCode {
             | Self::GitIdentityMissing
             | Self::HandoffTooLong
             | Self::FileTooLarge
-            | Self::MoveRefused => 422,
+            | Self::MoveRefused
+            | Self::CloneAuthNeeded => 422,
             Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,

@@ -22,7 +22,7 @@ pub fn replay_project(conn: &Connection, envelope: EventEnvelope) -> Result<(), 
     let at = envelope.at;
 
     match envelope.event {
-        Event::ProjectCreated(facts) => insert_project(conn, &facts, &at),
+        Event::ProjectCreated(created) => insert_project(conn, &created, &at),
         Event::ProjectUpdated(facts) => update_project(conn, &facts),
         Event::ProjectRemoved { project_id } => {
             conn.execute(

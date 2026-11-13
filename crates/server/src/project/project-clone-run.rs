@@ -115,7 +115,18 @@ pub async fn clone_with_progress(
     dir: &Path,
     args: &[&str],
 ) -> Result<(), ToolError> {
-    run_clone(store, project_id, dir, command(Tool::Git, dir, args)).await
+    run_clone(store, project_id, dir, clone_command(dir, args)).await
+}
+
+/* a user's own ssh command wins */
+fn clone_command(dir: &Path, args: &[&str]) -> Command {
+    let mut git = command(Tool::Git, dir, args);
+
+    if std::env::var_os("GIT_SSH_COMMAND").is_none() && std::env::var_os("GIT_SSH").is_none() {
+        git.env("GIT_SSH_COMMAND", "ssh -o BatchMode=yes");
+    }
+
+    git
 }
 
 /* drop kills ssh and git helpers too */

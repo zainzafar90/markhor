@@ -170,3 +170,26 @@ async fn a_stalled_open_times_out_and_the_next_attempt_goes_ahead() {
     assert_eq!(rig.requests.len(), 2);
     assert_eq!(rig.requests[1], ("3".into(), None));
 }
+
+#[tokio::test(start_paused = true)]
+async fn clone_frames_reach_the_listener_and_never_break_the_stream() {
+    let id = "01920000-0000-7000-8000-0000000000a1";
+    let frame = format!(
+        "event: project.clone_progress\ndata: {{\"project_id\":\"{id}\",\"phase\":\"Receiving objects\",\"percent\":42}}\n\n"
+    );
+    let bad = "event: project.clone_progress\ndata: nope\n\n".to_owned();
+    let (end, _, seen) = drive(
+        vec![
+            Script::Body(vec![frame, bad, record(7, REASONING)], false),
+            Script::Unauthorized,
+        ],
+        4,
+    )
+    .await;
+
+    assert_eq!(end, StreamEnd::Unauthorized);
+    assert_eq!(seen.clones.lock().unwrap().len(), 1);
+    assert_eq!(seen.clones.lock().unwrap()[0].percent, Some(42));
+    assert_eq!(*seen.seqs.lock().unwrap(), [7]);
+    assert!(seen.resyncs.lock().unwrap().is_empty());
+}

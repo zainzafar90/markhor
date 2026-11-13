@@ -14,7 +14,7 @@ use crate::handoff::{AgentSwitched, Handoff};
 use crate::harness::Harness;
 use crate::ids::{AccountId, ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
 use crate::mcp_server_state::McpServerState;
-use crate::project::ProjectFacts;
+use crate::project::{ProjectCreated, ProjectFacts};
 use crate::pull_request_facts::PrUpdated;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::queue_edit::QueueMove;
@@ -181,7 +181,7 @@ pub enum Event {
     #[serde(rename = "run.todos")]
     RunTodos(TodoSnapshot),
     #[serde(rename = "project.created")]
-    ProjectCreated(ProjectFacts),
+    ProjectCreated(ProjectCreated),
     #[serde(rename = "project.updated")]
     ProjectUpdated(ProjectFacts),
     #[serde(rename = "project.removed")]

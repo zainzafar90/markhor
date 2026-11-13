@@ -49,12 +49,21 @@ async fn the_same_id_with_another_url_or_folder_conflicts_at_once() {
 
     drop(first);
 
-    let later = claim_clone(id, key("https://example.com/b/site.git", "site")).await;
+    assert!(!claims().contains_key(&id), "an idle claim stays in memory");
+}
 
-    assert!(
-        matches!(later, Err(ref error) if error.code() == ErrorCode::ProjectIdConflict),
-        "a finished claim still binds its id"
-    );
+#[tokio::test]
+async fn a_waiter_that_gives_up_leaves_no_claim_behind() {
+    let id = ProjectId::new_v7();
+    let first = claim_clone(id, key(URL, "site")).await.unwrap();
+    let gave_up =
+        tokio::time::timeout(Duration::from_millis(50), claim_clone(id, key(URL, "site"))).await;
+
+    assert!(gave_up.is_err());
+
+    drop(first);
+
+    assert!(!claims().contains_key(&id), "a waiter's claim leaked");
 }
 
 #[tokio::test]
@@ -69,4 +78,32 @@ async fn other_ids_do_not_wait() {
     .await;
 
     assert!(matches!(other, Ok(Ok(_))));
+}
+
+#[tokio::test]
+async fn cancel_ends_waiters_and_returns_once_the_holder_leaves() {
+    let id = ProjectId::new_v7();
+    let mut first = claim_clone(id, key(URL, "site")).await.unwrap();
+    let waiter = tokio::spawn(claim_clone(id, key(URL, "site")));
+    let cancel = tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        cancel_clone(id).await;
+    });
+    let ended = tokio::time::timeout(Duration::from_secs(5), first.cancelled()).await;
+
+    assert!(matches!(ended, Ok(ref error) if error.code() == ErrorCode::CloneCancelled));
+
+    let waited = tokio::time::timeout(Duration::from_secs(5), waiter).await;
+
+    assert!(
+        matches!(waited, Ok(Ok(Err(ref error))) if error.code() == ErrorCode::CloneCancelled),
+        "{waited:?}"
+    );
+    assert!(!cancel.is_finished(), "cancel returned before cleanup");
+
+    drop(first);
+    tokio::time::timeout(Duration::from_secs(5), cancel)
+        .await
+        .unwrap()
+        .unwrap();
 }

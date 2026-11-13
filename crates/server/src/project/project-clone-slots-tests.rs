@@ -20,25 +20,21 @@ async fn admits_a_few_clones_then_refuses_until_one_ends() {
     assert!(slots.admit().is_ok(), "a freed slot is reused");
 }
 
-struct Cleanup(Arc<std::sync::atomic::AtomicBool>);
-
-impl Drop for Cleanup {
-    fn drop(&mut self) {
-        self.0.store(true, std::sync::atomic::Ordering::SeqCst);
-    }
-}
-
 #[tokio::test]
 async fn stop_cancels_running_clones_waits_for_cleanup_and_refuses_new_ones() {
     let slots = CloneSlots::default();
     let cleaned = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let guard = Cleanup(cleaned.clone());
-    let slot = slots.admit().unwrap();
-    let running = tokio::spawn(slot.run(async move {
-        let _guard = guard;
+    let marked = cleaned.clone();
+    let mut slot = slots.admit().unwrap();
+    let running = tokio::spawn(async move {
+        let stopped = slot.stopped().await;
 
-        std::future::pending::<Result<(), OpError>>().await
-    }));
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        marked.store(true, std::sync::atomic::Ordering::SeqCst);
+        drop(slot);
+
+        Err::<(), OpError>(stopped)
+    });
 
     tokio::time::timeout(Duration::from_secs(5), slots.stop())
         .await

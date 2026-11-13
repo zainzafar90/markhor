@@ -39,6 +39,11 @@ export function useProjectSubmit(
           setProjectId(uuidV7());
         }
 
+        if (result.kind === "rejected" && result.error.error === "clone_cancelled") {
+          setState({ kind: "idle" });
+          return;
+        }
+
         setState({
           kind: "failed",
           message: workspaceErrorCopy(result, { envLabel: session.environment.label }),

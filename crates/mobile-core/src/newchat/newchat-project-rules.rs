@@ -46,6 +46,16 @@ fn scp_form(text: &str) -> bool {
     plain(user) && plain(host) && !path.is_empty() && !path.starts_with('-')
 }
 
+/* github shorthand: owner/repo */
+fn owner_repo_form(text: &str) -> bool {
+    let Some((owner, repo)) = text.split_once('/') else {
+        return false;
+    };
+    let named = |part: &str| plain(part) && !matches!(part, "." | "..");
+
+    named(owner) && named(repo)
+}
+
 fn url_form(text: &str) -> bool {
     match text
         .strip_prefix("https://")
@@ -55,7 +65,7 @@ fn url_form(text: &str) -> bool {
             rest.split_once('/'),
             Some((host, path)) if !host.is_empty() && !path.is_empty()
         ),
-        None => scp_form(text),
+        None => scp_form(text) || owner_repo_form(text),
     }
 }
 
@@ -67,7 +77,7 @@ pub fn clone_url(text: &str) -> Result<String, CoreError> {
 
     if text.is_empty() || unsafe_text || !url_form(text) {
         return Err(CoreError::invalid(
-            "use an https://, ssh:// or user@host:path address",
+            "use owner/repo, or an https://, ssh:// or user@host:path address",
         ));
     }
 

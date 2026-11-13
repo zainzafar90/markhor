@@ -22,6 +22,7 @@ export function mockWorkspaceApi(journal: MockJournal, read: Run, write: Run): W
     createProject: (body) => write(() => createMockProject(journal, body)),
     openProject: (body) => write(() => openMockProject(journal, body)),
     cloneProject: (body) => write(() => cloneMockProject(journal, body)),
+    cancelClone: () => write(() => ok(204, null)),
     updateProject: (projectId, body) => write(() => updateMockProject(journal, projectId, body)),
     removeProject: (projectId) => write(() => removeMockProject(journal, projectId)),
     browse: ({ path, q, cursor }) =>

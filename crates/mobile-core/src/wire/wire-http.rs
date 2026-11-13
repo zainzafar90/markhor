@@ -20,7 +20,7 @@ pub fn timeout_for(path: &str) -> Duration {
     REQUEST_TIMEOUT
 }
 const ACCEPT_JSON: &str = "application/json; markhor-worktrees=1; markhor-summary=1";
-const ACCEPT_STREAM: &str = "text/event-stream; markhor-worktrees=1";
+const ACCEPT_STREAM: &str = "text/event-stream; markhor-worktrees=1; markhor-clone-progress=1";
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 
 pub struct HttpTransport {

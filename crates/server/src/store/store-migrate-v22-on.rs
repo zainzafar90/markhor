@@ -13,6 +13,7 @@ use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_missing_column, ad
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_clone_url::{V_CLONE_URL, add_clone_url};
 use crate::store::schema_create_fetch::V_CREATE_FETCH;
 use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_find_hidden::{V_FIND_HIDDEN, add_find_hidden};
@@ -137,4 +138,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_CHAT_ORDER, |conn, _| add_chat_order(conn)),
     (V_AGENT_LIMITS, |conn, _| add_agent_limits(conn)),
     (V_FIND_HIDDEN, |conn, _| add_find_hidden(conn)),
+    (V_CLONE_URL, |conn, _| add_clone_url(conn)),
 ];

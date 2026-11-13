@@ -5,6 +5,7 @@ import type { EnvironmentInfo } from "../contract/workspace/environment-info-con
 const FOLDER_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const CONTROL_CHARS = /\p{Cc}/u;
 const SCP_URL = /^[^\s@/]+@[^\s:/]+:\S+$/;
+const GITHUB_SHORTHAND = /^[A-Za-z0-9_][A-Za-z0-9._-]*\/[A-Za-z0-9_][A-Za-z0-9._-]*$/;
 
 export const MAX_REFERENCES = 20;
 export const MAX_HINT_CHARS = 200;
@@ -38,11 +39,16 @@ export function cloneUrlProblem(url: string): string | null {
     return "That URL isn't allowed.";
   }
 
-  if (url.startsWith("https://") || url.startsWith("ssh://") || SCP_URL.test(url)) {
+  if (
+    url.startsWith("https://") ||
+    url.startsWith("ssh://") ||
+    SCP_URL.test(url) ||
+    GITHUB_SHORTHAND.test(url)
+  ) {
     return null;
   }
 
-  return "Use an https://, ssh:// or user@host:path URL.";
+  return "Use an https://, ssh:// or user@host:path URL, or GitHub owner/repo.";
 }
 
 /* last URL segment without .git */

@@ -14,6 +14,8 @@ type FormProps = {
   projectId: string;
   onCreate(name: string, harness: Harness | null): void;
   onClone(url: string, name: string | null, parent: string | null): void;
+  cancelError: string | null;
+  onCancelClone(): void;
 };
 
 function Problem(props: { state: SubmitState; local: string | null }): ReactElement | null {
@@ -104,11 +106,12 @@ export function CloneProjectForm(props: FormProps): ReactElement {
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="git@github.com:you/repo.git"
+          placeholder="owner/repo or git@github.com:you/repo.git"
           onChange={(event) => setUrl(event.target.value)}
         />
         <p className="form-hint">
-          Clones with this machine's own git login; Markhor stores no credentials.
+          Takes a git URL or GitHub owner/repo. Clones with this machine's own git login; Markhor
+          stores no credentials.
         </p>
       </div>
       <div className="form-field">
@@ -123,9 +126,14 @@ export function CloneProjectForm(props: FormProps): ReactElement {
         />
       </div>
       <CloneParentField session={props.session} value={parent} onChange={setParent} />
-      <Problem state={props.state} local={problem} />
+      <Problem state={props.state} local={problem ?? props.cancelError} />
       <CloneProgressRow projectId={props.projectId} busy={props.state.kind === "busy"} />
       <div className="modal-actions">
+        {props.state.kind === "busy" && (
+          <button type="button" className="button" onClick={props.onCancelClone}>
+            Cancel
+          </button>
+        )}
         <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>
           {props.state.kind === "busy" ? "Cloning… this can take a while" : "Clone"}
         </button>

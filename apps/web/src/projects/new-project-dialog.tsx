@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from "react";
+import { useId, useRef, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
@@ -7,6 +7,7 @@ import { machineSelectChoices } from "../environments/machine-select-choices.tsx
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { Segmented } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";
+import { cancelProblem } from "./clone/clone-cancel.ts";
 import { FolderBrowser } from "./folder-browser.tsx";
 import { CloneProjectForm, CreateProjectForm } from "./project-forms.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
@@ -21,6 +22,8 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
   const [tab, setTab] = useState<Tab>(props.tab);
   const { session } = props;
   const { state, projectId: pendingId, submit } = useProjectSubmit(session, props.onClose);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const attempt = useRef(0);
   const tabs: Tab[] = ["create", "open", "clone"];
   const forms = {
     session,
@@ -30,7 +33,9 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
       submit((projectId) =>
         session.api.createProject({ project_id: projectId, name, default_harness: harness }),
       ),
-    onClone: (url: string, name: string | null, parent: string | null) =>
+    onClone: (url: string, name: string | null, parent: string | null) => {
+      attempt.current += 1;
+      setCancelError(null);
       submit((projectId) =>
         session.api.cloneProject({
           project_id: projectId,
@@ -39,7 +44,19 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
           default_harness: null,
           parent_path: parent,
         }),
-      ),
+      );
+    },
+    cancelError: state.kind === "busy" ? cancelError : null,
+    onCancelClone: () => {
+      const mine = attempt.current;
+
+      setCancelError(null);
+      void session.api.cancelClone(pendingId).then((result) => {
+        if (mine === attempt.current) {
+          setCancelError(cancelProblem(result, session.environment.label));
+        }
+      });
+    },
   };
 
   return (

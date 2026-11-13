@@ -68,6 +68,8 @@ const ERROR_CODES = [
   "owner_only",
   "last_owner",
   "file_too_large",
+  "clone_cancelled",
+  "clone_auth_needed",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

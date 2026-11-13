@@ -1,4 +1,3 @@
-use std::future::Future;
 use std::sync::Arc;
 
 use markhor_contract::reply::ErrorCode;
@@ -8,7 +7,7 @@ use crate::op_error::OpError;
 
 const MAX_CLONES: u32 = 3;
 
-/* caps clones; shutdown stops and waits for them */
+/* caps clones; shutdown waits for cleanup */
 #[derive(Clone)]
 pub struct CloneSlots {
     slots: Arc<Semaphore>,
@@ -42,17 +41,21 @@ impl CloneSlots {
             return Err(stopping());
         }
 
-        match self.slots.clone().try_acquire_owned() {
-            Ok(permit) => Ok(CloneSlot {
-                _permit: permit,
-                stop,
-            }),
-            Err(TryAcquireError::Closed) => Err(stopping()),
-            Err(TryAcquireError::NoPermits) => Err(OpError::rejected(
-                ErrorCode::RateLimited,
-                "too many clones are running; try again shortly",
-            )),
-        }
+        let permit = match self.slots.clone().try_acquire_owned() {
+            Ok(permit) => permit,
+            Err(TryAcquireError::Closed) => return Err(stopping()),
+            Err(TryAcquireError::NoPermits) => {
+                return Err(OpError::rejected(
+                    ErrorCode::RateLimited,
+                    "too many clones are running; try again shortly",
+                ));
+            }
+        };
+
+        Ok(CloneSlot {
+            _permit: permit,
+            stop,
+        })
     }
 
     pub async fn stop(&self) {
@@ -67,16 +70,13 @@ impl CloneSlots {
 }
 
 impl CloneSlot {
-    /* the slot frees only after work's guards ran */
-    pub async fn run<T>(
-        mut self,
-        work: impl Future<Output = Result<T, OpError>>,
-    ) -> Result<T, OpError> {
-        tokio::select! {
-            biased;
-            _ = self.stop.wait_for(|stop| *stop) => Err(stopping()),
-            done = work => done,
+    /* the slot frees only when dropped */
+    pub async fn stopped(&mut self) -> OpError {
+        if self.stop.wait_for(|raised| *raised).await.is_err() {
+            std::future::pending::<()>().await;
         }
+
+        stopping()
     }
 }
 

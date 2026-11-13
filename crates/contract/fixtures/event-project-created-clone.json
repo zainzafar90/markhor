@@ -1,0 +1,18 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 31,
+  "conversation_id": null,
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-24T03:00:00Z",
+  "type": "project.created",
+  "data": {
+    "project_id": "01920000-0000-7000-8000-000000001002",
+    "name": "site",
+    "path": "/home/zain/projects/site",
+    "default_harness": "claude",
+    "references": [],
+    "clone_url": "https://github.com/zain/site.git"
+  }
+}

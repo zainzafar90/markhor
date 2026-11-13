@@ -22,4 +22,16 @@ impl MarkhorClient {
         self.run(async move { session.clone_project(url, name, parent).await })
             .await
     }
+
+    /* Err only when the server is unreachable */
+    pub async fn cancel_clone(&self) -> Result<(), CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.cancel_clone().await }).await
+    }
+
+    /* latest git phase; empty when idle */
+    pub fn clone_progress(&self) -> String {
+        self.session.clone_progress()
+    }
 }

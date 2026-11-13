@@ -74,6 +74,8 @@ export type WorkspaceCoreApi = {
   createProject(body: CreateProject): Promise<ApiResult<ProjectReply>>;
   openProject(body: OpenProject): Promise<ApiResult<ProjectReply>>;
   cloneProject(body: CloneProject): Promise<ApiResult<ProjectReply>>;
+  /* 204 whether or not a clone ran */
+  cancelClone(projectId: string): Promise<ApiResult<null>>;
   updateProject(projectId: string, body: UpdateProject): Promise<ApiResult<ProjectReply>>;
   removeProject(projectId: string): Promise<ApiResult<OkReply>>;
   browse(query: BrowseQuery): Promise<ApiResult<BrowsePage>>;
