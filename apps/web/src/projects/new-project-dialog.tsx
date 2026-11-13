@@ -7,6 +7,7 @@ import { machineSelectChoices } from "../environments/machine-select-choices.tsx
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { Segmented } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";
+import { cancelProblem } from "./clone/clone-cancel.ts";
 import { FolderBrowser } from "./folder-browser.tsx";
 import { CloneProjectForm, CreateProjectForm } from "./project-forms.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
@@ -21,6 +22,7 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
   const [tab, setTab] = useState<Tab>(props.tab);
   const { session } = props;
   const { state, projectId: pendingId, submit } = useProjectSubmit(session, props.onClose);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const tabs: Tab[] = ["create", "open", "clone"];
   const forms = {
     session,
@@ -40,7 +42,13 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
           parent_path: parent,
         }),
       ),
-    onCancelClone: () => void session.api.cancelClone(pendingId),
+    cancelError: state.kind === "busy" ? cancelError : null,
+    onCancelClone: () => {
+      setCancelError(null);
+      void session.api
+        .cancelClone(pendingId)
+        .then((result) => setCancelError(cancelProblem(result, session.environment.label)));
+    },
   };
 
   return (
