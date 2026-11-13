@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { isOnScreen, placeNear, scrollMovesAnchor } from "./placement.ts";
@@ -69,4 +71,35 @@ test("typeahead finds the next label by first letter", () => {
   assert.equal(typeaheadIndex("R", 2, labels), 0);
   assert.equal(typeaheadIndex("z", 0, labels), -1);
   assert.equal(typeaheadIndex("Enter", 0, labels), -1);
+});
+
+function rule(file: string, selector: string): string {
+  const css = readFileSync(join(import.meta.dirname, file), "utf8");
+  const start = css.indexOf(`${selector} {`);
+
+  assert.notEqual(start, -1, `${selector} rule exists`);
+  return css.slice(start, css.indexOf("}", start));
+}
+
+test("header menu rows wrap a long disabled reason inside the panel", () => {
+  const row = rule(
+    "../shell/pane-header-overflow.css",
+    ".header-action-list > .icon-button,\n.header-action-list > .tip-host > .icon-button",
+  );
+
+  assert.doesNotMatch(row, /white-space:\s*nowrap/);
+  assert.match(row, /min-height:\s*32px/);
+  assert.doesNotMatch(row, /[^-]height:\s*32px/);
+});
+
+test("header menu panel stays inside the viewport", () => {
+  const panel = rule("../shell/pane-header-overflow.css", ".header-action-list");
+
+  assert.match(panel, /max-width:\s*min\(\d+px,\s*\d+vw\)/);
+});
+
+test("shared menu panel never outgrows the viewport", () => {
+  const panel = rule("../styles/ui-menu.css", ".menu");
+
+  assert.match(panel, /max-width:\s*min\(\d+px,\s*calc\(100vw/);
 });
