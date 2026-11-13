@@ -97,3 +97,27 @@ async fn a_finished_clone_binds_its_id_to_the_url_without_any_claim() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_rebuilt_database_still_replays_a_same_url_clone_retry() {
+    let held = tempfile::tempdir().unwrap();
+    let dir = std::fs::canonicalize(held.path()).unwrap();
+    let db = dir.join(crate::store::open::DATABASE_FILE);
+    let store = Store::open(&db).await.unwrap();
+    let (_, facts) = new_folder_facts(&dir, ProjectId::new_v7(), "site", Harness::Claude).unwrap();
+    let url = Some("https://example.com/a/site.git".to_owned());
+
+    record_new(&store, facts.clone(), url.clone())
+        .await
+        .unwrap();
+    drop(store);
+    crate::rebuild::projections::rebuild_projections(&dir).unwrap();
+
+    let store = Store::open(&db).await.unwrap();
+    let replayed = earlier_reply(&store, facts, url).await;
+
+    assert!(
+        matches!(replayed, Ok(Some(ref reply)) if reply.replayed),
+        "{replayed:?}"
+    );
+}

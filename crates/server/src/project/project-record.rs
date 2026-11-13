@@ -1,5 +1,5 @@
 use markhor_contract::event::Event;
-use markhor_contract::project::{Project, ProjectFacts, ProjectReply};
+use markhor_contract::project::{Project, ProjectCreated, ProjectFacts, ProjectReply};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::{Connection, params};
 
@@ -35,15 +35,12 @@ pub async fn record_new(
             }
 
             let at = now(tx)?;
+            let created = ProjectCreated { facts, clone_url };
 
-            insert_project(tx, &facts, &at)?;
-            tx.execute(
-                "UPDATE projects SET clone_url = ?2 WHERE project_id = ?1",
-                params![facts.project_id.to_string(), clone_url],
-            )?;
-            append_project(tx, meta, &at, Event::ProjectCreated(facts.clone()))?;
+            insert_project(tx, &created, &at)?;
+            append_project(tx, meta, &at, Event::ProjectCreated(created.clone()))?;
 
-            Ok(project_reply(meta, false, hydrate_new(facts, at)))
+            Ok(project_reply(meta, false, hydrate_new(created.facts, at)))
         })
         .await
 }

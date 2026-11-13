@@ -1,6 +1,6 @@
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::ids::ProjectId;
-use markhor_contract::project::{Project, ProjectFacts, ReferenceDir};
+use markhor_contract::project::{Project, ProjectCreated, ProjectFacts, ReferenceDir};
 use markhor_contract::reply::ErrorCode;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
@@ -110,11 +110,16 @@ pub fn facts_of(project: &Project) -> ProjectFacts {
     }
 }
 
-pub fn insert_project(conn: &Connection, facts: &ProjectFacts, at: &str) -> Result<(), OpError> {
+pub fn insert_project(
+    conn: &Connection,
+    created: &ProjectCreated,
+    at: &str,
+) -> Result<(), OpError> {
+    let facts = &created.facts;
     let inserted = conn.execute(
         "INSERT INTO projects (project_id, name, path, default_harness, created_at, last_active_at,
-             default_acp_agent, default_account_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7)
+             default_acp_agent, default_account_id, clone_url)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7, ?8)
          ON CONFLICT DO NOTHING",
         params![
             facts.project_id.to_string(),
@@ -124,6 +129,7 @@ pub fn insert_project(conn: &Connection, facts: &ProjectFacts, at: &str) -> Resu
             at,
             facts.default_acp_agent.as_ref().map(AcpAgentId::as_str),
             facts.default_account_id.map(|id| id.to_string()),
+            created.clone_url,
         ],
     )?;
 
