@@ -21,6 +21,8 @@ pub mod newchat_clone_run;
 #[cfg(test)]
 #[path = "newchat-clone-run-tests.rs"]
 mod newchat_clone_run_tests;
+#[path = "newchat-clone-stop.rs"]
+mod newchat_clone_stop;
 #[cfg(test)]
 #[path = "newchat-clone-wait-tests.rs"]
 mod newchat_clone_wait_tests;

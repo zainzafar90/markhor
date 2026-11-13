@@ -1,32 +1,32 @@
-use std::future::Future;
 use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
 use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::ids::ProjectId;
 use markhor_contract::project::{CloneProject, ProjectReply};
-use tokio::sync::Notify;
+use tokio::sync::watch;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ChangeScope;
+use crate::newchat::newchat_clone_stop::retry_until_stopped;
 use crate::session::session_core::Session;
 use crate::session::session_pinned::Pinned;
 use crate::wire::wire_api_projects as api;
 use crate::wire::wire_result::{ApiResult, Failure};
-use crate::wire::wire_retry::{RetryOutcome, retry_idempotent};
+use crate::wire::wire_retry::RetryOutcome;
 
 const MAX_PHASE_CHARS: usize = 40;
 
 /* the one clone this phone is waiting on */
 #[derive(Default)]
 pub struct CloneRun {
-    active: Option<(ProjectId, Arc<Notify>)>,
+    active: Option<(ProjectId, Arc<watch::Sender<bool>>)>,
     progress: Option<CloneProgress>,
 }
 
 impl CloneRun {
-    pub fn begin(&mut self, id: ProjectId) -> Arc<Notify> {
-        let stop = Arc::new(Notify::new());
+    pub fn begin(&mut self, id: ProjectId) -> Arc<watch::Sender<bool>> {
+        let stop = Arc::new(watch::Sender::new(false));
 
         self.active = Some((id, Arc::clone(&stop)));
         self.progress = None;
@@ -34,7 +34,7 @@ impl CloneRun {
         stop
     }
 
-    pub fn stopper(&self) -> Option<(ProjectId, Arc<Notify>)> {
+    pub fn stopper(&self) -> Option<(ProjectId, Arc<watch::Sender<bool>>)> {
         self.active.clone()
     }
 
@@ -79,7 +79,7 @@ pub fn label_of(frame: &CloneProgress) -> String {
 }
 
 impl Session {
-    fn begin_clone(&self, id: ProjectId) -> Arc<Notify> {
+    fn begin_clone(&self, id: ProjectId) -> Arc<watch::Sender<bool>> {
         self.clone_run
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -100,11 +100,12 @@ impl Session {
         body: &CloneProject,
     ) -> Result<ProjectReply, CoreError> {
         let stop = self.begin_clone(body.project_id);
-        let retrying = retry_idempotent(
+        let sent = retry_until_stopped(
+            &stop,
             || api::clone_project(transport, body),
             |ms| tokio::time::sleep(Duration::from_millis(ms)),
-        );
-        let sent = until_stopped(&stop, retrying).await;
+        )
+        .await;
 
         self.end_clone(body.project_id);
 
@@ -126,7 +127,7 @@ impl Session {
             return Ok(());
         };
 
-        stop.notify_one();
+        stop.send_replace(true);
 
         let transport = self.transport()?;
         let result = api::cancel_clone(&transport, id).await;
@@ -161,14 +162,6 @@ fn retried<T>(outcome: RetryOutcome<T>) -> ApiResult<T> {
         RetryOutcome::Ok(value) => Ok(value),
         RetryOutcome::Unauthorized => Err(Failure::Unauthorized),
         RetryOutcome::Failed(failure) | RetryOutcome::Exhausted(failure) => Err(failure),
-    }
-}
-
-/* None when stopped first */
-pub(crate) async fn until_stopped<T>(stop: &Notify, work: impl Future<Output = T>) -> Option<T> {
-    tokio::select! {
-        done = work => Some(done),
-        () = stop.notified() => None,
     }
 }
 

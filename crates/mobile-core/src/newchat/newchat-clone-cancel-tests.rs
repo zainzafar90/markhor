@@ -1,11 +1,15 @@
-use std::future::pending;
-use std::time::Duration;
+use std::future::{pending, ready};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use markhor_contract::ids::ProjectId;
 
+use tokio::sync::watch;
+
 use crate::ffi::ffi_error::CoreError;
+use crate::newchat::newchat_clone_stop::{retry_until_stopped, until_stopped};
 use crate::newchat::newchat_kit::rig;
 use crate::wire::wire_request::{Method, Reply};
+use crate::wire::wire_result::Failure;
 
 const URL: &str = "https://h/o/r.git";
 
@@ -49,9 +53,7 @@ async fn cancel_stops_the_wait_and_tells_the_server_the_clone_id() {
 
     rig.session.cancel_clone().await.unwrap();
 
-    tokio::time::timeout(Duration::from_secs(1), stop.notified())
-        .await
-        .expect("the waiting clone is told to stop");
+    assert!(*stop.borrow(), "the waiting clone is told to stop");
 
     let seen = rig.seen.lock().unwrap();
     let posted = seen.last().unwrap();
@@ -70,16 +72,35 @@ async fn cancel_with_no_clone_sends_nothing() {
 }
 
 #[tokio::test]
-async fn a_stopped_wait_drops_its_request() {
-    let stop = tokio::sync::Notify::new();
+async fn a_raised_stop_wins_over_work_that_is_also_ready() {
+    let stop = watch::Sender::new(true);
 
-    stop.notify_one();
+    assert!(until_stopped(&stop, pending::<()>()).await.is_none());
 
-    assert!(
-        crate::newchat::newchat_clone_run::until_stopped(&stop, pending::<()>())
-            .await
-            .is_none()
-    );
+    for _ in 0..64 {
+        assert!(until_stopped(&stop, ready(())).await.is_none());
+    }
+}
+
+#[tokio::test]
+async fn a_stop_raised_during_backoff_sends_no_further_attempt() {
+    let stop = watch::Sender::new(false);
+    let sent = AtomicUsize::new(0);
+    let outcome = retry_until_stopped(
+        &stop,
+        || {
+            sent.fetch_add(1, Ordering::SeqCst);
+            ready(Err::<(), _>(Failure::unknown("down")))
+        },
+        |_| {
+            stop.send_replace(true);
+            ready(())
+        },
+    )
+    .await;
+
+    assert!(outcome.is_none());
+    assert_eq!(sent.load(Ordering::SeqCst), 1);
 }
 
 #[tokio::test]
