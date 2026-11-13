@@ -90,7 +90,7 @@ Every paired phone, browser or hub is a device. Commands use `~/.markhor`, the f
 | Shell in the browser (off by default) | `markhor device terminal <id> on` or `off` |
 | Mark the hub that drives chat moves | `markhor device hub <id> on` or `off` |
 | Let a device manage devices and make pairing links | `markhor device owner <id> on` or `off` |
-| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@markhor '~/.local/bin/markhor peer add mac http://<mac-ip>:7420'` |
+| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh <vps> '~/.local/bin/markhor peer add mac http://<mac-ip>:7420'` |
 
 `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart, and revoke any row
 you don't recognise. Settings has the same switches; only owner devices can change them.
@@ -105,10 +105,10 @@ you don't recognise. Settings has the same switches; only owner devices can chan
 <summary><b>Your Mac and a VPS together</b></summary>
 
 Each server keeps its own chats and its own device list, so pair every phone and browser with both: the Mac at
-`http://100.88.140.26:7420` and the VPS at `https://markhor.tailde7922.ts.net`. From the Mac:
+`http://<mac-tailscale-ip>:7420` and the VPS at `https://<vps>.<tailnet>.ts.net`. From the Mac:
 
 ```bash
-ssh zain@markhor '~/.local/bin/markhor pair --host markhor.tailde7922.ts.net:443 --name iphone-zain'
+ssh <vps> '~/.local/bin/markhor pair --host <vps>.<tailnet>.ts.net:443 --name my-phone'
 ```
 
 A link for one server is refused by the other with "That link is for another server". Chats on the Mac stop when it
@@ -239,7 +239,9 @@ The contract specs are [wave 1](docs/superpowers/specs/2026-10-24-markhor-contra
 1. Once, on a Mac: `brew install zig cargo-zigbuild`.
 2. Optionally tag the commit `vX.Y.Z`. The release is named after `git describe`, so an untagged build gets a name
    like `v0.1.0-724-g8ed72c6a`.
-3. From a clean checkout, run `scripts/release/release.sh --publish`.
+3. Put the signing settings in `~/.config/markhor/release.env` (`MARKHOR_UPDATE_KEY`, `MARKHOR_UPDATE_SIGNING_KEY`
+   as a path to the private key, `MARKHOR_DESKTOP_UPDATE_URL`, `MARKHOR_DESKTOP_UPDATE_KEY`).
+4. From a clean checkout, run `source ~/.config/markhor/release.env && scripts/release/release.sh --publish`.
 
 It builds a universal macOS server and menu bar app (ad-hoc signed) and static Linux servers for x86_64 and arm64,
 packs each with the web UI and its installer, and publishes them to
