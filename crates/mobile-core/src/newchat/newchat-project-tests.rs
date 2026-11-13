@@ -32,6 +32,8 @@ fn clone_urls_are_limited_to_safe_forms() {
         "https://github.com/zain/site.git",
         "ssh://git@github.com/zain/site",
         "git@github.com:zain/site.git",
+        "zain/site",
+        "zain/site.git",
     ] {
         assert!(clone_url(good).is_ok(), "{good}");
     }
@@ -46,9 +48,21 @@ fn clone_urls_are_limited_to_safe_forms() {
         "https://a/b c",
         "git@host:-oProxyCommand=x",
         "http://github.com/a/b",
+        "a/b/c",
+        "../x",
+        "a/..",
+        "-a/b",
     ] {
         assert!(clone_url(bad).is_err(), "{bad}");
     }
+}
+
+#[test]
+fn shorthand_names_the_folder_after_the_repo() {
+    let body = clone_body(ProjectId::new_v7(), "zain/site", "", "").unwrap();
+
+    assert_eq!(body.name.as_deref(), Some("site"));
+    assert_eq!(body.url, "zain/site");
 }
 
 #[test]
