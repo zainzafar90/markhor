@@ -39,7 +39,8 @@ Spec: `DOMAIN.md`, "Projects, workspaces and worktrees".
   a harness not enabled here is `unsupported`. `references` start empty.
 - **Open:** `path` must be a folder under home that no live project uses (`project_exists`). It need not be a git
   repo; worktree chats, diff and publish then fail with `not_a_git_repo`. `name` null means the folder's base name.
-- **Clone:** `url` must be `https://…`, `ssh://…` or `user@host:path`, never start with `-`, never `file:`. `name` null
+- **Clone:** `url` must be `https://…`, `ssh://…`, `user@host:path` or GitHub `owner/repo` (stored as
+  `https://github.com/owner/repo`), never start with `-`, never `file:`. `name` null
   means the URL's last segment without `.git`. Clones into `<projects root>/<name>` with the box's own git
   credentials. No row unless the clone finished.
 - **Update:** null fields stay unchanged; all null is `invalid`. `references` replaces the whole list (max 20; each

@@ -104,11 +104,12 @@ export function CloneProjectForm(props: FormProps): ReactElement {
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="git@github.com:you/repo.git"
+          placeholder="owner/repo or git@github.com:you/repo.git"
           onChange={(event) => setUrl(event.target.value)}
         />
         <p className="form-hint">
-          Clones with this machine's own git login; Markhor stores no credentials.
+          Takes a git URL or GitHub owner/repo. Clones with this machine's own git login; Markhor
+          stores no credentials.
         </p>
       </div>
       <div className="form-field">

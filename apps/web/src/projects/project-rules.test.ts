@@ -40,6 +40,16 @@ test("clone URLs: https, ssh and scp style only", () => {
   assert.equal(cloneFolderName("https://github.com/zain/notes/"), "notes");
 });
 
+test("clone URLs: GitHub owner/repo shorthand", () => {
+  assert.equal(cloneUrlProblem("zain/site"), null);
+  assert.equal(cloneUrlProblem("Z_1.a/my-repo.git"), null);
+  assert.equal(cloneFolderName("zain/site"), "site");
+
+  for (const bad of ["-x/y", "x/.y", "a/b/c", "../x", "a/", "/b"]) {
+    assert.notEqual(cloneUrlProblem(bad), null, bad);
+  }
+});
+
 test("hints stay on one line and under the cap", () => {
   assert.equal(hintProblem("cards live in src/components"), null);
   assert.notEqual(hintProblem("two\nlines"), null);

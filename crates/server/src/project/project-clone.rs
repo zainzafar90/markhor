@@ -17,23 +17,23 @@ pub async fn clone_project(
     ctx: &ProjectContext<'_>,
     body: CloneProject,
 ) -> Result<ProjectReply, OpError> {
-    clone_url(&body.url)?;
+    let url = clone_url(&body.url)?;
 
     let name = match &body.name {
         Some(name) => folder_name(name)?,
-        None => name_from_url(&body.url)?,
+        None => name_from_url(&url)?,
     };
     let harness = chosen_harness(ctx.adapters, body.default_harness)?;
     let parent = clone_parent(ctx, body.parent_path.as_deref())?;
     let (path, facts) = new_folder_facts(&parent, body.project_id, &name, harness)?;
 
     let key = CloneKey {
-        url: body.url.clone(),
+        url: url.clone(),
         path: path.clone(),
     };
     let turn = claim_clone(facts.project_id, key).await?;
 
-    if let Some(reply) = earlier_reply(ctx.store, facts.clone(), Some(body.url.clone())).await? {
+    if let Some(reply) = earlier_reply(ctx.store, facts.clone(), Some(url.clone())).await? {
         return Ok(reply);
     }
 
@@ -43,7 +43,7 @@ pub async fn clone_project(
     let run = tokio::spawn(async move {
         let _turn = turn;
 
-        clone_once(&store, facts, &path, &body.url, &mut slot).await
+        clone_once(&store, facts, &path, &url, &mut slot).await
     });
 
     run.await

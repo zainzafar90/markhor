@@ -53,9 +53,31 @@ pub fn enabled_harness(adapters: &Adapters, harness: Harness) -> Result<Harness,
     Ok(harness)
 }
 
+/* owner/repo becomes the full GitHub url */
+pub fn clone_url(text: &str) -> Result<String, OpError> {
+    let url = github_shorthand(text).unwrap_or_else(|| text.to_owned());
+
+    checked_url(&url)?;
+
+    Ok(url)
+}
+
+fn github_shorthand(text: &str) -> Option<String> {
+    let (owner, repo) = text.split_once('/')?;
+    let github_name = |part: &str| {
+        part.chars().next().is_some_and(|c| c != '-' && c != '.')
+            && part
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+    };
+
+    (github_name(owner) && github_name(repo)).then(|| format!("https://github.com/{owner}/{repo}"))
+}
+
 /* https://, ssh:// or user@host:path only */
-pub fn clone_url(text: &str) -> Result<(), OpError> {
-    let refused = || OpError::invalid("url must be https://, ssh:// or user@host:path");
+fn checked_url(text: &str) -> Result<(), OpError> {
+    let refused =
+        || OpError::invalid("url must be https://, ssh://, user@host:path or GitHub owner/repo");
 
     if text.len() > MAX_URL
         || text.starts_with('-')
@@ -138,6 +160,35 @@ mod tests {
             "http://github.com/a/b",
         ] {
             assert!(clone_url(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn github_shorthand_becomes_the_full_url() {
+        assert_eq!(
+            clone_url("zain/site.git").unwrap(),
+            "https://github.com/zain/site.git"
+        );
+        assert_eq!(
+            clone_url("Z_1.a/my-repo").unwrap(),
+            "https://github.com/Z_1.a/my-repo"
+        );
+        assert_eq!(
+            clone_url("git@github.com:zain/site.git").unwrap(),
+            "git@github.com:zain/site.git"
+        );
+
+        for bad in [
+            "-x/y", "x/-y", ".x/y", "a/b/c", "../x", "a/", "/b", "a/b c", "a\\b/c",
+        ] {
+            let refused = clone_url(bad);
+
+            assert!(
+                refused
+                    .as_ref()
+                    .is_err_and(|error| error.to_string().contains("owner/repo")),
+                "{bad}: {refused:?}"
+            );
         }
     }
 
