@@ -116,6 +116,19 @@ pub async fn post_project_clone(
     reply(&app, "clone", clone_project(&context(&app), body).await)
 }
 
+/* 204 whether or not a clone ran */
+pub async fn post_project_clone_cancel(
+    State(app): State<Arc<App>>,
+    Path(project_id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    let project_id = ProjectId(parse_id(app.environment_id(), &project_id)?);
+
+    app.clones.cancel(project_id).await;
+    tracing::info!(%project_id, "project clone cancel");
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 pub async fn post_project_update(
     State(app): State<Arc<App>>,
     Path(project_id): Path<String>,

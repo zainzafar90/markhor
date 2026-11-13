@@ -40,6 +40,7 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
           parent_path: parent,
         }),
       ),
+    onCancelClone: () => void session.api.cancelClone(pendingId),
   };
 
   return (

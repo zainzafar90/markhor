@@ -37,7 +37,7 @@ pub async fn clone_project(
         return Ok(reply);
     }
 
-    let mut slot = ctx.clones.admit()?;
+    let mut slot = ctx.clones.admit(facts.project_id)?;
     let store = ctx.store.clone();
     /* a dropped request must not kill git */
     let run = tokio::spawn(async move {
@@ -89,3 +89,7 @@ fn clone_parent(ctx: &ProjectContext<'_>, parent: Option<&str>) -> Result<PathBu
 #[cfg(test)]
 #[path = "project-clone-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "project-clone-cancel-tests.rs"]
+mod cancel_tests;

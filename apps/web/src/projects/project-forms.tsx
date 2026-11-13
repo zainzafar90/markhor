@@ -14,6 +14,7 @@ type FormProps = {
   projectId: string;
   onCreate(name: string, harness: Harness | null): void;
   onClone(url: string, name: string | null, parent: string | null): void;
+  onCancelClone(): void;
 };
 
 function Problem(props: { state: SubmitState; local: string | null }): ReactElement | null {
@@ -127,6 +128,11 @@ export function CloneProjectForm(props: FormProps): ReactElement {
       <Problem state={props.state} local={problem} />
       <CloneProgressRow projectId={props.projectId} busy={props.state.kind === "busy"} />
       <div className="modal-actions">
+        {props.state.kind === "busy" && (
+          <button type="button" className="button" onClick={props.onCancelClone}>
+            Cancel
+          </button>
+        )}
         <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>
           {props.state.kind === "busy" ? "Cloning… this can take a while" : "Clone"}
         </button>

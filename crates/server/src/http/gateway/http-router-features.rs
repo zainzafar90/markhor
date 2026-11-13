@@ -18,6 +18,7 @@ use crate::http::merge_method_routes::merge_method_router;
 use crate::http::pair_routes::post_pair;
 use crate::http::preview_routes::preview_router;
 use crate::http::project_icon_routes::project_icon_router;
+use crate::http::project_routes::post_project_clone_cancel;
 use crate::http::project_search_routes::project_search_router;
 use crate::http::pull_request_chat_routes::pull_request_chat_router;
 use crate::http::pull_request_routes::pull_request_router;
@@ -67,6 +68,10 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(update_router())
         .merge(tailnet_router())
         .merge(agent_options_router())
+        .route(
+            "/projects/{project_id}/clone-cancel",
+            post(post_project_clone_cancel),
+        )
         .route(
             "/runs/{run_id}/subagents/{task_id}/stop",
             post(post_subagent_stop),

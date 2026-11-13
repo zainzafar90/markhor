@@ -43,6 +43,9 @@ Spec: `DOMAIN.md`, "Projects, workspaces and worktrees".
   `https://github.com/owner/repo`), never start with `-`, never `file:`. `name` null
   means the URL's last segment without `.git`. Clones into `<projects root>/<name>` with the box's own git
   credentials. No row unless the clone finished.
+- **Clone cancel:** `POST /v1/projects/{project_id}/clone-cancel`, no body, always `204` (idempotent). It kills
+  that id's running git group, waits until the half folder is removed, and the waiting clone request gets
+  `clone_cancelled` (409). A cancel that lands before the clone starts does nothing.
 - **Update:** null fields stay unchanged; all null is `invalid`. `references` replaces the whole list (max 20; each
   path an existing folder under home, not the project folder or inside it, unique; `hint` ≤ 200 chars, one line).
   Renaming never moves the folder. Nothing changed: `replayed: true`, no event. Journals `project.updated`.
