@@ -10,6 +10,10 @@
   list-style: none;
 }
 
+.message-attachments:has(+ .user-bubble) {
+  margin-bottom: var(--space-2);
+}
+
 .message-image button {
   display: block;
   padding: 0;

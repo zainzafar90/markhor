@@ -81,6 +81,11 @@ install -m 755 "$here/markhor-offsite.sh" "$bin_dir/markhor-offsite"
 rm -rf "$share_dir/web.old"
 [[ -d "$share_dir/web" ]] && mv "$share_dir/web" "$share_dir/web.old"
 mv "$share_dir/web.new" "$share_dir/web"
+# open pages still load last week's chunks
+if [[ -d "$share_dir/web.old/assets" ]]; then
+  find "$share_dir/web.old/assets" -type f -mtime +7 -delete
+  cp -Rpn "$share_dir/web.old/assets/." "$share_dir/web/assets/" || true
+fi
 rm -rf "$share_dir/web.old"
 
 if [[ -f "$env_file" ]]; then

@@ -74,10 +74,13 @@ export function useBuildFollow(sessions: readonly AppSession[]): boolean {
     const onFocus = (): void => void check();
 
     window.addEventListener("focus", onFocus);
+    /* a lazy chunk the server no longer has */
+    window.addEventListener("vite:preloadError", onFocus);
 
     return () => {
       stops.forEach((stop) => stop());
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("vite:preloadError", onFocus);
     };
   }, [client, sessions]);
 

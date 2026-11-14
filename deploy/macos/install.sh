@@ -145,6 +145,11 @@ run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
 run "$bin_dir/markhor" sync-path "$bin_dir"
 [[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
 run mv "$share_dir/web.new" "$share_dir/web"
+# open pages still load last week's chunks
+if [[ -d "$share_dir/web.old/assets" ]]; then
+  run find "$share_dir/web.old/assets" -type f -mtime +7 -delete
+  run cp -Rpn "$share_dir/web.old/assets/." "$share_dir/web/assets/"
+fi
 run rm -rf "$share_dir/web.old"
 
 if [[ -d "$here/Markhor.app" ]]; then
