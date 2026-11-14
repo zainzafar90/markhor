@@ -57,9 +57,22 @@ extension ChatTranscriptController {
             self.flatMap { vm in vm.viewModel.store.row(key).map { cell.configure($0, actions: vm.actions) } }
         }
 
-        let line = UICollectionView.CellRegistration<ChatBackgroundLineCell, String> { [weak self] cell, _, _ in
+        let card = UICollectionView.CellRegistration<ChatFileCardCell, String> { [weak self] cell, _, key in
+            guard let self, case .fileCard(let files, let caption)? = viewModel.store.row(key)?.body else {
+                return
+            }
+
+            cell.configure(files: files, caption: caption, actions: actions)
+        }
+
+        let line = UICollectionView.CellRegistration<ChatStatusLineCell, String> { [weak self] cell, _, _ in
             self.flatMap { vm in
-                cell.configure(count: Int(vm.viewModel.header.backgroundTotal), open: vm.actions.openTasks)
+                let model = vm.viewModel
+
+                cell.configure(
+                    line: { model.waitClock.line(reduceMotion: UIAccessibility.isReduceMotionEnabled) },
+                    count: Int(model.header.backgroundTotal), open: vm.actions.openTasks
+                )
             }
         }
 
@@ -73,6 +86,7 @@ extension ChatTranscriptController {
             case .assistant: view.dequeueConfiguredReusableCell(using: assistant, for: path, item: key)
             case .reasoning: view.dequeueConfiguredReusableCell(using: reasoning, for: path, item: key)
             case .toolGroup: view.dequeueConfiguredReusableCell(using: tools, for: path, item: key)
+            case .fileCard: view.dequeueConfiguredReusableCell(using: card, for: path, item: key)
             case .approval, .question: view.dequeueConfiguredReusableCell(using: ask, for: path, item: key)
             default: view.dequeueConfiguredReusableCell(using: marker, for: path, item: key)
             }

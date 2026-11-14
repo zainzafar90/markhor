@@ -1,6 +1,6 @@
 import UIKit
 
-/* run end, notice, compaction, fork seam, agent switch */
+/* markers: run end, notice, seams, next step */
 final class ChatMarkerCell: UICollectionViewCell {
     private let left = UIView()
     private let right = UIView()
@@ -46,6 +46,7 @@ final class ChatMarkerCell: UICollectionViewCell {
         switch row.body {
         case .runEnd(let kind, let text): show(text, tone: Self.tone(kind), lines: true)
         case .notice(let text): show(text, tone: .r4(\.faint), lines: false)
+        case .nextStep(let text): show("Suggested next step: \(text)", tone: .r4(\.muted), lines: false)
         case .compaction(let text), .agentSwitch(let text): show(text, tone: .r4(\.faint), lines: true)
         case .forkSeam(let source, let title):
             sourceId = source

@@ -110,6 +110,26 @@ impl ChatCtx {
         mode: SendMode,
         expected: Option<String>,
     ) -> Result<SendReceipt, CoreError> {
+        self.send_with_id(
+            facts,
+            text,
+            attachments,
+            mode,
+            expected,
+            CommandId::new_v7(),
+        )
+        .await
+    }
+
+    pub async fn send_with_id(
+        self: &Arc<Self>,
+        facts: &Facts,
+        text: String,
+        attachments: Vec<String>,
+        mode: SendMode,
+        expected: Option<String>,
+        command_id: CommandId,
+    ) -> Result<SendReceipt, CoreError> {
         self.fence()?;
         self.require_outbox()?;
 
@@ -148,7 +168,7 @@ impl ChatCtx {
         drop(state);
 
         let command = SubmitCommand {
-            command_id: CommandId::new_v7(),
+            command_id,
             kind,
             text,
             settings: CommandSettings::default(),

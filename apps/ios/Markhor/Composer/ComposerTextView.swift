@@ -19,11 +19,15 @@ final class ComposerTextView: UITextView {
         textContainer.lineFragmentPadding = 0
         placeholder.text = "Message"
         placeholder.font = font
+        placeholder.adjustsFontForContentSizeCategory = true
+        placeholder.numberOfLines = 1
+        placeholder.lineBreakMode = .byTruncatingTail
         placeholder.translatesAutoresizingMaskIntoConstraints = false
         addSubview(placeholder)
         NSLayoutConstraint.activate([
             placeholder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             placeholder.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            placeholder.widthAnchor.constraint(equalTo: widthAnchor, constant: -10),
         ])
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ComposerTextView, _) in

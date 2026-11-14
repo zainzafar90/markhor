@@ -156,3 +156,16 @@ fn queue_mode_always_queues_and_steer_follows_the_gate() {
         SendChoice::Queue
     ));
 }
+
+#[test]
+fn the_empty_prompt_keeps_the_text_ios_shortens() {
+    let empty = SteerInput {
+        text: "",
+        ..input()
+    };
+
+    assert_eq!(
+        reason(steer_gate(&empty)),
+        "Type what the agent should change."
+    );
+}

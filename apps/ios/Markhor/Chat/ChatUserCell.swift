@@ -76,7 +76,7 @@ final class ChatUserCell: UICollectionViewCell {
 
         let label = ChatSendStateText.label(value)
 
-        footer.isHidden = label == nil
+        footer.isHidden = label == nil && ChatSendStateText.actions(value).isEmpty
         footer.addArrangedSubview(caption(label ?? "", tone: value == .failed ? .r4(\.failed) : .r4(\.faint)))
 
         for action in ChatSendStateText.actions(value) {
@@ -144,8 +144,8 @@ final class ChatUserCell: UICollectionViewCell {
 enum ChatSendStateText {
     static func label(_ state: SendState) -> String? {
         switch state {
-        case .sending: "Sending…"
-        case .queued: "Queued"
+        /* the status line says Queued */
+        case .sending, .queued: nil
         case .steering: "Steering"
         case .failed: "Run failed."
         case .unconfirmed: "Not confirmed."

@@ -10,4 +10,12 @@ enum ComposerLabels {
     static func modelTitle(model: String, effort: String) -> String {
         isPlaceholder(effort) ? model : "\(model) \(effort.trimmingCharacters(in: .whitespaces).capitalized)"
     }
+
+    static let typePrompt = "Type what the agent should change."
+    static let steerPlaceholder = "Steer the agent"
+
+    /* long prompt cannot fit beside controls */
+    static func placeholder(reason: String) -> String {
+        reason == typePrompt ? steerPlaceholder : reason
+    }
 }

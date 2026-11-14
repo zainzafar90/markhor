@@ -29,6 +29,8 @@ mod pullrequest;
 mod rich;
 #[path = "session/session-module.rs"]
 mod session;
+#[path = "show/show-module.rs"]
+mod show;
 #[path = "stream/stream-module.rs"]
 mod stream;
 #[path = "usage/usage-module.rs"]
@@ -52,6 +54,7 @@ pub use ffi::ffi_records_composer::*;
 pub use ffi::ffi_records_inbox::CardStatus;
 pub use ffi::ffi_records_newchat::*;
 pub use ffi::ffi_records_settings::*;
+pub use ffi::ffi_records_show::*;
 pub use ffi::ffi_records_step::*;
 pub use ffi::ffi_traits::{
     ChatListener, ClientListener, CredentialVault, VaultError, VaultFactory,

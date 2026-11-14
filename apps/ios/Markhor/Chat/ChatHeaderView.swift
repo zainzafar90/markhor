@@ -1,9 +1,7 @@
 import UIKit
 
-/* Stop shows only while running */
 final class ChatHeaderView: UIView {
     let back = HeaderGlyph.button("arrow.left", label: "Back", width: HeaderMetrics.hitHeight)
-    let stop = UIButton(type: .system)
     let changes = HeaderGlyph.button("arrow.triangle.branch", label: "Changes")
     let files = HeaderGlyph.button("folder", label: "Files")
     private let title = UILabel()
@@ -22,13 +20,6 @@ final class ChatHeaderView: UIView {
             $0.setContentHuggingPriority(UILayoutPriority(249), for: .horizontal)
         }
 
-        stop.setTitle("Stop", for: .normal)
-        stop.titleLabel?.font = R4Font.ui(14, .medium, style: .subheadline)
-        stop.contentEdgeInsets = UIEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
-        stop.layer.borderWidth = 1 / UIScreen.main.scale
-        stop.isHidden = true
-        stop.setContentCompressionResistancePriority(.required, for: .horizontal)
-        stop.setContentHuggingPriority(.required, for: .horizontal)
         [ring, context].forEach {
             $0.setContentCompressionResistancePriority(.required, for: .horizontal)
             $0.setContentHuggingPriority(.required, for: .horizontal)
@@ -54,7 +45,7 @@ final class ChatHeaderView: UIView {
         text.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         let group = HeaderActionGroup([files, changes])
-        let row = UIStackView(arrangedSubviews: [back, text, stop, group])
+        let row = UIStackView(arrangedSubviews: [back, text, group])
 
         group.setContentCompressionResistancePriority(.required, for: .horizontal)
         row.spacing = 8
@@ -95,7 +86,6 @@ final class ChatHeaderView: UIView {
             steps: (0, 0), shelved: false
         )
         context.show(percent: header.contextPercent)
-        stop.isHidden = !header.running
         accessibilityLabel = "\(header.title), \(status.word)"
     }
 
@@ -127,10 +117,7 @@ final class ChatHeaderView: UIView {
         files.tintColor = .r4(\.text)
         title.textColor = .r4(\.text)
         subtitle.textColor = .r4(\.muted)
-        stop.setTitleColor(.r4(\.failed), for: .normal)
         rule.backgroundColor = .r4(\.line)
         backgroundColor = .r4(\.ground)
-        stop.layer.cornerRadius = R4Theme.radii.button
-        stop.layer.borderColor = UIColor.r4(\.failed).resolvedColor(with: traitCollection).cgColor
     }
 }

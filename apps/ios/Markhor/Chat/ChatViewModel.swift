@@ -21,6 +21,7 @@ final class ChatViewModel {
     var text = ""
     var staged: [StagedAttachment] = []
     let thumbnails = ChatThumbnailCache()
+    var waitClock = ChatWaitClock()
     var successor: ChatViewModel?
     var onRows: (ChatRowChange) -> Void = { _ in }
     var onHeader: () -> Void = {}

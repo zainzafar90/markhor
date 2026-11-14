@@ -5,6 +5,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     var actions: ComposerActions
     let field = ComposerTextView()
     let queue = ComposerQueueView()
+    let closing = ComposerClosingBox()
     let suggestions = ComposerSuggestView()
     let noticeLabel = UILabel()
     let setAside = UIButton(type: .system)
@@ -59,6 +60,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         }
 
         queue.show(next.queued)
+        closing.show(next.closing)
         noticeLabel.text = notice ?? voiceNote
         noticeLabel.isHidden = noticeLabel.text == nil
         setAside.isHidden = !next.savedUnreadable
@@ -122,7 +124,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
     private func updateMode(animated: Bool) {
         let card = wantsCard
-        let showQuick = quickAllowed && field.isFirstResponder && !hasContent && state?.running == false
+        let showQuick = quickAllowed && field.isFirstResponder && !hasContent && state?.running == false && state?.closing == nil
 
         quick.isHidden = !showQuick
         state.map(pickMode)
@@ -151,6 +153,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
     private func wire() {
         quick.pick = { [weak self] text in self?.prefill(text) }
+        closing.reply = { [weak self] in self?.actions.reply($0, $1) }
         queue.resolve = { [weak self] in self?.actions.resolve($0, $1) }
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         queue.edit = { [weak self] in self?.edit($0) }

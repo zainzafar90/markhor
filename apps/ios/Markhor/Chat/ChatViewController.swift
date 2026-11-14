@@ -88,7 +88,26 @@ final class ChatViewController: UIViewController {
         transcript.refreshBackgroundLine()
     }
 
+    private func refreshWait() {
+        let before = viewModel.waitClock.state
+
+        viewModel.waitClock.observe(viewModel.composer.wait)
+
+        let after = viewModel.waitClock.state
+
+        guard before != after else {
+            return
+        }
+
+        transcript.refreshBackgroundLine()
+
+        if before == .none, after != .none, after != .queued {
+            UIAccessibility.post(notification: .announcement, argument: "Waiting for the agent")
+        }
+    }
+
     func refreshComposer() {
+        refreshWait()
         transcript.setJump(working: viewModel.composer.running)
         closeStopAlertIfRunEnded()
         composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
@@ -139,7 +158,6 @@ final class ChatViewController: UIViewController {
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
         header.changes.addAction(UIAction { [weak self] _ in self?.showDiff() }, for: .touchUpInside)
         header.files.addAction(UIAction { [weak self] _ in self?.showFiles() }, for: .touchUpInside)
-        header.stop.addAction(UIAction { [weak self] _ in self?.confirmStop() }, for: .touchUpInside)
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
         picker.onProblem = { [weak self] in self?.toast($0) }
     }
