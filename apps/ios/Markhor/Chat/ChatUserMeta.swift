@@ -1,6 +1,6 @@
-import Foundation
+import UIKit
 
-/* the line under a user bubble: agent, then time */
+/* agent and time of a sent message, shown in its menu */
 enum ChatUserMeta {
     struct Parts: Equatable {
         let sender: String?
@@ -10,8 +10,10 @@ enum ChatUserMeta {
             sender == nil && time == nil
         }
 
-        var text: String {
-            [sender, time].compactMap { $0 }.joined(separator: " \u{00B7} ")
+        var menuTitle: String? {
+            let words = [sender.map { "Sent to \($0)" }, time].compactMap { $0 }
+
+            return words.isEmpty ? nil : words.joined(separator: ", ")
         }
 
         var speech: String {
@@ -54,5 +56,16 @@ enum ChatUserMeta {
         )
 
         return date.formatted(style)
+    }
+
+    /* disabled first row of the long-press menu */
+    static func menuAction(for body: RowBody) -> UIAction? {
+        guard case .user(_, _, _, _, let sentAt, _, let agent) = body,
+              let title = parts(agent: agent, sentAt: sentAt).menuTitle
+        else {
+            return nil
+        }
+
+        return UIAction(title: title, image: agent.flatMap { UIImage(named: $0.markAsset) }, attributes: .disabled) { _ in }
     }
 }

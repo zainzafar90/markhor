@@ -15,18 +15,19 @@ final class ChatUserMetaTests: XCTestCase {
 
         XCTAssertEqual(meta.sender, "Claude")
         XCTAssertTrue(meta.time?.contains("9:41") == true)
-        XCTAssertTrue(meta.text.hasPrefix("Claude \u{00B7} "))
+        XCTAssertTrue(meta.menuTitle?.hasPrefix("Sent to Claude, ") == true)
     }
 
     func testNeitherLeavesNothingToShow() {
         XCTAssertTrue(parts(nil, nil).isEmpty)
+        XCTAssertNil(parts(nil, nil).menuTitle)
     }
 
     func testTimeAloneStillShows() {
         let meta = parts(nil, "2026-11-14T09:41:00Z")
 
         XCTAssertNil(meta.sender)
-        XCTAssertEqual(meta.text, meta.time)
+        XCTAssertEqual(meta.menuTitle, meta.time)
     }
 
     func testAnUnreadableTimeIsDropped() {

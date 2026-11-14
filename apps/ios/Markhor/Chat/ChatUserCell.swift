@@ -4,7 +4,6 @@ final class ChatUserCell: UICollectionViewCell {
     private let bubble = UIView()
     private let text = UILabel()
     private let chips = UIStackView()
-    private let meta = ChatUserMetaView()
     private let footer = UIStackView()
     private let notes = UIStackView()
     private let column = UIStackView()
@@ -47,7 +46,7 @@ final class ChatUserCell: UICollectionViewCell {
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
         attachments.forEach { chips.addArrangedSubview(chip($0, actions: actions)) }
         chips.isHidden = attachments.isEmpty
-        meta.configure(agent: agent, parts: ChatUserMeta.parts(agent: agent, sentAt: sentAt))
+        text.accessibilityLabel = body.isEmpty ? nil : [ChatUserMeta.parts(agent: agent, sentAt: sentAt).speech, body].joined(separator: ". ")
         configureState(sendState)
         configureNotes(recovery)
     }
@@ -122,7 +121,6 @@ final class ChatUserCell: UICollectionViewCell {
         column.alignment = .trailing
         column.spacing = 2
         column.addArrangedSubview(bubble)
-        column.addArrangedSubview(meta)
         column.addArrangedSubview(footer)
         column.addArrangedSubview(notes)
         column.pin(to: contentView, top: 4, bottom: 4)

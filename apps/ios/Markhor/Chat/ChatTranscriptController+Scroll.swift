@@ -128,7 +128,7 @@ extension ChatTranscriptController: UICollectionViewDelegate {
                 Haptics.tick()
             }
 
-            return UIMenu(children: [copy] + [SpeechMenu.action(key: key, body: body)].compactMap { $0 })
+            return UIMenu(children: [ChatUserMeta.menuAction(for: body)].compactMap { $0 } + [copy] + [SpeechMenu.action(key: key, body: body)].compactMap { $0 })
         }
     }
 }
