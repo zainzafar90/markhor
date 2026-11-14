@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import type { ResolvedApprovalStatus } from "../contract/run/approval-contract.ts";
 import { type ApprovalKind, firstLine } from "./approval-kind.ts";
 import { ApprovalKindIcon } from "./approval-kind-icon.tsx";
+import { approvalBodyText, approvalRowText } from "./approval-read-text.ts";
 import { ApprovalSummary } from "./approval-summary.tsx";
 
 /* click shows the summary again */
@@ -15,7 +16,8 @@ export function ApprovalAnsweredRow(props: {
   approvalId: string;
 }): ReactElement {
   const [open, setOpen] = useState(false);
-  const target = firstLine(props.summary) || props.toolName;
+  const target =
+    firstLine(approvalRowText(props.kind, props.toolName, props.summary)) || props.toolName;
 
   return (
     <div className="agent-card-block">
@@ -34,7 +36,9 @@ export function ApprovalAnsweredRow(props: {
           <span className="approval-answered-target">{target}</span>
           <span className="approval-answered-outcome">{props.label}</span>
         </button>
-        {open && <ApprovalSummary text={props.summary} />}
+        {open && (
+          <ApprovalSummary text={approvalBodyText(props.kind, props.toolName, props.summary)} />
+        )}
       </section>
     </div>
   );

@@ -11,6 +11,7 @@ import { ApprovalAnsweredRow } from "./approval-answered-row.tsx";
 import { approvalCardView } from "./approval-card-state.ts";
 import { approvalKind, approvalKindLabel } from "./approval-kind.ts";
 import { ApprovalKindIcon } from "./approval-kind-icon.tsx";
+import { approvalBodyText } from "./approval-read-text.ts";
 import { ApprovalSummary } from "./approval-summary.tsx";
 import { useApprovalDecision } from "./use-approval-decision.ts";
 import { useApprovalKeys } from "./use-approval-keys.ts";
@@ -83,7 +84,7 @@ export function ApprovalCard(props: {
         {block.origin !== undefined && (
           <p className="approval-origin">From sub-agent: {block.origin}</p>
         )}
-        <ApprovalSummary text={block.summary} />
+        <ApprovalSummary text={approvalBodyText(kind, block.tool_name, block.summary)} />
         <ApprovalLive active={owner && view.kind === "pending"} />
         {view.kind === "pending" && (
           <ApprovalActions
