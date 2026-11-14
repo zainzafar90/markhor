@@ -84,6 +84,8 @@ mod models {
     pub mod favourites;
 }
 
+#[path = "pages/pages-module.rs"]
+mod pages;
 #[path = "peer/peer-module.rs"]
 mod peer;
 #[path = "remote/remote-module.rs"]
