@@ -197,6 +197,8 @@ mod tool_facts_lines;
 mod tool_facts_paths;
 #[path = "tool-facts-steps.rs"]
 mod tool_facts_steps;
+#[path = "tool-image.rs"]
+pub mod tool_image;
 pub mod transfer;
 #[path = "transfer-inbox.rs"]
 pub mod transfer_inbox;

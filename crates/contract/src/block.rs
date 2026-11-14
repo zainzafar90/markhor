@@ -95,6 +95,9 @@ pub enum BlockKind {
         blob_id: Option<BlobId>,
         #[serde(default, skip_serializing_if = "ToolFacts::is_default")]
         facts: ToolFacts,
+        /* images the agent saw; absent when none kept */
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        images: Vec<AttachmentRef>,
     },
     RunStatus {
         status: RunEndStatus,
