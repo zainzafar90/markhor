@@ -23,7 +23,6 @@ import {
 } from "./message-edit-drafts.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { UnknownActions } from "../run/unknown-actions.tsx";
-import { useIsNewestPrompt } from "./use-newest-prompt.ts";
 import { useTapReveal } from "../view/use-tap-reveal.ts";
 import "../../styles/steer.css";
 
@@ -58,7 +57,6 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
   const files = block.attachments ?? [];
   const message = useRef<HTMLElement>(null);
   const reveal = useTapReveal(message);
-  const newest = useIsNewestPrompt(store, block.block_id);
   const resend = useResend(store, block);
   const draftKey = editDraftKey(store.conversationId, block.block_id);
   const [editing, setEditing] = useState(() => readEditDraft(draftKey) !== null);
@@ -114,7 +112,6 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
         conversationId={store.conversationId}
         store={store}
         block={block}
-        shown={newest || reveal.open}
         revealed={reveal.open}
         status={
           label || steer ? (
