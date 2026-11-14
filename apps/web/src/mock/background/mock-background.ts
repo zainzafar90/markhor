@@ -5,7 +5,7 @@ import type {
   BackgroundTasksSettings,
   BackgroundTasksUpdate,
   SummaryBackground,
-} from "../../contract/conversation/background-tasks-contract.ts";
+} from "../../contract/background/background-tasks-contract.ts";
 import type { BackgroundTasksApi } from "../../background/background-tasks-api.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, type Run } from "../mock-reply.ts";
@@ -23,7 +23,6 @@ export function mockSummaryBackground(conversation: MockConversation): SummaryBa
   return { background_tasks: tasks.slice(0, LISTED), background_task_count: tasks.length };
 }
 
-/* sets the chat's tasks and sends the live update */
 export function setMockBackground(
   journal: MockJournal,
   conversation: MockConversation,

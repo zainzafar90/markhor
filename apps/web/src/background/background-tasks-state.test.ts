@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type {
   BackgroundTask,
   BackgroundTasksUpdate,
-} from "../contract/conversation/background-tasks-contract.ts";
+} from "../contract/background/background-tasks-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import {
   applyUpdate,

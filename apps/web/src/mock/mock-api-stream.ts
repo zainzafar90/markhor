@@ -1,5 +1,5 @@
 import type { StreamHandlers } from "../api/markhor-api.ts";
-import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { MockServer } from "./mock-server.ts";
 

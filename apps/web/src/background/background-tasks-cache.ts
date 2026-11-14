@@ -1,11 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
 import { applyUpdate, leavesAwake } from "./background-tasks-state.ts";
 
-/* the live update lands in the chat list the sidebar and header read */
 export function applyBackgroundTasks(
   client: QueryClient,
   envKey: string,

@@ -1,4 +1,4 @@
-import type { BackgroundTask } from "../../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTask } from "../../contract/background/background-tasks-contract.ts";
 import type { MockApi } from "../mock-api.ts";
 import type { MockConversation } from "../mock-journal.ts";
 import { seedConversation } from "../mock-seed.ts";
@@ -14,7 +14,6 @@ const RESEARCH: BackgroundTask = {
   description: "Research the catalog",
 };
 
-/* a second task arrives while the chat is open */
 const LIVE_DELAY_MS = 8_000;
 
 function chatOf(api: MockApi, id: string): MockConversation {
@@ -27,7 +26,6 @@ function chatOf(api: MockApi, id: string): MockConversation {
   return chat;
 }
 
-/* one idle chat with two tasks; one awake chat with one */
 export function seedBackgroundDemo(api: MockApi, placement: Placement): void {
   const { journal } = api.server;
   const idle = seedConversation(

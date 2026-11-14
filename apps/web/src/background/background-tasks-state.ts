@@ -1,7 +1,7 @@
 import type {
   BackgroundTask,
   BackgroundTasksUpdate,
-} from "../contract/conversation/background-tasks-contract.ts";
+} from "../contract/background/background-tasks-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 
 type Background = Pick<ConversationSummary, "background_tasks" | "background_task_count">;
@@ -26,7 +26,6 @@ export function runningTasksLabel(total: number): string {
   return total === 1 ? "1 running task" : `${total} running tasks`;
 }
 
-/* tasks past the listed ones; 0 when all are shown */
 export function unlistedCount(background: BackgroundTasks): number {
   return Math.max(0, background.total - background.tasks.length);
 }
@@ -44,7 +43,6 @@ function withoutBackground(chat: ConversationSummary): ConversationSummary {
   return rest;
 }
 
-/* the live update replaces what the summary said; empty clears */
 export function withUpdate(
   chat: ConversationSummary,
   update: BackgroundTasksUpdate,
@@ -58,11 +56,10 @@ export function withUpdate(
           background_task_count: update.total,
         };
 
-  /* the agent woke itself: no run, but the chat is working */
+  /* awake: no run, yet working */
   return update.awake && next.status === "idle" ? { ...next, status: "running" } : next;
 }
 
-/* leaving awake: the summary status must be read again */
 export function leavesAwake(chat: ConversationSummary, update: BackgroundTasksUpdate): boolean {
   return !update.awake && chat.status === "running";
 }

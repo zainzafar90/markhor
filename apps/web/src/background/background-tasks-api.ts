@@ -4,7 +4,7 @@ import {
   readBackgroundTasksReply,
   type BackgroundTasksReply,
   type BackgroundTasksSettings,
-} from "../contract/conversation/background-tasks-contract.ts";
+} from "../contract/background/background-tasks-contract.ts";
 
 const PATH = "/v1/settings/background-tasks";
 

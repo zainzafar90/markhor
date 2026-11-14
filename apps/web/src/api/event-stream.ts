@@ -2,7 +2,7 @@ import { parseJsonText } from "../contract/contract-reader.ts";
 import { readEvent } from "../contract/run/event-contract.ts";
 import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import { readCloneProgressFrame } from "../contract/workspace/clone/clone-progress-contract.ts";
-import { readBackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
+import { readBackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseContent } from "./sse-parser.ts";

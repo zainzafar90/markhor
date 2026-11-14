@@ -3,9 +3,9 @@ import { useState, type ReactElement } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { BackgroundTasksSettings } from "../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTasksSettings } from "../contract/background/background-tasks-contract.ts";
 import { backgroundTasksKey } from "../environments/env-query-keys.ts";
-import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
+import { SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { backgroundTasksQuery } from "./background-tasks-queries.ts";
 
@@ -54,7 +54,8 @@ export function BackgroundTasksSetting(props: { session: AppSession }): ReactEle
   }
 
   return (
-    <SettingsGroup title="Show background tasks" note={NOTE}>
+    <>
+      <SettingsRow title="Show background tasks" note={NOTE} />
       {AGENTS.map((agent) => (
         <SettingsRow key={agent.key} title={agent.label}>
           <SettingsSwitch
@@ -66,6 +67,6 @@ export function BackgroundTasksSetting(props: { session: AppSession }): ReactEle
         </SettingsRow>
       ))}
       {shown && <SettingsProblem>{shown}</SettingsProblem>}
-    </SettingsGroup>
+    </>
   );
 }

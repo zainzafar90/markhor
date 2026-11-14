@@ -4,7 +4,7 @@ import {
   type AttachmentStaging,
 } from "../attachments/attachment-staging.ts";
 import type { BlockPage } from "../contract/run/block-contract.ts";
-import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import { createOutbox, type Outbox } from "../send/send-outbox.ts";

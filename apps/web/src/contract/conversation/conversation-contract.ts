@@ -3,7 +3,10 @@ import {
   readPendingSwitchField,
   readChatMoveField,
 } from "./conversation-optional-fields.ts";
-import { readSummaryBackground, type SummaryBackground } from "./background-tasks-contract.ts";
+import {
+  readSummaryBackground,
+  type SummaryBackground,
+} from "../background/background-tasks-contract.ts";
 import { readSummaryOutcome, type SummaryOutcome } from "./conversation-outcome-contract.ts";
 import { readOptionalAcpAgentId } from "../agent/acp-agent-contract.ts";
 import {
@@ -127,8 +130,6 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "chat_move",
       "last_run_outcome",
       "pending_ask",
-      "background_tasks",
-      "background_task_count",
     ],
   );
 

@@ -4,7 +4,7 @@ import type { EnvironmentInfo } from "../contract/workspace/environment-info-con
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { ConnectionState, StopStream } from "../api/stream-state.ts";
-import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
+import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { cloneProgress } from "../projects/clone/clone-progress.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
