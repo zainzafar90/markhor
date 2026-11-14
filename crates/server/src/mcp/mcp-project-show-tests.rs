@@ -124,3 +124,43 @@ async fn turning_the_chat_switch_off_while_show_stays_on_also_revokes() {
         .unwrap();
     assert!(!sessions.is_current(scope));
 }
+
+#[tokio::test]
+async fn a_flip_is_journaled_with_the_device_that_made_it() {
+    let (_dir, store, project) = store_with_project().await;
+    let sessions = McpSessions::default();
+
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
+        .await
+        .unwrap();
+    set_tools(&store, &sessions, project, ProjectTools::NONE, "mac-2")
+        .await
+        .unwrap();
+
+    let seen = flips(&store).await;
+
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0]["data"]["enabled"], true);
+    assert_eq!(seen[0]["data"]["device"], "phone-1");
+    assert_eq!(seen[1]["data"]["enabled"], false);
+    assert_eq!(seen[1]["data"]["device"], "mac-2");
+    assert!(seen[1]["conversation_id"].is_null());
+}
+
+#[tokio::test]
+async fn setting_the_value_it_already_has_journals_nothing() {
+    let (_dir, store, project) = store_with_project().await;
+    let sessions = McpSessions::default();
+
+    set_tools(&store, &sessions, project, ProjectTools::NONE, "phone-1")
+        .await
+        .unwrap();
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
+        .await
+        .unwrap();
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
+        .await
+        .unwrap();
+
+    assert_eq!(flips(&store).await.len(), 1);
+}
