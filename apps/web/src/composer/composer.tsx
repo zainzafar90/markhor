@@ -27,6 +27,7 @@ import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
 import { focusOnChrome } from "./composer-focus.ts";
 import { offersQuickReply } from "./composer-quick-replied.ts";
+import { ArtifactsChip } from "../agent-show/artifacts/artifacts-chip.tsx";
 import { ClosingReplies } from "../agent-show/next-step/closing-replies.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
@@ -132,6 +133,7 @@ export function Composer(props: {
         }
       />
       <CacheNotice store={props.store} summary={props.workspace.summary} draft={draft} />
+      <ArtifactsChip store={props.store} />
       <form
         ref={form}
         className={drop.dragging ? "composer composer-dropping" : "composer"}

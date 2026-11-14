@@ -27,6 +27,8 @@ enum ChatScreenFixtures {
         case "chat-gallery": await gallery(chat, id: "demo-gallery-sent-0", name: "broken-layout.png")
         case "chat-gallery-tall": await gallery(chat, path: "shots/long-tall.png", name: "long-tall.png")
         case "chat-gallery-one": await gallery(chat, path: "shots/settings.png", name: "settings.png")
+        case "chat-artifacts": await artifacts(chat, large: false)
+        case "chat-artifacts-large": await artifacts(chat, large: true)
         case "chat-focus": chat.composer.field.becomeFirstResponder()
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
         case "chat-staged": staged(chat)
@@ -72,6 +74,18 @@ enum ChatScreenFixtures {
         } else if let path {
             chat.openProjectImage(path, name: name)
         }
+    }
+
+    /* waits for the thumbnails the list shows */
+    private static func artifacts(_ chat: ChatViewController, large: Bool) async {
+        chat.showArtifacts()
+        try? await Task.sleep(nanoseconds: 1_200_000_000)
+
+        guard large, let sheet = SheetPresenter.top(of: chat).sheetPresentationController else {
+            return
+        }
+
+        sheet.animateChanges { sheet.selectedDetentIdentifier = .large }
     }
 
     private static func staged(_ chat: ChatViewController) {

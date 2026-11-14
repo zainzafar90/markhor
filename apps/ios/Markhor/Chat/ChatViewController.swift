@@ -8,6 +8,7 @@ final class ChatViewController: UIViewController {
     var transcript: ChatTranscriptController!
     var composer: ComposerBar!
     let picker = ComposerAttachmentPicker()
+    let artifacts = ChatArtifactsModel()
     private var bench: ChatScrollBenchmark?
     private var wasUpdating = false
     weak var stopAlert: UIAlertController?
@@ -72,6 +73,7 @@ final class ChatViewController: UIViewController {
     func refreshAll() {
         header.show(viewModel.header, status: viewModel.status)
         refreshComposer()
+        refreshArtifacts()
     }
 
     private func refreshTasks() {
@@ -132,6 +134,7 @@ final class ChatViewController: UIViewController {
     private func bind() {
         viewModel.onRows = { [weak self] in
             self?.transcript.apply($0)
+            self?.refreshArtifacts()
             self?.refreshComposer()
         }
         viewModel.onHeader = { [weak self] in
@@ -158,6 +161,7 @@ final class ChatViewController: UIViewController {
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
         header.changes.addAction(UIAction { [weak self] _ in self?.showDiff() }, for: .touchUpInside)
         header.files.addAction(UIAction { [weak self] _ in self?.showFiles() }, for: .touchUpInside)
+        composer.artifacts.addAction(UIAction { [weak self] _ in self?.showArtifacts() }, for: .touchUpInside)
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
         picker.onProblem = { [weak self] in self?.toast($0) }
     }

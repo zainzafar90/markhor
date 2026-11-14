@@ -177,3 +177,12 @@ export function SearchIcon(props: { size?: number }): ReactElement {
     </Icon>
   );
 }
+
+export function StackIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M12 3 3 8l9 5 9-5z" />
+      <path d="m3 13 9 5 9-5" />
+    </Icon>
+  );
+}
