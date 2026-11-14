@@ -27,7 +27,7 @@ fn a_link_out_reads_the_same_whether_its_target_exists_or_not() {
     assert_eq!(there, gone);
     assert_eq!(
         there,
-        "`x` is outside this chat's folder. Save it inside the project and call show_file again."
+        "`x` is outside this chat's folder. Save or copy the real file inside the project and call show_file again."
     );
     assert_eq!(there_under, gone_under);
     assert!(there_under.starts_with("`out/there.png` is outside this chat's folder"));
@@ -37,11 +37,54 @@ fn a_link_out_reads_the_same_whether_its_target_exists_or_not() {
 fn a_plain_missing_file_still_says_so() {
     let dir = real_tempdir();
 
-    std::fs::write(dir.path().join("a.txt"), "a").unwrap();
+    std::fs::create_dir(dir.path().join("sub")).unwrap();
 
     assert_eq!(
-        reason(inspect(dir.path(), "a.txt/b.png")),
-        "`a.txt/b.png`: no file at that path"
+        reason(inspect(dir.path(), "sub/b.png")),
+        "`sub/b.png`: no file at that path"
+    );
+}
+
+#[test]
+fn a_link_back_in_through_an_outside_folder_reveals_nothing() {
+    let base = real_tempdir();
+    let chat = base.path().join("chat");
+
+    std::fs::create_dir_all(base.path().join("guess")).unwrap();
+    std::fs::create_dir(&chat).unwrap();
+    std::fs::write(chat.join("known.png"), PNG).unwrap();
+    symlink(
+        base.path().join("guess/../chat/known.png"),
+        chat.join("a.png"),
+    )
+    .unwrap();
+    symlink(
+        base.path().join("absent/../chat/known.png"),
+        chat.join("b.png"),
+    )
+    .unwrap();
+
+    let present = reason(inspect(&chat, "a.png")).replace("a.png", "x");
+    let absent = reason(inspect(&chat, "b.png")).replace("b.png", "x");
+
+    assert_eq!(present, absent);
+    assert!(present.starts_with("`x` is outside this chat's folder"));
+}
+
+#[test]
+fn links_that_stay_inside_the_folder_are_refused_too() {
+    let dir = real_tempdir();
+
+    std::fs::create_dir(dir.path().join("pics")).unwrap();
+    std::fs::write(dir.path().join("pics/known.png"), PNG).unwrap();
+    symlink("pics/known.png", dir.path().join("alias.png")).unwrap();
+    symlink("pics", dir.path().join("pics-link")).unwrap();
+
+    assert!(inspect(dir.path(), "pics/known.png").is_ok());
+    assert!(reason(inspect(dir.path(), "alias.png")).starts_with("`alias.png` is outside"));
+    assert!(
+        reason(inspect(dir.path(), "pics-link/known.png"))
+            .starts_with("`pics-link/known.png` is outside")
     );
 }
 
@@ -68,7 +111,7 @@ fn the_kind_comes_from_the_descriptor_that_was_checked() {
     std::fs::write(dir.path().join("shot.png"), PNG).unwrap();
     std::fs::write(dir.path().join("words.txt"), "just words").unwrap();
 
-    let opened = open_regular(dir.path(), Pin::Exact, &relative).unwrap();
+    let opened = open_unlinked(dir.path(), &relative).unwrap();
 
     std::fs::rename(dir.path().join("words.txt"), dir.path().join("shot.png")).unwrap();
 

@@ -63,7 +63,7 @@ fn an_absolute_path_outside_the_folder_names_the_path_and_the_fix() {
 
     assert_eq!(
         message,
-        "`/tmp/shot.png` is outside this chat's folder. Save it inside the project and call show_file again."
+        "`/tmp/shot.png` is outside this chat's folder. Save or copy the real file inside the project and call show_file again."
     );
 }
 

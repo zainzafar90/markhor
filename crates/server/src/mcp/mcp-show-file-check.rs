@@ -1,13 +1,11 @@
-use std::io;
 use std::path::{Path, PathBuf};
 
 use markhor_contract::reply::ErrorCode;
 use serde::Serialize;
 
 use crate::files::image::image_of;
-use crate::files::open::{Opened, Pin, open_regular};
+use crate::files::open::{Opened, open_unlinked};
 use crate::files::read::relative_file;
-use crate::files::write_fd::Dir;
 use crate::mcp::failure::McpFailure;
 use crate::op_error::OpError;
 
@@ -38,7 +36,7 @@ fn named(given: &str) -> String {
 
 fn outside_folder(given: &str) -> McpFailure {
     McpFailure::refused(format!(
-        "{} is outside this chat's folder. Save it inside the project and call show_file again.",
+        "{} is outside this chat's folder. Save or copy the real file inside the project and call show_file again.",
         named(given)
     ))
 }
@@ -85,45 +83,6 @@ fn refused_for(given: &str, error: OpError) -> McpFailure {
     }
 }
 
-fn is_kind(found: &libc::stat, kind: libc::mode_t) -> bool {
-    found.st_mode & libc::S_IFMT == kind
-}
-
-/* lstat each part; never follow a link */
-fn through_link(root: &Path, relative: &Path) -> io::Result<bool> {
-    let mut dir = Dir::open_pinned(root)?;
-
-    for part in relative.iter() {
-        let found = match dir.lstat(part) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
-            found => found?,
-        };
-
-        if is_kind(&found, libc::S_IFLNK) {
-            return Ok(true);
-        }
-
-        if !is_kind(&found, libc::S_IFDIR) {
-            return Ok(false);
-        }
-
-        dir = dir.descend(part, false)?;
-    }
-
-    Ok(false)
-}
-
-/* a dangling link must not reveal outside files */
-fn missing_or_escape(root: &Path, relative: &Path, given: &str, error: OpError) -> McpFailure {
-    match through_link(root, relative) {
-        Ok(false) => refused_for(given, error),
-        Ok(true) => outside_folder(given),
-        Err(link) if link.kind() == io::ErrorKind::InvalidInput => outside_folder(given),
-        Err(gone) if gone.kind() == io::ErrorKind::NotFound => refused_for(given, error),
-        Err(other) => refused_for(given, OpError::Persistence(other.to_string())),
-    }
-}
-
 /* image only if /image would serve it */
 fn kind_of(opened: Opened, given: &str) -> Result<ShownKind, McpFailure> {
     match image_of(opened) {
@@ -155,10 +114,7 @@ fn shown_of(opened: Opened, relative: &Path, given: &str) -> Result<ShownFile, M
 
 pub fn inspect(root: &Path, given: &str) -> Result<ShownFile, McpFailure> {
     let relative = relative_of(root, given)?;
-    let opened = open_regular(root, Pin::Exact, &relative).map_err(|error| match error.code() {
-        ErrorCode::PathNotFound => missing_or_escape(root, &relative, given, error),
-        _ => refused_for(given, error),
-    })?;
+    let opened = open_unlinked(root, &relative).map_err(|error| refused_for(given, error))?;
 
     shown_of(opened, &relative, given)
 }
