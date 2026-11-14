@@ -92,6 +92,7 @@ const BY_ID: Record<string, ReactElement> = {
   stash: glyph("M5 4h14v16H5zM9 9h6M9 13h6"),
   recall: glyph("M4 12a8 8 0 1 0 3-6.2M4 4v5h5"),
   screenshot: glyph("M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M9 9h6v6H9z"),
+  "images-as-files": glyph("M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"),
   machine: <MachineIcon size={SIZE} />,
   pin: glyph("M9 4h6l-1 6 3 3H7l3-3zM12 13v7"),
   wake: <ClockIcon size={SIZE} />,

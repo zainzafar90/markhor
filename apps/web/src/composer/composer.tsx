@@ -3,8 +3,7 @@ import { useId, useRef, type ReactElement } from "react";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { acpAgentOf } from "../steer/steer-gate.ts";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
-import { useImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
-import { ImagesNote } from "../attachments/images-note.tsx";
+import { useImageNote } from "../attachments/note/use-image-note.ts";
 import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { AgentControls } from "../contract/agent/agent-controls-contract.ts";
@@ -73,7 +72,12 @@ export function Composer(props: {
   const intake = useAttachmentIntake(props.conversationId, input);
   const drop = useMentionDrop(props.conversationId, intake);
   const tiles = useStagedTiles(props.conversationId);
-  const [imagesAsFiles, setImagesAsFiles] = useImagesAsFiles(props.conversationId);
+  const images = useImageNote({
+    conversationId: props.conversationId,
+    harness: props.harness,
+    summary: props.workspace.summary,
+    model: chat.shown,
+  });
   const chatGroup = useChatGroup({
     store: props.store,
     conversationId: props.conversationId,
@@ -90,7 +94,7 @@ export function Composer(props: {
     acpAgent: acpAgentOf(props.workspace.summary?.acp_agent, environment?.acp_agents),
     draft,
     model: chat.send,
-    imagesAsFiles,
+    imagesAsFiles: images.asFiles,
     chatGroup: chatGroup.sender,
   });
   const menu = useChatMenu({
@@ -141,7 +145,11 @@ export function Composer(props: {
         <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
         <ReplyCommentTray conversationId={props.conversationId} />
         <ChatGroupStrip />
-        <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
+        <AttachmentStrip
+          conversationId={props.conversationId}
+          tiles={tiles}
+          imageNote={images.note}
+        />
         <WaitNotice waiting={submit.waiting} status={stash.stash.notice ?? intake.notice} />
         <label htmlFor={inputId} className="visually-hidden">
           Message
@@ -161,14 +169,6 @@ export function Composer(props: {
         />
         {!desktop && <DictationMic draft={draft} conversationId={props.conversationId} />}
         {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
-        <ImagesNote
-          tiles={tiles}
-          harness={props.harness}
-          summary={props.workspace.summary}
-          model={chat.shown}
-          asFiles={imagesAsFiles}
-          onAsFiles={setImagesAsFiles}
-        />
         <AgentPreflightNotice harness={props.harness} />
         <ComposerNotices
           submit={submit}

@@ -155,6 +155,13 @@
   font-size: var(--text-md);
 }
 
+/* desktop composer is column-width minus 20px */
+@media (width >= 1024px) {
+  .next-step-box {
+    width: min(100% - 2 * var(--space-4), calc(var(--column-width) - 20px));
+  }
+}
+
 .next-step-box p {
   margin: 0;
   overflow-wrap: anywhere;

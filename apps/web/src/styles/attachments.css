@@ -1,73 +1,54 @@
 .attachment-strip {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) var(--space-3) 0;
-  overflow-x: auto;
   list-style: none;
 }
 
 .attachment-tile {
   position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  width: 200px;
-  min-height: 48px;
-  padding: var(--space-1) var(--space-6) var(--space-1) var(--space-1);
-  overflow: hidden;
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-}
-
-.attachment-tile-bad {
-  border-color: var(--tone-red);
-  background: var(--tone-red-bg);
-}
-
-.attachment-tile-thumb {
   display: grid;
   flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 64px;
+  height: 64px;
   overflow: hidden;
+  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
   color: var(--text-muted);
 }
 
+.attachment-tile-bad {
+  border-color: var(--tone-red);
+  background: var(--tone-red-bg);
+  color: var(--tone-red);
+}
+
+.attachment-tile[data-state="preparing"] .attachment-tile-image,
+.attachment-tile[data-state="uploading"] .attachment-tile-image,
+.attachment-tile[data-state="waiting"] .attachment-tile-image {
+  opacity: 0.55;
+}
+
 .attachment-tile-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.attachment-tile-text {
+.attachment-tile-file {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  font-size: var(--text-xs);
-  line-height: var(--leading-tight);
-}
-
-.attachment-tile-name,
-.attachment-tile-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.attachment-tile-meta {
-  color: var(--text-muted);
+  align-items: center;
+  gap: 2px;
   font-size: var(--text-2xs);
-}
-
-.attachment-tile-bad .attachment-tile-meta {
-  color: var(--tone-red);
-  white-space: normal;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .attachment-tile-progress {
@@ -76,14 +57,14 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 3px;
   border: 0;
   appearance: none;
-  background: transparent;
+  background: var(--border-strong);
 }
 
 .attachment-tile-progress::-webkit-progress-bar {
-  background: transparent;
+  background: var(--border-strong);
 }
 
 .attachment-tile-progress::-webkit-progress-value {
@@ -94,59 +75,68 @@
   background: var(--accent-tint);
 }
 
+.attachment-tile-mark {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
 .attachment-tile-remove {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 3px;
+  right: 3px;
   display: grid;
   place-items: center;
   width: 20px;
   height: 20px;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--text);
   cursor: pointer;
+  opacity: 0;
+}
+
+.attachment-tile:is(:hover, :focus-within) .attachment-tile-remove,
+.attachment-tile-bad .attachment-tile-remove {
+  opacity: 1;
 }
 
 .attachment-tile-remove:hover {
   background: var(--bg-hover);
-  color: var(--text);
+}
+
+.attachment-tile-remove:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (hover: none) {
+  .attachment-tile-remove {
+    opacity: 1;
+  }
+}
+
+/* a 44px hit area around the visible dot */
+@media (pointer: coarse) {
+  .attachment-tile-remove::before {
+    position: absolute;
+    inset: -12px;
+    content: "";
+  }
 }
 
 .composer-dropping {
   border-color: var(--focus);
   border-style: dashed;
-}
-
-.composer-images-note {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: var(--space-1) var(--space-3) 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.composer-images-note label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  cursor: pointer;
-}
-
-@media (max-width: 640px) {
-  .attachment-tile {
-    width: 168px;
-  }
-
-  .attachment-tile-remove {
-    top: 0;
-    right: 0;
-    width: var(--tap-height);
-    height: var(--tap-height);
-    place-items: start end;
-    padding: var(--space-1);
-  }
 }

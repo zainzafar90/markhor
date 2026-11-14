@@ -1,5 +1,6 @@
 import type { ClipboardEvent, KeyboardEvent, ReactElement, RefObject } from "react";
 
+import { useNewLineHint } from "./keys/use-composer-placeholder.ts";
 import { CodeBlockPreviews } from "./code-block/code-block-previews.tsx";
 import { CodeLanguagePicker } from "./code-block/code-language-picker.tsx";
 import { MentionChips } from "./mention/mention-chips.tsx";
@@ -18,6 +19,7 @@ export function ComposerInput(props: {
 }): ReactElement {
   const { draft, menu, inputRef } = props;
   const { handlers } = draft;
+  const newLine = useNewLineHint();
 
   return (
     <div className="composer-field">
@@ -31,6 +33,7 @@ export function ComposerInput(props: {
         rows={1}
         dir="auto"
         placeholder={props.placeholder}
+        aria-description={newLine ?? undefined}
         value={draft.text}
         role="combobox"
         aria-autocomplete="list"

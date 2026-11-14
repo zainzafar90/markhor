@@ -12,6 +12,7 @@ type MoreItemInput = {
   flip: string | null;
   capture: WindowCapture;
   openStash(): void;
+  imagesAsFiles: { on: boolean; set(next: boolean): void };
 };
 
 /* flat list: only the stash opens inside */
@@ -36,6 +37,14 @@ export function composerMoreItems(input: MoreItemInput): MenuItem[] {
       run: input.capture.capture,
     });
   }
+
+  items.push({
+    id: "images-as-files",
+    label: "Send as saved paths",
+    checked: input.imagesAsFiles.on,
+    checkbox: true,
+    run: () => input.imagesAsFiles.set(!input.imagesAsFiles.on),
+  });
 
   items.push({
     id: "machine",

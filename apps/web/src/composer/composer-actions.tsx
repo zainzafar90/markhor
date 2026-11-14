@@ -75,11 +75,18 @@ function SteerButton(props: {
   );
 }
 
+function describedBy(...ids: (string | null)[]): string | undefined {
+  const used = ids.filter((id) => id !== null);
+
+  return used.length > 0 ? used.join(" ") : undefined;
+}
+
 /* order: Stop, other, default; phones drop other */
 export function ComposerActions(props: { submit: ComposerSubmit; running: boolean }): ReactElement {
   const { submit } = props;
   const { gate, state } = submit.steer;
   const reasonId = useId();
+  const waitId = useId();
   const flip = useShortcutHint("composer.flip");
   const desktop = useDrawerScope() === null;
   const sendLabel = gate.kind === "hidden" ? "Send" : "Queue";
@@ -116,7 +123,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       disabled={!submit.canSend}
       title={submit.waiting ?? hiddenReason ?? undefined}
       aria-label={sendLabel}
-      aria-describedby={hiddenReason ? reasonId : undefined}
+      aria-describedby={describedBy(hiddenReason ? reasonId : null, submit.waiting ? waitId : null)}
     >
       <SendArrow />
     </button>
@@ -147,6 +154,11 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       {hiddenReason && (
         <span id={reasonId} className="visually-hidden" data-testid="steer-unavailable">
           {hiddenReason}
+        </span>
+      )}
+      {submit.waiting && (
+        <span id={waitId} className="visually-hidden">
+          {submit.waiting}
         </span>
       )}
     </>
