@@ -12,6 +12,7 @@ final class ChatImageDisk: @unchecked Sendable {
     private let cap: Int
     private let files = FileManager.default
     private let queue = DispatchQueue(label: "markhor.images.disk", qos: .utility)
+    static let fileProtection = FileProtectionType.completeUntilFirstUserAuthentication
     private static let protection = FileAttributeKey.protectionKey
 
     init(root: URL, cap: Int) {
@@ -66,7 +67,7 @@ final class ChatImageDisk: @unchecked Sendable {
                 try files.moveItem(at: source, to: url)
             }
 
-            try files.setAttributes([Self.protection: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
+            try files.setAttributes([Self.protection: Self.fileProtection], ofItemAtPath: url.path)
         } catch {
             CoreLog.failed("image-disk-adopt", error)
 
@@ -127,7 +128,7 @@ final class ChatImageDisk: @unchecked Sendable {
     private func prepare(_ key: ChatImageKey) throws {
         try files.createDirectory(
             at: root.appendingPathComponent(key.directory, isDirectory: true), withIntermediateDirectories: true,
-            attributes: [Self.protection: FileProtectionType.completeUntilFirstUserAuthentication]
+            attributes: [Self.protection: Self.fileProtection]
         )
     }
 

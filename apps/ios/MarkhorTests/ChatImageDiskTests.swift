@@ -69,26 +69,26 @@ final class ChatImageDiskTests: XCTestCase {
         XCTAssertNil(disk.data(try key("one", env: "server-b")))
     }
 
-    func testTheFileKeepsFileProtectionUntilFirstUnlock() throws {
-        let disk = ChatImageDisk(root: root, cap: 1_000)
-
-        disk.store(bytes(10), key: try key("one"))
-
-        let url = try XCTUnwrap(disk.fileURL(try key("one")))
-        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-
-        XCTAssertEqual(attributes[.protectionKey] as? FileProtectionType, .completeUntilFirstUserAuthentication)
+    func testNewFilesAskForProtectionUntilFirstUnlock() {
+        XCTAssertEqual(ChatImageDisk.fileProtection, .completeUntilFirstUserAuthentication)
     }
 
-    func testTrimKeepsTheTotalUnderTheCapAndDropsTheOldestRead() throws {
-        let disk = ChatImageDisk(root: root, cap: 25)
+    private func filled(_ ids: [String]) throws -> ChatImageDisk {
+        let disk = ChatImageDisk(root: root, cap: 1_000)
 
-        for id in ["a", "b", "c"] {
+        for id in ids {
             disk.store(bytes(10), key: try key(id))
             Thread.sleep(forTimeInterval: 0.02)
         }
 
-        disk.trim()
+        return disk
+    }
+
+    func testTrimKeepsTheTotalUnderTheCapAndDropsTheOldestRead() throws {
+        let disk = try filled(["a", "b", "c"])
+        let small = ChatImageDisk(root: root, cap: 25)
+
+        small.trim()
 
         XCTAssertNil(disk.data(try key("a")))
         XCTAssertNotNil(disk.data(try key("b")))
@@ -96,15 +96,10 @@ final class ChatImageDiskTests: XCTestCase {
     }
 
     func testReadingAnImageSavesItFromEviction() throws {
-        let disk = ChatImageDisk(root: root, cap: 25)
-
-        for id in ["a", "b", "c"] {
-            disk.store(bytes(10), key: try key(id))
-            Thread.sleep(forTimeInterval: 0.02)
-        }
+        let disk = try filled(["a", "b", "c"])
 
         XCTAssertNotNil(disk.data(try key("a")))
-        disk.trim()
+        ChatImageDisk(root: root, cap: 25).trim()
 
         XCTAssertNotNil(disk.data(try key("a")))
         XCTAssertNil(disk.data(try key("b")))

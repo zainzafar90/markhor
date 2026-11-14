@@ -18,6 +18,10 @@ extension ChatViewModel {
     func resume(_ carry: ComposerCarry) {
         text = carry.text
         staged = carry.staged
+        carry.from.locals.ids.forEach { id in
+            carry.from.locals.item(id).map { locals.keep($0, for: id) }
+        }
+        carry.from.staged = []
         recovering = carry.recovering
         carry.from.successor = self
         refreshComposer()

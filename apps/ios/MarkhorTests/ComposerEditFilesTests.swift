@@ -4,8 +4,8 @@ import XCTest
 final class ComposerEditFilesTests: XCTestCase {
     func testAnEditedSendKeepsItsFilesInOrder() {
         let files = [
-            AttachmentView(attachmentId: "a", name: "one.png", mime: "image/png", isImage: true, size: 10),
-            AttachmentView(attachmentId: "b", name: "two.pdf", mime: "application/pdf", isImage: false, size: 20),
+            AttachmentView(attachmentId: "a", name: "one.png", mime: "image/png", isImage: true, size: 10, upload: .ready),
+            AttachmentView(attachmentId: "b", name: "two.pdf", mime: "application/pdf", isImage: false, size: 20, upload: .ready),
         ]
         let staged = stagedAgain(files)
 
