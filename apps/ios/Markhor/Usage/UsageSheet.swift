@@ -7,9 +7,6 @@ struct UsageSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Usage").font(.r4(20, .semibold)).foregroundStyle(Color.r4(\.text))
             if let island = model.usage {
-                if island.others.count > 0 {
-                    UsageChart(limits: [island.primary] + island.others)
-                }
                 ForEach([island.primary] + island.others, id: \.key) { limit in
                     UsageLimitRow(limit: limit)
                 }
