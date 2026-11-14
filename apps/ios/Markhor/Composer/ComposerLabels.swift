@@ -7,8 +7,12 @@ enum ComposerLabels {
         return text.isEmpty || text == "default"
     }
 
+    static func pill(model: String, effort: String) -> ComposerPillParts {
+        ComposerPillParts(name: model, effort: isPlaceholder(effort) ? nil : effort.trimmingCharacters(in: .whitespaces).capitalized)
+    }
+
     static func modelTitle(model: String, effort: String) -> String {
-        isPlaceholder(effort) ? model : "\(model) \(effort.trimmingCharacters(in: .whitespaces).capitalized)"
+        pill(model: model, effort: effort).title
     }
 
     static let typePrompt = "Type what the agent should change."
@@ -17,5 +21,14 @@ enum ComposerLabels {
     /* long prompt cannot fit beside controls */
     static func placeholder(reason: String) -> String {
         reason == typePrompt ? steerPlaceholder : reason
+    }
+}
+
+struct ComposerPillParts: Equatable {
+    let name: String
+    let effort: String?
+
+    var title: String {
+        effort.map { "\(name) \($0)" } ?? name
     }
 }

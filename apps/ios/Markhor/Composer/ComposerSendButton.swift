@@ -1,6 +1,6 @@
 import UIKit
 
-/* primary = text colour on ground, never accent */
+/* accent fill with text; dim when empty */
 final class ComposerSendButton: UIButton {
     enum Kind {
         case send
@@ -11,9 +11,13 @@ final class ComposerSendButton: UIButton {
 
     init() {
         super.init(frame: .zero)
-        layer.cornerRadius = 18
-        widthAnchor.constraint(equalToConstant: 36).isActive = true
-        heightAnchor.constraint(equalToConstant: 36).isActive = true
+
+        let side = GlassMetrics.composerButton
+
+        layer.cornerRadius = side / 2
+        layer.cornerCurve = .continuous
+        widthAnchor.constraint(equalToConstant: side).isActive = true
+        heightAnchor.constraint(equalToConstant: side).isActive = true
     }
 
     required init?(coder: NSCoder) {
@@ -23,9 +27,9 @@ final class ComposerSendButton: UIButton {
     func show(_ kind: Kind, enabled: Bool) {
         let icon = kind == .stop ? LucideIcon.square : .arrowUp
 
-        setImage(icon.image, for: .normal)
+        setImage(icon.image(size: 18), for: .normal)
         isEnabled = enabled
-        backgroundColor = enabled ? .r4(\.text) : .r4(\.raised)
+        backgroundColor = enabled ? .r4(\.accent) : ComposerPill.fill
         tintColor = enabled ? .r4(\.ground) : .r4(\.faint)
         accessibilityLabel = Self.label(kind)
     }

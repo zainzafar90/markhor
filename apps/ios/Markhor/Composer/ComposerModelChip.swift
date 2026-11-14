@@ -1,25 +1,28 @@
 import UIKit
 
+/* model name in text, effort muted */
 final class ComposerModelChip: UIControl {
-    private let mark = AgentMarkView(size: 16)
     private let label = UILabel()
-    private let chevron = UIImageView(image: LucideIcon.chevronDown.image)
+    private var parts = ComposerPillParts(name: "", effort: nil)
 
     init() {
         super.init(frame: .zero)
-        label.font = R4Font.ui(15, .medium, style: .subheadline)
         label.lineBreakMode = .byTruncatingTail
+        label.adjustsFontForContentSizeCategory = true
+        label.maximumContentSizeCategory = .extraExtraExtraLarge
+        label.isUserInteractionEnabled = false
+        label.translatesAutoresizingMaskIntoConstraints = false
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        chevron.contentMode = .scaleAspectFit
-        chevron.widthAnchor.constraint(equalToConstant: 12).isActive = true
-
-        let row = UIStackView(arrangedSubviews: [mark, label, chevron])
-
-        row.spacing = 6
-        row.alignment = .center
-        row.isUserInteractionEnabled = false
-        row.pin(to: self, top: 0, bottom: 0, side: 8)
-        heightAnchor.constraint(greaterThanOrEqualToConstant: 36).isActive = true
+        addSubview(label)
+        layer.cornerRadius = GlassMetrics.composerButton / 2
+        layer.cornerCurve = .continuous
+        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            heightAnchor.constraint(equalToConstant: GlassMetrics.composerButton),
+        ])
         accessibilityTraits = .button
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chip: ComposerModelChip, _) in
@@ -35,16 +38,24 @@ final class ComposerModelChip: UIControl {
         didSet { alpha = isHighlighted ? 0.55 : 1 }
     }
 
-    func show(agent: AgentKind, title: String, enabled: Bool) {
-        mark.configure(agent, tint: agent.keepsOwnColor ? .r4(\.accent) : .r4(\.muted))
-        label.text = title
+    func show(_ next: ComposerPillParts, enabled: Bool) {
+        parts = next
         isEnabled = enabled
         alpha = enabled ? 1 : 0.5
-        accessibilityLabel = "Model \(title)"
+        accessibilityLabel = "Model \(next.title)"
+        recolor()
     }
 
     private func recolor() {
-        label.textColor = .r4(\.text)
-        chevron.tintColor = .r4(\.muted)
+        backgroundColor = ComposerPill.fill
+
+        let font = R4Font.ui(15, .medium, style: .subheadline)
+        let text = NSMutableAttributedString(string: parts.name, attributes: [.font: font, .foregroundColor: UIColor.r4(\.text)])
+
+        if let effort = parts.effort {
+            text.append(NSAttributedString(string: " \(effort)", attributes: [.font: font, .foregroundColor: UIColor.r4(\.muted)]))
+        }
+
+        label.attributedText = text
     }
 }

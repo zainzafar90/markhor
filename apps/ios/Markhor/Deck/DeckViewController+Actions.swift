@@ -4,7 +4,7 @@ import UIKit
 extension DeckViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .header?, .away?: false
+        case .header?, .away?, .devicesHeader?, .devices?: false
         default: true
         }
     }

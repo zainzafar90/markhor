@@ -30,6 +30,7 @@ enum ChatScreenFixtures {
         case "chat-artifacts": await artifacts(chat, large: false)
         case "chat-artifacts-large": await artifacts(chat, large: true)
         case "chat-focus": chat.composer.field.becomeFirstResponder()
+        case "chat-menu": openMenu(chat)
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
         case "chat-staged": staged(chat)
         case "chat-quick": await quick(chat)
@@ -40,6 +41,12 @@ enum ChatScreenFixtures {
         case "chat-thinking": ChatStepFixtures.focus(chat, key: "t-think1", open: false)
         case "chat-thinking-open": ChatStepFixtures.focus(chat, key: "t-think1", open: true)
         default: await grid(chat, name: parts[0])
+        }
+    }
+
+    private static func openMenu(_ chat: ChatViewController) {
+        if #available(iOS 17.4, *) {
+            chat.header.more.performPrimaryAction()
         }
     }
 

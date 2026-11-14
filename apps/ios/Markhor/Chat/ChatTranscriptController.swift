@@ -10,6 +10,9 @@ final class ChatTranscriptController: UIViewController {
     var openGroups = Set<String>()
     var following = true
     let jump = ChatJumpButton()
+    var jumpBottom: NSLayoutConstraint?
+    var bottomDistance: CGFloat = 0
+    var replyActionKeys = Set<String>()
 
     init(viewModel: ChatViewModel, actions: ChatRowActions) {
         self.viewModel = viewModel

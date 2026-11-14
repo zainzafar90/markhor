@@ -15,7 +15,6 @@ extension ChatTranscriptController {
         collectionView.delegate = self
         collectionView.keyboardDismissMode = .interactive
         collectionView.alwaysBounceVertical = true
-        collectionView.contentInset.top = 8
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(collectionView)
         NSLayoutConstraint.activate([
@@ -32,11 +31,15 @@ extension ChatTranscriptController {
             self.flatMap { vm in vm.viewModel.store.row(key).map { cell.configure($0, actions: vm.actions) } }
         }
         let assistant = UICollectionView.CellRegistration<ChatAssistantCell, String> { [weak self] cell, _, key in
-            guard let self, case .assistant(let blocks, _)? = viewModel.store.row(key)?.body else {
+            guard let self, let row = viewModel.store.row(key), case .assistant = row.body else {
                 return
             }
 
-            cell.configure(blocks, actions: actions)
+            let shows = showsReplyActions(key)
+
+            if shows { replyActionKeys.insert(key) } else { replyActionKeys.remove(key) }
+
+            cell.configure(row, showsActions: shows, actions: actions)
         }
         let reasoning = UICollectionView.CellRegistration<ChatReasoningCell, String> { [weak self] cell, _, key in
             self.flatMap { vm in

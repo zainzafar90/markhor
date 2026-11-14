@@ -13,11 +13,10 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let strip = ComposerStagedStrip()
     let mentions = ComposerMentionStrip()
     let quick = ComposerQuickRow()
-    let surface = UIView()
-    let fieldRow = UIStackView()
+    let surface = GlassSurface(.rounded(GlassMetrics.cardRadius))
     let bottomRow = UIStackView()
-    let attach = UIButton(type: .system)
-    let mic = UIButton(type: .system)
+    let attach = ComposerRoundButton()
+    let mic = ComposerRoundButton()
     let send = ComposerSendButton()
     let dictation = ComposerDictation()
     var dictationSplit = (prefix: "", suffix: "")
@@ -26,7 +25,6 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let modeChip = ComposerModeChip()
     private var mode: SendMode = .queue
     private var state: ComposerState?
-    private var isCard = false
     private var hasContent = false
     private var quickAllowed = false
     var trigger: ComposerTrigger?
@@ -67,10 +65,10 @@ final class ComposerBar: UIView, UITextViewDelegate {
         setAside.isHidden = !next.savedUnreadable
         strip.show(staged)
         mentions.show(text: text)
-        model.show(agent: settings.agent, title: ComposerLabels.modelTitle(model: settings.modelLabel, effort: settings.effort), enabled: settings.canChange)
+        model.show(ComposerLabels.pill(model: settings.modelLabel, effort: settings.effort), enabled: settings.canChange)
         pickMode(next)
         field.placeholderText = placeholder(next)
-        updateMode(animated: window != nil)
+        refreshQuick()
     }
 
     func textViewDidChange(_ textView: UITextView) {
@@ -81,11 +79,11 @@ final class ComposerBar: UIView, UITextViewDelegate {
     }
 
     func textViewDidBeginEditing(_ textView: UITextView) {
-        updateMode(animated: true)
+        refreshQuick()
     }
 
     func textViewDidEndEditing(_ textView: UITextView) {
-        updateMode(animated: true)
+        refreshQuick()
     }
 
     func useSteer() {
@@ -99,10 +97,6 @@ final class ComposerBar: UIView, UITextViewDelegate {
         actions.edit(text)
     }
 
-    private var wantsCard: Bool {
-        field.isFirstResponder || hasContent
-    }
-
     private func pickMode(_ next: ComposerState) {
         if case .ready = next.steer {
             modeChip.show(mode: mode, steer: next.steer)
@@ -111,7 +105,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
             modeChip.show(mode: mode, steer: next.steer)
         }
 
-        modeChip.isHidden = !next.running || !isCard
+        modeChip.isHidden = !next.running
         styleAction(next)
     }
 
@@ -123,33 +117,11 @@ final class ComposerBar: UIView, UITextViewDelegate {
         }
     }
 
-    private func updateMode(animated: Bool) {
-        let card = wantsCard
+    private func refreshQuick() {
         let showQuick = quickAllowed && field.isFirstResponder && !hasContent && state?.running == false && state?.closing == nil
 
         quick.isHidden = !showQuick
         state.map(pickMode)
-
-        guard card != isCard else {
-            return
-        }
-
-        isCard = card
-
-        let change = {
-            self.arrange(card: card)
-            self.modeChip.isHidden = !(self.state?.running ?? false) || !card
-            self.surface.layer.cornerRadius = card ? R4Theme.radii.composer : 26
-            self.field.refresh()
-            self.layoutIfNeeded()
-            self.superview?.layoutIfNeeded()
-        }
-
-        guard animated, !UIAccessibility.isReduceMotionEnabled else {
-            return change()
-        }
-
-        UIView.animate(withDuration: 0.15, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: change)
     }
 
     private func wire() {
@@ -192,8 +164,6 @@ final class ComposerBar: UIView, UITextViewDelegate {
     }
 
     private func recolor() {
-        surface.backgroundColor = .r4(\.panel)
-        surface.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         attach.tintColor = .r4(\.muted)
         showMic(listening: dictation.isListening)
         state.map(styleAction)

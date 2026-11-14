@@ -31,9 +31,25 @@ enum LucideIcon: String {
     case laptop = "lucide-laptop"
     case server = "lucide-server"
     case gitBranch = "lucide-git-branch"
+    case chevronLeft = "lucide-chevron-left"
+    case ellipsis = "lucide-ellipsis"
+    case volume = "lucide-volume-2"
+    case volumeOff = "lucide-volume-x"
+    case gauge = "lucide-gauge"
+    case listFilter = "lucide-list-filter"
+    case search = "lucide-search"
 
     var image: UIImage {
         UIImage(named: rawValue)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    }
+
+    /* redrawn at a point size; stays template */
+    func image(size: CGFloat) -> UIImage {
+        let side = CGSize(width: size, height: size)
+
+        return UIGraphicsImageRenderer(size: side).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: side))
+        }.withRenderingMode(.alwaysTemplate)
     }
 }
 

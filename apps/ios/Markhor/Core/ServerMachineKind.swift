@@ -12,6 +12,10 @@ enum ServerMachineKind: Equatable {
         return "\(name) \(host)".lowercased().contains("mac") ? .laptop : .server
     }
 
+    var icon: LucideIcon {
+        self == .laptop ? .laptop : .server
+    }
+
     var symbol: String {
         switch self {
         case .laptop: "laptopcomputer"
