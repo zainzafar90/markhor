@@ -8,6 +8,8 @@ import { useChatPageSettled } from "../../transcript/view/transcript-hooks.ts";
 import { readDismissed } from "../../update/update-dismissed.ts";
 import { noticeView } from "../../update/update-notice-model.ts";
 import { updateQuery } from "../../update/update-queries.ts";
+import { BuildNotice } from "../../update/build-notice.tsx";
+import { useBuildFollow } from "../../update/use-build-follow.ts";
 import { useUpdateFollow } from "../../update/use-update-follow.ts";
 import {
   ImportBanner,
@@ -46,10 +48,15 @@ export function UpdateNoticesGate(): ReactElement | null {
     sessions,
     results.map((result) => result.data),
   );
+  const buildStale = useBuildFollow(sessions);
   const showing = results.some(
     (result, at) =>
       noticeView(result.data, readDismissed(sessions[at]?.environment.key ?? "")) !== null,
   );
+
+  if (buildStale) {
+    return <BuildNotice />;
+  }
 
   return showing ? <UpdateNotices /> : null;
 }
