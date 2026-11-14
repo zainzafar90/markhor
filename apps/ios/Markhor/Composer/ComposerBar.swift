@@ -6,6 +6,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let field = ComposerTextView()
     let queue = ComposerQueueView()
     let closing = ComposerClosingBox()
+    let artifacts = ChatArtifactsChip()
     let suggestions = ComposerSuggestView()
     let noticeLabel = UILabel()
     let setAside = UIButton(type: .system)

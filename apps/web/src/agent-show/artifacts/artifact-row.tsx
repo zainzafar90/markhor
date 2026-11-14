@@ -43,7 +43,7 @@ export function ArtifactRow(props: {
         type="button"
         className="icon-button artifact-jump"
         aria-label={`Jump to message with ${entry.name}`}
-        title="Jump to message"
+        title={entry.from === null ? "Jump to message" : `Jump to message: ${entry.from}`}
         onClick={() => props.onJump(entry)}
       >
         <ArrowIcon to="up" size={14} />
