@@ -118,8 +118,11 @@ input.md-task-box:disabled {
 
 .md-inline-code {
   padding: var(--md-inline-pad);
-  border-radius: var(--radius-xs);
-  background: var(--code-inline-bg);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-tint) 10%, var(--bg));
+  color: var(--accent-tint);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .md-table-wrap {

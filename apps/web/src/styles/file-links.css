@@ -24,10 +24,6 @@
   border-radius: var(--radius-xs);
 }
 
-.file-link > .md-inline-code {
-  color: inherit;
-}
-
 .diff-file-bar {
   display: flex;
   align-items: stretch;

@@ -132,4 +132,24 @@ const RICH: SeedTurn = {
   ].join("\n"),
 };
 
-export const RICH_TURNS: readonly SeedTurn[] = [DIAGRAMS, MATH, IMAGES, RICH];
+const LONG_LINE =
+  "scp ~/explore/deesign-runs/stage-harbor-3/shots/result.json zain@markhor.example:~/deesign-runs/stage-harbor-3/shots/result.json";
+
+const INLINE_CODE: SeedTurn = {
+  prompt: "Show inline code and code blocks",
+  reply: [
+    "Open `src/lib/format-price.ts`, switch to `web-inline-code-chips` and run `pnpm test`.",
+    "",
+    "A long path wraps: `~/deesign-runs/stage-harbor-3/shots/with/a/very/long/folder/name/that/keeps/going/result.json` then more words.",
+    "",
+    "```bash",
+    LONG_LINE,
+    "```",
+    "",
+    "```",
+    "plain block with no language",
+    "```",
+  ].join("\n"),
+};
+
+export const RICH_TURNS: readonly SeedTurn[] = [DIAGRAMS, MATH, IMAGES, RICH, INLINE_CODE];
