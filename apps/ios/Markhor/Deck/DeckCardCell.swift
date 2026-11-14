@@ -5,6 +5,7 @@ final class DeckCardCell: UICollectionViewCell {
     private let panel = UIView()
     private let dot = DeckProjectMark()
     private let project = UILabel()
+    private let machine = DeckMachineButton()
     private let time = UILabel()
     private let title = UILabel()
     private let ring = StatusRingView()
@@ -39,7 +40,8 @@ final class DeckCardCell: UICollectionViewCell {
 
     func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64, open: Bool = false) {
         isOpen = open
-        project.text = [card.projectName ?? "No project", card.serverName].compactMap { $0 }.joined(separator: " · ")
+        project.text = card.projectName ?? "No project"
+        machine.configure(serverName: card.serverName)
         dot.configure(projectId: card.projectId, name: card.projectName)
         time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
         title.text = card.title
@@ -74,7 +76,7 @@ final class DeckCardCell: UICollectionViewCell {
     }
 
     private func build() {
-        let top = row([dot, project, UIView(), markTop, time], spacing: 6)
+        let top = row([dot, project, machine, UIView(), markTop, time], spacing: 6)
         let state = row([ring, status, detail, steps, UIView(), review, mark], spacing: 8)
 
         project.font = R4Font.ui(13, .regular, style: .footnote)

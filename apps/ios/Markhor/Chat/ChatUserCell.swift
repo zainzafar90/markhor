@@ -34,7 +34,7 @@ final class ChatUserCell: UICollectionViewCell {
     }
 
     func configure(_ row: ChatRow, actions: ChatRowActions) {
-        guard case .user(let body, let attachments, let sendState, let command, _, let recovery) = row.body else {
+        guard case .user(let body, let attachments, let sendState, let command, let sentAt, let recovery, let agent) = row.body else {
             return
         }
 
@@ -46,6 +46,7 @@ final class ChatUserCell: UICollectionViewCell {
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
         attachments.forEach { chips.addArrangedSubview(chip($0, actions: actions)) }
         chips.isHidden = attachments.isEmpty
+        text.accessibilityLabel = body.isEmpty ? nil : [ChatUserMeta.parts(agent: agent, sentAt: sentAt).speech, body].joined(separator: ". ")
         configureState(sendState)
         configureNotes(recovery)
     }
@@ -122,12 +123,12 @@ final class ChatUserCell: UICollectionViewCell {
         column.addArrangedSubview(bubble)
         column.addArrangedSubview(footer)
         column.addArrangedSubview(notes)
-        column.pin(to: contentView, top: 6, bottom: 6)
+        column.pin(to: contentView, top: 4, bottom: 4)
         NSLayoutConstraint.activate([
-            inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),
-            inner.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -10),
-            inner.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 14),
-            inner.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -14),
+            inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 8),
+            inner.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -8),
+            inner.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
+            inner.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
             bubble.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: 0.86),
         ])
     }

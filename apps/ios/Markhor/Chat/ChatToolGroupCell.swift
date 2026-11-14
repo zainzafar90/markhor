@@ -37,7 +37,8 @@ final class ChatToolGroupCell: UICollectionViewCell {
         open = actions.tool
         toggle = actions.toggleToolGroup
         tools = items
-        head.show(icon: summary.icon, working: summary.working && !expanded, text: text, failed: summary.failed, open: expanded)
+        head.show(icon: summary.icon, working: summary.working && !expanded, text: text, failed: summary.failed, open: expanded,
+                  lines: items.count == 1 ? .one : .two)
         head.accessibilityLabel = summary.accessibleLabel(open: expanded)
         lines.isHidden = !expanded
         lines.arrangedSubviews.forEach { $0.removeFromSuperview() }

@@ -42,7 +42,7 @@ struct SettingsServersSection: View {
 /* the server sends no machine kind */
 extension ServerSummary {
     var icon: LucideIcon {
-        "\(name) \(host)".lowercased().contains("mac") ? .laptop : .server
+        ServerMachineKind.of(name: name, host: host) == .laptop ? .laptop : .server
     }
 }
 

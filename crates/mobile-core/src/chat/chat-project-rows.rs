@@ -7,6 +7,7 @@ use markhor_contract::question::QuestionStatus;
 
 use crate::chat::chat_project::Env;
 use crate::ffi::ffi_records_chat::{AskState, RowBody, SendState};
+use crate::inbox::inbox_agent::agent_kind;
 use crate::rich::rich_stream::render;
 
 pub fn first_line(text: &str) -> String {
@@ -50,6 +51,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             attachments,
             sent_at,
             recovery,
+            ran_by,
             ..
         } => RowBody::User {
             text: text.clone(),
@@ -58,6 +60,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
             recovery: recovery_lines(recovery.as_ref(), *status),
+            agent: ran_by.as_ref().map(|each| agent_kind(each.harness)),
         },
         BlockKind::AssistantText { text } => {
             let live = env.streaming == Some(id);
