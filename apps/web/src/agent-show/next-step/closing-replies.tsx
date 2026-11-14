@@ -19,7 +19,14 @@ export function ClosingReplies(props: {
 
   return (
     <>
-      {boxShown && <NextStepBox store={props.store} model={props.model} closing={closing} />}
+      {boxShown && (
+        <NextStepBox
+          store={props.store}
+          model={props.model}
+          closing={closing}
+          blocked={props.blocked}
+        />
+      )}
       <ComposerQuick
         store={props.store}
         draft={props.draft}

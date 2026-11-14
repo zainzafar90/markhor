@@ -1,31 +1,21 @@
-const FNV_OFFSET = 0x811c9dc5;
-const FNV_PRIME = 0x01000193;
-const SALTS = [0, 1, 2, 3];
+import { sha256 } from "../../retry-edit/resend-sha256.ts";
 
-function fnv(text: string): number {
-  let hash = FNV_OFFSET;
+const NAMESPACE = "markhor-next-step-reply";
+const UUID_BYTES = 16;
 
-  for (let at = 0; at < text.length; at += 1) {
-    hash = Math.imul(hash ^ text.charCodeAt(at), FNV_PRIME) >>> 0;
-  }
+function format(bytes: Uint8Array): string {
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-  return hash;
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-function hex32(value: number): string {
-  return value.toString(16).padStart(8, "0");
-}
-
-/* deterministic: double tap sends once */
+/* sync: the tap disables before any await */
 export function replyCommandId(blockId: string, index: number): string {
-  const text = SALTS.map((salt) => hex32(fnv(`${blockId}:${index}:${salt}`))).join("");
-  const variant = 8 + (Number.parseInt(text.charAt(16), 16) % 4);
+  const input = new TextEncoder().encode(`${NAMESPACE}\0${index}\0${blockId}`);
+  const bytes = sha256(input).slice(0, UUID_BYTES);
 
-  return [
-    text.slice(0, 8),
-    text.slice(8, 12),
-    `7${text.slice(13, 16)}`,
-    `${variant.toString(16)}${text.slice(17, 20)}`,
-    text.slice(20, 32),
-  ].join("-");
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x80;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+
+  return format(bytes);
 }

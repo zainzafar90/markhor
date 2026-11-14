@@ -4,6 +4,7 @@ import { useAppSession } from "../../app/app-context.tsx";
 import { sendChatMessage } from "../../composer/composer-send.ts";
 import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import { replyCommandId } from "./next-step-command-id.ts";
+import { repliesLocked } from "./next-step-gate.ts";
 import type { NextStep } from "../show-tool-output.ts";
 import "../agent-show.css";
 
@@ -11,6 +12,8 @@ export function NextStepBox(props: {
   store: TranscriptStore;
   model: string | null;
   closing: { blockId: string; step: NextStep };
+  /* handoff or chat-group holds the send */
+  blocked: boolean;
 }): ReactElement {
   const session = useAppSession();
   const [tapped, setTapped] = useState<string | null>(null);
@@ -18,9 +21,13 @@ export function NextStepBox(props: {
   const questionId = useId();
 
   const { blockId, step } = props.closing;
-  const done = tapped === blockId;
+  const done = repliesLocked(tapped, blockId, props.blocked);
 
   function reply(text: string, index: number): void {
+    if (done) {
+      return;
+    }
+
     const result = sendChatMessage(
       session,
       props.store,
