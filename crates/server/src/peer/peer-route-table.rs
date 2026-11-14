@@ -21,8 +21,8 @@ pub const FORWARDED: &[&str] = &[
     "events",
 ];
 pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
-/* shells and previews stay off the hub */
-pub const SHELL_SEGMENTS: &[&str] = &["terminals", "preview"];
+/* shells, previews and page links stay off the hub */
+pub const SHELL_SEGMENTS: &[&str] = &["terminals", "preview", "pages"];
 
 /* hub drives move steps; browsers cannot reach */
 pub fn is_transfer_step(segments: &[&str]) -> bool {
@@ -36,4 +36,21 @@ pub fn is_transfer_step(segments: &[&str]) -> bool {
                 ..
             ]
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::peer::route::forward_rule;
+
+    #[test]
+    fn page_links_are_never_forwarded_because_the_page_url_is_the_peers() {
+        let id = "01920000-0000-7000-8000-000000000001";
+
+        for rest in [
+            format!("conversations/{id}/pages"),
+            "pages/0123456789abcdef0123456789abcdef/renew".to_owned(),
+        ] {
+            assert_eq!(forward_rule(&rest), None, "{rest}");
+        }
+    }
 }
