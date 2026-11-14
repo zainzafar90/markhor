@@ -73,11 +73,9 @@ final class ChatStepHeadView: UIControl {
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
             row.trailingAnchor.constraint(equalTo: trailingAnchor),
-            row.centerYAnchor.constraint(equalTo: centerYAnchor),
-            row.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 4),
-            row.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -4),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 9),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -9),
         ])
-        heightAnchor.constraint(greaterThanOrEqualToConstant: 36).isActive = true
         isAccessibilityElement = true
         accessibilityTraits = .button
     }
