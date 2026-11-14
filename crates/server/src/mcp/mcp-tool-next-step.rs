@@ -39,14 +39,14 @@ fn question_of(raw: Option<String>) -> McpResult<Option<String>> {
     Ok((!clean.is_empty()).then_some(clean))
 }
 
-fn replies_of(raw: Option<Vec<String>>, has_question: bool) -> McpResult<Vec<String>> {
+fn replies_of(raw: Option<Vec<String>>, question: Option<&str>) -> McpResult<Vec<String>> {
     let raw = raw.unwrap_or_default();
 
     if raw.is_empty() {
         return Ok(raw);
     }
 
-    if !has_question {
+    if question.is_none() {
         return Err(McpFailure::refused("replies need a question"));
     }
 
@@ -62,7 +62,7 @@ fn replies_of(raw: Option<Vec<String>>, has_question: bool) -> McpResult<Vec<Str
 fn shaped(args: Args) -> McpResult<Value> {
     let recap = required("recap", &args.recap, MAX_RECAP)?;
     let question = question_of(args.question)?;
-    let replies = replies_of(args.replies, question.is_some())?;
+    let replies = replies_of(args.replies, question.as_deref())?;
     let mut value = json!({ "recap": recap });
 
     if let Some(question) = question {

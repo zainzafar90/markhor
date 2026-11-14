@@ -3,7 +3,7 @@ use rusqlite::Connection;
 use crate::op_error::OpError;
 use crate::store::schema_checkpoint_names::add_missing_column;
 
-/* off until a person turns show and suggest on */
+/* off until a person turns it on */
 pub const V_SHOW_ENABLED: i64 = 72;
 
 pub fn add_show_enabled(conn: &Connection) -> Result<(), OpError> {
