@@ -3,7 +3,7 @@ import UIKit
 extension ChatViewModel {
     /* tile-sized; cached by path like thumbnails */
     func projectThumbnail(_ path: String) async -> UIImage? {
-        let key = "file:\(path)"
+        let key = galleryProjectKey(path: path)
 
         if let hit = thumbnails.image(key) {
             return hit
@@ -26,10 +26,10 @@ extension ChatViewModel {
         }
     }
 
-    func fullProjectImage(_ path: String) async throws -> UIImage {
+    func fullProjectImage(_ path: String) async throws -> ChatGalleryPicture {
         let data = try await core.projectImage(path)
 
-        guard let image = ChatImageDecode.image(data: data, maxEdge: ChatImageDecode.maxEdge) else {
+        guard let image = ChatImageDecode.picture(data: data) else {
             throw CoreError.Invalid(reason: "This image could not be opened.")
         }
 

@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::chat::chat_demo_pictures::project_picture;
 use crate::chat::chat_handle::ChatHandle;
 use crate::ffi::ffi_error::CoreError;
 
@@ -17,7 +18,7 @@ impl ChatHandle {
             }
 
             if ctx.session.demo {
-                return Ok(DEMO_SHOT.to_vec());
+                return Ok(project_picture(&path, DEMO_SHOT).to_vec());
             }
 
             ctx.project_image_real(&path).await
