@@ -27,6 +27,10 @@ enum ChatScreenFixtures {
         case "chat-quick": await quick(chat)
         case "chat-settings": chat.showSettings()
         case "chat-longtitle": longTitle(chat)
+        case "chat-steps": ChatStepFixtures.focus(chat, key: "t1", open: false)
+        case "chat-looked": ChatStepFixtures.focus(chat, key: "t-looked1", open: false)
+        case "chat-thinking": ChatStepFixtures.focus(chat, key: "t-think1", open: false)
+        case "chat-thinking-open": ChatStepFixtures.focus(chat, key: "t-think1", open: true)
         default: break
         }
     }

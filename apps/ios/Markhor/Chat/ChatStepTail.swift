@@ -15,6 +15,7 @@ enum ChatStepTail {
             ]))
         }
 
+        out.append(NSAttributedString(string: "\u{2060}", attributes: [.font: font]))
         gapAfterLast(out)
         out.append(chevron(open: open, font: font))
 
