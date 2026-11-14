@@ -31,6 +31,7 @@ export function seedAgentChildDemo(api: MockApi, parentId: string, placement: Pl
 const SHOWN = {
   files: [
     { path: "public/hero.png", size: 3412, kind: "image" },
+    { path: "docs/img/flow.png", size: 2890, kind: "image" },
     { path: "build/preview.png", size: 20480, kind: "image" },
     { path: "src/components/hero/hero.css", size: 1536, kind: "file" },
   ],
@@ -43,7 +44,7 @@ const NEXT = {
   replies: ["Open the PR", "Not yet"],
 };
 
-/* last turn: a file card, then a closing box */
+/* a file card, then a closing box */
 export function seedShowSuggestDemo(api: MockApi, placement: Placement): string {
   const id = seedConversation(
     api,

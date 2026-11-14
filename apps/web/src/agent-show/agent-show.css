@@ -1,32 +1,37 @@
-.agent-card-block.show-file-block > .agent-card.show-file-card {
-  align-self: flex-start;
-  width: min(100%, 392px);
+.show-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
 }
 
-.show-image {
+.show-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.show-tile {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  width: 100%;
+  width: 160px;
+  max-width: 100%;
   margin: 0;
 }
 
-/* fixed box: no shift when image loads */
-.show-image-box {
-  display: grid;
-  height: 220px;
-  place-items: center;
+/* fixed box: no shift when the image loads */
+.show-tile-box {
+  width: 160px;
+  max-width: 100%;
+  height: 120px;
   overflow: hidden;
   border: var(--hairline) solid var(--border);
-  border-radius: calc(var(--radius-card) - 4px);
-  background: var(--bg);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
 }
 
-.show-image-open {
+.show-tile-open {
   display: block;
   width: 100%;
   height: 100%;
@@ -36,31 +41,24 @@
   cursor: zoom-in;
 }
 
-.show-image-img {
+.show-tile-img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
-.show-file-gone {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.show-file-meta,
-.show-file-row {
+.show-tile-meta,
+.show-file-line {
   box-sizing: border-box;
   display: flex;
   align-items: baseline;
-  gap: var(--space-3);
-  min-height: 24px;
-  padding: 0 var(--space-1);
+  gap: var(--space-2);
   font-size: var(--text-sm);
 }
 
+.show-tile-name,
 .show-file-name {
-  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -73,30 +71,39 @@
   font-size: var(--text-xs);
 }
 
-.show-file-row {
-  width: 100%;
-  min-height: 32px;
+/* rows stack under the thumbnails */
+.show-file-line {
+  flex: 0 0 100%;
   align-items: center;
+  min-height: 28px;
   border: 0;
-  border-radius: calc(var(--radius-card) - 4px);
   background: transparent;
   color: var(--text);
   text-align: left;
 }
 
+.show-file-line .show-file-name {
+  flex: 0 1 auto;
+}
+
+.show-file-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
 .show-file-open {
+  width: fit-content;
+  padding: 0;
   cursor: pointer;
 }
 
-.show-file-open:hover {
-  background: var(--bg-hover);
+.show-file-open:hover .show-file-name {
+  text-decoration: underline;
 }
 
 .show-file-caption {
   margin: 0;
-  padding: 0 var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 .next-step-row {

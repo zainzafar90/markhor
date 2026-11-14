@@ -27,7 +27,7 @@ import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
 import { focusOnChrome } from "./composer-focus.ts";
 import { offersQuickReply } from "./composer-quick-replied.ts";
-import { ComposerClosing } from "./composer-closing.tsx";
+import { ClosingReplies } from "../agent-show/next-step/closing-replies.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
 import { listEnter } from "./list/composer-list-keys.ts";
@@ -117,7 +117,7 @@ export function Composer(props: {
 
   return (
     <ChatGroupContext.Provider value={chatGroup}>
-      <ComposerClosing
+      <ClosingReplies
         store={props.store}
         draft={draft}
         model={chat.send}

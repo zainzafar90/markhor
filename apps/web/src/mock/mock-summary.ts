@@ -84,7 +84,7 @@ function summaryOf(
   };
 }
 
-/* seeded chats carry no events; these still count a reply */
+/* seeded chats have no events */
 const SEEDED_OUTPUT = new WeakMap<MockJournal, Set<string>>();
 
 export function countSeededOutput(journal: MockJournal, conversationId: string): void {

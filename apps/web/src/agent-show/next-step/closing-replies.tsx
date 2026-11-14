@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
 
-import { NextStepBox } from "../agent-show/next-step/next-step-box.tsx";
-import { useClosingStep } from "../agent-show/next-step/use-closing-step.ts";
-import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
-import { ComposerQuick } from "./composer-quick.tsx";
-import type { ComposerText } from "./use-composer-text.ts";
+import { NextStepBox } from "./next-step-box.tsx";
+import { useClosingStep } from "./use-closing-step.ts";
+import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
+import { ComposerQuick } from "../../composer/composer-quick.tsx";
+import type { ComposerText } from "../../composer/use-composer-text.ts";
 
-/* one row of replies: the box, else the chips */
-export function ComposerClosing(props: {
+/* the box, else the chips */
+export function ClosingReplies(props: {
   store: TranscriptStore;
   draft: ComposerText;
   model: string | null;
