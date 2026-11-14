@@ -5,6 +5,7 @@ import type { OpenGroupsControl } from "../tool/use-open-groups.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { transcriptRows, type RewoundFold, type TranscriptRow } from "../view/transcript-rows.ts";
 import { isCardBlock } from "../../agent-show/card-block.ts";
+import { parkedStepOf } from "../step/parked-step.ts";
 import { groupSlots } from "../tool/tool-groups.ts";
 import { foldTurns, groupPartition, isFailedTool, type TurnFolds } from "./turn-fold.ts";
 import { useWorkMode } from "./turn-fold-setting.ts";
@@ -42,6 +43,7 @@ export function useGroupSlots(
         order,
         (id) => isCardBlock(store.blocks.get(id)) || isFailedTool(store.blocks.get(id)),
         (id) => groupPartition(id, store.blocks.get(id), turns),
+        (id) => parkedStepOf(store.blocks.get(id)) !== null,
       ),
     [order, store, turns],
   );

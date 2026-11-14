@@ -5,6 +5,8 @@ import { RunEndMark } from "../activity/run-end-mark.tsx";
 import { ReadAloudButton } from "../store/block-row-lazy.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
+import { StepListIcon } from "../step/step-icon.tsx";
+import { StepRow } from "../step/step-row.tsx";
 import { StepThumbs } from "../tool/step-thumbs.tsx";
 import { useFoldImages } from "../tool/use-step-images.ts";
 import type { TurnFold } from "./turn-fold.ts";
@@ -33,17 +35,15 @@ export function TurnFoldRow(props: {
   const images = useFoldImages(props.store, fold.ids);
 
   return (
-    <div className={images.length === 0 ? undefined : "step-line"}>
-      <button
-        type="button"
-        className="turn-fold"
-        aria-expanded={props.open}
-        onClick={() => props.onToggle(fold.runId)}
+    <div className="step-line" data-thumbs={images.length === 0 ? undefined : ""}>
+      <StepRow
+        icon={<StepListIcon />}
+        open={props.open}
+        onToggle={() => props.onToggle(fold.runId)}
+        trailing={<RunEndMark store={props.store} runId={fold.runId} />}
       >
-        <span className="turn-fold-label">{worked}</span>
-        <span className="tool-chevron" aria-hidden="true" />
-        <RunEndMark store={props.store} runId={fold.runId} />
-      </button>
+        {worked}
+      </StepRow>
       {!props.open && <StepThumbs paths={images} />}
     </div>
   );

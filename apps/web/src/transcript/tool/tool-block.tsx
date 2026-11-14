@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 
 import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
-import { CloseIcon } from "../../art/icon.tsx";
 import { useFindStepsOnto } from "../../find/find-context.ts";
 import { SubagentProgress } from "../subagent/subagent-progress.tsx";
 import { ToolDetail } from "./tool-detail.tsx";
@@ -12,6 +11,7 @@ import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
 import type { BackgroundTag } from "./background-tag.ts";
 import { imagePathOf } from "./step-image.ts";
+import { StepRow } from "../step/step-row.tsx";
 import { StepThumbs } from "./step-thumbs.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
 import { rowKind, rowLabelOf } from "./tool-row-label.ts";
@@ -27,7 +27,7 @@ function RowText(props: {
   const facts = toolFactsOf(block);
 
   return (
-    <span className="tool-title" data-live={props.live || undefined}>
+    <>
       <span className="tool-verb">{label.verb}</span>
       {label.target !== null &&
         (label.mono ? (
@@ -37,7 +37,7 @@ function RowText(props: {
         ))}
       {label.counts !== null && <RowCounts added={facts.added} removed={facts.removed} />}
       {props.tag !== null && <span className="tool-tag">{props.tag}</span>}
-    </span>
+    </>
   );
 }
 
@@ -58,24 +58,23 @@ export function ToolBlock(props: {
 
   return (
     <div className="tool" data-failed={failed || undefined}>
-      <div className="tool-line" data-thumbs={image === null ? undefined : ""}>
-        <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
-          <span className="tool-icon">
-            {rowKind(block) === "agent" ? (
+      <div className="step-line" data-thumbs={image === null ? undefined : ""}>
+        <StepRow
+          icon={
+            rowKind(block) === "agent" ? (
               <SubagentMark conversationId={props.conversationId} />
             ) : (
               <ToolKindIcon kind={rowKind(block)} stops={toolFactsOf(block).stops !== undefined} />
-            )}
-          </span>
+            )
+          }
+          open={open}
+          onToggle={toggleOpen}
+          failed={failed}
+          live={live}
+        >
           <RowText block={block} live={live} tag={props.tag ?? null} />
           {live && <ToolElapsed rowKey={block.block_id} />}
-          {failed && (
-            <span className="tool-fail" role="img" aria-label="Failed">
-              <CloseIcon size={12} />
-            </span>
-          )}
-          <span className="tool-chevron" aria-hidden="true" />
-        </button>
+        </StepRow>
         {image !== null && <StepThumbs paths={[image]} />}
       </div>
       {subagent !== undefined && (

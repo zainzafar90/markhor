@@ -54,7 +54,6 @@ import "./styles/markdown-rich.css";
 import "./styles/tool.css";
 import "./styles/tool-detail.css";
 import "./styles/tool-group.css";
-import "./styles/turn-fold.css";
 import "./styles/approval.css";
 import "./styles/question.css";
 import "./styles/question-field.css";

@@ -3,36 +3,6 @@
   font-size: var(--text-sm);
 }
 
-.tool-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 26px;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-muted);
-  text-align: left;
-  cursor: pointer;
-}
-
-.tool-head:hover {
-  background: var(--bg-subtle);
-  color: var(--text);
-}
-
-.tool-head:hover .tool-verb {
-  color: var(--text-muted);
-}
-
-.tool-icon {
-  display: flex;
-  flex: none;
-  color: var(--text-faint);
-}
-
 .tool-chevron {
   flex: none;
   width: 6px;
@@ -44,35 +14,16 @@
   transition: transform var(--motion-pane) var(--ease-float);
 }
 
-.tool-head:hover .tool-chevron {
+.step-row:hover .tool-chevron {
   opacity: 1;
 }
 
-.tool-head[aria-expanded="true"] .tool-chevron {
+.step-row[aria-expanded="true"] .tool-chevron {
   transform: rotate(45deg);
-}
-
-.tool-title {
-  display: flex;
-  flex: 1;
-  align-items: baseline;
-  gap: var(--space-1);
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.reasoning .tool-title {
-  flex: 0 1 auto;
-}
-
-.reasoning .tool-head {
-  justify-content: flex-start;
 }
 
 .tool-verb {
   flex: none;
-  color: var(--text-faint);
 }
 
 .tool-target,
@@ -85,13 +36,8 @@
 .tool-target {
   padding: 0;
   background: transparent;
-  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-}
-
-.tool-target-plain {
-  color: var(--text);
 }
 
 .reasoning .tool-target-plain {
@@ -121,8 +67,8 @@
   color: var(--tone-red);
 }
 
-.tool-title[data-live] .tool-verb,
-.tool-title[data-live] .tool-target {
+.step-text[data-live] .tool-verb,
+.step-text[data-live] .tool-target {
   background: linear-gradient(90deg, var(--text-muted) 32%, var(--text) 50%, var(--text-muted) 68%)
     0 0 / 300% 100%;
   background-clip: text;
@@ -130,7 +76,7 @@
   animation: tool-shimmer var(--motion-shimmer) linear infinite;
 }
 
-.tool[data-failed] .tool-icon {
+.tool[data-failed] .step-icon {
   color: color-mix(in srgb, var(--tone-red) 65%, transparent);
 }
 
@@ -151,8 +97,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tool-title[data-live] .tool-verb,
-  .tool-title[data-live] .tool-target {
+  .step-text[data-live] .tool-verb,
+  .step-text[data-live] .tool-target {
     animation: none;
   }
 }
