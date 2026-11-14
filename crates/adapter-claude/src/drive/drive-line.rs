@@ -20,7 +20,7 @@ impl Driver {
             }
         };
 
-        /* a retry is the CLI waiting, not the agent working */
+        /* retries are waiting, not output */
         if !matches!(&frame, Frame::System(system) if system.is_api_retry()) {
             self.last_output = Instant::now();
         }

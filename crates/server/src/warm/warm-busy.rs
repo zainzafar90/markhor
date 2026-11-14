@@ -45,7 +45,7 @@ impl WarmChats {
         }
     }
 
-    /* a move would end the parked agent's background work */
+    /* a move ends background work */
     pub fn refuse_busy_move(&self, conversation_id: ConversationId) -> Result<(), OpError> {
         match self.busy_parked(conversation_id) {
             Some(_) => Err(OpError::rejected(ErrorCode::RunActive, BUSY_MOVE)),
