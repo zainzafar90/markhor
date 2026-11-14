@@ -1,12 +1,14 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::acp_agent::AcpAgentId;
+pub use crate::adapter_error::AdapterError;
 pub use crate::adapter_event::AdapterEvent;
 pub use crate::adapter_notes::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
 use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
 use crate::agent_mcp::TurnSpawn;
+use crate::background_task::{BackgroundPoll, polled};
 use crate::chat_settings::Subagents;
 use crate::context_window::is_compact_command;
 use std::path::Path;
@@ -71,22 +73,6 @@ pub enum TurnEndStatus {
     Failed,
     Interrupted,
     Unknown,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum AdapterError {
-    #[error("agent binary not found: {0}")]
-    BinaryNotFound(String),
-    #[error("failed to spawn agent: {0}")]
-    Spawn(String),
-    #[error("invalid turn request: {0}")]
-    InvalidRequest(String),
-    /* a plain sentence: the CLI is too old */
-    #[error("{0}")]
-    Unsupported(String),
-    /* a plain sentence; the input stays untouched */
-    #[error("{0}")]
-    Overloaded(#[from] crate::agent_input_limits::InputOverload),
 }
 
 pub struct TurnHandle {
@@ -178,6 +164,13 @@ pub trait Adapter: Send + Sync {
 
     /* once at start; notes from outside turns */
     fn attach_notes(&self, _notes: AdapterNotes) {}
+
+    /* never starts a turn */
+    fn poll_background(&self) -> BackgroundPoll {
+        polled()
+    }
+
+    fn forget_background(&self, _conversation_id: ConversationId) {}
 
     /* read-only; checked at rewind time */
     fn resolve_cut(&self, _query: CutQuery) -> Result<CutPoint, CutError> {

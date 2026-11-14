@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, oneshot};
 
+use crate::background_task::BackgroundTask;
 use crate::ids::ConversationId;
 use crate::subagent_update::SubagentUpdate;
 
@@ -27,6 +28,15 @@ pub enum AdapterNote {
     ParkedSubagent {
         conversation_id: ConversationId,
         update: SubagentUpdate,
+    },
+    /* whole list; empty means agent gone */
+    BackgroundTasks {
+        conversation_id: ConversationId,
+        tasks: Vec<BackgroundTask>,
+    },
+    Awake {
+        conversation_id: ConversationId,
+        awake: bool,
     },
 }
 

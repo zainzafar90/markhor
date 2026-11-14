@@ -35,6 +35,14 @@ pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
     ConversationStatus::Idle
 }
 
+/* only Idle reads as Working */
+pub fn reads_awake(status: ConversationStatus, awake: bool) -> ConversationStatus {
+    match (status, awake) {
+        (ConversationStatus::Idle, true) => ConversationStatus::Running,
+        _ => status,
+    }
+}
+
 pub fn attention_kind(
     status: ConversationStatus,
     approval: bool,
@@ -121,6 +129,18 @@ mod tests {
             let facts = columns(approval, question, true).facts(false);
 
             assert_eq!(summarize_status(&facts), ConversationStatus::NeedsAttention);
+        }
+    }
+
+    #[test]
+    fn awake_turns_only_idle_into_running() {
+        use ConversationStatus::{Idle, NeedsAttention, Paused, Queued, Running};
+
+        assert_eq!(reads_awake(Idle, true), Running);
+        assert_eq!(reads_awake(Idle, false), Idle);
+
+        for kept in [Queued, Paused, NeedsAttention, Running] {
+            assert_eq!(reads_awake(kept, true), kept);
         }
     }
 

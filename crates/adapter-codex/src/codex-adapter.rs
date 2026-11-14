@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use markhor_contract::adapter::{
-    Adapter, AdapterError, Capabilities, CutError, CutPoint, CutQuery, ProbeReply, TailQuery,
-    TurnHandle, TurnRequest, probe_answer,
+    Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
+    TailQuery, TurnHandle, TurnRequest, probe_answer,
 };
 use markhor_contract::agent_commands::{AgentCommand, compact_command};
 use markhor_contract::ids::ConversationId;
@@ -20,8 +20,9 @@ use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
 use crate::cut::resolve_cut;
 use crate::cut_tail::resolve_tail;
-use crate::launch::{BINARY_ENV, configured_binary, validate_request};
+use crate::launch::validate_request;
 use crate::model_list::list_models;
+use crate::notes_slot::NoteSlot;
 use crate::owner::ProcessOwner;
 use crate::reconcile::start_reconcile;
 use crate::reference::ReferenceGuard;
@@ -33,6 +34,9 @@ use crate::turn_input::review_command;
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
 
+#[path = "codex-adapter-build.rs"]
+mod build;
+
 pub struct CodexAdapter {
     binary: PathBuf,
     timeouts: Timeouts,
@@ -41,38 +45,7 @@ pub struct CodexAdapter {
     parking: Arc<Parking<ParkedCodex>>,
     sessions: CodexSessions,
     start_owner: Option<ProcessOwner>,
-}
-
-impl CodexAdapter {
-    pub fn new(binary: Option<PathBuf>, timeouts: Timeouts) -> Self {
-        let (shutdown, _) = watch::channel(());
-
-        Self {
-            binary: configured_binary(binary, markhor_contract::env_names::var_os(BINARY_ENV)),
-            timeouts,
-            shutdown,
-            parking: Arc::default(),
-            sessions: CodexSessions::from_env(),
-            start_owner: None,
-        }
-    }
-
-    /* cold prompt waits for group record */
-    pub fn with_start_owner(mut self, owner: ProcessOwner) -> Self {
-        self.start_owner = Some(owner);
-
-        self
-    }
-
-    pub fn from_env() -> Self {
-        Self::new(None, Timeouts::default())
-    }
-
-    pub fn with_codex_home(mut self, home: PathBuf) -> Self {
-        self.sessions.root = Some(home);
-
-        self
-    }
+    notes: NoteSlot,
 }
 
 impl Adapter for CodexAdapter {
@@ -123,6 +96,7 @@ impl Adapter for CodexAdapter {
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
             start_owner: self.start_owner.clone(),
+            notes: self.notes.get(),
         };
 
         runtime.spawn(run_turn(setup));
@@ -184,6 +158,10 @@ impl Adapter for CodexAdapter {
 
     fn warm_chats(&self) -> Vec<ConversationId> {
         self.parking.live(ParkedCodex::alive)
+    }
+
+    fn attach_notes(&self, notes: AdapterNotes) {
+        self.notes.attach(notes);
     }
 
     fn limits_source(&self) -> LimitsSource {

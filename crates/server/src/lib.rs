@@ -12,6 +12,8 @@ mod antigravity;
 mod approval;
 #[path = "attachment/attachment-module.rs"]
 mod attachment;
+#[path = "background/background-module.rs"]
+mod background;
 #[path = "checkpoint/checkpoint-module.rs"]
 mod checkpoint;
 #[path = "command/command-module.rs"]
@@ -220,6 +222,7 @@ pub use store::schema_agent_limits::V_AGENT_LIMITS;
 pub use store::schema_agent_options::V_AGENT_OPTIONS;
 pub use store::schema_agent_updates::V_AGENT_UPDATES;
 pub use store::schema_auto_resume::V_AUTO_RESUME;
+pub use store::schema_background_tasks::V_BACKGROUND_TASKS;
 pub use store::schema_chat_order::V_CHAT_ORDER;
 pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_clone_url::V_CLONE_URL;

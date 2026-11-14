@@ -12,6 +12,8 @@ pub mod antigravity_routes;
 pub mod attachment_budget_gate;
 #[path = "workspace/attachment-routes.rs"]
 pub mod attachment_routes;
+#[path = "conversation/background-routes.rs"]
+pub mod background_routes;
 #[path = "conversation/bookmark-routes.rs"]
 pub mod bookmark_routes;
 #[path = "gateway/capability-gate.rs"]
@@ -30,6 +32,8 @@ pub mod device_routes;
 pub mod error;
 #[path = "gateway/event-stream.rs"]
 pub mod event_stream;
+#[path = "gateway/event-stream-background.rs"]
+mod event_stream_background;
 #[path = "gateway/event-stream-cursor.rs"]
 mod event_stream_cursor;
 #[path = "gateway/event-stream-live.rs"]

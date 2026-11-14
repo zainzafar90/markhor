@@ -2,6 +2,8 @@ pub mod account;
 #[path = "acp-agent.rs"]
 pub mod acp_agent;
 pub mod adapter;
+#[path = "adapter-error.rs"]
+mod adapter_error;
 #[path = "adapter-event.rs"]
 mod adapter_event;
 #[path = "adapter-notes.rs"]
@@ -32,6 +34,8 @@ pub mod agent_version;
 mod agent_version_run;
 pub mod antigravity;
 pub mod attachment;
+#[path = "background-task.rs"]
+pub mod background_task;
 pub mod block;
 #[path = "block-ids.rs"]
 mod block_ids;

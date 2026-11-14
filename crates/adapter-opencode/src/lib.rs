@@ -12,6 +12,10 @@ mod approval_recover;
 mod ask_replies;
 #[path = "opencode-auth.rs"]
 mod auth;
+#[path = "background-poll.rs"]
+mod background_poll;
+#[path = "background-watch.rs"]
+mod background_watch;
 #[path = "opencode-bus.rs"]
 mod bus;
 #[path = "command-api.rs"]
@@ -177,6 +181,8 @@ mod turn;
 mod turn_controls;
 #[path = "turn-lost.rs"]
 mod turn_lost;
+#[path = "opencode-turn-send.rs"]
+mod turn_send;
 #[path = "opencode-wire.rs"]
 mod wire;
 

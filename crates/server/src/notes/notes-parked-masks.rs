@@ -69,7 +69,14 @@ fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
         AdapterNote::ParkedSubagent {
             conversation_id, ..
         } => Some((*conversation_id, "sub-agent")),
-        AdapterNote::SharedProcess { .. } => None,
+        /* empty list: no text to mask */
+        AdapterNote::BackgroundTasks {
+            conversation_id,
+            tasks,
+        } if !tasks.is_empty() => Some((*conversation_id, "background tasks")),
+        AdapterNote::BackgroundTasks { .. }
+        | AdapterNote::Awake { .. }
+        | AdapterNote::SharedProcess { .. } => None,
     }
 }
 
@@ -78,12 +85,20 @@ fn masked(mask: &SecretMask, mut note: AdapterNote) -> AdapterNote {
         AdapterNote::ParkedReply { text, .. } => mask_in(mask, text),
         AdapterNote::ParkedToolCall { text, .. } => mask_clipped(mask, text),
         AdapterNote::ParkedSubagent { update, .. } => mask_subagent(mask, update),
-        AdapterNote::SharedProcess { .. } => {}
+        AdapterNote::BackgroundTasks { tasks, .. } => {
+            for task in tasks {
+                mask_in(mask, &mut task.description);
+            }
+        }
+        AdapterNote::Awake { .. } | AdapterNote::SharedProcess { .. } => {}
     }
 
     note
 }
 
+#[cfg(test)]
+#[path = "notes-background-masks-tests.rs"]
+mod background_tests;
 #[cfg(test)]
 #[path = "notes-parked-masks-tests.rs"]
 mod tests;

@@ -63,7 +63,7 @@ pub async fn finish(
     process.carry.wake_open = false;
 
     /* background work outlives a cold turn */
-    let wanted = request.keep_warm || process.carry.background_tasks > 0;
+    let wanted = request.keep_warm || !process.carry.roster.is_empty();
     let parkable = wanted && !driver.plan_switched && driver.steering.settled();
 
     if parkable && completed_by_agent(&outcome) && process.alive() {

@@ -15,6 +15,7 @@ use serde::Deserialize;
 use tokio::sync::watch;
 
 use crate::http::error::ApiError;
+use crate::http::event_stream_background::{BackgroundFeed, wants_background_tasks};
 use crate::http::event_stream_cursor::{cursor_from, resync_reason};
 use crate::http::event_stream_live::{CloneFeed, LiveFeed, wants_clone_progress, wants_live};
 use crate::http::query_number::empty_as_none;
@@ -48,6 +49,7 @@ struct Cursor {
     modern: bool,
     live: LiveFeed,
     clones: CloneFeed,
+    background: BackgroundFeed,
 }
 
 pub async fn get_events(
@@ -77,6 +79,7 @@ pub async fn get_events(
         modern: modern(&headers),
         live: LiveFeed::open(&app.store, wants_live(&headers)),
         clones: CloneFeed::open(&app.store, wants_clone_progress(&headers)),
+        background: BackgroundFeed::open(&app.store, wants_background_tasks(&headers)),
     };
     let retry = SseEvent::default().retry(Duration::from_millis(STREAM_RETRY_MS));
     let stream = futures::stream::once(std::future::ready(Ok(retry)))
@@ -169,6 +172,10 @@ async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>,
             clone = cursor.clones.next() => match clone {
                 Ok(sse) => return Some((Ok(sse), cursor)),
                 Err(error) => tracing::warn!(%error, "cannot encode clone progress"),
+            },
+            update = cursor.background.next() => match update {
+                Ok(sse) => return Some((Ok(sse), cursor)),
+                Err(error) => tracing::warn!(%error, "cannot encode background tasks"),
             },
             frame = cursor.live.next_delta() => match frame {
                 Some(Ok(sse)) => return Some((Ok(sse), cursor)),

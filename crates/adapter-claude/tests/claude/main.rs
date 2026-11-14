@@ -10,6 +10,8 @@ mod approval_null;
 mod approval_session;
 #[path = "claude-args.rs"]
 mod args;
+#[path = "background-notes.rs"]
+mod background_notes;
 #[path = "background-work.rs"]
 mod background_work;
 #[path = "claude-commands.rs"]

@@ -39,6 +39,8 @@ pub mod schema_approval_session;
 pub mod schema_attachments;
 #[path = "store-schema-auto-resume.rs"]
 pub mod schema_auto_resume;
+#[path = "store-schema-background-tasks.rs"]
+pub mod schema_background_tasks;
 #[path = "store-schema-bookmarks.rs"]
 pub mod schema_bookmarks;
 #[path = "store-schema-chat-order.rs"]

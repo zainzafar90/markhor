@@ -12,6 +12,8 @@ mod approval_gate_signal;
 mod approval_reply_slow;
 #[path = "approval-retry.rs"]
 mod approval_retry;
+#[path = "background-tasks.rs"]
+mod background_tasks;
 #[path = "opencode-busy.rs"]
 mod busy;
 #[path = "opencode-command-recovery.rs"]

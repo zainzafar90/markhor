@@ -11,6 +11,7 @@ use crate::store::schema_agent_updates::AGENT_UPDATES_DDL;
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_auto_resume::add_auto_resume;
+use crate::store::schema_background_tasks::add_background_tasks;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_chat_order::add_chat_order;
 use crate::store::schema_checkpoint_names::add_name_bytes;
@@ -143,6 +144,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_find_hidden(tx)?;
     add_clone_url(tx)?;
     add_show_enabled(tx)?;
+    add_background_tasks(tx)?;
 
     Ok(())
 }

@@ -114,6 +114,8 @@ async fn watch_parked(
     /* a denial waits for room; stdout pauses */
     let mut denial: Option<String> = None;
 
+    replies.announce(&process.carry.roster, false).await;
+
     loop {
         let waiting = denial.as_ref().map_or(0, |line| line.len() + 1);
 
@@ -123,6 +125,7 @@ async fn watch_parked(
                     return Some(process);
                 }
 
+                replies.announce(&[], false).await;
                 end_parked(process, &timeouts).await;
 
                 return None;
@@ -149,12 +152,14 @@ async fn watch_parked(
                 Ok(None) | Err(_) => {
                     reading = false;
                     watch.exited.store(true, Ordering::SeqCst);
+                    replies.announce(&[], false).await;
                 }
             },
             _ = process.child.wait(), if running => {
                 running = false;
                 watch.exited.store(true, Ordering::SeqCst);
                 process.group.kill();
+                replies.announce(&[], false).await;
             }
         }
     }

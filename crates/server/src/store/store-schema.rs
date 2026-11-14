@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_show_enabled::V_SHOW_ENABLED;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_background_tasks::V_BACKGROUND_TASKS;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

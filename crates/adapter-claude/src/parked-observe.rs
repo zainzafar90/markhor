@@ -1,9 +1,11 @@
 use markhor_contract::adapter::{AdapterNote, AdapterNotes};
+use markhor_contract::background_task::BackgroundTask;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::subagent_update::SubagentUpdate;
 
 use crate::agent_process::Carry;
 use crate::drive::is_plan_tool;
+use crate::parked_roster::roster_of;
 use crate::parked_tool_text::parked_tool_text;
 use crate::subagent_tasks::SubagentTasks;
 use crate::wire::{Frame, parse_frame};
@@ -20,6 +22,8 @@ pub struct Observed {
     pub reply: Option<String>,
     pub tools: Vec<String>,
     pub subagents: Vec<SubagentUpdate>,
+    pub tasks: Option<Vec<BackgroundTask>>,
+    pub awake: Option<bool>,
 }
 
 impl WakeReplies {
@@ -56,11 +60,19 @@ impl WakeReplies {
                 tracing::warn!(%conversation_id, "parked note had no listener");
             }
         }
+
+        if let Some(awake) = observed.awake {
+            self.tell_awake(awake).await;
+        }
+
+        if let Some(tasks) = observed.tasks {
+            self.tell_tasks(tasks).await;
+        }
     }
 }
 
-/* lifecycle and background tasks, any time */
-pub fn track(carry: &mut Carry, frame: &Frame) {
+/* lifecycle and tasks; true: new snapshot */
+pub fn track(carry: &mut Carry, frame: &Frame) -> bool {
     match frame {
         Frame::Assistant(message) => {
             let blocks = message.message.blocks();
@@ -71,10 +83,14 @@ pub fn track(carry: &mut Carry, frame: &Frame) {
         }
         Frame::Lifecycle(_) => carry.reports_lifecycle = true,
         Frame::System(system) if system.subtype == "background_tasks_changed" => {
-            carry.background_tasks = system.tasks.as_ref().map_or(0, Vec::len);
+            carry.roster = roster_of(system.tasks.as_deref().unwrap_or_default());
+
+            return true;
         }
         _ => {}
     }
+
+    false
 }
 
 /* remembers turns and asks; returns shown text */
@@ -82,9 +98,17 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
     let Ok(frame) = parse_frame(line) else {
         return Observed::default();
     };
+    let was_open = carry.wake_open;
+    let snapshot = track(carry, &frame);
+    let mut observed = observe_frame(carry, line, frame);
 
-    track(carry, &frame);
+    observed.awake = (carry.wake_open != was_open).then_some(carry.wake_open);
+    observed.tasks = snapshot.then(|| carry.roster.clone());
 
+    observed
+}
+
+fn observe_frame(carry: &mut Carry, line: &str, frame: Frame) -> Observed {
     match frame {
         Frame::ControlRequest(_) => carry.held.push(line.to_owned()),
         Frame::Result(_) => carry.wake_open = false,

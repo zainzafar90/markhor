@@ -1,0 +1,12 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "awake": true,
+  "tasks": [
+    {
+      "id": "b1x2y3z4a",
+      "kind": "command",
+      "description": "pnpm dev"
+    }
+  ],
+  "total": 1
+}
