@@ -140,3 +140,17 @@
   border-color: var(--focus);
   border-style: dashed;
 }
+
+.attachment-tile-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.attachment-tile-open:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: -2px;
+}

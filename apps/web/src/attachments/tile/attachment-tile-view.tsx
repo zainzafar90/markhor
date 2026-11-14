@@ -3,6 +3,7 @@ import { useId, type ReactElement } from "react";
 import { CloseIcon, FileIcon } from "../../art/icon.tsx";
 import { tileStateText, type Tile } from "../attachment-tile.ts";
 import { useAttachmentThumbnail } from "../use-attachment-thumbnail.ts";
+import { tileOpening } from "./tile-open.ts";
 import { extensionLabel, isBadTile, tileLabel } from "./tile-label.ts";
 
 function ImageFace(props: { tile: Tile }): ReactElement | null {
@@ -47,6 +48,7 @@ function UploadBar(props: { tile: Tile }): ReactElement | null {
 export function AttachmentTileView(props: {
   tile: Tile;
   note: string | null;
+  onOpen(): void;
   onRemove(): void;
 }): ReactElement {
   const { tile } = props;
@@ -54,6 +56,7 @@ export function AttachmentTileView(props: {
   const bad = isBadTile(tile);
   const note = tile.kind === "image" ? props.note : null;
   const label = tileLabel(tile);
+  const openable = tileOpening(tile) !== null;
 
   return (
     <li
@@ -66,6 +69,14 @@ export function AttachmentTileView(props: {
       aria-describedby={note === null ? undefined : noteId}
     >
       {tile.kind === "image" ? <ImageFace tile={tile} /> : <FileFace name={tile.name} />}
+      {openable && (
+        <button
+          type="button"
+          className="attachment-tile-open"
+          aria-label={`Open ${tile.name}`}
+          onClick={props.onOpen}
+        />
+      )}
       <UploadBar tile={tile} />
       {bad && (
         <span className="visually-hidden" role="alert">

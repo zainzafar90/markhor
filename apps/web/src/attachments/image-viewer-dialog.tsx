@@ -11,12 +11,22 @@ type Full =
   | { kind: "failed"; message: string };
 
 /* full size loads only when opened */
-export function ImageViewerDialog(props: { image: AttachmentRef; onClose(): void }): ReactElement {
+export function ImageViewerDialog(props: {
+  image: AttachmentRef;
+  /* bytes held here, not yet on the server */
+  localUrl?: string | null;
+  onClose(): void;
+}): ReactElement {
   const session = useAppSession();
   const [full, setFull] = useState<Full>({ kind: "loading" });
   const id = props.image.attachment_id;
+  const local = props.localUrl ?? null;
 
   useEffect(() => {
+    if (local !== null) {
+      return;
+    }
+
     let url: string | null = null;
     let live = true;
 
@@ -48,20 +58,20 @@ export function ImageViewerDialog(props: { image: AttachmentRef; onClose(): void
         URL.revokeObjectURL(url);
       }
     };
-  }, [id, session]);
+  }, [id, local, session]);
 
   return (
     <ModalDialog title={props.image.name} onClose={props.onClose} wide>
-      {full.kind === "loading" && <p className="modal-text">Loading…</p>}
-      {full.kind === "failed" && (
+      {local === null && full.kind === "loading" && <p className="modal-text">Loading…</p>}
+      {local === null && full.kind === "failed" && (
         <p className="form-error" role="alert">
           {full.message}
         </p>
       )}
-      {full.kind === "ready" && (
+      {(local !== null || full.kind === "ready") && (
         <img
           className="image-viewer-image"
-          src={full.url}
+          src={local ?? (full.kind === "ready" ? full.url : "")}
           alt={props.image.name}
           width={props.image.width ?? undefined}
           height={props.image.height ?? undefined}

@@ -106,6 +106,7 @@
     gap: 0;
   }
 
+  .composer .attachment-strip,
   .composer .composer-error,
   .composer .composer-notice,
   .composer .chat-group-strip {
