@@ -7,13 +7,15 @@ import {
   type ReactNode,
 } from "react";
 
-export type FailureProps<Props> = Props & { onRetry(): void };
+/* retries: Retry presses so far */
+export type FailureProps<Props> = Props & { onRetry(): void; retries: number };
 
 export type BoundaryProps<Props extends object> = {
   label: string;
   props: Props;
   failure: ComponentType<FailureProps<Props>> | null;
   onRetry(): void;
+  retries: number;
 };
 
 /* a failed chunk stays local to its feature */
@@ -36,21 +38,27 @@ export class LazyLoadBoundary<Props extends object> extends Component<
       return this.props.children;
     }
 
-    const { failure, props, onRetry } = this.props;
+    const { failure, props, onRetry, retries } = this.props;
 
-    return failure ? createElement(failure, { ...props, onRetry }) : null;
+    return failure ? createElement(failure, { ...props, onRetry, retries }) : null;
   }
 }
 
-export function RetryNotice(props: { onRetry(): void }): ReactElement {
+export function RetryNotice(props: { onRetry(): void; retries: number }): ReactElement {
+  const reload = props.retries > 0;
+
   return createElement(
     "p",
     { role: "alert", className: "pane-load-failed" },
-    "Couldn't load. ",
+    "Could not load this. ",
     createElement(
       "button",
-      { type: "button", className: "link-button", onClick: props.onRetry },
-      "Retry",
+      {
+        type: "button",
+        className: "link-button",
+        onClick: reload ? () => window.location.reload() : props.onRetry,
+      },
+      reload ? "Reload" : "Retry",
     ),
   );
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
+import { Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
@@ -9,11 +9,11 @@ import { machineLabel, type MoveEnv } from "./transfer-machines.ts";
 import { useHeldAccounts, useMovePreview } from "./use-move-preview.ts";
 import { useMoveRefresh } from "./use-move-refresh.ts";
 import { useMoveRun } from "./use-move-run.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const NewProjectDialog = lazy(() =>
-  import("../projects/new-project-dialog.tsx").then((module) => ({
-    default: module.NewProjectDialog,
-  })),
+const NewProjectDialog = lazyPane(
+  () => import("../projects/new-project-dialog.tsx"),
+  (module) => module.NewProjectDialog,
 );
 
 type SheetBodyProps = {

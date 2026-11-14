@@ -37,6 +37,8 @@ export type AppSession = {
   reportUnauthorized(): void;
   /* the network is back: resend and reconnect */
   wake(): void;
+  /* foreground: replace a stream that may be dead */
+  reconnect(): void;
   dispose(): void;
   /* terminal; dispose stays reusable */
   close(): Promise<void>;
@@ -122,6 +124,10 @@ export function createAppSession(options: AppSessionOptions): AppSession {
       if (sync.snapshot().connection !== "connected") {
         void sync.connect();
       }
+    },
+    reconnect: () => {
+      outbox.retryNow();
+      void sync.connect();
     },
     dispose: () => {
       preloader.dispose();

@@ -1,5 +1,10 @@
 import { estimateFor, openingOffset } from "./transcript-row-estimate.ts";
-import { elementScroll, useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
+import {
+  elementScroll,
+  useVirtualizer,
+  type Range,
+  type Virtualizer,
+} from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 
 import type { TranscriptRow } from "./transcript-rows.ts";
@@ -11,6 +16,8 @@ import { observeTranscriptHeights } from "./transcript-resize.ts";
 import { useFollowState } from "./use-follow-state.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useOpeningFloor, useSettledOverscan } from "./use-settled-overscan.ts";
+import { useSelectionSpan } from "./selection/use-selection-span.ts";
+import { withSelectionSpan } from "./selection/transcript-selection-span.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
 const LOAD_OLDER_DISTANCE_PX = 800;
@@ -57,13 +64,18 @@ export function useTranscriptScroll(
   );
   const overscan = useSettledOverscan();
   const floor = useOpeningFloor(rows, overscan > 0);
+  const selection = useSelectionSpan(viewport);
+  const extract = useCallback(
+    (range: Range) => withSelectionSpan(floor.extract(range), selection, range.count),
+    [floor, selection],
+  );
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => viewport.current,
     estimateSize: (index) => estimateFor(rows[index]),
     getItemKey: (index) => rows[index]?.key ?? index,
     overscan,
-    rangeExtractor: floor.extract,
+    rangeExtractor: extract,
     scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 28,

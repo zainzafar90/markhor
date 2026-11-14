@@ -8,7 +8,7 @@ import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { steerGate, type SteerGate } from "./steer-gate.ts";
 import { findSteerRecord, type SteerRecord } from "./steer-record.ts";
 import { steerFromComposer, type ComposerSteerResult } from "./steer-replay.ts";
-import { markStopping, useStopping } from "./steer-stop.ts";
+import { useStopping } from "./steer-stop.ts";
 import { useSteerTurn } from "./use-steer-turn.ts";
 
 export type SteerState =
@@ -25,7 +25,6 @@ export type ComposerSteer = {
   gate: SteerGate;
   state: SteerState;
   steer(runId: string, text: string, model: string | null): Promise<void>;
-  stopped(runId: string): void;
   /* broken: also discards the saved record */
   clear(): void;
 };
@@ -179,7 +178,6 @@ export function useComposerSteer(input: {
       steerRefusals.clear();
       await run(environmentId, fresh, text);
     },
-    stopped: markStopping,
     clear() {
       if (state.kind === "broken") {
         session.storage.removeItem(state.key);

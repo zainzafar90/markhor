@@ -8,7 +8,7 @@ import { readBookmarkedEvent, type BookmarkChange } from "../conversation/bookma
 import { readCheckpointCaptured, type CheckpointFacts } from "../transfer/checkpoint-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { readContextEvent, type ContextEventBody } from "../conversation/context-contract.ts";
-import { fail, readExact, readNullableUuid, readTag, readUuid } from "../contract-reader.ts";
+import { readExact, UnknownTag, readNullableUuid, readTag, readUuid } from "../contract-reader.ts";
 import {
   readConversationEvent,
   type ConversationEventBody,
@@ -177,7 +177,7 @@ function readBody(type: string, value: unknown): EventBody {
       const workspace = workspaceEventType(type);
 
       if (workspace === undefined) {
-        return fail("event.type", `unknown event type "${type}"`);
+        throw new UnknownTag(`event.type: unknown event type "${type}"`, type);
       }
 
       return readWorkspaceEvent(workspace, value, path);

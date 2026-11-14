@@ -1,6 +1,16 @@
-export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
+/* unknownType: tag this build lacks */
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string; unknownType?: string };
 
 export class ContractViolation extends Error {}
+
+export class UnknownTag extends ContractViolation {
+  readonly tag: string;
+
+  constructor(message: string, tag: string) {
+    super(message);
+    this.tag = tag;
+  }
+}
 
 export type Reader = {
   path: string;
@@ -165,6 +175,10 @@ export function parseWith<T>(read: (value: unknown) => T, value: unknown): Parse
   try {
     return { ok: true, value: read(value) };
   } catch (error) {
+    if (error instanceof UnknownTag) {
+      return { ok: false, error: error.message, unknownType: error.tag };
+    }
+
     if (error instanceof ContractViolation) {
       return { ok: false, error: error.message };
     }

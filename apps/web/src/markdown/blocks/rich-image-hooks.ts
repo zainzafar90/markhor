@@ -2,6 +2,7 @@ import { use, useEffect, useState } from "react";
 
 import { describeFailure } from "../../api/markhor-api.ts";
 import { FileLinksContext } from "../../file-links/file-links-context.ts";
+import type { ImageSize } from "../../attachments/image-header.ts";
 import type { LoadedImage } from "../../files/file-image-loaded.ts";
 import { useImageSource } from "../../files/use-image-source.ts";
 import { createImageCache } from "./rich-image-cache.ts";
@@ -23,7 +24,7 @@ type LocalImageState =
   | { kind: "not_found"; path: string }
   | { kind: "offline" }
   | { kind: "unavailable"; message: string }
-  | { kind: "ready"; url: string };
+  | { kind: "ready"; url: string; box: ImageSize | null };
 
 type LoadState =
   | Exclude<LocalImageState, { kind: "ready" }>
@@ -112,5 +113,7 @@ export function useLocalImage(path: string, lookup: ImageLookup = "listed"): Loc
     return state;
   }
 
-  return url === null ? { kind: "loading" } : { kind: "ready", url };
+  return url === null
+    ? { kind: "loading" }
+    : { kind: "ready", url, box: state.image.kind === "raster" ? (state.image.box ?? null) : null };
 }

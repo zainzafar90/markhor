@@ -5,8 +5,10 @@ import {
   useState,
   type ComponentType,
   type ReactElement,
+  type ReactNode,
 } from "react";
 
+import { createChunkGate } from "./lazy-chunk-mock.ts";
 import { loadOnce } from "../../shell/load-once.ts";
 import { LazyLoadBoundary, RetryNotice, type FailureProps } from "./lazy-load-boundary.ts";
 
@@ -19,6 +21,8 @@ export type WarmOptions<Props extends object> = {
   label: string;
   /* own null Suspense, so nothing suspends the parent */
   quiet?: boolean;
+  /* shown while the chunk loads; quiet only */
+  fallback?: ReactNode;
   /* undefined: Retry notice; null: show nothing */
   failure?: ComponentType<FailureProps<Props>> | null;
 };
@@ -29,12 +33,16 @@ export function lazyWarm<Props extends object>(
   options: WarmOptions<Props>,
 ): Warm<Props> {
   let ready: ComponentType<Props> | null = null;
+  const gate = createChunkGate();
   const load = loadOnce(() =>
-    importer().then((component) => {
-      ready = component;
+    Promise.resolve()
+      .then(gate)
+      .then(importer)
+      .then((component) => {
+        ready = component;
 
-      return { default: component };
-    }),
+        return { default: component };
+      }),
   );
   let Lazy = lazy(load);
 
@@ -50,7 +58,9 @@ export function lazyWarm<Props extends object>(
     const [Chosen] = useState<ComponentType<Props>>(() => ready ?? Lazy);
     const view = createElement(Chosen, props);
 
-    return options.quiet ? createElement(Suspense, { fallback: null }, view) : view;
+    return options.quiet
+      ? createElement(Suspense, { fallback: options.fallback ?? null }, view)
+      : view;
   }
 
   function Pane(props: Props): ReactElement {
@@ -62,7 +72,7 @@ export function lazyWarm<Props extends object>(
 
     return createElement(
       LazyLoadBoundary<Props>,
-      { key: attempt, label: options.label, props, failure, onRetry },
+      { key: attempt, label: options.label, props, failure, onRetry, retries: attempt },
       createElement(PaneView, props),
     );
   }

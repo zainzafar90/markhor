@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, type ReactElement } from "react";
+import { Suspense, useMemo, useState, type ReactElement } from "react";
 
 import { SessionPanel } from "../git/session-panel.tsx";
 import { DiffPane, FileTreePane, PreviewPane } from "./pane-chunks.ts";
@@ -10,13 +10,17 @@ import { usePaneFocus } from "./use-pane-focus.ts";
 import { folderName } from "../terminal/terminal-shell-model.ts";
 import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
 
-const PrPane = lazy(() =>
-  import("../pull-requests/pane/pr-pane.tsx").then((module) => ({ default: module.PrPane })),
+const PrPane = lazyPane(
+  () => import("../pull-requests/pane/pr-pane.tsx"),
+  (module) => module.PrPane,
+  { fallback: <PaneFallback pane="pr" /> },
 );
-const TerminalPane = lazy(() =>
-  import("../terminal/terminal-pane.tsx").then((module) => ({ default: module.TerminalPane })),
+const TerminalPane = lazyPane(
+  () => import("../terminal/terminal-pane.tsx"),
+  (module) => module.TerminalPane,
 );
 
 function PaneFallback(props: { pane: Exclude<Pane, "closed"> }): ReactElement | null {

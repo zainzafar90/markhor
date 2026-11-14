@@ -1,12 +1,14 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import type { PaletteInputs } from "./palette-inputs.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const ScopedPalette = lazy(() =>
-  import("./chunks/palette-scoped.tsx").then((module) => ({ default: module.ScopedPalette })),
+const ScopedPalette = lazyPane(
+  () => import("./chunks/palette-scoped.tsx"),
+  (module) => module.ScopedPalette,
 );
 
 type PaletteHostProps = {

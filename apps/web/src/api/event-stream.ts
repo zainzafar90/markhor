@@ -82,6 +82,15 @@ function handleBackgroundTasks(
   handlers.onBackgroundTasks?.(update.value);
 }
 
+const skippedTypes = new Set<string>();
+
+function skipUnknown(type: string): void {
+  if (!skippedTypes.has(type)) {
+    skippedTypes.add(type);
+    console.debug("markhor: skipping unknown event type", { type });
+  }
+}
+
 /* returns "stop" when the stream must not reconnect */
 function handleRecord(
   record: SseContent,
@@ -116,6 +125,14 @@ function handleRecord(
 
   const event = parseJsonText(readEvent, record.data);
 
+  if (!event.ok && event.unknownType !== undefined) {
+    skipUnknown(event.unknownType);
+
+    /* cursor moves on; no replay */
+    cursor.lastEventId = record.id ?? cursor.lastEventId;
+    return null;
+  }
+
   if (!event.ok) {
     console.error("markhor: event violates the contract", { id: record.id, error: event.error });
     handlers.onResync(`invalid event ${record.id ?? "without id"}`);
@@ -141,6 +158,7 @@ export function openEventStream(options: EventStreamOptions): StopStream {
       return `${options.baseUrl}/v1/events?after=${encodeURIComponent(after)}`;
     },
     headers: () => requestHeaders(options, cursor),
+    onChunk: () => handlers.onActivity?.(),
     onRecord: (record) => handleRecord(record, handlers, cursor),
     batch: (apply) => handlers.batch(apply),
     onStatus: (status) => {

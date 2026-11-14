@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactElement,
-} from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
@@ -37,12 +29,15 @@ import {
 } from "./chunks/conditional-gates.tsx";
 import { useFreshChat } from "./use-fresh-chat.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const VoiceMode = lazy(() =>
-  import("../voice/voice-mode-panel.tsx").then((module) => ({ default: module.VoiceMode })),
+const VoiceMode = lazyPane(
+  () => import("../voice/voice-mode-panel.tsx"),
+  (module) => module.VoiceMode,
 );
-const ShareDialog = lazy(() =>
-  import("../share/share-dialog.tsx").then((module) => ({ default: module.ShareDialog })),
+const ShareDialog = lazyPane(
+  () => import("../share/share-dialog.tsx"),
+  (module) => module.ShareDialog,
 );
 
 export function ConversationView(props: {

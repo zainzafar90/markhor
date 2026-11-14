@@ -1,12 +1,14 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { MovedAwayActions } from "./moved-away-actions.tsx";
 import { chatMoveNote } from "./transfer-chat-state.ts";
 import "../styles/transfer.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const TransferSheet = lazy(() =>
-  import("./transfer-sheet.tsx").then((module) => ({ default: module.TransferSheet })),
+const TransferSheet = lazyPane(
+  () => import("./transfer-sheet.tsx"),
+  (module) => module.TransferSheet,
 );
 
 function MovingBanner(props: {

@@ -1,5 +1,5 @@
-import { lazy } from "react";
-
-export const LazyLightbox = lazy(() =>
-  import("./lightbox.tsx").then((module) => ({ default: module.Lightbox })),
+import { lazyPane } from "../ui/lazy-pane.tsx";
+export const LazyLightbox = lazyPane(
+  () => import("./lightbox.tsx"),
+  (module) => module.Lightbox,
 );

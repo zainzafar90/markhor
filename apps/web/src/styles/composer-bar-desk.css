@@ -115,6 +115,27 @@
 }
 
 /* after the .button rule, same weight */
+.stop-pending {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  border: 2px solid var(--text-muted);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: stop-spin var(--motion-spin) linear infinite;
+}
+
+@keyframes stop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop-pending {
+    animation: none;
+  }
+}
+
 .composer-bar-desk > .composer-stop-round {
   flex: none;
   width: var(--bar-chip-height);

@@ -12,6 +12,11 @@ export function markStopping(runId: string): void {
   subscribers.notify();
 }
 
+export function clearStopping(runId: string): void {
+  stopped.delete(runId);
+  subscribers.notify();
+}
+
 export function useStopping(runId: string | null): boolean {
   return useSyncExternalStore(subscribers.subscribe, () => runId !== null && stopped.has(runId));
 }

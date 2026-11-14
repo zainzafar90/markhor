@@ -17,6 +17,7 @@ import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
 import { cleanupAfterStored } from "../steer/stored/steer-stored.ts";
 import { restoreIntoComposer } from "../steer/restore/steer-restore-composer.ts";
+import { useComposerStop } from "./stop/use-composer-stop.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
@@ -77,6 +78,12 @@ export function useComposerSubmit(input: {
       dropComments(conversationId, done.commentIds);
     },
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
+  });
+  const stop = useComposerStop({
+    conversationId,
+    environmentId: environment?.environment_id ?? null,
+    runId: activeRunId,
+    onFailed: setError,
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
   const gate = useSendGate(store, hasContent);
@@ -200,12 +207,8 @@ export function useComposerSubmit(input: {
       steer.clear();
       queue();
     },
-    stop() {
-      if (activeRunId && environment) {
-        steer.stopped(activeRunId);
-        session.outbox.interrupt(conversationId, activeRunId, environment.environment_id);
-      }
-    },
+    stop: stop.stop,
+    stopPending: stop.pending,
   };
   const latest = useRef(result);
 

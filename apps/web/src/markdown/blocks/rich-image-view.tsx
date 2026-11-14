@@ -8,6 +8,8 @@ import { useLocalImage } from "./rich-image-hooks.ts";
 import { LocalMedia } from "../../media/rich-media-view.tsx";
 import { mediaKind } from "../../media/rich-media-rules.ts";
 import { remoteHost } from "./rich-image-rules.ts";
+import { dataUrlBox, imageBoxStyle } from "./image/rich-image-box.ts";
+import type { ImageSize } from "../../attachments/image-header.ts";
 
 function Label(props: { text: string }): ReactElement {
   return <span className="md-image">{props.text}</span>;
@@ -17,7 +19,12 @@ function altLabel(alt: string): string {
   return `Image: ${alt || "untitled"}`;
 }
 
-function Shown(props: { src: string; alt: string; onBroken?: () => void }): ReactElement {
+function Shown(props: {
+  src: string;
+  alt: string;
+  box: ImageSize | null;
+  onBroken?: () => void;
+}): ReactElement {
   const lightbox = use(LightboxContext);
   const [alone, setAlone] = useState(false);
   const item = urlItem(props.src, props.alt || "Image");
@@ -39,15 +46,20 @@ function Shown(props: { src: string; alt: string; onBroken?: () => void }): Reac
         aria-label={`Open image: ${props.alt || "untitled"}`}
         onClick={open}
       >
-        <img
-          className="rich-image-img"
-          src={props.src}
-          alt={props.alt}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={props.onBroken}
-        />
+        <span
+          className={props.box === null ? "rich-image-box rich-image-hold" : "rich-image-box"}
+          style={imageBoxStyle(props.box)}
+        >
+          <img
+            className="rich-image-img"
+            src={props.src}
+            alt={props.alt}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={props.onBroken}
+          />
+        </span>
       </button>
       {alone && (
         <Suspense fallback={null}>
@@ -62,7 +74,7 @@ export const DataImage = memo(function DataImage(props: {
   href: string;
   alt: string;
 }): ReactElement {
-  return <Shown src={props.href} alt={props.alt} />;
+  return <Shown src={props.href} alt={props.alt} box={dataUrlBox(props.href)} />;
 });
 
 export const RemoteImage = memo(function RemoteImage(props: {
@@ -81,7 +93,9 @@ export const RemoteImage = memo(function RemoteImage(props: {
   }
 
   if (state === "loading") {
-    return <Shown src={props.href} alt={props.alt} onBroken={() => setState("broken")} />;
+    return (
+      <Shown src={props.href} alt={props.alt} box={null} onBroken={() => setState("broken")} />
+    );
   }
 
   return (
@@ -104,7 +118,7 @@ const LocalPicture = memo(function LocalPicture(props: {
 
   switch (state.kind) {
     case "ready": {
-      return <Shown src={state.url} alt={props.alt} />;
+      return <Shown src={state.url} alt={props.alt} box={state.box} />;
     }
     case "not_found": {
       return <Label text={`Image not found: ${state.path}`} />;

@@ -14,6 +14,8 @@ type SseLoop = {
   url(): string;
   headers(): Headers;
   /* a non-null outcome ends this connection */
+  /* any bytes, heartbeats included */
+  onChunk?(): void;
   onRecord(record: SseContent): SseOutcome | null;
   batch?(apply: () => SseOutcome | null): SseOutcome | null;
   /* non-null ends attempt before body */
@@ -77,6 +79,7 @@ async function readBody(
 
       clearTimeout(watchdog);
       watchdog = setTimeout(abort, HEARTBEAT_TIMEOUT_MS);
+      loop.onChunk?.();
 
       const records = parser.feed(decoder.decode(chunk.value, { stream: true }));
       const outcome =

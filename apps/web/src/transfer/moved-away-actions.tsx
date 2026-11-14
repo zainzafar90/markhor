@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { useChatEnvKey } from "./use-chat-env.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const TransferSheet = lazy(() =>
-  import("./transfer-sheet.tsx").then((module) => ({ default: module.TransferSheet })),
+const TransferSheet = lazyPane(
+  () => import("./transfer-sheet.tsx"),
+  (module) => module.TransferSheet,
 );
 
 const NOT_LOADED = "The new chat has not loaded yet";

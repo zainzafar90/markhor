@@ -14,4 +14,6 @@ export type ComposerSubmit = {
   steerNow(): void;
   sendAsNew(): void;
   stop(): void;
+  /* Stop sent; the run has not ended yet */
+  stopPending: boolean;
 };
