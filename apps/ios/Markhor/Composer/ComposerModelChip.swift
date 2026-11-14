@@ -9,6 +9,7 @@ final class ComposerModelChip: UIControl {
         super.init(frame: .zero)
         label.lineBreakMode = .byTruncatingTail
         label.adjustsFontForContentSizeCategory = true
+        label.maximumContentSizeCategory = .extraExtraExtraLarge
         label.isUserInteractionEnabled = false
         label.translatesAutoresizingMaskIntoConstraints = false
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

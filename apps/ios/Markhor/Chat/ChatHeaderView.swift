@@ -108,6 +108,7 @@ final class ChatHeaderView: UIView {
             label.lineBreakMode = .byTruncatingTail
             label.textAlignment = .center
             label.adjustsFontForContentSizeCategory = true
+            label.maximumContentSizeCategory = .extraExtraExtraLarge
         }
 
         text.axis = .vertical
