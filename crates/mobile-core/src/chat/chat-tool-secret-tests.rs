@@ -23,6 +23,7 @@ fn tool(input: &str, output: Option<&str>, blob: Option<BlobId>) -> Block {
             output_preview: output.map(str::to_owned),
             blob_id: blob,
             facts: Default::default(),
+            images: Vec::new(),
         },
     }
 }

@@ -116,7 +116,10 @@ async fn kept_images_are_stored_referenced_and_claimed() {
     assert_eq!(refs[0].mime, "image/png");
     assert_eq!(refs[1].size, 16);
 
-    let used = store.read(move |conn| chat_used(conn, owner)).await.unwrap();
+    let used = store
+        .read(move |conn| chat_used(conn, owner))
+        .await
+        .unwrap();
 
     assert_eq!(used, 48);
 }

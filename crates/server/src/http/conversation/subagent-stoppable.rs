@@ -51,7 +51,7 @@ mod tests {
                 output_preview: None,
                 blob_id: None,
                 facts: ToolFacts {
-                    subagent: Some(subagent),
+                    subagent: Some(Box::new(subagent)),
                     ..ToolFacts::default()
                 },
                 images: Vec::new(),

@@ -29,7 +29,7 @@ pub fn record_subagent(
         None => ToolFacts::default(),
     };
 
-    facts.subagent = Some(subagent);
+    facts.subagent = Some(Box::new(subagent));
 
     let column = facts_column(&facts)?;
     let fields = ToolCallFields {

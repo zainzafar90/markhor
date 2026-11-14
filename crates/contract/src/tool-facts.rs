@@ -44,7 +44,7 @@ pub struct ToolFacts {
     pub exit_code: Option<i32>,
     /* only an Agent call that ran a sub-agent */
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub subagent: Option<SubagentFacts>,
+    pub subagent: Option<Box<SubagentFacts>>,
     /* a command's own plain-words summary */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,

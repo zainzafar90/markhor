@@ -6,9 +6,9 @@ use markhor_contract::tool_facts::tool_facts;
 use rusqlite::{Connection, params};
 
 use crate::attachment::tool_image::{KeptImage, insert_rows};
-use crate::history::block_tool_images::set_tool_images;
 use crate::history::block_facts::{facts_column, set_tool_exit};
 use crate::history::block_tool_call::{ToolCallFields, set_tool_call};
+use crate::history::block_tool_images::set_tool_images;
 use crate::history::block_write::{
     BlockRow, ToolOutput, block_exists, insert_block, set_tool_output,
 };

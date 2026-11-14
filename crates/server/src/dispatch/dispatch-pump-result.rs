@@ -31,10 +31,11 @@ impl Pump<'_> {
             .write(move |tx| record_tool_result(tx, &scope, tool_id, is_error, output, exit, &kept))
             .await;
 
-        if written.is_err() && !recorded.is_empty() {
-            if let Err(error) = discard_files(dir, recorded).await {
-                tracing::warn!(%error, "orphaned tool images were not removed");
-            }
+        if written.is_err()
+            && !recorded.is_empty()
+            && let Err(error) = discard_files(dir, recorded).await
+        {
+            tracing::warn!(%error, "orphaned tool images were not removed");
         }
 
         written

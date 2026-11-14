@@ -74,6 +74,7 @@ fn turn_blocks(n: usize) -> Vec<Block> {
                 output_preview: Some("ok".repeat(100)),
                 blob_id: None,
                 facts: Default::default(),
+                images: Vec::new(),
             },
         ),
     ]
