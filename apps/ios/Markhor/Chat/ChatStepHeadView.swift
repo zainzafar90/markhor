@@ -8,6 +8,9 @@ final class ChatStepHeadView: UIControl {
     private let label = UILabel()
     private let mark = UILabel()
     private let chevron = UIImageView()
+    private let tail = UIView()
+    private var lineHeights: [NSLayoutConstraint] = []
+    private var iconCentres: [NSLayoutConstraint] = []
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -39,20 +42,41 @@ final class ChatStepHeadView: UIControl {
             child.translatesAutoresizingMaskIntoConstraints = false
             iconBox.addSubview(child)
             child.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor).isActive = true
-            child.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor).isActive = true
+            iconCentres.append(child.centerYAnchor.constraint(equalTo: iconBox.topAnchor))
         }
         iconBox.widthAnchor.constraint(equalToConstant: 16).isActive = true
         chevron.widthAnchor.constraint(equalToConstant: 12).isActive = true
         chevron.heightAnchor.constraint(equalToConstant: 12).isActive = true
 
         let spacer = UIView()
-        let row = UIStackView(arrangedSubviews: [iconBox, label, mark, chevron, spacer])
+        let marks = UIStackView(arrangedSubviews: [mark, chevron])
+        let row = UIStackView(arrangedSubviews: [iconBox, label, tail, spacer])
 
+        marks.spacing = 6
+        marks.alignment = .center
+        marks.translatesAutoresizingMaskIntoConstraints = false
+        tail.addSubview(marks)
+        lineHeights = [marks.heightAnchor.constraint(equalToConstant: 17)]
+        NSLayoutConstraint.activate(lineHeights + iconCentres + [
+            marks.leadingAnchor.constraint(equalTo: tail.leadingAnchor),
+            marks.trailingAnchor.constraint(equalTo: tail.trailingAnchor),
+            marks.bottomAnchor.constraint(equalTo: tail.bottomAnchor),
+        ])
         spacer.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        tail.setContentHuggingPriority(.required, for: .horizontal)
+        tail.setContentCompressionResistancePriority(.required, for: .horizontal)
         row.spacing = 6
-        row.alignment = .center
+        row.alignment = .fill
         row.isUserInteractionEnabled = false
-        row.pin(to: self, top: 4, bottom: 4, side: 0)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor),
+            row.centerYAnchor.constraint(equalTo: centerYAnchor),
+            row.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 4),
+            row.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -4),
+        ])
         heightAnchor.constraint(greaterThanOrEqualToConstant: 36).isActive = true
         isAccessibilityElement = true
         accessibilityTraits = .button
@@ -66,6 +90,11 @@ final class ChatStepHeadView: UIControl {
         label.numberOfLines = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 0 : 2
         label.lineBreakMode = .byTruncatingTail
         mark.isHidden = !failed
+
+        let line = label.font.lineHeight
+
+        lineHeights.forEach { $0.constant = line }
+        iconCentres.forEach { $0.constant = line / 2 }
         chevron.image = (open ? LucideIcon.chevronDown : LucideIcon.chevronRight).image
     }
 
