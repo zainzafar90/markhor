@@ -106,10 +106,18 @@
     gap: 0;
   }
 
+  .composer:has(.attachment-strip) {
+    padding-top: var(--space-2);
+  }
+
   .composer .attachment-strip,
   .composer .composer-error,
   .composer .composer-notice,
   .composer .chat-group-strip {
     padding-inline: 0;
+  }
+
+  .composer .attachment-strip {
+    padding-top: 0;
   }
 }

@@ -1,9 +1,9 @@
 .attachment-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-2) var(--space-3) 0;
+  padding: var(--space-2) var(--space-3) var(--space-2);
   list-style: none;
 }
 
@@ -14,7 +14,6 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  overflow: hidden;
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
@@ -38,6 +37,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
@@ -59,6 +59,7 @@
   width: 100%;
   height: 3px;
   border: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   appearance: none;
   background: var(--border-strong);
 }
@@ -93,27 +94,36 @@
 
 .attachment-tile-remove {
   position: absolute;
-  top: 3px;
-  right: 3px;
+  top: calc(-9px - var(--hairline));
+  right: calc(-9px - var(--hairline));
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: var(--hairline) solid var(--bg-subtle);
   border-radius: 50%;
   background: var(--bg-raised);
-  color: var(--text);
+  color: var(--text-muted);
   cursor: pointer;
   opacity: 0;
 }
 
-.attachment-tile:is(:hover, :focus-within) .attachment-tile-remove,
+/* 28px hit area around the 18px dot */
+.attachment-tile-remove::before {
+  position: absolute;
+  inset: -5px;
+  content: "";
+}
+
+.attachment-tile:is(:hover, :has(:focus-visible)) .attachment-tile-remove,
 .attachment-tile-bad .attachment-tile-remove {
   opacity: 1;
 }
 
 .attachment-tile-remove:hover {
   background: var(--bg-hover);
+  color: var(--text);
 }
 
 .attachment-tile-remove:focus-visible {
@@ -127,12 +137,9 @@
   }
 }
 
-/* a 44px hit area around the visible dot */
 @media (pointer: coarse) {
   .attachment-tile-remove::before {
-    position: absolute;
-    inset: -12px;
-    content: "";
+    inset: -13px;
   }
 }
 
