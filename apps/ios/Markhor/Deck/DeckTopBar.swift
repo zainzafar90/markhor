@@ -44,6 +44,10 @@ final class DeckTopBar: UIView {
         fatalError("init(coder:) is not used")
     }
 
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        TapArea.hit(super.hitTest(point, with: event), at: point, in: self, among: TapArea.controls(in: self))
+    }
+
     func show(connection state: ConnectionState, usage: UsageIsland?) {
         dot.backgroundColor = state.dot
         connection.text = state == .connected ? nil : state.word

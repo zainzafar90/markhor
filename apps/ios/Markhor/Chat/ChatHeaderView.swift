@@ -2,13 +2,13 @@ import UIKit
 
 /* Stop shows only while running */
 final class ChatHeaderView: UIView {
-    let back = HeaderGlyph.button("arrow.left", label: "Back")
+    let back = HeaderGlyph.button("arrow.left", label: "Back", width: HeaderMetrics.hitHeight)
     let stop = UIButton(type: .system)
     let changes = HeaderGlyph.button("arrow.triangle.branch", label: "Changes")
     let files = HeaderGlyph.button("folder", label: "Files")
     private let title = UILabel()
     private let subtitle = UILabel()
-    private let ring = StatusRingView()
+    private let ring = StatusRingView(diameter: HeaderMetrics.markDiameter)
     private let context = ChatContextRing()
     private let rule = UIView()
 
@@ -69,9 +69,18 @@ final class ChatHeaderView: UIView {
             rule.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
         ])
         recolor()
+        sizeMark()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChatHeaderView, _) in
             view.recolor()
         }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: ChatHeaderView, _) in
+            view.sizeMark()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        alignBack()
     }
 
     required init?(coder: NSCoder) {
@@ -92,6 +101,24 @@ final class ChatHeaderView: UIView {
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         TapArea.hit(super.hitTest(point, with: event), at: point, in: self, among: TapArea.controls(in: self))
+    }
+
+    private func sizeMark() {
+        ring.setDiameter(HeaderMetrics.markSize(for: traitCollection.preferredContentSizeCategory))
+        ring.transform = CGAffineTransform(translationX: 0, y: HeaderMetrics.capCentreShift(of: title.font))
+    }
+
+    private func alignBack() {
+        guard let parent = back.superview, !back.isHidden else {
+            return
+        }
+
+        back.transform = .identity
+
+        let target = title.convert(CGPoint(x: 0, y: title.bounds.midY + HeaderMetrics.capCentreShift(of: title.font)), to: self).y
+        let current = parent.convert(back.center, to: self).y
+
+        back.transform = CGAffineTransform(translationX: 0, y: target - current)
     }
 
     private func recolor() {
