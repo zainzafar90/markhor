@@ -11,6 +11,11 @@ use support::workspace::new_chat;
 #[tokio::test]
 async fn with_agent_tools_off_no_agent_spawn_carries_a_token_and_only_the_origin_marker_is_added() {
     let world = McpWorld::start().await;
+
+    world
+        .post_switches(json!({ "enabled": false, "show": false }))
+        .await;
+
     let (chat, _) = new_chat(&world.client, world.project, "in_folder").await;
 
     send_new(&world.client, chat, "plain").await;
@@ -39,12 +44,13 @@ async fn turning_the_setting_on_gives_the_next_turn_a_loopback_url_and_its_own_t
 }
 
 #[tokio::test]
-async fn the_setting_reads_back_and_a_new_project_starts_with_it_off() {
+async fn the_setting_reads_back_and_a_new_project_starts_with_chat_tools_off_and_show_on() {
     let world = McpWorld::start().await;
     let path = format!("/v1/projects/{}/agent-tools", world.project);
     let before = world.client.get(&path).await.value();
 
     assert_eq!(before["enabled"], json!(false));
+    assert_eq!(before["show"], json!(true));
     world.set_tools(true).await;
 
     assert_eq!(

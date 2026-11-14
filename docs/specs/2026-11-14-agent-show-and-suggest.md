@@ -1,8 +1,9 @@
 # Agents can show files and suggest a next step
 
 Two tools an agent can call so a chat reads like a finished hand-over: `show_file` puts a file card in the chat, and
-`next_step` ends a turn with a short recap, one question and up to two reply buttons. Both are off by default per
-project. Zain approved the choices below on 14 November 2026.
+`next_step` ends a turn with a short recap, one question and up to two reply buttons. Both are on by default per
+project (Zain's decision, 14 November 2026, after first shipping them off). Zain approved the choices below on
+14 November 2026.
 
 ## What others do
 
@@ -15,17 +16,19 @@ project. Zain approved the choices below on 14 November 2026.
 ## The switch
 
 - A second per-project switch, separate from "Agents can start chats" (`enabled`). Label: **Agents can show files
-  and suggest a next step**. Help: "Off by default. Lets Claude Code and Codex in this project put files in the
+  and suggest a next step**. Help: "On by default. Lets Claude Code and Codex in this project put files in the
   chat and end a turn with a recap and reply buttons. Turns start cold while it is on. Not available to OpenCode
   or pi yet."
-- Storage: a new column `show_enabled` on `project_agent_tools` (0 or 1, default 0) through the migration chain
-  (next version after 71, with its undo test).
+- Storage: a new column `show_enabled` on `project_agent_tools` (0 or 1, default 1) through the migration chain
+  (version 72 adds it; version 74 sets every row to 1 and makes a missing row read as on, each with its undo test).
+  "Agents can start chats" (`enabled`) stays off by default.
 - Contract: `ProjectAgentTools` and its reply gain `show: bool`. Older servers omit it and readers treat that as
   `false`.
 - The agent MCP server attaches to a turn when either switch is on. `tools/list` and the admit check offer the
   chat tools only when `enabled` is on, and the two new tools only when `show_enabled` is on. Flipping either
   switch revokes the project's tokens and journals the change, as today.
-- Known cost (decision D71): a turn with the agent MCP server never parks warm.
+- Warm parking (code, not D71): a tools turn parks like any other. Its token is kept parked and the next turn reuses
+  the agent and the token (`warm-park.rs` `can_adopt`, `settle_token`). Only a changed launch setting starts fresh.
 - Claude Code and Codex only, as for the existing tools.
 
 ## `show_file`

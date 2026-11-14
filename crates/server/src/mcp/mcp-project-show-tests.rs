@@ -52,7 +52,7 @@ async fn flips(store: &Store) -> Vec<serde_json::Value> {
 }
 
 #[tokio::test]
-async fn a_new_project_has_both_switches_off() {
+async fn a_new_project_has_show_on_and_the_chat_switch_off() {
     let (_dir, store, project) = store_with_project().await;
 
     assert_eq!(
@@ -60,7 +60,7 @@ async fn a_new_project_has_both_switches_off() {
             .read(move |c| project_tools(c, project))
             .await
             .unwrap(),
-        ProjectTools::NONE
+        ProjectTools::DEFAULT
     );
 }
 
@@ -96,7 +96,7 @@ async fn flipping_either_switch_either_way_revokes_tokens() {
     let (_dir, store, project) = store_with_project().await;
     let sessions = McpSessions::default();
     let steps = [
-        ProjectTools::SHOW,
+        ProjectTools::CHAT,
         ProjectTools::BOTH,
         ProjectTools::SHOW,
         ProjectTools::NONE,
@@ -164,7 +164,7 @@ async fn setting_the_value_it_already_has_journals_nothing() {
     let (_dir, store, project) = store_with_project().await;
     let sessions = McpSessions::default();
 
-    set_tools(&store, &sessions, project, ProjectTools::NONE, "phone-1")
+    set_tools(&store, &sessions, project, ProjectTools::DEFAULT, "phone-1")
         .await
         .unwrap();
     set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
