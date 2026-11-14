@@ -1,12 +1,14 @@
 type AgentToolsInput = {
   enabled: boolean | undefined;
+  show: boolean | undefined;
   loadError: string | null;
   saving: boolean;
   saveError: string | null;
 };
 
 export type AgentToolsView = {
-  checked: boolean;
+  enabled: boolean;
+  show: boolean;
   disabled: boolean;
   status: string | null;
   problem: string | null;
@@ -25,7 +27,8 @@ export function agentToolsView(input: AgentToolsInput): AgentToolsView {
   const loading = input.enabled === undefined && input.loadError === null;
 
   return {
-    checked: input.enabled ?? false,
+    enabled: input.enabled ?? false,
+    show: input.show ?? false,
     disabled: input.enabled === undefined || input.saving,
     status: statusOf(loading, input.saving),
     problem: input.saveError ?? input.loadError,

@@ -104,3 +104,39 @@ pub fn schedule_task() -> Value {
         "additionalProperties": false
     })
 }
+
+pub fn show_file() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "files": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1,
+                "maxItems": 4,
+                "description": "Paths inside this chat's folder."
+            },
+            "caption": { "type": "string", "maxLength": 200 }
+        },
+        "required": ["files"],
+        "additionalProperties": false
+    })
+}
+
+pub fn next_step() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "recap": { "type": "string", "maxLength": 300, "description": "What you did, in a few words." },
+            "question": { "type": "string", "maxLength": 100 },
+            "replies": {
+                "type": "array",
+                "items": { "type": "string", "maxLength": 24 },
+                "maxItems": 2,
+                "description": "Answers to the question; needs a question."
+            }
+        },
+        "required": ["recap"],
+        "additionalProperties": false
+    })
+}

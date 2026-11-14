@@ -60,6 +60,23 @@ pub fn check_text(field: &str, text: &str) -> McpResult<()> {
     Ok(())
 }
 
+/* limits count characters after trimming; over is refused */
+pub fn trimmed_within(field: &str, text: &str, max_chars: usize) -> McpResult<String> {
+    let trimmed = text.trim();
+
+    if trimmed.contains('\0') {
+        return Err(McpFailure::refused(format!("{field} has a NUL character")));
+    }
+
+    if trimmed.chars().count() > max_chars {
+        return Err(McpFailure::refused(format!(
+            "{field} is over {max_chars} characters"
+        )));
+    }
+
+    Ok(trimmed.to_owned())
+}
+
 #[cfg(test)]
 #[path = "mcp-tool-args-tests.rs"]
 mod tests;

@@ -5,7 +5,7 @@ import { FileLinksContext } from "../../file-links/file-links-context.ts";
 import type { LoadedImage } from "../../files/file-image-loaded.ts";
 import { useImageSource } from "../../files/use-image-source.ts";
 import { createImageCache } from "./rich-image-cache.ts";
-import { localImagePlan } from "./rich-image-rules.ts";
+import { directImagePlan, localImagePlan } from "./rich-image-rules.ts";
 
 const CACHE_BYTES = 24 * 1024 * 1024;
 
@@ -31,12 +31,17 @@ type LoadState =
 
 type Loaded = { key: string; state: LoadState };
 
-function useLocalImageLoad(path: string): LoadState {
+/* direct skips the file index */
+export type ImageLookup = "listed" | "direct";
+
+function useLocalImageLoad(path: string, lookup: ImageLookup): LoadState {
   const links = use(FileLinksContext);
-  const plan = localImagePlan(
-    { links: links !== null, index: links?.index ?? null, canRead: links?.readImage != null },
-    path,
-  );
+  const context = {
+    links: links !== null,
+    index: links?.index ?? null,
+    canRead: links?.readImage != null,
+  };
+  const plan = lookup === "direct" ? directImagePlan(context, path) : localImagePlan(context, path);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const readImage = links?.readImage ?? null;
   const key = plan.kind === "read" && links !== null ? `${links.scope}:${plan.path}` : "";
@@ -99,8 +104,8 @@ function useLocalImageLoad(path: string): LoadState {
   return plan.kind === "read" && loaded?.key === key ? loaded.state : { kind: "loading" };
 }
 
-export function useLocalImage(path: string): LocalImageState {
-  const state = useLocalImageLoad(path);
+export function useLocalImage(path: string, lookup: ImageLookup = "listed"): LocalImageState {
+  const state = useLocalImageLoad(path, lookup);
   const url = useImageSource(state.kind === "loaded" ? state.image : undefined);
 
   if (state.kind !== "loaded") {

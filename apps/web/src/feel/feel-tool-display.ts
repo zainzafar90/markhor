@@ -1,5 +1,5 @@
 import type { Block } from "../contract/run/block-contract.ts";
-import { isPlanBlock } from "../plans/plan-card-model.ts";
+import { isCardBlock } from "../agent-show/card-block.ts";
 import { createEnumSetting } from "./feel-enum-setting.ts";
 
 export const TOOL_DISPLAYS = ["all", "hide-successful", "hide-all", "zen"] as const;
@@ -11,7 +11,7 @@ export const toolDisplaySetting = createEnumSetting("markhor.tool-display", TOOL
 type Lookup = { get(blockId: string): Block | undefined };
 
 function hidden(block: Block | undefined, mode: ToolDisplay): boolean {
-  if (block?.kind !== "tool" || isPlanBlock(block) || block.is_error === true) {
+  if (block?.kind !== "tool" || isCardBlock(block) || block.is_error === true) {
     return false;
   }
 

@@ -7,9 +7,11 @@ use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_create::create_chat;
 use crate::mcp::tool_lists::{list_agents, list_chats, list_scheduled_tasks};
 use crate::mcp::tool_message::{send_message, stop_chat};
+use crate::mcp::tool_next_step::next_step;
 use crate::mcp::tool_output::ToolOutput;
 use crate::mcp::tool_read_chat::read_chat;
 use crate::mcp::tool_schedule::schedule_task;
+use crate::mcp::tool_show_file::show_file;
 use crate::mcp::tool_wait::wait_for_turn;
 use crate::mcp::tool_whoami::whoami;
 use crate::server_app::App;
@@ -33,6 +35,8 @@ pub async fn dispatch(
         "stop_chat" => stop_chat(app, scope, args).await,
         "schedule_task" => schedule_task(app, scope, args, request_id).await,
         "list_scheduled_tasks" => list_scheduled_tasks(app, scope).await,
+        "show_file" => show_file(app, scope, args).await,
+        "next_step" => next_step(args).await,
         _ => Err(McpFailure::refused("unknown tool")),
     }
 }

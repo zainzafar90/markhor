@@ -4,7 +4,7 @@ import type { GroupSlot } from "../tool/tool-groups.ts";
 import type { OpenGroupsControl } from "../tool/use-open-groups.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { transcriptRows, type RewoundFold, type TranscriptRow } from "../view/transcript-rows.ts";
-import { isPlanBlock } from "../../plans/plan-card-model.ts";
+import { isCardBlock } from "../../agent-show/card-block.ts";
 import { groupSlots } from "../tool/tool-groups.ts";
 import { foldTurns, groupPartition, isFailedTool, type TurnFolds } from "./turn-fold.ts";
 import { useWorkMode } from "./turn-fold-setting.ts";
@@ -40,7 +40,7 @@ export function useGroupSlots(
     () =>
       groupSlots(
         order,
-        (id) => isPlanBlock(store.blocks.get(id)) || isFailedTool(store.blocks.get(id)),
+        (id) => isCardBlock(store.blocks.get(id)) || isFailedTool(store.blocks.get(id)),
         (id) => groupPartition(id, store.blocks.get(id), turns),
       ),
     [order, store, turns],

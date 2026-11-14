@@ -12,14 +12,16 @@ use markhor_contract::ids::ProjectId;
 use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
-use crate::mcp::project_setting::{is_enabled, set_enabled};
+use crate::mcp::project_setting::{project_tools, set_tools};
+use crate::mcp::project_tools::ProjectTools;
 use crate::server_app::App;
 
-fn reply(app: &App, project_id: ProjectId, enabled: bool) -> ProjectAgentToolsReply {
+fn reply(app: &App, project_id: ProjectId, tools: ProjectTools) -> ProjectAgentToolsReply {
     ProjectAgentToolsReply {
         environment_id: app.environment_id(),
         project_id,
-        enabled,
+        enabled: tools.chat,
+        show: tools.show,
     }
 }
 
@@ -29,13 +31,13 @@ async fn get_agent_tools(
 ) -> Result<Json<ProjectAgentToolsReply>, ApiError> {
     let env = app.environment_id();
     let project_id = ProjectId(parse_id(env, &id)?);
-    let enabled = app
+    let tools = app
         .store
-        .read(move |conn| is_enabled(conn, project_id))
+        .read(move |conn| project_tools(conn, project_id))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(Json(reply(&app, project_id, enabled)))
+    Ok(Json(reply(&app, project_id, tools)))
 }
 
 async fn post_agent_tools(
@@ -48,21 +50,17 @@ async fn post_agent_tools(
     let project_id = ProjectId(parse_id(env, &id)?);
     let Json(setting) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    set_enabled(
-        &app.store,
-        &app.mcp,
-        project_id,
-        setting.enabled,
-        asker.label(),
-    )
-    .await
-    .map_err(|error| ApiError::from_op(env, error))?;
-    tracing::info!(%project_id, enabled = setting.enabled, "agent tools setting changed");
+    let tools = ProjectTools {
+        chat: setting.enabled,
+        show: setting.show,
+    };
 
-    Ok((
-        StatusCode::OK,
-        Json(reply(&app, project_id, setting.enabled)),
-    ))
+    set_tools(&app.store, &app.mcp, project_id, tools, asker.label())
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+    tracing::info!(%project_id, enabled = tools.chat, show = tools.show, "agent tools setting changed");
+
+    Ok((StatusCode::OK, Json(reply(&app, project_id, tools))))
 }
 
 pub fn agent_tools_router() -> Router<Arc<App>> {

@@ -2,6 +2,9 @@
 export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "reply-project-defaults.json": ["default_acp_agent", "default_account_id"],
   "event-project-created-clone.json": ["clone_url"],
+  "project-agent-tools.json": ["show"],
+  "reply-project-agent-tools.json": ["show"],
+  "event-project-agent-tools-changed.json": ["show"],
   "reply-models.json": ["context_window", "accepts_images"],
   "reply-agent-cli-list.json": ["latest_version", "update_available"],
   "reply-antigravity-signing-in.json": ["authorization_url"],

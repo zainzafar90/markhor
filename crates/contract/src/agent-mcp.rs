@@ -59,6 +59,9 @@ pub struct TurnSpawn {
 #[serde(deny_unknown_fields)]
 pub struct ProjectAgentTools {
     pub enabled: bool,
+    /* older clients omit it: off */
+    #[serde(default)]
+    pub show: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,6 +69,9 @@ pub struct ProjectAgentToolsReply {
     pub environment_id: EnvironmentId,
     pub project_id: ProjectId,
     pub enabled: bool,
+    /* older servers omit it: off */
+    #[serde(default)]
+    pub show: bool,
 }
 
 /* device id, or host */
@@ -73,6 +79,9 @@ pub struct ProjectAgentToolsReply {
 pub struct ProjectAgentToolsChanged {
     pub project_id: ProjectId,
     pub enabled: bool,
+    /* old journal rows lack it: off */
+    #[serde(default)]
+    pub show: bool,
     pub device: String,
 }
 

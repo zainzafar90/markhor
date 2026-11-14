@@ -9,7 +9,6 @@ import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { AgentControls } from "../contract/agent/agent-controls-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
-import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { ChatGroupContext } from "../chat-group/chat-group-context.tsx";
 import { ChatGroupStrip } from "../chat-group/chat-group-strip.tsx";
@@ -17,7 +16,6 @@ import { useChatGroup } from "../chat-group/use-chat-group.ts";
 import { DictationMic } from "../dictation/offer/dictation-slot.tsx";
 import { HandoffChip } from "../handoff/handoff-chip.tsx";
 import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
-import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
@@ -29,7 +27,7 @@ import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
 import { focusOnChrome } from "./composer-focus.ts";
 import { offersQuickReply } from "./composer-quick-replied.ts";
-import { ComposerQuick } from "./composer-quick.tsx";
+import { ClosingReplies } from "../agent-show/next-step/closing-replies.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { useComposerKeyDown } from "./keys/use-composer-keydown.ts";
 import { listEnter } from "./list/composer-list-keys.ts";
@@ -40,8 +38,7 @@ import { useMentionDrop } from "./mention/use-mention-drop.ts";
 import { AgentPreflightNotice } from "./preflight/agent-preflight-notice.tsx";
 import { ComposerNotices, WaitNotice } from "./notices/composer-notices.tsx";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
-import { useComposerMenu } from "./menu/use-composer-menu.ts";
-import { markhorRunner } from "./slash/markhor-command.ts";
+import { useChatMenu } from "./menu/use-chat-menu.ts";
 import { useComposerStash } from "./stash/use-composer-stash.ts";
 import { useComposerSubmit } from "./use-composer-submit.ts";
 import { useComposerText } from "./use-composer-text.ts";
@@ -96,18 +93,14 @@ export function Composer(props: {
     imagesAsFiles,
     chatGroup: chatGroup.sender,
   });
-  const menu = useComposerMenu({
+  const menu = useChatMenu({
     draft,
     conversationId: props.conversationId,
-    folder: `${props.workspace.summary?.project_id}:${props.workspace.summary?.worktree_id}`,
-    projectId: props.workspace.summary?.project_id ?? null,
+    workspace: props.workspace,
+    harness: props.harness,
     offline: connection === "offline",
-    runMarkhor: markhorRunner({
-      openModel: openModelPicker,
-      showStash: stash.show,
-      plan: controls.plan,
-    }),
-    planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
+    showStash: stash.show,
+    plan: controls.plan,
   });
   usePasteToFocus(input, intake);
   const failure = firstFailure([chat, ...Object.values(controls)]);
@@ -124,7 +117,7 @@ export function Composer(props: {
 
   return (
     <ChatGroupContext.Provider value={chatGroup}>
-      <ComposerQuick
+      <ClosingReplies
         store={props.store}
         draft={draft}
         model={chat.send}

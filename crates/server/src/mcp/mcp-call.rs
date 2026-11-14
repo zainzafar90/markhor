@@ -7,6 +7,7 @@ use serde_json::Value;
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::journal::{call_of, record};
 use crate::mcp::limits::Budget;
+use crate::mcp::project_tools::read_project_tools;
 use crate::mcp::scoped::read_in_scope;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_catalog::find_tool;
@@ -76,13 +77,13 @@ async fn still_allowed(
     name: &str,
     result: McpResult<crate::mcp::tool_output::ToolOutput>,
 ) -> McpResult<crate::mcp::tool_output::ToolOutput> {
-    let read_only = find_tool(name).is_some_and(|tool| tool.read_only);
+    let readable = find_tool(name).filter(|tool| tool.read_only);
 
-    if !read_only || result.is_err() {
+    let (Some(tool), true) = (readable, result.is_ok()) else {
         return result;
-    }
+    };
 
-    read_in_scope(&app.store, &app.mcp, scope, |_| Ok(()))
+    read_in_scope(&app.store, &app.mcp, scope, tool.group, |_| Ok(()))
         .await
         .map_err(McpFailure::from)?;
 
@@ -138,12 +139,26 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
             journal: limited.first,
         })?;
 
-    if find_tool(name).is_none() {
+    let Some(tool) = find_tool(name) else {
         return Err(refuse("unknown tool"));
-    }
+    };
 
     if !app.submit.active_runs.is_active(scope.run_id) {
         return Err(refuse("this chat has no run in progress"));
+    }
+
+    let project = scope.project_id;
+    let tools = app
+        .store
+        .read(move |conn| read_project_tools(conn, project))
+        .await
+        .map_err(|error| Turned {
+            failure: McpFailure::from(error),
+            journal: true,
+        })?;
+
+    if !tools.allows(tool.group) {
+        return Err(refuse("this tool is turned off for this project"));
     }
 
     Ok(())

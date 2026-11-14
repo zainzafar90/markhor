@@ -1,7 +1,7 @@
 import { injectRecognizer } from "../dictation/offer/dictation-injected.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
-import { seedAgentChildDemo } from "./mock-demo-agent-tools.ts";
+import { seedAgentChildDemo, seedShowSuggestDemo } from "./mock-demo-agent-tools.ts";
 import { pinConnections, quietBackground, seedDeckDemoVps } from "./mock-demo-deck.ts";
 import { seedWorktreeDemo } from "./mock-demo-worktrees.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
@@ -94,6 +94,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
     markhor,
   );
   seedAgentChildDemo(api, flaky, markhor);
+  seedShowSuggestDemo(api, markhor);
   seedConversation(api, "Queue drain rules", [
     {
       prompt: "When does the queue pause?",

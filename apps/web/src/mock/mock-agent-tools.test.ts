@@ -22,17 +22,19 @@ test("agent tools start off, so a project never grants them by accident", async 
 
   assert.ok(result.kind === "ok");
   assert.equal(result.value.enabled, false);
+  assert.equal(result.value.show, false);
   assert.equal(result.value.project_id, projectId);
 });
 
 test("turning agent tools on is kept and read back", async () => {
   const { api, projectId } = setup();
-  const set = await api.setAgentTools(projectId, { enabled: true });
+  const set = await api.setAgentTools(projectId, { enabled: true, show: true });
   const read = await api.getAgentTools(projectId);
 
   assert.ok(set.kind === "ok" && read.kind === "ok");
   assert.equal(set.value.enabled, true);
   assert.equal(read.value.enabled, true);
+  assert.equal(read.value.show, true);
 });
 
 test("an unknown project is not_found, not an empty setting", async () => {
@@ -46,7 +48,7 @@ test("an unknown project is not_found, not an empty setting", async () => {
 test("a refused save leaves the setting as it was", async () => {
   const { api } = setup();
   const missing = "01920000-0000-7000-8000-00000000ffff";
-  const result = await api.setAgentTools(missing, { enabled: true });
+  const result = await api.setAgentTools(missing, { enabled: true, show: true });
 
   assert.ok(result.kind === "rejected");
   assert.equal(result.error.error, "not_found");

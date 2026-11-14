@@ -1,32 +1,25 @@
 use markhor_contract::ids::ProjectId;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params};
 
 use crate::mcp::journal::record_flip;
+use crate::mcp::project_tools::{ProjectTools, read_project_tools};
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
 use crate::store::handle::Store;
 
-pub fn is_enabled(conn: &Connection, project: ProjectId) -> Result<bool, OpError> {
+pub fn project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectTools, OpError> {
     live_project(conn, project)?;
 
-    let enabled: Option<bool> = conn
-        .query_row(
-            "SELECT enabled FROM project_agent_tools WHERE project_id = ?1",
-            [project.to_string()],
-            |row| row.get(0),
-        )
-        .optional()?;
-
-    Ok(enabled.unwrap_or(false))
+    read_project_tools(conn, project)
 }
 
-/* turning off ends every live token at once */
-pub async fn set_enabled(
+/* any flip ends every live token */
+pub async fn set_tools(
     store: &Store,
     sessions: &McpSessions,
     project: ProjectId,
-    enabled: bool,
+    next: ProjectTools,
     device: &str,
 ) -> Result<(), OpError> {
     let sessions = sessions.clone();
@@ -36,22 +29,26 @@ pub async fn set_enabled(
     store
         .write_then(
             move |tx| {
-                let before = is_enabled(tx, project)?;
+                let before = project_tools(tx, project)?;
 
                 tx.execute(
-                    "INSERT INTO project_agent_tools (project_id, enabled) VALUES (?1, ?2)
-                 ON CONFLICT (project_id) DO UPDATE SET enabled = excluded.enabled",
-                    params![project.to_string(), enabled],
+                    "INSERT INTO project_agent_tools (project_id, enabled, show_enabled)
+                     VALUES (?1, ?2, ?3)
+                     ON CONFLICT (project_id) DO UPDATE
+                     SET enabled = excluded.enabled, show_enabled = excluded.show_enabled",
+                    params![project.to_string(), next.chat, next.show],
                 )?;
 
-                if before != enabled {
-                    record_flip(tx, meta, project, enabled, device)?;
+                let flipped = before != next;
+
+                if flipped {
+                    record_flip(tx, meta, project, next, device)?;
                 }
 
-                Ok(())
+                Ok(flipped)
             },
-            move |_| {
-                if !enabled {
+            move |flipped| {
+                if *flipped {
                     sessions.revoke_project(project);
                 }
             },
@@ -64,3 +61,7 @@ pub async fn set_enabled(
 #[cfg(test)]
 #[path = "mcp-project-setting-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "mcp-project-show-tests.rs"]
+mod show_tests;

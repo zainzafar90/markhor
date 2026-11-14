@@ -29,17 +29,18 @@ function setup() {
 
 test("a saved switch lands in the cache the toggle reads", async () => {
   const { session, projectId, client } = setup();
-  const problem = await saveAgentTools(session, client, projectId, true);
+  const problem = await saveAgentTools(session, client, projectId, { enabled: true, show: true });
   const cached = client.getQueryData<ProjectAgentToolsReply>(agentToolsKey(KEY, projectId));
 
   assert.equal(problem, null);
   assert.equal(cached?.enabled, true);
+  assert.equal(cached?.show, true);
 });
 
 test("a refused save shows its failure and leaves the cache untouched", async () => {
   const { session, client } = setup();
   const missing = "01920000-0000-7000-8000-00000000ffff";
-  const problem = await saveAgentTools(session, client, missing, true);
+  const problem = await saveAgentTools(session, client, missing, { enabled: true, show: false });
 
   assert.match(problem ?? "", /Not found on this server/);
   assert.equal(client.getQueryData(agentToolsKey(KEY, missing)), undefined);

@@ -1,4 +1,4 @@
-import { readExact, readUuid } from "../contract-reader.ts";
+import { readExact, readOptionalFlag, readUuid } from "../contract-reader.ts";
 import { readGitProgress, type GitProgress } from "../git/git-action-contract.ts";
 import { readFolderChanged, type FolderChanged } from "../git/worktree-edit-contract.ts";
 import { readProjectFacts, type ProjectFacts } from "./project-contract.ts";
@@ -16,7 +16,12 @@ type WorktreePublished = {
   pr_number: number | null;
 };
 
-type ProjectAgentToolsChanged = { project_id: string; enabled: boolean; device: string };
+type ProjectAgentToolsChanged = {
+  project_id: string;
+  enabled: boolean;
+  show: boolean;
+  device: string;
+};
 
 /* project.* events carry a null conversation_id */
 export type WorkspaceEventBody =
@@ -81,13 +86,14 @@ export function readWorkspaceEvent(
       };
     }
     case "project.agent_tools_changed": {
-      const data = readExact(value, path, ["project_id", "enabled", "device"]);
+      const data = readExact(value, path, ["project_id", "enabled", "device"], ["show"]);
 
       return {
         type,
         data: {
           project_id: readUuid(data, "project_id"),
           enabled: data.bool("enabled"),
+          show: readOptionalFlag(data, "show"),
           device: data.str("device"),
         },
       };

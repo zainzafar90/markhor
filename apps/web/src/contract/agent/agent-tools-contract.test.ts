@@ -35,6 +35,14 @@ test("the agent-tools fixtures read, so a server change shows up here", () => {
   assert.equal(readProjectAgentToolsReply(fixture("reply-project-agent-tools")).enabled, true);
 });
 
+test("show reads from the fixtures and is false when an older server omits it", () => {
+  const { show: _drop, ...older } = fixture("project-agent-tools");
+
+  assert.equal(readProjectAgentTools(fixture("project-agent-tools")).show, true);
+  assert.equal(readProjectAgentToolsReply(fixture("reply-project-agent-tools")).show, false);
+  assert.equal(readProjectAgentTools(older).show, false);
+});
+
 test("an agent-tools body with an extra key still reads", () => {
   const body = { ...fixture("project-agent-tools"), extra: 1 };
 

@@ -7,7 +7,6 @@ import { CompactionDivider } from "../../context/compaction-divider.tsx";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
 import { MarkdownText } from "../../markdown/blocks/markdown-text.tsx";
-import { isPlanToolName } from "../../plans/plan-card-model.ts";
 import { canVeil, veilStream } from "../../markdown/streaming/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../../perf/paint-latency.ts";
 import { HandoffDivider } from "../../handoff/handoff-divider.tsx";
@@ -19,10 +18,10 @@ import { RunEndMark } from "../activity/run-end-mark.tsx";
 import { runEndLabel } from "../run/run-end-label.ts";
 import { NoticeRow } from "../run/notice-row.ts";
 import { ReasoningBlock } from "../tool/reasoning-block.tsx";
-import { LiveToolBlock } from "../tool/tool-block-live.tsx";
 import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
 import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
-import { ApprovalCard, PlanCard, QuestionCard, ReadAloudButton } from "./block-row-lazy.ts";
+import { ToolBody } from "../../agent-show/block-tool-body.tsx";
+import { ApprovalCard, QuestionCard, ReadAloudButton } from "./block-row-lazy.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "../message/user-message.tsx";
 
@@ -127,13 +126,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <ReasoningBlock store={props.store} block={block} />;
     }
     case "tool": {
-      return isPlanToolName(block.name) ? (
-        <Suspense fallback={null}>
-          <PlanCard store={props.store} block={block} />
-        </Suspense>
-      ) : (
-        <LiveToolBlock store={props.store} block={block} />
-      );
+      return <ToolBody store={props.store} block={block} />;
     }
     case "run_status": {
       return (

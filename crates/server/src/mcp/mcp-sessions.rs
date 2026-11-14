@@ -86,7 +86,7 @@ impl McpSessions {
             .unwrap_or(0)
     }
 
-    /* false after any switch-off since minting */
+    /* false after any switch flip since minting */
     pub fn is_current(&self, scope: McpScope) -> bool {
         self.generation(scope.project_id) == scope.generation
     }

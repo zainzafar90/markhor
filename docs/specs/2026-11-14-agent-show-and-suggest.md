@@ -33,10 +33,12 @@ project. Zain approved the choices below on 14 November 2026.
 Arguments: `files` (1 to 4 paths) and `caption` (optional, at most 200 characters).
 
 - Each path is resolved against the chat's settled folder (its worktree or project folder). An absolute path
-  inside that folder is made relative. Every path then passes the same checks the file routes use (`relative_file`,
-  `open_regular`): inside the folder after links are resolved, a regular file.
+  inside that folder is made relative. Every path then passes `relative_file` and is opened by a no-follow walk under
+  the pinned folder (`open_unlinked`): any symlink on the way, even one pointing inside, is refused as outside, so an
+  agent learns nothing about paths beyond the folder. The file must be a regular file.
 - Any path that fails refuses the whole call with a message the agent can act on, for example: "`/tmp/shot.png` is
-  outside this chat's folder. Save it inside the project and call show_file again." Nothing is copied.
+  outside this chat's folder. Save or copy the real file inside the project and call
+  show_file again." Nothing is copied.
 - The result is JSON text: `{"files":[{"path":"…","size":123,"kind":"image"|"file"}],"caption":"…"}`. `kind` is
   `image` when the bytes sniff as an image the `/image` route serves; otherwise `file`. The server writes nothing.
 - It never asks for approval (`read_only: true`: it changes no state).
@@ -84,7 +86,7 @@ iOS and Android). Phase 2 is logged in `docs/debt.md`.
 
 - The switch is turned off mid-turn: the next call is refused, as for the chat tools.
 - The chat's folder moves or its worktree is removed: cards show "not available".
-- A symlink out of the folder, `..`, a directory, or a path over the limits: refused, with no file contents in the
+- Any symlink, `..`, a directory, or a path over the limits: refused, with no file contents in the
   message.
 - `show_file` is called many times: each call is one card; the per-chat call budget (120 a minute) applies.
 - The agent calls `next_step` and then keeps working: the box still shows only when the turn ends completed.

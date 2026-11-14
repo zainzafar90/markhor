@@ -89,11 +89,7 @@ fn moved(error: io::Error) -> OpError {
     fs_error(error, &FILE_WORDS)
 }
 
-/* the file read is the file checked */
-pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, OpError> {
-    let root = open_root(root, pin)?;
-    let resolved = resolve_inside(&root, relative)?;
-    let file = walk_open(&root, &resolved)?;
+fn checked_regular(file: File, resolved: PathBuf) -> Result<Opened, OpError> {
     let metadata = file
         .metadata()
         .map_err(|error| OpError::Persistence(format!("cannot stat the file: {error}")))?;
@@ -107,4 +103,21 @@ pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, Op
         metadata,
         resolved,
     })
+}
+
+/* the file read is the file checked */
+pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, OpError> {
+    let root = open_root(root, pin)?;
+    let resolved = resolve_inside(&root, relative)?;
+    let file = walk_open(&root, &resolved)?;
+
+    checked_regular(file, resolved)
+}
+
+/* any link on the way is refused */
+pub fn open_unlinked(root: &Path, relative: &Path) -> Result<Opened, OpError> {
+    let root = open_root(root, Pin::Exact)?;
+    let file = walk_open(&root, relative)?;
+
+    checked_regular(file, relative.to_path_buf())
 }
