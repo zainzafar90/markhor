@@ -17,6 +17,8 @@ mod ffi;
 mod files;
 #[path = "fleet/fleet-module.rs"]
 mod fleet;
+#[path = "gallery/gallery-module.rs"]
+mod gallery;
 #[path = "inbox/inbox-module.rs"]
 mod inbox;
 #[path = "newchat/newchat-module.rs"]
@@ -60,6 +62,7 @@ pub use ffi::ffi_traits::{
     ChatListener, ClientListener, CredentialVault, VaultError, VaultFactory,
 };
 pub use files::files_view::{FileBody, FileEntry, FileView, FolderView};
+pub use gallery::gallery_item::{GalleryItem, GalleryOpening, GallerySource};
 pub use rich::rich_model::*;
 
 #[uniffi::export]
