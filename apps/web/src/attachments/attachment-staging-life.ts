@@ -21,6 +21,8 @@ type StagingLife = {
   clock: Pick<OutboxClock, "setTimeout">;
   alive(): boolean;
   end(): void;
+  /* a dev remount reuses the session */
+  revive(): void;
 };
 
 /* a disposed session schedules nothing, ever */
@@ -45,6 +47,9 @@ export function stagingLife(clock: Pick<OutboxClock, "setTimeout" | "clearTimeou
       },
     },
     alive: () => !ended,
+    revive() {
+      ended = false;
+    },
     end() {
       ended = true;
       timers.forEach((handle) => clock.clearTimeout(handle));

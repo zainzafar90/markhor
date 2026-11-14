@@ -31,6 +31,7 @@ export function useEnvironmentSessions(
     for (const { base } of resolved) {
       if (!started.has(base)) {
         started.add(base);
+        base.staging.revive();
         base.outbox.restore();
         base.outbox.resumeUnauthorized();
         void base.sync.connect();
