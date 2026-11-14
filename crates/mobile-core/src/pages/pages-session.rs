@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use markhor_contract::ids::ConversationId;
+
 use crate::ffi::ffi_error::CoreError;
 use crate::files::files_path::file_path;
 use crate::pages::pages_records::PageLink;
@@ -25,7 +27,10 @@ impl Session {
         path: &str,
         ticket: Option<&str>,
     ) -> Result<PageLink, CoreError> {
-        let id = conversation_id(chat)?;
+        let id = match conversation_id(chat) {
+            Err(_) if self.demo => ConversationId::new_v7(),
+            parsed => parsed?,
+        };
         let path = file_path(path)?;
         let transport = self.pinned_with_ticket(ticket)?;
         let reply = self.guard(&transport, open_page(&transport, id, &path).await)?;

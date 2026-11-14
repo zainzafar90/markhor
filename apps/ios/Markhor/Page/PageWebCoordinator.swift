@@ -30,7 +30,13 @@ final class PageWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         )
 
         guard decision == .allow, !action.shouldPerformDownload else {
-            return decisionHandler(.cancel)
+            decisionHandler(.cancel)
+
+            if decision == .ask, let url = action.request.url {
+                onAsk(url)
+            }
+
+            return
         }
 
         decisionHandler(.allow)

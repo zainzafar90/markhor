@@ -127,3 +127,14 @@ async fn the_demo_server_opens_its_sample_page() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn a_demo_chat_with_a_word_id_still_opens_the_sample() {
+    let session = demo().await;
+    let link = session
+        .open_page_link("show-demo", "pages/pulse.html", None)
+        .await
+        .unwrap();
+
+    assert_eq!(link.title, "Pulse toy");
+}

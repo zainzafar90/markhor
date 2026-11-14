@@ -9,15 +9,16 @@ enum PageDemoSample {
     <title>Pulse toy</title>
     <style>
       :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
-      body { margin: 0; padding: 20px; background: #f6f5f2; color: #1b1b1a; }
+      * { box-sizing: border-box; }
+      body { margin: 0; overflow-x: hidden; padding: 20px; background: #f6f5f2; color: #1b1b1a; }
       @media (prefers-color-scheme: dark) { body { background: #151716; color: #ecebe7; } }
       h1 { font-size: 22px; margin: 0 0 4px; }
       p { margin: 0 0 16px; opacity: .65; font-size: 14px; }
-      canvas { width: 100%; height: 220px; border-radius: 16px; background: rgba(127,127,127,.12); display: block; }
+      canvas { width: 100%; max-width: 100%; height: 220px; border-radius: 16px; background: rgba(127,127,127,.12); display: block; }
       .row { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
       button { font: 600 16px system-ui; padding: 12px 22px; border: 0; border-radius: 999px; background: #0f8f86; color: #fff; }
       button:active { opacity: .7; }
-      input[type=range] { flex: 1; accent-color: #0f8f86; }
+      input[type=range] { flex: 1; min-width: 0; accent-color: #0f8f86; }
       #count { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
     </style>
     </head>
