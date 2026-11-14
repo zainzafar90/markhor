@@ -2,9 +2,9 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 
 const MINUTE = 60_000;
 
-/* plan-dependent: 5 min key, 1 h subscription */
+/* subscription cache is 1 h; T3 uses 70 */
 const LIFETIME_MS: Partial<Record<Harness, number>> = {
-  claude: 5 * MINUTE,
+  claude: 70 * MINUTE,
 };
 
 /* null: lifetime unknown, so no notice */
