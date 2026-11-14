@@ -2,6 +2,8 @@ pub mod account;
 #[path = "acp-agent.rs"]
 pub mod acp_agent;
 pub mod adapter;
+#[path = "adapter-error.rs"]
+mod adapter_error;
 #[path = "adapter-event.rs"]
 mod adapter_event;
 #[path = "adapter-notes.rs"]

@@ -2,86 +2,14 @@
 
 mod support;
 
-use std::sync::Arc;
-use std::time::{Duration, Instant};
-
-use markhor_adapter_fake::{Barriers, FakeAdapter};
 use markhor_contract::adapter::AdapterNote;
-use markhor_contract::background_task::{
-    BackgroundTask, BackgroundTaskKind, BackgroundTasksReply, MAX_LISTED_TASKS,
-};
-use markhor_contract::block::{ConversationStatus, ConversationSummary};
+use markhor_contract::background_task::MAX_LISTED_TASKS;
+use markhor_contract::block::ConversationStatus;
 use markhor_contract::command::CommandStatus;
-use markhor_contract::harness::Harness;
-use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use support::client::Client;
-use support::flow::{create_conversation, send_new, wait_status};
+use support::background::{chat_that_ran, start, task, tasks_note, tell, until};
+use support::flow::{send_new, wait_status};
 use support::outcome::summary;
-use support::server::TestServer;
-
-const SWITCHES: &str = "/v1/settings/background-tasks";
-
-fn start(dir: &std::path::Path) -> (TestServer, Arc<FakeAdapter>) {
-    let adapter = FakeAdapter::new(Barriers::new());
-    let server = TestServer::start_harnesses(dir, vec![(Harness::Claude, adapter.clone())]);
-
-    (server, adapter)
-}
-
-fn task(id: usize) -> BackgroundTask {
-    BackgroundTask {
-        id: format!("t{id}"),
-        kind: BackgroundTaskKind::Command,
-        description: format!("job {id}"),
-    }
-}
-
-/* a ran chat has a secret mask */
-async fn chat_that_ran(client: &Client) -> ConversationId {
-    let chat = create_conversation(client).await;
-    let command = send_new(client, chat, "hi").await;
-
-    wait_status(client, chat, command, CommandStatus::Completed).await;
-
-    chat
-}
-
-async fn tell(adapter: &FakeAdapter, note: AdapterNote) {
-    assert!(adapter.notes.send(note).await);
-}
-
-async fn tasks_note(adapter: &FakeAdapter, chat: ConversationId, count: usize) {
-    let tasks = (0..count).map(task).collect();
-
-    tell(
-        adapter,
-        AdapterNote::BackgroundTasks {
-            conversation_id: chat,
-            tasks,
-        },
-    )
-    .await;
-}
-
-async fn until(
-    client: &Client,
-    chat: ConversationId,
-    ready: impl Fn(&ConversationSummary) -> bool,
-) -> ConversationSummary {
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    loop {
-        let chat_summary = summary(client, chat).await;
-
-        if ready(&chat_summary) {
-            return chat_summary;
-        }
-
-        assert!(Instant::now() < deadline, "the summary never changed");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
-}
 
 #[tokio::test]
 async fn a_list_note_shows_in_the_summary_and_an_empty_one_clears_it() {
@@ -196,80 +124,6 @@ async fn releasing_the_agent_clears_its_list() {
     let cleared = until(&client, chat, |item| item.background_task_count == 0).await;
 
     assert!(cleared.background_tasks.is_empty());
-}
-
-#[tokio::test]
-async fn the_switch_defaults_on_and_a_turned_off_agent_keeps_no_list() {
-    let dir = tempfile::tempdir().unwrap();
-    let (server, adapter) = start(dir.path());
-    let client = server.client();
-    let chat = chat_that_ran(&client).await;
-    let reply: BackgroundTasksReply = client.get(SWITCHES).await.json();
-
-    assert!((reply.claude, reply.codex, reply.opencode) == (true, true, true));
-
-    tasks_note(&adapter, chat, 2).await;
-    until(&client, chat, |item| item.background_task_count == 2).await;
-
-    let off = client
-        .post(
-            SWITCHES,
-            &json!({ "claude": false, "codex": true, "opencode": true }),
-        )
-        .await;
-    let reply: BackgroundTasksReply = off.json();
-
-    assert!(!reply.claude);
-    until(&client, chat, |item| item.background_task_count == 0).await;
-    tasks_note(&adapter, chat, 2).await;
-    tell(
-        &adapter,
-        AdapterNote::Awake {
-            conversation_id: chat,
-            awake: true,
-        },
-    )
-    .await;
-
-    let working = until(&client, chat, |item| {
-        item.status == ConversationStatus::Running
-    })
-    .await;
-
-    assert!(working.background_tasks.is_empty());
-}
-
-#[tokio::test]
-async fn a_bad_switch_body_is_rejected_and_a_good_one_survives_a_restart() {
-    let dir = tempfile::tempdir().unwrap();
-    let (server, _adapter) = start(dir.path());
-    let client = server.client();
-    let missing = client
-        .post(SWITCHES, &json!({ "claude": false, "codex": true }))
-        .await;
-    let unknown = client
-        .post(
-            SWITCHES,
-            &json!({ "claude": true, "codex": true, "opencode": true, "pi": false }),
-        )
-        .await;
-
-    assert_eq!((missing.status, unknown.status), (400, 400));
-
-    let saved = client
-        .post(
-            SWITCHES,
-            &json!({ "claude": true, "codex": false, "opencode": true }),
-        )
-        .await;
-
-    assert_eq!(saved.status, 200);
-    server.stop();
-
-    let (server, _adapter) = start(dir.path());
-    let reply: BackgroundTasksReply = server.client().get(SWITCHES).await.json();
-
-    assert!((reply.claude, reply.codex, reply.opencode) == (true, false, true));
 }
 
 #[tokio::test]

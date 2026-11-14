@@ -1,6 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::acp_agent::AcpAgentId;
+pub use crate::adapter_error::AdapterError;
 pub use crate::adapter_event::AdapterEvent;
 pub use crate::adapter_notes::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
@@ -72,22 +73,6 @@ pub enum TurnEndStatus {
     Failed,
     Interrupted,
     Unknown,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum AdapterError {
-    #[error("agent binary not found: {0}")]
-    BinaryNotFound(String),
-    #[error("failed to spawn agent: {0}")]
-    Spawn(String),
-    #[error("invalid turn request: {0}")]
-    InvalidRequest(String),
-    /* a plain sentence: the CLI is too old */
-    #[error("{0}")]
-    Unsupported(String),
-    /* a plain sentence; the input stays untouched */
-    #[error("{0}")]
-    Overloaded(#[from] crate::agent_input_limits::InputOverload),
 }
 
 pub struct TurnHandle {

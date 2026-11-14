@@ -20,6 +20,8 @@ pub mod approval_run;
 pub mod attachment;
 #[path = "test-auto-resume.rs"]
 pub mod auto_resume;
+#[path = "test-background.rs"]
+pub mod background;
 #[path = "test-binary.rs"]
 pub mod binary;
 #[path = "test-bookmark.rs"]
