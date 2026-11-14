@@ -148,7 +148,7 @@ async fn an_awake_agent_reads_as_working_with_no_command_or_queue() {
 }
 
 #[tokio::test]
-async fn a_message_sent_while_awake_and_listed_still_runs() {
+async fn a_message_sent_while_awake_runs_and_ends_the_awake_state() {
     let dir = tempfile::tempdir().unwrap();
     let (server, adapter) = start(dir.path());
     let client = server.client();
@@ -169,6 +169,10 @@ async fn a_message_sent_while_awake_and_listed_still_runs() {
     let command = send_new(&client, chat, "go").await;
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
+
+    let after = summary(&client, chat).await;
+
+    assert_eq!(after.status, ConversationStatus::Idle);
 }
 
 #[tokio::test]

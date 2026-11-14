@@ -110,6 +110,11 @@ impl WarmChats {
 
         self.refuse_busy_launch_change(conversation_id, fingerprint)?;
 
+        /* the turn's own run now shows the work */
+        self.store
+            .background_tasks()
+            .set_awake(conversation_id, harness, false);
+
         let taken = lock(&self.entries).remove(&conversation_id);
         let in_place = self.fingerprint_in_place(fingerprint);
         let reused = match taken {
