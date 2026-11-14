@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "
 import { CaretIcon } from "../art/icon.tsx";
 import { optionActions, type OptionField } from "../controls/agent-options.ts";
 import { effortChoices } from "../controls/effort-choices.ts";
+import { DEFAULT_EFFORT } from "../contract/agent/agent-controls-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { useChatGroupContext } from "../chat-group/chat-group-context.tsx";
 import { compareMenuItems } from "../chat-group/chat-group-model-items.ts";
@@ -13,7 +14,7 @@ import { rememberDefault, rememberedDefault } from "./default-model-memory.ts";
 import { chipLabel, DEFAULT_MODEL, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
 import { EffortMark } from "./effort/model-effort-mark.tsx";
-import { effortLevel, effortLevels, effortOnTrigger } from "./picker/model-picker-effort.ts";
+import { effortLevel, effortLevels, effortWord } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
@@ -93,7 +94,7 @@ export function ModelPicker(props: {
   const favourites = useModelFavourites(railWanted);
   const compare = useChatGroupContext();
   const levels = effortLevels(effortChoices(list, harness, chat.shown), props.effort.shown);
-  const effortText = effortOnTrigger(props.effort.shown);
+  const effortText = effortWord(props.effort.shown, levels);
 
   useEffect(() => {
     if (onDefault && props.lastRun !== null) {
@@ -149,7 +150,7 @@ export function ModelPicker(props: {
         <HarnessMark harness={harness} acpAgent={acpAgent} label="" />
         <span className="model-picker-name">{label}</span>
         <EffortMark
-          level={effortText ? effortLevel(props.effort.shown, levels ?? []) : 0}
+          level={props.effort.shown === DEFAULT_EFFORT ? 0 : effortLevel(props.effort.shown, levels ?? [])}
           text={effortText}
         />
         <CaretIcon size={10} />
