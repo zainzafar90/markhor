@@ -35,6 +35,7 @@ extension ChatViewController {
             stop: { [weak self] in self?.confirmStop() },
             attach: { [weak self] in self.map { $0.picker.present(from: $0) } },
             removeStaged: { [weak self] in self?.viewModel.unstage($0) },
+            openStaged: { [weak self] in self?.openImage(id: $0.id, name: $0.name) },
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             resolveEdited: { [weak self] in self?.viewModel.resolveEdited($0) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
@@ -138,8 +139,12 @@ extension ChatViewController {
     }
 
     private func openImage(_ file: AttachmentView) {
+        openImage(id: file.attachmentId, name: file.name)
+    }
+
+    private func openImage(id: String, name: String) {
         let model = viewModel
-        let viewer = ChatImageViewController(name: file.name) { try await model.fullImage(file.attachmentId) }
+        let viewer = ChatImageViewController(name: name) { try await model.fullImage(id) }
 
         SheetPresenter.top(of: self).present(viewer, animated: true)
     }

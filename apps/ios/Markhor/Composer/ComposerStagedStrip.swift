@@ -3,6 +3,8 @@ import UIKit
 /* uploaded files waiting for the next send */
 final class ComposerStagedStrip: UIView {
     var remove: (String) -> Void = { _ in }
+    var open: (StagedAttachment) -> Void = { _ in }
+    private var leading: NSLayoutConstraint?
     private let stack = UIStackView()
     private let scroll = UIScrollView()
 
@@ -16,14 +18,20 @@ final class ComposerStagedStrip: UIView {
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 12),
             stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -12),
             scroll.heightAnchor.constraint(equalTo: scroll.contentLayoutGuide.heightAnchor),
         ])
+        leading = stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 46)
+        leading?.isActive = true
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not used")
+    }
+
+    /* chip edge meets the text edge */
+    func alignLeading(to inset: CGFloat) {
+        leading?.constant = inset
     }
 
     func show(_ staged: [StagedAttachment]) {
@@ -60,9 +68,29 @@ final class ComposerStagedStrip: UIView {
         row.spacing = 6
         row.alignment = .center
         row.pin(to: box, top: 4, bottom: 4, side: 6)
+
+        if item.isImage {
+            addOpener(item, to: box, before: close)
+        }
+
         box.layer.borderWidth = 1 / UIScreen.main.scale
         box.layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
         box.layer.cornerRadius = R4Theme.radii.chip
         return box
+    }
+
+    private func addOpener(_ item: StagedAttachment, to box: UIView, before close: UIView) {
+        let button = UIButton(type: .custom)
+
+        button.accessibilityLabel = "View \(item.name)"
+        button.addAction(UIAction { [weak self] _ in self?.open(item) }, for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.leadingAnchor.constraint(equalTo: box.leadingAnchor),
+            button.topAnchor.constraint(equalTo: box.topAnchor),
+            button.bottomAnchor.constraint(equalTo: box.bottomAnchor),
+            button.trailingAnchor.constraint(equalTo: close.leadingAnchor),
+        ])
     }
 }

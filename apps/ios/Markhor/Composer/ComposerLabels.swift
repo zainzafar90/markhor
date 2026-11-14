@@ -6,4 +6,8 @@ enum ComposerLabels {
 
         return text.isEmpty || text == "default"
     }
+
+    static func modelTitle(model: String, effort: String) -> String {
+        isPlaceholder(effort) ? model : "\(model) \(effort.trimmingCharacters(in: .whitespaces).capitalized)"
+    }
 }

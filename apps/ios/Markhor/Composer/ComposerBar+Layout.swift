@@ -62,6 +62,7 @@ extension ComposerBar {
 
     func arrange(card: Bool) {
         bottomRow.isHidden = !card
+        strip.alignLeading(to: card ? field.textContainerInset.left : 36 + fieldRow.spacing + field.textContainerInset.left)
 
         if card {
             fieldRow.arrangedSubviews.filter { $0 !== field }.forEach { $0.removeFromSuperview() }

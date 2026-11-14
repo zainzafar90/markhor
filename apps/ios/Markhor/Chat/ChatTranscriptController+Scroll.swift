@@ -13,9 +13,7 @@ extension ChatTranscriptController: UICollectionViewDelegate {
             following = distance < 48
         }
 
-        if distance < 48 {
-            setPill(visible: false)
-        }
+        refreshJump()
 
         if scrollView.contentOffset.y < 900, scrollView.contentSize.height > 0 {
             viewModel.loadOlder()
@@ -67,49 +65,6 @@ extension ChatTranscriptController: UICollectionViewDelegate {
         following = false
         reconfigure(key)
         restore(anchor)
-    }
-
-    func makePill() {
-        var config = UIButton.Configuration.plain()
-
-        config.title = "New"
-        config.image = LucideIcon.arrowDown.image
-        config.imagePadding = 6
-        config.baseForegroundColor = .r4(\.text)
-        config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 14)
-        pill.configuration = config
-        pill.backgroundColor = .r4(\.raised)
-        pill.layer.cornerRadius = 18
-        pill.layer.borderWidth = 1 / UIScreen.main.scale
-        pill.layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
-        pill.alpha = 0
-        pill.isHidden = true
-        pill.addAction(UIAction { [weak self] _ in
-            self?.following = true
-            self?.scrollToBottom()
-        }, for: .touchUpInside)
-        pill.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(pill)
-        NSLayoutConstraint.activate([
-            pill.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            pill.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -12),
-        ])
-    }
-
-    func setPill(visible: Bool) {
-        guard pill.isHidden == visible else {
-            return
-        }
-
-        pill.isHidden = false
-
-        let duration = UIAccessibility.isReduceMotionEnabled ? 0 : 0.15
-
-        UIView.animate(withDuration: duration) {
-            self.pill.alpha = visible ? 1 : 0
-        } completion: { _ in
-            self.pill.isHidden = !visible
-        }
     }
 
     func collectionView(
