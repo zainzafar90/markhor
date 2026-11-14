@@ -9,7 +9,7 @@ use support::flow::send_new;
 use support::mcp::{McpClient, McpWorld};
 use support::workspace::new_chat;
 
-/* a real wait here is seconds; load adds ms */
+/* a real wait is seconds */
 const EXTRA_BOUND: Duration = Duration::from_millis(1000);
 
 async fn first_turn(world: &McpWorld) -> (Duration, Option<McpClient>) {

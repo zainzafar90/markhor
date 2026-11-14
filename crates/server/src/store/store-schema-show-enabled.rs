@@ -16,7 +16,7 @@ pub fn add_show_enabled(conn: &Connection) -> Result<(), OpError> {
     )
 }
 
-/* sqlite cannot change a default: rebuild the column, every row on */
+/* sqlite cannot alter defaults; rebuild the column */
 pub fn turn_show_default_on(conn: &Connection) -> Result<(), OpError> {
     conn.execute_batch("ALTER TABLE project_agent_tools DROP COLUMN show_enabled")?;
 
