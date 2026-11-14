@@ -77,6 +77,7 @@ fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
         } if !tasks.is_empty() => Some((*conversation_id, "background tasks")),
         AdapterNote::BackgroundTasks { .. }
         | AdapterNote::Awake { .. }
+        | AdapterNote::Wakeup { .. }
         | AdapterNote::SharedProcess { .. } => None,
     }
 }
@@ -91,7 +92,9 @@ fn masked(mask: &SecretMask, mut note: AdapterNote) -> AdapterNote {
                 mask_in(mask, &mut task.description);
             }
         }
-        AdapterNote::Awake { .. } | AdapterNote::SharedProcess { .. } => {}
+        AdapterNote::Awake { .. }
+        | AdapterNote::Wakeup { .. }
+        | AdapterNote::SharedProcess { .. } => {}
     }
 
     note

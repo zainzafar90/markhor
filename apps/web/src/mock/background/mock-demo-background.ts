@@ -2,6 +2,7 @@ import type { BackgroundTask } from "../../contract/background/background-tasks-
 import type { MockApi } from "../mock-api.ts";
 import type { MockConversation } from "../mock-journal.ts";
 import { seedConversation } from "../mock-seed.ts";
+import { WAKEUP_TASK_ID } from "../../background/background-tasks-state.ts";
 import { setMockBackground } from "./mock-background.ts";
 
 type Placement = { projectId: string; mode: "in_folder" };
@@ -14,7 +15,14 @@ const RESEARCH: BackgroundTask = {
   description: "Research the catalog",
 };
 
+const WAKEUP: BackgroundTask = {
+  id: WAKEUP_TASK_ID,
+  kind: "command",
+  description: "Scheduled wake-up",
+};
+
 const LIVE_DELAY_MS = 8_000;
+const MINUTE = 60_000;
 
 function chatOf(api: MockApi, id: string): MockConversation {
   const chat = api.server.journal.conversations.get(id);
@@ -45,6 +53,27 @@ export function seedBackgroundDemo(api: MockApi, placement: Placement): void {
 
   setMockBackground(journal, chatOf(api, idle), [DEV_SERVER, RESEARCH], false);
   setMockBackground(journal, chatOf(api, awake), [DEV_SERVER], true);
+
+  const waiting = seedConversation(
+    api,
+    "Watch the deploy",
+    [{ prompt: "Check the deploy in an hour", reply: "I will look again in 12 minutes." }],
+    "claude",
+    placement,
+  );
+  const cold = seedConversation(
+    api,
+    "Refactor the importer",
+    [{ prompt: "Split the importer", reply: "The importer is now three small modules." }],
+    "claude",
+    placement,
+  );
+
+  setMockBackground(journal, chatOf(api, waiting), [WAKEUP], false, Date.now() + 12 * MINUTE);
+  chatOf(api, cold).cache = {
+    last_model_at: new Date(Date.now() - 125 * MINUTE).toISOString(),
+    context_tokens: 120_000,
+  };
 
   if (typeof window !== "undefined") {
     setTimeout(

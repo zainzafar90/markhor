@@ -78,3 +78,26 @@ async fn a_process_that_dies_while_parked_empties_the_list() {
     assert_eq!(next(&mut received).await, listed(chat, Vec::new()));
     assert_eq!(next(&mut received).await, awake_off(chat));
 }
+
+#[tokio::test]
+async fn parking_after_a_wakeup_call_tells_its_due_time() {
+    let fake = fake("warm", "wakeup-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let (notes, mut received) = mpsc::channel(8);
+    let mut request = fake.request(false, None);
+    let chat = request.conversation_id;
+
+    request.keep_warm = true;
+    adapter.attach_notes(notes);
+    run(&adapter, request).await;
+
+    assert_eq!(next(&mut received).await, listed(chat, Vec::new()));
+    assert_eq!(next(&mut received).await, awake_off(chat));
+    assert_eq!(
+        next(&mut received).await,
+        AdapterNote::Wakeup {
+            conversation_id: chat,
+            due_ms: Some(4_102_444_800_000),
+        }
+    );
+}

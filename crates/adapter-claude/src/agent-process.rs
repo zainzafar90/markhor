@@ -29,6 +29,12 @@ pub struct Carry {
     pub wake_open: bool,
     pub burst: crate::parked_burst::Burst,
     pub roster: Vec<BackgroundTask>,
+    /* ScheduleWakeup calls awaiting their result */
+    pub wakeup_calls: Vec<String>,
+    /* epoch ms the agent's own wake-up is due */
+    pub wakeup_due: Option<u64>,
+    /* what the server was last told */
+    pub wakeup_told: Option<u64>,
     /* a wake turn switched plan mode */
     pub plan_drifted: bool,
     /* control requests read while parked */

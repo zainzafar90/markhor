@@ -4,6 +4,7 @@ use markhor_contract::ids::BlockId;
 use markhor_contract::mcp_server_state::McpServerState;
 use rusqlite::{Connection, OptionalExtension};
 
+use crate::conversation::model_activity::note_model_activity;
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -16,7 +17,11 @@ pub fn record_context(
     scope: &RunScope,
     fill: ContextFill,
 ) -> Result<(), OpError> {
-    scope.journal(conn, &now(conn)?, Event::RunContext(fill))
+    let at = now(conn)?;
+
+    note_model_activity(conn, scope.conversation_id, &at, Some(fill.used_tokens))?;
+
+    scope.journal(conn, &at, Event::RunContext(fill))
 }
 
 pub fn record_mcp_server(
@@ -75,8 +80,16 @@ pub fn record_compacted(
         },
     };
 
+    let at = now(conn)?;
+
     insert_block(conn, scope.conversation_id, compaction_row(block_id, scope))?;
-    scope.journal(conn, &now(conn)?, Event::RunCompacted(compacted))
+    note_model_activity(
+        conn,
+        scope.conversation_id,
+        &at,
+        compacted.compaction.after_tokens,
+    )?;
+    scope.journal(conn, &at, Event::RunCompacted(compacted))
 }
 
 /* counts live in the journal; reads join it */

@@ -51,6 +51,7 @@ fn parked(ages: &[u64], busy: &[bool]) -> (Vec<WarmCandidate>, Instant) {
             conversation_id: ConversationId::new_v7(),
             generation: generation as u64,
             busy: *busy,
+            wakeup: false,
             last_seen: now - Duration::from_secs(*age),
         })
         .collect();

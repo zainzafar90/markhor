@@ -1,0 +1,30 @@
+.cache-notice {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: min(100% - 2 * var(--space-4), var(--column-width) - 2 * var(--space-5));
+  margin: var(--space-2) auto 0;
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.cache-notice + .composer {
+  margin-top: var(--space-1);
+}
+
+.cache-notice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cache-notice-actions {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+
+.cache-notice .link-button {
+  font-size: var(--text-xs);
+}

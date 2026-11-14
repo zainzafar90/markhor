@@ -40,7 +40,12 @@ impl WarmChats {
     pub(super) async fn stop_agent(&self, conversation_id: ConversationId, entry: WarmEntry) {
         self.mcp.revoke_parked(conversation_id);
 
+        let lost = self.wakeup_pending(conversation_id);
         let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
+
+        if lost {
+            self.note_lost_wakeup(conversation_id).await;
+        }
 
         settle_stop(self.store.clone(), conversation_id, entry.process, stopping).await;
     }
@@ -57,8 +62,17 @@ impl WarmChats {
 
         self.mcp.revoke_parked(conversation_id);
 
+        let lost = self.wakeup_pending(conversation_id);
         let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
-        let stop = settle_stop(self.store.clone(), conversation_id, entry.process, stopping);
+        let settling = settle_stop(self.store.clone(), conversation_id, entry.process, stopping);
+        let chats = Arc::clone(self);
+        let stop = async move {
+            if lost {
+                chats.note_lost_wakeup(conversation_id).await;
+            }
+
+            settling.await;
+        };
         let mut releasing = lock(&self.releasing);
 
         while releasing.try_join_next().is_some() {}

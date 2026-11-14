@@ -18,6 +18,7 @@ import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
+import { CacheNotice } from "../cache-notice/cache-notice.tsx";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { usePendingApprovals } from "../approvals/use-decline-before-send.ts";
@@ -130,6 +131,7 @@ export function Composer(props: {
           handoff.refusal !== null || chatGroup.sender.armed || chatGroup.sender.blocked !== null
         }
       />
+      <CacheNotice store={props.store} summary={props.workspace.summary} draft={draft} />
       <form
         ref={form}
         className={drop.dragging ? "composer composer-dropping" : "composer"}

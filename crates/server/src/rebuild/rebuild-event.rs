@@ -5,6 +5,7 @@ use markhor_contract::reconcile::RecoveryNote;
 use rusqlite::Connection;
 
 use crate::conversation::marks_row::save_marks;
+use crate::conversation::model_activity::note_model_activity;
 use crate::conversation::settings_options::save_options;
 use crate::handoff::chosen::note_chosen;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
@@ -74,8 +75,10 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         }
         Event::RunTodos(todos) => store_items(conn, conversation, &todos.items, envelope.seq),
         Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
-        Event::RunContext(_)
-        | Event::RunMcpServer(_)
+        Event::RunContext(fill) => {
+            note_model_activity(conn, conversation, &envelope.at, Some(fill.used_tokens))
+        }
+        Event::RunMcpServer(_)
         | Event::CheckpointCaptured(_)
         | Event::GitProgress(_)
         | Event::PrUpdated(_)
@@ -85,7 +88,16 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::AccountsChanged {}
         | Event::McpToolCalled(_)
         | Event::ProjectAgentToolsChanged(_) => Ok(()),
-        Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),
+        Event::RunCompacted(compacted) => {
+            note_model_activity(
+                conn,
+                conversation,
+                &envelope.at,
+                compacted.compaction.after_tokens,
+            )?;
+
+            compaction_block(conn, &row, compacted.block_id)
+        }
         event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}
         | Event::ProjectCreated(_)

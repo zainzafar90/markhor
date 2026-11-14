@@ -94,6 +94,9 @@ pub struct MessageFrame {
     pub message: MessageBody,
     #[serde(default)]
     pub error: Option<String>,
+    /* top level of a tool result's user frame */
+    #[serde(default)]
+    pub tool_use_result: Option<Value>,
 }
 
 #[derive(Debug, Default, Deserialize)]

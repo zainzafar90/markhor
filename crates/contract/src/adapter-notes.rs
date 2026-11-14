@@ -40,6 +40,11 @@ pub enum AdapterNote {
         conversation_id: ConversationId,
         awake: bool,
     },
+    /* the agent's own wake-up, epoch ms; none: cleared */
+    Wakeup {
+        conversation_id: ConversationId,
+        due_ms: Option<u64>,
+    },
 }
 
 pub type AdapterNotes = mpsc::Sender<AdapterNote>;

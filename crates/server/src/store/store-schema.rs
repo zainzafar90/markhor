@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = crate::store::schema_own_mcp::V_OWN_MCP;
+pub const SCHEMA_VERSION: i64 = crate::store::schema_cache_notice::V_CACHE_NOTICE;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

@@ -1,0 +1,12 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "awake": false,
+  "tasks": [
+    {
+      "id": "scheduled-wakeup",
+      "kind": "command",
+      "description": "Scheduled wake-up"
+    }
+  ],
+  "total": 1
+}

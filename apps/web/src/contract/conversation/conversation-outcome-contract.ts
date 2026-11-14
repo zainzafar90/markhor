@@ -20,8 +20,28 @@ function present(summary: Reader, key: string): boolean {
   return value !== undefined && value !== null;
 }
 
-/* both are absent on older servers */
-export type SummaryOutcome = { last_run_outcome?: LastRunOutcome; pending_ask?: PendingAsk };
+/* all are absent on older servers */
+export type SummaryOutcome = {
+  last_run_outcome?: LastRunOutcome;
+  pending_ask?: PendingAsk;
+  /* the last run's end, RFC 3339 */
+  last_model_at?: string;
+  /* context size at that time */
+  context_tokens?: number;
+};
+
+function readCacheFields(
+  summary: Reader,
+): Pick<SummaryOutcome, "last_model_at" | "context_tokens"> {
+  return {
+    ...(summary.raw("last_model_at") === undefined
+      ? {}
+      : { last_model_at: summary.str("last_model_at") }),
+    ...(summary.raw("context_tokens") === undefined
+      ? {}
+      : { context_tokens: summary.uint("context_tokens") }),
+  };
+}
 
 function readLastRunOutcomeField(
   summary: Reader,
@@ -76,5 +96,9 @@ function readPendingAskField(summary: Reader, path: string): { pending_ask?: Pen
 }
 
 export function readSummaryOutcome(summary: Reader, path: string): SummaryOutcome {
-  return { ...readLastRunOutcomeField(summary, path), ...readPendingAskField(summary, path) };
+  return {
+    ...readLastRunOutcomeField(summary, path),
+    ...readPendingAskField(summary, path),
+    ...readCacheFields(summary),
+  };
 }

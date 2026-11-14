@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["ScheduleWakeup"],"model":"claude-haiku-4-5-20251001","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_wake","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_wake","name":"ScheduleWakeup","input":{"delaySeconds":600,"prompt":"check"}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_wake","content":"Scheduled"}]},"tool_use_result":{"scheduledFor":4102444800000},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"assistant","message":{"id":"msg_done","type":"message","role":"assistant","content":[{"type":"text","text":"I will check back."}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":5,"output_tokens":2},"result":"I will check back."}

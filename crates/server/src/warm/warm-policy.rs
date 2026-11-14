@@ -20,6 +20,8 @@ use crate::warm::store::WarmProcess;
 pub const IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /* background work outlives the idle timeout */
 pub const BUSY_PIN: Duration = Duration::from_secs(4 * 60 * 60);
+/* hard ceiling on a wake-up pin */
+pub const WAKEUP_PIN: Duration = Duration::from_secs(2 * 60 * 60);
 
 /* launch settings differ: a fresh process */
 #[derive(Debug, Clone, PartialEq, Eq)]

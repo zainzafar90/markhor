@@ -44,6 +44,14 @@ impl WakeReplies {
         .await;
     }
 
+    pub async fn tell_wakeup(&self, due_ms: Option<u64>) {
+        self.tell(AdapterNote::Wakeup {
+            conversation_id: self.conversation_id,
+            due_ms,
+        })
+        .await;
+    }
+
     pub async fn tell_awake(&self, awake: bool) {
         self.tell(AdapterNote::Awake {
             conversation_id: self.conversation_id,

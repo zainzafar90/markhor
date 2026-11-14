@@ -144,3 +144,56 @@ fn more_than_twenty_tasks_are_kept_whole_and_the_update_lists_twenty() {
     assert_eq!(update.tasks.len(), MAX_LISTED_TASKS);
     assert_eq!(update.total, 25);
 }
+
+#[test]
+fn a_wakeup_is_listed_last_and_announced_once_per_change() {
+    let tasks = BackgroundTasks::default();
+    let (id, mut updates) = (chat(), tasks.subscribe());
+    let due = now_ms() + 60_000;
+
+    tasks.set_tasks(id, Harness::Claude, vec![task("a")]);
+    tasks.set_wakeup(id, Harness::Claude, Some(due));
+    tasks.set_wakeup(id, Harness::Claude, Some(due));
+
+    let listed = tasks.snapshot(id).0;
+
+    assert_eq!(listed.len(), 2);
+    assert_eq!(
+        listed[1].id,
+        markhor_contract::background_task::WAKEUP_TASK_ID
+    );
+    assert_eq!(updates.try_recv().unwrap().total, 1);
+    assert_eq!(updates.try_recv().unwrap().total, 2);
+    assert!(updates.try_recv().is_err());
+}
+
+#[test]
+fn a_wakeup_alone_keeps_the_chat_known_and_clearing_it_empties_the_list() {
+    let tasks = BackgroundTasks::default();
+    let (id, mut updates) = (chat(), tasks.subscribe());
+
+    tasks.set_wakeup(id, Harness::Claude, Some(now_ms() + 60_000));
+    assert_eq!(updates.try_recv().unwrap().total, 1);
+
+    tasks.set_wakeup(id, Harness::Claude, None);
+    assert_eq!(updates.try_recv().unwrap().total, 0);
+    assert_eq!(tasks.wakeup(id), None);
+}
+
+#[test]
+fn a_wakeup_past_its_grace_is_not_listed_and_a_hidden_agent_lists_none() {
+    let tasks = BackgroundTasks::default();
+    let id = chat();
+
+    tasks.set_wakeup(id, Harness::Claude, Some(1));
+    assert!(tasks.snapshot(id).0.is_empty());
+
+    tasks.set_wakeup(id, Harness::Claude, Some(now_ms() + 60_000));
+    tasks.set_shown(ShowBackgroundTasks {
+        claude: false,
+        ..ShowBackgroundTasks::default()
+    });
+
+    assert!(tasks.snapshot(id).0.is_empty());
+    assert!(tasks.wakeup(id).is_some(), "the reaper still needs it");
+}

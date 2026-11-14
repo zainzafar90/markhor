@@ -1,6 +1,6 @@
 # Claude `ScheduleWakeup` and the 30-minute idle reap
 
-Investigation only. Nothing is built. Row 1 of `docs/research/2026-11-14-t3-quirks-gap.md`.
+Built on 15 November 2026 (see "What was built" at the end). Row 1 of `docs/research/2026-11-14-t3-quirks-gap.md`.
 
 ## The question
 
@@ -63,3 +63,41 @@ as what Markhor stored. Conflicts with "no new timer, no agent tokens" (`docs/sp
 
 A, after the live test confirms `scheduledFor` and that a parked process fires the wake. It is the smaller change,
 keeps the agent in charge of its own wake, and spends no tokens. B only if A's 4 h limit shows up in use.
+
+## What was built (15 November 2026)
+
+Option A, with these facts and limits.
+
+**The signal.** No fixture holds a `ScheduleWakeup` call or result. The signal is T3's reading of the stream
+(`ClaudeAdapterV2.ts:5815-5890`): the assistant `tool_use` named `ScheduleWakeup`, then the `user` frame with that
+`tool_use_id`, whose top-level `tool_use_result.scheduledFor` is epoch ms (`0`: the loop was stopped; absent: the call
+failed, which clears). `crates/adapter-claude/src/parked-wakeup.rs` reads exactly that, keeps one due time in `Carry`,
+and clears it when a turn starts at or after due minus 120 s (T3's early-fire margin). Tests use a hand-written
+fixture, `tests/fixtures/derived/schedule-wakeup.jsonl`: not a capture. If `scheduledFor` is in seconds, it reads as
+long past due and pins nothing: it fails safe. The live test above is still needed to confirm the unit and that a
+parked process fires the wake.
+
+**Pin.** The adapter tells the server (`AdapterNote::Wakeup`). The server keeps the due time in memory with the chat's
+background state and counts it pending until due plus 5 minutes. A parked agent with a pending wake-up is reaped at
+`WAKEUP_PIN`, 2 hours from its last output, not at 30 minutes. The ceiling is 2 hours because the tool's own maximum
+delay is not in any source we hold (T3 states none); if a later capture shows one, set the pin to it. Background work
+keeps its own 4 h pin, which wins when both apply. Released, stopped, archived and moved chats end the process as
+before. With warm chats off nothing is parked for a wake-up (the user chose to hold no idle processes), so it is lost
+without a note.
+
+**Memory.** A pending wake-up keeps one agent process alive, for up to 2 hours per chat. It counts against the warm
+cap like any parked agent. At the cap the oldest agent without a pending wake-up goes first, then, if all wait, the
+oldest wake-up is dropped and the chat gets a note that it was lost. No new timer and no new process: the existing
+30-second reaper tick and the shared 60-second web clock are used.
+
+**Lost note.** Any release of an agent with a pending wake-up (idle ceiling, cap, stop, archive, updater, a graceful
+server shutdown or restart) writes one quiet notice block to the chat ("The agent's scheduled wake-up was lost: its
+process ended before the time."). It reuses the `conversation.parked_tool` notice event, which every client and the
+rebuild already read, so no contract change and no client change. A crash of the server writes no note: nothing
+remembers the wake-up (in-memory by design; processes are gone after a restart anyway).
+
+**Shown.** The chat's background list gets a last entry, id `scheduled-wakeup`, "Scheduled wake-up", while it is
+pending, and the chat summary an optional `wakeup_at` (epoch ms). Web: the running-tasks line reads "2 running tasks
+· Wakes in 12 min" (or only "Wakes in 12 min"), and the list shows the time under the entry. A wake-up alone does not
+mark the chat as working. Fixtures: `conversation-list-wakeup.json`, `background-tasks-update-wakeup.json`.
+Phone: not changed; it lists the entry as a plain running task without the time (debt).

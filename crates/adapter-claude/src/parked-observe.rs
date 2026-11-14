@@ -8,6 +8,7 @@ use crate::agent_process::Carry;
 use crate::drive::is_plan_tool;
 use crate::parked_burst::step_notes;
 use crate::parked_roster::roster_of;
+use crate::parked_wakeup::{now_ms, track_wakeup};
 use crate::subagent_tasks::SubagentTasks;
 use crate::wire::{Frame, parse_frame};
 
@@ -26,6 +27,8 @@ pub struct Observed {
     pub subagents: Vec<SubagentUpdate>,
     pub tasks: Option<Vec<BackgroundTask>>,
     pub awake: Option<bool>,
+    /* Some: the due time changed; None inside: cleared */
+    pub wakeup: Option<Option<u64>>,
 }
 
 impl WakeReplies {
@@ -64,6 +67,10 @@ impl WakeReplies {
         if let Some(tasks) = observed.tasks {
             self.tell_tasks(tasks).await;
         }
+
+        if let Some(due_ms) = observed.wakeup {
+            self.tell_wakeup(due_ms).await;
+        }
     }
 }
 
@@ -76,6 +83,15 @@ pub fn track(carry: &mut Carry, frame: &Frame) -> bool {
             carry.plan_drifted |= blocks
                 .iter()
                 .any(|block| block.kind == "tool_use" && is_plan_tool(&block.name));
+            track_wakeup(carry, frame, &blocks, now_ms());
+        }
+        Frame::User(message) => {
+            if !carry.wakeup_calls.is_empty() {
+                track_wakeup(carry, frame, &message.message.blocks(), now_ms());
+            }
+        }
+        Frame::System(system) if system.subtype == "init" => {
+            track_wakeup(carry, frame, &[], now_ms());
         }
         Frame::Lifecycle(_) => carry.reports_lifecycle = true,
         Frame::System(system) if system.subtype == "background_tasks_changed" => {
@@ -95,6 +111,7 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
         return Observed::default();
     };
     let was_open = carry.wake_open;
+    let was_due = carry.wakeup_due;
     let snapshot = track(carry, &frame);
     let mut observed = observe_frame(carry, line, frame);
 
@@ -109,6 +126,8 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
     observed.burst = carry.burst.id;
     observed.awake = (carry.wake_open != was_open).then_some(carry.wake_open);
     observed.tasks = snapshot.then(|| carry.roster.clone());
+    observed.wakeup = (carry.wakeup_due != was_due).then_some(carry.wakeup_due);
+    carry.wakeup_told = carry.wakeup_due;
 
     observed
 }

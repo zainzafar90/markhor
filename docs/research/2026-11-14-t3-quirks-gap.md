@@ -41,11 +41,13 @@ Ranked by user pain, then effort. Size: S under a day of builder time, M, L.
 
 ## Outcomes (server and adapter rows, branch `t3-gaps-server`)
 
-- **Row 1, ScheduleWakeup:** investigated, nothing built. Confirmed in code that a pending wakeup does not count as
-  busy (`Carry::busy`), so the 30-minute reap would end it. Live test and options:
-  `docs/specs/2026-11-14-scheduled-wakeup-and-reaper.md`.
-- **Row 2, cache expiry:** investigated, nothing built (needs last-model-call time, context size and cache TTL, more
-  than a small field): `docs/specs/2026-11-14-cache-expiry-notice.md`.
+- **Row 1, ScheduleWakeup:** built on 15 November (branch `wakeup-reaper-cache-notice`). A pending wake-up now keeps
+  a parked Claude agent for up to 2 hours (not 30 minutes), shows "Wakes in N min" in the running-tasks line, and a
+  lost one leaves a note. Signal is T3's `tool_use_result.scheduledFor`; no live capture yet, so the live test in
+  `docs/specs/2026-11-14-scheduled-wakeup-and-reaper.md` is still needed.
+- **Row 2, cache expiry:** built on 15 November in a smaller form: last model time and context size on the chat
+  summary (migration 76), a per-agent lifetime table in the web client (Claude 5 minutes), one dismissible line with
+  "Compact first": `docs/specs/2026-11-14-cache-expiry-notice.md`.
 - **Row 3, api_retry:** fixed (`1738890ee`). Gap was real. Now a `Retrying` run notice, and retry frames no longer
   reset the silence timer. No retry-window failure added: the existing 10-minute silence limit now covers it.
 - **Row 4, MCP_CONNECTION_NONBLOCKING:** fixed (`24760741a`) as `0` on resumed turns with our tool server, unless
