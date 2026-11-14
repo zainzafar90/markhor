@@ -4,6 +4,7 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { useAway } from "./away/away-store.ts";
 import { DeckCard } from "./card/deck-card.tsx";
+import { remoteMachine } from "./machine/deck-machine-kind.ts";
 import { slotKey } from "./state/deck-model.ts";
 import type { DeckPeekControls } from "./peek/use-deck-peek.ts";
 import { useDeckMotion } from "./state/use-deck-motion.ts";
@@ -38,12 +39,6 @@ export function DeckList(props: {
   const reasons = new Map(
     away.kind === "away" ? away.entries.map((entry) => [entry.key, entry.reason]) : [],
   );
-  const remoteLabel = (envKey: string): string | null => {
-    const session = sessions.find((each) => each.environment.key === envKey);
-
-    return session === undefined || session.environment.current ? null : session.environment.label;
-  };
-
   useDeckMotion(list, props.shown.map(slotKey).join());
 
   if (props.shown.length === 0) {
@@ -76,7 +71,7 @@ export function DeckList(props: {
             row={row}
             current={row.id === props.selected}
             now={props.now}
-            remote={remoteLabel(row.envKey)}
+            remote={remoteMachine(sessions, row.envKey)}
             away={reasons.get(key) ?? null}
             slot={slotOf(props.all, row)}
             onOpen={() => props.onOpen(row.id)}

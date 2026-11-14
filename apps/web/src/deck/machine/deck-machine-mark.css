@@ -1,0 +1,17 @@
+.deck-machine-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+}
+
+.deck-branch::before {
+  content: "\00b7";
+  margin-inline-end: 7px;
+}
+
+.tip-host:has(.deck-machine-mark) + .deck-branch::before {
+  content: none;
+}

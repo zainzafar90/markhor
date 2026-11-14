@@ -1,8 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { EnvironmentRef } from "../app/app-session.ts";
-import { ServerIcon } from "../art/details-icons.tsx";
-import { MachineIcon } from "../art/icon.tsx";
+import { MachineGlyph } from "./machine/deck-machine-mark.tsx";
 import { ConnectionDot } from "../connection/connection-status.tsx";
 import { ENV_STATUS_LABEL, type EnvStatus } from "../environments/environment-status.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
@@ -10,18 +9,13 @@ import "./deck-machines.css";
 
 type MachineRow = { env: EnvironmentRef; status: EnvStatus };
 
-/* guesses from the name; servers send no OS */
-function MachineGlyph(props: { label: string }): ReactElement {
-  return /mac|book|imac/i.test(props.label) ? <MachineIcon size={12} /> : <ServerIcon size={12} />;
-}
-
 /* one live ConnectionDot: the bench waits on it */
 function MachineTile(props: { row: MachineRow; live: boolean }): ReactElement {
   const { env, status } = props.row;
 
   return (
     <span className="deck-machine" data-status={status}>
-      <MachineGlyph label={env.label} />
+      <MachineGlyph label={env.label} size={12} />
       {props.live && env.current ? <ConnectionDot /> : <span className="deck-machine-dot" />}
     </span>
   );
