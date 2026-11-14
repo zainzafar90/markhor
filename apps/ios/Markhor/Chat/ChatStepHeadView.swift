@@ -1,16 +1,21 @@
 import UIKit
 
-/* icon, muted text, then the chevron straight after the text */
+/* icon, muted text, then mark and chevron flowing after the text */
 final class ChatStepHeadView: UIControl {
     private let iconBox = UIView()
     private let icon = UIImageView()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let label = UILabel()
-    private let mark = UILabel()
-    private let chevron = UIImageView()
-    private let tail = UIView()
-    private var lineHeights: [NSLayoutConstraint] = []
     private var iconCentres: [NSLayoutConstraint] = []
+    private var shown = Shown(text: "", failed: false, open: false, lines: 1)
+    private var fittedWidth: CGFloat = 0
+
+    private struct Shown {
+        let text: String
+        let failed: Bool
+        let open: Bool
+        let lines: Int
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -18,6 +23,7 @@ final class ChatStepHeadView: UIControl {
         applyTheme()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChatStepHeadView, _) in
             view.applyTheme()
+            view.refit(force: true)
         }
     }
 
@@ -27,14 +33,8 @@ final class ChatStepHeadView: UIControl {
 
     private func buildLayout() {
         label.font = R4Font.ui(14, .regular, style: .subheadline)
-        label.setContentHuggingPriority(.required, for: .horizontal)
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        mark.font = R4Font.mono(14, .regular, style: .subheadline)
-        mark.text = "\u{00D7}"
-        [mark, chevron].forEach {
-            $0.setContentHuggingPriority(.required, for: .horizontal)
-            $0.setContentCompressionResistancePriority(.required, for: .horizontal)
-        }
+        label.lineBreakMode = .byWordWrapping
         icon.contentMode = .scaleAspectFit
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .subheadline)
         spinner.transform = CGAffineTransform(scaleX: 0.7, y: 0.7)
@@ -45,26 +45,10 @@ final class ChatStepHeadView: UIControl {
             iconCentres.append(child.centerYAnchor.constraint(equalTo: iconBox.topAnchor))
         }
         iconBox.widthAnchor.constraint(equalToConstant: 16).isActive = true
-        chevron.widthAnchor.constraint(equalToConstant: 12).isActive = true
-        chevron.heightAnchor.constraint(equalToConstant: 12).isActive = true
+        NSLayoutConstraint.activate(iconCentres)
 
-        let spacer = UIView()
-        let marks = UIStackView(arrangedSubviews: [mark, chevron])
-        let row = UIStackView(arrangedSubviews: [iconBox, label, tail, spacer])
+        let row = UIStackView(arrangedSubviews: [iconBox, label])
 
-        marks.spacing = 6
-        marks.alignment = .center
-        marks.translatesAutoresizingMaskIntoConstraints = false
-        tail.addSubview(marks)
-        lineHeights = [marks.heightAnchor.constraint(equalToConstant: 17)]
-        NSLayoutConstraint.activate(lineHeights + iconCentres + [
-            marks.leadingAnchor.constraint(equalTo: tail.leadingAnchor),
-            marks.trailingAnchor.constraint(equalTo: tail.trailingAnchor),
-            marks.bottomAnchor.constraint(equalTo: tail.bottomAnchor),
-        ])
-        spacer.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
-        tail.setContentHuggingPriority(.required, for: .horizontal)
-        tail.setContentCompressionResistancePriority(.required, for: .horizontal)
         row.spacing = 6
         row.alignment = .fill
         row.isUserInteractionEnabled = false
@@ -90,21 +74,33 @@ final class ChatStepHeadView: UIControl {
         icon.image = UIImage(systemName: kind.symbol)
         icon.isHidden = working
         working ? spinner.startAnimating() : spinner.stopAnimating()
-        label.text = text
-        if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
-            label.numberOfLines = 0
-        } else {
-            label.numberOfLines = lines == .two ? 2 : 1
+
+        let unlimited = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+
+        label.numberOfLines = unlimited ? 0 : (lines == .two ? 2 : 1)
+        shown = Shown(text: text, failed: failed, open: open, lines: unlimited ? 0 : label.numberOfLines)
+        iconCentres.forEach { $0.constant = label.font.lineHeight / 2 }
+        label.attributedText = ChatStepTail.attributed(text, font: label.font, failed: failed, open: open)
+        fittedWidth = 0
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        refit(force: false)
+    }
+
+    private func refit(force: Bool) {
+        let width = label.bounds.width
+
+        guard width > 0, shown.lines > 0, force || width != fittedWidth else {
+            return
         }
 
-        label.lineBreakMode = .byTruncatingTail
-        mark.isHidden = !failed
-
-        let line = label.font.lineHeight
-
-        lineHeights.forEach { $0.constant = line }
-        iconCentres.forEach { $0.constant = line / 2 }
-        chevron.image = (open ? LucideIcon.chevronDown : LucideIcon.chevronRight).image
+        fittedWidth = width
+        label.attributedText = ChatStepTail.fitted(
+            shown.text, font: label.font, failed: shown.failed, open: shown.open, width: width, lines: shown.lines
+        )
     }
 
     override var isHighlighted: Bool {
@@ -112,10 +108,7 @@ final class ChatStepHeadView: UIControl {
     }
 
     private func applyTheme() {
-        label.textColor = .r4(\.muted)
         icon.tintColor = .r4(\.muted)
         spinner.color = .r4(\.muted)
-        mark.textColor = .r4(\.failed)
-        chevron.tintColor = .r4(\.faint)
     }
 }
