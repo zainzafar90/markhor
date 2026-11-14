@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use markhor_contract::ids::ConversationId;
 use tokio::sync::watch;
 
+use crate::background::poll::poll_background_tasks;
 use crate::sync::poison_lock::lock;
 use crate::warm::chats::WarmChats;
 use crate::warm::policy::{Victim, idle_past};
@@ -52,6 +53,7 @@ impl WarmChats {
         }
 
         self.evict();
+        poll_background_tasks(&self.store, &self.adapters).await;
     }
 }
 

@@ -9,7 +9,7 @@ use crate::conversation::marks_row::{MARK_COLUMNS, marks_from_columns, read_mark
 use crate::conversation::settings::SETTINGS_REVISION;
 use crate::conversation::settings_options::parse_options;
 use crate::conversation::status::{
-    STATUS_COLUMNS, StatusColumns, attention_kind, summarize_status,
+    STATUS_COLUMNS, StatusColumns, attention_kind, reads_awake, summarize_status,
 };
 use crate::conversation::summary_facts::{attention_for, last_outcomes, pending_asks};
 use crate::handoff::key::AgentKey;
@@ -56,6 +56,7 @@ pub async fn list_conversations(
     with_outcome: bool,
 ) -> Result<ConversationList, OpError> {
     let meta = store.meta();
+    let background = store.background_tasks();
 
     store
         .read(move |conn| {
@@ -123,7 +124,12 @@ pub async fn list_conversations(
                     ),
                 ) = row?;
 
-                let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
+                let chat_id = ConversationId(parse_uuid(&id)?);
+                let (background_tasks, background_task_count, awake) = background.listed(chat_id);
+                let status = reads_awake(
+                    summarize_status(&status_columns.facts(paused_reason.is_some())),
+                    awake,
+                );
                 let ask = asks.remove(&id);
 
                 let attention = attention_for(
@@ -140,8 +146,6 @@ pub async fn list_conversations(
                 });
 
                 let agent = AgentKey::from_columns(&harness, acp_agent, account)?;
-
-                let chat_id = ConversationId(parse_uuid(&id)?);
 
                 conversations.push(ConversationSummary {
                     conversation_id: chat_id,
@@ -178,6 +182,8 @@ pub async fn list_conversations(
                         .map(|link| with_branch_note(link, chat_id, branch.as_deref())),
                     last_run_outcome: outcomes.remove(&id),
                     pending_ask: ask,
+                    background_tasks,
+                    background_task_count,
                 });
             }
 

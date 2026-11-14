@@ -6,6 +6,8 @@ use markhor_contract::ids::Seq;
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 use tokio::sync::{Semaphore, watch};
 
+use crate::background::settings_store::read_switches;
+use crate::background::tasks::BackgroundTasks;
 use crate::journal::read::journal_head;
 use crate::notes::parked_masks::ParkedMasks;
 use crate::notes::parked_pending::ParkedPending;
@@ -33,6 +35,7 @@ pub struct Store {
     live: Arc<LiveOutputs>,
     parked: Arc<ParkedPending>,
     masks: Arc<ParkedMasks>,
+    background: Arc<BackgroundTasks>,
     path: PathBuf,
     meta: EnvironmentMeta,
 }
@@ -50,6 +53,8 @@ impl Store {
             watch_turns(&writer)?;
             watch_schedule(&writer)?;
 
+            let switches = read_switches(&writer)?;
+
             Ok(Self {
                 writer: Arc::new(Mutex::new(writer)),
                 readers: Arc::new(Mutex::new(Vec::new())),
@@ -59,6 +64,7 @@ impl Store {
                 live: Arc::new(LiveOutputs::default()),
                 parked: Arc::new(ParkedPending::default()),
                 masks: Arc::new(ParkedMasks::default()),
+                background: Arc::new(BackgroundTasks::new(switches)),
                 path,
                 meta,
             })
@@ -84,6 +90,10 @@ impl Store {
 
     pub fn parked_masks(&self) -> &ParkedMasks {
         &self.masks
+    }
+
+    pub fn background_tasks(&self) -> Arc<BackgroundTasks> {
+        self.background.clone()
     }
 
     pub fn subscribe_head(&self) -> watch::Receiver<Seq> {

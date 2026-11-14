@@ -7,6 +7,7 @@ use crate::store::schema_agent_options::{V_AGENT_OPTIONS, add_agent_options};
 use crate::store::schema_agent_updates::{AGENT_UPDATES_DDL, V_AGENT_UPDATES};
 use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_auto_resume::{V_AUTO_RESUME, add_auto_resume};
+use crate::store::schema_background_tasks::{V_BACKGROUND_TASKS, add_background_tasks};
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_chat_order::{V_CHAT_ORDER, add_chat_order};
 use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_missing_column, add_name_bytes};
@@ -141,4 +142,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_FIND_HIDDEN, |conn, _| add_find_hidden(conn)),
     (V_CLONE_URL, |conn, _| add_clone_url(conn)),
     (V_SHOW_ENABLED, |conn, _| add_show_enabled(conn)),
+    (V_BACKGROUND_TASKS, |conn, _| add_background_tasks(conn)),
 ];

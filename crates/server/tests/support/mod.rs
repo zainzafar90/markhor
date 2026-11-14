@@ -122,6 +122,8 @@ pub mod schema_undo_agent_updates;
 pub mod schema_undo_attachments;
 #[path = "test-schema-undo-auto-resume.rs"]
 pub mod schema_undo_auto_resume;
+#[path = "test-schema-undo-background-tasks.rs"]
+pub mod schema_undo_background_tasks;
 #[path = "test-schema-undo-bookmarks.rs"]
 pub mod schema_undo_bookmarks;
 #[path = "test-schema-undo-chat-order.rs"]

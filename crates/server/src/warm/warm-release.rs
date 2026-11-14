@@ -6,6 +6,7 @@ use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::warm::{WarmRelease, released};
 
+use crate::background::poll::forget_background_tasks;
 use crate::store::handle::Store;
 use crate::sync::poison_lock::lock;
 use crate::warm::chats::WarmChats;
@@ -117,6 +118,8 @@ impl WarmChats {
     }
 
     fn adapter_release(&self, conversation_id: ConversationId, harness: Harness) -> WarmRelease {
+        forget_background_tasks(&self.store, &self.adapters, conversation_id, harness);
+
         match self.adapters.get(harness) {
             Some(adapter) => adapter.release_warm(conversation_id),
             None => released(),

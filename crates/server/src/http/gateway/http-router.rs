@@ -18,6 +18,7 @@ use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_copy, post_attachment_remove, put_attachment_content,
 };
+use crate::http::background_routes::{get_background_tasks, post_background_tasks};
 use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
@@ -174,6 +175,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/stash/{stash_id}/remove", post(post_stash_remove))
         .route("/usage/limits", get(get_usage_limits))
         .route("/usage/summary", get(get_usage_summary))
+        .route(
+            "/settings/background-tasks",
+            get(get_background_tasks).post(post_background_tasks),
+        )
         .route(
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),

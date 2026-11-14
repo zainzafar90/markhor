@@ -72,6 +72,18 @@ async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
                 tracing::error!(%conversation_id, %error, "parked agent tool call not recorded");
             }
         }
+        AdapterNote::BackgroundTasks {
+            conversation_id,
+            tasks,
+        } => store
+            .background_tasks()
+            .set_tasks(conversation_id, harness, tasks),
+        AdapterNote::Awake {
+            conversation_id,
+            awake,
+        } => store
+            .background_tasks()
+            .set_awake(conversation_id, harness, awake),
         AdapterNote::ParkedSubagent {
             conversation_id,
             update,
