@@ -17,8 +17,6 @@ export function MessageActionRow(props: {
   conversationId: string;
   store: TranscriptStore;
   block: UserBlock;
-  /* the newest prompt: its time shows at rest */
-  shown: boolean;
   /* tapped open on a phone: every action shows */
   revealed: boolean;
   /* retry and edit, ahead of copy */
@@ -32,7 +30,6 @@ export function MessageActionRow(props: {
   const renders = useRef(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const actions = useRowActionsVisible(row, {
-    newest: props.shown,
     revealed: props.revealed,
     menuOpen,
   });
@@ -49,9 +46,9 @@ export function MessageActionRow(props: {
         {props.children}
         <MessageCopyButton text={block.text} />
         <MessageMore store={props.store} block={block} onOpenChange={setMenuOpen} />
+        <AgentTurnMeta store={props.store} blockId={block.block_id} />
       </span>
       {props.status}
-      <AgentTurnMeta store={props.store} blockId={block.block_id} />
       {block.sent_at !== undefined && label !== null && (
         <time
           className="message-row-time"

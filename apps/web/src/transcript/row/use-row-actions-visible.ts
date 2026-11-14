@@ -2,18 +2,13 @@ import { useEffect, useState, type RefObject } from "react";
 
 import { actionsVisible } from "./message-row-visibility.ts";
 
-function coarsePointer(): boolean {
-  return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-}
-
 /* hover and focus come from the message */
 export function useRowActionsVisible(
   row: RefObject<HTMLElement | null>,
-  flags: { newest: boolean; revealed: boolean; menuOpen: boolean },
+  flags: { revealed: boolean; menuOpen: boolean },
 ): boolean {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [touch] = useState(coarsePointer);
 
   useEffect(() => {
     const message = row.current?.closest(".user-message");
@@ -50,5 +45,5 @@ export function useRowActionsVisible(
     };
   }, [row]);
 
-  return actionsVisible({ hover, focus, touch, ...flags });
+  return actionsVisible({ hover, focus, ...flags });
 }

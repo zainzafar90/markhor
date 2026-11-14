@@ -83,3 +83,21 @@ test("every kind is named and failures come last", () => {
 
   assert.equal(summarizeTools(blocks), "Read 1 file, searched 2 times, used a tool, 1 failed");
 });
+
+const think = (n: number): Block => ({ ...thinking, block_id: `rsn:r:${n}` });
+
+test("commands with thinking between them fold into one Ran 3 commands group", () => {
+  const blocks = [1, 2, 3].flatMap((n) => [
+    { ...tool("Bash", `{"command":"c${n}"}`), block_id: `tool:r:${n}` },
+    ...(n < 3 ? [think(n)] : []),
+  ]);
+  const slots = groupSlots(blocks.map((block) => block.block_id));
+
+  assert.equal(slots.size, 5);
+  assert.deepEqual(slots.get("tool:r:1"), {
+    kind: "head",
+    members: blocks.map((block) => block.block_id),
+    atEnd: true,
+  });
+  assert.equal(summarizeTools(blocks), "Ran 3 commands");
+});

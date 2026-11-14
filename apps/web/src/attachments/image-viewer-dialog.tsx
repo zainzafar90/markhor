@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts";
-import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { CloseIcon } from "../art/icon.tsx";
+import "../styles/message-attachments.css";
 
 type Full =
   | { kind: "loading" }
@@ -61,10 +62,10 @@ export function ImageViewerDialog(props: {
   }, [id, local, session]);
 
   return (
-    <ModalDialog title={props.image.name} onClose={props.onClose} wide>
-      {local === null && full.kind === "loading" && <p className="modal-text">Loading…</p>}
+    <ViewerFrame name={props.image.name} onClose={props.onClose}>
+      {local === null && full.kind === "loading" && <p className="image-viewer-note">Loading…</p>}
       {local === null && full.kind === "failed" && (
-        <p className="form-error" role="alert">
+        <p className="image-viewer-note" role="alert">
           {full.message}
         </p>
       )}
@@ -77,6 +78,55 @@ export function ImageViewerDialog(props: {
           height={props.image.height ?? undefined}
         />
       )}
-    </ModalDialog>
+    </ViewerFrame>
+  );
+}
+
+/* native dialog: focus trap, Escape, focus returns */
+function ViewerFrame(props: { name: string; onClose(): void; children: ReactNode }): ReactElement {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    const trigger = document.activeElement;
+
+    element?.showModal();
+    return () => {
+      element?.close();
+
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="image-viewer"
+      aria-label={props.name}
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          props.onClose();
+        }
+      }}
+    >
+      <button
+        type="button"
+        className="image-viewer-close"
+        aria-label="Close"
+        onClick={props.onClose}
+      >
+        <CloseIcon size={16} />
+      </button>
+      <figure className="image-viewer-figure">
+        {props.children}
+        <figcaption className="image-viewer-caption">{props.name}</figcaption>
+      </figure>
+    </dialog>
   );
 }

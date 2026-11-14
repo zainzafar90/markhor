@@ -99,7 +99,7 @@ export function AttachmentTileView(props: {
         aria-label={`Remove ${tile.name}`}
         onClick={props.onRemove}
       >
-        <CloseIcon size={12} />
+        <CloseIcon size={10} />
       </button>
     </li>
   );

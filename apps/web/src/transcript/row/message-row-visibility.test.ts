@@ -6,8 +6,6 @@ import { actionsVisible, type RowSignals } from "./message-row-visibility.ts";
 const idle: RowSignals = {
   hover: false,
   focus: false,
-  touch: false,
-  newest: false,
   revealed: false,
   menuOpen: false,
 };
@@ -16,8 +14,8 @@ test("actions rest hidden on an older message", () => {
   assert.equal(actionsVisible(idle), false);
 });
 
-test("hover, keyboard focus, touch and the newest message each show them", () => {
-  for (const key of ["hover", "focus", "touch", "newest"] as const) {
+test("hover and keyboard focus each show them", () => {
+  for (const key of ["hover", "focus"] as const) {
     assert.equal(actionsVisible({ ...idle, [key]: true }), true, key);
   }
 });
