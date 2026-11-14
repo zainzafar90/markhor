@@ -150,7 +150,11 @@ export function ModelPicker(props: {
         <HarnessMark harness={harness} acpAgent={acpAgent} label="" />
         <span className="model-picker-name">{label}</span>
         <EffortMark
-          level={props.effort.shown === DEFAULT_EFFORT ? 0 : effortLevel(props.effort.shown, levels ?? [])}
+          level={
+            props.effort.shown === DEFAULT_EFFORT
+              ? 0
+              : effortLevel(props.effort.shown, levels ?? [])
+          }
           text={effortText}
         />
         <CaretIcon size={10} />

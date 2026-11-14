@@ -14,7 +14,7 @@ export function effortOnTrigger(current: string): string | null {
   return current === DEFAULT_EFFORT ? null : effortName(current);
 }
 
-/* names Default when the agent offers levels; null: none to pick */
+/* Default is named only when levels exist */
 export function effortWord(current: string, levels: readonly string[] | null): string | null {
   const set = effortOnTrigger(current);
 

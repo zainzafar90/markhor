@@ -42,7 +42,10 @@ test("the more menu holds plan mode but not permissions", () => {
   };
   const items = composerMoreItems(input);
   const labels = items.map((item) => item.label);
-  const withPlan = composerMoreItems({ ...input, plan: { on: true, busy: false, toggle: () => undefined } });
+  const withPlan = composerMoreItems({
+    ...input,
+    plan: { on: true, busy: false, toggle: () => undefined },
+  });
   const plan = withPlan.find((item) => item.id === "plan-mode");
 
   assert.ok(!labels.some((label) => label.startsWith("Permissions:") || label === "Plan mode"));

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { effortLevel, effortLevels, effortOnTrigger, effortWord, stopAt } from "./model-picker-effort.ts";
+import {
+  effortLevel,
+  effortLevels,
+  effortOnTrigger,
+  effortWord,
+  stopAt,
+} from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { pickerNotes } from "./model-picker-notes.ts";
 
