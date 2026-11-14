@@ -24,3 +24,8 @@ pub mod reaper;
 mod release;
 #[path = "warm-store.rs"]
 pub mod store;
+#[path = "warm-wakeup.rs"]
+mod wakeup;
+#[cfg(test)]
+#[path = "warm-wakeup-tests.rs"]
+mod wakeup_tests;

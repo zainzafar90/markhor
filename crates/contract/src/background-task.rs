@@ -10,6 +10,26 @@ pub const MAX_LISTED_TASKS: usize = 20;
 
 pub const MAX_DESCRIPTION_CHARS: usize = 200;
 
+/* the agent's own wake-up, listed after its tasks */
+pub const WAKEUP_TASK_ID: &str = "scheduled-wakeup";
+
+pub const WAKEUP_DESCRIPTION: &str = "Scheduled wake-up";
+
+/* a wake-up still counts this long past its time */
+pub const WAKEUP_GRACE_MS: u64 = 5 * 60 * 1000;
+
+pub fn wakeup_pending(due_ms: u64, now_ms: u64) -> bool {
+    now_ms < due_ms.saturating_add(WAKEUP_GRACE_MS)
+}
+
+pub fn wakeup_task() -> BackgroundTask {
+    BackgroundTask {
+        id: WAKEUP_TASK_ID.to_owned(),
+        kind: BackgroundTaskKind::Command,
+        description: WAKEUP_DESCRIPTION.to_owned(),
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BackgroundTaskKind {
@@ -142,6 +162,15 @@ mod tests {
             long.clipped().description.chars().count(),
             MAX_DESCRIPTION_CHARS
         );
+    }
+
+    #[test]
+    fn a_wakeup_counts_until_its_time_plus_the_grace() {
+        let due = 1_000_000;
+
+        assert!(wakeup_pending(due, due - 1));
+        assert!(wakeup_pending(due, due + WAKEUP_GRACE_MS - 1));
+        assert!(!wakeup_pending(due, due + WAKEUP_GRACE_MS));
     }
 
     #[test]

@@ -12,3 +12,5 @@ pub mod parked_pending;
 pub mod parked_reply;
 #[path = "notes-parked-subagent.rs"]
 pub mod parked_subagent;
+#[path = "notes-wakeup-lost.rs"]
+pub mod wakeup_lost;

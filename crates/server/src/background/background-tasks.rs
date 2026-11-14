@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use markhor_contract::background_task::{
-    BackgroundTask, BackgroundTasksUpdate, ShowBackgroundTasks, capped,
+    BackgroundTask, BackgroundTasksUpdate, ShowBackgroundTasks, capped, wakeup_pending, wakeup_task,
 };
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
@@ -12,16 +12,42 @@ use crate::sync::poison_lock::lock;
 
 const UPDATE_BACKLOG: usize = 256;
 
+pub fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| {
+            u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
+        })
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct ChatTasks {
     harness: Option<Harness>,
     tasks: Vec<BackgroundTask>,
     awake: bool,
+    /* epoch ms of the agent's own wake-up */
+    wakeup_ms: Option<u64>,
 }
 
 impl ChatTasks {
     fn is_quiet(&self) -> bool {
-        self.tasks.is_empty() && !self.awake
+        self.tasks.is_empty() && !self.awake && self.wakeup_ms.is_none()
+    }
+
+    /* the wake-up rides last, while its time holds */
+    fn listed_tasks(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Vec<BackgroundTask> {
+        let mut tasks = self.tasks.clone();
+        let visible = self.harness.is_none_or(|harness| shown.shows(harness));
+
+        if visible
+            && self
+                .wakeup_ms
+                .is_some_and(|due| wakeup_pending(due, now_ms))
+        {
+            tasks.push(wakeup_task());
+        }
+
+        tasks
     }
 }
 
@@ -74,6 +100,22 @@ impl BackgroundTasks {
         self.change(conversation_id, harness, |chat| chat.awake = awake);
     }
 
+    /* kept even when tasks are hidden; the reaper reads it */
+    pub fn set_wakeup(
+        &self,
+        conversation_id: ConversationId,
+        harness: Harness,
+        due_ms: Option<u64>,
+    ) {
+        self.change(conversation_id, harness, |chat| chat.wakeup_ms = due_ms);
+    }
+
+    pub fn wakeup(&self, conversation_id: ConversationId) -> Option<u64> {
+        lock(&self.chats)
+            .get(&conversation_id)
+            .and_then(|chat| chat.wakeup_ms)
+    }
+
     pub fn clear(&self, conversation_id: ConversationId) {
         let gone = lock(&self.chats).remove(&conversation_id);
 
@@ -83,9 +125,13 @@ impl BackgroundTasks {
     }
 
     pub fn snapshot(&self, conversation_id: ConversationId) -> (Vec<BackgroundTask>, bool) {
+        let shown = self.shown();
+
         lock(&self.chats)
             .get(&conversation_id)
-            .map_or((Vec::new(), false), |chat| (chat.tasks.clone(), chat.awake))
+            .map_or((Vec::new(), false), |chat| {
+                (chat.listed_tasks(shown, now_ms()), chat.awake)
+            })
     }
 
     pub fn listed(&self, conversation_id: ConversationId) -> (Vec<BackgroundTask>, u32, bool) {
@@ -106,6 +152,16 @@ impl BackgroundTasks {
 
         for (conversation_id, harness) in hidden {
             self.change(conversation_id, harness, |chat| chat.tasks.clear());
+
+            let waiting = lock(&self.chats)
+                .get(&conversation_id)
+                .filter(|chat| chat.wakeup_ms.is_some())
+                .cloned();
+
+            /* the hidden wake-up leaves the list too */
+            if let Some(chat) = waiting {
+                self.announce(conversation_id, &chat);
+            }
         }
     }
 
@@ -122,7 +178,9 @@ impl BackgroundTasks {
 
             edit(chat);
 
-            let changed = chat.tasks != before.tasks || chat.awake != before.awake;
+            let changed = chat.tasks != before.tasks
+                || chat.awake != before.awake
+                || chat.wakeup_ms != before.wakeup_ms;
 
             chat.harness.get_or_insert(harness);
 
@@ -141,7 +199,8 @@ impl BackgroundTasks {
     }
 
     fn announce(&self, conversation_id: ConversationId, chat: &ChatTasks) {
-        let update = BackgroundTasksUpdate::new(conversation_id, chat.awake, &chat.tasks);
+        let tasks = chat.listed_tasks(self.shown(), now_ms());
+        let update = BackgroundTasksUpdate::new(conversation_id, chat.awake, &tasks);
 
         if self.updates.send(update).is_err() {
             tracing::trace!(%conversation_id, "no stream listens for background tasks");

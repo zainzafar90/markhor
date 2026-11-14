@@ -9,6 +9,7 @@ fn a_cap_never_evicts_running_background_work() {
             conversation_id: ConversationId::new_v7(),
             generation,
             busy: true,
+            wakeup: false,
             last_seen: Instant::now(),
         })
         .collect();

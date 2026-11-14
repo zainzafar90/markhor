@@ -88,6 +88,12 @@ async fn apply_note(store: &Store, dir: &AttachmentDir, harness: Harness, note: 
         } => store
             .background_tasks()
             .set_awake(conversation_id, harness, awake),
+        AdapterNote::Wakeup {
+            conversation_id,
+            due_ms,
+        } => store
+            .background_tasks()
+            .set_wakeup(conversation_id, harness, due_ms),
         AdapterNote::ParkedSubagent {
             conversation_id,
             update,

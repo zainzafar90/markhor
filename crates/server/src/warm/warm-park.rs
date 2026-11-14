@@ -143,6 +143,7 @@ impl WarmChats {
                     conversation_id,
                     generation: entry.generation,
                     busy: activity.is_some_and(|activity| activity.busy),
+                    wakeup: self.wakeup_pending(conversation_id),
                     last_seen: output.map_or(entry.parked_at, |at| at.max(entry.parked_at)),
                 }
             })
