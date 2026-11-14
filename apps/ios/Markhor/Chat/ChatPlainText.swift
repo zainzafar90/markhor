@@ -4,7 +4,7 @@ import Foundation
 enum ChatPlainText {
     static func of(_ body: RowBody) -> String? {
         switch body {
-        case .user(let text, _, _, _, _, _): text
+        case .user(let text, _, _, _, _, _, _): text
         case .assistant(let blocks, _): blocks.map(block).joined(separator: "\n\n")
         case .reasoning(_, let text): text
         default: nil
