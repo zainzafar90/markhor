@@ -25,7 +25,7 @@
   color: var(--text);
 }
 
-/* icon and fail mark share the first line's box */
+/* icon and fail mark: first line */
 .step-icon,
 .step-row .tool-fail {
   display: flex;

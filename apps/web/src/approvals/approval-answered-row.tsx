@@ -1,9 +1,13 @@
 import { useState, type ReactElement } from "react";
 
 import type { ResolvedApprovalStatus } from "../contract/run/approval-contract.ts";
-import { type ApprovalKind, firstLine } from "./approval-kind.ts";
+import {
+  type ApprovalKind,
+  approvalBodyText,
+  approvalRowText,
+  firstLine,
+} from "./approval-kind.ts";
 import { ApprovalKindIcon } from "./approval-kind-icon.tsx";
-import { approvalBodyText, approvalRowText } from "./approval-read-text.ts";
 import { ApprovalSummary } from "./approval-summary.tsx";
 
 /* click shows the summary again */

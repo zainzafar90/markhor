@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import "../../styles/code-run.css";
 import "./rich-code-lines.css";
 import { browserCopyEnvironment } from "../../ui/browser-copy.ts";
-import { CodeBlockHead } from "./code-block-head.tsx";
+import { CodeBlockHead } from "./head/code-block-head.tsx";
 import { CodeExpandDialog } from "./code-expand-dialog.tsx";
 import { copyCode, type CopyResult } from "../blocks/markdown-copy.ts";
 import { codeText, type CodeLine, type MdBlock } from "../parse/markdown-tree.ts";

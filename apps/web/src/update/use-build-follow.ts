@@ -37,7 +37,7 @@ function typing(): boolean {
   }
 }
 
-/* checks on reconnect and window focus; true: offer Reload */
+/* on reconnect and focus; true: offer Reload */
 export function useBuildFollow(sessions: readonly AppSession[]): boolean {
   const client = useQueryClient();
   const [stale, setStale] = useState(false);

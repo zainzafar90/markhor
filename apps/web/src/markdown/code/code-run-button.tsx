@@ -16,7 +16,7 @@ type Sheet = { kind: "closed" } | { kind: "open"; error: string | null };
 
 export type CodeRunner = { sent: boolean; run(): void; sheet: ReactElement | null };
 
-/* the sheet outlives a menu that started the run */
+/* sheet outlives the menu */
 export function useCodeRun(code: string, run: RunCommand | null): CodeRunner {
   const [sheet, setSheet] = useState<Sheet>({ kind: "closed" });
   const [sent, flashSent] = useFlash<true>();

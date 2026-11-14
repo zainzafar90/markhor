@@ -1,16 +1,16 @@
 import { use, useRef, useState, type ReactElement } from "react";
 
-import { DotsIcon } from "../../art/icon.tsx";
-import { FilePathLink } from "../../file-links/linked-text.tsx";
-import { usePanelWidth } from "../../shell/use-shell-width.ts";
-import { OpenInTerminalContext } from "../../terminal/terminal-handoff.ts";
-import { Menu } from "../../ui/menu.tsx";
-import { copyLabel, type CopyResult } from "../blocks/markdown-copy.ts";
-import { CheckIcon, CopyIcon, ExpandIcon, LinesIcon, WrapIcon } from "./code-icons.tsx";
+import { DotsIcon } from "../../../art/icon.tsx";
+import { FilePathLink } from "../../../file-links/linked-text.tsx";
+import { usePanelWidth } from "../../../shell/use-shell-width.ts";
+import { OpenInTerminalContext } from "../../../terminal/terminal-handoff.ts";
+import { Menu } from "../../../ui/menu.tsx";
+import { copyLabel, type CopyResult } from "../../blocks/markdown-copy.ts";
+import { CheckIcon, CopyIcon, ExpandIcon, LinesIcon, WrapIcon } from "../code-icons.tsx";
 import { codeHeadItems } from "./code-head-items.ts";
-import { CodeRunButton, useCodeRun } from "./code-run-button.tsx";
-import { CodeRunContext, isShellLanguage, lineCountLabel } from "./code-run.ts";
-import { CodeTerminalButton } from "./code-terminal-button.tsx";
+import { CodeRunButton, useCodeRun } from "../code-run-button.tsx";
+import { CodeRunContext, isShellLanguage, lineCountLabel } from "../code-run.ts";
+import { CodeTerminalButton } from "../code-terminal-button.tsx";
 
 type Props = {
   language: string | null;
@@ -46,7 +46,7 @@ function Toggle(props: {
   );
 }
 
-/* under 640 px the extras sit behind one menu */
+/* phone: extras sit in a menu */
 export function CodeBlockHead(props: Props): ReactElement {
   const shell = isShellLanguage(props.language);
   const run = use(CodeRunContext);

@@ -1,4 +1,4 @@
-import type { MenuItem } from "../../ui/menu.tsx";
+import type { MenuItem } from "../../../ui/menu.tsx";
 
 export type CodeHeadActions = {
   run: (() => void) | null;
