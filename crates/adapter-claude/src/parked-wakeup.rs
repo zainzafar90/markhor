@@ -38,14 +38,14 @@ pub fn track_wakeup(carry: &mut Carry, frame: &Frame, blocks: &[ContentBlock], n
                     .filter(|due| *due > 0);
             }
         }
-        Frame::System(system) if system.subtype == "init" => {
-            /* a turn near the due time */
-            if carry
-                .wakeup_due
-                .is_some_and(|due| now_ms + EARLY_FIRE_MS >= due)
-            {
-                carry.wakeup_due = None;
-            }
+        /* a turn near the due time */
+        Frame::System(system)
+            if system.subtype == "init"
+                && carry
+                    .wakeup_due
+                    .is_some_and(|due| now_ms + EARLY_FIRE_MS >= due) =>
+        {
+            carry.wakeup_due = None;
         }
         _ => {}
     }
