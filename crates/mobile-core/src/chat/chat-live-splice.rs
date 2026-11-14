@@ -1,6 +1,7 @@
 use markhor_contract::block::{Block, BlockKind};
 
 use crate::chat::chat_state::ChatState;
+use crate::chat::chat_upload_track::phase_in;
 use crate::ffi::ffi_records_chat::{AttachmentView, RowBody};
 
 /* steps and thinking fold into one row */
@@ -32,6 +33,7 @@ pub fn pending_row(state: &ChatState, id: &str, index: usize) -> (String, RowBod
                     mime: each.mime.clone(),
                     is_image: each.is_image,
                     size: each.size,
+                    upload: phase_in(state, &each.attachment_id),
                 })
                 .collect(),
             state: pending.state,

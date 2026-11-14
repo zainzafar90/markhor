@@ -1,6 +1,7 @@
 use markhor_contract::block::{ConversationStatus, ConversationSummary};
 
 use crate::chat::chat_demo::{Rows, Seed, assistant, user};
+use crate::chat::chat_upload_phase::UploadPhase;
 use crate::ffi::ffi_records_chat::{AttachmentView, RowBody, RunEndKind};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
 use crate::ffi::ffi_records_step::StepImages;
@@ -16,6 +17,7 @@ fn picture(id: &str, name: &str) -> AttachmentView {
         mime: "image/png".to_owned(),
         is_image: true,
         size: 4096,
+        upload: UploadPhase::Ready,
     }
 }
 

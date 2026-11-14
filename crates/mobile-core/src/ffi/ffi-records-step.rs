@@ -50,6 +50,7 @@ mod tests {
             mime: "image/png".to_owned(),
             is_image: true,
             size: 1,
+            upload: crate::chat::chat_upload_phase::UploadPhase::Ready,
         }
     }
 

@@ -2,6 +2,7 @@ use std::sync::atomic::Ordering;
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_upload_phase::UploadPhase;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::{AttachmentView, SendState};
 
@@ -62,6 +63,7 @@ impl ChatCtx {
                 mime: file.mime,
                 is_image: file.is_image,
                 size: file.size,
+                upload: UploadPhase::Ready,
             })
             .collect()
     }

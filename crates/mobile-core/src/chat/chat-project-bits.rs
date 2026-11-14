@@ -5,6 +5,7 @@ use markhor_contract::question::AgentQuestion;
 use markhor_contract::reconcile::{ReconcileOutcome, RecoveryNote};
 use markhor_contract::run_end::EndReason;
 
+use crate::chat::chat_upload_phase::UploadPhase;
 use crate::ffi::ffi_records_ask::{QuestionChoice, QuestionItem};
 use crate::ffi::ffi_records_chat::{AttachmentView, RunEndKind, SendState};
 use crate::wire::wire_redact::without_secrets;
@@ -28,6 +29,7 @@ pub fn view(attachment: &AttachmentRef) -> AttachmentView {
         mime: attachment.mime.clone(),
         is_image: attachment.kind == AttachmentKind::Image,
         size: attachment.size,
+        upload: UploadPhase::Ready,
     }
 }
 

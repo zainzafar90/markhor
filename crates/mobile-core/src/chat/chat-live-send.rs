@@ -10,6 +10,7 @@ use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::chat::chat_composer::Facts;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_run_check::{check_run, require_run};
+use crate::chat::chat_state::ChatState;
 use crate::chat::chat_steer::{SendChoice, SteerInput, choose_send, steer_gate};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::{SendMode, SendReceipt};
@@ -21,6 +22,22 @@ fn ids(texts: &[String]) -> Result<Vec<AttachmentId>, CoreError> {
             Uuid::from_str(text)
                 .map(AttachmentId)
                 .map_err(|_| CoreError::invalid("an attachment id is not valid"))
+        })
+        .collect()
+}
+
+pub fn files_in(state: &ChatState, command: &SubmitCommand) -> Vec<StoredFile> {
+    command
+        .attachments
+        .iter()
+        .map(|id| {
+            state
+                .live
+                .staged
+                .get(&id.to_string())
+                .cloned()
+                .map(StoredFile::cleaned)
+                .unwrap_or_else(|| StoredFile::unnamed(id.to_string()))
         })
         .collect()
 }
@@ -52,21 +69,7 @@ impl ChatCtx {
 
     /* names come from this session's uploads */
     fn files_of(&self, command: &SubmitCommand) -> Vec<StoredFile> {
-        let state = self.lock();
-
-        command
-            .attachments
-            .iter()
-            .map(|id| {
-                state
-                    .live
-                    .staged
-                    .get(&id.to_string())
-                    .cloned()
-                    .map(StoredFile::cleaned)
-                    .unwrap_or_else(|| StoredFile::unnamed(id.to_string()))
-            })
-            .collect()
+        files_in(&self.lock(), command)
     }
 
     /* disk first, so told sends survive a kill */
@@ -183,7 +186,10 @@ impl ChatCtx {
             mode: used,
         };
 
-        self.queue_pending(command)?;
+        if !self.hold_for_uploads(&command) {
+            self.queue_pending(command)?;
+        }
+
         self.forget_draft_files();
 
         Ok(receipt)

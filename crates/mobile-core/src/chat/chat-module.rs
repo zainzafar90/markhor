@@ -275,6 +275,10 @@ pub mod chat_tool_line;
 mod chat_tool_secret_tests;
 #[path = "chat-tools.rs"]
 pub mod chat_tools;
+#[path = "chat-upload-phase.rs"]
+pub mod chat_upload_phase;
+#[path = "chat-upload-track.rs"]
+pub mod chat_upload_track;
 #[path = "chat-wait.rs"]
 pub mod chat_wait;
 #[path = "chat-wipe.rs"]

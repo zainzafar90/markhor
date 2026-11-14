@@ -10,6 +10,7 @@ use markhor_contract::ids::{AttachmentId, ConversationId};
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_upload_phase::UploadPhase;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Pinned;
 use crate::wire::wire_api_chat as api;
@@ -22,6 +23,7 @@ impl ChatCtx {
         name: &str,
         mime: &str,
         thumbnail: Option<Vec<u8>>,
+        wanted: Option<AttachmentId>,
     ) -> Result<String, CoreError> {
         let transport = self.pinned()?;
         let chat = self.chat_id()?;
@@ -51,9 +53,14 @@ impl ChatCtx {
         }
 
         let key = source.resume_key(size, &name, mime);
-        let id = match &key {
-            Some(key) => self.lock().live.resumes.id_for(key),
-            None => AttachmentId::new_v7(),
+        let id = match (wanted, &key) {
+            (Some(id), _) => id,
+            (None, Some(key)) => self.lock().live.resumes.id_for(key),
+            (None, None) => AttachmentId::new_v7(),
+        };
+        let held = StoredFile {
+            attachment_id: id.to_string(),
+            ..shown.clone()
         };
         let body = NewAttachment {
             attachment_id: id,
@@ -71,7 +78,22 @@ impl ChatCtx {
                 .filter(|_| image)
                 .map(|bytes| Base64::encode_string(&bytes)),
         };
+        self.lock().live.staged.insert(id.to_string(), held);
+        self.set_phase(
+            &id.to_string(),
+            UploadPhase::Uploading {
+                sent: 0,
+                total: size,
+            },
+        );
+
         let sent = self.push(&transport, chat, id, &body, &source).await;
+
+        if let Err(error) = &sent {
+            let reason = error.class().to_owned();
+
+            self.set_phase(&id.to_string(), UploadPhase::Failed { reason });
+        }
 
         if let (Err(error), Some(key)) = (&sent, &key)
             && !matches!(error, CoreError::Offline { .. })
@@ -104,13 +126,14 @@ impl ChatCtx {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .note_meta(chat, kept.clone());
         self.lock().live.staged.insert(key.clone(), kept);
+        self.set_phase(&key, UploadPhase::Ready);
 
         Ok(key)
     }
 
     /* create answers with the offset already held */
     async fn push(
-        &self,
+        self: &Arc<Self>,
         transport: &Pinned,
         chat: ConversationId,
         id: AttachmentId,
@@ -137,6 +160,7 @@ impl ChatCtx {
                 ));
             }
 
+            self.report(id, next.received, body.size);
             status = next;
         }
 
@@ -163,6 +187,7 @@ impl ChatCtx {
         let result = api::remove_attachment(&transport, id).await;
 
         self.lock().live.staged.remove(&id.to_string());
+        self.lock().live.uploads.remove(&id.to_string());
         self.session
             .new_chat
             .lock()

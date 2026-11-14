@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use markhor_contract::ids::AttachmentId;
+
 use crate::chat::chat_demo_misc::demo_upload;
 use crate::chat::chat_demo_pictures::attachment_picture;
 use crate::chat::chat_handle::ChatHandle;
@@ -14,6 +16,18 @@ const DEMO_PNG: &[u8] = &[
     0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
 ];
 
+/* the phone names an upload before it starts */
+#[uniffi::export]
+pub fn new_attachment_id() -> String {
+    AttachmentId::new_v7().to_string()
+}
+
+fn parse_attachment(text: &str) -> Result<AttachmentId, CoreError> {
+    uuid::Uuid::parse_str(text)
+        .map(AttachmentId)
+        .map_err(|_| CoreError::invalid("an attachment id is not valid"))
+}
+
 #[uniffi::export]
 impl ChatHandle {
     pub async fn upload_attachment_bytes(
@@ -22,15 +36,18 @@ impl ChatHandle {
         name: String,
         mime: String,
         thumbnail: Option<Vec<u8>>,
+        attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
         self.run(async move {
+            let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+
             if ctx.session.demo {
-                return demo_upload(bytes.len() as u64, &name, &mime);
+                return demo_upload(&ctx, bytes.len() as u64, &name, &mime, wanted).await;
             }
 
-            ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail)
+            ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail, wanted)
                 .await
         })
         .await
@@ -42,13 +59,22 @@ impl ChatHandle {
         name: String,
         mime: String,
         thumbnail: Option<Vec<u8>>,
+        attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
         self.run(async move {
+            let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+
             if !ctx.session.demo {
                 return ctx
-                    .upload_real(Source::File(file_path.into()), &name, &mime, thumbnail)
+                    .upload_real(
+                        Source::File(file_path.into()),
+                        &name,
+                        &mime,
+                        thumbnail,
+                        wanted,
+                    )
                     .await;
             }
 
@@ -56,9 +82,14 @@ impl ChatHandle {
                 .map_err(|_| CoreError::invalid("the file could not be read"))?
                 .len();
 
-            demo_upload(size, &name, &mime)
+            demo_upload(&ctx, size, &name, &mime, wanted).await
         })
         .await
+    }
+
+    /* a send held for its images; true when one was waiting */
+    pub fn cancel_waiting_send(&self, command_id: String) -> bool {
+        self.ctx.cancel_waiting(&command_id)
     }
 
     pub async fn remove_attachment(&self, attachment_id: String) -> Result<(), CoreError> {

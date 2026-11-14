@@ -90,6 +90,7 @@ pub struct AttachmentView {
     pub mime: String,
     pub is_image: bool,
     pub size: u64,
+    pub upload: crate::chat::chat_upload_phase::UploadPhase,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]

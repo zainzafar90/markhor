@@ -181,7 +181,7 @@ impl ChatCtx {
     }
 }
 
-fn reproject_pending(chat: &str, state: &mut crate::chat::chat_state::ChatState) {
+pub(crate) fn reproject_pending(chat: &str, state: &mut crate::chat::chat_state::ChatState) {
     let last = state.live.blocks.last().map(|block| block.ordinal);
 
     reproject(chat, state, last);

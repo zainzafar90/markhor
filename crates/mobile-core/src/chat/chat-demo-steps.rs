@@ -1,3 +1,4 @@
+use crate::chat::chat_upload_phase::UploadPhase;
 use crate::ffi::ffi_records_chat::{AttachmentView, RowBody};
 use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 
@@ -19,6 +20,7 @@ fn picture(n: usize) -> AttachmentView {
         mime: "image/png".to_owned(),
         is_image: true,
         size: 1024,
+        upload: UploadPhase::Ready,
     }
 }
 
