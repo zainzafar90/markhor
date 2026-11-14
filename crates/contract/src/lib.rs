@@ -105,6 +105,8 @@ pub mod media_link;
 pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
+#[path = "parked-step.rs"]
+pub mod parked_step;
 pub mod peer;
 #[path = "plan-item.rs"]
 pub mod plan_item;

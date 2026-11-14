@@ -67,6 +67,11 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ("block-tool-exit", assert_round_trip::<Block>),
     ("block-tool-background", assert_round_trip::<Block>),
     ("block-tool-images", assert_round_trip::<Block>),
+    ("block-tool-burst", assert_round_trip::<Block>),
+    (
+        "burst-tool-call-envelope",
+        assert_round_trip::<EventEnvelope>,
+    ),
     (
         "tool-result-images-envelope",
         assert_round_trip::<EventEnvelope>,

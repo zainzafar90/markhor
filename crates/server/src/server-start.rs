@@ -58,7 +58,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
 
-    listen_notes(&store, &adapters);
+    listen_notes(&store, &adapters, &attachments);
 
     let mcp = McpSessions::default();
     let warm = WarmChats::load(store.clone(), adapters.clone(), mcp.clone()).await?;

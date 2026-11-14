@@ -5,6 +5,7 @@ use markhor_contract::harness::Harness;
 use crate::adapter_select::Adapters;
 use crate::agent_cli::update_stop::interrupted_updates;
 use crate::dispatch::recovering::Recovering;
+use crate::notes::burst_close::close_open_bursts;
 use crate::op_error::OpError;
 use crate::process::leftovers::stop_leftover_processes;
 use crate::run::reconcile::Asked;
@@ -28,13 +29,14 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
     let stopped = stop_leftover_processes(store).await?;
     let unconfirmed_updates = interrupted_updates(store).await?;
     let scripts = store.write(|tx| mark_unknown(tx)).await?;
+    let meta = store.meta();
+    let bursts = store.write(move |tx| close_open_bursts(tx, meta)).await?;
     let recovered = recover_unconfirmed_runs(store).await?;
 
     for scope in &recovered {
         tracing::warn!(run_id = %scope.run_id, command_id = %scope.command_id, "marked dispatch_unknown at boot");
     }
 
-    let meta = store.meta();
     let pending = store
         .read(move |conn| pending_reconciles(conn, meta))
         .await?;
@@ -59,6 +61,7 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
     tracing::info!(
         stopped,
         scripts,
+        bursts,
         recovered = recovered.len(),
         reconciling = asked.len(),
         "boot recovery"

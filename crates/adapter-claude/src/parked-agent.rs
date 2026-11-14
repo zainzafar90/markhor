@@ -121,6 +121,9 @@ async fn watch_parked(
 
         tokio::select! {
             resumed = &mut asked => {
+                /* a resumed turn drops the wake's rest */
+                replies.interrupt(&mut process.carry).await;
+
                 if resumed.is_ok() {
                     return Some(process);
                 }
@@ -152,6 +155,7 @@ async fn watch_parked(
                 Ok(None) | Err(_) => {
                     reading = false;
                     watch.exited.store(true, Ordering::SeqCst);
+                    replies.interrupt(&mut process.carry).await;
                     replies.announce(&[], false).await;
                 }
             },
@@ -159,6 +163,7 @@ async fn watch_parked(
                 running = false;
                 watch.exited.store(true, Ordering::SeqCst);
                 process.group.kill();
+                replies.interrupt(&mut process.carry).await;
                 replies.announce(&[], false).await;
             }
         }

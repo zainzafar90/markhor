@@ -1,3 +1,7 @@
+#[path = "notes-burst-close.rs"]
+pub mod burst_close;
+#[path = "notes-burst-step.rs"]
+pub mod burst_step;
 #[path = "notes-listen.rs"]
 pub mod listen;
 #[path = "notes-parked-masks.rs"]
@@ -8,5 +12,3 @@ pub mod parked_pending;
 pub mod parked_reply;
 #[path = "notes-parked-subagent.rs"]
 pub mod parked_subagent;
-#[path = "notes-parked-tool.rs"]
-pub mod parked_tool;

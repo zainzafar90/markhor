@@ -26,6 +26,8 @@ pub mod background;
 pub mod binary;
 #[path = "test-bookmark.rs"]
 pub mod bookmark;
+#[path = "test-burst.rs"]
+pub mod burst;
 #[path = "test-checkpoint.rs"]
 pub mod checkpoint;
 #[path = "test-checkpoint-read.rs"]

@@ -8,6 +8,7 @@ use crate::notes::parked_subagent::drain_parked_subagents;
 use crate::op_error::OpError;
 use crate::run::coalesce::Chunk;
 use crate::run::record::{DeltaKind, record_delta};
+use crate::run::step_scope::StepScope;
 use crate::run::subagent::record_subagent;
 use crate::run::subagent_hold::Ready;
 use markhor_contract::subagent_update::SubagentUpdate;
@@ -63,7 +64,7 @@ impl Pump<'_> {
     }
 
     async fn write_subagent(&self, (tool_id, facts): Ready) -> Result<(), OpError> {
-        let scope = self.scope;
+        let scope = StepScope::from(&self.scope);
 
         self.write(move |tx| record_subagent(tx, &scope, tool_id, facts))
             .await

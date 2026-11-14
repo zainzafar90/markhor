@@ -8,7 +8,7 @@ use crate::command::receipt::parse_uuid;
 use crate::history::block_tool_call::read_tool_call;
 use crate::notes::parked_pending::ParkedPending;
 use crate::op_error::OpError;
-use crate::run::record::RunScope;
+use crate::run::step_scope::StepScope;
 use crate::run::subagent::record_subagent;
 use crate::store::open::EnvironmentMeta;
 
@@ -85,12 +85,13 @@ fn originating_run(
     meta: EnvironmentMeta,
     conversation_id: ConversationId,
     tool_id: &str,
-) -> Result<Option<RunScope>, OpError> {
+) -> Result<Option<StepScope>, OpError> {
     if tool_id.is_empty() {
         return Ok(None);
     }
 
-    let found: Option<(String, String)> = conn
+    /* a burst's step has no command */
+    let found: Option<(String, Option<String>)> = conn
         .query_row(
             "SELECT run_id, command_id FROM blocks
              WHERE conversation_id = ?1 AND kind = 'tool'
@@ -104,10 +105,15 @@ fn originating_run(
         return Ok(None);
     };
 
-    Ok(Some(RunScope {
+    let command_id = match command {
+        Some(text) => Some(CommandId(parse_uuid(&text)?)),
+        None => None,
+    };
+
+    Ok(Some(StepScope {
         meta,
         conversation_id,
-        command_id: CommandId(parse_uuid(&command)?),
+        command_id,
         run_id: RunId(parse_uuid(&run)?),
     }))
 }

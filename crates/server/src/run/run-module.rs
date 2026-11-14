@@ -38,10 +38,14 @@ pub mod steer;
 pub mod steer_refused;
 #[path = "run-steer-unknown.rs"]
 pub mod steer_unknown;
+#[path = "run-step-scope.rs"]
+pub mod step_scope;
 #[path = "run-subagent.rs"]
 pub mod subagent;
 #[path = "run-subagent-hold.rs"]
 pub mod subagent_hold;
+#[path = "run-tool-rows.rs"]
+pub mod tool_rows;
 #[path = "run-tools.rs"]
 pub mod tools;
 #[path = "run-usage.rs"]

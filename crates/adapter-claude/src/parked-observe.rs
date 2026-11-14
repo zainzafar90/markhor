@@ -1,12 +1,13 @@
 use markhor_contract::adapter::{AdapterNote, AdapterNotes};
 use markhor_contract::background_task::BackgroundTask;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::parked_step::ParkedStep;
 use markhor_contract::subagent_update::SubagentUpdate;
 
 use crate::agent_process::Carry;
 use crate::drive::is_plan_tool;
+use crate::parked_burst::step_notes;
 use crate::parked_roster::roster_of;
-use crate::parked_tool_text::parked_tool_text;
 use crate::subagent_tasks::SubagentTasks;
 use crate::wire::{Frame, parse_frame};
 
@@ -20,7 +21,8 @@ pub struct WakeReplies {
 #[derive(Debug, Default)]
 pub struct Observed {
     pub reply: Option<String>,
-    pub tools: Vec<String>,
+    pub steps: Vec<ParkedStep>,
+    pub burst: Option<RunId>,
     pub subagents: Vec<SubagentUpdate>,
     pub tasks: Option<Vec<BackgroundTask>>,
     pub awake: Option<bool>,
@@ -39,13 +41,7 @@ impl WakeReplies {
                 conversation_id,
                 text,
             });
-        let calls = observed
-            .tools
-            .into_iter()
-            .map(|text| AdapterNote::ParkedToolCall {
-                conversation_id,
-                text,
-            });
+        let calls = step_notes(conversation_id, observed.burst, observed.steps);
 
         let children = observed
             .subagents
@@ -102,6 +98,15 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
     let snapshot = track(carry, &frame);
     let mut observed = observe_frame(carry, line, frame);
 
+    if carry.wake_open && !was_open {
+        carry.burst.start();
+    }
+
+    if was_open && !carry.wake_open {
+        observed.steps.extend(carry.burst.interrupt());
+    }
+
+    observed.burst = carry.burst.id;
     observed.awake = (carry.wake_open != was_open).then_some(carry.wake_open);
     observed.tasks = snapshot.then(|| carry.roster.clone());
 
@@ -133,15 +138,9 @@ fn observe_frame(carry: &mut Carry, line: &str, frame: Frame) -> Observed {
                 ?tools, "claude output while parked");
             carry.wake_open = true;
 
-            let tools = blocks
-                .iter()
-                .filter(|block| block.kind == "tool_use")
-                .map(|block| parked_tool_text(&block.name, &block.input))
-                .collect();
-
             return Observed {
                 reply: (!text.trim().is_empty()).then_some(text),
-                tools,
+                steps: carry.burst.calls(&message),
                 ..Observed::default()
             };
         }
@@ -154,8 +153,13 @@ fn observe_frame(carry: &mut Carry, line: &str, frame: Frame) -> Observed {
                 .map(|block| block.tool_use_id)
                 .collect();
 
-            tracing::info!(?results, "claude user frame while parked is not shown");
+            tracing::info!(?results, "claude tool results while parked");
             carry.wake_open = true;
+
+            return Observed {
+                steps: carry.burst.results(&message),
+                ..Observed::default()
+            };
         }
         Frame::StreamEvent(_) => carry.wake_open = true,
         Frame::System(system) => {
