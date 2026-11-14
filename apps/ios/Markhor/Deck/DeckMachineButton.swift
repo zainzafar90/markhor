@@ -5,7 +5,8 @@ final class DeckMachineButton: UIButton {
     override init(frame: CGRect) {
         super.init(frame: frame)
         setPreferredSymbolConfiguration(UIImage.SymbolConfiguration(textStyle: .footnote), forImageIn: .normal)
-        contentEdgeInsets = UIEdgeInsets(top: 2, left: 4, bottom: 2, right: 4)
+        contentEdgeInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
+        heightAnchor.constraint(equalToConstant: 16).isActive = true
         showsMenuAsPrimaryAction = true
         tintColor = .r4(\.muted)
         setContentHuggingPriority(.required, for: .horizontal)
@@ -13,6 +14,11 @@ final class DeckMachineButton: UIButton {
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (button: DeckMachineButton, _) in
             button.tintColor = .r4(\.muted)
         }
+    }
+
+    /* hit area taller than the 16pt row */
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -4, dy: -12).contains(point)
     }
 
     required init?(coder: NSCoder) {
