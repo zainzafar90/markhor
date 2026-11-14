@@ -30,7 +30,7 @@ fn subagent_of(page: &BlockPage) -> SubagentFacts {
     page.blocks
         .iter()
         .find_map(|block| match &block.kind {
-            BlockKind::Tool { facts, .. } => facts.subagent.clone(),
+            BlockKind::Tool { facts, .. } => facts.subagent.as_deref().cloned(),
             _ => None,
         })
         .unwrap()

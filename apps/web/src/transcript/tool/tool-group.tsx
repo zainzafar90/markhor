@@ -15,9 +15,9 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { StepKindIcon } from "../step/step-icon.tsx";
 import { StepRow } from "../step/step-row.tsx";
 import type { StepSummary } from "../step/step-summary.ts";
-import { StepThumbs } from "./step-thumbs.tsx";
+import { StepThumbs } from "../step-image/step-thumbs.tsx";
 import { summarySource } from "./tool-summary-source.ts";
-import { useGroupImages } from "./use-step-images.ts";
+import { useGroupImages } from "../step-image/use-step-images.ts";
 
 function useSummary(store: TranscriptStore, members: readonly string[]): StepSummary {
   const source = useMemo(() => summarySource(store.blocks, members), [store, members]);
@@ -57,7 +57,7 @@ export const ToolGroup = memo(function ToolGroup(props: {
           <span className="step-count">{summary.text}</span>
           {showCurrent && <span className="step-current">{summary.current}</span>}
         </StepRow>
-        {!open && <StepThumbs paths={images} />}
+        {!open && <StepThumbs images={images} />}
       </div>
     </div>
   );

@@ -20,6 +20,8 @@ pub mod block_run_status;
 pub mod block_select;
 #[path = "block-tool-call.rs"]
 pub mod block_tool_call;
+#[path = "block-tool-images.rs"]
+pub mod block_tool_images;
 #[path = "block-user.rs"]
 pub mod block_user;
 #[path = "block-write.rs"]

@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::subagent_update::SubagentUpdate;
+use markhor_contract::tool_image::ToolImage;
 use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::fake_barriers::Point;
@@ -100,6 +101,13 @@ impl Script {
         self.step(Step::Emit(AdapterEvent::ToolExit {
             tool_id: tool_id.to_owned(),
             code,
+        }))
+    }
+
+    pub fn tool_images(self, tool_id: &str, images: Vec<ToolImage>) -> Self {
+        self.step(Step::Emit(AdapterEvent::ToolImages {
+            tool_id: tool_id.to_owned(),
+            images,
         }))
     }
 

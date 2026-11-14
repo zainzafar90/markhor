@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::attachment::AttachmentRef;
 use crate::ids::BlobId;
 use crate::tool_facts::ToolFacts;
 
@@ -22,4 +23,7 @@ pub struct ToolResultFacts {
     /* only when the agent reported it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exit_code: Option<i32>,
+    /* kept images; replay restores them */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<AttachmentRef>,
 }

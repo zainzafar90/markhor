@@ -1,5 +1,6 @@
 import type { MockApi } from "../mock-api.ts";
 import { seedConversation, type SeedTool, type SeedTurn } from "../mock-seed.ts";
+import { keepStepImage } from "./mock-demo-step-image.ts";
 
 type Placement = { projectId: string; mode: "in_folder" };
 
@@ -28,6 +29,13 @@ const READ: SeedTool = {
   },
 };
 
+const SHOT: SeedTool = {
+  name: "Read",
+  input: '{"file_path":"/tmp/shot.png"}',
+  output: "",
+  facts: { kind: "read", target: "/tmp/shot.png", added: null, removed: null },
+};
+
 const BAD: SeedTool = {
   name: "Bash",
   input: '{"command":"pnpm build"}',
@@ -54,6 +62,7 @@ const TURNS: readonly SeedTurn[] = [
     reply: "All five files read.",
   },
   { prompt: "A failure", tools: [READ, BAD], reply: "The build failed." },
+  { prompt: "Look at the screenshot", tools: [SHOT], reply: "The header wraps at 390." },
   {
     prompt: "Thinking alone",
     reasoning: "Weigh the two options before answering.",
@@ -99,6 +108,7 @@ export function seedStepRowsDemo(api: MockApi, placement: Placement): string {
   const id = seedConversation(api, "Step rows", TURNS, null, placement);
 
   addParkedLines(api, id);
+  keepStepImage(api, id, SHOT.input);
 
   return id;
 }

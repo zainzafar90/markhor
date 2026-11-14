@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
 
-use crate::content::tool_output;
+use crate::content::result_events;
 use crate::task_frame::TaskFields;
 use crate::wire::{MessageFrame, SystemFrame};
 
@@ -112,11 +112,7 @@ impl SubagentTasks {
             .blocks()
             .into_iter()
             .filter(|block| block.kind == "tool_result" && self.open.remove(&block.tool_use_id))
-            .map(|block| AdapterEvent::ToolResult {
-                output: tool_output(&block.content),
-                tool_id: block.tool_use_id,
-                is_error: block.is_error.unwrap_or(false),
-            })
+            .flat_map(result_events)
             .collect()
     }
 }

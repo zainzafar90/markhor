@@ -76,7 +76,7 @@ fn apply_parked(
         return Ok(false);
     }
 
-    record_subagent(conn, &scope, update.tool_id.clone(), card)?;
+    record_subagent(conn, &scope, update.tool_id.clone(), *card)?;
 
     Ok(false)
 }

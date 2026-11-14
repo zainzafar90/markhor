@@ -64,6 +64,7 @@ fn tool(
         output_preview: None,
         blob_id: None,
         facts: Default::default(),
+        images: Vec::new(),
     };
 
     update(&mut kind);

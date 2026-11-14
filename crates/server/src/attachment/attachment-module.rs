@@ -33,5 +33,7 @@ pub mod sweep;
 pub mod test_kit;
 #[path = "attachment-text.rs"]
 pub mod text;
+#[path = "attachment-tool-image.rs"]
+pub mod tool_image;
 #[path = "attachment-upload.rs"]
 pub mod upload;

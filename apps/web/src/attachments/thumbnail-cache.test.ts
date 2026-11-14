@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createThumbnailCache } from "./thumbnail-cache.ts";
+import { createThumbnailCache, createThumbnailLoader } from "./thumbnail-cache.ts";
 
 function fakeUrls() {
   const revoked: string[] = [];
@@ -44,4 +44,23 @@ test("a single thumbnail larger than the budget is still shown", () => {
 
   assert.equal(cache.put("big", blob(50)), "blob:1");
   assert.equal(cache.get("big"), "blob:1");
+});
+
+test("one fetch serves every row that asks for the same image", async () => {
+  const loader = createThumbnailLoader();
+  let fetched = 0;
+  const fetchBytes = async () => {
+    fetched += 1;
+
+    return { kind: "ok" as const, status: 200, value: blob(8) };
+  };
+  const [first, second] = await Promise.all([
+    loader.load("a", fetchBytes),
+    loader.load("a", fetchBytes),
+  ]);
+
+  assert.equal(first.kind, "ready");
+  assert.deepEqual(second, first);
+  assert.equal(fetched, 1);
+  assert.notEqual(loader.cached("a"), null);
 });

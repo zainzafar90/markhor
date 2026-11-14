@@ -1,0 +1,32 @@
+{
+  "block_id": "tool:01920000-0000-7000-8000-00000000b002:t3",
+  "ordinal": 5,
+  "command_id": "01920000-0000-7000-8000-00000000a002",
+  "run_id": "01920000-0000-7000-8000-00000000b002",
+  "kind": "tool",
+  "tool_id": "t3",
+  "name": "Read",
+  "input_preview": "{\"file_path\":\"/tmp/shot.png\"}",
+  "input_blob_id": null,
+  "is_error": false,
+  "output_preview": "",
+  "blob_id": null,
+  "facts": {
+    "kind": "read",
+    "target": "/tmp/shot.png",
+    "added": null,
+    "removed": null
+  },
+  "images": [
+    {
+      "attachment_id": "01920000-0000-7000-8000-0000000a7101",
+      "name": "tool-image-1.png",
+      "mime": "image/png",
+      "kind": "image",
+      "size": 183204,
+      "width": null,
+      "height": null,
+      "thumbnail": false
+    }
+  ]
+}

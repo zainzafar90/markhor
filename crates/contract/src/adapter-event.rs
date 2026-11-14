@@ -6,6 +6,7 @@ use crate::mcp_server_state::McpServerState;
 use crate::question::AgentQuestion;
 use crate::run_end::{EndReason, RunNotice};
 use crate::subagent_update::SubagentUpdate;
+use crate::tool_image::ToolImage;
 use crate::usage::Usage;
 use crate::usage_limits::ObservedLimits;
 
@@ -34,6 +35,11 @@ pub enum AdapterEvent {
         tool_id: String,
         is_error: bool,
         output: String,
+    },
+    /* sent before its result; bounded by the adapter */
+    ToolImages {
+        tool_id: String,
+        images: Vec<ToolImage>,
     },
     /* sent before its result */
     ToolExit {

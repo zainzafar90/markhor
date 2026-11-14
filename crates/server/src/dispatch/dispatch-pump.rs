@@ -6,6 +6,7 @@ use markhor_contract::adapter::TurnHandle;
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::run_end::EndReason;
+use markhor_contract::tool_image::ToolImage;
 use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until};
 
@@ -21,6 +22,8 @@ use crate::secrets::mask_stream::SecretMask;
 mod apply;
 #[path = "dispatch-pump-mask.rs"]
 mod mask;
+#[path = "dispatch-pump-result.rs"]
+mod result;
 #[path = "dispatch-pump-write.rs"]
 mod write;
 
@@ -42,6 +45,8 @@ struct Pump<'a> {
     lost_resume: bool,
     /* exit codes wait here for their tool result */
     exits: HashMap<String, i32>,
+    /* images wait here for their tool result */
+    images: HashMap<String, Vec<ToolImage>>,
     /* last command list this chat was told of */
     told_commands: Option<Vec<AgentCommand>>,
     subagents: SubagentHold,
@@ -77,6 +82,7 @@ pub async fn pump_events(
         parked: false,
         lost_resume: false,
         exits: HashMap::new(),
+        images: HashMap::new(),
         told_commands: None,
         subagents: SubagentHold::new(handle.stops.is_some()),
         mask: mask::AgentMask::new(known.with_known(scope.conversation_id, hidden)),

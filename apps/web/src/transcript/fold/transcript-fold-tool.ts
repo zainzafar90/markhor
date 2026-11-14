@@ -21,10 +21,12 @@ export function foldToolResult(
 ): Block[] {
   const blockId = toolBlockId(event.run_id ?? "", event.data.tool_id);
   const existing = lookup.get(blockId);
+  const { images } = event.data;
   const result = {
     is_error: event.data.is_error,
     output_preview: event.data.output_preview,
     blob_id: event.data.blob_id,
+    ...(images !== undefined && { images }),
   };
 
   if (existing?.kind === "tool") {

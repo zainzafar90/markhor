@@ -19,6 +19,7 @@ fn tool(id: &str, name: &str, input: &str) -> Block {
             output_preview: None,
             blob_id: None,
             facts: Default::default(),
+            images: Vec::new(),
         },
     }
 }
