@@ -82,12 +82,23 @@ final class ChatStepHeadView: UIControl {
         accessibilityTraits = .button
     }
 
-    func show(icon kind: ChatStepIcon, working: Bool, text: String, failed: Bool, open: Bool) {
+    /* only a group summary may wrap */
+    enum Lines {
+        case one
+        case two
+    }
+
+    func show(icon kind: ChatStepIcon, working: Bool, text: String, failed: Bool, open: Bool, lines: Lines = .one) {
         icon.image = UIImage(systemName: kind.symbol)
         icon.isHidden = working
         working ? spinner.startAnimating() : spinner.stopAnimating()
         label.text = text
-        label.numberOfLines = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 0 : 2
+        if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
+            label.numberOfLines = 0
+        } else {
+            label.numberOfLines = lines == .two ? 2 : 1
+        }
+
         label.lineBreakMode = .byTruncatingTail
         mark.isHidden = !failed
 
