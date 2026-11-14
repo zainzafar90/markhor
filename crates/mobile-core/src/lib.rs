@@ -1,6 +1,8 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 uniffi::setup_scaffolding!("markhor_core");
 
+#[path = "artifacts/artifacts-module.rs"]
+mod artifacts;
 #[path = "cache/cache-module.rs"]
 mod cache;
 #[path = "chat/chat-module.rs"]
@@ -40,6 +42,7 @@ mod usage;
 #[path = "wire/wire-module.rs"]
 mod wire;
 
+pub use artifacts::artifacts_list::ArtifactEntry;
 pub use chat::chat_handle::ChatHandle;
 pub use chat::chat_notifier::ChatSubscription;
 pub use codecolour::codecolour_kind::{CodeKind, CodeSpan};

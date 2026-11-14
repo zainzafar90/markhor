@@ -1,0 +1,80 @@
+use std::collections::HashSet;
+
+use crate::ffi::ffi_records_chat::{ChatRow, RowBody};
+use crate::ffi::ffi_records_show::FileCardKind;
+
+const PROMPT_CHARS: usize = 60;
+
+/* from is the user message that began the turn */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ArtifactEntry {
+    pub path: String,
+    pub name: String,
+    pub folder: String,
+    pub kind: FileCardKind,
+    pub size: u64,
+    pub caption: Option<String>,
+    pub from: Option<String>,
+    pub row_key: String,
+}
+
+fn prompt_line(text: &str) -> Option<String> {
+    let line = text.lines().map(str::trim).find(|line| !line.is_empty())?;
+
+    if line.chars().count() <= PROMPT_CHARS {
+        return Some(line.to_owned());
+    }
+
+    let cut: String = line.chars().take(PROMPT_CHARS - 1).collect();
+
+    Some(format!("{}…", cut.trim_end()))
+}
+
+fn folder_of(path: &str) -> String {
+    path.rsplit_once('/')
+        .map(|(folder, _)| folder.to_owned())
+        .unwrap_or_default()
+}
+
+fn cards(rows: &[ChatRow]) -> Vec<(&ChatRow, Option<String>)> {
+    let mut from = None;
+    let mut found = Vec::new();
+
+    for row in rows {
+        match &row.body {
+            RowBody::User { text, .. } => from = prompt_line(text),
+            RowBody::FileCard { .. } => found.push((row, from.clone())),
+            _ => {}
+        }
+    }
+
+    found
+}
+
+/* newest card first; a path counts once, at its latest card */
+#[uniffi::export]
+pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
+    let mut seen = HashSet::new();
+    let mut entries = Vec::new();
+
+    for (row, from) in cards(&rows).into_iter().rev() {
+        let RowBody::FileCard { files, caption } = &row.body else {
+            continue;
+        };
+
+        for file in files.iter().filter(|file| seen.insert(file.path.clone())) {
+            entries.push(ArtifactEntry {
+                path: file.path.clone(),
+                name: file.name.clone(),
+                folder: folder_of(&file.path),
+                kind: file.kind,
+                size: file.size,
+                caption: caption.clone(),
+                from: from.clone(),
+                row_key: row.key.clone(),
+            });
+        }
+    }
+
+    entries
+}
