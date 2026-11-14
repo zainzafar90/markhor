@@ -6,10 +6,7 @@ import { approvalBodyText, approvalRowText } from "./approval-read-text.ts";
 const JSON_READ = '{"file_path":"/tmp/markhor-live-shot.png"}';
 
 test("a read approval shows the path in words", () => {
-  assert.equal(
-    approvalBodyText("file_read", "Read", JSON_READ),
-    "Read /tmp/markhor-live-shot.png",
-  );
+  assert.equal(approvalBodyText("file_read", "Read", JSON_READ), "Read /tmp/markhor-live-shot.png");
   assert.equal(approvalRowText("file_read", "Read", JSON_READ), "Read /tmp/markhor-live-shot.png");
 });
 
