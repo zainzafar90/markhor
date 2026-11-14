@@ -15,7 +15,7 @@ use crate::adapter_select::Adapters;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 
-/* an agent that answers pulls with a set list */
+/* agent answering pulls with a set list */
 struct Pulled {
     inner: Arc<FakeAdapter>,
     told: Mutex<Vec<ChatTasks>>,
