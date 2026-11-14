@@ -25,7 +25,7 @@ suspend fun MarkhorModel.uploadForNewChat(
     val chat = client.newChatForFiles(input.projectId, input.agent, input.acpAgent, choices)
     val handle = client.openChat(chat, server.ticket)
 
-    chat to handle.uploadAttachmentFile(path, name, mime, thumbnail)
+    chat to handle.uploadAttachmentFile(path, name, mime, thumbnail, null)
 }
 
 suspend fun MarkhorModel.removeNewChatFile(server: ServerBinding, chat: String, id: String): Result<Unit> =
