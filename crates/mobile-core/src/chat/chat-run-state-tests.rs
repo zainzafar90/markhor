@@ -110,7 +110,7 @@ fn a_burst_inside_a_turn_does_not_swallow_the_turn_end() {
 
 #[test]
 fn a_turn_end_naming_another_run_still_ends_the_turn() {
-    /* one active run per chat: any end means idle */
+    /* one run per chat; any end idles */
     let state = play(&[started(1, RUN_A), ended(2, RUN_B)]);
 
     assert!(!state.running);
