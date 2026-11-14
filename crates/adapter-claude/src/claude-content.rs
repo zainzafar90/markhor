@@ -56,7 +56,7 @@ pub fn result_events(block: ContentBlock) -> Vec<AdapterEvent> {
 }
 
 /* bad parts are dropped; the text stays */
-fn tool_images(content: &Value) -> Vec<ToolImage> {
+pub fn tool_images(content: &Value) -> Vec<ToolImage> {
     let Some(items) = content.as_array() else {
         return Vec::new();
     };

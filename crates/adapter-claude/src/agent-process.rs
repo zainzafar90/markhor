@@ -27,6 +27,7 @@ pub struct Carry {
     pub reports_lifecycle: bool,
     /* a turn nobody asked for is running */
     pub wake_open: bool,
+    pub burst: crate::parked_burst::Burst,
     pub roster: Vec<BackgroundTask>,
     /* a wake turn switched plan mode */
     pub plan_drifted: bool,

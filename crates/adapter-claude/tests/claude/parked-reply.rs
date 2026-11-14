@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use markhor_contract::adapter::{Adapter, AdapterNote};
+use markhor_contract::parked_step::ParkedStep;
 use tokio::sync::mpsc;
 
 use crate::fake_claude::{fake, fast_timeouts, fixtures};
@@ -23,43 +24,61 @@ async fn a_parked_agents_own_reply_is_sent_as_a_note_for_the_chat() {
 
     let mut notes = Vec::new();
 
-    for _ in 0..6 {
+    for _ in 0..7 {
         notes.push(
             tokio::time::timeout(Duration::from_secs(5), received.recv())
                 .await
-                .expect("no parked note arrived"),
+                .expect("no parked note arrived")
+                .expect("the note channel closed"),
         );
     }
+
+    let burst = match &notes[3] {
+        AdapterNote::ParkedStep { burst_id, .. } => *burst_id,
+        other => panic!("no parked step: {other:?}"),
+    };
+    let step = |step| AdapterNote::ParkedStep {
+        conversation_id: chat,
+        burst_id: burst,
+        step,
+    };
 
     assert_eq!(
         notes,
         [
-            Some(AdapterNote::BackgroundTasks {
+            AdapterNote::BackgroundTasks {
                 conversation_id: chat,
                 tasks: Vec::new(),
-            }),
-            Some(AdapterNote::Awake {
+            },
+            AdapterNote::Awake {
                 conversation_id: chat,
                 awake: false,
-            }),
-            Some(AdapterNote::Awake {
+            },
+            AdapterNote::Awake {
                 conversation_id: chat,
                 awake: true,
+            },
+            step(ParkedStep::Call {
+                tool_id: "toolu_wread".to_owned(),
+                name: "Read".to_owned(),
+                input: r#"{"file_path":"output"}"#.to_owned(),
             }),
-            Some(AdapterNote::ParkedToolCall {
-                conversation_id: chat,
-                text: "Used Read: output".to_owned(),
+            step(ParkedStep::Result {
+                tool_id: "toolu_wread".to_owned(),
+                is_error: false,
+                output: "finished".to_owned(),
+                images: Vec::new(),
             }),
-            Some(AdapterNote::ParkedReply {
+            AdapterNote::ParkedReply {
                 conversation_id: chat,
                 text: "The task is done.".to_owned(),
-            }),
-            Some(AdapterNote::Awake {
+            },
+            AdapterNote::Awake {
                 conversation_id: chat,
                 awake: false,
-            }),
+            },
         ]
     );
     tokio::time::sleep(Duration::from_millis(200)).await;
-    assert!(received.try_recv().is_err(), "a tool result became a note");
+    assert!(received.try_recv().is_err(), "an extra note arrived");
 }

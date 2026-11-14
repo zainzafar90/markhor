@@ -80,14 +80,14 @@ mod null_default;
 mod option_settings;
 #[path = "parked-agent.rs"]
 mod parked_agent;
+#[path = "parked-burst.rs"]
+mod parked_burst;
 #[path = "parked-held.rs"]
 mod parked_held;
 #[path = "parked-observe.rs"]
 mod parked_observe;
 #[path = "parked-roster.rs"]
 mod parked_roster;
-#[path = "parked-tool-text.rs"]
-mod parked_tool_text;
 #[path = "permission-args.rs"]
 mod permission_args;
 #[path = "permission-policy.rs"]
