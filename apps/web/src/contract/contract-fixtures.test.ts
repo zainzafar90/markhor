@@ -56,6 +56,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "conversation-list.json": readConversationList,
   "conversation-list-outcome.json": readConversationList,
   "conversation-list-background.json": readConversationList,
+  "conversation-list-cache.json": readConversationList,
   "conversation-rename.json": readRenameConversation,
   "conversation-renamed-reply.json": readConversationRenamedReply,
   "environment.json": readEnvironmentInfo,

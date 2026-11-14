@@ -43,6 +43,8 @@ pub mod schema_auto_resume;
 pub mod schema_background_tasks;
 #[path = "store-schema-bookmarks.rs"]
 pub mod schema_bookmarks;
+#[path = "store-schema-cache-notice.rs"]
+pub mod schema_cache_notice;
 #[path = "store-schema-chat-order.rs"]
 pub mod schema_chat_order;
 #[path = "store-schema-checkpoint-names.rs"]

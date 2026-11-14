@@ -7,6 +7,7 @@ import {
   readSummaryBackground,
   type SummaryBackground,
 } from "../background/background-tasks-contract.ts";
+import { readSummaryCache, type SummaryCache } from "./conversation-cache-contract.ts";
 import { readSummaryOutcome, type SummaryOutcome } from "./conversation-outcome-contract.ts";
 import { readOptionalAcpAgentId } from "../agent/acp-agent-contract.ts";
 import {
@@ -49,7 +50,8 @@ export type AttentionKind = (typeof ATTENTION_KINDS)[number] | "unknown";
 
 export type ConversationSummary = AgentControls &
   SummaryOutcome &
-  SummaryBackground & {
+  SummaryBackground &
+  SummaryCache & {
     conversation_id: string;
     title: string;
     status: ConversationStatus;
@@ -130,6 +132,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "chat_move",
       "last_run_outcome",
       "pending_ask",
+      "last_model_at",
+      "context_tokens",
     ],
   );
 
@@ -158,6 +162,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     ...readChatMoveField(summary, path),
     ...readSummaryOutcome(summary, path),
     ...readSummaryBackground(summary),
+    ...readSummaryCache(summary),
   };
 }
 

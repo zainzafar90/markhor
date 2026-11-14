@@ -130,6 +130,8 @@ pub mod schema_undo_auto_resume;
 pub mod schema_undo_background_tasks;
 #[path = "test-schema-undo-bookmarks.rs"]
 pub mod schema_undo_bookmarks;
+#[path = "test-schema-undo-cache-notice.rs"]
+pub mod schema_undo_cache_notice;
 #[path = "test-schema-undo-chat-order.rs"]
 pub mod schema_undo_chat_order;
 #[path = "test-schema-undo-checkpoint-recovery.rs"]

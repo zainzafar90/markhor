@@ -13,6 +13,7 @@ use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_auto_resume::add_auto_resume;
 use crate::store::schema_background_tasks::add_background_tasks;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_cache_notice::add_cache_notice_columns;
 use crate::store::schema_chat_order::add_chat_order;
 use crate::store::schema_checkpoint_names::add_name_bytes;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -147,6 +148,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_show_enabled(tx)?;
     add_background_tasks(tx)?;
     add_own_mcp_enabled(tx)?;
+    add_cache_notice_columns(tx)?;
 
     Ok(())
 }
