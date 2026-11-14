@@ -1,4 +1,5 @@
-use markhor_contract::block::Block;
+use markhor_contract::background_task::{BackgroundTask, BackgroundTaskKind};
+use markhor_contract::block::{Block, ConversationStatus, ConversationSummary};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -6,9 +7,15 @@ use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::{Rows, Seed, assistant, user};
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
+use crate::session::session_core::Session;
 
 pub const SHOW_ID: &str = "show-demo";
+pub const SHOW_TASKS_ID: &str = "show-demo-tasks";
 pub const SHOW_TITLE: &str = "Shown files";
+
+pub fn is_show(id: &str) -> bool {
+    id == SHOW_ID || id == SHOW_TASKS_ID
+}
 
 const NEXT_STEP: &str = r#"{"recap":"The theme row ships and the tests pass.","question":"Open the pull request?","replies":["Open it","Not yet"]}"#;
 
@@ -78,7 +85,7 @@ fn block(value: serde_json::Value) -> Option<Block> {
     serde_json::from_value(value).ok()
 }
 
-/* real blocks, so the closing box comes from the real rules */
+/* real blocks drive the closing box */
 pub fn seed_blocks(index: &mut BlockIndex) {
     let run = Uuid::from_u128(0x5409);
 
@@ -96,4 +103,24 @@ pub fn seed_blocks(index: &mut BlockIndex) {
     ];
 
     index.upsert_batch(blocks.into_iter().flatten().collect());
+}
+
+pub fn show_summary(session: &Session, tasks: bool) -> Option<ConversationSummary> {
+    let mut summary = session.lock().chats.first().cloned()?;
+
+    summary.title = SHOW_TITLE.to_owned();
+    summary.status = ConversationStatus::Idle;
+    summary.pending_ask = None;
+    summary.last_run_outcome = None;
+    summary.background_task_count = u32::from(tasks);
+    summary.background_tasks = tasks
+        .then(|| BackgroundTask {
+            id: "demo-task-show".to_owned(),
+            kind: BackgroundTaskKind::Command,
+            description: "pnpm test --watch".to_owned(),
+        })
+        .into_iter()
+        .collect();
+
+    Some(summary)
 }

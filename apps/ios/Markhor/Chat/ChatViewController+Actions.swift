@@ -15,7 +15,10 @@ extension ChatViewController {
             updating: { [weak self] in self?.viewModel.header.updating ?? false },
             thumbnail: { [weak self] in await self?.viewModel.thumbnail($0) },
             openImage: { [weak self] in self?.openImage($0) },
-            openTasks: { [weak self] in self?.showTasks() }
+            openTasks: { [weak self] in self?.showTasks() },
+            projectThumbnail: { [weak self] in await self?.viewModel.projectThumbnail($0) },
+            openProjectImage: { [weak self] in self?.openProjectImage($0, name: $1) },
+            openProjectFile: { [weak self] in self?.showFiles(opening: $0) }
         )
     }
 
@@ -45,7 +48,8 @@ extension ChatViewController {
                 guard let core = self?.viewModel.core else { return Suggestions(items: [], note: nil) }
                 return try await core.suggestions($0)
             },
-            editQueued: { [weak self] in self?.editQueued($0) }
+            editQueued: { [weak self] in self?.editQueued($0) },
+            reply: { [weak self] in self?.viewModel.sendClosingReply($0, index: $1) }
         )
     }
 
@@ -136,17 +140,6 @@ extension ChatViewController {
         }
 
         openChat(id)
-    }
-
-    private func openImage(_ file: AttachmentView) {
-        openImage(id: file.attachmentId, name: file.name)
-    }
-
-    private func openImage(id: String, name: String) {
-        let model = viewModel
-        let viewer = ChatImageViewController(name: name) { try await model.fullImage(id) }
-
-        SheetPresenter.top(of: self).present(viewer, animated: true)
     }
 
     private func showTool(_ tool: ToolLine) {

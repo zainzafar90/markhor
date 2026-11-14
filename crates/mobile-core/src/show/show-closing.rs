@@ -10,7 +10,7 @@ fn is_next_step(block: &Block, run: &Option<markhor_contract::ids::RunId>) -> bo
         && block.run_id == *run
 }
 
-/* last next_step of the newest completed turn, if unanswered */
+/* last next_step of newest completed turn */
 pub fn closing_box<'a>(blocks: impl Iterator<Item = &'a Block>) -> Option<ClosingBox> {
     let live: Vec<&Block> = blocks.filter(|block| block.rewound.is_none()).collect();
     let end = live

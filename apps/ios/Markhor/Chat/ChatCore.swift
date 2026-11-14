@@ -72,6 +72,12 @@ final class ChatCore: @unchecked Sendable {
     func thumbnail(_ id: String) async throws -> Data {
         try await handle.attachmentBytes(attachmentId: id, thumbnail: true)
     }
+    func projectImage(_ path: String) async throws -> Data {
+        try await handle.projectImageBytes(path: path)
+    }
+    func sendClosingReply(_ blockId: String, index: Int) async throws {
+        _ = try await handle.sendClosingReply(blockId: blockId, index: UInt32(index))
+    }
     func saveAttachment(_ id: String, to path: String) async throws {
         try await handle.attachmentToFile(attachmentId: id, destPath: path)
     }

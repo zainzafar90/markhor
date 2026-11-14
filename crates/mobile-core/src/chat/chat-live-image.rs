@@ -9,7 +9,7 @@ use crate::files::files_path::file_path;
 use crate::session::session_ids::conversation_id;
 use crate::wire::wire_routes::{chat_path, query_string};
 
-/* the JSON body is base64 of an image at the cap */
+/* JSON body holds base64 of capped image */
 pub const BODY_CAP: u64 = IMAGE_READ_CAP_BYTES / 3 * 4 + 4096;
 
 /* over the cap is refused, never cut */
@@ -27,7 +27,7 @@ pub fn decode_image(body: &[u8]) -> Result<Vec<u8>, CoreError> {
 }
 
 impl ChatCtx {
-    /* a file under the chat folder, read by the server's image route */
+    /* read via the server image route */
     pub async fn project_image_real(self: &Arc<Self>, path: &str) -> Result<Vec<u8>, CoreError> {
         let path = file_path(path)?;
         let route = chat_path(conversation_id(&self.id)?, "image");

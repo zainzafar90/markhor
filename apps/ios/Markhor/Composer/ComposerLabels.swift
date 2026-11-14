@@ -14,7 +14,7 @@ enum ComposerLabels {
     static let typePrompt = "Type what the agent should change."
     static let steerPlaceholder = "Steer the agent"
 
-    /* the long prompt cannot fit beside mic and stop */
+    /* long prompt cannot fit beside controls */
     static func placeholder(reason: String) -> String {
         reason == typePrompt ? steerPlaceholder : reason
     }

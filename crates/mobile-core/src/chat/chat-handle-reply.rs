@@ -13,7 +13,7 @@ use crate::ffi::ffi_records_show::ClosingReply;
 
 #[uniffi::export]
 impl ChatHandle {
-    /* one queued message under the id the web derives */
+    /* queued reply under the web's derived id */
     pub async fn send_closing_reply(
         &self,
         block_id: String,

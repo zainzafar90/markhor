@@ -68,7 +68,7 @@ fn read_file(value: &Value) -> Option<FileCardFile> {
     })
 }
 
-/* Err: bad text or over the limit; Ok(None): absent */
+/* Err: bad or over limit; None: absent */
 fn optional_text(value: Option<&Value>, max: usize) -> Result<Option<String>, ()> {
     match value {
         None => Ok(None),

@@ -1,3 +1,4 @@
+use crate::chat::chat_wait::WaitState;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_show::ClosingBox;
 
@@ -53,8 +54,10 @@ pub struct ComposerState {
     pub stop_run_id: Option<String>,
     pub stopping: bool,
     pub queued: Vec<QueuedMessage>,
-    /* recap and replies once a turn ended with next_step */
+    /* set when a turn ended with next_step */
     pub closing: Option<ClosingBox>,
+    /* quiet row under the newest message */
+    pub wait: WaitState,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

@@ -1,6 +1,6 @@
 import UIKit
 
-/* "-screen chat-queue:4", "chat-steer:4", "chat-reasoning:1" */
+/* "-screen chat-queue:4", "chat-wait:show-demo" */
 @MainActor
 enum ChatScreenFixtures {
     static func run(_ name: String, root: RootViewController) async {
@@ -21,6 +21,7 @@ enum ChatScreenFixtures {
         case "chat-queue": await queue(chat)
         case "chat-steer": steer(chat)
         case "chat-reasoning": reasoning(chat)
+        case "chat-wait": await wait(chat)
         case "chat-focus": chat.composer.field.becomeFirstResponder()
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
         case "chat-staged": staged(chat)
@@ -41,6 +42,12 @@ enum ChatScreenFixtures {
             chat.viewModel.send(mode: .queue)
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
+    }
+
+    /* sends into the slow show chat */
+    private static func wait(_ chat: ChatViewController) async {
+        chat.viewModel.edit("Add the settings row")
+        chat.viewModel.send(mode: .queue)
     }
 
     private static func staged(_ chat: ChatViewController) {

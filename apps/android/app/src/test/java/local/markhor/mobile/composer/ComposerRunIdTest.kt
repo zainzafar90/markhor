@@ -3,6 +3,7 @@ package local.markhor.mobile.composer
 import local.markhor.mobile.core.ComposerState
 import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.SteerAvailability
+import local.markhor.mobile.core.WaitState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,7 +11,7 @@ import org.junit.Test
 class ComposerRunIdTest {
     private fun state(running: Boolean, steer: SteerAvailability, stop: String?) = ComposerState(
         canSend = true, blockedReason = null, savedUnreadable = false, running = running, offline = false, defaultMode = SendMode.QUEUE,
-        steer = steer, stopRunId = stop, stopping = false, queued = emptyList(), closing = null,
+        steer = steer, stopRunId = stop, stopping = false, queued = emptyList(), closing = null, wait = WaitState.None,
     )
 
     @Test
