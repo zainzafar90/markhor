@@ -5,6 +5,7 @@ use markhor_contract::event::RunEndStatus;
 use crate::chat::chat_demo_cards::{approval, question};
 use crate::chat::chat_demo_lab::lab;
 use crate::chat::chat_demo_rich::{showcase, tools};
+use crate::chat::chat_demo_show::{SHOW_TITLE, seed as show_seed};
 use crate::chat::chat_demo_steps::{calm, looked, parked, thinking};
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind, SendState};
@@ -154,7 +155,13 @@ fn standard(chat: &ConversationSummary) -> Seed {
 }
 
 pub fn seed(chat: &ConversationSummary, lab_chat: bool) -> Seed {
-    if lab_chat { lab() } else { standard(chat) }
+    if lab_chat {
+        lab()
+    } else if chat.title == SHOW_TITLE {
+        show_seed()
+    } else {
+        standard(chat)
+    }
 }
 
 pub fn streaming_words() -> Vec<&'static str> {

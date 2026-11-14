@@ -9,6 +9,7 @@ use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};
 use crate::chat::chat_demo_created;
 use crate::chat::chat_demo_settings::{demo_models, settings_of};
+use crate::chat::chat_demo_show::{SHOW_ID, SHOW_TITLE, seed_blocks};
 use crate::chat::chat_demo_stream;
 use crate::chat::chat_notifier::ChatNotifier;
 use crate::chat::chat_rows::RowStore;
@@ -29,7 +30,24 @@ fn lab_summary(session: &Session) -> Option<ConversationSummary> {
     Some(summary)
 }
 
+fn show_summary(session: &Session) -> Option<ConversationSummary> {
+    let mut summary = session.lock().chats.first().cloned()?;
+
+    summary.title = SHOW_TITLE.to_owned();
+    summary.status = ConversationStatus::Idle;
+    summary.pending_ask = None;
+    summary.last_run_outcome = None;
+
+    Some(summary)
+}
+
 fn resolve(session: &Session, id: &str) -> Result<(Option<ConversationSummary>, bool), CoreError> {
+    if session.demo && id == SHOW_ID {
+        let summary = show_summary(session).ok_or_else(|| CoreError::invalid("no chats yet"))?;
+
+        return Ok((Some(summary), false));
+    }
+
     if session.demo && id == LAB_ID {
         let summary = lab_summary(session).ok_or_else(|| CoreError::invalid("no chats yet"))?;
 
@@ -70,6 +88,12 @@ fn state_of(summary: &ConversationSummary, lab: bool, demo: bool) -> ChatState {
         context = Some(seed.context);
     }
 
+    let mut live = Live::default();
+
+    if demo && summary.title == SHOW_TITLE {
+        seed_blocks(&mut live.blocks);
+    }
+
     ChatState {
         rows,
         older,
@@ -87,7 +111,7 @@ fn state_of(summary: &ConversationSummary, lab: bool, demo: bool) -> ChatState {
                 .as_ref(),
         ),
         preferred: SendMode::Queue,
-        live: Live::default(),
+        live,
     }
 }
 
@@ -160,7 +184,11 @@ pub fn open_with_ticket(
     let ctx = Arc::new(ChatCtx {
         session,
         id: id.to_owned(),
-        fallback: if lab { summary.clone() } else { None },
+        fallback: if lab || (demo && id == SHOW_ID) {
+            summary.clone()
+        } else {
+            None
+        },
         state: Mutex::new(state),
         notifier: ChatNotifier::new(handle),
         tasks: Mutex::default(),

@@ -1,4 +1,5 @@
 use crate::ffi::ffi_records_chat::SendState;
+use crate::ffi::ffi_records_show::ClosingBox;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum SendMode {
@@ -52,6 +53,8 @@ pub struct ComposerState {
     pub stop_run_id: Option<String>,
     pub stopping: bool,
     pub queued: Vec<QueuedMessage>,
+    /* recap and replies once a turn ended with next_step */
+    pub closing: Option<ClosingBox>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

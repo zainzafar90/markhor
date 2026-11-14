@@ -10,7 +10,7 @@ import org.junit.Test
 class ComposerRunIdTest {
     private fun state(running: Boolean, steer: SteerAvailability, stop: String?) = ComposerState(
         canSend = true, blockedReason = null, savedUnreadable = false, running = running, offline = false, defaultMode = SendMode.QUEUE,
-        steer = steer, stopRunId = stop, stopping = false, queued = emptyList(),
+        steer = steer, stopRunId = stop, stopping = false, queued = emptyList(), closing = null,
     )
 
     @Test

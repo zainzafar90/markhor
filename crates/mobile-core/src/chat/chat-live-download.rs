@@ -79,7 +79,7 @@ impl ChatCtx {
         renamed
     }
 
-    fn require_current(&self, transport: &Pinned) -> Result<(), CoreError> {
+    pub(crate) fn require_current(&self, transport: &Pinned) -> Result<(), CoreError> {
         self.fence()?;
 
         if self.session.is_current(transport) {
@@ -89,7 +89,7 @@ impl ChatCtx {
         Err(stale_pairing())
     }
 
-    async fn download(
+    pub(crate) async fn download(
         &self,
         transport: &Pinned,
         path: &str,

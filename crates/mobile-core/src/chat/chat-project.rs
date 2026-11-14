@@ -11,6 +11,7 @@ use crate::chat::chat_tools::summarize_tools;
 use crate::ffi::ffi_records_chat::RowBody;
 use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 use crate::rich::rich_stream::RichStream;
+use crate::show::show_row::show_body;
 
 pub struct Projected {
     pub key: String,
@@ -120,6 +121,17 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
     let (mut tools, mut parked): (Vec<&Block>, Vec<&Block>) = (Vec::new(), Vec::new());
 
     for block in blocks.into_iter().filter(|block| block.rewound.is_none()) {
+        if let Some(body) = show_body(block) {
+            flush_tools(&mut rows, &mut tools, env);
+            flush_parked(&mut rows, &mut parked);
+            rows.push(Projected {
+                key: block.block_id.0.clone(),
+                body,
+                members: vec![block.block_id.0.clone()],
+            });
+            continue;
+        }
+
         if folds(block, &ended) {
             flush_parked(&mut rows, &mut parked);
 

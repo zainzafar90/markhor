@@ -5,6 +5,8 @@ use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::{
     ComposerState, QueuedMessage, SendResolution, SteerAvailability,
 };
+use crate::ffi::ffi_records_show::ClosingBox;
+use crate::show::show_closing::closing_box;
 
 pub struct Facts {
     pub can_steer: bool,
@@ -130,5 +132,17 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
             .filter(|_| state.running && !state.stopping),
         stopping: state.stopping,
         queued,
+        closing: closing_of(state),
     }
+}
+
+/* gone once anything is sent or a run starts */
+pub fn closing_of(state: &ChatState) -> Option<ClosingBox> {
+    let busy = state.running || !state.queued.is_empty() || !state.live.pending.is_empty();
+
+    if busy {
+        return None;
+    }
+
+    closing_box(state.live.blocks.ordered())
 }

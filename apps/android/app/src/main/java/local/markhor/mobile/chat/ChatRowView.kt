@@ -36,5 +36,7 @@ fun ChatRowView(row: ChatRow, actions: ChatRowActions) {
         is RowBody.Compaction -> ChatSeamRow(body.label, null)
         is RowBody.ForkSeam -> ChatSeamRow("Forked from ${body.sourceTitle}") { actions.openChat(body.sourceConversationId) }
         is RowBody.AgentSwitch -> ChatSeamRow(body.label, null)
+        is RowBody.FileCard -> ChatNoticeRow(body.files.joinToString { it.name })
+        is RowBody.NextStep -> ChatNoticeRow(body.text)
     }
 }

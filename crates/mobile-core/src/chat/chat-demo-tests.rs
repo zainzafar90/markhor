@@ -16,6 +16,14 @@ pub async fn chat(n: u16) -> ChatHandle {
     }
 }
 
+pub async fn show_chat() -> ChatHandle {
+    let session = demo().await;
+
+    ChatHandle {
+        ctx: open(session, crate::chat::chat_demo_show::SHOW_ID).unwrap(),
+    }
+}
+
 fn kinds(handle: &ChatHandle) -> Vec<&'static str> {
     handle
         .rows(handle.row_keys())

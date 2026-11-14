@@ -1,0 +1,99 @@
+use markhor_contract::block::Block;
+use serde_json::json;
+use uuid::Uuid;
+
+use crate::chat::chat_blocks::BlockIndex;
+use crate::chat::chat_demo::{Rows, Seed, assistant, user};
+use crate::ffi::ffi_records_chat::{RowBody, RunEndKind};
+use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
+
+pub const SHOW_ID: &str = "show-demo";
+pub const SHOW_TITLE: &str = "Shown files";
+
+const NEXT_STEP: &str = r#"{"recap":"The theme row ships and the tests pass.","question":"Open the pull request?","replies":["Open it","Not yet"]}"#;
+
+fn file(path: &str, size: u64, kind: FileCardKind) -> FileCardFile {
+    FileCardFile {
+        path: path.to_owned(),
+        name: path.rsplit('/').next().unwrap_or(path).to_owned(),
+        size,
+        kind,
+    }
+}
+
+fn card(key: &str, files: Vec<FileCardFile>, caption: Option<&str>) -> (String, RowBody) {
+    (
+        key.to_owned(),
+        RowBody::FileCard {
+            files,
+            caption: caption.map(str::to_owned),
+        },
+    )
+}
+
+fn rows() -> Rows {
+    vec![
+        user(1, "Show me the new settings screen and the notes."),
+        assistant(1, false),
+        card(
+            "show-image",
+            vec![file("shots/settings.png", 98_304, FileCardKind::Image)],
+            Some("Settings with the dark mode row."),
+        ),
+        card(
+            "show-file",
+            vec![file("docs/theme-notes.md", 2_048, FileCardKind::File)],
+            None,
+        ),
+        card(
+            "show-gone",
+            vec![file("shots/old-gone.png", 51_200, FileCardKind::Image)],
+            Some("This one was deleted."),
+        ),
+        (
+            "show-next".to_owned(),
+            RowBody::NextStep {
+                text: "Open the pull request?".to_owned(),
+            },
+        ),
+        (
+            "end".to_owned(),
+            RowBody::RunEnd {
+                kind: RunEndKind::Completed,
+                label: "Finished in 1m 02s".to_owned(),
+            },
+        ),
+    ]
+}
+
+pub fn seed() -> Seed {
+    Seed {
+        rows: rows(),
+        older: Vec::new(),
+        context: 31,
+    }
+}
+
+fn block(value: serde_json::Value) -> Option<Block> {
+    serde_json::from_value(value).ok()
+}
+
+/* real blocks, so the closing box comes from the real rules */
+pub fn seed_blocks(index: &mut BlockIndex) {
+    let run = Uuid::from_u128(0x5409);
+
+    let blocks = [
+        block(json!({
+            "block_id": "show-next", "ordinal": 1, "command_id": null, "run_id": run,
+            "kind": "tool", "tool_id": "show-next", "name": "mcp__markhor__next_step",
+            "input_preview": "{}", "input_blob_id": null, "is_error": false,
+            "output_preview": NEXT_STEP, "blob_id": null,
+        })),
+        block(json!({
+            "block_id": "show-end", "ordinal": 2, "command_id": null, "run_id": run,
+            "kind": "run_status", "status": "completed", "error": null,
+        })),
+    ];
+
+    index.upsert_batch(blocks.into_iter().flatten().collect());
+}

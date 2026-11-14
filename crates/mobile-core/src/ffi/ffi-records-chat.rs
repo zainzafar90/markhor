@@ -1,6 +1,7 @@
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_ask::QuestionItem;
 use crate::ffi::ffi_records_inbox::CardStatus;
+use crate::ffi::ffi_records_show::FileCardFile;
 use crate::ffi::ffi_records_step::{StepImages, ToolLine};
 use crate::rich::rich_model::RichBlock;
 
@@ -167,6 +168,15 @@ pub enum RowBody {
     },
     AgentSwitch {
         label: String,
+    },
+    /* stands alone; survives a fold */
+    FileCard {
+        files: Vec<FileCardFile>,
+        caption: Option<String>,
+    },
+    /* the buttons live in the closing box */
+    NextStep {
+        text: String,
     },
 }
 
