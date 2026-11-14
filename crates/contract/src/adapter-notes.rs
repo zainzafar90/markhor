@@ -3,7 +3,8 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::background_task::BackgroundTask;
-use crate::ids::ConversationId;
+use crate::ids::{ConversationId, RunId};
+use crate::parked_step::ParkedStep;
 use crate::subagent_update::SubagentUpdate;
 
 /* told outside any turn */
@@ -19,10 +20,11 @@ pub enum AdapterNote {
         conversation_id: ConversationId,
         text: String,
     },
-    /* a parked agent's own tool call, one line */
-    ParkedToolCall {
+    /* burst_id rides as run_id; no command */
+    ParkedStep {
         conversation_id: ConversationId,
-        text: String,
+        burst_id: RunId,
+        step: ParkedStep,
     },
     /* a background child moved after its turn ended */
     ParkedSubagent {

@@ -1,0 +1,22 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 21,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000b0b1",
+  "command_id": null,
+  "at": "2026-11-14T03:10:00Z",
+  "type": "run.tool_call",
+  "data": {
+    "tool_id": "toolu_shot",
+    "name": "Read",
+    "input_preview": "{\"file_path\":\"/tmp/shot.png\"}",
+    "input_blob_id": null,
+    "facts": {
+      "kind": "read",
+      "target": "/tmp/shot.png",
+      "added": null,
+      "removed": null
+    }
+  }
+}
