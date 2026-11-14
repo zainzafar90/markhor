@@ -6,6 +6,7 @@ struct ComposerActions {
     var stop: () -> Void
     var attach: () -> Void
     var removeStaged: (String) -> Void
+    var openStaged: (StagedAttachment) -> Void
     var resolve: (String, SendResolution) -> Void
     var resolveEdited: (String) -> Void
     var sendNow: (String) -> Void

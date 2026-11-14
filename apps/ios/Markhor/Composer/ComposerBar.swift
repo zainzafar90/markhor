@@ -64,7 +64,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         setAside.isHidden = !next.savedUnreadable
         strip.show(staged)
         mentions.show(text: text)
-        model.show(agent: settings.agent, title: settings.modelLabel, enabled: settings.canChange)
+        model.show(agent: settings.agent, title: ComposerLabels.modelTitle(model: settings.modelLabel, effort: settings.effort), enabled: settings.canChange)
         pickMode(next)
         field.placeholderText = placeholder(next)
         updateMode(animated: window != nil)
@@ -157,6 +157,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.editQueued = { [weak self] in self?.actions.editQueued($0) }
         mentions.remove = { [weak self] in self?.dropMention($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
+        strip.open = { [weak self] in self?.actions.openStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in
             Haptics.tick()
