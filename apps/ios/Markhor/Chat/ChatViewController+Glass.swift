@@ -4,11 +4,10 @@ extension ChatViewController {
     func layoutChrome() {
         addChild(transcript)
 
-        let scrim = UIVisualEffectView(effect: UIBlurEffect(style: .systemThinMaterial))
+        let scrim = GlassScrim()
         let floor = UIView()
 
         floor.backgroundColor = .r4(\.ground)
-        scrim.contentView.backgroundColor = UIColor.r4(\.ground).withAlphaComponent(0.72)
         statusScrim = scrim
         bottomFloor = floor
 

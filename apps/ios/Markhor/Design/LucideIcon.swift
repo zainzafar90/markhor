@@ -36,6 +36,8 @@ enum LucideIcon: String {
     case volume = "lucide-volume-2"
     case volumeOff = "lucide-volume-x"
     case gauge = "lucide-gauge"
+    case listFilter = "lucide-list-filter"
+    case search = "lucide-search"
 
     var image: UIImage {
         UIImage(named: rawValue)?.withRenderingMode(.alwaysTemplate) ?? UIImage()

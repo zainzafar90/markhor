@@ -6,6 +6,11 @@ enum R4Font {
         UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight))
     }
 
+    /* chrome that must fit a fixed-height piece */
+    static func capped(_ size: CGFloat, _ weight: UIFont.Weight, style: UIFont.TextStyle, limit: CGFloat) -> UIFont {
+        UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight), maximumPointSize: limit)
+    }
+
     static func mono(_ size: CGFloat, _ weight: UIFont.Weight = .regular, style: UIFont.TextStyle = .body) -> UIFont {
         UIFontMetrics(forTextStyle: style).scaledFont(for: .monospacedSystemFont(ofSize: size, weight: weight))
     }

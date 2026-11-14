@@ -5,6 +5,8 @@ enum DeckItem: Hashable {
     case card(String)
     case shelfToggle
     case away
+    case devicesHeader
+    case devices
 }
 
 struct DeckSection {

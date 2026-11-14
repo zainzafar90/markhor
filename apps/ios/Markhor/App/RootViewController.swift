@@ -120,6 +120,7 @@ final class RootViewController: UISplitViewController {
             review: { [weak self] in self?.review($0) },
             usage: { [weak self] in self?.showUsage() },
             settings: { [weak self] in self?.showSettings() },
+            addServer: { [weak self] in self?.showPair(locked: false) },
             newChat: { [weak self] in self?.showNewChat() },
             chat: { [weak self] in self?.openChat(serverId: $0.serverId, id: $0.id) },
             catchUp: { [weak self] in self?.startCatchUp() }

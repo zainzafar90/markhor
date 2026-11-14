@@ -17,7 +17,7 @@ extension DeckViewController {
         view.insertSubview(collectionView, at: 0)
 
         NSLayoutConstraint.activate([
-            collectionView.topAnchor.constraint(equalTo: banner.bottomAnchor),
+            collectionView.topAnchor.constraint(equalTo: view.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -31,7 +31,9 @@ extension DeckViewController {
                 return
             }
 
-            cell.configure(value, shelved: self.shelved.contains(id), nowMs: ElapsedText.now(), open: id == self.openId)
+            let tint = self.model.servers.first { $0.id == value.serverId }.map { DeckDeviceTone.of($0.connection).color } ?? .r4(\.faint)
+
+            cell.configure(value, shelved: self.shelved.contains(id), nowMs: ElapsedText.now(), open: id == self.openId, machineTint: tint)
         }
         let header = UICollectionView.CellRegistration<DeckSectionHeaderCell, DeckItem> { [weak self] cell, _, item in
             guard let self else {
@@ -39,6 +41,8 @@ extension DeckViewController {
             }
 
             switch item {
+            case .devicesHeader:
+                cell.configure(title: "Devices", count: nil, chevron: nil) { self.actions.addServer() }
             case .header(let id):
                 cell.configure(title: self.headers[id]?.title ?? "", count: self.headers[id]?.count ?? 0, chevron: nil)
             default:
@@ -46,6 +50,13 @@ extension DeckViewController {
             }
         }
 
+        let devices = UICollectionView.CellRegistration<DeckDevicesCell, DeckItem> { [weak self] cell, _, _ in
+            guard let self else {
+                return
+            }
+
+            cell.configure(self.model.servers, selected: self.selectedServer, pick: { self.pick($0) }, add: { self.actions.addServer() })
+        }
         let away = UICollectionView.CellRegistration<DeckAwayCell, DeckItem> { [weak self] cell, _, _ in
             guard let summary = self?.away else {
                 return
@@ -58,6 +69,7 @@ extension DeckViewController {
             switch item {
             case .card(let id): view.dequeueConfiguredReusableCell(using: card, for: path, item: id)
             case .away: view.dequeueConfiguredReusableCell(using: away, for: path, item: item)
+            case .devices: view.dequeueConfiguredReusableCell(using: devices, for: path, item: item)
             default: view.dequeueConfiguredReusableCell(using: header, for: path, item: item)
             }
         }

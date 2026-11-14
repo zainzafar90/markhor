@@ -14,7 +14,7 @@ final class ChatViewController: UIViewController {
     weak var tasksModel: ChatBackgroundTasksModel?
     private var shownTasks: [TaskLine] = []
     private var shownTotal: UInt32 = 0
-    var statusScrim: UIVisualEffectView?
+    var statusScrim: GlassScrim?
     var bottomFloor: UIView?
 
     let showsBack: Bool
