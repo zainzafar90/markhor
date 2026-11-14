@@ -19,7 +19,7 @@ use crate::run::record::{DeltaKind, RunOutcome, record_started};
 use crate::run::steer::record_steer_delivered;
 use crate::run::steer_refused::record_steer_refused;
 use crate::run::steer_unknown::record_steer_unknown;
-use crate::run::tools::{record_tool_call, record_tool_result, record_tool_update};
+use crate::run::tools::{record_tool_call, record_tool_update};
 use crate::run::usage::record_usage;
 use crate::usage::limits_record::record_run_limits;
 
@@ -77,6 +77,9 @@ impl Pump<'_> {
                     false => live.push(scope.run_id, tool_id, delta),
                 }
             }
+            AdapterEvent::ToolImages { tool_id, images } => {
+                self.images.insert(tool_id, images);
+            }
             AdapterEvent::ToolExit { tool_id, code } => {
                 self.exits.insert(tool_id, code);
             }
@@ -85,14 +88,7 @@ impl Pump<'_> {
                 is_error,
                 output,
             } => {
-                let exit = self.exits.remove(&tool_id);
-
-                self.ctx.store.live_outputs().finish(scope.run_id, &tool_id);
-                self.break_text().await?;
-                self.write(move |tx| {
-                    record_tool_result(tx, &scope, tool_id, is_error, output, exit)
-                })
-                .await?;
+                self.record_result(tool_id, is_error, output).await?;
             }
             AdapterEvent::ApprovalRequested {
                 native_id,

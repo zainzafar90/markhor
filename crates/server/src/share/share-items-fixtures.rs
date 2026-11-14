@@ -63,6 +63,7 @@ pub fn tool(ordinal: u64) -> Block {
             output_preview: Some("FAIL\nExit code 1".to_owned()),
             blob_id: None,
             facts: Default::default(),
+            images: Vec::new(),
         },
     )
 }

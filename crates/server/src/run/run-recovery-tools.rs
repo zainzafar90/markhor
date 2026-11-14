@@ -28,6 +28,7 @@ pub fn close_open_tools(conn: &Connection, scope: &RunScope) -> Result<(), OpErr
             true,
             CLOSED_TOOL_TEXT.to_owned(),
             None,
+            &[],
         )?;
     }
 

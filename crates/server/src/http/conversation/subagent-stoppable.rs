@@ -54,6 +54,7 @@ mod tests {
                     subagent: Some(subagent),
                     ..ToolFacts::default()
                 },
+                images: Vec::new(),
             },
         }
     }

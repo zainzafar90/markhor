@@ -121,6 +121,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             output_preview: raw.output_preview,
             blob_id: raw.blob_id.map(BlobId),
             facts: stored_facts(raw.tool_facts.as_deref())?,
+            images: stored_attachments(raw.attachments)?,
         },
         "run_status" => run_status_kind(raw.run_end, &raw.block_id)?,
         "notice" => BlockKind::Notice {

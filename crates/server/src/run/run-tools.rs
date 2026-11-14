@@ -5,6 +5,8 @@ use markhor_contract::ids::{BlobId, BlockId};
 use markhor_contract::tool_facts::tool_facts;
 use rusqlite::{Connection, params};
 
+use crate::attachment::tool_image::{KeptImage, insert_rows};
+use crate::history::block_tool_images::set_tool_images;
 use crate::history::block_facts::{facts_column, set_tool_exit};
 use crate::history::block_tool_call::{ToolCallFields, set_tool_call};
 use crate::history::block_write::{
@@ -109,6 +111,7 @@ pub fn record_tool_result(
     is_error: bool,
     output: String,
     exit_code: Option<i32>,
+    kept: &[KeptImage],
 ) -> Result<(), OpError> {
     let at = now(conn)?;
     let (output_preview, overflow) = preview(&output);
@@ -117,7 +120,7 @@ pub fn record_tool_result(
     let block_id: BlockId = tool_block_id(scope.run_id, &tool_id);
 
     let row = BlockRow {
-        block_id: block_id.0,
+        block_id: block_id.0.clone(),
         command_id: Some(scope.command_id),
         run_id: Some(scope.run_id),
         kind: "tool",
@@ -134,6 +137,10 @@ pub fn record_tool_result(
 
     set_tool_output(conn, scope.conversation_id, row, tool_output)?;
 
+    let images = insert_rows(conn, scope.conversation_id, &block_id.0, kept)?;
+
+    set_tool_images(conn, &block_id.0, &images)?;
+
     if let Some(code) = exit_code {
         set_tool_exit(conn, &tool_block_id(scope.run_id, &tool_id).0, code)?;
     }
@@ -146,6 +153,7 @@ pub fn record_tool_result(
         output_preview,
         blob_id,
         exit_code,
+        images,
     });
 
     scope.journal(conn, &at, event)

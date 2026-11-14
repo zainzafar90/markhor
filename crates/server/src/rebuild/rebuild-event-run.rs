@@ -6,6 +6,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::handoff::start::project_run_settled;
 use crate::history::block_facts::set_tool_exit;
+use crate::history::block_tool_images::set_tool_images;
 use crate::op_error::OpError;
 use crate::queue::pause_owner::set_last_run_end;
 use crate::rebuild::blocks::{
@@ -73,6 +74,8 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
                 result.output_preview,
                 result.blob_id,
             )?;
+
+            set_tool_images(conn, &block_id, &result.images)?;
 
             match result.exit_code {
                 Some(code) => set_tool_exit(conn, &block_id, code),
