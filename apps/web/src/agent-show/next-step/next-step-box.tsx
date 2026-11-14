@@ -4,25 +4,20 @@ import { useAppSession } from "../../app/app-context.tsx";
 import { sendChatMessage } from "../../composer/composer-send.ts";
 import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import { replyCommandId } from "./next-step-command-id.ts";
-import { useClosingStep } from "./use-closing-step.ts";
+import type { NextStep } from "../show-tool-output.ts";
 import "../agent-show.css";
 
 export function NextStepBox(props: {
   store: TranscriptStore;
   model: string | null;
-  hidden: boolean;
-}): ReactElement | null {
+  closing: { blockId: string; step: NextStep };
+}): ReactElement {
   const session = useAppSession();
-  const closing = useClosingStep(props.store);
   const [tapped, setTapped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const questionId = useId();
 
-  if (props.hidden || closing === null) {
-    return null;
-  }
-
-  const { blockId, step } = closing;
+  const { blockId, step } = props.closing;
   const done = tapped === blockId;
 
   function reply(text: string, index: number): void {
