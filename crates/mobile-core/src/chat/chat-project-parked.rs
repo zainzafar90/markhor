@@ -3,7 +3,7 @@ use markhor_contract::block::{Block, BlockKind};
 use crate::chat::chat_tools::{Call, summarize_calls};
 use crate::ffi::ffi_records_chat::{RowBody, ToolLine, ToolStatus};
 
-/* "Used <Name>" or "Used <Name>: <detail>", as the server writes it */
+/* server writes "Used <Name>: <detail>" */
 pub fn parse_parked(text: &str) -> Option<(&str, &str)> {
     let rest = text.strip_prefix("Used ")?;
     let (name, detail) = match rest.split_once(": ") {

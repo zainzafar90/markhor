@@ -96,7 +96,7 @@ impl ChatCtx {
     }
 }
 
-/* a folded parked line has no blob, only its text */
+/* folded parked line: text only, no blob */
 fn parked_detail(block: &Block) -> Option<ToolDetail> {
     let (name, input) = parked_call(block)?;
 
