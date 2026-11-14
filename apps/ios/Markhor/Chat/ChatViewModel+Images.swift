@@ -10,6 +10,10 @@ extension ChatViewModel {
 
         let image: UIImage?
 
+        if let item = locals.item(id) {
+            return await localThumbnail(item, key: key)
+        }
+
         do {
             image = UIImage(data: try await core.thumbnail(id))
         } catch CoreError.Rejected(404, _, _, _) {
@@ -44,7 +48,23 @@ extension ChatViewModel {
         return ChatImageDecode.image(atPath: path, maxEdge: ComposerThumbnail.maxEdge)
     }
 
+    /* an image still going up opens from the phone's own copy */
+    private func localThumbnail(_ item: ComposerPickedItem, key: String) async -> UIImage? {
+        let image = await Task.detached(priority: .userInitiated) { ChatLocalImage.thumbnail(item) }.value
+
+        if let image {
+            thumbnails.store(image, for: key)
+        }
+
+        return image
+    }
+
     func fullImage(_ id: String) async throws -> ChatGalleryPicture {
+        if let item = locals.item(id),
+           let local = await Task.detached(priority: .userInitiated, operation: { ChatLocalImage.picture(item) }).value {
+            return local
+        }
+
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("view-\(UUID().uuidString)").path
 
         defer { removeTemporary(path) }

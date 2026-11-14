@@ -11,6 +11,9 @@ struct ChatRowActions {
     var updating: () -> Bool
     var thumbnail: (String) async -> UIImage?
     var openImage: (AttachmentView) -> Void
+    var cachedThumbnail: (String) -> UIImage?
+    var retryUpload: (String) -> Void
+    var cancelWaiting: (String) -> Void
     var openTasks: () -> Void
     var projectThumbnail: (String) async -> UIImage?
     var openProjectImage: (String, String) -> Void

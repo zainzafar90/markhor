@@ -4,6 +4,7 @@ import UIKit
 final class ComposerStagedStrip: UIView {
     var remove: (String) -> Void = { _ in }
     var open: (StagedAttachment) -> Void = { _ in }
+    var retry: (String) -> Void = { _ in }
     private var leading: NSLayoutConstraint?
     private let stack = UIStackView()
     private let scroll = UIScrollView()
@@ -61,6 +62,7 @@ final class ComposerStagedStrip: UIView {
         close.widthAnchor.constraint(equalToConstant: 32).isActive = true
         thumb.widthAnchor.constraint(equalToConstant: 28).isActive = true
         thumb.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        addUpload(item.phase, over: thumb)
 
         let row = UIStackView(arrangedSubviews: [thumb, name, close])
         let box = UIView()
@@ -69,8 +71,10 @@ final class ComposerStagedStrip: UIView {
         row.alignment = .center
         row.pin(to: box, top: 4, bottom: 4, side: 6)
 
-        if item.isImage {
-            addOpener(item, to: box, before: close)
+        if case .failed = item.phase {
+            addOpener(item, to: box, before: close) { [weak self] in self?.retry(item.id) }
+        } else if item.isImage {
+            addOpener(item, to: box, before: close) { [weak self] in self?.open(item) }
         }
 
         box.layer.borderWidth = 1 / UIScreen.main.scale
@@ -79,11 +83,20 @@ final class ComposerStagedStrip: UIView {
         return box
     }
 
-    private func addOpener(_ item: StagedAttachment, to box: UIView, before close: UIView) {
+    private func addUpload(_ phase: UploadPhase, over thumb: UIImageView) {
+        let badge = ChatUploadBadge()
+
+        badge.translatesAutoresizingMaskIntoConstraints = false
+        thumb.addSubview(badge)
+        badge.pin(to: thumb, top: 0, bottom: 0, side: 0)
+        badge.show(phase)
+    }
+
+    private func addOpener(_ item: StagedAttachment, to box: UIView, before close: UIView, action: @escaping () -> Void) {
         let button = UIButton(type: .custom)
 
         button.accessibilityLabel = "View \(item.name)"
-        button.addAction(UIAction { [weak self] _ in self?.open(item) }, for: .touchUpInside)
+        button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         box.addSubview(button)
         NSLayoutConstraint.activate([

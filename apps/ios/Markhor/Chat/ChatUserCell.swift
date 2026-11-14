@@ -48,6 +48,7 @@ final class ChatUserCell: UICollectionViewCell {
         chips.isHidden = attachments.isEmpty
         text.accessibilityLabel = body.isEmpty ? nil : [ChatUserMeta.parts(agent: agent, sentAt: sentAt).speech, body].joined(separator: ". ")
         configureState(sendState)
+        configureHeld(attachments, actions: actions)
         configureNotes(recovery)
     }
 
@@ -82,6 +83,30 @@ final class ChatUserCell: UICollectionViewCell {
         for action in ChatSendStateText.actions(value) {
             footer.addArrangedSubview(button(action))
         }
+    }
+
+    /* a send waiting on a failed image can be given up */
+    private func configureHeld(_ files: [AttachmentView], actions: ChatRowActions) {
+        let failed = files.contains { file in
+            if case .failed = file.upload { return true }
+
+            return false
+        }
+
+        guard failed, let id = commandId else {
+            return
+        }
+
+        let discard = UIButton(type: .system)
+
+        discard.setTitle("Discard", for: .normal)
+        discard.titleLabel?.font = R4Font.ui(12, .medium, style: .caption1)
+        discard.setTitleColor(.r4(\.text), for: .normal)
+        discard.contentEdgeInsets = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 4)
+        discard.addAction(UIAction { _ in actions.cancelWaiting(id) }, for: .touchUpInside)
+        footer.isHidden = false
+        footer.addArrangedSubview(caption("Upload failed.", tone: .r4(\.failed)))
+        footer.addArrangedSubview(discard)
     }
 
     private func caption(_ text: String, tone: UIColor) -> UILabel {
