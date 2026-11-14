@@ -1,6 +1,14 @@
 type AppMode =
   | { kind: "server" }
-  | { kind: "mock"; perf: boolean; empty: boolean; projects: number; onboarding: boolean };
+  | {
+      kind: "mock";
+      perf: boolean;
+      empty: boolean;
+      projects: number;
+      onboarding: boolean;
+      stepMs: number;
+      latencyMs: number;
+    };
 
 /* mock mode exists only in dev builds */
 export function readAppMode(search: string): AppMode {
@@ -14,6 +22,9 @@ export function readAppMode(search: string): AppMode {
       projects: Number(params.get("projects") ?? "0") || 0,
       /* force setup even though the mock has chats */
       onboarding: params.get("onboarding") === "1",
+      /* slows the mock so the waiting line shows */
+      stepMs: Number(params.get("delay") ?? "50") || 50,
+      latencyMs: Number(params.get("latency") ?? "40") || 40,
     };
   }
 
