@@ -8,10 +8,11 @@ use markhor_contract::ids::CommandId;
 use crate::chat::chat_composer::{Facts, steer_item_gate};
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo_stream;
-use crate::chat::chat_state::Queued;
+use crate::chat::chat_state::{ChatState, Queued};
 use crate::chat::chat_steer::{SendChoice, SteerInput, choose_send, steer_gate};
+use crate::chat::chat_upload_track::phase_in;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records_chat::{RowBody, RunEndKind, SendState};
+use crate::ffi::ffi_records_chat::{AttachmentView, RowBody, RunEndKind, SendState};
 use crate::ffi::ffi_records_composer::{SendMode, SendReceipt, SteerAvailability};
 
 const ALL: [ChatChange; 3] = [ChatChange::Rows, ChatChange::Header, ChatChange::Composer];
@@ -30,11 +31,20 @@ pub fn demo_load_older(ctx: &Arc<ChatCtx>) -> Result<(), CoreError> {
 }
 
 fn user_row(command_id: &str, text: &str, state: SendState) -> (String, RowBody) {
+    user_row_with(command_id, text, state, Vec::new())
+}
+
+fn user_row_with(
+    command_id: &str,
+    text: &str,
+    state: SendState,
+    attachments: Vec<AttachmentView>,
+) -> (String, RowBody) {
     (
         format!("u:{command_id}"),
         RowBody::User {
             text: text.to_owned(),
-            attachments: Vec::new(),
+            attachments,
             state,
             command_id: Some(command_id.to_owned()),
             sent_at: None,
@@ -105,7 +115,8 @@ pub fn demo_send(
             attachments,
         });
     } else {
-        let (key, body) = user_row(&command_id, text, SendState::Sent);
+        let views = attachments.iter().map(|id| demo_view(&state, id)).collect();
+        let (key, body) = user_row_with(&command_id, text, SendState::Sent, views);
 
         state.rows.push(&key, body);
         state.turn_text = Some(text.to_owned());
@@ -189,4 +200,17 @@ pub fn demo_stop(ctx: &Arc<ChatCtx>, expected_run_id: &str) -> Result<(), CoreEr
     ctx.changed(&ALL);
 
     Ok(())
+}
+
+fn demo_view(state: &ChatState, id: &str) -> AttachmentView {
+    let held = state.live.staged.get(id);
+
+    AttachmentView {
+        attachment_id: id.to_owned(),
+        name: held.map_or_else(|| "image".to_owned(), |file| file.name.clone()),
+        mime: held.map_or_else(|| "image/png".to_owned(), |file| file.mime.clone()),
+        is_image: held.is_none_or(|file| file.is_image),
+        size: held.map_or(0, |file| file.size),
+        upload: phase_in(state, id),
+    }
 }

@@ -22,6 +22,8 @@ enum ChatScreenFixtures {
         case "chat-steer": steer(chat)
         case "chat-reasoning": reasoning(chat)
         case "chat-wait": await wait(chat)
+        case "chat-uploading": await ChatUploadFixtures.send(chat, failing: false)
+        case "chat-upload-failed": await ChatUploadFixtures.send(chat, failing: true)
         case "chat-gallery": await gallery(chat, id: "demo-gallery-sent-0", name: "broken-layout.png")
         case "chat-gallery-tall": await gallery(chat, path: "shots/long-tall.png", name: "long-tall.png")
         case "chat-gallery-one": await gallery(chat, path: "shots/settings.png", name: "settings.png")

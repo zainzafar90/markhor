@@ -63,7 +63,7 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
         guard("switch agent") { handle.switchAgent(agent, acpAgent, model) }
 
     suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> =
-        guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail) }
+        guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, null) }
 
     suspend fun thumbnail(id: String): ImageBitmap? {
         thumbnails.get(id)?.let { return it }

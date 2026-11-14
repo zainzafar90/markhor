@@ -51,6 +51,9 @@ pub struct Live {
     pub failure: Option<String>,
     pub staged: HashMap<String, StoredFile>,
     pub resumes: Resumes,
+    pub uploads: HashMap<String, crate::chat::chat_upload_phase::UploadPhase>,
+    /* held in memory until their images land */
+    pub awaiting: Vec<SubmitCommand>,
     /* set when saved sends are unreadable: sending waits */
     pub outbox_error: Option<String>,
 }

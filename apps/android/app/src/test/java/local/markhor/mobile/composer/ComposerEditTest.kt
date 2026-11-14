@@ -1,6 +1,7 @@
 package local.markhor.mobile.composer
 
 import local.markhor.mobile.core.AttachmentView
+import local.markhor.mobile.core.UploadPhase
 import local.markhor.mobile.core.QueuedMessage
 import local.markhor.mobile.core.SendState
 import org.junit.Assert.assertEquals
@@ -23,8 +24,8 @@ class ComposerEditTest {
     fun editedFilesComeBackStagedWithTheirIds() {
         var next = 10L
         val files = listOf(
-            AttachmentView("a", "one.png", "image/png", true, 5uL),
-            AttachmentView("b", "two.pdf", "application/pdf", false, 6uL),
+            AttachmentView("a", "one.png", "image/png", true, 5uL, UploadPhase.Ready),
+            AttachmentView("b", "two.pdf", "application/pdf", false, 6uL, UploadPhase.Ready),
         )
 
         assertEquals(

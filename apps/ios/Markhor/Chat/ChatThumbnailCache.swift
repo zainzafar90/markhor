@@ -1,14 +1,23 @@
 import UIKit
 
-/* bounded: the system drops the oldest first */
 @MainActor
 final class ChatThumbnailCache {
+    static let costLimit = 64 * 1024 * 1024
     private let images = NSCache<NSString, UIImage>()
     private var stored: Set<String> = []
+    private var warning: NSObjectProtocol?
 
     init() {
-        images.countLimit = 64
-        images.totalCostLimit = 8 * 1024 * 1024
+        images.totalCostLimit = Self.costLimit
+        warning = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.clear() }
+        }
+    }
+
+    deinit {
+        warning.map(NotificationCenter.default.removeObserver)
     }
 
     func image(_ key: String) -> UIImage? {
@@ -16,14 +25,26 @@ final class ChatThumbnailCache {
     }
 
     func store(_ image: UIImage, for key: String) {
-        images.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
+        images.setObject(image, forKey: key as NSString, cost: Self.cost(of: image))
         stored.insert(key)
     }
 
-    /* keys still held; the gallery lists only these */
+    func clear() {
+        images.removeAllObjects()
+        stored = []
+    }
+
     var loadedKeys: [String] {
         stored = stored.filter { images.object(forKey: $0 as NSString) != nil }
 
         return Array(stored)
+    }
+
+    static func cost(of image: UIImage) -> Int {
+        if let cg = image.cgImage {
+            return cg.bytesPerRow * cg.height
+        }
+
+        return Int(image.size.width * image.size.height * image.scale * image.scale * 4)
     }
 }

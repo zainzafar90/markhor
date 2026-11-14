@@ -1,9 +1,13 @@
 use std::sync::Arc;
 
+use markhor_contract::ids::AttachmentId;
+
 use crate::chat::chat_demo_misc::demo_upload;
 use crate::chat::chat_demo_pictures::attachment_picture;
 use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_live_source::Source;
+use crate::chat::chat_upload_phase::UploadPhase;
+use crate::chat::chat_upload_track::phase_in;
 use crate::ffi::ffi_error::CoreError;
 
 /* a 1x1 PNG stands in for demo thumbnails */
@@ -14,6 +18,18 @@ const DEMO_PNG: &[u8] = &[
     0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
 ];
 
+/* the phone names an upload before it starts */
+#[uniffi::export]
+pub fn new_attachment_id() -> String {
+    AttachmentId::new_v7().to_string()
+}
+
+fn parse_attachment(text: &str) -> Result<AttachmentId, CoreError> {
+    uuid::Uuid::parse_str(text)
+        .map(AttachmentId)
+        .map_err(|_| CoreError::invalid("an attachment id is not valid"))
+}
+
 #[uniffi::export]
 impl ChatHandle {
     pub async fn upload_attachment_bytes(
@@ -22,18 +38,22 @@ impl ChatHandle {
         name: String,
         mime: String,
         thumbnail: Option<Vec<u8>>,
+        attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
+        let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+        let result = self
+            .run(async move {
+                if ctx.session.demo {
+                    return demo_upload(&ctx, bytes.len() as u64, &name, &mime, wanted).await;
+                }
 
-        self.run(async move {
-            if ctx.session.demo {
-                return demo_upload(bytes.len() as u64, &name, &mime);
-            }
+                ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail, wanted)
+                    .await
+            })
+            .await;
 
-            ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail)
-                .await
-        })
-        .await
+        self.ctx.note_failed(wanted, result)
     }
 
     pub async fn upload_attachment_file(
@@ -42,23 +62,41 @@ impl ChatHandle {
         name: String,
         mime: String,
         thumbnail: Option<Vec<u8>>,
+        attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
+        let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+        let result = self
+            .run(async move {
+                if !ctx.session.demo {
+                    return ctx
+                        .upload_real(
+                            Source::File(file_path.into()),
+                            &name,
+                            &mime,
+                            thumbnail,
+                            wanted,
+                        )
+                        .await;
+                }
 
-        self.run(async move {
-            if !ctx.session.demo {
-                return ctx
-                    .upload_real(Source::File(file_path.into()), &name, &mime, thumbnail)
-                    .await;
-            }
+                let size = std::fs::metadata(&file_path)
+                    .map_err(|_| CoreError::invalid("the file could not be read"))?
+                    .len();
 
-            let size = std::fs::metadata(&file_path)
-                .map_err(|_| CoreError::invalid("the file could not be read"))?
-                .len();
+                demo_upload(&ctx, size, &name, &mime, wanted).await
+            })
+            .await;
 
-            demo_upload(size, &name, &mime)
-        })
-        .await
+        self.ctx.note_failed(wanted, result)
+    }
+
+    pub fn upload_phase(&self, attachment_id: String) -> UploadPhase {
+        phase_in(&self.ctx.lock(), &attachment_id)
+    }
+
+    pub fn cancel_waiting_send(&self, command_id: String) -> bool {
+        self.ctx.cancel_waiting(&command_id)
     }
 
     pub async fn remove_attachment(&self, attachment_id: String) -> Result<(), CoreError> {

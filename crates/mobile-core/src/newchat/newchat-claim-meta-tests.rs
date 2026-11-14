@@ -100,7 +100,13 @@ async fn a_live_upload_records_its_details_in_the_session() {
     let chat = rig.session.new_chat_for_files(staging()).await.unwrap();
     let ctx = open(rig.session.clone(), &chat).unwrap();
     let id = ctx
-        .upload_real(Source::Bytes(vec![7; 9]), "photo.png", "image/png", None)
+        .upload_real(
+            Source::Bytes(vec![7; 9]),
+            "photo.png",
+            "image/png",
+            None,
+            None,
+        )
         .await
         .unwrap();
     let kept = rig.session.new_chat.lock().unwrap().meta_of(&id).unwrap();

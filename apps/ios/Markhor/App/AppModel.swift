@@ -120,6 +120,7 @@ final class AppModel: ObservableObject {
         }
 
         gone.forEach { onServerLost?($0.id) }
+        gone.forEach { ChatImageDisk.shared.removeEnvironment($0.id) }
 
         if !unpairedByUser, !next.isEmpty, let name = gone.first?.name {
             show(notice: "\(name) unpaired this phone.")

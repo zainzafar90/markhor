@@ -161,6 +161,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         mentions.remove = { [weak self] in self?.dropMention($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         strip.open = { [weak self] in self?.actions.openStaged($0) }
+        strip.retry = { [weak self] in self?.actions.retryStaged($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
         model.addAction(UIAction { [weak self] _ in
             Haptics.tick()

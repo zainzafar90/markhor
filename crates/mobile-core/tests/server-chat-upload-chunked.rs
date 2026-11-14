@@ -30,6 +30,7 @@ async fn a_file_over_two_chunks_uploads_in_pieces_and_comes_back_intact() {
             "big.bin".into(),
             "application/octet-stream".into(),
             None,
+            None,
         )
         .await
         .unwrap();
@@ -38,6 +39,7 @@ async fn a_file_over_two_chunks_uploads_in_pieces_and_comes_back_intact() {
             bytes.clone(),
             "mem.bin".into(),
             "application/octet-stream".into(),
+            None,
             None,
         )
         .await
@@ -75,6 +77,7 @@ async fn an_upload_with_a_thumbnail_serves_it_back() {
             "p.png".into(),
             "image/png".into(),
             Some(PNG.to_vec()),
+            None,
         )
         .await
         .unwrap();

@@ -8,7 +8,23 @@ final class ChatAttachmentThumb: UIButton {
     init(file: AttachmentView, actions: ChatRowActions) {
         super.init(frame: .zero)
         configureLook(name: file.name)
-        addAction(UIAction { _ in actions.openImage(file) }, for: .touchUpInside)
+        addUpload(file.upload)
+        addAction(UIAction { _ in
+            if case .failed = file.upload {
+                actions.retryUpload(file.attachmentId)
+            } else {
+                actions.openImage(file)
+            }
+        }, for: .touchUpInside)
+
+        /* a cached copy paints now, so a swap never blinks */
+        if let cached = actions.cachedThumbnail(file.attachmentId) {
+            setImage(cached, for: .normal)
+            imageView?.contentMode = .scaleAspectFill
+
+            return
+        }
+
         loading = Task { @MainActor [weak self] in
             let image = await actions.thumbnail(file.attachmentId)
 
@@ -27,6 +43,20 @@ final class ChatAttachmentThumb: UIButton {
 
     deinit {
         loading?.cancel()
+    }
+
+    private func addUpload(_ phase: UploadPhase) {
+        let badge = ChatUploadBadge()
+
+        badge.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(badge)
+        NSLayoutConstraint.activate([
+            badge.leadingAnchor.constraint(equalTo: leadingAnchor),
+            badge.trailingAnchor.constraint(equalTo: trailingAnchor),
+            badge.topAnchor.constraint(equalTo: topAnchor),
+            badge.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        badge.show(phase)
     }
 
     private func configureLook(name: String) {

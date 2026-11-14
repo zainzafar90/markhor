@@ -30,13 +30,13 @@ pub struct ChatCtx {
     pub draft_gen: AtomicU64,
 }
 
-/* unlisted lab chat: its own run state decides */
-fn header_status(summary: &ConversationSummary, running: bool, listed: bool) -> CardStatus {
-    if running && !listed {
-        return CardStatus::Working;
+/* the list may lag a live run */
+fn header_status(summary: &ConversationSummary, running: bool) -> CardStatus {
+    match status_of(summary) {
+        CardStatus::NeedsYou => CardStatus::NeedsYou,
+        _ if running => CardStatus::Working,
+        other => other,
     }
-
-    status_of(summary)
 }
 
 impl ChatCtx {
@@ -170,10 +170,7 @@ impl ChatCtx {
             conversation_id: self.id.clone(),
             project_name,
             title: summary.title.clone(),
-            status: status_when_awake(
-                header_status(&summary, state.running, self.fallback.is_none()),
-                live.as_ref(),
-            ),
+            status: status_when_awake(header_status(&summary, state.running), live.as_ref()),
             agent: agent_kind(summary.harness),
             context_percent: state.context,
             running: state.running,

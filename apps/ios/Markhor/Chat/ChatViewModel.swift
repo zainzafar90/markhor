@@ -21,6 +21,7 @@ final class ChatViewModel {
     var text = ""
     var staged: [StagedAttachment] = []
     let thumbnails = ChatThumbnailCache()
+    let locals = ChatLocalUploads()
     var waitClock = ChatWaitClock()
     var successor: ChatViewModel?
     var onRows: (ChatRowChange) -> Void = { _ in }
@@ -142,6 +143,14 @@ final class ChatViewModel {
     }
 
     func refreshComposer() {
+        staged = staged.map { item in
+            var next = item
+
+            next.phase = core.uploadPhase(item.id)
+
+            return next
+        }
+
         do {
             composer = try core.composerState(text: text, staged: staged.count)
             composer.canSend = composer.canSend && !recovering
@@ -173,5 +182,6 @@ struct StagedAttachment: Equatable {
     let id: String
     let name: String
     let isImage: Bool
-    let thumbnail: UIImage?
+    var thumbnail: UIImage?
+    var phase: UploadPhase = .ready
 }
