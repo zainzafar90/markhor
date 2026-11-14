@@ -3,6 +3,7 @@ use std::sync::Arc;
 use markhor_contract::command::SubmitCommand;
 
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_demo_misc::refresh_demo_rows;
 use crate::chat::chat_live_resolve_local::reproject_pending;
 use crate::chat::chat_live_send::files_in;
 use crate::chat::chat_notifier::ChatChange;
@@ -34,7 +35,13 @@ impl ChatCtx {
         let mut state = self.lock();
 
         state.live.uploads.insert(id.to_owned(), phase);
-        reproject_pending(&self.id, &mut state);
+
+        if self.session.demo {
+            refresh_demo_rows(&mut state);
+        } else if !state.live.pending.is_empty() {
+            reproject_pending(&self.id, &mut state);
+        }
+
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
 

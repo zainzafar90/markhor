@@ -5,8 +5,11 @@ use std::sync::Arc;
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_state::ChatState;
 use crate::chat::chat_upload_phase::UploadPhase;
+use crate::chat::chat_upload_track::phase_in;
 use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records_chat::{ChatRow, RowBody};
 use crate::ffi::ffi_records_step::ToolDetail;
 
 pub fn demo_tool_detail(key: &str) -> Result<ToolDetail, CoreError> {
@@ -95,4 +98,46 @@ async fn script(ctx: &Arc<ChatCtx>, key: &str, size: u64, name: &str) -> Result<
     }
 
     Ok(())
+}
+
+/* demo rows carry their images' live phase */
+pub fn refresh_demo_rows(state: &mut ChatState) {
+    for key in state.rows.keys() {
+        let Some(ChatRow {
+            body:
+                RowBody::User {
+                    text,
+                    attachments,
+                    state: sent,
+                    command_id,
+                    sent_at,
+                    recovery,
+                    agent,
+                },
+            ..
+        }) = state.rows.get(&key).cloned()
+        else {
+            continue;
+        };
+
+        let mut next = attachments.clone();
+
+        next.iter_mut().for_each(|file| {
+            file.upload = phase_in(state, &file.attachment_id);
+        });
+
+        if next != attachments {
+            let body = RowBody::User {
+                text,
+                attachments: next,
+                state: sent,
+                command_id,
+                sent_at,
+                recovery,
+                agent,
+            };
+
+            state.rows.update(&key, body);
+        }
+    }
 }
