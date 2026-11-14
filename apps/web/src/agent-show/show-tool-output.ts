@@ -1,12 +1,20 @@
 import type { Block } from "../contract/run/block-contract.ts";
+import {
+  MAX_CAPTION,
+  MAX_FILES,
+  MAX_QUESTION,
+  MAX_RECAP,
+  MAX_REPLIES,
+  MAX_REPLY,
+  boundedText,
+  isRelativePath,
+} from "./show-tool-limits.ts";
 
 export const SHOW_FILE_TOOL = "mcp__markhor__show_file";
 export const NEXT_STEP_TOOL = "mcp__markhor__next_step";
 
 /* the server serves images up to this size */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-
-const MAX_FILES = 4;
 
 type ToolBlock = Extract<Block, { kind: "tool" }>;
 
@@ -50,7 +58,7 @@ function readFile(value: unknown): ShownFile | null {
 
   const { path, size, kind } = value;
 
-  if (typeof path !== "string" || path === "" || typeof size !== "number") {
+  if (typeof path !== "string" || !isRelativePath(path) || typeof size !== "number") {
     return null;
   }
 
@@ -61,19 +69,19 @@ function readFile(value: unknown): ShownFile | null {
   return { path, size, kind };
 }
 
-/* undefined: present but not text */
-function optionalText(value: unknown): string | null | undefined {
+/* undefined: present but not text or over the limit */
+function optionalText(value: unknown, max: number): string | null | undefined {
   if (value === undefined) {
     return null;
   }
 
-  return typeof value === "string" ? value : undefined;
+  return typeof value === "string" ? (boundedText(value, max) ?? undefined) : undefined;
 }
 
 export function readShowFile(block: ToolOutputSource): ShowFile | null {
   const json = outputJson(block, SHOW_FILE_TOOL);
   const list = json?.["files"];
-  const caption = optionalText(json?.["caption"]);
+  const caption = optionalText(json?.["caption"], MAX_CAPTION);
 
   if (!Array.isArray(list) || list.length === 0 || list.length > MAX_FILES) {
     return null;
@@ -93,20 +101,24 @@ function readReplies(value: unknown): readonly string[] | null {
     return [];
   }
 
-  if (!Array.isArray(value) || !value.every((item) => typeof item === "string" && item !== "")) {
+  if (!Array.isArray(value) || value.length > MAX_REPLIES) {
     return null;
   }
 
-  return value;
+  const texts = value.map((item) => (typeof item === "string" ? boundedText(item, MAX_REPLY) : null));
+
+  return texts.every((text) => text !== null) ? texts : null;
 }
 
 export function readNextStep(block: ToolOutputSource): NextStep | null {
   const json = outputJson(block, NEXT_STEP_TOOL);
   const recap = json?.["recap"];
-  const question = optionalText(json?.["question"]);
+  const question = optionalText(json?.["question"], MAX_QUESTION);
   const replies = readReplies(json?.["replies"]);
 
-  if (typeof recap !== "string" || recap.trim() === "" || question === undefined) {
+  const text = typeof recap === "string" ? boundedText(recap, MAX_RECAP) : null;
+
+  if (text === null || question === undefined) {
     return null;
   }
 
@@ -114,5 +126,5 @@ export function readNextStep(block: ToolOutputSource): NextStep | null {
     return null;
   }
 
-  return { recap, question, replies };
+  return { recap: text, question, replies };
 }
