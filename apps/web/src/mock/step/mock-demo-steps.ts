@@ -1,5 +1,6 @@
 import type { MockApi } from "../mock-api.ts";
 import { seedConversation, type SeedTool, type SeedTurn } from "../mock-seed.ts";
+import { addBurstSteps } from "./mock-demo-burst.ts";
 import { keepStepImage } from "./mock-demo-step-image.ts";
 
 type Placement = { projectId: string; mode: "in_folder" };
@@ -109,6 +110,7 @@ export function seedStepRowsDemo(api: MockApi, placement: Placement): string {
 
   addParkedLines(api, id);
   keepStepImage(api, id, SHOT.input);
+  addBurstSteps(api, id);
 
   return id;
 }
