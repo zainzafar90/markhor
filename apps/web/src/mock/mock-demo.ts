@@ -1,7 +1,7 @@
 import { injectRecognizer } from "../dictation/offer/dictation-injected.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
-import { seedAgentChildDemo, seedShowSuggestDemo } from "./mock-demo-agent-tools.ts";
+import { seedAgentChildDemo, seedPageDemo, seedShowSuggestDemo } from "./mock-demo-agent-tools.ts";
 import { pinConnections, quietBackground, seedDeckDemoVps } from "./mock-demo-deck.ts";
 import { seedBackgroundDemo } from "./background/mock-demo-background.ts";
 import { seedStepRowsDemo } from "./step/mock-demo-steps.ts";
@@ -104,6 +104,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   );
   seedAgentChildDemo(api, flaky, markhor);
   seedShowSuggestDemo(api, markhor);
+  seedPageDemo(api, markhor);
   seedStepRowsDemo(api, markhor);
   seedBackgroundDemo(api, markhor);
   seedConversation(api, "Queue drain rules", [

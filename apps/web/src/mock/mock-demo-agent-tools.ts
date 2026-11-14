@@ -71,3 +71,38 @@ export function seedShowSuggestDemo(api: MockApi, placement: Placement): string 
 
   return id;
 }
+
+const PAGE_SHOWN = {
+  files: [
+    { path: "demo/orbit-toy.html", size: 3180, kind: "file" },
+    { path: "demo/gone.html", size: 900, kind: "file" },
+  ],
+  caption: "An orbit toy you can play with",
+};
+
+/* one page plays; one is gone */
+export function seedPageDemo(api: MockApi, placement: Placement): string {
+  const id = seedConversation(
+    api,
+    "Orbit toy page",
+    [
+      {
+        prompt: "Build me a small orbit toy I can play with.",
+        tools: [
+          {
+            name: "mcp__markhor__show_file",
+            input: JSON.stringify({ files: PAGE_SHOWN.files.map((file) => file.path) }),
+            output: JSON.stringify(PAGE_SHOWN),
+          },
+        ],
+        reply: "The orbit toy is above. Press Play to run it beside the chat.",
+      },
+    ],
+    "claude",
+    placement,
+  );
+
+  countSeededOutput(api.server.journal, id);
+
+  return id;
+}

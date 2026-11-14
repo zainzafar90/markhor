@@ -9,6 +9,7 @@ import { mockAgentsApi } from "./mock-agents.ts";
 import { mockAntigravityApi } from "./mock-antigravity.ts";
 import { mockAgentCommandsApi } from "./mock-agent-commands.ts";
 import { mockAttachmentApi } from "./mock-attachments.ts";
+import { mockPagesApi } from "./page/mock-pages.ts";
 import { mockChatGroupApi } from "./mock-chat-group-api.ts";
 import { mockFavouritesApi } from "./mock-favourites.ts";
 import { mockFileEditorApi } from "./mock-file-editor.ts";
@@ -111,6 +112,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockTerminalApi(server.journal, read, write),
     ...mockPreviewApi(server.journal, read, write),
     ...mockFilesApi(server.journal, read),
+    ...mockPagesApi(server.journal, read),
     ...mockProjectIconApi(server.journal, read, write),
     ...mockPublishedThemeApi(server.journal, read, write),
     ...mockFileEditorApi(server.journal, read, write),
