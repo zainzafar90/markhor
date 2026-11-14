@@ -46,6 +46,7 @@ import type { FilesApi } from "../files/files-api.ts";
 import type { ProjectIconApi } from "../projects/icon/project-icon-api.ts";
 import type { PublishedThemeApi } from "../theme/published/published-theme-api.ts";
 import type { MediaApi } from "../media/media-api.ts";
+import type { PagesApi } from "../agent-pages/link/page-api.ts";
 import type { FindApi } from "../find/find-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
 import type { TransferApi } from "../transfer/transfer-api.ts";
@@ -119,6 +120,7 @@ export type MarkhorApi = WorkspaceApi &
   ProjectIconApi &
   PublishedThemeApi &
   MediaApi &
+  PagesApi &
   FileEditorApi &
   FindApi &
   ProjectSearchApi &
