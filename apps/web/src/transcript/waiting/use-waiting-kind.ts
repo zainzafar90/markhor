@@ -24,7 +24,7 @@ function newestUserOf(store: TranscriptStore): Prompt | null {
   return null;
 }
 
-/* a failed run pauses the queue; a finished one drains it */
+/* failed run pauses queue; finished drains */
 function runState(store: TranscriptStore, promptOrdinal: number): WaitingRun {
   const newest = newestTurnBlock(store.blocks);
 

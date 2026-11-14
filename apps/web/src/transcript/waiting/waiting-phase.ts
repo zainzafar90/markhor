@@ -1,6 +1,6 @@
 import type { CommandStatus } from "../../contract/run/command-contract.ts";
 
-/* queued: the line says Queued; working: word or thought */
+/* queued shows Queued; working shows word */
 export type WaitingKind = "none" | "queued" | "working";
 
 /* sending: the server has not accepted it yet */

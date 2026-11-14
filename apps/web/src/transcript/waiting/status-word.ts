@@ -22,7 +22,7 @@ const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
 const U64 = 0xffffffffffffffffn;
 
-/* FNV-1a 64 over UTF-8: clients start on one word */
+/* FNV-1a 64; matches the phone word */
 export function startOf(turnId: string): number {
   let hash = FNV_OFFSET;
 
