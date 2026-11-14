@@ -8,10 +8,11 @@ import {
   type Newest,
   type ThoughtTracker,
 } from "./status-thought.ts";
+import { newestTurnBlock } from "./newest-turn-block.ts";
 import { statusWord } from "./status-word.ts";
 
 function newestOf(store: TranscriptStore): Newest {
-  const block = store.blocks.get(store.blocks.order().at(-1) ?? "");
+  const block = newestTurnBlock(store.blocks);
 
   if (!block) {
     return null;

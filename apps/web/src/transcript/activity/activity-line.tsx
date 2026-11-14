@@ -49,14 +49,7 @@ export const ActivityLine = memo(function ActivityLine(props: {
             </span>
           )}
         </button>
-        {props.joined && (
-          <>
-            <span className="status-sep" aria-hidden="true">
-              ·
-            </span>
-            {props.joined}
-          </>
-        )}
+        {props.joined}
       </div>
       {expanded && runId !== null && <ActivityPanel id={panelId} store={store} runId={runId} />}
     </div>

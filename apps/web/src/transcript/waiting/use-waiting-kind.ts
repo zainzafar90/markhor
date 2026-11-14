@@ -3,10 +3,11 @@ import { useSyncExternalStore } from "react";
 import { useOutboxEntries } from "../../app/app-context.tsx";
 import { isVisibleSend } from "../../send/send-entry.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
+import { newestTurnBlock } from "./newest-turn-block.ts";
 import { waitingKind, type WaitingKind, type WaitingRun } from "./waiting-phase.ts";
 
 function runState(store: TranscriptStore, promptOrdinal: number): WaitingRun {
-  const newest = store.blocks.get(store.blocks.order().at(-1) ?? "");
+  const newest = newestTurnBlock(store.blocks);
 
   if (newest?.kind === "run_status" && newest.ordinal > promptOrdinal) {
     return "ended";
