@@ -36,4 +36,26 @@ final class ChatImageTests: XCTestCase {
         XCTAssertNotNil(cache.image("one"))
         XCTAssertNil(cache.image("two"))
     }
+
+    @MainActor
+    func testTheCacheCostIsDecodedBytesAndWarningsEmptyIt() throws {
+        let format = UIGraphicsImageRendererFormat.default()
+
+        format.scale = 1
+
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 50), format: format).image { context in
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 50))
+        }
+        let cache = ChatThumbnailCache()
+
+        XCTAssertGreaterThanOrEqual(ChatThumbnailCache.cost(of: image), 100 * 50 * 4)
+        XCTAssertEqual(ChatThumbnailCache.costLimit, 64 * 1024 * 1024)
+
+        cache.store(image, for: "one")
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+
+        XCTAssertNil(cache.image("one"))
+        XCTAssertTrue(cache.loadedKeys.isEmpty)
+    }
 }

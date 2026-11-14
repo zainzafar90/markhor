@@ -29,6 +29,7 @@ extension ChatViewModel {
             }
 
             thumbnails.store(image, for: galleryAttachmentKey(id: id))
+            image.jpegData(compressionQuality: 0.8).map { keep($0, id) }
 
             if let at = staged.firstIndex(where: { $0.id == id }) {
                 staged[at].thumbnail = image
