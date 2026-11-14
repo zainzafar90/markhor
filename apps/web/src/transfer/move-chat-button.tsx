@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { MoveIcon } from "../art/icon.tsx";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
@@ -7,9 +7,11 @@ import { Tooltip } from "../ui/tooltip.tsx";
 import { chatMoveNote } from "./transfer-chat-state.ts";
 import { moveChoices } from "./transfer-machines.ts";
 import { MOVE_BUTTON_ID } from "./transfer-open.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const TransferSheet = lazy(() =>
-  import("./transfer-sheet.tsx").then((module) => ({ default: module.TransferSheet })),
+const TransferSheet = lazyPane(
+  () => import("./transfer-sheet.tsx"),
+  (module) => module.TransferSheet,
 );
 
 const LABEL = "Move to…";

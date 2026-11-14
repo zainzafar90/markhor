@@ -7,7 +7,9 @@ import { usePaneFocus } from "../use-pane-focus.ts";
 type SheetProps = Parameters<typeof RightPaneType>[0];
 
 /* same backdrop, Escape and focus as pane */
-function PaneSheet(props: SheetProps & { onRetry: (() => void) | null }): ReactElement {
+function PaneSheet(
+  props: SheetProps & { onRetry: (() => void) | null; retries: number },
+): ReactElement {
   const root = usePaneFocus(props.pane, props.conversationId, props.onClose, true);
 
   return (
@@ -18,13 +20,13 @@ function PaneSheet(props: SheetProps & { onRetry: (() => void) | null }): ReactE
         aria-label="Close panel"
         onClick={props.onClose}
       />
-      {props.onRetry && <RetryNotice onRetry={props.onRetry} />}
+      {props.onRetry && <RetryNotice onRetry={props.onRetry} retries={props.retries} />}
     </div>
   );
 }
 
 export function PaneSheetFallback(props: SheetProps): ReactElement {
-  return <PaneSheet {...props} onRetry={null} />;
+  return <PaneSheet {...props} onRetry={null} retries={0} />;
 }
 
 export function PaneSheetFailure(props: FailureProps<SheetProps>): ReactElement {

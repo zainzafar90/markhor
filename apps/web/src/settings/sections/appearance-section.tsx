@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { Segmented, type SegmentOption } from "../../ui/segmented.tsx";
 import {
@@ -18,22 +18,20 @@ import { ModePicker } from "./appearance/appearance-mode-picker.tsx";
 import { ContrastRow, PanelMotionRow } from "./feel/feel-appearance-rows.tsx";
 import { TerminalFontRow } from "./terminal-font-row.tsx";
 import { TypographyRows } from "./typography/typography-rows.tsx";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const ThemeMoreDialog = lazy(() =>
-  import("../../theme/theme-more-dialog.tsx").then((module) => ({
-    default: module.ThemeMoreDialog,
-  })),
+const ThemeMoreDialog = lazyPane(
+  () => import("../../theme/theme-more-dialog.tsx"),
+  (module) => module.ThemeMoreDialog,
 );
-const ThemeImportDialog = lazy(() =>
-  import("../../theme/theme-import-dialog.tsx").then((module) => ({
-    default: module.ThemeImportDialog,
-  })),
+const ThemeImportDialog = lazyPane(
+  () => import("../../theme/theme-import-dialog.tsx"),
+  (module) => module.ThemeImportDialog,
 );
 
-const OpenVsxDialog = lazy(() =>
-  import("../../theme/openvsx/openvsx-dialog.tsx").then((module) => ({
-    default: module.OpenVsxDialog,
-  })),
+const OpenVsxDialog = lazyPane(
+  () => import("../../theme/openvsx/openvsx-dialog.tsx"),
+  (module) => module.OpenVsxDialog,
 );
 
 const ROUNDNESS: readonly SegmentOption<Roundness>[] = [
@@ -42,10 +40,9 @@ const ROUNDNESS: readonly SegmentOption<Roundness>[] = [
   { value: "round", label: "Round" },
 ];
 
-const ThemeEditorDialog = lazy(() =>
-  import("../../theme/editor/theme-editor-dialog.tsx").then((module) => ({
-    default: module.ThemeEditorDialog,
-  })),
+const ThemeEditorDialog = lazyPane(
+  () => import("../../theme/editor/theme-editor-dialog.tsx"),
+  (module) => module.ThemeEditorDialog,
 );
 
 function RoundnessRow(): ReactElement {

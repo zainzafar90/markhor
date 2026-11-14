@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useEffect,
   useMemo,
@@ -18,9 +17,11 @@ import { projectsOf } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 import { useOnboardingChats } from "./use-onboarding-chats.ts";
 import "../styles/onboarding-resume.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const OnboardingFlow = lazy(() =>
-  import("./onboarding-flow.tsx").then((module) => ({ default: module.OnboardingFlow })),
+const OnboardingFlow = lazyPane(
+  () => import("./onboarding-flow.tsx"),
+  (module) => module.OnboardingFlow,
 );
 
 type OnboardingHostProps = {

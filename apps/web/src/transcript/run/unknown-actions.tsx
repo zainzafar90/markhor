@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import type { Reconciled } from "../../contract/conversation/reconcile-contract.ts";
@@ -6,9 +6,11 @@ import type { ResolveAction } from "../../contract/conversation/reply-contract.t
 import type { ApiResult } from "../../api/api-result.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const RecoveryEvidence = lazy(() =>
-  import("./recovery-note.tsx").then((module) => ({ default: module.RecoveryEvidence })),
+const RecoveryEvidence = lazyPane(
+  () => import("./recovery-note.tsx"),
+  (module) => module.RecoveryEvidence,
 );
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;

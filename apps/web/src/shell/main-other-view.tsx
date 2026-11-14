@@ -1,40 +1,51 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import type { MainContentProps } from "./main-content-props.ts";
 import { settingsView, type MainView } from "./use-main-view.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const WorktreesView = lazy(() =>
-  import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
+const LOADING = { fallback: <p className="boot-status">Loading…</p> };
+
+const WorktreesView = lazyPane(
+  () => import("../worktrees/worktrees-view.tsx"),
+  (module) => module.WorktreesView,
+  LOADING,
 );
-const UsageView = lazy(() =>
-  import("../usage/usage-view.tsx").then((module) => ({ default: module.UsageView })),
+const UsageView = lazyPane(
+  () => import("../usage/usage-view.tsx"),
+  (module) => module.UsageView,
+  LOADING,
 );
-const ScheduleView = lazy(() =>
-  import("../schedule/schedule-view.tsx").then((module) => ({ default: module.ScheduleView })),
+const ScheduleView = lazyPane(
+  () => import("../schedule/schedule-view.tsx"),
+  (module) => module.ScheduleView,
+  LOADING,
 );
-const CompareView = lazy(() =>
-  import("../chat-group/chat-group-compare-view.tsx").then((module) => ({
-    default: module.ChatGroupCompareView,
-  })),
+const CompareView = lazyPane(
+  () => import("../chat-group/chat-group-compare-view.tsx"),
+  (module) => module.ChatGroupCompareView,
+  LOADING,
 );
-const PrListView = lazy(() =>
-  import("../pull-requests/pane/pr-list-view.tsx").then((module) => ({
-    default: module.PrListView,
-  })),
+const PrListView = lazyPane(
+  () => import("../pull-requests/pane/pr-list-view.tsx"),
+  (module) => module.PrListView,
+  LOADING,
 );
-const SettingsView = lazy(() =>
-  import("../settings/page/settings-view.tsx").then((module) => ({
-    default: module.SettingsView,
-  })),
+const SettingsView = lazyPane(
+  () => import("../settings/page/settings-view.tsx"),
+  (module) => module.SettingsView,
+  LOADING,
 );
-const ArchivedView = lazy(() =>
-  import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
+const ArchivedView = lazyPane(
+  () => import("../archive/archived-view.tsx"),
+  (module) => module.ArchivedView,
+  LOADING,
 );
 
-const AwaySummaryView = lazy(() =>
-  import("../deck/away/away-summary-view.tsx").then((module) => ({
-    default: module.AwaySummaryView,
-  })),
+const AwaySummaryView = lazyPane(
+  () => import("../deck/away/away-summary-view.tsx"),
+  (module) => module.AwaySummaryView,
+  LOADING,
 );
 
 export function OtherView(

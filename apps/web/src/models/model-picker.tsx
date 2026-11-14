@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { optionActions, type OptionField } from "../controls/agent-options.ts";
@@ -24,13 +24,12 @@ import type { ChatSetting } from "./use-chat-setting.ts";
 import { useModelList } from "./use-model-list.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import "../styles/model-picker.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
 const PICKER_ID = "composer-model-picker";
 
 const loadPopover = () => import("./picker/model-picker-popover.tsx");
-const ModelPickerPopover = lazy(() =>
-  loadPopover().then((module) => ({ default: module.ModelPickerPopover })),
-);
+const ModelPickerPopover = lazyPane(loadPopover, (module) => module.ModelPickerPopover);
 
 /* after the palette dialog closes and refocuses */
 export function openModelPicker(): void {

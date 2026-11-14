@@ -1,38 +1,35 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import { FileViewerDialog } from "./pane-chunks.ts";
 import { FileViewerSkeleton } from "./pane-skeletons.tsx";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ProjectTab } from "../projects/new-project-dialog.tsx";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const NewProjectDialog = lazy(() =>
-  import("../projects/new-project-dialog.tsx").then((module) => ({
-    default: module.NewProjectDialog,
-  })),
+const NewProjectDialog = lazyPane(
+  () => import("../projects/new-project-dialog.tsx"),
+  (module) => module.NewProjectDialog,
 );
-const ProjectSettingsDialog = lazy(() =>
-  import("../projects/project-settings-dialog.tsx").then((module) => ({
-    default: module.ProjectSettingsDialog,
-  })),
+const ProjectSettingsDialog = lazyPane(
+  () => import("../projects/project-settings-dialog.tsx"),
+  (module) => module.ProjectSettingsDialog,
 );
-const ProjectSearchDialog = lazy(() =>
-  import("../project-search/project-search-dialog.tsx").then((module) => ({
-    default: module.ProjectSearchDialog,
-  })),
+const ProjectSearchDialog = lazyPane(
+  () => import("../project-search/project-search-dialog.tsx"),
+  (module) => module.ProjectSearchDialog,
 );
-const ImportSessionDialog = lazy(() =>
-  import("../import/import-session-dialog.tsx").then((module) => ({
-    default: module.ImportSessionDialog,
-  })),
+const ImportSessionDialog = lazyPane(
+  () => import("../import/import-session-dialog.tsx"),
+  (module) => module.ImportSessionDialog,
 );
-const NewWorktreeDialog = lazy(() =>
-  import("../worktrees/new-chat/new-worktree-dialog.tsx").then((module) => ({
-    default: module.NewWorktreeDialog,
-  })),
+const NewWorktreeDialog = lazyPane(
+  () => import("../worktrees/new-chat/new-worktree-dialog.tsx"),
+  (module) => module.NewWorktreeDialog,
 );
-const ArchiveDialog = lazy(() =>
-  import("../archive/archive-dialog.tsx").then((module) => ({ default: module.ArchiveDialog })),
+const ArchiveDialog = lazyPane(
+  () => import("../archive/archive-dialog.tsx"),
+  (module) => module.ArchiveDialog,
 );
 
 export type ShellDialog =

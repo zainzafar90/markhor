@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
+import { Suspense, useRef, useState, type ReactElement } from "react";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import type { CommandStatus } from "../../contract/run/command-contract.ts";
@@ -25,9 +25,11 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { UnknownActions } from "../run/unknown-actions.tsx";
 import { useTapReveal } from "../view/use-tap-reveal.ts";
 import "../../styles/steer.css";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const RecoveryNote = lazy(() =>
-  import("../run/recovery-note.tsx").then((module) => ({ default: module.RecoveryNote })),
+const RecoveryNote = lazyPane(
+  () => import("../run/recovery-note.tsx"),
+  (module) => module.RecoveryNote,
 );
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;

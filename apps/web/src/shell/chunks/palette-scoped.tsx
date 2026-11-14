@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
 import { useOwnedScriptLauncher } from "../../scripts/use-script-launcher.ts";
@@ -7,11 +7,11 @@ import { paletteActionState, paletteCommands } from "../palette-commands.ts";
 import { useCompactRefusal } from "../../context/compact-palette-gate.ts";
 import type { PaletteInputs } from "../palette-inputs.ts";
 import type { WorkspaceIndex } from "../use-workspace-index.ts";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const CommandPalette = lazy(() =>
-  import("../../palette/command-palette.tsx").then((module) => ({
-    default: module.CommandPalette,
-  })),
+const CommandPalette = lazyPane(
+  () => import("../../palette/command-palette.tsx"),
+  (module) => module.CommandPalette,
 );
 
 export type ScopedPaletteProps = {
