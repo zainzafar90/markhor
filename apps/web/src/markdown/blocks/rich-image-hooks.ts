@@ -113,5 +113,7 @@ export function useLocalImage(path: string, lookup: ImageLookup = "listed"): Loc
     return state;
   }
 
-  return url === null ? { kind: "loading" } : { kind: "ready", url, box: state.image.kind === "raster" ? (state.image.box ?? null) : null };
+  return url === null
+    ? { kind: "loading" }
+    : { kind: "ready", url, box: state.image.kind === "raster" ? (state.image.box ?? null) : null };
 }

@@ -1,6 +1,6 @@
 export type SelectionSpan = { first: number; last: number };
 
-/* a select-all of a huge chat must not mount it all */
+/* select-all must not mount everything */
 const MAX_SPAN_ROWS = 200;
 
 export function sameSpan(a: SelectionSpan | null, b: SelectionSpan | null): boolean {
@@ -16,7 +16,7 @@ export function spanOf(indices: readonly number[]): SelectionSpan | null {
   return { first: Math.min(...indices), last: Math.max(...indices) };
 }
 
-/* a selection keeps its rows mounted: scrolling never drops its ends */
+/* selected rows stay mounted while scrolling */
 export function withSelectionSpan(
   indices: readonly number[],
   span: SelectionSpan | null,
@@ -33,5 +33,5 @@ export function withSelectionSpan(
     kept.add(index);
   }
 
-  return [...kept].sort((a, b) => a - b);
+  return [...kept].toSorted((a, b) => a - b);
 }

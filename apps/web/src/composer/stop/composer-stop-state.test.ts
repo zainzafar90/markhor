@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { OutboxEntry } from "../send/send-entry.ts";
-import { interruptCommand, pendingSend } from "../send/send-entry.ts";
+import type { OutboxEntry } from "../../send/send-entry.ts";
+import { interruptCommand, pendingSend } from "../../send/send-entry.ts";
 import {
   interruptStateFor,
   STOP_PENDING_MAX_MS,

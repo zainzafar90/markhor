@@ -1,8 +1,8 @@
-import type { ApiResult } from "../api/api-result.ts";
-import type { MockJournal } from "./mock-journal.ts";
-import { rejection } from "./mock-reply.ts";
+import type { ApiResult } from "../../api/api-result.ts";
+import type { MockJournal } from "../mock-journal.ts";
+import { rejection } from "../mock-reply.ts";
 
-/* ?stop=slow answers after the client gives up; ?stop=refuse says no */
+/* ?stop=slow answers late; ?stop=refuse says no */
 type MockStopMode = "slow" | "refuse" | null;
 
 const SLOW_MS = 15_000;

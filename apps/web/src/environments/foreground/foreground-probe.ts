@@ -1,4 +1,4 @@
-import type { AppSession } from "../app/app-session.ts";
+import type { AppSession } from "../../app/app-session.ts";
 
 /* the server heartbeats every 15 s */
 const LIVE_IDLE_MS = 5_000;
@@ -43,7 +43,7 @@ type ProbeDeps = {
   later(run: () => void, ms: number): void;
 };
 
-/* one per session; repeated wake events inside a second count once */
+/* one per session; debounced */
 export function createForegroundProbe(deps: ProbeDeps): (hiddenMs: number) => void {
   let handledAt = Number.NEGATIVE_INFINITY;
 

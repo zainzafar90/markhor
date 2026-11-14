@@ -58,7 +58,7 @@ const LOST: ApiResult<never> = {
 type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
 
-import { mockStopMode, stalledInterrupt } from "./mock-stop-mode.ts";
+import { mockStopMode, stalledInterrupt } from "./stop/mock-stop-mode.ts";
 
 export function createMockApi(options: MockApiOptions): MockApi {
   const server = createMockServer(options);

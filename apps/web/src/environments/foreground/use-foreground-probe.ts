@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import type { AppSession } from "../app/app-session.ts";
+import type { AppSession } from "../../app/app-session.ts";
 import { createForegroundProbe } from "./foreground-probe.ts";
 
 /* a bfcache restore never saw the hide */
@@ -15,7 +15,7 @@ function probeFor(session: AppSession): (hiddenMs: number) => void {
   });
 }
 
-/* tab or phone browser returns: check the stream now, not at 45 s */
+/* check the stream at once */
 export function useForegroundProbe(started: ReadonlySet<AppSession>): void {
   useEffect(() => {
     const probes = new Map<AppSession, (hiddenMs: number) => void>();

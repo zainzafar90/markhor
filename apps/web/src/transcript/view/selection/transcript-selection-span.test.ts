@@ -8,9 +8,10 @@ test("no selection leaves the window as it is", () => {
 });
 
 test("a selection keeps its rows mounted after they scroll out", () => {
-  assert.deepEqual(withSelectionSpan([10, 11, 12], { first: 2, last: 5 }, 20), [
-    2, 3, 4, 5, 10, 11, 12,
-  ]);
+  assert.deepEqual(
+    withSelectionSpan([10, 11, 12], { first: 2, last: 5 }, 20),
+    [2, 3, 4, 5, 10, 11, 12],
+  );
 });
 
 test("rows between the ends stay too, and the span never passes the count", () => {

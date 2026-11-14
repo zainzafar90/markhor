@@ -1,7 +1,5 @@
-/* unknownType: a well-formed tag this build does not know */
-export type Parsed<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string; unknownType?: string };
+/* unknownType: tag this build lacks */
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string; unknownType?: string };
 
 export class ContractViolation extends Error {}
 

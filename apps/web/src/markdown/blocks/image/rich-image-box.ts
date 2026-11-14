@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 
-import { IMAGE_MIMES } from "../../attachments/attachment-kind.ts";
-import { readImageSize, type ImageSize } from "../../attachments/image-header.ts";
+import { IMAGE_MIMES } from "../../../attachments/attachment-kind.ts";
+import { readImageSize, type ImageSize } from "../../../attachments/image-header.ts";
 
-/* a data url's header sits in its first bytes */
+/* header sits in the first bytes */
 const SNIFF_CHARS = 4096;
 
 const DATA_URL = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/]*)/;
@@ -21,13 +21,16 @@ export function dataUrlBox(url: string): ImageSize | null {
   try {
     const text = atob(head.slice(0, head.length - (head.length % 4)));
 
-    return readImageSize(Uint8Array.from(text, (char) => char.charCodeAt(0)), mime);
+    return readImageSize(
+      Uint8Array.from(text, (char) => char.charCodeAt(0)),
+      mime,
+    );
   } catch {
     return null;
   }
 }
 
-/* null: the fixed hold box keeps loading from moving text */
+/* null: fixed hold box instead */
 export function imageBoxStyle(box: ImageSize | null): CSSProperties {
   if (box === null) {
     return {};

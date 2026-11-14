@@ -84,7 +84,6 @@ function handleBackgroundTasks(
 
 const skippedTypes = new Set<string>();
 
-/* a newer server may emit types this build lacks */
 function skipUnknown(type: string): void {
   if (!skippedTypes.has(type)) {
     skippedTypes.add(type);
@@ -129,7 +128,7 @@ function handleRecord(
   if (!event.ok && event.unknownType !== undefined) {
     skipUnknown(event.unknownType);
 
-    /* the cursor moves on, so a reconnect never replays it */
+    /* cursor moves on; no replay */
     cursor.lastEventId = record.id ?? cursor.lastEventId;
     return null;
   }

@@ -1,4 +1,4 @@
-import type { OutboxEntry, SendState } from "../send/send-entry.ts";
+import type { OutboxEntry, SendState } from "../../send/send-entry.ts";
 
 /* the server answers an interrupt well inside this */
 export const STOP_PENDING_MAX_MS = 10_000;
@@ -6,7 +6,7 @@ export const STOP_PENDING_MAX_MS = 10_000;
 export type StopPhase = "idle" | "pending" | "refused" | "timed_out";
 
 type StopFacts = {
-  /* null: this device has not pressed Stop for the run */
+  /* null: Stop not pressed here */
   stoppedAt: number | null;
   now: number;
   interrupt: SendState | null;

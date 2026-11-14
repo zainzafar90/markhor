@@ -17,7 +17,7 @@ import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
 import { cleanupAfterStored } from "../steer/stored/steer-stored.ts";
 import { restoreIntoComposer } from "../steer/restore/steer-restore-composer.ts";
-import { useComposerStop } from "./use-composer-stop.ts";
+import { useComposerStop } from "./stop/use-composer-stop.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";

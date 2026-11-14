@@ -8,7 +8,7 @@ import { useLocalImage } from "./rich-image-hooks.ts";
 import { LocalMedia } from "../../media/rich-media-view.tsx";
 import { mediaKind } from "../../media/rich-media-rules.ts";
 import { remoteHost } from "./rich-image-rules.ts";
-import { dataUrlBox, imageBoxStyle } from "./rich-image-box.ts";
+import { dataUrlBox, imageBoxStyle } from "./image/rich-image-box.ts";
 import type { ImageSize } from "../../attachments/image-header.ts";
 
 function Label(props: { text: string }): ReactElement {
@@ -93,7 +93,9 @@ export const RemoteImage = memo(function RemoteImage(props: {
   }
 
   if (state === "loading") {
-    return <Shown src={props.href} alt={props.alt} box={null} onBroken={() => setState("broken")} />;
+    return (
+      <Shown src={props.href} alt={props.alt} box={null} onBroken={() => setState("broken")} />
+    );
   }
 
   return (

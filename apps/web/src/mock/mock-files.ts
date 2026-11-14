@@ -83,7 +83,13 @@ function imageFor(path: string): LoadedImage | null {
   if (path.endsWith(".png")) {
     const blob = heroPng();
 
-    return { kind: "raster", type: blob.type, size: blob.size, blob, box: { width: 240, height: 120 } };
+    return {
+      kind: "raster",
+      type: blob.type,
+      size: blob.size,
+      blob,
+      box: { width: 240, height: 120 },
+    };
   }
 
   if (path.endsWith(".svg")) {
