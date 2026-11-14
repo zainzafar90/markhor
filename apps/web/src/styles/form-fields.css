@@ -15,7 +15,7 @@
 .form-field label,
 .pair-form label,
 .reference-editor legend,
-.agent-tools > span:first-child {
+.agent-tools-label {
   padding: 0;
   color: var(--text-faint);
   font-size: var(--text-xs);

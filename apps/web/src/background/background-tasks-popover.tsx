@@ -22,7 +22,7 @@ export function BackgroundTasksPopover(props: {
   const root = useRef<HTMLDivElement>(null);
   const { close, closing } = useMenuExit(root, props.onClose);
 
-  useFollowAnchor(root, anchor, "start", close, "above");
+  useFollowAnchor(root, anchor, "start", close, "below");
 
   useLayoutEffect(() => {
     const element = root.current;
@@ -37,7 +37,7 @@ export function BackgroundTasksPopover(props: {
     }
 
     const place = (): void => {
-      placeElement(element, target, { align: "start", prefer: "above" });
+      placeElement(element, target, { align: "start", prefer: "below" });
     };
     const resized = new ResizeObserver(place);
 

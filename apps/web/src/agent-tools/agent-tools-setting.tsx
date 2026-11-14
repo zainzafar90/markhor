@@ -28,7 +28,7 @@ function AgentToolsRow(props: RowProps): ReactElement {
 
   return (
     <>
-      <span>{props.label}</span>
+      <span className="agent-tools-label">{props.label}</span>
       <SettingsSwitch
         label={props.label}
         describedBy={helpId}

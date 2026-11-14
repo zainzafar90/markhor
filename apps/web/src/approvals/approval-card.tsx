@@ -9,7 +9,7 @@ import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { ApprovalActions } from "./approval-actions.tsx";
 import { ApprovalAnsweredRow } from "./approval-answered-row.tsx";
 import { approvalCardView } from "./approval-card-state.ts";
-import { approvalKind, approvalKindLabel } from "./approval-kind.ts";
+import { approvalBodyText, approvalKind, approvalKindLabel } from "./approval-kind.ts";
 import { ApprovalKindIcon } from "./approval-kind-icon.tsx";
 import { ApprovalSummary } from "./approval-summary.tsx";
 import { useApprovalDecision } from "./use-approval-decision.ts";
@@ -83,7 +83,7 @@ export function ApprovalCard(props: {
         {block.origin !== undefined && (
           <p className="approval-origin">From sub-agent: {block.origin}</p>
         )}
-        <ApprovalSummary text={block.summary} />
+        <ApprovalSummary text={approvalBodyText(kind, block.tool_name, block.summary)} />
         <ApprovalLive active={owner && view.kind === "pending"} />
         {view.kind === "pending" && (
           <ApprovalActions

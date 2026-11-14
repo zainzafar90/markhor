@@ -14,17 +14,24 @@ const CodeRunSheet = lazyPane(
 
 type Sheet = { kind: "closed" } | { kind: "open"; error: string | null };
 
-export function CodeRunButton(props: { code: string; run: RunCommand }): ReactElement {
+export type CodeRunner = { sent: boolean; run(): void; sheet: ReactElement | null };
+
+/* sheet outlives the menu */
+export function useCodeRun(code: string, run: RunCommand | null): CodeRunner {
   const [sheet, setSheet] = useState<Sheet>({ kind: "closed" });
   const [sent, flashSent] = useFlash<true>();
 
-  function onRun(): void {
+  function start(): void {
+    if (run === null) {
+      return;
+    }
+
     if (asksBeforeRun(deviceStorage())) {
       setSheet({ kind: "open", error: null });
       return;
     }
 
-    const outcome = props.run(props.code);
+    const outcome = run(code);
 
     if (outcome.kind === "failed") {
       setSheet({ kind: "open", error: outcome.message });
@@ -34,31 +41,37 @@ export function CodeRunButton(props: { code: string; run: RunCommand }): ReactEl
     flashSent(true);
   }
 
+  const shown =
+    sheet.kind === "open" && run !== null ? (
+      <Suspense fallback={null}>
+        <CodeRunSheet
+          code={code}
+          run={run}
+          error={sheet.error}
+          onSent={() => {
+            setSheet({ kind: "closed" });
+            flashSent(true);
+          }}
+          onClose={() => setSheet({ kind: "closed" })}
+        />
+      </Suspense>
+    ) : null;
+
+  return { sent: sent !== null, run: start, sheet: shown };
+}
+
+export function CodeRunButton(props: { runner: CodeRunner }): ReactElement {
+  const { sent, run } = props.runner;
+
   return (
-    <>
-      <button
-        type="button"
-        className="md-code-action"
-        aria-label={sent ? "Sent to the agent" : "Run this command"}
-        onClick={onRun}
-      >
-        {sent ? <CheckIcon /> : <PlayIcon />}
-        <span aria-hidden="true">{sent ? "Sent" : "Run"}</span>
-      </button>
-      {sheet.kind === "open" && (
-        <Suspense fallback={null}>
-          <CodeRunSheet
-            code={props.code}
-            run={props.run}
-            error={sheet.error}
-            onSent={() => {
-              setSheet({ kind: "closed" });
-              flashSent(true);
-            }}
-            onClose={() => setSheet({ kind: "closed" })}
-          />
-        </Suspense>
-      )}
-    </>
+    <button
+      type="button"
+      className="md-code-action"
+      aria-label={sent ? "Sent to the agent" : "Run this command"}
+      onClick={run}
+    >
+      {sent ? <CheckIcon /> : <PlayIcon />}
+      <span aria-hidden="true">{sent ? "Sent" : "Run"}</span>
+    </button>
   );
 }
