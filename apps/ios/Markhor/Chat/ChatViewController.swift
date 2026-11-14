@@ -14,6 +14,8 @@ final class ChatViewController: UIViewController {
     weak var tasksModel: ChatBackgroundTasksModel?
     private var shownTasks: [TaskLine] = []
     private var shownTotal: UInt32 = 0
+    var statusScrim: UIVisualEffectView?
+    var bottomFloor: UIView?
 
     let showsBack: Bool
 
@@ -33,7 +35,7 @@ final class ChatViewController: UIViewController {
         view.backgroundColor = .r4(\.ground)
         transcript = ChatTranscriptController(viewModel: viewModel, actions: rowActions())
         composer = ComposerBar(actions: composerActions())
-        layout()
+        layoutChrome()
         bind()
         viewModel.start()
         refreshAll()
@@ -46,6 +48,11 @@ final class ChatViewController: UIViewController {
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chat: ChatViewController, _) in
             chat.view.backgroundColor = .r4(\.ground)
         }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        syncInsets()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -109,6 +116,7 @@ final class ChatViewController: UIViewController {
     func refreshComposer() {
         refreshWait()
         transcript.setJump(working: viewModel.composer.running)
+        transcript.refreshReplyActions()
         closeStopAlertIfRunEnded()
         composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
     }
@@ -122,7 +130,7 @@ final class ChatViewController: UIViewController {
     }
 
     func toast(_ message: String) {
-        ToastView.show(message, in: transcript.view)
+        ToastView.show(message, in: transcript.view, lift: transcript.bottomDistance)
     }
 
     @objc private func dismissKeyboard() {
@@ -154,33 +162,11 @@ final class ChatViewController: UIViewController {
 
         tap.cancelsTouchesInView = false
         transcript.view.addGestureRecognizer(tap)
-        header.back.isHidden = !showsBack
+        header.showsBack = showsBack
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
-        header.changes.addAction(UIAction { [weak self] _ in self?.showDiff() }, for: .touchUpInside)
-        header.files.addAction(UIAction { [weak self] _ in self?.showFiles() }, for: .touchUpInside)
+        header.onChanges = { [weak self] in self?.showDiff() }
+        header.onFiles = { [weak self] in self?.showFiles() }
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
         picker.onProblem = { [weak self] in self?.toast($0) }
-    }
-
-    private func layout() {
-        addChild(transcript)
-        for subview in [header, transcript.view!, composer!] {
-            subview.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(subview)
-        }
-
-        transcript.didMove(toParent: self)
-        NSLayoutConstraint.activate([
-            header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            header.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            header.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            transcript.view.topAnchor.constraint(equalTo: header.bottomAnchor),
-            transcript.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            transcript.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            transcript.view.bottomAnchor.constraint(equalTo: composer.topAnchor),
-            composer.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            composer.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            composer.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
-        ])
     }
 }

@@ -7,10 +7,31 @@ extension ChatTranscriptController {
         jump.addAction(UIAction { [weak self] _ in self?.jumpToBottom() }, for: .touchUpInside)
         jump.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(jump)
-        NSLayoutConstraint.activate([
-            jump.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            jump.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
-        ])
+        let bottom = jump.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4)
+
+        jumpBottom = bottom
+        NSLayoutConstraint.activate([jump.centerXAnchor.constraint(equalTo: view.centerXAnchor), bottom])
+    }
+
+    func setTopInset(_ inset: CGFloat) {
+        guard abs(collectionView.contentInset.top - inset) > 0.5 else {
+            return
+        }
+
+        collectionView.contentInset.top = inset
+    }
+
+    /* distance from the list bottom to the card top */
+    func setBottomDistance(_ distance: CGFloat) {
+        let inset = max(distance - view.safeAreaInsets.bottom, 0)
+
+        guard abs(bottomDistance - distance) > 0.5 else {
+            return
+        }
+
+        bottomDistance = distance
+        collectionView.contentInset.bottom = inset
+        jumpBottom?.constant = -(distance + 4)
     }
 
     func refreshJump() {

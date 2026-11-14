@@ -2,7 +2,7 @@
 import UIKit
 
 final class ToastView: UILabel {
-    static func show(_ message: String, in host: UIView) {
+    static func show(_ message: String, in host: UIView, lift: CGFloat = 0) {
         let toast = ToastView()
         toast.text = message
         toast.numberOfLines = 2
@@ -20,7 +20,7 @@ final class ToastView: UILabel {
 
         NSLayoutConstraint.activate([
             toast.centerXAnchor.constraint(equalTo: host.centerXAnchor),
-            toast.bottomAnchor.constraint(equalTo: host.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            toast.bottomAnchor.constraint(equalTo: host.safeAreaLayoutGuide.bottomAnchor, constant: -16 - lift),
             toast.leadingAnchor.constraint(greaterThanOrEqualTo: host.leadingAnchor, constant: 24),
             toast.trailingAnchor.constraint(lessThanOrEqualTo: host.trailingAnchor, constant: -24),
         ])

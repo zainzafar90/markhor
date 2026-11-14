@@ -4,6 +4,7 @@ import AVFoundation
 @MainActor
 final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = SpeechReader()
+    static let didChange = Notification.Name("markhor.speech.didChange")
 
     private let synthesizer = AVSpeechSynthesizer()
     private(set) var speakingKey: String?
@@ -40,12 +41,14 @@ final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
         current = utterance
         speakingKey = key
         synthesizer.speak(utterance)
+        NotificationCenter.default.post(name: Self.didChange, object: nil)
     }
 
     func stop() {
         speakingKey = nil
         current = nil
         synthesizer.stopSpeaking(at: .immediate)
+        NotificationCenter.default.post(name: Self.didChange, object: nil)
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
@@ -58,6 +61,7 @@ final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
 
             self.speakingKey = nil
             self.current = nil
+            NotificationCenter.default.post(name: Self.didChange, object: nil)
         }
     }
 }

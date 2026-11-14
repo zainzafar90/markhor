@@ -1,7 +1,8 @@
 import UIKit
 
 final class ChatUserCell: UICollectionViewCell {
-    private static let bubbleShare: CGFloat = 0.86
+    private static let bubbleShare: CGFloat = 0.8
+    private static let gridShare: CGFloat = 0.86
 
     private let bubble = UIView()
     private let text = UILabel()
@@ -15,7 +16,7 @@ final class ChatUserCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        bubble.layer.borderWidth = 1 / UIScreen.main.scale
+        bubble.layer.cornerCurve = .continuous
         text.numberOfLines = 0
         text.font = R4Font.ui(ChatRichStyle.body.size, .regular)
         chips.axis = .vertical
@@ -67,7 +68,7 @@ final class ChatUserCell: UICollectionViewCell {
     private var gridWidth: CGFloat {
         let width = contentView.bounds.width > 0 ? contentView.bounds.width : UIScreen.main.bounds.width
 
-        return width * Self.bubbleShare
+        return width * Self.gridShare
     }
 
     override func layoutSubviews() {
@@ -165,18 +166,17 @@ final class ChatUserCell: UICollectionViewCell {
         column.addArrangedSubview(notes)
         column.pin(to: contentView, top: 4, bottom: 4)
         NSLayoutConstraint.activate([
-            text.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 8),
-            text.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -8),
-            text.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
-            text.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
+            text.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),
+            text.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -10),
+            text.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 14),
+            text.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -14),
             bubble.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: Self.bubbleShare),
         ])
     }
 
     private func applyTheme() {
-        bubble.layer.cornerRadius = R4Theme.radii.card
+        bubble.layer.cornerRadius = 21
         bubble.backgroundColor = .r4(\.raised)
-        bubble.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         text.textColor = .r4(\.text)
     }
 }

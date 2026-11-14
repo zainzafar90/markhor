@@ -2,9 +2,7 @@ import UIKit
 
 extension ComposerBar {
     func buildMic() {
-        mic.setImage(LucideIcon.mic.image, for: .normal)
-        mic.widthAnchor.constraint(equalToConstant: 36).isActive = true
-        mic.heightAnchor.constraint(equalToConstant: 36).isActive = true
+        mic.setImage(LucideIcon.mic.image(size: 20), for: .normal)
         showMic(listening: false)
         mic.addAction(UIAction { [weak self] _ in self?.micTapped() }, for: .touchUpInside)
         dictation.onTranscript = { [weak self] in self?.dictated($0) }

@@ -12,11 +12,13 @@ final class ComposerModeChip: UIButton {
         config.imagePlacement = .trailing
         config.imagePadding = 4
         config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 10)
-        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 8)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 12)
         config.baseForegroundColor = .r4(\.muted)
         configuration = config
         showsMenuAsPrimaryAction = true
-        layer.borderWidth = 1 / UIScreen.main.scale
+        layer.cornerCurve = .continuous
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        heightAnchor.constraint(equalToConstant: GlassMetrics.composerButton).isActive = true
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chip: ComposerModeChip, _) in
             chip.recolor()
@@ -58,7 +60,7 @@ final class ComposerModeChip: UIButton {
     }
 
     private func recolor() {
-        layer.cornerRadius = R4Theme.radii.chip
-        layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
+        layer.cornerRadius = GlassMetrics.composerButton / 2
+        backgroundColor = ComposerPill.fill
     }
 }
