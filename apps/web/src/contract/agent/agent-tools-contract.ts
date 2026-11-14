@@ -1,12 +1,13 @@
 import { readExact, readNullableUuid, readOptionalFlag, readUuid } from "../contract-reader.ts";
 
-export type ProjectAgentTools = { enabled: boolean; show: boolean };
+export type ProjectAgentTools = { enabled: boolean; show: boolean; own_mcp: boolean };
 
 export type ProjectAgentToolsReply = {
   environment_id: string;
   project_id: string;
   enabled: boolean;
   show: boolean;
+  own_mcp: boolean;
 };
 
 const MCP_OUTCOMES = ["ok", "refused", "failed"] as const;
@@ -22,9 +23,13 @@ export type McpToolCall = {
 };
 
 export function readProjectAgentTools(value: unknown): ProjectAgentTools {
-  const body = readExact(value, "project_agent_tools", ["enabled"], ["show"]);
+  const body = readExact(value, "project_agent_tools", ["enabled"], ["show", "own_mcp"]);
 
-  return { enabled: body.bool("enabled"), show: readOptionalFlag(body, "show") };
+  return {
+    enabled: body.bool("enabled"),
+    show: readOptionalFlag(body, "show"),
+    own_mcp: readOptionalFlag(body, "own_mcp"),
+  };
 }
 
 export function readProjectAgentToolsReply(value: unknown): ProjectAgentToolsReply {
@@ -32,7 +37,7 @@ export function readProjectAgentToolsReply(value: unknown): ProjectAgentToolsRep
     value,
     "project_agent_tools_reply",
     ["environment_id", "project_id", "enabled"],
-    ["show"],
+    ["show", "own_mcp"],
   );
 
   return {
@@ -40,6 +45,7 @@ export function readProjectAgentToolsReply(value: unknown): ProjectAgentToolsRep
     project_id: readUuid(reply, "project_id"),
     enabled: reply.bool("enabled"),
     show: readOptionalFlag(reply, "show"),
+    own_mcp: readOptionalFlag(reply, "own_mcp"),
   };
 }
 
