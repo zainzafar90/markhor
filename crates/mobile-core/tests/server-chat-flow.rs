@@ -53,8 +53,10 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
         _ => None,
     });
 
-    assert_eq!(group, Some(("Ran 1 command, read 1 file".to_owned(), 2)));
-    assert!(rows.iter().any(|row| matches!(&row.body, RowBody::Reasoning { summary, .. } if summary == "Checking the files")));
+    /* the finished turn folds its thought into the group */
+    assert_eq!(group, Some(("Ran 1 command, read 1 file".to_owned(), 3)));
+    assert!(rows.iter().any(|row| matches!(&row.body, RowBody::ToolGroup { tools, .. }
+        if tools.iter().any(|line| line.name == "Thinking" && line.summary == "Checking the files"))));
     assert!(rows.iter().any(|row| matches!(&row.body, RowBody::Assistant { blocks, .. } if blocks.iter().any(|b| matches!(b, RichBlock::List { .. })))));
     assert!(chat.row(format!("cmd:{}", receipt.command_id)).is_some());
     assert_eq!(chat.rows_since(0).keys, chat.row_keys());
@@ -65,7 +67,10 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     .await;
 
     let tool = rows.iter().find_map(|row| match &row.body {
-        RowBody::ToolGroup { tools, .. } => tools.first().map(|each| each.key.clone()),
+        RowBody::ToolGroup { tools, .. } => tools
+            .iter()
+            .find(|each| each.name != "Thinking")
+            .map(|each| each.key.clone()),
         _ => None,
     });
 
