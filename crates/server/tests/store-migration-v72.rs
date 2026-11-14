@@ -21,7 +21,7 @@ fn columns(conn: &Connection) -> Vec<String> {
 }
 
 #[test]
-fn a_v71_database_gains_the_show_switch_off_and_keeps_the_tools_switch() {
+fn a_v71_database_gains_the_show_switch_and_keeps_the_tools_switch() {
     let dir = tempfile::tempdir().unwrap();
 
     TestServer::start(dir.path(), FakeAdapter::new(Barriers::new())).stop();
@@ -54,7 +54,7 @@ fn a_v71_database_gains_the_show_switch_off_and_keeps_the_tools_switch() {
         .unwrap();
 
     assert_eq!(version, SCHEMA_VERSION);
-    assert_eq!(kept, (true, false));
+    assert_eq!(kept, (true, true));
 }
 
 #[test]

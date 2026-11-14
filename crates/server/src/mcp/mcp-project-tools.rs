@@ -16,6 +16,12 @@ pub struct ProjectTools {
 }
 
 impl ProjectTools {
+    /* a project with no saved row */
+    pub const DEFAULT: Self = Self {
+        chat: false,
+        show: true,
+    };
+    #[cfg(test)]
     pub const NONE: Self = Self {
         chat: false,
         show: false,
@@ -58,7 +64,7 @@ pub fn read_project_tools(conn: &Connection, project: ProjectId) -> Result<Proje
         .optional()?;
 
     Ok(
-        found.map_or(ProjectTools::NONE, |(chat, show)| ProjectTools {
+        found.map_or(ProjectTools::DEFAULT, |(chat, show)| ProjectTools {
             chat,
             show,
         }),

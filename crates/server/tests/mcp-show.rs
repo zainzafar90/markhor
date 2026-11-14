@@ -88,11 +88,25 @@ async fn with_both_on_all_twelve_tools_are_listed() {
 #[tokio::test]
 async fn with_both_off_a_turn_gets_no_agent_server() {
     let world = McpWorld::start().await;
+
+    world
+        .post_switches(json!({ "enabled": false, "show": false }))
+        .await;
+
     let (chat, _) = new_chat(&world.client, world.project, "in_folder").await;
 
     send_new(&world.client, chat, "[fake:hang] none").await;
 
     assert!(world.started(chat).await.spawn.mcp.is_none());
+    world.server.stop();
+}
+
+#[tokio::test]
+async fn a_new_project_gets_the_show_tools_and_not_the_chat_tools() {
+    let world = McpWorld::start().await;
+    let caller = world.caller("[fake:hang] default").await;
+
+    assert_eq!(listed(&caller).await, SHOW_TOOLS);
     world.server.stop();
 }
 

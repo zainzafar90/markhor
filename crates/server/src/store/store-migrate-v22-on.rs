@@ -41,7 +41,9 @@ use crate::store::schema_session_grant::add_session_grant;
 use crate::store::schema_session_owners::{SESSION_OWNERS_DDL, V_SESSION_OWNERS};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
-use crate::store::schema_show_enabled::{V_SHOW_ENABLED, add_show_enabled};
+use crate::store::schema_show_enabled::{
+    V_SHOW_DEFAULT_ON, V_SHOW_ENABLED, add_show_enabled, turn_show_default_on,
+};
 use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_tool_facts::add_tool_facts;
@@ -143,4 +145,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_CLONE_URL, |conn, _| add_clone_url(conn)),
     (V_SHOW_ENABLED, |conn, _| add_show_enabled(conn)),
     (V_BACKGROUND_TASKS, |conn, _| add_background_tasks(conn)),
+    (V_SHOW_DEFAULT_ON, |conn, _| turn_show_default_on(conn)),
 ];
