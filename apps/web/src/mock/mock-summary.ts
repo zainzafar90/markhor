@@ -72,7 +72,8 @@ function summaryOf(
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,
     archived: conversation.archivedAt !== null,
-    output_seq: outputs.get(conversation.id) ?? 0,
+    output_seq:
+      outputs.get(conversation.id) ?? (SEEDED_OUTPUT.get(journal)?.has(conversation.id) ? 1 : 0),
     marks: mockMarks(journal, conversation.id),
     ...(conversation.startedBy === undefined ? {} : { started_by: conversation.startedBy }),
     ...(conversation.pendingSwitch === undefined
@@ -81,6 +82,16 @@ function summaryOf(
     ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
     ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
   };
+}
+
+/* seeded chats carry no events; these still count a reply */
+const SEEDED_OUTPUT = new WeakMap<MockJournal, Set<string>>();
+
+export function countSeededOutput(journal: MockJournal, conversationId: string): void {
+  const known = SEEDED_OUTPUT.get(journal) ?? new Set<string>();
+
+  known.add(conversationId);
+  SEEDED_OUTPUT.set(journal, known);
 }
 
 export function summarize(journal: MockJournal, archived = false): ConversationSummary[] {
