@@ -7,11 +7,11 @@ final class ChatGalleryPage: UIViewController, UIScrollViewDelegate {
 
     private let item: GalleryItem
     private let loader: ChatGalleryLoader
-    private let scroll = UIScrollView()
-    private let picture = UIImageView()
+    let scroll = UIScrollView()
+    let picture = UIImageView()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let problem = UILabel()
-    private var full: ChatGalleryPicture?
+    var full: ChatGalleryPicture?
     private var loading: Task<Void, Never>?
     private var laidOutFor: CGSize = .zero
 
@@ -44,11 +44,11 @@ final class ChatGalleryPage: UIViewController, UIScrollViewDelegate {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        guard laidOutFor != scroll.bounds.size else {
+        guard laidOutFor != fitBox else {
             return
         }
 
-        laidOutFor = scroll.bounds.size
+        laidOutFor = fitBox
         layoutPicture()
     }
 
@@ -129,50 +129,13 @@ final class ChatGalleryPage: UIViewController, UIScrollViewDelegate {
             return
         }
 
-        let box = scroll.bounds.size
-        let size = picture.image.map { ChatGalleryFit.fitted($0.size, in: box) } ?? .zero
+        let size = picture.image.map { ChatGalleryFit.fitted($0.size, in: fitBox) } ?? .zero
 
         picture.frame = CGRect(origin: .zero, size: size)
         scroll.contentSize = size
         scroll.maximumZoomScale = max(ChatGalleryFit.maxZoom, actualWidthZoom)
         centre()
-    }
-
-    private var actualWidthZoom: CGFloat {
-        ChatGalleryFit.actualWidthZoom(fitted: picture.frame.size, in: scroll.bounds.size)
-    }
-
-    private var isLong: Bool {
-        let scale = UIScreen.main.scale
-        let points = full.map { CGSize(width: $0.natural.width / scale, height: $0.natural.height / scale) }
-
-        return points.map { ChatGalleryFit.isLong(natural: $0, in: scroll.bounds.size) } ?? false
-    }
-
-    private func centre() {
-        let box = scroll.bounds.size
-        let x = max(0, (box.width - scroll.contentSize.width) / 2)
-        let y = max(0, (box.height - scroll.contentSize.height) / 2)
-
-        scroll.contentInset = UIEdgeInsets(top: y, left: x, bottom: y, right: x)
-    }
-
-    @objc private func toggleZoom(_ tap: UITapGestureRecognizer) {
-        guard picture.image != nil else {
-            return
-        }
-
-        let target = ChatGalleryFit.nextZoom(current: scroll.zoomScale, long: isLong, actualWidth: actualWidthZoom)
-        let animated = !UIAccessibility.isReduceMotionEnabled
-
-        guard target > 1 else {
-            return scroll.setZoomScale(1, animated: animated)
-        }
-
-        scroll.zoom(
-            to: ChatGalleryFit.zoomRect(scale: target, centre: tap.location(in: picture), box: scroll.bounds.size, content: picture.bounds.size),
-            animated: animated
-        )
+        scroll.contentOffset = CGPoint(x: -scroll.contentInset.left, y: -scroll.contentInset.top)
     }
 
     private func buildScroll() {
