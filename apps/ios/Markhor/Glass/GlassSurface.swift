@@ -44,12 +44,13 @@ final class GlassSurface: UIView {
     }
 
     @objc private func restyle() {
-        let blurred = GlassMetrics.usesBlur(reduceTransparency: UIAccessibility.isReduceTransparencyEnabled)
+        let blurred = GlassMetrics.usesBlur(reduceTransparency: GlassMetrics.reducesTransparency)
         let alpha = GlassMetrics.lineAlpha(highContrast: traitCollection.accessibilityContrast == .high)
 
         blur.effect = blurred ? UIBlurEffect(style: .systemThinMaterial) : nil
         blur.backgroundColor = blurred ? nil : .r4(\.raised)
-        content.backgroundColor = blurred ? UIColor.r4(\.raised).withAlphaComponent(GlassMetrics.tintAlpha) : .clear
+        let tint = UIColor.r4(traitCollection.userInterfaceStyle == .light ? \.card : \.raised)
+        content.backgroundColor = blurred ? tint.withAlphaComponent(GlassMetrics.tintAlpha) : .clear
         layer.borderColor = UIColor.r4(\.line).withAlphaComponent(alpha).resolvedColor(with: traitCollection).cgColor
     }
 }

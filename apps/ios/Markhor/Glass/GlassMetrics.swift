@@ -13,7 +13,7 @@ enum GlassMetrics {
     static let titleMin: CGFloat = 120
     static let titleMax: CGFloat = 360
     static let hairlineAlpha: CGFloat = 0.55
-    static let tintAlpha: CGFloat = 0.4
+    static let tintAlpha: CGFloat = 0.7
 
     /* grows with Dynamic Type, capped */
     static func pieceHeight(for category: UIContentSizeCategory) -> CGFloat {
@@ -35,6 +35,11 @@ enum GlassMetrics {
         }
 
         return min(available, titleMax)
+    }
+
+    /* the flag lets screenshots show the fallback */
+    static var reducesTransparency: Bool {
+        UIAccessibility.isReduceTransparencyEnabled || LaunchOptions.current.solidChrome
     }
 
     static func usesBlur(reduceTransparency: Bool) -> Bool {

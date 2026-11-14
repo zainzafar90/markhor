@@ -19,7 +19,7 @@ final class GlassScrim: UIVisualEffectView {
     }
 
     @objc private func restyle() {
-        let blurred = GlassMetrics.usesBlur(reduceTransparency: UIAccessibility.isReduceTransparencyEnabled)
+        let blurred = GlassMetrics.usesBlur(reduceTransparency: GlassMetrics.reducesTransparency)
 
         effect = blurred ? UIBlurEffect(style: .systemThinMaterial) : nil
         backgroundColor = blurred ? nil : .r4(\.ground)

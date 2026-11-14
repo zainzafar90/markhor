@@ -21,6 +21,6 @@ final class ComposerRoundButton: UIButton {
 
 enum ComposerPill {
     static var fill: UIColor {
-        UIColor.r4(\.raised).withAlphaComponent(0.7)
+        GlassMetrics.reducesTransparency ? .r4(\.ground) : UIColor.r4(\.raised).withAlphaComponent(0.7)
     }
 }

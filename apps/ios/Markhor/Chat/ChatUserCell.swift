@@ -17,6 +17,7 @@ final class ChatUserCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         bubble.layer.cornerCurve = .continuous
+        bubble.layer.borderWidth = 1 / UIScreen.main.scale
         text.numberOfLines = 0
         text.font = R4Font.ui(ChatRichStyle.body.size, .regular)
         chips.axis = .vertical
@@ -177,6 +178,7 @@ final class ChatUserCell: UICollectionViewCell {
     private func applyTheme() {
         bubble.layer.cornerRadius = 21
         bubble.backgroundColor = .r4(\.raised)
+        bubble.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         text.textColor = .r4(\.text)
     }
 }

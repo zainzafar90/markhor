@@ -28,6 +28,7 @@ enum ChatScreenFixtures {
         case "chat-gallery-tall": await gallery(chat, path: "shots/long-tall.png", name: "long-tall.png")
         case "chat-gallery-one": await gallery(chat, path: "shots/settings.png", name: "settings.png")
         case "chat-focus": chat.composer.field.becomeFirstResponder()
+        case "chat-menu": openMenu(chat)
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
         case "chat-staged": staged(chat)
         case "chat-quick": await quick(chat)
@@ -38,6 +39,12 @@ enum ChatScreenFixtures {
         case "chat-thinking": ChatStepFixtures.focus(chat, key: "t-think1", open: false)
         case "chat-thinking-open": ChatStepFixtures.focus(chat, key: "t-think1", open: true)
         default: await grid(chat, name: parts[0])
+        }
+    }
+
+    private static func openMenu(_ chat: ChatViewController) {
+        if #available(iOS 17.4, *) {
+            chat.header.more.performPrimaryAction()
         }
     }
 
