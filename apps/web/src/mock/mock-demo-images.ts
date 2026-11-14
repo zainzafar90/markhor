@@ -9,3 +9,6 @@ export function heroPng(): Blob {
 
   return new Blob([bytes], { type: "image/png" });
 }
+
+/* drawn at seed time; keyed by file path */
+export const demoImages = new Map<string, Blob>();
