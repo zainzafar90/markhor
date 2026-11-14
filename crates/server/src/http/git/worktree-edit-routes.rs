@@ -33,6 +33,16 @@ fn chat_id(app: &App, text: &str) -> Result<ConversationId, ApiError> {
     Ok(ConversationId(parse_id(app.environment_id(), text)?))
 }
 
+/* a parked agent still holds the old folder */
+async fn release_for_move(app: &App, id: ConversationId) -> Result<(), ApiError> {
+    app.warm
+        .refuse_busy_move(id)
+        .map_err(|error| ApiError::from_op(app.environment_id(), error))?;
+    app.warm.release(id, None).await;
+
+    Ok(())
+}
+
 pub async fn post_rename_branch(
     State(app): State<Arc<App>>,
     Extension(asker): Extension<DeviceOwner>,
@@ -137,8 +147,7 @@ pub async fn post_move_to_local(
 
     let id = chat_id(&app, &id)?;
 
-    /* a parked agent still holds the old folder */
-    app.warm.release(id, None).await;
+    release_for_move(&app, id).await?;
 
     move_reply(
         &app,
@@ -156,8 +165,7 @@ pub async fn post_move_to_worktree(
 
     let id = chat_id(&app, &id)?;
 
-    /* a parked agent still holds the old folder */
-    app.warm.release(id, None).await;
+    release_for_move(&app, id).await?;
 
     move_reply(
         &app,

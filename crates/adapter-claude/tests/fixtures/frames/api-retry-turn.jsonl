@@ -1,0 +1,7 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":[],"model":"claude-haiku-4-5-20251001"}
+#sleep 1
+{"type":"system","subtype":"api_retry","attempt":1,"max_retries":10,"retry_delay_ms":500,"error_status":529,"error":"overloaded","session_id":"{{session}}"}
+#sleep 1
+{"type":"system","subtype":"api_retry","attempt":2,"max_retries":10,"retry_delay_ms":1000,"error_status":529,"error":"overloaded","session_id":"{{session}}"}
+#sleep 1
+{"type":"result","subtype":"success","is_error":false,"num_turns":1,"session_id":"{{session}}","usage":{"input_tokens":3,"output_tokens":1}}

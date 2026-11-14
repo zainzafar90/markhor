@@ -9,16 +9,21 @@ use crate::wire::{Frame, parse_frame};
 impl Driver {
     pub(super) async fn on_line(&mut self, line: &str) -> Option<Outcome> {
         self.facts.saw_stdout = true;
-        self.last_output = Instant::now();
 
         let frame = match parse_frame(line) {
             Ok(frame) => frame,
             Err(error) => {
+                self.last_output = Instant::now();
                 tracing::debug!(kind = ?error.classify(), "ignored unparsable claude stdout line");
 
                 return None;
             }
         };
+
+        /* retries are waiting, not output */
+        if !matches!(&frame, Frame::System(system) if system.is_api_retry()) {
+            self.last_output = Instant::now();
+        }
 
         track(&mut self.carry, &frame);
 

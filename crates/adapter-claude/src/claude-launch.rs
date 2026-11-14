@@ -14,6 +14,7 @@ use crate::group::ProcessGroup;
 use crate::held_child::HeldChild;
 use crate::lease::spawn_leased;
 use crate::mcp_config::McpConfigFile;
+use crate::mcp_connect_env::block_mcp_connect;
 use crate::model_arg::model_arg;
 use crate::option_settings::option_settings;
 use crate::permission_args::permission_args;
@@ -154,6 +155,7 @@ pub fn turn_command(
     }
 
     apply_spawn(&mut command, &request.spawn, mcp_config);
+    block_mcp_connect(&mut command, request);
 
     command
 }

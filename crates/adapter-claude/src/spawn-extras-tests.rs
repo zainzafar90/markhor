@@ -13,7 +13,7 @@ use super::*;
 use crate::launch::turn_command;
 use crate::reference::ReferenceGuard;
 
-fn request(spawn: TurnSpawn) -> TurnRequest {
+pub(crate) fn request(spawn: TurnSpawn) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         conversation_id: ConversationId::new_v7(),
@@ -37,9 +37,9 @@ fn request(spawn: TurnSpawn) -> TurnRequest {
     }
 }
 
-type Shape = (Vec<OsString>, Vec<(OsString, Option<OsString>)>);
+pub(crate) type Shape = (Vec<OsString>, Vec<(OsString, Option<OsString>)>);
 
-fn shape(request: &TurnRequest, config: Option<&McpConfigFile>) -> Shape {
+pub(crate) fn shape(request: &TurnRequest, config: Option<&McpConfigFile>) -> Shape {
     let guard = ReferenceGuard::default();
     let command = turn_command(Path::new("claude"), request, &guard, None, config);
     let std = command.as_std();
@@ -52,7 +52,7 @@ fn shape(request: &TurnRequest, config: Option<&McpConfigFile>) -> Shape {
     (args, envs)
 }
 
-fn attach() -> McpAttach {
+pub(crate) fn attach() -> McpAttach {
     McpAttach {
         url: "http://127.0.0.1:4455/mcp".to_owned(),
         token: McpToken::new("zmcp_secret-token".to_owned()),

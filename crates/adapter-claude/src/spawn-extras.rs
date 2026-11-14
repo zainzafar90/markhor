@@ -24,4 +24,4 @@ pub fn apply_spawn(command: &mut Command, spawn: &TurnSpawn, config: Option<&Mcp
 
 #[cfg(test)]
 #[path = "spawn-extras-tests.rs"]
-mod tests;
+pub(crate) mod tests;

@@ -45,3 +45,25 @@ async fn a_missing_asset_is_404_not_the_app_shell() {
             .contains("<title>markhor</title>")
     );
 }
+
+#[tokio::test]
+async fn the_app_shell_cannot_be_framed() {
+    let dir = tempfile::tempdir().unwrap();
+    let web = tempfile::tempdir().unwrap();
+
+    std::fs::write(web.path().join("index.html"), "<title>markhor</title>").unwrap();
+
+    let server = TestServer::start_with(
+        dir.path(),
+        FakeAdapter::new(Barriers::new()),
+        vec![],
+        Some(web.path()),
+    );
+    let shell = server.anonymous().get("/").await;
+
+    assert_eq!(shell.header("x-frame-options"), Some("DENY"));
+    assert_eq!(
+        shell.header("content-security-policy"),
+        Some("frame-ancestors 'none'")
+    );
+}
