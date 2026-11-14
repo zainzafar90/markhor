@@ -7,7 +7,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
 import { ModeChip } from "../controls/mode-chip.tsx";
-import { PlanButton } from "../controls/plan-button.tsx";
+import { PlanChip } from "../controls/plan-chip.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
 import type { ComposerHandoff } from "../handoff/use-composer-handoff.ts";
@@ -70,6 +70,8 @@ export function ComposerBar(props: {
         }
       : null;
 
+  const planSupported = harness !== null && AGENT_SUPPORT[harness].plan;
+
   const controls =
     harness !== null && agentRail !== null ? (
       <ComposerControls
@@ -98,11 +100,12 @@ export function ComposerBar(props: {
         harness === null ? null : (
           <>
             <ModeChip harness={harness} mode={props.controls.mode} />
-            {AGENT_SUPPORT[harness].plan && <PlanButton plan={props.controls.plan} />}
+            {planSupported && <PlanChip plan={props.controls.plan} />}
           </>
         )
       }
       model={controls}
+      plan={planSupported ? props.controls.plan : null}
       steerMode={canSteer ? props.submit.setting : null}
       draft={props.draft}
       stash={stash}

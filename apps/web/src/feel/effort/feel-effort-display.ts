@@ -7,7 +7,7 @@ export type EffortDisplay = (typeof EFFORT_DISPLAYS)[number];
 export const effortDisplaySetting = createEnumSetting(
   "markhor.effort-display",
   EFFORT_DISPLAYS,
-  "gauge",
+  "label",
 );
 
 /* bars lit, of five */

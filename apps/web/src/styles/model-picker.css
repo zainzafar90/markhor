@@ -113,8 +113,23 @@ path.effort-gauge-lit {
     padding: 0 4px;
   }
 
-  .effort-gauge {
+  .effort-gauge,
+  .model-picker-trigger > svg:last-child {
     display: none;
+  }
+
+  .composer .composer-bar-desk .model-picker-trigger {
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  /* the name gives way to the word */
+  .model-picker-name {
+    flex: 0 1 auto;
+  }
+
+  .effort-label {
+    flex: none;
   }
 }
 

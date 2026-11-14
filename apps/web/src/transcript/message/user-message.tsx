@@ -116,6 +116,14 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
         block={block}
         shown={newest || reveal.open}
         revealed={reveal.open}
+        status={
+          label || steer ? (
+            <span className="message-row-status">
+              {steer && <span className="steer-marker">Steer</span>}
+              {label && <StatusChip tone={block.status} label={label} />}
+            </span>
+          ) : null
+        }
       >
         <ResendButtons
           store={store}
@@ -128,12 +136,6 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           }}
         />
       </MessageActionRow>
-      {(label || steer) && (
-        <div className="message-meta">
-          {steer && <span className="steer-marker">Steer</span>}
-          {label && <StatusChip tone={block.status} label={label} />}
-        </div>
-      )}
       {block.recovery && block.command_id && (
         <Suspense fallback={null}>
           <RecoveryNote

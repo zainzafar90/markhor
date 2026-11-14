@@ -8,6 +8,8 @@ import { withMenuIcons } from "../art/menu-icons.tsx";
 import { Menu } from "../ui/menu.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { DotsIcon } from "../art/icon.tsx";
+import { planToggle } from "../controls/plan-toggle.ts";
+import type { ChatSetting } from "../models/use-chat-setting.ts";
 import { composerMoreItems } from "./composer-more-items.ts";
 import { StashMenu } from "./stash/stash-menu.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
@@ -20,6 +22,7 @@ export function ComposerMore(props: {
   draft: ComposerText;
   stash: ComposerStash;
   steerMode: SteerMode | null;
+  plan: ChatSetting | null;
   recall: (() => void) | null;
   onFiles(files: File[]): void;
   onNotice(message: string): void;
@@ -37,6 +40,7 @@ export function ComposerMore(props: {
     envLabel: props.envLabel,
     recall: props.recall,
     steerMode: props.steerMode,
+    plan: props.plan === null ? null : planToggle(props.plan),
     flip,
     capture,
     imagesAsFiles: { on: asFiles, set: setAsFiles },

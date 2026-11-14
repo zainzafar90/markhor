@@ -159,6 +159,10 @@
     flex-wrap: nowrap;
   }
 
+  .composer .composer-bar-desk {
+    gap: 0;
+  }
+
   .composer-bar-desk > .button {
     height: var(--tap-height);
   }

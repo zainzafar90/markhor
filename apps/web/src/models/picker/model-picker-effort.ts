@@ -14,6 +14,17 @@ export function effortOnTrigger(current: string): string | null {
   return current === DEFAULT_EFFORT ? null : effortName(current);
 }
 
+/* Default is named only when levels exist */
+export function effortWord(current: string, levels: readonly string[] | null): string | null {
+  const set = effortOnTrigger(current);
+
+  if (set !== null) {
+    return set;
+  }
+
+  return levels === null ? null : effortName(DEFAULT_EFFORT);
+}
+
 const RANKS = ["minimal", "low", "medium", "high", "xhigh", "max"];
 const GAUGE_TOP = 5;
 

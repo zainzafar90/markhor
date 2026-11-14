@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { effortLevel, effortLevels, effortOnTrigger, stopAt } from "./model-picker-effort.ts";
+import {
+  effortLevel,
+  effortLevels,
+  effortOnTrigger,
+  effortWord,
+  stopAt,
+} from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { pickerNotes } from "./model-picker-notes.ts";
 
@@ -26,6 +32,15 @@ test("the trigger names a set level and stays quiet for default", () => {
   assert.equal(effortOnTrigger("xhigh"), "Extra High");
   assert.equal(effortOnTrigger("default"), null);
   assert.equal(effortName("medium"), "Medium");
+});
+
+test("the trigger word: a level, Default when pickable, else none", () => {
+  const levels = ["default", "low", "high"];
+
+  assert.equal(effortWord("high", levels), "High");
+  assert.equal(effortWord("default", levels), "Default");
+  assert.equal(effortWord("default", null), null);
+  assert.equal(effortWord("medium", null), "Medium");
 });
 
 test("notes: loading shows none, a failure offers retry, favourites do not", () => {

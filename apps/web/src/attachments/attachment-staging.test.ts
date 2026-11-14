@@ -245,3 +245,14 @@ test("adopt reports a draft that storage refused", () => {
 
   assert.equal(staging.adopt(CONVERSATION, [keptRef]).kind, "failed");
 });
+
+test("a revived session stages files again after a dispose", async () => {
+  const { staging } = setup();
+
+  staging.dispose();
+  staging.revive();
+  staging.add(CONVERSATION, [text("again.txt")]);
+  await flush();
+
+  assert.equal(staging.tiles(CONVERSATION)[0]?.state.kind, "ready");
+});

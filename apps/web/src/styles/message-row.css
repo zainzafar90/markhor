@@ -2,6 +2,7 @@
 .message-row {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: var(--space-1);
   min-height: var(--control-height-sm);
@@ -9,35 +10,32 @@
   font-size: var(--text-xs);
 }
 
-/* at rest only time shows; actions await hover/focus/tap */
-.message-row > :not([data-bookmarked]) {
+/* only the actions fade; agent and time stay */
+.message-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   opacity: 0;
   transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
-.message-row[data-shown] > .message-row-time,
-.message-row[data-shown] > .message-row-agent,
-.message-row[data-revealed] > *,
-.message-row[data-menu-open] > *,
-.user-message:focus-within .message-row > * {
+.message-row-actions[data-visible],
+.message-row-actions > [data-bookmarked],
+.message-row-actions .message-error {
   opacity: 1;
 }
 
-@media (hover: hover) {
-  .user-message:hover .message-row > * {
-    opacity: 1;
-  }
+.message-row-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-/* flush with bubble; actions open to its left */
 .message-row-time {
-  order: 1;
-  margin-right: var(--space-1);
   white-space: nowrap;
 }
 
 .message-row-agent {
-  order: 1;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -107,7 +105,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .message-row > :not([data-bookmarked]) {
+  .message-row-actions {
     transition: none;
   }
 }

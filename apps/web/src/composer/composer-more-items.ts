@@ -1,6 +1,7 @@
 import type { WindowCapture } from "../attachments/use-window-capture.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { steerModeItems } from "../steer/steer-mode-items.ts";
+import type { PlanToggle } from "../controls/plan-toggle.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 
 type MoreItemInput = {
@@ -8,6 +9,8 @@ type MoreItemInput = {
   recall: (() => void) | null;
   envLabel: string;
   steerMode: SteerMode | null;
+  /* null: this agent has no plan mode */
+  plan: PlanToggle | null;
   /* the flip shortcut's key names, null when unbound */
   flip: string | null;
   capture: WindowCapture;
@@ -21,6 +24,17 @@ export function composerMoreItems(input: MoreItemInput): MenuItem[] {
 
   if (input.steerMode) {
     items.push(...steerModeItems(input.steerMode, input.flip, " while running"));
+  }
+
+  if (input.plan) {
+    items.push({
+      id: "plan-mode",
+      label: "Plan mode",
+      checked: input.plan.on,
+      checkbox: true,
+      disabled: input.plan.busy,
+      run: input.plan.toggle,
+    });
   }
 
   items.push({ id: "stash", label: "Stashed drafts…", run: input.openStash });

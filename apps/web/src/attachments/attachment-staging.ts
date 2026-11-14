@@ -185,6 +185,9 @@ export function createAttachmentStaging(options: StagingOptions) {
       return taken;
     },
     wait: (ids: readonly string[]): Promise<UploadWait> => checkUploads(deps, entries, ids),
+    revive(): void {
+      life.revive();
+    },
     /* uploads stop; the saved draft stays */
     dispose(): void {
       life.end();

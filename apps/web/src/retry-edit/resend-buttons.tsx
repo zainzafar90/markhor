@@ -105,7 +105,6 @@ export function ResendButtons(props: {
         }}
       >
         <KindIcon kind={kind} />
-        {LABEL[kind]}
       </button>
     );
   }

@@ -12,6 +12,7 @@ import {
   PanelIcon,
   SearchIcon,
 } from "./icon.tsx";
+import { PlanIcon } from "./kind-icons.tsx";
 
 const SIZE = 16;
 
@@ -89,6 +90,7 @@ const BY_ID: Record<string, ReactElement> = {
   "new-worktree-chat": <BranchIcon size={SIZE} />,
   "steer-mode:queue": glyph("M4 6h16M4 12h16M4 18h10"),
   "steer-mode:steer": glyph("M5 12h14M13 6l6 6-6 6"),
+  "plan-mode": <PlanIcon size={SIZE} />,
   stash: glyph("M5 4h14v16H5zM9 9h6M9 13h6"),
   recall: glyph("M4 12a8 8 0 1 0 3-6.2M4 4v5h5"),
   screenshot: glyph("M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M9 9h6v6H9z"),
