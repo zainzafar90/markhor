@@ -10,9 +10,9 @@ import { SubagentMark } from "../subagent/subagent-mark.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
 import type { BackgroundTag } from "./background-tag.ts";
-import { imagePathOf } from "./step-image.ts";
+import { stepImagesOf } from "../step-image/step-image.ts";
 import { StepRow } from "../step/step-row.tsx";
-import { StepThumbs } from "./step-thumbs.tsx";
+import { StepThumbs } from "../step-image/step-thumbs.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
 import { rowKind, rowLabelOf } from "./tool-row-label.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
@@ -54,11 +54,11 @@ export function ToolBlock(props: {
   const [open, toggleOpen] = useToolFindExpansion(stepped);
   const failed = block.is_error === true;
   const subagent = toolFactsOf(block).subagent;
-  const image = imagePathOf(block);
+  const images = stepImagesOf(block);
 
   return (
     <div className="tool" data-failed={failed || undefined}>
-      <div className="step-line" data-thumbs={image === null ? undefined : ""}>
+      <div className="step-line" data-thumbs={images.length === 0 ? undefined : ""}>
         <StepRow
           icon={
             rowKind(block) === "agent" ? (
@@ -75,7 +75,7 @@ export function ToolBlock(props: {
           <RowText block={block} live={live} tag={props.tag ?? null} />
           {live && <ToolElapsed rowKey={block.block_id} />}
         </StepRow>
-        {image !== null && <StepThumbs paths={[image]} />}
+        <StepThumbs images={images} />
       </div>
       {subagent !== undefined && (
         <SubagentProgress

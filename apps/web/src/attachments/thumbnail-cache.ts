@@ -59,51 +59,58 @@ export function createThumbnailCache(
   };
 }
 
-const shared = createThumbnailCache();
+export type ThumbnailLoader = {
+  load(key: string, fetchBytes: () => Promise<ApiResult<Blob>>): Promise<ThumbnailState>;
+  cached(key: string): string | null;
+};
 
-const missing = new Set<string>();
+/* one fetch per image, however many rows ask */
+export function createThumbnailLoader(budget = THUMBNAIL_BUDGET_BYTES): ThumbnailLoader {
+  const shared = createThumbnailCache(budget);
+  const missing = new Set<string>();
+  const loading = new Map<string, Promise<ThumbnailState>>();
 
-const loading = new Map<string, Promise<ThumbnailState>>();
+  return {
+    load(key, fetchBytes) {
+      const cached = shared.get(key);
 
-/* one fetch per thumbnail, however many rows ask */
-export function loadThumbnail(
-  key: string,
-  fetchBytes: () => Promise<ApiResult<Blob>>,
-): Promise<ThumbnailState> {
-  const cached = shared.get(key);
-
-  if (cached !== null) {
-    return Promise.resolve({ kind: "ready", url: cached });
-  }
-
-  if (missing.has(key)) {
-    return Promise.resolve({ kind: "missing" });
-  }
-
-  const pending =
-    loading.get(key) ??
-    fetchBytes().then((result): ThumbnailState => {
-      loading.delete(key);
-
-      if (result.kind === "ok") {
-        return { kind: "ready", url: shared.put(key, result.value) };
+      if (cached !== null) {
+        return Promise.resolve({ kind: "ready", url: cached });
       }
 
-      if (result.kind === "rejected" && result.status === 404) {
-        missing.add(key);
-        return { kind: "missing" };
+      if (missing.has(key)) {
+        return Promise.resolve({ kind: "missing" });
       }
 
-      return {
-        kind: "failed",
-        message: result.kind === "unknown" ? result.reason : result.error.message,
-      };
-    });
+      const pending =
+        loading.get(key) ??
+        fetchBytes().then((result): ThumbnailState => {
+          loading.delete(key);
 
-  loading.set(key, pending);
-  return pending;
+          if (result.kind === "ok") {
+            return { kind: "ready", url: shared.put(key, result.value) };
+          }
+
+          if (result.kind === "rejected" && result.status === 404) {
+            missing.add(key);
+            return { kind: "missing" };
+          }
+
+          return {
+            kind: "failed",
+            message: result.kind === "unknown" ? result.reason : result.error.message,
+          };
+        });
+
+      loading.set(key, pending);
+      return pending;
+    },
+    cached: (key) => shared.get(key),
+  };
 }
 
-export function cachedThumbnail(key: string): string | null {
-  return shared.get(key);
-}
+const thumbnails = createThumbnailLoader();
+
+export const loadThumbnail = thumbnails.load;
+
+export const cachedThumbnail = thumbnails.cached;

@@ -45,6 +45,8 @@ export type BlockBody =
       blob_id: string | null;
       /* absent for old rows; read as the default */
       facts?: ToolFacts;
+      /* images the agent saw; absent when none kept */
+      images?: AttachmentRef[];
     }
   | ({ kind: "run_status" } & RunEnded & {
         /* stored blocks only */
@@ -102,10 +104,12 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
     }
     case "tool": {
       const facts = readToolFacts(block);
+      const images = readOptionalRefs(block, "images");
 
       return {
         kind,
         ...(facts !== undefined && { facts }),
+        ...(images.length > 0 && { images }),
         tool_id: block.str("tool_id"),
         name: block.str("name"),
         input_preview: block.str("input_preview"),

@@ -4,7 +4,7 @@ pub const MAX_TOOL_IMAGES: usize = 4;
 pub const MAX_TOOL_IMAGE_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_CHAT_TOOL_IMAGE_BYTES: u64 = 256 * 1024 * 1024;
 
-/* an image a tool result carried; never sniffed here */
+/* unsniffed bytes a tool result carried */
 #[derive(Clone, PartialEq, Eq)]
 pub struct ToolImage {
     pub media_type: String,

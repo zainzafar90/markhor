@@ -19,7 +19,7 @@ pub struct KeptImage {
     pub size: u64,
 }
 
-/* in order: sniffed, at most four, each within the size cap */
+/* in order; sniffed; four at most */
 fn acceptable(images: Vec<ToolImage>) -> Vec<(&'static str, Vec<u8>)> {
     images
         .into_iter()
@@ -55,7 +55,7 @@ fn chat_used(conn: &Connection, chat: ConversationId) -> Result<u64, OpError> {
     to_u64(used)
 }
 
-/* files first, rows with the result; a failed write drops that image */
+/* files first; rows join the result */
 pub async fn keep_files(
     store: &Store,
     dir: &AttachmentDir,
@@ -104,7 +104,7 @@ fn write_all(
     kept
 }
 
-/* the result was not recorded: its files go too */
+/* unrecorded result: remove its files */
 pub async fn discard_files(dir: &AttachmentDir, kept: Vec<KeptImage>) -> Result<(), OpError> {
     let dir = dir.clone();
 
@@ -127,7 +127,7 @@ fn extension(mime: &str) -> &'static str {
     }
 }
 
-/* claimed by the tool block, so nothing sweeps or resends them */
+/* claimed by the block; never swept */
 pub fn insert_rows(
     conn: &Connection,
     chat: ConversationId,

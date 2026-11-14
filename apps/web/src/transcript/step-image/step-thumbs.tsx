@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type ReactElement } from "react";
 
 import { useLocalImage } from "../../markdown/blocks/rich-image-hooks.ts";
+import { stepImageKey, type StepImage } from "./step-image.ts";
+import { KeptThumb } from "./step-thumb-kept.tsx";
 import "../../styles/step-thumbs.css";
 
 const ImageGallery = lazy(() =>
@@ -14,7 +16,7 @@ function nameOf(path: string): string {
 }
 
 /* slot reserved; failed image leaves it empty */
-function StepThumb(props: { path: string }): ReactElement {
+function PathThumb(props: { path: string }): ReactElement {
   const { path } = props;
   const state = useLocalImage(path);
   const [open, setOpen] = useState(false);
@@ -59,16 +61,20 @@ function StepThumb(props: { path: string }): ReactElement {
 }
 
 /* right-aligned; mounts only with its row */
-export function StepThumbs(props: { paths: readonly string[] }): ReactElement | null {
-  if (props.paths.length === 0) {
+export function StepThumbs(props: { images: readonly StepImage[] }): ReactElement | null {
+  if (props.images.length === 0) {
     return null;
   }
 
   return (
     <span className="step-thumbs">
-      {props.paths.map((path) => (
-        <StepThumb key={path} path={path} />
-      ))}
+      {props.images.map((image) =>
+        image.kind === "kept" ? (
+          <KeptThumb key={stepImageKey(image)} image={image.ref} />
+        ) : (
+          <PathThumb key={stepImageKey(image)} path={image.path} />
+        ),
+      )}
     </span>
   );
 }

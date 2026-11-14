@@ -88,3 +88,35 @@ test("step facts of the wrong type are refused", () => {
   assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...CMD, background: "yes" } }, "b"));
   assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...CMD, description: 4 } }, "b"));
 });
+
+const KEPT_IMAGE = {
+  attachment_id: "01920000-0000-7000-8000-0000000a7101",
+  name: "tool-image-1.png",
+  mime: "image/png",
+  kind: "image",
+  size: 10,
+  width: null,
+  height: null,
+  thumbnail: false,
+};
+
+test("a tool block without images reads as having none", () => {
+  const block = readBlock(OLD_BLOCK, "b");
+
+  assert.equal(block.kind === "tool" ? block.images : null, undefined);
+});
+
+test("a tool block carries its kept images", () => {
+  const block = readBlock({ ...OLD_BLOCK, images: [KEPT_IMAGE] }, "b");
+
+  assert.equal(block.kind === "tool" ? block.images?.[0]?.name : null, "tool-image-1.png");
+});
+
+test("a tool result event carries its kept images or none", () => {
+  const data = { tool_id: "t1", is_error: false, output_preview: "", blob_id: null };
+  const plain = readToolEvent("run.tool_result", data, "e");
+  const kept = readToolEvent("run.tool_result", { ...data, images: [KEPT_IMAGE] }, "e");
+
+  assert.equal(plain.type === "run.tool_result" ? plain.data.images : null, undefined);
+  assert.equal(kept.type === "run.tool_result" ? kept.data.images?.length : null, 1);
+});

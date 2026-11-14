@@ -7,8 +7,8 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
 import { StepListIcon } from "../step/step-icon.tsx";
 import { StepRow } from "../step/step-row.tsx";
-import { StepThumbs } from "../tool/step-thumbs.tsx";
-import { useFoldImages } from "../tool/use-step-images.ts";
+import { StepThumbs } from "../step-image/step-thumbs.tsx";
+import { useFoldImages } from "../step-image/use-step-images.ts";
 import type { TurnFold } from "./turn-fold.ts";
 
 /* Worked alone when no clock */
@@ -44,7 +44,7 @@ export function TurnFoldRow(props: {
       >
         {worked}
       </StepRow>
-      {!props.open && <StepThumbs paths={images} />}
+      {!props.open && <StepThumbs images={images} />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ use crate::wire::parse_frame;
 
 const SESSION: &str = "0190f0a0-0000-7000-8000-000000000001";
 
-/* hand-made in the shape the CLI streams for an image Read */
+/* hand-made; real CLI shape */
 fn image_part(data: &str) -> String {
     format!(
         r#"{{"type":"image","source":{{"type":"base64","media_type":"image/png","data":"{data}"}}}}"#

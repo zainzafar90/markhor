@@ -1,3 +1,4 @@
+import { readOptionalRefs, type AttachmentRef } from "../workspace/attachment-contract.ts";
 import { readExact } from "../contract-reader.ts";
 import { readExitCode, readToolFacts, type ToolFacts } from "./tool-facts-contract.ts";
 
@@ -22,6 +23,8 @@ export type ToolEventBody =
         blob_id: string | null;
         /* absent unless the agent reported one */
         exit_code?: number;
+        /* kept images; absent when none */
+        images?: AttachmentRef[];
       };
     };
 
@@ -55,9 +58,10 @@ export function readToolEvent(
     value,
     path,
     ["tool_id", "is_error", "output_preview", "blob_id"],
-    ["exit_code"],
+    ["exit_code", "images"],
   );
   const exit = readExitCode(data);
+  const images = readOptionalRefs(data, "images");
 
   return {
     type,
@@ -67,6 +71,7 @@ export function readToolEvent(
       output_preview: data.str("output_preview"),
       blob_id: data.nullableStr("blob_id"),
       ...(exit !== undefined && { exit_code: exit }),
+      ...(images.length > 0 && { images }),
     },
   };
 }

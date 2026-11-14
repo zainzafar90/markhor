@@ -5,7 +5,7 @@ import type { MockApi } from "./mock-api.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";
 
 /* a gradient screenshot, drawn once in the browser */
-async function drawImage(width: number, height: number): Promise<Blob | null> {
+export async function drawImage(width: number, height: number): Promise<Blob | null> {
   if (typeof OffscreenCanvas === "undefined") {
     return null;
   }
