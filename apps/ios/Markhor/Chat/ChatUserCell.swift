@@ -14,7 +14,7 @@ final class ChatUserCell: UICollectionViewCell {
         super.init(frame: frame)
         bubble.layer.borderWidth = 1 / UIScreen.main.scale
         text.numberOfLines = 0
-        text.font = R4Font.ui(16, .regular)
+        text.font = R4Font.ui(ChatRichStyle.body.size, .regular)
         chips.axis = .vertical
         chips.alignment = .leading
         chips.spacing = 6
@@ -40,7 +40,7 @@ final class ChatUserCell: UICollectionViewCell {
 
         commandId = command
         resolve = actions.resolve
-        text.font = R4Font.ui(16 * ChatTextSize.current.factor, .regular)
+        text.font = R4Font.ui(ChatRichStyle.body.size * ChatTextSize.current.factor, .regular)
         text.text = body
         text.isHidden = body.isEmpty
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }

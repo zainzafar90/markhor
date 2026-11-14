@@ -7,6 +7,7 @@ struct ChatRowActions {
     var resolve: (String, SendResolution) -> Void
     var fork: (String) -> Void
     var toggleReasoning: (String) -> Void
+    var toggleToolGroup: (String) -> Void
     var updating: () -> Bool
     var thumbnail: (String) async -> UIImage?
     var openImage: (AttachmentView) -> Void
