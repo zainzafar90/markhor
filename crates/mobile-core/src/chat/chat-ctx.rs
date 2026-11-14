@@ -30,7 +30,7 @@ pub struct ChatCtx {
     pub draft_gen: AtomicU64,
 }
 
-/* a live run is working; the list may lag */
+/* the list may lag a live run */
 fn header_status(summary: &ConversationSummary, running: bool) -> CardStatus {
     match status_of(summary) {
         CardStatus::NeedsYou => CardStatus::NeedsYou,

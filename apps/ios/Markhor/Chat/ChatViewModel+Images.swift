@@ -63,7 +63,6 @@ extension ChatViewModel {
         Task.detached(priority: .utility) { ChatImageDisk.shared.store(data, key: key) }
     }
 
-    /* images uploaded before thumbnails existed have none */
     private func boundedImage(_ id: String) async -> UIImage? {
         do {
             let file = try await contentFile(id)
@@ -84,7 +83,6 @@ extension ChatViewModel {
         }
     }
 
-    /* the content variant on disk, downloaded once; ids never change */
     private func contentFile(_ id: String) async throws -> (url: URL, temporary: Bool) {
         let key = ChatImageKey(environment: serverId, id: id, variant: .content)
 
@@ -103,7 +101,6 @@ extension ChatViewModel {
         return (temp, true)
     }
 
-    /* an image still going up opens from the phone's own copy */
     private func localThumbnail(_ item: ComposerPickedItem, key: String) async -> UIImage? {
         let image = await Task.detached(priority: .userInitiated) { ChatLocalImage.thumbnail(item) }.value
 
@@ -114,7 +111,6 @@ extension ChatViewModel {
         return image
     }
 
-    /* the only full-size decode; off the main thread */
     func fullImage(_ id: String) async throws -> ChatGalleryPicture {
         if let item = locals.item(id),
            let local = await Task.detached(priority: .userInitiated, operation: { ChatLocalImage.picture(item) }).value {

@@ -1,6 +1,5 @@
 import UIKit
 
-/* decoded bytes bound it; a memory warning empties it */
 @MainActor
 final class ChatThumbnailCache {
     static let costLimit = 64 * 1024 * 1024
@@ -35,14 +34,12 @@ final class ChatThumbnailCache {
         stored = []
     }
 
-    /* keys still held; the gallery lists only these */
     var loadedKeys: [String] {
         stored = stored.filter { images.object(forKey: $0 as NSString) != nil }
 
         return Array(stored)
     }
 
-    /* decoded bytes, not file size */
     static func cost(of image: UIImage) -> Int {
         if let cg = image.cgImage {
             return cg.bytesPerRow * cg.height

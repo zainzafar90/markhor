@@ -95,7 +95,6 @@ impl ChatHandle {
         phase_in(&self.ctx.lock(), &attachment_id)
     }
 
-    /* a send held for its images; true when one was waiting */
     pub fn cancel_waiting_send(&self, command_id: String) -> bool {
         self.ctx.cancel_waiting(&command_id)
     }

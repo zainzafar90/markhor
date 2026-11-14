@@ -1,6 +1,5 @@
 import UIKit
 
-/* quiet upload mark over an image; flat, no shadow */
 final class ChatUploadBadge: UIView {
     private let track = CAShapeLayer()
     private let arc = CAShapeLayer()
@@ -78,7 +77,7 @@ final class ChatUploadBadge: UIView {
 
     private func applyTheme() {
         track.strokeColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
-        arc.strokeColor = UIColor.r4(\.text).resolvedColor(with: traitCollection).cgColor
+        arc.strokeColor = UIColor.r4(\.muted).resolvedColor(with: traitCollection).cgColor
         retry.textColor = .r4(\.text)
         spinner.color = .r4(\.muted)
         show(shown)
@@ -108,7 +107,6 @@ enum ChatUploadBadgeRules {
         return min(1, Float(sent) / Float(total))
     }
 
-    /* ring fits a 28 pt chip and a 96 pt tile */
     static func ringRadius(side: CGFloat) -> CGFloat {
         max(6, min(14, side * 0.2))
     }

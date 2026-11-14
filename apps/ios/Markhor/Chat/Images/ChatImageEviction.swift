@@ -7,7 +7,6 @@ struct ChatImageEntry: Equatable {
 }
 
 enum ChatImageEviction {
-    /* least recently used first, only as many as the cap needs */
     static func victims(_ entries: [ChatImageEntry], cap: Int) -> [ChatImageEntry] {
         var total = entries.reduce(0) { $0 + $1.size }
         var gone: [ChatImageEntry] = []

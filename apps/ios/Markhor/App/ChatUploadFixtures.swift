@@ -1,6 +1,5 @@
 import UIKit
 
-/* demo only: slow- names upload in steps, fail- names fail */
 @MainActor
 enum ChatUploadFixtures {
     static func send(_ chat: ChatViewController, failing: Bool) async {

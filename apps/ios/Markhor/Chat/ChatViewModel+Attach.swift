@@ -5,7 +5,6 @@ extension ChatViewModel {
         items.forEach { start($0, id: newAttachmentId()) }
     }
 
-    /* the tile shows now; the upload runs behind it */
     private func start(_ item: ComposerPickedItem, id: String) {
         let target = current
 
@@ -19,7 +18,6 @@ extension ChatViewModel {
         target.upload(item, id: id)
     }
 
-    /* off the main thread; the same cache key serves the server copy later */
     private func decodeLocal(_ id: String, _ item: ComposerPickedItem) {
         Task { @MainActor [weak self] in
             let image = await Task.detached(priority: .userInitiated) { ChatLocalImage.thumbnail(item) }.value
@@ -52,7 +50,6 @@ extension ChatViewModel {
         }
     }
 
-    /* a file that can never go up needs words; a dropped network does not */
     private func tellUnretryable(_ error: Error) {
         guard case CoreError.Invalid = error else {
             return
@@ -76,7 +73,6 @@ extension ChatViewModel {
         run("remove-attachment") { [core] in try await core.removeAttachment(id) }
     }
 
-    /* a held send the person gave up on */
     func discardWaiting(_ commandId: String) {
         _ = core.cancelWaiting(commandId)
     }

@@ -12,7 +12,6 @@ use crate::chat::chat_upload_phase::{UploadPhase, advanced};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 
-/* an id nobody tracks came from the server */
 pub fn phase_in(state: &ChatState, id: &str) -> UploadPhase {
     state
         .live
@@ -68,7 +67,6 @@ impl ChatCtx {
         self.set_phase(&key, advanced(&now, sent, total));
     }
 
-    /* an error before the upload began still fails the tile */
     pub fn note_failed(
         self: &Arc<Self>,
         id: Option<markhor_contract::ids::AttachmentId>,
@@ -93,7 +91,6 @@ impl ChatCtx {
         result
     }
 
-    /* a send with images still going up shows at once */
     pub fn hold_for_uploads(&self, command: &SubmitCommand) -> bool {
         let mut state = self.lock();
 
@@ -117,7 +114,6 @@ impl ChatCtx {
         true
     }
 
-    /* the last image landing lets the send go */
     pub fn release_ready(self: &Arc<Self>) {
         let ready: Vec<SubmitCommand> = {
             let mut state = self.lock();
@@ -169,7 +165,6 @@ impl ChatCtx {
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 
-    /* the person gave up on a send still waiting */
     pub fn cancel_waiting(&self, command_id: &str) -> bool {
         let mut state = self.lock();
         let before = state.live.awaiting.len();

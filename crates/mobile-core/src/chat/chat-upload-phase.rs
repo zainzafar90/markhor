@@ -1,4 +1,3 @@
-/* where one image is on its way to the server */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum UploadPhase {
     Uploading { sent: u64, total: u64 },
@@ -7,7 +6,6 @@ pub enum UploadPhase {
 }
 
 impl UploadPhase {
-    /* none when the size is unknown: show a spinner */
     pub fn fraction(&self) -> Option<f32> {
         match self {
             Self::Uploading { sent, total } if *total > 0 => {
@@ -23,7 +21,6 @@ impl UploadPhase {
     }
 }
 
-/* a progress report never moves the bar back */
 pub fn advanced(now: &UploadPhase, sent: u64, total: u64) -> UploadPhase {
     match now {
         UploadPhase::Uploading { sent: before, .. } => UploadPhase::Uploading {

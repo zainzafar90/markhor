@@ -33,7 +33,7 @@ final class ChatImageDisk: @unchecked Sendable {
         }
     }
 
-    /* a hit counts as use, so eviction keeps what is read */
+    /* a read counts as use */
     func fileURL(_ key: ChatImageKey) -> URL? {
         let url = location(key)
 
@@ -54,7 +54,6 @@ final class ChatImageDisk: @unchecked Sendable {
         trimLater()
     }
 
-    /* moves a finished download in; the source is gone on success */
     func adopt(_ source: URL, key: ChatImageKey) -> URL? {
         let url = location(key)
 
@@ -91,7 +90,6 @@ final class ChatImageDisk: @unchecked Sendable {
         }
     }
 
-    /* least recently used files go until the total fits the cap */
     func trim() {
         queue.sync { evict() }
     }

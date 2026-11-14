@@ -6,13 +6,12 @@ enum ChatImageVariant: String, CaseIterable {
     case content = "c"
 }
 
-/* environment + attachment id + variant; never a project file */
 struct ChatImageKey: Equatable {
     let environment: String
     let id: String
     let variant: ChatImageVariant
 
-    /* ids come from a server: only plain id characters reach a path */
+    /* ids reach a path: plain characters only */
     init?(environment: String, id: String, variant: ChatImageVariant) {
         guard !environment.isEmpty, Self.isPlain(id) else {
             return nil
