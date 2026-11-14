@@ -8,6 +8,7 @@ use crate::chat::chat_live_send::files_in;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_state::{ChatState, Pending};
 use crate::chat::chat_upload_phase::{UploadPhase, advanced};
+use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 
 /* an id nobody tracks came from the server */
@@ -58,6 +59,31 @@ impl ChatCtx {
             .unwrap_or(UploadPhase::Ready);
 
         self.set_phase(&key, advanced(&now, sent, total));
+    }
+
+    /* an error before the upload began still fails the tile */
+    pub fn note_failed(
+        self: &Arc<Self>,
+        id: Option<markhor_contract::ids::AttachmentId>,
+        result: Result<String, CoreError>,
+    ) -> Result<String, CoreError> {
+        if let (Err(error), Some(id)) = (&result, id) {
+            let key = id.to_string();
+
+            if !matches!(
+                self.lock().live.uploads.get(&key),
+                Some(UploadPhase::Failed { .. })
+            ) {
+                self.set_phase(
+                    &key,
+                    UploadPhase::Failed {
+                        reason: error.class().to_owned(),
+                    },
+                );
+            }
+        }
+
+        result
     }
 
     /* a send with images still going up shows at once */

@@ -6,6 +6,8 @@ use crate::chat::chat_demo_misc::demo_upload;
 use crate::chat::chat_demo_pictures::attachment_picture;
 use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_live_source::Source;
+use crate::chat::chat_upload_phase::UploadPhase;
+use crate::chat::chat_upload_track::phase_in;
 use crate::ffi::ffi_error::CoreError;
 
 /* a 1x1 PNG stands in for demo thumbnails */
@@ -39,18 +41,19 @@ impl ChatHandle {
         attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
+        let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+        let result = self
+            .run(async move {
+                if ctx.session.demo {
+                    return demo_upload(&ctx, bytes.len() as u64, &name, &mime, wanted).await;
+                }
 
-        self.run(async move {
-            let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+                ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail, wanted)
+                    .await
+            })
+            .await;
 
-            if ctx.session.demo {
-                return demo_upload(&ctx, bytes.len() as u64, &name, &mime, wanted).await;
-            }
-
-            ctx.upload_real(Source::Bytes(bytes), &name, &mime, thumbnail, wanted)
-                .await
-        })
-        .await
+        self.ctx.note_failed(wanted, result)
     }
 
     pub async fn upload_attachment_file(
@@ -62,29 +65,34 @@ impl ChatHandle {
         attachment_id: Option<String>,
     ) -> Result<String, CoreError> {
         let ctx = Arc::clone(&self.ctx);
+        let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+        let result = self
+            .run(async move {
+                if !ctx.session.demo {
+                    return ctx
+                        .upload_real(
+                            Source::File(file_path.into()),
+                            &name,
+                            &mime,
+                            thumbnail,
+                            wanted,
+                        )
+                        .await;
+                }
 
-        self.run(async move {
-            let wanted = attachment_id.as_deref().map(parse_attachment).transpose()?;
+                let size = std::fs::metadata(&file_path)
+                    .map_err(|_| CoreError::invalid("the file could not be read"))?
+                    .len();
 
-            if !ctx.session.demo {
-                return ctx
-                    .upload_real(
-                        Source::File(file_path.into()),
-                        &name,
-                        &mime,
-                        thumbnail,
-                        wanted,
-                    )
-                    .await;
-            }
+                demo_upload(&ctx, size, &name, &mime, wanted).await
+            })
+            .await;
 
-            let size = std::fs::metadata(&file_path)
-                .map_err(|_| CoreError::invalid("the file could not be read"))?
-                .len();
+        self.ctx.note_failed(wanted, result)
+    }
 
-            demo_upload(&ctx, size, &name, &mime, wanted).await
-        })
-        .await
+    pub fn upload_phase(&self, attachment_id: String) -> UploadPhase {
+        phase_in(&self.ctx.lock(), &attachment_id)
     }
 
     /* a send held for its images; true when one was waiting */

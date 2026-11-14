@@ -63,12 +63,14 @@ final class ChatCore: @unchecked Sendable {
         try await handle.stop(expectedRunId: runId)
     }
 
-    func upload(bytes: Data, name: String, mime: String, thumbnail: Data?) async throws -> String {
-        try await handle.uploadAttachmentBytes(bytes: bytes, name: name, mime: mime, thumbnail: thumbnail)
+    func upload(bytes: Data, name: String, mime: String, thumbnail: Data?, id: String?) async throws -> String {
+        try await handle.uploadAttachmentBytes(bytes: bytes, name: name, mime: mime, thumbnail: thumbnail, attachmentId: id)
     }
-    func upload(path: String, name: String, mime: String, thumbnail: Data?) async throws -> String {
-        try await handle.uploadAttachmentFile(filePath: path, name: name, mime: mime, thumbnail: thumbnail)
+    func upload(path: String, name: String, mime: String, thumbnail: Data?, id: String?) async throws -> String {
+        try await handle.uploadAttachmentFile(filePath: path, name: name, mime: mime, thumbnail: thumbnail, attachmentId: id)
     }
+    func uploadPhase(_ id: String) -> UploadPhase { handle.uploadPhase(attachmentId: id) }
+    func cancelWaiting(_ commandId: String) -> Bool { handle.cancelWaitingSend(commandId: commandId) }
     func thumbnail(_ id: String) async throws -> Data {
         try await handle.attachmentBytes(attachmentId: id, thumbnail: true)
     }

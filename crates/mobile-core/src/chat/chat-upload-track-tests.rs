@@ -125,3 +125,17 @@ async fn ready_or_unknown_images_are_not_held() {
     );
     assert!(!rig.ctx.hold_for_uploads(&with_files(&[])));
 }
+
+#[tokio::test(start_paused = true)]
+async fn an_error_before_the_upload_began_still_fails_the_tile() {
+    let rig = rig(|_, _| accepted());
+    let file = AttachmentId::new_v7();
+    let refused = Err(crate::ffi::ffi_error::CoreError::invalid("too large"));
+
+    assert!(rig.ctx.note_failed(Some(file), refused).is_err());
+    assert!(matches!(
+        rig.ctx.lock().live.uploads.get(&file.to_string()),
+        Some(UploadPhase::Failed { .. })
+    ));
+    assert!(rig.ctx.note_failed(None, Ok("a".into())).is_ok());
+}
