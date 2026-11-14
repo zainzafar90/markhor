@@ -18,6 +18,8 @@ mod account_table;
 mod agent_cli_table;
 #[path = "fixture-tables/agent-mcp-fixture-table.rs"]
 mod agent_mcp_table;
+#[path = "fixture-tables/background-fixture-table.rs"]
+mod background_table;
 #[path = "fixture-tables/chat-group-fixture-table.rs"]
 mod chat_group_table;
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
@@ -115,6 +117,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(transfer_table::TRANSFER_TYPED)
         .chain(device_table::DEVICE_TYPED)
         .chain(worktree_table::WORKTREE_TYPED)
+        .chain(background_table::BACKGROUND_TYPED)
 }
 
 #[test]

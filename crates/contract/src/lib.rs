@@ -32,6 +32,8 @@ pub mod agent_version;
 mod agent_version_run;
 pub mod antigravity;
 pub mod attachment;
+#[path = "background-task.rs"]
+pub mod background_task;
 pub mod block;
 #[path = "block-ids.rs"]
 mod block_ids;

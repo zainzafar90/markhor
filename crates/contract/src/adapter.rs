@@ -7,6 +7,7 @@ pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
 use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
 use crate::agent_mcp::TurnSpawn;
+use crate::background_task::{BackgroundPoll, polled};
 use crate::chat_settings::Subagents;
 use crate::context_window::is_compact_command;
 use std::path::Path;
@@ -178,6 +179,14 @@ pub trait Adapter: Send + Sync {
 
     /* once at start; notes from outside turns */
     fn attach_notes(&self, _notes: AdapterNotes) {}
+
+    /* agents that push nothing are asked; never starts a turn */
+    fn poll_background(&self) -> BackgroundPoll {
+        polled()
+    }
+
+    /* the chat stopped; no more pulls for it */
+    fn forget_background(&self, _conversation_id: ConversationId) {}
 
     /* read-only; checked at rewind time */
     fn resolve_cut(&self, _query: CutQuery) -> Result<CutPoint, CutError> {
