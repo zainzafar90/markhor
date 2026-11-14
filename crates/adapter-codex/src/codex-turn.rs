@@ -2,7 +2,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use markhor_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
+    AdapterEvent, AdapterNotes, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus,
+    TurnRequest,
 };
 use markhor_contract::warm::Parking;
 use tokio::sync::{mpsc, watch};
@@ -14,6 +15,7 @@ use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::ending::{TurnEnd, end_without_result, explained, send_end};
 use crate::group::stop_process;
+use crate::notes_slot::ChatNotes;
 use crate::owner::{ProcessOwner, recorded, refuse_start};
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
@@ -33,6 +35,7 @@ pub struct TurnSetup {
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub start_owner: Option<ProcessOwner>,
+    pub notes: Option<AdapterNotes>,
 }
 
 pub async fn run_turn(setup: TurnSetup) {
@@ -49,6 +52,7 @@ pub async fn run_turn(setup: TurnSetup) {
         shutdown,
         timeouts,
         start_owner,
+        notes,
     } = setup;
 
     if let Err(error) = recorded(&agent, &start_owner, request.run_id).await {
@@ -122,7 +126,11 @@ pub async fn run_turn(setup: TurnSetup) {
             drain,
         };
 
-        let parked = ParkedCodex::park(live, thread, timeouts);
+        let notes = ChatNotes {
+            conversation_id: chat,
+            notes,
+        };
+        let parked = ParkedCodex::park(live, thread, timeouts, notes);
 
         parking
             .park_and_report(chat, parked, &events, end.clone().into_event())

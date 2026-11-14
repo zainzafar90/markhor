@@ -66,6 +66,8 @@ mod normalize_summary_tests;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
+#[path = "codex-notes-slot.rs"]
+mod notes_slot;
 #[path = "codex-owner.rs"]
 mod owner;
 #[path = "parked-background.rs"]

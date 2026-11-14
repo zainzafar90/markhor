@@ -9,6 +9,7 @@ use tokio::task::JoinHandle;
 use crate::adapter::Timeouts;
 use crate::codex_live::LiveCodex;
 use crate::group::stop_process;
+use crate::notes_slot::ChatNotes;
 use crate::parked_background::Background;
 use crate::parked_held::refuse_overflow;
 use crate::session::LiveThread;
@@ -36,11 +37,11 @@ struct Watch {
 }
 
 impl ParkedCodex {
-    pub fn park(live: LiveCodex, thread: LiveThread, timeouts: Timeouts) -> Self {
+    pub fn park(live: LiveCodex, thread: LiveThread, timeouts: Timeouts, notes: ChatNotes) -> Self {
         let watch = Arc::new(Watch::default());
         let leader = live.child.id();
         let (resume, asked) = oneshot::channel();
-        let task = tokio::spawn(watch_parked(live, asked, watch.clone(), timeouts));
+        let task = tokio::spawn(watch_parked(live, asked, (watch.clone(), notes), timeouts));
 
         Self {
             resume,
@@ -94,7 +95,7 @@ impl ParkedCodex {
 async fn watch_parked(
     mut live: LiveCodex,
     mut asked: oneshot::Receiver<()>,
-    watch: Arc<Watch>,
+    (watch, notes): (Arc<Watch>, ChatNotes),
     timeouts: Timeouts,
 ) -> Option<Resumed> {
     let mut background = Background::default();
@@ -107,6 +108,8 @@ async fn watch_parked(
 
         tokio::select! {
             resumed = &mut asked => {
+                notes.tasks(Vec::new()).await;
+
                 if resumed.is_ok() {
                     return Some(Resumed { live, held: background.held });
                 }
@@ -128,18 +131,25 @@ async fn watch_parked(
                         continue;
                     }
 
-                    background.observe(&line);
+                    let changed = background.observe(&line);
+
                     watch.saw(background.busy());
+
+                    if changed {
+                        notes.tasks(background.commands().to_vec()).await;
+                    }
                 }
                 Ok(None) | Err(_) => {
                     reading = false;
                     watch.exited.store(true, Ordering::SeqCst);
+                    notes.tasks(Vec::new()).await;
                 }
             },
             _ = live.child.wait(), if running => {
                 running = false;
                 watch.exited.store(true, Ordering::SeqCst);
                 live.group.kill();
+                notes.tasks(Vec::new()).await;
             }
         }
     }

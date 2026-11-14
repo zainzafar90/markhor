@@ -4,6 +4,8 @@
 mod approval;
 #[path = "approval-session.rs"]
 mod approval_session;
+#[path = "background-notes.rs"]
+mod background_notes;
 #[path = "codex-compact.rs"]
 mod compact;
 #[path = "codex-controls.rs"]
