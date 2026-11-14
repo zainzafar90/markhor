@@ -1,23 +1,21 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import { useInView } from "../git/use-in-view.ts";
+import { useLightbox } from "../lightbox/chat/lightbox-context.ts";
+import { pathItem } from "../lightbox/items/lightbox-item.ts";
+import { useMarkPathShown } from "../lightbox/chat/lightbox-loaded.ts";
 import { useLocalImage } from "../markdown/blocks/rich-image-hooks.ts";
 import { ShowFileLine } from "./show-file-line.tsx";
 import { fileNameOf, middleTruncate } from "./show-file-name.ts";
 import { imageIsRow } from "./show-file-image-rule.ts";
 import type { ShownFile } from "./show-tool-output.ts";
 
-const ImageGallery = lazy(() =>
-  import("../markdown/blocks/gallery/rich-image-gallery.tsx").then((module) => ({
-    default: module.ImageGallery,
-  })),
-);
-
 function LoadedImage(props: { path: string; onGone(): void }): ReactElement | null {
   const state = useLocalImage(props.path, "direct");
-  const [open, setOpen] = useState(false);
+  const lightbox = useLightbox();
   const name = fileNameOf(props.path);
+  useMarkPathShown(props.path, state.kind === "ready");
   const gone = state.kind !== "loading" && state.kind !== "ready";
   const { onGone } = props;
 
@@ -36,31 +34,20 @@ function LoadedImage(props: { path: string; onGone(): void }): ReactElement | nu
   }
 
   return (
-    <>
-      <button
-        type="button"
-        className="show-tile-open"
-        aria-label={`Open image ${name}`}
-        onClick={() => setOpen(true)}
-      >
-        <img
-          className="show-tile-img"
-          src={state.url}
-          alt={name}
-          decoding="async"
-          onError={props.onGone}
-        />
-      </button>
-      {open && (
-        <Suspense fallback={null}>
-          <ImageGallery
-            images={[{ src: state.url, alt: name }]}
-            start={0}
-            onClose={() => setOpen(false)}
-          />
-        </Suspense>
-      )}
-    </>
+    <button
+      type="button"
+      className="show-tile-open"
+      aria-label={`Open image ${name}`}
+      onClick={() => lightbox.open(pathItem(props.path))}
+    >
+      <img
+        className="show-tile-img"
+        src={state.url}
+        alt={name}
+        decoding="async"
+        onError={props.onGone}
+      />
+    </button>
   );
 }
 

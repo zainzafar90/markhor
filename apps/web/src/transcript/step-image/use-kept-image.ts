@@ -9,6 +9,8 @@ const KEPT_IMAGE_BUDGET_BYTES = 16 * 1024 * 1024;
 
 const kept = createThumbnailLoader(KEPT_IMAGE_BUDGET_BYTES);
 
+export const cachedKeptImage = kept.cached;
+
 /* fetches only when near the screen */
 export function useKeptImage(image: AttachmentRef, near: boolean): ThumbnailState {
   const session = useAppSession();

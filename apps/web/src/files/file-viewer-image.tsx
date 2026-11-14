@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { formatBytes } from "../attachments/attachment-limits.ts";
+import { fileItem } from "../lightbox/items/lightbox-item.ts";
+import { LazyLightbox } from "../lightbox/lightbox-lazy.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { LoadedImage } from "./file-image-loaded.ts";
 import { fileImageQuery } from "./files-queries.ts";
@@ -22,7 +24,7 @@ export function FileImageView(props: {
   rootId: RootId;
 }): ReactElement {
   const session = useAppSession();
-  const [zoomed, setZoomed] = useState(false);
+  const [open, setOpen] = useState(false);
   const [size, setSize] = useState<Size | null>(null);
   const [broken, setBroken] = useState(false);
   const image = useQuery(fileImageQuery(session, props.conversationId, props.path, props.rootId));
@@ -55,14 +57,13 @@ export function FileImageView(props: {
         {typeLabel(image.data)} · {formatBytes(image.data.size)}
         {size && size.width > 0 && ` · ${size.width} × ${size.height}`}
       </p>
-      <div className="file-image-stage" data-zoomed={zoomed}>
+      <div className="file-image-stage">
         {url && (
           <button
             type="button"
             className="file-image-button"
-            aria-label={zoomed ? "Fit image to the pane" : "Show image at full size"}
-            aria-pressed={zoomed}
-            onClick={() => setZoomed(!zoomed)}
+            aria-label="Open image"
+            onClick={() => setOpen(true)}
           >
             <img
               className="file-image-img"
@@ -81,6 +82,15 @@ export function FileImageView(props: {
           </button>
         )}
       </div>
+      {open && (
+        <Suspense fallback={null}>
+          <LazyLightbox
+            items={[fileItem(props.conversationId, props.path, props.rootId)]}
+            start={0}
+            onClose={() => setOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -4,8 +4,11 @@ import { AppSessionContext } from "../app/app-context.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { fileItem } from "../lightbox/items/lightbox-item.ts";
+import { Lightbox } from "../lightbox/lightbox.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { FileViewerContent } from "./file-viewer-content.tsx";
+import { viewerKind } from "./file-viewer-kind.ts";
 import "../styles/file-viewer.css";
 
 type FileViewerProps = {
@@ -41,6 +44,18 @@ export function FileViewerDialog(props: FileViewerProps): ReactElement {
           This server is no longer connected.
         </p>
       </ModalDialog>
+    );
+  }
+
+  if (viewerKind(props.path) === "image") {
+    return (
+      <AppSessionContext.Provider value={session}>
+        <Lightbox
+          items={[fileItem(props.conversationId, props.path, props.rootId ?? null)]}
+          start={0}
+          onClose={props.onClose}
+        />
+      </AppSessionContext.Provider>
     );
   }
 

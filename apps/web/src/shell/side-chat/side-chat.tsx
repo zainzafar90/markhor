@@ -3,6 +3,7 @@ import { useEffect, useMemo, type KeyboardEvent, type ReactElement } from "react
 import { AppSessionContext, useAppSession } from "../../app/app-context.tsx";
 import { CloseIcon } from "../../art/icon.tsx";
 import { sessionFor, useEnvironments } from "../../environments/environments-context.tsx";
+import { LightboxProvider } from "../../lightbox/chat/lightbox-provider.tsx";
 import { TranscriptView } from "../../transcript/view/transcript-view.tsx";
 import { Tooltip } from "../../ui/tooltip.tsx";
 import type { ChatWorkspace } from "../chat-workspace.ts";
@@ -36,35 +37,37 @@ function SideChatBody(props: { conversationId: string; workspace: ChatWorkspace 
   useMarkSeen(workspace.envKey, conversationId, summary, store);
 
   return (
-    <aside className="side-chat" aria-label="Side chat" onKeyDown={onEscape}>
-      <header className="pane-header">
-        <h2 className="pane-title">{summary?.title ?? "Conversation"}</h2>
-        <Tooltip label="Close side chat">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close side chat"
-            onClick={sideChat.close}
-          >
-            <CloseIcon size={16} />
-          </button>
-        </Tooltip>
-      </header>
-      <ChatHarnessContext value={summary?.harness ?? null}>
-        <ChatAcpAgentContext value={summary?.acp_agent}>
-          <TranscriptView store={store} find={null} />
-        </ChatAcpAgentContext>
-      </ChatHarnessContext>
-      <ConversationComposer
-        store={store}
-        conversationId={conversationId}
-        summary={summary}
-        workspace={workspace}
-        panel={NO_PANEL}
-        fresh={false}
-        desktop={false}
-      />
-    </aside>
+    <LightboxProvider store={store}>
+      <aside className="side-chat" aria-label="Side chat" onKeyDown={onEscape}>
+        <header className="pane-header">
+          <h2 className="pane-title">{summary?.title ?? "Conversation"}</h2>
+          <Tooltip label="Close side chat">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close side chat"
+              onClick={sideChat.close}
+            >
+              <CloseIcon size={16} />
+            </button>
+          </Tooltip>
+        </header>
+        <ChatHarnessContext value={summary?.harness ?? null}>
+          <ChatAcpAgentContext value={summary?.acp_agent}>
+            <TranscriptView store={store} find={null} />
+          </ChatAcpAgentContext>
+        </ChatHarnessContext>
+        <ConversationComposer
+          store={store}
+          conversationId={conversationId}
+          summary={summary}
+          workspace={workspace}
+          panel={NO_PANEL}
+          fresh={false}
+          desktop={false}
+        />
+      </aside>
+    </LightboxProvider>
   );
 }
 
