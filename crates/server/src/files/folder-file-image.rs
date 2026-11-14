@@ -5,7 +5,7 @@ use markhor_contract::file_image::{IMAGE_READ_CAP_BYTES, ImageType};
 use markhor_contract::reply::ErrorCode;
 
 use crate::files::image_sniff::sniff_image;
-use crate::files::open::{Pin, open_regular};
+use crate::files::open::{Opened, Pin, open_regular};
 use crate::op_error::OpError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -37,8 +37,11 @@ fn read_capped(reader: impl Read, cap: u64) -> Result<Vec<u8>, OpError> {
 
 /* text-read path rules; over-cap files refused */
 pub fn read_image(root: &Path, pin: Pin, relative: &Path) -> Result<ReadImage, OpError> {
-    let opened = open_regular(root, pin, relative)?;
+    image_of(open_regular(root, pin, relative)?)
+}
 
+/* sniffs the descriptor already checked */
+pub fn image_of(opened: Opened) -> Result<ReadImage, OpError> {
     if opened.metadata.len() > IMAGE_READ_CAP_BYTES {
         return Err(too_big());
     }

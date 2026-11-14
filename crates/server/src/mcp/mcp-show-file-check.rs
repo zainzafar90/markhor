@@ -1,12 +1,13 @@
+use std::io;
 use std::path::{Path, PathBuf};
 
-use markhor_contract::file_image::IMAGE_READ_CAP_BYTES;
 use markhor_contract::reply::ErrorCode;
 use serde::Serialize;
 
-use crate::files::image::read_image;
-use crate::files::open::{Pin, open_regular};
+use crate::files::image::image_of;
+use crate::files::open::{Opened, Pin, open_regular};
 use crate::files::read::relative_file;
+use crate::files::write_fd::Dir;
 use crate::mcp::failure::McpFailure;
 use crate::op_error::OpError;
 
@@ -49,19 +50,9 @@ fn inside_folder(root: &Path, given: &str) -> Result<String, McpFailure> {
         return Ok(given.to_owned());
     }
 
-    let canonical = std::fs::canonicalize(root).ok();
-    let stripped = path
-        .strip_prefix(root)
+    path.strip_prefix(root)
         .ok()
-        .or_else(|| {
-            canonical
-                .as_deref()
-                .and_then(|real| path.strip_prefix(real).ok())
-        })
-        .ok_or_else(|| outside_folder(given))?;
-
-    stripped
-        .to_str()
+        .and_then(Path::to_str)
         .map(str::to_owned)
         .ok_or_else(|| outside_folder(given))
 }
@@ -94,13 +85,48 @@ fn refused_for(given: &str, error: OpError) -> McpFailure {
     }
 }
 
-/* image only if /image would serve it */
-fn kind_of(root: &Path, relative: &Path, size: u64, given: &str) -> Result<ShownKind, McpFailure> {
-    if size > IMAGE_READ_CAP_BYTES {
-        return Ok(ShownKind::File);
+fn is_kind(found: &libc::stat, kind: libc::mode_t) -> bool {
+    found.st_mode & libc::S_IFMT == kind
+}
+
+/* lstat each part; never follow a link */
+fn through_link(root: &Path, relative: &Path) -> io::Result<bool> {
+    let mut dir = Dir::open_pinned(root)?;
+
+    for part in relative.iter() {
+        let found = match dir.lstat(part) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
+            found => found?,
+        };
+
+        if is_kind(&found, libc::S_IFLNK) {
+            return Ok(true);
+        }
+
+        if !is_kind(&found, libc::S_IFDIR) {
+            return Ok(false);
+        }
+
+        dir = dir.descend(part, false)?;
     }
 
-    match read_image(root, Pin::Trusted, relative) {
+    Ok(false)
+}
+
+/* a dangling link must not reveal outside files */
+fn missing_or_escape(root: &Path, relative: &Path, given: &str, error: OpError) -> McpFailure {
+    match through_link(root, relative) {
+        Ok(false) => refused_for(given, error),
+        Ok(true) => outside_folder(given),
+        Err(link) if link.kind() == io::ErrorKind::InvalidInput => outside_folder(given),
+        Err(gone) if gone.kind() == io::ErrorKind::NotFound => refused_for(given, error),
+        Err(other) => refused_for(given, OpError::Persistence(other.to_string())),
+    }
+}
+
+/* image only if /image would serve it */
+fn kind_of(opened: Opened, given: &str) -> Result<ShownKind, McpFailure> {
+    match image_of(opened) {
         Ok(_) => Ok(ShownKind::Image),
         Err(error)
             if matches!(
@@ -114,23 +140,33 @@ fn kind_of(root: &Path, relative: &Path, size: u64, given: &str) -> Result<Shown
     }
 }
 
-pub fn inspect(root: &Path, given: &str) -> Result<ShownFile, McpFailure> {
-    let relative = relative_of(root, given)?;
-    let opened =
-        open_regular(root, Pin::Trusted, &relative).map_err(|error| refused_for(given, error))?;
-    let size = opened.metadata.len();
-    let kind = kind_of(root, &relative, size, given)?;
+fn shown_of(opened: Opened, relative: &Path, given: &str) -> Result<ShownFile, McpFailure> {
     let path = relative
         .to_str()
         .ok_or_else(|| McpFailure::refused(format!("{} is not valid text", named(given))))?;
+    let size = opened.metadata.len();
 
     Ok(ShownFile {
         path: path.to_owned(),
         size,
-        kind,
+        kind: kind_of(opened, given)?,
     })
+}
+
+pub fn inspect(root: &Path, given: &str) -> Result<ShownFile, McpFailure> {
+    let relative = relative_of(root, given)?;
+    let opened = open_regular(root, Pin::Exact, &relative).map_err(|error| match error.code() {
+        ErrorCode::PathNotFound => missing_or_escape(root, &relative, given, error),
+        _ => refused_for(given, error),
+    })?;
+
+    shown_of(opened, &relative, given)
 }
 
 #[cfg(test)]
 #[path = "mcp-show-file-check-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "mcp-show-file-confine-tests.rs"]
+mod confine_tests;

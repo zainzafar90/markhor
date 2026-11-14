@@ -1,4 +1,6 @@
 use super::*;
+use crate::files::real_tempdir::real_tempdir;
+use markhor_contract::file_image::IMAGE_READ_CAP_BYTES;
 
 const PNG: [u8; 12] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
 
@@ -8,7 +10,7 @@ fn reason(result: Result<ShownFile, McpFailure>) -> String {
 
 #[test]
 fn an_image_and_a_text_file_are_told_apart_by_their_bytes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(dir.path().join("photo.txt"), PNG).unwrap();
     std::fs::write(dir.path().join("fake.png"), "just words").unwrap();
@@ -22,7 +24,7 @@ fn an_image_and_a_text_file_are_told_apart_by_their_bytes() {
 
 #[test]
 fn an_image_over_the_route_cap_is_a_plain_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let cap = usize::try_from(IMAGE_READ_CAP_BYTES).unwrap();
     let mut bytes = PNG.to_vec();
 
@@ -43,7 +45,7 @@ fn an_image_over_the_route_cap_is_a_plain_file() {
 
 #[test]
 fn an_absolute_path_inside_the_folder_is_made_relative() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::create_dir(dir.path().join("out")).unwrap();
     std::fs::write(dir.path().join("out/a.txt"), "a").unwrap();
@@ -56,7 +58,7 @@ fn an_absolute_path_inside_the_folder_is_made_relative() {
 
 #[test]
 fn an_absolute_path_outside_the_folder_names_the_path_and_the_fix() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let message = reason(inspect(dir.path(), "/tmp/shot.png"));
 
     assert_eq!(
@@ -67,7 +69,7 @@ fn an_absolute_path_outside_the_folder_names_the_path_and_the_fix() {
 
 #[test]
 fn dot_dot_a_directory_and_a_missing_file_are_refused_by_name() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::create_dir(dir.path().join("pics")).unwrap();
 
@@ -85,7 +87,7 @@ fn dot_dot_a_directory_and_a_missing_file_are_refused_by_name() {
 #[test]
 fn a_symlink_out_of_the_folder_is_refused_without_its_contents() {
     let outside = tempfile::tempdir().unwrap();
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(outside.path().join("secret.txt"), "top secret text").unwrap();
     std::os::unix::fs::symlink(
@@ -102,7 +104,7 @@ fn a_symlink_out_of_the_folder_is_refused_without_its_contents() {
 
 #[test]
 fn control_characters_and_long_names_are_cleaned_out_of_messages() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let message = reason(inspect(dir.path(), &format!("a\nb{}", "x".repeat(300))));
 
     assert!(!message.contains('\n'));
