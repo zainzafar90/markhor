@@ -7,6 +7,7 @@ final class ChatTranscriptController: UIViewController {
     var collectionView: UICollectionView!
     var dataSource: UICollectionViewDiffableDataSource<Int, String>!
     var expanded = Set<String>()
+    var openGroups = Set<String>()
     var following = true
     let pill = UIButton(type: .system)
 

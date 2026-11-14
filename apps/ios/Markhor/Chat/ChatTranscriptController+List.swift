@@ -44,7 +44,11 @@ extension ChatTranscriptController {
             }
         }
         let tools = UICollectionView.CellRegistration<ChatToolGroupCell, String> { [weak self] cell, _, key in
-            self.flatMap { vm in vm.viewModel.store.row(key).map { cell.configure($0, actions: vm.actions) } }
+            self.flatMap { vm in
+                let open = ChatToolGroupRules.isOpen(key, in: vm.openGroups)
+
+                vm.viewModel.store.row(key).map { cell.configure($0, expanded: open, actions: vm.actions) }
+            }
         }
         let ask = UICollectionView.CellRegistration<ChatAskCell, String> { [weak self] cell, _, key in
             self.flatMap { vm in vm.viewModel.store.row(key).map { cell.configure($0, actions: vm.actions) } }
@@ -70,6 +74,17 @@ extension ChatTranscriptController {
             expanded.remove(key)
         } else {
             expanded.insert(key)
+        }
+
+        Haptics.tick()
+        reconfigure(key)
+    }
+
+    func toggleToolGroup(_ key: String) {
+        if openGroups.contains(key) {
+            openGroups.remove(key)
+        } else {
+            openGroups.insert(key)
         }
 
         Haptics.tick()
