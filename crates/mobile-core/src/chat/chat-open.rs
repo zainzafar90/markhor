@@ -8,6 +8,7 @@ use tokio::runtime::Handle;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};
 use crate::chat::chat_demo_created;
+use crate::chat::chat_demo_gallery::{GALLERY_ID, gallery_summary};
 use crate::chat::chat_demo_settings::{demo_models, settings_of};
 use crate::chat::chat_demo_show::{SHOW_TASKS_ID, SHOW_TITLE, is_show, seed_blocks, show_summary};
 use crate::chat::chat_demo_stream;
@@ -34,6 +35,12 @@ fn resolve(session: &Session, id: &str) -> Result<(Option<ConversationSummary>, 
     if session.demo && is_show(id) {
         let summary = show_summary(session, id == SHOW_TASKS_ID)
             .ok_or_else(|| CoreError::invalid("no chats yet"))?;
+
+        return Ok((Some(summary), false));
+    }
+
+    if session.demo && id == GALLERY_ID {
+        let summary = gallery_summary(session).ok_or_else(|| CoreError::invalid("no chats yet"))?;
 
         return Ok((Some(summary), false));
     }
@@ -174,7 +181,9 @@ pub fn open_with_ticket(
     let ctx = Arc::new(ChatCtx {
         session,
         id: id.to_owned(),
-        fallback: summary.clone().filter(|_| lab || (demo && is_show(id))),
+        fallback: summary
+            .clone()
+            .filter(|_| lab || (demo && (is_show(id) || id == GALLERY_ID))),
         state: Mutex::new(state),
         notifier: ChatNotifier::new(handle),
         tasks: Mutex::default(),

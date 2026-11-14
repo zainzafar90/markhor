@@ -3,6 +3,7 @@ use markhor_contract::conversation_outcome::PendingAsk;
 use markhor_contract::event::RunEndStatus;
 
 use crate::chat::chat_demo_cards::{approval, question};
+use crate::chat::chat_demo_gallery::{GALLERY_TITLE, seed as gallery_seed};
 use crate::chat::chat_demo_lab::lab;
 use crate::chat::chat_demo_rich::{showcase, tools};
 use crate::chat::chat_demo_show::{SHOW_TITLE, seed as show_seed};
@@ -157,6 +158,8 @@ fn standard(chat: &ConversationSummary) -> Seed {
 pub fn seed(chat: &ConversationSummary, lab_chat: bool) -> Seed {
     if lab_chat {
         lab()
+    } else if chat.title == GALLERY_TITLE {
+        gallery_seed()
     } else if chat.title == SHOW_TITLE {
         show_seed()
     } else {

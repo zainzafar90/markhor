@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crate::chat::chat_demo_misc::demo_upload;
+use crate::chat::chat_demo_pictures::attachment_picture;
 use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_live_source::Source;
 use crate::ffi::ffi_error::CoreError;
@@ -91,7 +92,9 @@ impl ChatHandle {
             }
 
             if ctx.session.demo {
-                return Ok(DEMO_PNG.to_vec());
+                return Ok(attachment_picture(&attachment_id)
+                    .unwrap_or(DEMO_PNG)
+                    .to_vec());
             }
 
             ctx.thumbnail_real(&attachment_id).await
@@ -114,7 +117,9 @@ impl ChatHandle {
                 return ctx.file_real(&attachment_id, &dest_path).await;
             }
 
-            std::fs::write(&dest_path, b"demo attachment\n")
+            let bytes = attachment_picture(&attachment_id).unwrap_or(b"demo attachment\n");
+
+            std::fs::write(&dest_path, bytes)
                 .map_err(|_| CoreError::invalid("the file could not be written"))
         })
         .await

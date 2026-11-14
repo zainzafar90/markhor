@@ -51,12 +51,16 @@ pub mod chat_demo;
 pub mod chat_demo_cards;
 #[path = "chat-demo-created.rs"]
 pub mod chat_demo_created;
+#[path = "chat-demo-gallery.rs"]
+pub mod chat_demo_gallery;
 #[path = "chat-demo-lab.rs"]
 pub mod chat_demo_lab;
 #[path = "chat-demo-misc.rs"]
 pub mod chat_demo_misc;
 #[path = "chat-demo-ops.rs"]
 pub mod chat_demo_ops;
+#[path = "chat-demo-pictures.rs"]
+pub mod chat_demo_pictures;
 #[path = "chat-demo-resolve.rs"]
 pub mod chat_demo_resolve;
 #[cfg(test)]
