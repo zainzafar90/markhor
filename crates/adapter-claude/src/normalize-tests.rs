@@ -152,7 +152,10 @@ fn an_api_retry_becomes_a_quiet_notice() {
 fn an_api_retry_without_counts_still_says_retrying() {
     let mut normalizer = normalizer();
 
-    let out = feed(&mut normalizer, r#"{"type":"system","subtype":"api_retry"}"#);
+    let out = feed(
+        &mut normalizer,
+        r#"{"type":"system","subtype":"api_retry"}"#,
+    );
 
     assert_eq!(
         out.events,

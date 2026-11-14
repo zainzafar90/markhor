@@ -57,6 +57,11 @@ mod managed_plist;
 mod managed_source;
 #[path = "mcp-config.rs"]
 mod mcp_config;
+#[path = "mcp-connect-env.rs"]
+mod mcp_connect_env;
+#[cfg(test)]
+#[path = "mcp-connect-env-tests.rs"]
+mod mcp_connect_env_tests;
 #[path = "model-arg.rs"]
 mod model_arg;
 #[path = "model-handshake.rs"]
