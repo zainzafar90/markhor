@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { AttachmentPicker } from "../attachments/attachment-picker.tsx";
 import { DictationMic } from "../dictation/offer/dictation-slot.tsx";
+import type { ChatSetting } from "../models/use-chat-setting.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { ComposerActions } from "./composer-actions.tsx";
@@ -19,6 +20,8 @@ export function ComposerBarDesk(props: {
   mode: ReactElement | null;
   model: ReactElement;
   steerMode: SteerMode | null;
+  /* null: this agent has no plan mode */
+  plan: ChatSetting | null;
   draft: ComposerText;
   stash: ComposerStash;
   submit: ComposerSubmit;
@@ -39,6 +42,7 @@ export function ComposerBarDesk(props: {
         draft={props.draft}
         stash={props.stash}
         steerMode={props.steerMode}
+        plan={props.plan}
         recall={props.recall}
         onFiles={props.onFiles}
         onNotice={props.onNotice}
