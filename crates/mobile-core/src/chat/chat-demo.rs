@@ -5,6 +5,7 @@ use markhor_contract::event::RunEndStatus;
 use crate::chat::chat_demo_cards::{approval, question};
 use crate::chat::chat_demo_lab::lab;
 use crate::chat::chat_demo_rich::{showcase, tools};
+use crate::chat::chat_demo_steps::{calm, parked};
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind, SendState};
 use crate::rich::rich_build::{para, plain};
 
@@ -67,7 +68,7 @@ pub fn group(n: usize) -> (String, RowBody) {
     (
         format!("t{n}"),
         RowBody::ToolGroup {
-            title: "Read 2 files · edited 1 file · ran 1 command · 1 failed".to_owned(),
+            title: "Ran 1 command, edited 1 file, read 2 files, 1 failed".to_owned(),
             tools: tools(),
             running: false,
         },
@@ -120,6 +121,8 @@ fn standard(chat: &ConversationSummary) -> Seed {
         assistant(1, true),
         group(1),
         assistant(2, false),
+        parked(1),
+        calm(1),
         approval(chat, approval_id),
         question(chat, question_id),
         notice(),

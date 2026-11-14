@@ -69,6 +69,8 @@ pub mod chat_demo_rich;
 mod chat_demo_run_tests;
 #[path = "chat-demo-settings.rs"]
 pub mod chat_demo_settings;
+#[path = "chat-demo-steps.rs"]
+pub mod chat_demo_steps;
 #[path = "chat-demo-stream.rs"]
 pub mod chat_demo_stream;
 #[cfg(test)]
@@ -189,6 +191,8 @@ mod chat_pairing_tests;
 pub mod chat_project;
 #[path = "chat-project-bits.rs"]
 pub mod chat_project_bits;
+#[path = "chat-project-parked.rs"]
+pub mod chat_project_parked;
 #[path = "chat-project-rows.rs"]
 pub mod chat_project_rows;
 #[cfg(test)]
