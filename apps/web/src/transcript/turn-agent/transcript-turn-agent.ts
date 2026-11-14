@@ -1,7 +1,7 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 import type { AgentIdentity } from "../../handoff/handoff-agent-key.ts";
 
-type TurnAgent = Pick<AgentIdentity, "harness" | "acp_agent">;
+export type TurnAgent = Pick<AgentIdentity, "harness" | "acp_agent"> & { model?: string };
 
 /* run.started agent, else last switch before */
 export function turnAgent(
@@ -27,6 +27,7 @@ export function turnAgent(
     if (block?.kind === "agent_switch" && block.rewound === undefined) {
       found = {
         harness: block.agent,
+        model: block.model,
         ...(block.acp_agent === undefined ? {} : { acp_agent: block.acp_agent }),
       };
     }

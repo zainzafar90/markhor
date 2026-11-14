@@ -24,6 +24,13 @@ test("a page block carries the agent that ran its turn", () => {
   assert.deepEqual(block.ran_by, { harness: "acp", acp_agent: "goose" });
 });
 
+test("a page block carries the model that ran its turn", () => {
+  const block = readBlock(userBlock({ ran_by: { harness: "claude", model: "opus-4-5" } }), "block");
+
+  assert.ok(block.kind === "user_text");
+  assert.deepEqual(block.ran_by, { harness: "claude", model: "opus-4-5" });
+});
+
 test("a block without ran_by reads as before", () => {
   const block = readBlock(userBlock({}), "block");
 

@@ -139,6 +139,7 @@ export function startMockRun(
         data: {
           native_session_id: uuidV7(),
           model: mockRunModel(conversation.harness, command.receipt.settings_snapshot.model),
+          harness: conversation.harness,
         },
       });
     }

@@ -78,7 +78,7 @@ test("folding every event fixture yields server blocks and the folder divider", 
   const started = byType("run.started");
   assert.ok(started.type === "run.started" && started.data.harness !== undefined);
 
-  const ranBy = { harness: started.data.harness };
+  const ranBy = { harness: started.data.harness, model: started.data.model };
   const expected = [
     ...finalPage.blocks.map((block) =>
       block.kind === "user_text" ? { ...block, ran_by: ranBy } : block,
