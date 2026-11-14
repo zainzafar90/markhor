@@ -1,11 +1,30 @@
 import { useSyncExternalStore } from "react";
 
+import type { Block } from "../../contract/run/block-contract.ts";
 import { useOutboxEntries } from "../../app/app-context.tsx";
-import { isVisibleSend } from "../../send/send-entry.ts";
+import { userBlockId } from "../../contract/run/block-ids.ts";
+import { isVisibleSend, type OutboxEntry, type PendingSend } from "../../send/send-entry.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { newestTurnBlock } from "./newest-turn-block.ts";
 import { waitingKind, type WaitingKind, type WaitingRun } from "./waiting-phase.ts";
 
+type Prompt = Extract<Block, { kind: "user_text" }>;
+
+function newestUserOf(store: TranscriptStore): Prompt | null {
+  const order = store.blocks.order();
+
+  for (let index = order.length - 1; index >= 0; index -= 1) {
+    const block = store.blocks.get(order[index] ?? "");
+
+    if (block?.kind === "user_text" && block.rewound === undefined) {
+      return block;
+    }
+  }
+
+  return null;
+}
+
+/* a failed run pauses the queue; a finished one drains it */
 function runState(store: TranscriptStore, promptOrdinal: number): WaitingRun {
   const newest = newestTurnBlock(store.blocks);
 
@@ -17,24 +36,35 @@ function runState(store: TranscriptStore, promptOrdinal: number): WaitingRun {
 }
 
 function landedKind(store: TranscriptStore): WaitingKind {
-  const prompt = store.blocks.newestPrompt();
+  const prompt = newestUserOf(store);
 
   if (prompt === null) {
     return "none";
   }
 
-  return waitingKind(prompt.status, runState(store, prompt.ordinal));
+  const run = runState(store, prompt.ordinal);
+
+  return waitingKind(prompt.status, run);
+}
+
+function unlandedSends(store: TranscriptStore, entries: readonly OutboxEntry[]): string[] {
+  return entries
+    .filter(
+      (entry): entry is PendingSend =>
+        isVisibleSend(entry) &&
+        entry.conversationId === store.conversationId &&
+        (entry.state.kind === "sending" || entry.state.kind === "accepted"),
+    )
+    .map((entry) => userBlockId(entry.command.command_id));
 }
 
 /* unconfirmed sends first, then landed turn */
 export function useWaitingKind(store: TranscriptStore): WaitingKind {
-  const landed = useSyncExternalStore(store.blocks.subscribeAny, () => landedKind(store));
-  const sending = useOutboxEntries().some(
-    (entry) =>
-      isVisibleSend(entry) &&
-      entry.conversationId === store.conversationId &&
-      entry.state.kind === "sending",
-  );
+  const ids = unlandedSends(store, useOutboxEntries());
 
-  return sending ? waitingKind("sending", "pending") : landed;
+  return useSyncExternalStore(store.blocks.subscribeAny, () =>
+    ids.some((id) => store.blocks.get(id) === undefined)
+      ? waitingKind("sending", "pending")
+      : landedKind(store),
+  );
 }

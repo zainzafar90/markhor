@@ -26,7 +26,8 @@ function RetryChip(props: { state: Extract<SendState, { kind: "unconfirmed" }> }
   return <StatusChip tone="unconfirmed" label={`${what} · retrying in ${seconds}s`} />;
 }
 
-function stateChip(state: SendState): ReactElement {
+/* sending and queued: the status line says it */
+function stateChip(state: SendState): ReactElement | null {
   switch (state.kind) {
     case "uploading": {
       return <StatusChip tone="sending" label="Waiting to upload" />;
@@ -35,13 +36,13 @@ function stateChip(state: SendState): ReactElement {
       return <StatusChip tone="failed" label="Upload lost, re-add the files" />;
     }
     case "sending": {
-      return <StatusChip tone="sending" label={state.attempt === 0 ? "Sending…" : "Retrying…"} />;
+      return state.attempt === 0 ? null : <StatusChip tone="sending" label="Retrying…" />;
     }
     case "unconfirmed": {
       return <RetryChip state={state} />;
     }
     case "accepted": {
-      return <StatusChip tone="queued" label="Queued" />;
+      return null;
     }
     case "rejected": {
       return <StatusChip tone="failed" label={`Not sent · ${state.message}`} />;

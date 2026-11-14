@@ -15,6 +15,7 @@ export const ActivityLine = memo(function ActivityLine(props: {
   store: TranscriptStore;
   runId: string | null;
   turnId: string;
+  queued?: boolean;
   startedAt: number | null;
   joined?: ReactNode;
 }): ReactElement {
@@ -28,7 +29,7 @@ export const ActivityLine = memo(function ActivityLine(props: {
   return (
     <div className="transcript-tail activity-line">
       <span className="visually-hidden" role="status">
-        Waiting for the agent
+        {props.queued ? "Queued" : "Waiting for the agent"}
       </span>
       <div className="activity-row">
         <button
@@ -42,7 +43,13 @@ export const ActivityLine = memo(function ActivityLine(props: {
           disabled={runId === null}
         >
           <StatusDots />
-          <StatusText store={store} turnId={props.turnId} startedAt={props.startedAt} />
+          {props.queued ? (
+            <span className="status-text status-muted" aria-hidden="true">
+              Queued
+            </span>
+          ) : (
+            <StatusText store={store} turnId={props.turnId} startedAt={props.startedAt} />
+          )}
           {runId !== null && (
             <span className="activity-caret" aria-hidden="true">
               <CaretIcon size={11} />

@@ -33,7 +33,7 @@ const RecoveryNote = lazy(() =>
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
 export const STATUS_TEXT: Record<CommandStatus, string | null> = {
-  queued: "Queued",
+  queued: null,
   dispatching: "Starting",
   running: null,
   completed: null,

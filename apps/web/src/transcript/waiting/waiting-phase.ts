@@ -1,28 +1,26 @@
 import type { CommandStatus } from "../../contract/run/command-contract.ts";
 
-/* queued: before the run; working: the status line */
+/* queued: the line says Queued; working: word or thought */
 export type WaitingKind = "none" | "queued" | "working";
 
 /* sending: the server has not accepted it yet */
 export type WaitingCommand = "sending" | CommandStatus;
 
+/* ended: the last run ended before output */
 export type WaitingRun = "pending" | "started" | "ended";
 
 export function waitingKind(command: WaitingCommand, run: WaitingRun): WaitingKind {
-  if (run === "ended") {
-    return "none";
-  }
-
   switch (command) {
-    case "sending": {
+    case "sending":
+    case "queued": {
       return "queued";
     }
     case "dispatching":
-    case "running": {
-      return "working";
+    case "running":
+    case "steering": {
+      return run === "ended" ? "none" : "working";
     }
     default: {
-      /* queued rows and chips already say it */
       return "none";
     }
   }

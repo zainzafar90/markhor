@@ -12,7 +12,8 @@ function RunWorking(props: {
 }): ReactElement {
   const { store, runId } = props;
   const timing = runId === null ? null : store.runClock.timing(runId);
-  const turnId = runId ?? store.blocks.newestPrompt()?.block_id ?? "";
+  const prompt = store.blocks.newestPrompt();
+  const turnId = prompt?.command_id ?? prompt?.block_id ?? runId ?? "";
 
   return (
     <ActivityLine
@@ -32,10 +33,16 @@ export function TranscriptTail(props: {
   activeRunId: string | null;
   awaiting: boolean;
   working: boolean;
+  /* the queued line owns the bottom */
+  queued: boolean;
   /* background tasks join the line */
   tail: ReactNode;
 }): ReactElement | null {
   const { store, order, phase, activeRunId, tail } = props;
+
+  if (props.queued) {
+    return null;
+  }
 
   if (props.working || activeRunId !== null) {
     return props.awaiting ? (

@@ -24,7 +24,7 @@ import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
 import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
 import { useWaitingKind } from "../waiting/use-waiting-kind.ts";
-import { QueuedLine } from "../waiting/queued-line.tsx";
+import { ActivityLine } from "../activity/activity-line.tsx";
 import { useToolDisplayOrder } from "../../feel/use-tool-display-order.ts";
 import { useGroupSlots, useTranscriptRows, useTurnFolds } from "../fold/use-transcript-rows.ts";
 import { useRewoundFold } from "../fold/use-rewound-fold.ts";
@@ -198,10 +198,20 @@ export function TranscriptView(props: {
             activeRunId={activeRunId}
             awaiting={awaiting}
             working={waiting === "working"}
-            tail={props.tail}
+            queued={waiting === "queued"}
+            tail={waiting === "queued" ? null : props.tail}
           />
           <PendingSends store={store} />
-          {waiting === "queued" && <QueuedLine />}
+          {waiting === "queued" && (
+            <ActivityLine
+              store={store}
+              runId={null}
+              turnId=""
+              queued
+              startedAt={null}
+              joined={props.tail}
+            />
+          )}
           <UnsentResend store={store} />
           <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
           {phase.kind === "ready" && phase.window === "history" && (

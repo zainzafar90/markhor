@@ -14,16 +14,26 @@ test("a dispatching or running turn shows the status line", () => {
   assert.equal(waitingKind("running", "started"), "working");
 });
 
-test("an ended run shows nothing, whatever the command says", () => {
-  for (const command of ["sending", ...COMMAND_STATUSES] as const) {
-    assert.equal(waitingKind(command, "ended"), "none");
+test("an ended run ends a dispatching or running turn", () => {
+  assert.equal(waitingKind("dispatching", "ended"), "none");
+  assert.equal(waitingKind("running", "ended"), "none");
+});
+
+test("unaccepted and queued sends show queued, even behind a live run", () => {
+  for (const run of ["pending", "started", "ended"] as const) {
+    assert.equal(waitingKind("sending", run), "queued");
+    assert.equal(waitingKind("queued", run), "queued");
   }
 });
 
-test("server-queued, finished and steer states stay with their own rows", () => {
-  const owned = COMMAND_STATUSES.filter((s) => s !== "dispatching" && s !== "running");
+test("a steer keeps the running turn's line", () => {
+  assert.equal(waitingKind("steering", "started"), "working");
+});
 
-  for (const status of owned) {
+test("failed, finished and cancelled states show nothing", () => {
+  const shown = ["sending", "queued", "dispatching", "running", "steering"];
+
+  for (const status of COMMAND_STATUSES.filter((s) => !shown.includes(s))) {
     assert.equal(waitingKind(status, "started"), "none");
   }
 });

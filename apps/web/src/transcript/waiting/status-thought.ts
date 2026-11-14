@@ -1,10 +1,8 @@
-import { formatElapsed } from "../run/transcript-run-clock.ts";
-
 /* word unless a thought is newest */
 export type StatusForm = "word" | "thinking" | "thought";
 
-/* no growth this long: the thought has ended */
-export const THOUGHT_QUIET_MS = 2_000;
+/* thinking ends after this idle time; same as the phone */
+export const THINK_IDLE_MS = 1_500;
 
 export type Newest = { id: string; kind: string; length: number } | null;
 
@@ -34,25 +32,33 @@ export function createThoughtTracker(): ThoughtTracker {
         return "word";
       }
 
-      return now - thought.last < THOUGHT_QUIET_MS ? "thinking" : "thought";
+      return now - thought.last < THINK_IDLE_MS ? "thinking" : "thought";
     },
     thoughtMs: () => (thought === null ? 0 : thought.last - thought.first),
   };
 }
 
-/* one-shot thoughts show at least 1s */
-export function statusSeconds(form: StatusForm, turnMs: number, thoughtMs: number): string | null {
-  const turn = formatElapsed(turnMs);
+/* the phone's thinking_line, in whole seconds */
+export function thinkingLine(elapsedS: number, thoughtS: number, idleMs: number): string {
+  if (idleMs < THINK_IDLE_MS) {
+    return `${elapsedS}s · thinking…`;
+  }
 
+  return `${elapsedS}s · thought for ${Math.max(1, thoughtS)}s`;
+}
+
+const whole = (ms: number): number => Math.max(0, Math.floor(ms / 1_000));
+
+export function statusSeconds(form: StatusForm, turnMs: number, thoughtMs: number): string | null {
   switch (form) {
     case "word": {
       return null;
     }
     case "thinking": {
-      return `${turn} · thinking…`;
+      return thinkingLine(whole(turnMs), whole(thoughtMs), 0);
     }
     case "thought": {
-      return `${turn} · thought for ${formatElapsed(Math.max(1_000, thoughtMs))}`;
+      return thinkingLine(whole(turnMs), whole(thoughtMs), THINK_IDLE_MS);
     }
   }
 }
