@@ -13,7 +13,7 @@ const AGENT_TOOLS_HELP =
 const SHOW_LABEL = "Agents can show files and suggest a next step";
 
 const SHOW_HELP =
-  "Off by default. Lets Claude Code and Codex in this project put files in the chat and end a turn with a recap and reply buttons. Turns start cold while it is on. Not available to OpenCode or pi yet.";
+  "On by default. Lets Claude Code and Codex in this project put files in the chat and end a turn with a recap and reply buttons. A new chat can start a few seconds slower while it is on. Not available to OpenCode or pi yet.";
 
 type RowProps = {
   label: string;

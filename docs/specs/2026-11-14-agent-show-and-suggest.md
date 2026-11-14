@@ -17,7 +17,7 @@ project (Zain's decision, 14 November 2026, after first shipping them off). Zain
 
 - A second per-project switch, separate from "Agents can start chats" (`enabled`). Label: **Agents can show files
   and suggest a next step**. Help: "On by default. Lets Claude Code and Codex in this project put files in the
-  chat and end a turn with a recap and reply buttons. Turns start cold while it is on. Not available to OpenCode
+  chat and end a turn with a recap and reply buttons. A new chat can start a few seconds slower while it is on. Not available to OpenCode
   or pi yet."
 - Storage: a new column `show_enabled` on `project_agent_tools` (0 or 1, default 1) through the migration chain
   (version 72 adds it; version 74 sets every row to 1 and makes a missing row read as on, each with its undo test).
