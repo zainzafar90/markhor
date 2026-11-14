@@ -44,8 +44,11 @@ final class DeckCardCell: UICollectionViewCell {
         time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
         title.text = card.title
         title.font = R4Font.ui(15, card.unread ? .semibold : .medium, style: .body)
-        ring.configure(status: card.status, steps: (card.stepsDone, card.stepsTotal), shelved: shelved)
-        status.text = shelved ? "Shelved" : card.status.word
+        let tasks = Int(card.backgroundTasks)
+        let shown = ChatBackgroundRules.markStatus(card.status, tasks: tasks)
+
+        ring.configure(status: shown, steps: (card.stepsDone, card.stepsTotal), shelved: shelved && tasks == 0)
+        status.text = shelved && tasks == 0 ? "Shelved" : shown.word
         steps.configure(done: card.stepsDone, total: card.stepsTotal)
         mark.configure(card.agent)
         markTop.configure(card.agent)

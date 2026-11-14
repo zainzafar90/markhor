@@ -52,7 +52,14 @@ final class ChatTranscriptController: UIViewController {
     }
 
     private var visibleKeys: [String] {
-        ChatToolDisplay.current.visible(viewModel.store.keys, row: viewModel.store.row)
+        let rows = ChatToolDisplay.current.visible(viewModel.store.keys, row: viewModel.store.row)
+
+        return viewModel.header.backgroundTotal > 0 ? rows + [ChatBackgroundRules.lineKey] : rows
+    }
+
+    /* the line comes and goes under the last message */
+    func refreshBackgroundLine() {
+        patch(prepended: false, updated: [ChatBackgroundRules.lineKey])
     }
 
     override func viewDidLayoutSubviews() {
@@ -79,7 +86,7 @@ final class ChatTranscriptController: UIViewController {
         scrollToBottom()
     }
 
-    private func patch(prepended: Bool, updated: [String]) {
+    func patch(prepended: Bool, updated: [String]) {
         let keys = visibleKeys
         var snapshot = dataSource.snapshot()
 
@@ -88,7 +95,8 @@ final class ChatTranscriptController: UIViewController {
             return
         }
 
-        let grewAtTail = snapshot.itemIdentifiers.last != keys.last
+        let rowsOf = { (keys: [String]) in keys.last { $0 != ChatBackgroundRules.lineKey } }
+        let grewAtTail = rowsOf(snapshot.itemIdentifiers) != rowsOf(keys)
         let anchor = prepended ? captureAnchor() : nil
 
         sync(&snapshot, to: keys)

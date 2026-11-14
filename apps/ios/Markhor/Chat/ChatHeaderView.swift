@@ -83,7 +83,10 @@ final class ChatHeaderView: UIView {
     func show(_ header: ChatHeader, status: CardStatus) {
         title.text = header.title
         subtitle.text = [header.projectName, header.agent.displayName].compactMap { $0 }.joined(separator: " \u{00B7} ")
-        ring.configure(status: status, steps: (0, 0), shelved: false)
+        ring.configure(
+            status: ChatBackgroundRules.markStatus(status, tasks: Int(header.backgroundTotal)),
+            steps: (0, 0), shelved: false
+        )
         context.show(percent: header.contextPercent)
         stop.isHidden = !header.running
         accessibilityLabel = "\(header.title), \(status.word)"
