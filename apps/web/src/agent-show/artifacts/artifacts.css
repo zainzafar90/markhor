@@ -1,7 +1,7 @@
 .artifacts-line {
   display: flex;
   flex: none;
-  width: min(100% - 2 * var(--space-4), var(--column-width) - 2 * var(--space-5));
+  width: min(100% - 2 * var(--space-4), var(--column-width) - var(--space-5));
   margin: var(--space-2) auto 0;
 }
 
