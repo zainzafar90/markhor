@@ -91,6 +91,8 @@ export function TranscriptView(props: {
   find: FindStore | null;
   /* desktop: after the last block, inside the column */
   trailing?: ReactNode;
+  /* under the last message */
+  tail?: ReactNode;
 }): ReactElement {
   const { store, find } = props;
   const order = useToolDisplayOrder(store, useBlockOrder(store), find);
@@ -182,6 +184,7 @@ export function TranscriptView(props: {
             activeRunId={activeRunId}
             awaiting={awaiting}
           />
+          {props.tail}
           <PendingSends store={store} />
           <UnsentResend store={store} />
           <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />

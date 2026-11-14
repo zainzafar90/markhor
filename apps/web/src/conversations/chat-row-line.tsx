@@ -4,6 +4,7 @@ import type { MarkChange } from "../contract/conversation/conversation-marks-con
 import type { MenuItem } from "../ui/menu.tsx";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import { BackgroundMark } from "../background/background-mark.tsx";
 import { snoozeUntil, type SnoozePreset } from "./chat-marks.ts";
 import { ConversationRow } from "./conversation-row.tsx";
 import { ConversationRowSignal } from "./conversation-row-signal.tsx";
@@ -172,6 +173,7 @@ export function ChatRowLine(props: {
       >
         <span className="row-line">
           <span className="conversation-title">{row.title}</span>
+          {row.backgroundTasks !== undefined && row.status !== "running" && <BackgroundMark />}
           {held.has(key) && <span className="visually-hidden">, selected</span>}
           <RowSignal row={row} current={current} />
         </span>

@@ -4,6 +4,7 @@ import type { Project } from "../contract/workspace/project-contract.ts";
 import type { WorktreeState, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import { backgroundOf } from "../background/background-tasks-state.ts";
 import { acpKey, HARNESS_LABEL, optionLabel } from "../harness/harness-choice.ts";
 import { askFromSummary, type ChatAsk } from "../status/chat-ask.ts";
 import type { RunOutcome } from "../status/chat-status.ts";
@@ -48,6 +49,8 @@ export type ChatRow = SidebarRow & {
   failReason?: string;
   /* absent: nothing pending */
   ask?: ChatAsk;
+  /* absent: no background tasks */
+  backgroundTasks?: number;
 };
 
 function outcomeFields(item: ConversationSummary): Pick<ChatRow, "outcome" | "failReason"> {
@@ -61,6 +64,12 @@ function outcomeFields(item: ConversationSummary): Pick<ChatRow, "outcome" | "fa
     outcome: last.status,
     ...(last.reason === undefined ? {} : { failReason: last.reason }),
   };
+}
+
+function backgroundFields(item: ConversationSummary): Pick<ChatRow, "backgroundTasks"> {
+  const { total } = backgroundOf(item);
+
+  return total === 0 ? {} : { backgroundTasks: total };
 }
 
 function askFields(item: ConversationSummary): Pick<ChatRow, "ask"> {
@@ -96,6 +105,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),
       ...outcomeFields(item),
       ...askFields(item),
+      ...backgroundFields(item),
     };
   });
 }

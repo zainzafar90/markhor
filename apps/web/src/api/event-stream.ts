@@ -2,6 +2,7 @@ import { parseJsonText } from "../contract/contract-reader.ts";
 import { readEvent } from "../contract/run/event-contract.ts";
 import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import { readCloneProgressFrame } from "../contract/workspace/clone/clone-progress-contract.ts";
+import { readBackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseContent } from "./sse-parser.ts";
@@ -23,7 +24,7 @@ type Cursor = { lastEventId: string | null };
 function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
   const headers = new Headers({
     Accept:
-      "text/event-stream; markhor-worktrees=1; markhor-live-output=1; markhor-clone-progress=1",
+      "text/event-stream; markhor-worktrees=1; markhor-live-output=1; markhor-clone-progress=1; markhor-background-tasks=1",
   });
   const token = options.token();
 
@@ -67,6 +68,20 @@ function handleCloneProgress(
   handlers.onCloneProgress?.(frame.value);
 }
 
+function handleBackgroundTasks(
+  record: Extract<SseContent, { kind: "message" }>,
+  handlers: StreamHandlers,
+): void {
+  const update = parseJsonText(readBackgroundTasksUpdate, record.data);
+
+  if (!update.ok) {
+    console.error("markhor: background tasks violate the contract", { error: update.error });
+    return;
+  }
+
+  handlers.onBackgroundTasks?.(update.value);
+}
+
 /* returns "stop" when the stream must not reconnect */
 function handleRecord(
   record: SseContent,
@@ -91,6 +106,11 @@ function handleRecord(
 
   if (record.event === "project.clone_progress") {
     handleCloneProgress(record, handlers);
+    return null;
+  }
+
+  if (record.event === "conversation.background_tasks") {
+    handleBackgroundTasks(record, handlers);
     return null;
   }
 

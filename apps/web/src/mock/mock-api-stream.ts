@@ -1,4 +1,5 @@
 import type { StreamHandlers } from "../api/markhor-api.ts";
+import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { MockServer } from "./mock-server.ts";
 
@@ -57,16 +58,24 @@ export function createMockStreams(server: MockServer, network: () => MockNetwork
       }
     }
 
+    function background(update: BackgroundTasksUpdate): void {
+      if (connected && !stopped) {
+        handlers.onBackgroundTasks?.(update);
+      }
+    }
+
     function stop(): void {
       stopped = true;
       streams.delete(control);
       server.journal.listeners.delete(schedule);
       server.journal.live.delete(live);
+      server.journal.background.delete(background);
     }
 
     streams.add(control);
     server.journal.listeners.add(schedule);
     server.journal.live.add(live);
+    server.journal.background.add(background);
     control.onNetwork();
 
     return stop;

@@ -7,6 +7,7 @@ import { hasPendingMockApproval } from "./mock-approval.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { mockMarks, mockOutputSeqs } from "./mock-marks.ts";
+import { mockSummaryBackground } from "./background/mock-background.ts";
 import { mockSettingsRevision } from "./mock-settings.ts";
 
 /* a pending approval or question outranks running */
@@ -18,7 +19,7 @@ function statusOf(journal: MockJournal, conversation: MockConversation): Convers
     return "needs_attention";
   }
 
-  if (conversation.activeRun) {
+  if (conversation.activeRun || conversation.background?.awake) {
     return "running";
   }
 
@@ -81,6 +82,7 @@ function summaryOf(
       : { pending_switch: conversation.pendingSwitch }),
     ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
     ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
+    ...mockSummaryBackground(conversation),
   };
 }
 
