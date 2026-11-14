@@ -89,6 +89,7 @@ async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
 
     waiting.await.unwrap();
 
+    let on_generation = sessions.generation(project);
     let off = set_tools(&store, &sessions, project, ProjectTools::NONE, "d1");
 
     assert!(
@@ -112,7 +113,7 @@ async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
                 .await
                 .unwrap();
 
-            assert_eq!(generation, 1);
+            assert_eq!(generation, on_generation + 1);
 
             return;
         }

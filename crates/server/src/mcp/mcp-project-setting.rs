@@ -14,7 +14,7 @@ pub fn project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectToo
     read_project_tools(conn, project)
 }
 
-/* turning one off ends every live token at once */
+/* any flip ends every live token */
 pub async fn set_tools(
     store: &Store,
     sessions: &McpSessions,
@@ -39,14 +39,16 @@ pub async fn set_tools(
                     params![project.to_string(), next.chat, next.show],
                 )?;
 
-                if before != next {
+                let flipped = before != next;
+
+                if flipped {
                     record_flip(tx, meta, project, next, device)?;
                 }
 
-                Ok(before.turns_something_off(next))
+                Ok(flipped)
             },
-            move |turned_off| {
-                if *turned_off {
+            move |flipped| {
+                if *flipped {
                     sessions.revoke_project(project);
                 }
             },

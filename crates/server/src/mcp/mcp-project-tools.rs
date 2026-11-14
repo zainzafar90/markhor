@@ -46,10 +46,6 @@ impl ProjectTools {
     pub fn any(self) -> bool {
         self.chat || self.show
     }
-
-    pub fn turns_something_off(self, next: Self) -> bool {
-        (self.chat && !next.chat) || (self.show && !next.show)
-    }
 }
 
 pub fn read_project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectTools, OpError> {
@@ -81,13 +77,5 @@ mod tests {
         assert!(!ProjectTools::SHOW.allows(ToolGroup::Chat));
         assert!(ProjectTools::BOTH.any());
         assert!(!ProjectTools::NONE.any());
-    }
-
-    #[test]
-    fn only_on_to_off_counts_as_turning_something_off() {
-        assert!(ProjectTools::BOTH.turns_something_off(ProjectTools::CHAT));
-        assert!(ProjectTools::SHOW.turns_something_off(ProjectTools::NONE));
-        assert!(!ProjectTools::CHAT.turns_something_off(ProjectTools::BOTH));
-        assert!(!ProjectTools::CHAT.turns_something_off(ProjectTools::CHAT));
     }
 }

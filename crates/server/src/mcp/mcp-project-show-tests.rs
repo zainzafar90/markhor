@@ -92,20 +92,32 @@ async fn flipping_show_is_journaled_with_both_flags_and_each_switch_is_kept() {
 }
 
 #[tokio::test]
-async fn turning_show_off_revokes_tokens_and_turning_it_on_does_not() {
+async fn flipping_either_switch_either_way_revokes_tokens() {
     let (_dir, store, project) = store_with_project().await;
     let sessions = McpSessions::default();
+    let steps = [
+        ProjectTools::SHOW,
+        ProjectTools::BOTH,
+        ProjectTools::SHOW,
+        ProjectTools::NONE,
+        ProjectTools::CHAT,
+    ];
+
+    for next in steps {
+        let scope = scope_of(&sessions, project);
+
+        set_tools(&store, &sessions, project, next, "d1")
+            .await
+            .unwrap();
+        assert!(!sessions.is_current(scope), "{next:?} kept old tokens");
+    }
+
     let scope = scope_of(&sessions, project);
 
-    set_tools(&store, &sessions, project, ProjectTools::SHOW, "d1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "d1")
         .await
         .unwrap();
     assert!(sessions.is_current(scope));
-
-    set_tools(&store, &sessions, project, ProjectTools::NONE, "d1")
-        .await
-        .unwrap();
-    assert!(!sessions.is_current(scope));
 }
 
 #[tokio::test]
