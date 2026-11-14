@@ -31,7 +31,13 @@ const SOURCE_TOOLS: readonly SeedTool[] = [
   },
 ];
 
-type DemoOptions = { perf: boolean; empty: boolean; projects: number };
+type DemoOptions = {
+  perf: boolean;
+  empty: boolean;
+  projects: number;
+  stepMs?: number;
+  latencyMs?: number;
+};
 
 export function createDemoEnvironments(options: DemoOptions): {
   vps: MockApi;
@@ -53,8 +59,8 @@ export function createDemoEnvironments(options: DemoOptions): {
 
 export function createDemoMockApi(options: DemoOptions): MockApi {
   const api = createMockApi({
-    stepDelayMs: 50,
-    latencyMs: 40,
+    stepDelayMs: options.stepMs ?? 50,
+    latencyMs: options.latencyMs ?? 40,
     harnesses: ["claude", "codex", "opencode", "acp"],
     acpAgents: [
       { id: "hermes", label: "Hermes" },

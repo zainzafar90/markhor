@@ -151,7 +151,6 @@ export function QueuedMessage(props: {
         />
       )}
       <div className="message-row queued-row" data-revealed>
-        <span className="status-chip chip-queued">Queued</span>
         <SendNowButton state={queuedSteer.state} busy={busy} onSend={() => void steer()} />
         {draft === null && (
           <QueuedActions
