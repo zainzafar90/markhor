@@ -102,3 +102,91 @@ A played page is untrusted code written by an agent. It must not be able to read
 - `GET /page/{link_id}?still=1`: the same file with `sandbox` carrying no `allow-scripts` and `script-src 'none'`,
   for the web card's still preview.
 - Fixtures for the two JSON bodies live with the other contract fixtures and are checked in Rust and on the web.
+
+## Server as built (15 November 2026)
+
+**Calls.** As above, with these refusals: a path that is absolute or has `..` is `invalid` (400); any symlink on
+the way, even one pointing inside the folder, is `path_outside_home` (403); a missing file is `path_not_found` (404);
+a folder is `invalid` (400); a name not ending `.html`/`.htm` or bytes that are not a page are `unsupported` (422);
+over 5 MiB is `file_too_large` (422); signed out is `unauthorized` (401). Renew of an unknown, expired or junk id
+is `not_found` (404). Fixtures follow the repo's names: `page-open-request.json`, `reply-page-open.json`,
+`reply-page-renew.json`, checked in Rust (`file-fixture-table.rs`) and on the web (`page-link-contract.ts`).
+
+**The file.** The path resolves against the chat's settled folder with `open_unlinked`, the walk `show_file` uses.
+The link keeps the chat, the relative path and that folder, never the bytes. Every `GET` re-checks that the chat
+still settles to the same folder, re-walks the path, re-reads at most 5 MiB and re-runs the page check, so Reload
+shows the current file and a swap to a symlink, a PNG or a 6 MiB file is a bare 404.
+
+**Page check.** Valid UTF-8, no NUL byte, and after an optional BOM, whitespace and whole `<!-- -->` comments the
+text starts with `<!doctype html` (any case) or `<` and a letter. The title is the first `<title>` in the first
+64 KiB, with `&amp; &lt; &gt; &quot; &#39;` decoded, whitespace collapsed, control characters dropped, at most 120
+characters; otherwise the file name.
+
+**Links.** 128 bits from `/dev/urandom` as 32 lowercase hex, found by map key only. In memory only. Life 10 minutes
+from mint or renew; reads never extend it; renewals stop 12 hours after mint, as media links do. Caps: 8 per chat
+(a ninth drops that chat's soonest-to-expire link) and 64 in all (then the soonest of any chat goes). `GET` reads
+spend a 120-a-minute bucket; unknown ids spend their own 30-a-minute bucket, so guessing cannot starve playback.
+Mint and renew spend the API's mutation bucket.
+
+**Route.** `/page/{id}` is mounted beside `/v1`, outside the CORS layer and the web shell's headers; it reads no
+`Authorization` header or cookie and sets none. `GET` and `HEAD` only (others 405). Refusals carry no body:
+404 unknown, expired or no longer a page; 400 any query but `still=1`; 429 with `Retry-After`; 503 a read failure.
+
+**Headers** (captured with curl from the fake-harness binary run with `--dev-origin http://localhost:5173`):
+
+```
+HTTP/1.1 200 OK
+x-content-type-options: nosniff
+cache-control: no-store
+referrer-policy: no-referrer
+content-security-policy: sandbox allow-scripts allow-forms allow-pointer-lock allow-modals; default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.gstatic.com; img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self' http://localhost:5173
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-site
+permissions-policy: accelerometer=(), autoplay=(), bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-create=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), storage-access=(), usb=(), web-share=(), xr-spatial-tracking=()
+content-length: 247
+```
+
+`?still=1` differs only in the policy's start: `sandbox; default-src 'none'; script-src 'none'; ...` (no sandbox
+tokens at all, so no forms or modals either). `'unsafe-eval'` is left out: React with Babel standalone, Chart.js,
+D3, Three.js, jQuery and the Tailwind script do not need it as far as we know; Alpine.js and Vue's in-browser
+template compiler do, so pages built on those will not run.
+
+**Framing.** `frame-ancestors 'self'` plus every `--dev-origin` and `--peer-origin` (the list the CORS layer
+already validates; an origin with any character outside letters, digits and `:/.-[]` is dropped). `'self'` is
+the origin the browser used for this response, so loopback HTTP and Tailscale HTTPS both work without reading
+`Host`. The desktop shell and the Tauri phone shell load the chat from the server's own origin, so `'self'` covers
+them; `tauri://localhost` only shows the server picker and is not listed. Checked in Chromium: framed from the
+same origin the page runs with `self.origin == "null"`, cannot read `parent.location`, `localStorage` or cookies,
+cannot open a popup, and `fetch('/v1/environment')` is stopped by `connect-src`; framed from another origin the
+browser blocks it; the still frame runs no script.
+
+**Through a hub.** Refused: `conversations/{id}/pages` and `pages/...` are not forwarded (404 "this route is not
+forwarded to peers"), because the page URL belongs to the peer and the hub would need an unauthenticated proxy.
+A client on the hub shows the card as "not available"; it plays when the client talks to that machine directly.
+
+**Differences from the calls above.** Fixture names; the request fixture added; refusal codes as listed; a link
+also ends when the chat's folder changes; `Cross-Origin-Resource-Policy: same-site` is sent on every page (it does
+not affect framing); renew is allowed to any signed-in, unrevoked device, because Markhor has no per-chat access
+list; style hosts add only `fonts.googleapis.com`, font hosts only `fonts.gstatic.com`, images the five CDNs.
+
+## Threat notes (what a page can still do)
+
+- **Burn CPU and memory** in its frame (loops, huge canvases). Clients: one page per chat, Close always works, and
+  the still preview has no scripts.
+- **Show a convincing fake login or "Markhor needs your token" form.** Clients: a fixed "Agent-built page" label
+  in the panel chrome outside the frame, and never ask for a secret inside the panel area.
+- **Load any script, style or image from the five CDNs**, including other people's packages, which may track the
+  viewer by IP. Nothing stops a page from pulling a malicious npm package by name.
+- **Leak what the user types into the page**: `connect-src`, `form-action` and navigation are closed, but an image
+  or font request to a CDN can carry data in its path (unpkg and jsDelivr serve arbitrary package paths, and their
+  logs see the request). Treat anything typed into a page as visible to the CDNs.
+- **Message the parent** with `postMessage`. Clients: ignore messages from the frame, or check `event.source` and
+  treat the data as untrusted.
+- **See the parent's URL path** in `document.referrer` (never the `#token=` fragment, which browsers strip).
+  Clients: set `referrerpolicy="no-referrer"` on the frame so the chat path is hidden too.
+- **Use `alert`/`confirm`** (`allow-modals`) to nag. Clients: acceptable; Close still works.
+- **Read anything in its own file**: the agent wrote it, so secrets the agent pasted in are visible to the page.
+- **Anyone holding the link** can load the page for up to 10 minutes (renewals up to 12 hours) without signing in.
+  The link is a credential: clients keep it out of logs, history and shared URLs.
+- **A title is agent text.** Clients render it as text, never as HTML.
