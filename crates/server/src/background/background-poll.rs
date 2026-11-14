@@ -33,3 +33,7 @@ pub fn forget_background_tasks(
         adapter.forget_background(conversation_id);
     }
 }
+
+#[cfg(test)]
+#[path = "background-poll-tests.rs"]
+mod tests;
