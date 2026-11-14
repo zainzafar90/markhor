@@ -4,6 +4,7 @@ import type { EnvironmentInfo } from "../contract/workspace/environment-info-con
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { ConnectionState, StopStream } from "../api/stream-state.ts";
+import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { cloneProgress } from "../projects/clone/clone-progress.ts";
 import { liveOutput } from "../transcript/tool/live-output.ts";
@@ -25,6 +26,8 @@ type SyncOptions = EventHooks & {
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
   onNewestPage?(conversationId: string, page: BlockPage): void;
+  /* live only; never journaled */
+  onBackgroundTasks?(update: BackgroundTasksUpdate): void;
 };
 
 export type SyncSession = ReturnType<typeof createSyncSession>;
@@ -140,6 +143,7 @@ export function createSyncSession(options: SyncOptions) {
       onEvent,
       onToolOutput: (frame) => liveOutput.apply(frame),
       onCloneProgress: (frame) => cloneProgress.apply(frame),
+      onBackgroundTasks: (update) => options.onBackgroundTasks?.(update),
       batch,
       onResync: (reason) => {
         console.info("markhor: resync required", { reason });

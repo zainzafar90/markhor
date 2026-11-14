@@ -1,4 +1,5 @@
 import type { AgentControls } from "../contract/agent/agent-controls-contract.ts";
+import type { BackgroundTask, BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
 import type { AttachmentRef, UploadState } from "../contract/workspace/attachment-contract.ts";
 import type { Subagents } from "../contract/conversation/chat-settings-contract.ts";
 import type { ApprovalStatus, Decision } from "../contract/run/approval-contract.ts";
@@ -69,6 +70,8 @@ export type MockConversation = {
   /* by agent, then account: harness or harness#account */
   agentRuns?: Record<string, number>;
   chatMove?: ChatMove;
+  /* running commands and sub-agents; awake: the agent acts alone */
+  background?: { tasks: BackgroundTask[]; awake: boolean };
 };
 
 /* bytes stay in memory, like a server disk */
@@ -116,6 +119,8 @@ export type MockJournal = {
   listeners: Set<(event: MarkhorEvent) => void>;
   /* live tool output, never journaled */
   live: Set<(frame: ToolOutputFrame) => void>;
+  /* live background task updates, never journaled */
+  background: Set<(update: BackgroundTasksUpdate) => void>;
   workspace: MockWorkspace;
 };
 
@@ -135,6 +140,7 @@ export function createJournal(harnesses: readonly Harness[], home = "/home/zain"
     questions: new Map(),
     listeners: new Set(),
     live: new Set(),
+    background: new Set(),
     workspace: createWorkspace(home),
   };
 }

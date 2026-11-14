@@ -67,6 +67,8 @@ import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { ShareApi } from "../share/share-api.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
+import type { BackgroundTasksApi } from "../background/background-tasks-api.ts";
+import type { BackgroundTasksUpdate } from "../contract/conversation/background-tasks-contract.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { SubagentStopApi } from "../transcript/subagent/subagent-stop-api.ts";
 import type { WorktreeApi } from "../worktrees/worktree-api.ts";
@@ -80,6 +82,8 @@ export type StreamHandlers = {
   onToolOutput?(frame: ToolOutputFrame & { replace: boolean }): void;
   /* live only; a clone running on the server */
   onCloneProgress?(frame: CloneProgressFrame): void;
+  /* live only; the last update of a chat wins */
+  onBackgroundTasks?(update: BackgroundTasksUpdate): void;
   /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;
@@ -97,6 +101,7 @@ export type MarkhorApi = WorkspaceApi &
   AgentToolsApi &
   ChatGroupApi &
   WarmApi &
+  BackgroundTasksApi &
   SubagentStopApi &
   DevicesApi &
   UpdateApi &
