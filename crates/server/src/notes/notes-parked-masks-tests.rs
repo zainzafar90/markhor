@@ -1,5 +1,6 @@
 use markhor_contract::adapter::AdapterNote;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::parked_step::ParkedStep;
 use markhor_contract::subagent_update::{SubagentStatus, SubagentUpdate};
 
 use super::ParkedMasks;
@@ -23,9 +24,14 @@ fn parked_notes_carry_the_masked_text_of_their_own_chat() {
     masks.set(chat, &SecretMask::new(&[SECRET.to_owned()], 1));
     masks.set(chat, &SecretMask::new(&[], 1));
 
-    let tool = masks.mask(AdapterNote::ParkedToolCall {
+    let tool = masks.mask(AdapterNote::ParkedStep {
         conversation_id: chat,
-        text: format!("Used Bash: echo {SECRET}"),
+        burst_id: RunId::new_v7(),
+        step: ParkedStep::Call {
+            tool_id: "t1".into(),
+            name: "Bash".into(),
+            input: format!(r#"{{"command":"echo {SECRET}"}}"#),
+        },
     });
     let child = masks.mask(AdapterNote::ParkedSubagent {
         conversation_id: chat,
@@ -53,9 +59,15 @@ fn a_squashed_multiline_secret_cut_at_the_clip_is_masked() {
     let chat = ConversationId::new_v7();
     let masks = ParkedMasks::default();
     let call = |text: &str| {
-        masks.mask(AdapterNote::ParkedToolCall {
+        masks.mask(AdapterNote::ParkedStep {
             conversation_id: chat,
-            text: text.to_owned(),
+            burst_id: RunId::new_v7(),
+            step: ParkedStep::Result {
+                tool_id: "t1".into(),
+                is_error: false,
+                output: text.to_owned(),
+                images: Vec::new(),
+            },
         })
     };
 

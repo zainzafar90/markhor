@@ -196,6 +196,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     /* only boot repair emits it */
     events.extend(support::rewind_boot::interrupted_rewind_journal().await);
     events.extend(support::accounts_changed::accounts_changed_journal().await);
+    events.extend(support::burst::legacy_parked_tool_journal().await);
     let fixtures = std::fs::read_dir(fixtures_dir()).unwrap();
 
     for entry in fixtures {

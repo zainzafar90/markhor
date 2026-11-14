@@ -3,8 +3,9 @@ use std::sync::{Mutex, PoisonError};
 
 use markhor_contract::adapter::AdapterNote;
 use markhor_contract::ids::ConversationId;
+use markhor_contract::parked_step::ParkedStep;
 
-use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_subagent};
+use crate::secrets::mask_fields::{mask_clipped, mask_in, mask_json_text, mask_subagent};
 use crate::secrets::mask_stream::SecretMask;
 
 /* every secret each chat's agents were given */
@@ -63,9 +64,9 @@ fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
         AdapterNote::ParkedReply {
             conversation_id, ..
         } => Some((*conversation_id, "reply")),
-        AdapterNote::ParkedToolCall {
+        AdapterNote::ParkedStep {
             conversation_id, ..
-        } => Some((*conversation_id, "tool call")),
+        } => Some((*conversation_id, "step")),
         AdapterNote::ParkedSubagent {
             conversation_id, ..
         } => Some((*conversation_id, "sub-agent")),
@@ -83,7 +84,7 @@ fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
 fn masked(mask: &SecretMask, mut note: AdapterNote) -> AdapterNote {
     match &mut note {
         AdapterNote::ParkedReply { text, .. } => mask_in(mask, text),
-        AdapterNote::ParkedToolCall { text, .. } => mask_clipped(mask, text),
+        AdapterNote::ParkedStep { step, .. } => mask_step(mask, step),
         AdapterNote::ParkedSubagent { update, .. } => mask_subagent(mask, update),
         AdapterNote::BackgroundTasks { tasks, .. } => {
             for task in tasks {
@@ -94,6 +95,17 @@ fn masked(mask: &SecretMask, mut note: AdapterNote) -> AdapterNote {
     }
 
     note
+}
+
+/* as a turn's tool call and result */
+fn mask_step(mask: &SecretMask, step: &mut ParkedStep) {
+    match step {
+        ParkedStep::Call { name, input, .. } => {
+            mask_clipped(mask, name);
+            *input = mask_json_text(mask, input);
+        }
+        ParkedStep::Result { output, .. } => mask_clipped(mask, output),
+    }
 }
 
 #[cfg(test)]

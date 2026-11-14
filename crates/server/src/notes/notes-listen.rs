@@ -3,9 +3,10 @@ use markhor_contract::harness::Harness;
 use tokio::sync::mpsc;
 
 use crate::adapter_select::Adapters;
+use crate::attachment::files::AttachmentDir;
+use crate::notes::burst_step::apply_burst_step;
 use crate::notes::parked_reply::record_parked_reply;
 use crate::notes::parked_subagent::record_parked_subagent;
-use crate::notes::parked_tool::record_parked_tool;
 use crate::process::marker::read_start_marker_async;
 use crate::process::shared::record_shared;
 use crate::store::handle::Store;
@@ -13,7 +14,7 @@ use crate::store::handle::Store;
 const NOTE_BUFFER: usize = 64;
 
 /* after boot cleanup; ends when the adapter drops */
-pub fn listen_notes(store: &Store, adapters: &Adapters) {
+pub fn listen_notes(store: &Store, adapters: &Adapters, dir: &AttachmentDir) {
     for harness in adapters.harnesses() {
         let Some(adapter) = adapters.get(harness) else {
             continue;
@@ -21,17 +22,22 @@ pub fn listen_notes(store: &Store, adapters: &Adapters) {
         let (notes, receiver) = mpsc::channel(NOTE_BUFFER);
 
         adapter.attach_notes(notes);
-        tokio::spawn(drain_notes(store.clone(), harness, receiver));
+        tokio::spawn(drain_notes(store.clone(), dir.clone(), harness, receiver));
     }
 }
 
-async fn drain_notes(store: Store, harness: Harness, mut notes: mpsc::Receiver<AdapterNote>) {
+async fn drain_notes(
+    store: Store,
+    dir: AttachmentDir,
+    harness: Harness,
+    mut notes: mpsc::Receiver<AdapterNote>,
+) {
     while let Some(note) = notes.recv().await {
-        apply_note(&store, harness, note).await;
+        apply_note(&store, &dir, harness, note).await;
     }
 }
 
-async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
+async fn apply_note(store: &Store, dir: &AttachmentDir, harness: Harness, note: AdapterNote) {
     let Some(note) = store.parked_masks().mask(note) else {
         return;
     };
@@ -59,17 +65,15 @@ async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
                 tracing::error!(%conversation_id, %error, "parked agent reply not recorded");
             }
         }
-        AdapterNote::ParkedToolCall {
+        AdapterNote::ParkedStep {
             conversation_id,
-            text,
+            burst_id,
+            step,
         } => {
-            let meta = store.meta();
-            let written = store
-                .write(move |tx| record_parked_tool(tx, meta, conversation_id, text))
-                .await;
+            let written = apply_burst_step(store, dir, conversation_id, burst_id, step).await;
 
             if let Err(error) = written {
-                tracing::error!(%conversation_id, %error, "parked agent tool call not recorded");
+                tracing::error!(%conversation_id, %burst_id, %error, "parked agent step not recorded");
             }
         }
         AdapterNote::BackgroundTasks {
