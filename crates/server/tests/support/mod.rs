@@ -158,6 +158,8 @@ pub mod schema_undo_inputs;
 pub mod schema_undo_merge_methods;
 #[path = "test-schema-undo-name-bytes.rs"]
 pub mod schema_undo_name_bytes;
+#[path = "test-schema-undo-own-mcp.rs"]
+pub mod schema_undo_own_mcp;
 #[path = "test-schema-undo-owned-processes.rs"]
 pub mod schema_undo_owned_processes;
 #[path = "test-schema-undo-pr-drafts.rs"]

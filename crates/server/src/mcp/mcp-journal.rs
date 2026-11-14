@@ -66,6 +66,7 @@ pub fn record_flip(
         project_id: project,
         enabled: tools.chat,
         show: tools.show,
+        own_mcp: tools.own_mcp,
         device,
     };
 

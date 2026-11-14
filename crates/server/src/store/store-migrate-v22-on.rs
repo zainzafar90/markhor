@@ -23,6 +23,7 @@ use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::{allow_acp_harness, allow_cursor_harness};
 use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_own_mcp::{V_OWN_MCP, add_own_mcp_enabled};
 use crate::store::schema_owned_processes::{V_OWNED_PROCESSES, add_owned_processes};
 use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
@@ -146,4 +147,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_SHOW_ENABLED, |conn, _| add_show_enabled(conn)),
     (V_BACKGROUND_TASKS, |conn, _| add_background_tasks(conn)),
     (V_SHOW_DEFAULT_ON, |conn, _| turn_show_default_on(conn)),
+    (V_OWN_MCP, |conn, _| add_own_mcp_enabled(conn)),
 ];

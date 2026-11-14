@@ -17,6 +17,7 @@ fn spawn(origin: Option<&str>, tools: bool) -> TurnSpawn {
             url: "http://127.0.0.1:4455/mcp".to_owned(),
             token: McpToken::new("zmcp_secret-token".to_owned()),
             read_only_tools: vec!["whoami".to_owned()],
+            own_mcp: false,
         }),
         ..TurnSpawn::default()
     }

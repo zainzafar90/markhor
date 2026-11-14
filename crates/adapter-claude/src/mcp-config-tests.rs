@@ -11,6 +11,7 @@ fn attach() -> McpAttach {
         url: "http://127.0.0.1:4455/mcp".to_owned(),
         token: McpToken::new("zmcp_secret-token".to_owned()),
         read_only_tools: vec!["whoami".to_owned(), "list_chats".to_owned()],
+        own_mcp: false,
     }
 }
 
@@ -56,8 +57,9 @@ fn the_command_line_names_the_file_and_never_the_token() {
     let file = McpConfigFile::write(&attach()).unwrap();
     let args = mcp_args(&file.path(), &attach());
 
-    assert_eq!(args[0], "--mcp-config");
-    assert_eq!(args[1], file.path().display().to_string());
+    assert_eq!(args[0], "--strict-mcp-config");
+    assert_eq!(args[1], "--mcp-config");
+    assert_eq!(args[2], file.path().display().to_string());
     assert!(args.iter().all(|arg| !arg.contains("zmcp_secret-token")));
 }
 
@@ -65,8 +67,8 @@ fn the_command_line_names_the_file_and_never_the_token() {
 fn only_read_tools_are_pre_allowed() {
     let args = mcp_args(Path::new("/x/mcp.json"), &attach());
 
-    assert_eq!(args[2], "--allowedTools");
-    assert_eq!(args[3], "mcp__markhor__whoami,mcp__markhor__list_chats");
+    assert_eq!(args[3], "--allowedTools");
+    assert_eq!(args[4], "mcp__markhor__whoami,mcp__markhor__list_chats");
 }
 
 #[test]
@@ -75,7 +77,34 @@ fn no_read_tools_means_no_allow_list_at_all() {
 
     bare.read_only_tools.clear();
 
-    assert_eq!(mcp_args(Path::new("/x/mcp.json"), &bare).len(), 2);
+    assert_eq!(mcp_args(Path::new("/x/mcp.json"), &bare).len(), 3);
+}
+
+#[test]
+fn own_servers_allowed_means_no_strict_flag_and_the_old_arguments() {
+    let mut open = attach();
+
+    open.own_mcp = true;
+
+    assert_eq!(
+        mcp_args(Path::new("/x/mcp.json"), &open),
+        [
+            "--mcp-config",
+            "/x/mcp.json",
+            "--allowedTools",
+            "mcp__markhor__whoami,mcp__markhor__list_chats"
+        ]
+    );
+}
+
+#[test]
+fn strict_comes_before_the_config_flag_when_own_servers_are_off() {
+    let args = mcp_args(Path::new("/x/mcp.json"), &attach());
+
+    assert_eq!(
+        &args[..3],
+        ["--strict-mcp-config", "--mcp-config", "/x/mcp.json"]
+    );
 }
 
 #[test]

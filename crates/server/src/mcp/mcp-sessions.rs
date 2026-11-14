@@ -122,6 +122,7 @@ impl McpSessions {
             url: format!("http://127.0.0.1:{}/mcp", address.port()),
             token: McpToken::new(token),
             read_only_tools: read_only_names(),
+            own_mcp: false,
         }))
     }
 

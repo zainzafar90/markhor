@@ -32,11 +32,12 @@ pub async fn set_tools(
                 let before = project_tools(tx, project)?;
 
                 tx.execute(
-                    "INSERT INTO project_agent_tools (project_id, enabled, show_enabled)
-                     VALUES (?1, ?2, ?3)
+                    "INSERT INTO project_agent_tools (project_id, enabled, show_enabled, own_mcp_enabled)
+                     VALUES (?1, ?2, ?3, ?4)
                      ON CONFLICT (project_id) DO UPDATE
-                     SET enabled = excluded.enabled, show_enabled = excluded.show_enabled",
-                    params![project.to_string(), next.chat, next.show],
+                     SET enabled = excluded.enabled, show_enabled = excluded.show_enabled,
+                         own_mcp_enabled = excluded.own_mcp_enabled",
+                    params![project.to_string(), next.chat, next.show, next.own_mcp],
                 )?;
 
                 let flipped = before != next;
@@ -65,3 +66,7 @@ mod tests;
 #[cfg(test)]
 #[path = "mcp-project-show-tests.rs"]
 mod show_tests;
+
+#[cfg(test)]
+#[path = "mcp-project-own-tests.rs"]
+mod own_tests;

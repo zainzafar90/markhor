@@ -51,6 +51,7 @@ fn turning_agent_tools_on_never_reuses_an_agent_parked_without_a_token() {
         url: "http://127.0.0.1:1/mcp".into(),
         token: McpToken::new("zmcp_x".into()),
         read_only_tools: Vec::new(),
+        own_mcp: false,
     });
 
     let next = WarmFingerprint::of(Harness::Claude, &tools);

@@ -81,6 +81,8 @@ pub mod schema_marks;
 pub mod schema_mcp_index;
 #[path = "store-schema-merge-methods.rs"]
 pub mod schema_merge_methods;
+#[path = "store-schema-own-mcp.rs"]
+pub mod schema_own_mcp;
 #[path = "store-schema-owned-processes.rs"]
 pub mod schema_owned_processes;
 #[path = "store-schema-pr-draft-revision.rs"]

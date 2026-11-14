@@ -6,6 +6,7 @@ use crate::support::schema_undo_background_tasks as background_tasks;
 use crate::support::schema_undo_chat_order as chat_order;
 use crate::support::schema_undo_clone_url as clone_url;
 use crate::support::schema_undo_find_hidden as find_hidden;
+use crate::support::schema_undo_own_mcp as own_mcp;
 use crate::support::schema_undo_show_default as show_default;
 use crate::support::schema_undo_show_enabled as show_enabled;
 use crate::support::{
@@ -38,6 +39,7 @@ type Undo = fn(&Connection);
 
 /* newest first; each row removes its version's step */
 const UNDO_STEPS: &[(i64, Undo)] = &[
+    (75, own_mcp::undo_own_mcp),
     (74, show_default::undo_show_default_on),
     (73, background_tasks::undo_background_tasks),
     (72, show_enabled::undo_show_enabled),

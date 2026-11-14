@@ -1,4 +1,4 @@
-use markhor_contract::agent_mcp::TurnSpawn;
+use markhor_contract::agent_mcp::{McpAttach, TurnSpawn};
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension};
@@ -82,12 +82,12 @@ pub async fn turn_spawn(
             };
             let seen = reader.generation(project);
 
-            Ok(read_project_tools(conn, project)?
-                .any()
-                .then_some((project, seen)))
+            let tools = read_project_tools(conn, project)?;
+
+            Ok(tools.any().then_some((project, seen, tools.own_mcp)))
         })
         .await?;
-    let Some((project_id, seen)) = project else {
+    let Some((project_id, seen, own_mcp)) = project else {
         return Ok(TurnSpawn {
             origin,
             mcp: None,
@@ -101,7 +101,10 @@ pub async fn turn_spawn(
         generation: seen,
         session: 0,
     };
-    let mcp = sessions.mint(scope, seen).map_err(OpError::Persistence)?;
+    let mcp = sessions
+        .mint(scope, seen)
+        .map_err(OpError::Persistence)?
+        .map(|attach| McpAttach { own_mcp, ..attach });
 
     Ok(TurnSpawn {
         origin,

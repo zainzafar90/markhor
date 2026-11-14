@@ -13,6 +13,8 @@ pub enum ToolGroup {
 pub struct ProjectTools {
     pub chat: bool,
     pub show: bool,
+    /* the CLI also loads the user's own servers */
+    pub own_mcp: bool,
 }
 
 impl ProjectTools {
@@ -20,26 +22,37 @@ impl ProjectTools {
     pub const DEFAULT: Self = Self {
         chat: false,
         show: true,
+        own_mcp: false,
     };
     #[cfg(test)]
     pub const NONE: Self = Self {
         chat: false,
         show: false,
+        own_mcp: false,
     };
     #[cfg(test)]
     pub const CHAT: Self = Self {
         chat: true,
         show: false,
+        own_mcp: false,
     };
     #[cfg(test)]
     pub const SHOW: Self = Self {
         chat: false,
         show: true,
+        own_mcp: false,
     };
     #[cfg(test)]
     pub const BOTH: Self = Self {
         chat: true,
         show: true,
+        own_mcp: false,
+    };
+    #[cfg(test)]
+    pub const OWN: Self = Self {
+        chat: true,
+        show: true,
+        own_mcp: true,
     };
 
     pub fn allows(self, group: ToolGroup) -> bool {
@@ -55,18 +68,21 @@ impl ProjectTools {
 }
 
 pub fn read_project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectTools, OpError> {
-    let found: Option<(bool, bool)> = conn
+    let found: Option<(bool, bool, bool)> = conn
         .query_row(
-            "SELECT enabled, show_enabled FROM project_agent_tools WHERE project_id = ?1",
+            "SELECT enabled, show_enabled, own_mcp_enabled FROM project_agent_tools WHERE project_id = ?1",
             [project.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
 
     Ok(
-        found.map_or(ProjectTools::DEFAULT, |(chat, show)| ProjectTools {
-            chat,
-            show,
+        found.map_or(ProjectTools::DEFAULT, |(chat, show, own_mcp)| {
+            ProjectTools {
+                chat,
+                show,
+                own_mcp,
+            }
         }),
     )
 }
