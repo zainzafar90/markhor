@@ -142,6 +142,8 @@ pub enum RowBody {
         sent_at: Option<String>,
         /* what recovery found, shown under the message */
         recovery: Vec<String>,
+        /* absent until a run started the message */
+        agent: Option<AgentKind>,
     },
     Assistant {
         blocks: Vec<RichBlock>,

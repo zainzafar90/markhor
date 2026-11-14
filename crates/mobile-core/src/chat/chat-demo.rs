@@ -6,6 +6,7 @@ use crate::chat::chat_demo_cards::{approval, question};
 use crate::chat::chat_demo_lab::lab;
 use crate::chat::chat_demo_rich::{showcase, tools};
 use crate::chat::chat_demo_steps::{calm, parked};
+use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind, SendState};
 use crate::rich::rich_build::{para, plain};
 
@@ -29,8 +30,9 @@ pub fn user(n: usize, words: &str) -> (String, RowBody) {
             attachments: Vec::new(),
             state: SendState::Sent,
             command_id: None,
-            sent_at: None,
+            sent_at: Some("2026-11-14T09:41:00Z".to_owned()),
             recovery: Vec::new(),
+            agent: Some(AgentKind::Claude),
         },
     )
 }
@@ -95,6 +97,7 @@ fn unknown() -> (String, RowBody) {
             command_id: Some("unknown-demo".to_owned()),
             sent_at: None,
             recovery: Vec::new(),
+            agent: None,
         },
     )
 }
