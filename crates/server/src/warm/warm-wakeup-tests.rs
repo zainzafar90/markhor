@@ -13,7 +13,7 @@ use crate::warm::reaper::tests::{park_one, warm_chats};
 
 const HOUR_MS: u64 = 60 * 60 * 1000;
 
-/* parks one agent whose chat exists and whose wake-up is due later */
+/* one parked agent with a wake-up due */
 async fn waiting(
     dir: &std::path::Path,
     due_in_ms: u64,

@@ -18,7 +18,7 @@ pub fn now_ms() -> u64 {
         })
 }
 
-/* the tool result is the only sign; a failed call clears */
+/* the tool result is the only sign */
 pub fn track_wakeup(carry: &mut Carry, frame: &Frame, blocks: &[ContentBlock], now_ms: u64) {
     match frame {
         Frame::Assistant(_) => remember_calls(carry, blocks),
@@ -39,7 +39,7 @@ pub fn track_wakeup(carry: &mut Carry, frame: &Frame, blocks: &[ContentBlock], n
             }
         }
         Frame::System(system) if system.subtype == "init" => {
-            /* a turn at or near the due time is the wake */
+            /* a turn near the due time */
             if carry
                 .wakeup_due
                 .is_some_and(|due| now_ms + EARLY_FIRE_MS >= due)

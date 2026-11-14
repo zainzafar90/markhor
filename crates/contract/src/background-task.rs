@@ -15,7 +15,7 @@ pub const WAKEUP_TASK_ID: &str = "scheduled-wakeup";
 
 pub const WAKEUP_DESCRIPTION: &str = "Scheduled wake-up";
 
-/* a wake-up still counts this long past its time */
+/* a wake-up counts this long past due */
 pub const WAKEUP_GRACE_MS: u64 = 5 * 60 * 1000;
 
 pub fn wakeup_pending(due_ms: u64, now_ms: u64) -> bool {

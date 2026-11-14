@@ -55,6 +55,9 @@ pub struct ConversationSummary {
     pub background_tasks: Vec<crate::background_task::BackgroundTask>,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub background_task_count: u32,
+    /* epoch ms the agent's own wake-up is due */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wakeup_at: Option<u64>,
     /* the last run's end; absent: never ran */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_model_at: Option<String>,

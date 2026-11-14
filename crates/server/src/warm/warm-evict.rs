@@ -18,7 +18,7 @@ pub struct WarmCandidate {
 
 pub type Victim = (ConversationId, u64);
 
-/* idle, then waiting, then busy; least recently seen first */
+/* idle, waiting, busy; least recent first */
 pub fn over_cap(candidates: &[WarmCandidate], settings: WarmChatsSettings) -> Vec<Victim> {
     let keep = match (settings.enabled, settings.cap.limit()) {
         /* off still spares running background work */

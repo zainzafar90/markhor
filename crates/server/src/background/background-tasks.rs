@@ -34,16 +34,19 @@ impl ChatTasks {
         self.tasks.is_empty() && !self.awake && self.wakeup_ms.is_none()
     }
 
-    /* the wake-up rides last, while its time holds */
-    fn listed_tasks(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Vec<BackgroundTask> {
-        let mut tasks = self.tasks.clone();
+    /* shown while due and the switch is on */
+    fn shown_wakeup(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Option<u64> {
         let visible = self.harness.is_none_or(|harness| shown.shows(harness));
 
-        if visible
-            && self
-                .wakeup_ms
-                .is_some_and(|due| wakeup_pending(due, now_ms))
-        {
+        self.wakeup_ms
+            .filter(|due| visible && wakeup_pending(*due, now_ms))
+    }
+
+    /* the wake-up rides last */
+    fn listed_tasks(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Vec<BackgroundTask> {
+        let mut tasks = self.tasks.clone();
+
+        if self.shown_wakeup(shown, now_ms).is_some() {
             tasks.push(wakeup_task());
         }
 
@@ -100,7 +103,7 @@ impl BackgroundTasks {
         self.change(conversation_id, harness, |chat| chat.awake = awake);
     }
 
-    /* kept even when tasks are hidden; the reaper reads it */
+    /* kept when tasks hide; the reaper reads it */
     pub fn set_wakeup(
         &self,
         conversation_id: ConversationId,
@@ -108,6 +111,15 @@ impl BackgroundTasks {
         due_ms: Option<u64>,
     ) {
         self.change(conversation_id, harness, |chat| chat.wakeup_ms = due_ms);
+    }
+
+    /* the chat list shows epoch ms */
+    pub fn wakeup_shown(&self, conversation_id: ConversationId) -> Option<u64> {
+        let shown = self.shown();
+
+        lock(&self.chats)
+            .get(&conversation_id)
+            .and_then(|chat| chat.shown_wakeup(shown, now_ms()))
     }
 
     pub fn wakeup(&self, conversation_id: ConversationId) -> Option<u64> {

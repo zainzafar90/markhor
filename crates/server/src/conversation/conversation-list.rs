@@ -131,6 +131,7 @@ pub async fn list_conversations(
 
                 let chat_id = ConversationId(parse_uuid(&id)?);
                 let (background_tasks, background_task_count, awake) = background.listed(chat_id);
+                let wakeup_at = background.wakeup_shown(chat_id);
                 let status = reads_awake(
                     summarize_status(&status_columns.facts(paused_reason.is_some())),
                     awake,
@@ -189,6 +190,7 @@ pub async fn list_conversations(
                     pending_ask: ask,
                     background_tasks,
                     background_task_count,
+                    wakeup_at,
                     last_model_at,
                     context_tokens: context_tokens.map(to_u64).transpose()?,
                 });

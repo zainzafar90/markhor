@@ -19,6 +19,10 @@ pub const BACKGROUND_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<BackgroundTasksUpdate>,
     ),
     (
+        "conversation-list-wakeup",
+        assert_round_trip::<ConversationList>,
+    ),
+    (
         "conversation-list-cache",
         assert_round_trip::<ConversationList>,
     ),

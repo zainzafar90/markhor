@@ -3,7 +3,7 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* a model call's time and the context it read; never commits */
+/* a model call and its context; never commits */
 pub fn note_model_activity(
     conn: &Connection,
     conversation_id: ConversationId,
