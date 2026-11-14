@@ -1,20 +1,27 @@
 import UIKit
 
+/* every image entry point opens the same gallery */
 extension ChatViewController {
     func openImage(_ file: AttachmentView) {
         openImage(id: file.attachmentId, name: file.name)
     }
 
     func openProjectImage(_ path: String, name: String) {
-        let model = viewModel
-        let viewer = ChatImageViewController(name: name) { try await model.fullProjectImage(path) }
-
-        SheetPresenter.top(of: self).present(viewer, animated: true)
+        openGallery(galleryProjectItem(path: path, name: name))
     }
 
     func openImage(id: String, name: String) {
-        let model = viewModel
-        let viewer = ChatImageViewController(name: name) { try await model.fullImage(id) }
+        openGallery(galleryAttachmentItem(id: id, name: name))
+    }
+
+    private func openGallery(_ item: GalleryItem) {
+        let store = transcript.viewModel.store
+        let rows = store.keys.compactMap { store.row($0) }
+        let items = galleryItems(rows: rows, loaded: viewModel.thumbnails.loadedKeys)
+        let viewer = ChatGalleryViewController(
+            opening: galleryOpening(items: items, open: item),
+            loader: .make(model: viewModel)
+        )
 
         SheetPresenter.top(of: self).present(viewer, animated: true)
     }

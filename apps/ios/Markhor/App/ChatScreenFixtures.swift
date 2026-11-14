@@ -1,6 +1,6 @@
 import UIKit
 
-/* "-screen chat-queue:4", "chat-wait:show-demo" */
+/* "-screen chat-queue:4", "chat-wait:show-demo", "chat-gallery:gallery-demo" */
 @MainActor
 enum ChatScreenFixtures {
     static func run(_ name: String, root: RootViewController) async {
@@ -22,6 +22,9 @@ enum ChatScreenFixtures {
         case "chat-steer": steer(chat)
         case "chat-reasoning": reasoning(chat)
         case "chat-wait": await wait(chat)
+        case "chat-gallery": await gallery(chat, id: "demo-gallery-sent-0", name: "broken-layout.png")
+        case "chat-gallery-tall": await gallery(chat, path: "shots/long-tall.png", name: "long-tall.png")
+        case "chat-gallery-one": await gallery(chat, path: "shots/settings.png", name: "settings.png")
         case "chat-focus": chat.composer.field.becomeFirstResponder()
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
         case "chat-staged": staged(chat)
@@ -48,6 +51,17 @@ enum ChatScreenFixtures {
     private static func wait(_ chat: ChatViewController) async {
         chat.viewModel.edit("Add the settings row")
         chat.viewModel.send(mode: .queue)
+    }
+
+    /* waits for the thumbnails the gallery lists */
+    private static func gallery(_ chat: ChatViewController, id: String? = nil, path: String? = nil, name: String) async {
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+
+        if let id {
+            chat.openImage(id: id, name: name)
+        } else if let path {
+            chat.openProjectImage(path, name: name)
+        }
     }
 
     private static func staged(_ chat: ChatViewController) {

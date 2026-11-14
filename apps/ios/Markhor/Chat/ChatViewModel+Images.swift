@@ -2,7 +2,9 @@ import UIKit
 
 extension ChatViewModel {
     func thumbnail(_ id: String) async -> UIImage? {
-        if let hit = thumbnails.image(id) {
+        let key = galleryAttachmentKey(id: id)
+
+        if let hit = thumbnails.image(key) {
             return hit
         }
 
@@ -19,7 +21,7 @@ extension ChatViewModel {
         }
 
         if let image {
-            thumbnails.store(image, for: id)
+            thumbnails.store(image, for: key)
         }
 
         return image
@@ -42,14 +44,14 @@ extension ChatViewModel {
         return ChatImageDecode.image(atPath: path, maxEdge: ComposerThumbnail.maxEdge)
     }
 
-    func fullImage(_ id: String) async throws -> UIImage {
+    func fullImage(_ id: String) async throws -> ChatGalleryPicture {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("view-\(UUID().uuidString)").path
 
         defer { removeTemporary(path) }
 
         try await core.saveAttachment(id, to: path)
 
-        guard let image = ChatImageDecode.image(atPath: path) else {
+        guard let image = ChatImageDecode.picture(atPath: path) else {
             throw CoreError.Invalid(reason: "This image could not be opened.")
         }
 
