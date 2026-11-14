@@ -2,6 +2,8 @@ use crate::ffi::ffi_records_chat::{ToolLine, ToolStatus};
 use crate::rich::rich_build::*;
 use crate::rich::rich_model::{ColumnAlign, ListItem, RichBlock};
 
+const INSTALL: &str = "cargo build --release -p markhor-server && cp target/release/markhor-server ~/.local/bin/markhor-server";
+
 const SNIPPET: &str = "fn toggle(theme: Theme) -> Theme {\n    match theme {\n        Theme::Light => Theme::Dark,\n        Theme::Dark => Theme::Light,\n    }\n}";
 
 fn nested() -> RichBlock {
@@ -51,7 +53,17 @@ pub fn showcase() -> Vec<RichBlock> {
             plain("."),
         ]),
         nested(),
+        para(vec![
+            plain("Run "),
+            code("cargo test"),
+            plain(" then "),
+            code("pnpm check"),
+            plain(", and see "),
+            code("crates/mobile-core/src/session/session-background-state.rs"),
+            plain(" for the rest."),
+        ]),
         fence("rust", SNIPPET),
+        fence("bash", INSTALL),
         RichBlock::Quote {
             blocks: vec![text("The toggle follows the system until you set it.")],
         },

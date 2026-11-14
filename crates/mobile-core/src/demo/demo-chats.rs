@@ -1,3 +1,4 @@
+use markhor_contract::background_task::{BackgroundTask, BackgroundTaskKind};
 use markhor_contract::block::{AttentionKind, ConversationStatus, ConversationSummary};
 use markhor_contract::conversation_marks::Snooze;
 use markhor_contract::conversation_outcome::{LastRunOutcome, PendingAsk};
@@ -19,6 +20,7 @@ struct Spec {
     outcome: Option<LastRunOutcome>,
     ask: Option<PendingAsk>,
     snoozed: bool,
+    tasks: Vec<(&'static str, BackgroundTaskKind)>,
 }
 
 impl Spec {
@@ -40,6 +42,7 @@ impl Spec {
             outcome: None,
             ask: None,
             snoozed: false,
+            tasks: Vec::new(),
         }
     }
 }
@@ -68,6 +71,17 @@ fn chat(
     });
     chat.last_run_outcome = spec.outcome;
     chat.pending_ask = spec.ask;
+    chat.background_task_count = u32::try_from(spec.tasks.len()).unwrap_or(u32::MAX);
+    chat.background_tasks = spec
+        .tasks
+        .into_iter()
+        .zip(1..)
+        .map(|((description, kind), n)| BackgroundTask {
+            id: format!("demo-task-{n}"),
+            kind,
+            description: description.to_owned(),
+        })
+        .collect();
 
     Ok(chat)
 }
@@ -133,6 +147,10 @@ fn specs() -> Result<Vec<Spec>, CoreError> {
     chats[5].unread = true;
     chats[5].outcome = outcome(RunEndStatus::Completed, None);
     chats[6].snoozed = true;
+    chats[5].tasks = vec![
+        ("pnpm dev --host", BackgroundTaskKind::Command),
+        ("Review the settings migration", BackgroundTaskKind::Agent),
+    ];
 
     Ok(chats)
 }

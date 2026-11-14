@@ -11,6 +11,9 @@ final class ChatViewController: UIViewController {
     private var bench: ChatScrollBenchmark?
     private var wasUpdating = false
     weak var stopAlert: UIAlertController?
+    weak var tasksModel: ChatBackgroundTasksModel?
+    private var shownTasks: [TaskLine] = []
+    private var shownTotal: UInt32 = 0
 
     let showsBack: Bool
 
@@ -71,6 +74,20 @@ final class ChatViewController: UIViewController {
         refreshComposer()
     }
 
+    private func refreshTasks() {
+        let current = viewModel.header
+
+        guard current.backgroundTasks != shownTasks || current.backgroundTotal != shownTotal else {
+            return
+        }
+
+        shownTasks = current.backgroundTasks
+        shownTotal = current.backgroundTotal
+        tasksModel?.tasks = current.backgroundTasks
+        tasksModel?.total = Int(current.backgroundTotal)
+        transcript.refreshBackgroundLine()
+    }
+
     func refreshComposer() {
         closeStopAlertIfRunEnded()
         composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
@@ -103,6 +120,7 @@ final class ChatViewController: UIViewController {
             }
 
             header.show(viewModel.header, status: viewModel.status)
+            refreshTasks()
 
             if viewModel.header.updating != wasUpdating {
                 wasUpdating = viewModel.header.updating

@@ -1,3 +1,4 @@
+use markhor_contract::background_task::{BACKGROUND_TASKS_EVENT, BackgroundTasksUpdate};
 use markhor_contract::clone_progress::{CLONE_PROGRESS_EVENT, CloneProgress};
 use markhor_contract::event::EventEnvelope;
 use markhor_contract::ids::EnvironmentId;
@@ -51,6 +52,14 @@ pub fn handle_record(
     if event == CLONE_PROGRESS_EVENT {
         if let Ok(progress) = serde_json::from_str::<CloneProgress>(&data) {
             events.on_clone_progress(progress);
+        }
+
+        return Step::Continue;
+    }
+
+    if event == BACKGROUND_TASKS_EVENT {
+        if let Ok(update) = serde_json::from_str::<BackgroundTasksUpdate>(&data) {
+            events.on_background_tasks(update);
         }
 
         return Step::Continue;

@@ -57,8 +57,18 @@ extension ChatTranscriptController {
             self.flatMap { vm in vm.viewModel.store.row(key).map { cell.configure($0, actions: vm.actions) } }
         }
 
+        let line = UICollectionView.CellRegistration<ChatBackgroundLineCell, String> { [weak self] cell, _, _ in
+            self.flatMap { vm in
+                cell.configure(count: Int(vm.viewModel.header.backgroundTotal), open: vm.actions.openTasks)
+            }
+        }
+
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { [weak self] view, path, key in
-            switch self?.viewModel.store.row(key)?.body {
+            if key == ChatBackgroundRules.lineKey {
+                return view.dequeueConfiguredReusableCell(using: line, for: path, item: key)
+            }
+
+            return switch self?.viewModel.store.row(key)?.body {
             case .user: view.dequeueConfiguredReusableCell(using: user, for: path, item: key)
             case .assistant: view.dequeueConfiguredReusableCell(using: assistant, for: path, item: key)
             case .reasoning: view.dequeueConfiguredReusableCell(using: reasoning, for: path, item: key)

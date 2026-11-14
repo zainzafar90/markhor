@@ -23,4 +23,5 @@ fun card(id: String, status: CardStatus, unread: Boolean = false, waiting: Long?
     changes = null,
     unread = unread,
     pinned = false,
+    backgroundTasks = 0u,
 )

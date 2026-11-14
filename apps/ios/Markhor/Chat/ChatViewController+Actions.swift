@@ -14,8 +14,18 @@ extension ChatViewController {
             toggleToolGroup: { [weak self] in self?.transcript.toggleToolGroup($0) },
             updating: { [weak self] in self?.viewModel.header.updating ?? false },
             thumbnail: { [weak self] in await self?.viewModel.thumbnail($0) },
-            openImage: { [weak self] in self?.openImage($0) }
+            openImage: { [weak self] in self?.openImage($0) },
+            openTasks: { [weak self] in self?.showTasks() }
         )
+    }
+
+    func showTasks() {
+        let current = viewModel.header
+        let model = ChatBackgroundTasksModel(tasks: current.backgroundTasks, total: Int(current.backgroundTotal))
+        let sheet = ChatBackgroundTasksSheet(model: model, close: { [weak self] in self?.dismissTop() })
+
+        tasksModel = model
+        SheetPresenter.present(sheet, from: self, detents: [.medium()])
     }
 
     func composerActions() -> ComposerActions {

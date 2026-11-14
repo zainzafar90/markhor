@@ -23,6 +23,22 @@ pub struct ChatHeader {
     pub stop_available: bool,
     pub has_older: bool,
     pub updating: bool,
+    /* at most 20; the line counts background_total */
+    pub background_tasks: Vec<TaskLine>,
+    pub background_total: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum TaskKind {
+    Command,
+    Agent,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TaskLine {
+    pub id: String,
+    pub kind: TaskKind,
+    pub description: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

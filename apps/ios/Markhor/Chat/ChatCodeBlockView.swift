@@ -4,6 +4,8 @@ import UIKit
 final class ChatCodeBlockView: UIView {
     private let scroll = UIScrollView()
     private let label = UILabel()
+    private let header = ChatCodeHeaderView()
+    private var fenceLabel: String?
     private var shown: String?
     private var spans: [CodeSpan] = []
     private var shownFont: UIFont?
@@ -18,13 +20,20 @@ final class ChatCodeBlockView: UIView {
         scroll.alwaysBounceHorizontal = false
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(label)
+        header.translatesAutoresizingMaskIntoConstraints = false
+        header.onCopy = { [weak self] in self?.copyCode() }
+        header.onExpand = { [weak self] in self?.expandCode() }
+        addSubview(header)
         addSubview(scroll)
 
         let height = scroll.heightAnchor.constraint(equalTo: scroll.contentLayoutGuide.heightAnchor)
 
         height.priority = .required
         NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: topAnchor),
+            header.topAnchor.constraint(equalTo: topAnchor),
+            header.leadingAnchor.constraint(equalTo: leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: header.bottomAnchor),
             scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -46,7 +55,10 @@ final class ChatCodeBlockView: UIView {
 
     func show(_ code: String, language: String?) {
         let font = ChatCodeFont.current.font(13 * ChatTextSize.current.factor, style: .footnote)
-        let text = code.hasSuffix("\n") ? String(code.dropLast()) : code
+        let text = ChatCodeRules.trimmed(code)
+
+        fenceLabel = ChatCodeRules.languageLabel(language)
+        header.show(language: fenceLabel)
 
         if shown != text {
             shown = text
@@ -57,6 +69,42 @@ final class ChatCodeBlockView: UIView {
 
         shownFont = font
         render()
+    }
+
+    private func copyCode() {
+        guard let shown else {
+            return
+        }
+
+        UIPasteboard.general.string = shown
+        Haptics.tick()
+        header.confirmCopy()
+    }
+
+    private func expandCode() {
+        guard let shown, let host = hostController else {
+            return
+        }
+
+        let sheet = ChatCodeExpandedSheet(code: shown, language: fenceLabel, spans: spans) { [weak host] in
+            host.map { SheetPresenter.top(of: $0).dismiss(animated: true) }
+        }
+
+        SheetPresenter.present(sheet, from: host, detents: [.large()])
+    }
+
+    private var hostController: UIViewController? {
+        var responder: UIResponder? = self
+
+        while let next = responder?.next {
+            if let controller = next as? UIViewController {
+                return controller
+            }
+
+            responder = next
+        }
+
+        return nil
     }
 
     private func render() {

@@ -63,7 +63,7 @@ final class ChatStepHeadView: UIControl {
         icon.isHidden = working
         working ? spinner.startAnimating() : spinner.stopAnimating()
         label.text = text
-        label.numberOfLines = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 0 : 1
+        label.numberOfLines = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 0 : 2
         label.lineBreakMode = .byTruncatingTail
         mark.isHidden = !failed
         chevron.image = (open ? LucideIcon.chevronDown : LucideIcon.chevronRight).image

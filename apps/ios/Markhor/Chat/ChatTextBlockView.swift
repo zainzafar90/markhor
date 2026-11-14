@@ -5,8 +5,16 @@ final class ChatTextBlockView: UITextView {
     var onLink: ((URL) -> Void)?
     private var shown: NSAttributedString?
 
+    /* TextKit 1 stack so the layout manager can draw chips */
     init() {
-        super.init(frame: .zero, textContainer: nil)
+        let storage = NSTextStorage()
+        let manager = ChatChipLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+
+        container.widthTracksTextView = true
+        storage.addLayoutManager(manager)
+        manager.addTextContainer(container)
+        super.init(frame: .zero, textContainer: container)
         isEditable = false
         isSelectable = false
         isScrollEnabled = false

@@ -6,6 +6,8 @@ pub mod inbox_alerts;
 pub mod inbox_ask;
 #[path = "inbox-away.rs"]
 pub mod inbox_away;
+#[path = "inbox-background.rs"]
+pub mod inbox_background;
 #[path = "inbox-card.rs"]
 pub mod inbox_card;
 #[cfg(test)]
