@@ -163,7 +163,7 @@ fn respond(served: Served) -> Response {
     );
     headers.insert(
         header::CACHE_CONTROL,
-        HeaderValue::from_static("private, max-age=86400, immutable"),
+        HeaderValue::from_static("private, max-age=31536000, immutable"),
     );
 
     response
