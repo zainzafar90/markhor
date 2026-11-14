@@ -4,7 +4,7 @@ import type { Project } from "../contract/workspace/project-contract.ts";
 import type { WorktreeState, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
-import { backgroundOf } from "../background/background-tasks-state.ts";
+import { backgroundOf, runningOf } from "../background/background-tasks-state.ts";
 import { acpKey, HARNESS_LABEL, optionLabel } from "../harness/harness-choice.ts";
 import { askFromSummary, type ChatAsk } from "../status/chat-ask.ts";
 import type { RunOutcome } from "../status/chat-status.ts";
@@ -67,7 +67,7 @@ function outcomeFields(item: ConversationSummary): Pick<ChatRow, "outcome" | "fa
 }
 
 function backgroundFields(item: ConversationSummary): Pick<ChatRow, "backgroundTasks"> {
-  const { total } = backgroundOf(item);
+  const { total } = runningOf(backgroundOf(item));
 
   return total === 0 ? {} : { backgroundTasks: total };
 }

@@ -74,7 +74,9 @@ export type MockConversation = {
   agentRuns?: Record<string, number>;
   chatMove?: ChatMove;
   /* awake: the agent acts alone */
-  background?: { tasks: BackgroundTask[]; awake: boolean };
+  background?: { tasks: BackgroundTask[]; awake: boolean; wakeupAt?: number };
+  /* summary fields of the last run */
+  cache?: { last_model_at: string; context_tokens: number };
 };
 
 /* bytes stay in memory, like a server disk */

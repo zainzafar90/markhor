@@ -20,7 +20,13 @@ export function mockSummaryBackground(conversation: MockConversation): SummaryBa
     return {};
   }
 
-  return { background_tasks: tasks.slice(0, LISTED), background_task_count: tasks.length };
+  const wakeupAt = conversation.background?.wakeupAt;
+
+  return {
+    background_tasks: tasks.slice(0, LISTED),
+    background_task_count: tasks.length,
+    ...(wakeupAt === undefined ? {} : { wakeup_at: wakeupAt }),
+  };
 }
 
 export function setMockBackground(
@@ -28,8 +34,13 @@ export function setMockBackground(
   conversation: MockConversation,
   tasks: readonly BackgroundTask[],
   awake: boolean,
+  wakeupAt?: number,
 ): void {
-  conversation.background = { tasks: [...tasks], awake };
+  conversation.background = {
+    tasks: [...tasks],
+    awake,
+    ...(wakeupAt === undefined ? {} : { wakeupAt }),
+  };
 
   const update: BackgroundTasksUpdate = {
     conversation_id: conversation.id,

@@ -83,6 +83,7 @@ function summaryOf(
     ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
     ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
     ...mockSummaryBackground(conversation),
+    ...conversation.cache,
   };
 }
 

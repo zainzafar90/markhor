@@ -19,6 +19,8 @@ export type BackgroundTasksUpdate = {
 export type SummaryBackground = {
   background_tasks?: BackgroundTask[];
   background_task_count?: number;
+  /* epoch ms the agent's own wake-up is due */
+  wakeup_at?: number;
 };
 
 function readTask(value: unknown, path: string): BackgroundTask {
@@ -40,6 +42,7 @@ export function readSummaryBackground(summary: Reader): SummaryBackground {
   const count = summary.raw("background_task_count");
 
   return {
+    ...(summary.raw("wakeup_at") === undefined ? {} : { wakeup_at: summary.uint("wakeup_at") }),
     ...(summary.raw("background_tasks") === undefined
       ? {}
       : { background_tasks: readTasks(summary, "background_tasks") }),

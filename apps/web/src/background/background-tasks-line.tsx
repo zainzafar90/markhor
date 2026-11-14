@@ -5,7 +5,14 @@ import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { BackgroundTasksList } from "./background-tasks-list.tsx";
 import { BackgroundTasksPopover } from "./background-tasks-popover.tsx";
-import { backgroundOf, runningTasksLabel } from "./background-tasks-state.ts";
+import { useNow } from "../conversations/use-now.ts";
+import {
+  backgroundLineLabel,
+  backgroundOf,
+  runningOf,
+  wakeupAtOf,
+  wakesInLabel,
+} from "./background-tasks-state.ts";
 import "./background-tasks.css";
 
 export function BackgroundTasksLine(props: {
@@ -16,6 +23,12 @@ export function BackgroundTasksLine(props: {
   const refocus = useRef(false);
   const phone = usePanelWidth() === "phone";
   const background = backgroundOf(props.summary);
+  const now = useNow();
+  const due = wakeupAtOf(props.summary);
+  const label = backgroundLineLabel(
+    runningOf(background).total,
+    due === null ? null : wakesInLabel(due, now),
+  );
 
   /* modal sheet keeps page inert until unmounted */
   useEffect(() => {
@@ -25,11 +38,9 @@ export function BackgroundTasksLine(props: {
     }
   }, [open]);
 
-  if (background.total === 0) {
+  if (label === null) {
     return null;
   }
-
-  const label = runningTasksLabel(background.total);
 
   function close(returnFocus: boolean): void {
     refocus.current = returnFocus;
@@ -53,11 +64,19 @@ export function BackgroundTasksLine(props: {
       </button>
       {open && phone && (
         <ModalDialog title="Background tasks" onClose={() => close(true)}>
-          <BackgroundTasksList background={background} />
+          <BackgroundTasksList
+            background={background}
+            wakeup={due === null ? null : { due, now }}
+          />
         </ModalDialog>
       )}
       {open && !phone && (
-        <BackgroundTasksPopover anchor={button} background={background} onClose={close} />
+        <BackgroundTasksPopover
+          anchor={button}
+          background={background}
+          wakeup={due === null ? null : { due, now }}
+          onClose={close}
+        />
       )}
     </div>
   );

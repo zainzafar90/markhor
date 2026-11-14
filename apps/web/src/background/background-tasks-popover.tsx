@@ -9,13 +9,14 @@ import {
 import { useFollowAnchor } from "../ui/menu-follow-anchor.ts";
 import { placeElement } from "../ui/placement.ts";
 import { useMenuExit } from "../ui/use-menu-exit.ts";
-import { BackgroundTasksList } from "./background-tasks-list.tsx";
+import { BackgroundTasksList, type WakeupTime } from "./background-tasks-list.tsx";
 import type { BackgroundTasks } from "./background-tasks-state.ts";
 import "./background-tasks.css";
 
 export function BackgroundTasksPopover(props: {
   anchor: RefObject<HTMLElement | null>;
   background: BackgroundTasks;
+  wakeup: WakeupTime | null;
   onClose(refocus: boolean): void;
 }): ReactElement {
   const { anchor } = props;
@@ -73,7 +74,7 @@ export function BackgroundTasksPopover(props: {
         }
       }}
     >
-      <BackgroundTasksList background={props.background} />
+      <BackgroundTasksList background={props.background} wakeup={props.wakeup} />
     </div>
   );
 }
