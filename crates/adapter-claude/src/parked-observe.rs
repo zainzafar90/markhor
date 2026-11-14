@@ -127,6 +127,7 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Observed {
     observed.awake = (carry.wake_open != was_open).then_some(carry.wake_open);
     observed.tasks = snapshot.then(|| carry.roster.clone());
     observed.wakeup = (carry.wakeup_due != was_due).then_some(carry.wakeup_due);
+    carry.wakeup_told = carry.wakeup_due;
 
     observed
 }

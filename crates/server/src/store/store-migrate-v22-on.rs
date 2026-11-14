@@ -9,7 +9,9 @@ use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_auto_resume::{V_AUTO_RESUME, add_auto_resume};
 use crate::store::schema_background_tasks::{V_BACKGROUND_TASKS, add_background_tasks};
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
-use crate::store::schema_cache_notice::{V_CACHE_NOTICE, add_cache_notice_columns};
+use crate::store::schema_cache_notice::{
+    V_CACHE_NOTICE, add_cache_notice_columns, backfill_cache_notice,
+};
 use crate::store::schema_chat_order::{V_CHAT_ORDER, add_chat_order};
 use crate::store::schema_checkpoint_names::{V_NAME_BYTES, add_missing_column, add_name_bytes};
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
@@ -149,5 +151,8 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
     (V_BACKGROUND_TASKS, |conn, _| add_background_tasks(conn)),
     (V_SHOW_DEFAULT_ON, |conn, _| turn_show_default_on(conn)),
     (V_OWN_MCP, |conn, _| add_own_mcp_enabled(conn)),
-    (V_CACHE_NOTICE, |conn, _| add_cache_notice_columns(conn)),
+    (V_CACHE_NOTICE, |conn, _| {
+        add_cache_notice_columns(conn)?;
+        backfill_cache_notice(conn)
+    }),
 ];

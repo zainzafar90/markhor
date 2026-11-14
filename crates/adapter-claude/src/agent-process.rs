@@ -33,6 +33,8 @@ pub struct Carry {
     pub wakeup_calls: Vec<String>,
     /* epoch ms the agent's own wake-up is due */
     pub wakeup_due: Option<u64>,
+    /* what the server was last told */
+    pub wakeup_told: Option<u64>,
     /* a wake turn switched plan mode */
     pub plan_drifted: bool,
     /* control requests read while parked */
