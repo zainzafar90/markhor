@@ -80,6 +80,10 @@ pub mod marks_routes;
 pub mod mcp_login_routes;
 #[path = "gateway/pair-routes.rs"]
 pub mod pair_routes;
+#[path = "workspace/page-routes.rs"]
+pub mod page_routes;
+#[path = "workspace/page-serve-routes.rs"]
+pub mod page_serve_routes;
 #[path = "workspace/preview-routes.rs"]
 pub mod preview_routes;
 #[path = "workspace/preview-ticket-routes.rs"]
