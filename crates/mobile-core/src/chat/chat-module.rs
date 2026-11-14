@@ -236,6 +236,9 @@ pub mod chat_rows;
 pub mod chat_rows_log;
 #[path = "chat-rows-splice.rs"]
 pub mod chat_rows_splice;
+#[cfg(test)]
+#[path = "chat-run-agree-tests.rs"]
+mod chat_run_agree_tests;
 #[path = "chat-run-check.rs"]
 pub mod chat_run_check;
 #[cfg(test)]

@@ -21,7 +21,8 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
             state.run_id = run;
             state.turn_text = turn_text(state, env);
         }
-        Event::RunEnded { .. } if state.run_id == run => {
+        /* one run per chat; any end idles */
+        Event::RunEnded { .. } => {
             state.running = false;
             state.stopping = false;
             state.run_id = None;
@@ -118,3 +119,7 @@ pub fn settle(state: &mut ChatState, block: &Block) {
 pub fn state_low(state: &ChatState) -> Option<u64> {
     state.live.blocks.last().map(|block| block.ordinal)
 }
+
+#[cfg(test)]
+#[path = "chat-run-state-tests.rs"]
+mod run_state_tests;
