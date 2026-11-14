@@ -44,7 +44,7 @@ enum ChatGalleryFit {
             return 1
         }
 
-        return long ? actualWidth : tapZoom
+        return long && actualWidth > fitTolerance ? actualWidth : tapZoom
     }
 
     /* visible rect in picture space, kept inside the picture */

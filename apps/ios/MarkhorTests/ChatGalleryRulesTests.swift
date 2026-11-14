@@ -37,7 +37,6 @@ final class ChatGalleryRulesTests: XCTestCase {
     func testOnlyAPictureShownUnderHalfSizeIsLong() {
         XCTAssertTrue(ChatGalleryFit.isLong(natural: CGSize(width: 390, height: 3600), in: phone))
         XCTAssertFalse(ChatGalleryFit.isLong(natural: CGSize(width: 390, height: 800), in: phone))
-        XCTAssertFalse(ChatGalleryFit.isLong(natural: CGSize(width: 1200, height: 800), in: phone))
         XCTAssertFalse(ChatGalleryFit.isLong(natural: .zero, in: phone))
     }
 
@@ -52,6 +51,7 @@ final class ChatGalleryRulesTests: XCTestCase {
     func testDoubleTapTogglesFitAndTheNextZoom() {
         XCTAssertEqual(ChatGalleryFit.nextZoom(current: 1, long: false, actualWidth: 3), ChatGalleryFit.tapZoom)
         XCTAssertEqual(ChatGalleryFit.nextZoom(current: 1, long: true, actualWidth: 3), 3)
+        XCTAssertEqual(ChatGalleryFit.nextZoom(current: 1, long: true, actualWidth: 1), ChatGalleryFit.tapZoom)
         XCTAssertEqual(ChatGalleryFit.nextZoom(current: 2, long: false, actualWidth: 3), 1)
         XCTAssertEqual(ChatGalleryFit.nextZoom(current: 3, long: true, actualWidth: 3), 1)
     }

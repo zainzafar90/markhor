@@ -9,7 +9,7 @@ const LANDSCAPE: [&[u8]; 6] = [
 const TALL: &[u8] = include_bytes!("../demo/demo-picture-tall.png");
 const SMALL: &[u8] = include_bytes!("../demo/demo-picture-small.png");
 
-/* the last digit of a demo id picks the picture */
+/* last digit picks the demo picture */
 pub fn attachment_picture(id: &str) -> Option<&'static [u8]> {
     let digit = id.strip_prefix("demo-")?.chars().last()?.to_digit(10)?;
 
