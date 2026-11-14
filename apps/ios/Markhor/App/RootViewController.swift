@@ -18,7 +18,7 @@ final class RootViewController: UISplitViewController {
             refreshInspector()
         }
     }
-    let phoneStack = UINavigationController()
+    let phoneStack = EdgePopNavigationController()
     let listColumn = UINavigationController()
     let chatColumn = UINavigationController()
     let inspector = ChatInspectorState()
@@ -72,7 +72,6 @@ final class RootViewController: UISplitViewController {
         view.backgroundColor = .r4(\.ground)
         model.onPairingChange = { [weak self] in self?.dropCatchUp() }
         model.onServerLost = { [weak self] in self?.closeChats(of: $0) }
-        phoneStack.interactivePopGestureRecognizer?.delegate = self
         Publishers.CombineLatest(model.$connection, model.$pairLink)
             .receive(on: RunLoop.main)
             .sink { [weak self] connection, link in self?.syncPair(connection: connection, link: link) }
@@ -125,12 +124,5 @@ final class RootViewController: UISplitViewController {
             chat: { [weak self] in self?.openChat(serverId: $0.serverId, id: $0.id) },
             catchUp: { [weak self] in self?.startCatchUp() }
         )
-    }
-}
-
-/* hidden nav bar needs this for swipe-back */
-extension RootViewController: UIGestureRecognizerDelegate {
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        phoneStack.viewControllers.count > 1
     }
 }
