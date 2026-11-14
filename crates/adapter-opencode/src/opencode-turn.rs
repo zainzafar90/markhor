@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use markhor_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
 };
@@ -7,6 +9,7 @@ use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 
 use crate::adapter::Timeouts;
+use crate::background_watch::Watchlist;
 use crate::bus::Native;
 use crate::command_api::command_for;
 use crate::command_turn_ref::command_floor;
@@ -19,6 +22,7 @@ use crate::model_list::PROBE_LIMIT;
 use crate::prompt_api::first_input;
 use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
+use crate::turn_send::{adapter_gone, send, send_end};
 
 pub struct TurnSetup {
     pub request: TurnRequest,
@@ -33,6 +37,7 @@ pub struct TurnSetup {
     pub steers: mpsc::Receiver<SteerInput>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
+    pub watching: Arc<Watchlist>,
 }
 
 pub async fn run_turn(setup: TurnSetup) {
@@ -48,7 +53,11 @@ pub async fn run_turn(setup: TurnSetup) {
         steers,
         mut shutdown,
         timeouts,
+        watching,
     } = setup;
+    let chat = request.conversation_id;
+
+    watching.forget(chat);
 
     let prepared = tokio::select! {
         prepared = prepare(server, &request, &rules, &timeouts) => prepared,
@@ -127,6 +136,8 @@ pub async fn run_turn(setup: TurnSetup) {
 
     let outcome = driver.drive(stream).await;
 
+    watching.record_children(chat, &driver.api, &driver.normalizer.children);
+
     finish(driver, outcome, &model).await;
 }
 
@@ -180,29 +191,4 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     }
 
     send_end(&driver.events, end).await;
-}
-
-async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: TurnEnd) {
-    for event in end.into_events() {
-        if !send(events, event).await {
-            return;
-        }
-    }
-}
-
-fn adapter_gone() -> TurnEnd {
-    TurnEnd::new(
-        TurnEndStatus::Interrupted,
-        Some("adapter shut down".to_owned()),
-    )
-}
-
-async fn send(events: &mpsc::Sender<AdapterEvent>, event: AdapterEvent) -> bool {
-    let sent = events.send(event).await.is_ok();
-
-    if !sent {
-        tracing::debug!("opencode turn event after its receiver closed");
-    }
-
-    sent
 }

@@ -13,7 +13,7 @@ fn command(id: &str, text: &str) -> BackgroundTask {
     }
 }
 
-/* frames only; the fake's SLEEP lines are not JSON */
+/* skips the fake's SLEEP lines */
 fn frames(capture: &str) -> impl Iterator<Item = &str> {
     capture.lines().filter(|line| line.starts_with('{'))
 }

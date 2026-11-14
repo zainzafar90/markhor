@@ -4,7 +4,6 @@ use markhor_contract::adapter::{AdapterNote, AdapterNotes};
 use markhor_contract::background_task::BackgroundTask;
 use markhor_contract::ids::ConversationId;
 
-/* set once at start; turns copy the sender */
 #[derive(Clone, Default)]
 pub struct NoteSlot(Arc<OnceLock<AdapterNotes>>);
 
@@ -20,7 +19,6 @@ impl NoteSlot {
     }
 }
 
-/* a parked agent's task lists, told for its chat */
 pub struct ChatNotes {
     pub conversation_id: ConversationId,
     pub notes: Option<AdapterNotes>,

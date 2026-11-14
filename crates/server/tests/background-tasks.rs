@@ -37,7 +37,7 @@ fn task(id: usize) -> BackgroundTask {
     }
 }
 
-/* a chat that ran has a secret mask, so its notes show */
+/* a ran chat has a secret mask */
 async fn chat_that_ran(client: &Client) -> ConversationId {
     let chat = create_conversation(client).await;
     let command = send_new(client, chat, "hi").await;

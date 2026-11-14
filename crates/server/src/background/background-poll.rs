@@ -3,7 +3,6 @@ use markhor_contract::harness::Harness;
 use crate::adapter_select::Adapters;
 use crate::store::handle::Store;
 
-/* the warm reaper's tick; agents that push nothing are asked */
 pub async fn poll_background_tasks(store: &Store, adapters: &Adapters) {
     let background = store.background_tasks();
 
@@ -22,7 +21,6 @@ pub async fn poll_background_tasks(store: &Store, adapters: &Adapters) {
     }
 }
 
-/* a stopped chat keeps nothing, and no agent is asked about it */
 pub fn forget_background_tasks(
     store: &Store,
     adapters: &Adapters,

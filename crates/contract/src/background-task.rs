@@ -6,7 +6,6 @@ use crate::ids::{ConversationId, EnvironmentId};
 /* sse event name; never journaled */
 pub const BACKGROUND_TASKS_EVENT: &str = "conversation.background_tasks";
 
-/* the rest only counts */
 pub const MAX_LISTED_TASKS: usize = 20;
 
 pub const MAX_DESCRIPTION_CHARS: usize = 200;
@@ -18,7 +17,6 @@ pub enum BackgroundTaskKind {
     Agent,
 }
 
-/* work an agent left running after its turn */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BackgroundTask {
     pub id: String,
@@ -36,7 +34,6 @@ impl BackgroundTask {
     }
 }
 
-/* the first listed tasks and how many there are */
 pub fn capped(tasks: &[BackgroundTask]) -> (Vec<BackgroundTask>, u32) {
     let total = u32::try_from(tasks.len()).unwrap_or(u32::MAX);
     let listed = tasks.iter().take(MAX_LISTED_TASKS).cloned().collect();
@@ -44,7 +41,6 @@ pub fn capped(tasks: &[BackgroundTask]) -> (Vec<BackgroundTask>, u32) {
     (listed, total)
 }
 
-/* each watched chat's whole list, from one pull */
 pub type BackgroundPoll =
     std::pin::Pin<Box<dyn std::future::Future<Output = Vec<ChatTasks>> + Send>>;
 
@@ -54,7 +50,7 @@ pub fn polled() -> BackgroundPoll {
     Box::pin(std::future::ready(Vec::new()))
 }
 
-/* one per chat per change; awake reads as Working */
+/* awake reads as Working */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BackgroundTasksUpdate {
     pub conversation_id: ConversationId,
@@ -76,7 +72,6 @@ impl BackgroundTasksUpdate {
     }
 }
 
-/* one per server; a choice per agent */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShowBackgroundTasks {
@@ -96,7 +91,6 @@ impl Default for ShowBackgroundTasks {
 }
 
 impl ShowBackgroundTasks {
-    /* agents with no switch never report tasks */
     pub fn shows(self, harness: Harness) -> bool {
         match harness {
             Harness::Claude => self.claude,

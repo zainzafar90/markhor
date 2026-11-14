@@ -7,7 +7,6 @@ use crate::parked_roster::roster_of;
 const ROOT: &str = include_str!("../tests/fixtures/t3/background-after-root.jsonl");
 const NESTED: &str = include_str!("../tests/fixtures/t3/nested-subagents.jsonl");
 
-/* what each frame told: snapshot and awake flip */
 type Told = (Option<usize>, Option<bool>);
 
 fn replay(carry: &mut Carry, capture: &str) -> Vec<Told> {

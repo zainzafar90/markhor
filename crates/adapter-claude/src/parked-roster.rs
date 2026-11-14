@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::parked_observe::WakeReplies;
 
-/* the snapshot's tasks; a kind it does not know is a command */
+/* unknown kinds are commands */
 pub fn roster_of(tasks: &[Value]) -> Vec<BackgroundTask> {
     tasks
         .iter()
@@ -31,7 +31,6 @@ fn kind_of(task_type: &str) -> BackgroundTaskKind {
 }
 
 impl WakeReplies {
-    /* the whole list and whether the agent acts on its own */
     pub async fn announce(&self, tasks: &[BackgroundTask], awake: bool) {
         self.tell_tasks(tasks.to_vec()).await;
         self.tell_awake(awake).await;

@@ -22,9 +22,7 @@ pub struct Observed {
     pub reply: Option<String>,
     pub tools: Vec<String>,
     pub subagents: Vec<SubagentUpdate>,
-    /* a new snapshot of the background tasks */
     pub tasks: Option<Vec<BackgroundTask>>,
-    /* the agent began or ended acting on its own */
     pub awake: Option<bool>,
 }
 
@@ -73,7 +71,7 @@ impl WakeReplies {
     }
 }
 
-/* lifecycle and background tasks, any time; true: a new task snapshot */
+/* lifecycle and tasks; true: new snapshot */
 pub fn track(carry: &mut Carry, frame: &Frame) -> bool {
     match frame {
         Frame::Assistant(message) => {

@@ -29,12 +29,11 @@ pub enum AdapterNote {
         conversation_id: ConversationId,
         update: SubagentUpdate,
     },
-    /* the chat's whole list; empty when its agent is gone */
+    /* whole list; empty means agent gone */
     BackgroundTasks {
         conversation_id: ConversationId,
         tasks: Vec<BackgroundTask>,
     },
-    /* a parked agent acts on its own, or stopped */
     Awake {
         conversation_id: ConversationId,
         awake: bool,

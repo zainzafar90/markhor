@@ -17,12 +17,11 @@ impl Background {
         !self.open_items.is_empty() || !self.held.is_empty()
     }
 
-    /* the open commands, oldest first */
     pub fn commands(&self) -> &[BackgroundTask] {
         &self.commands
     }
 
-    /* late output of settled turns: tracked, dropped; true: commands changed */
+    /* late output of settled turns: tracked, dropped */
     pub fn observe(&mut self, line: &str) -> bool {
         let Ok(Some(message)) = parse_message(line) else {
             return false;
@@ -52,7 +51,6 @@ impl Background {
         }
     }
 
-    /* one entry per command item still in progress */
     fn track_command(&mut self, method: &str, params: &Value) -> bool {
         let id = text_at(params, "/item/id");
 

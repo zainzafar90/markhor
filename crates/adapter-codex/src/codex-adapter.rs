@@ -20,7 +20,7 @@ use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
 use crate::cut::resolve_cut;
 use crate::cut_tail::resolve_tail;
-use crate::launch::{BINARY_ENV, configured_binary, validate_request};
+use crate::launch::validate_request;
 use crate::model_list::list_models;
 use crate::notes_slot::NoteSlot;
 use crate::owner::ProcessOwner;

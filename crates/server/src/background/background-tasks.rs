@@ -25,7 +25,7 @@ impl ChatTasks {
     }
 }
 
-/* in memory only; empty at boot, cleared when an agent goes */
+/* memory only; cleared when an agent goes */
 pub struct BackgroundTasks {
     chats: Mutex<HashMap<ConversationId, ChatTasks>>,
     shown: Mutex<ShowBackgroundTasks>,
@@ -55,7 +55,6 @@ impl BackgroundTasks {
         self.updates.subscribe()
     }
 
-    /* the full list; an agent switched off keeps none */
     pub fn set_tasks(
         &self,
         conversation_id: ConversationId,
@@ -83,14 +82,12 @@ impl BackgroundTasks {
         }
     }
 
-    /* (tasks, awake) */
     pub fn snapshot(&self, conversation_id: ConversationId) -> (Vec<BackgroundTask>, bool) {
         lock(&self.chats)
             .get(&conversation_id)
             .map_or((Vec::new(), false), |chat| (chat.tasks.clone(), chat.awake))
     }
 
-    /* the first twenty, the full count, awake */
     pub fn listed(&self, conversation_id: ConversationId) -> (Vec<BackgroundTask>, u32, bool) {
         let (tasks, awake) = self.snapshot(conversation_id);
         let (listed, total) = capped(&tasks);
@@ -98,7 +95,6 @@ impl BackgroundTasks {
         (listed, total, awake)
     }
 
-    /* an agent turned off loses its lists now */
     pub fn set_shown(&self, shown: ShowBackgroundTasks) {
         *lock(&self.shown) = shown;
 
@@ -113,7 +109,6 @@ impl BackgroundTasks {
         }
     }
 
-    /* one update per chat per change */
     fn change(
         &self,
         conversation_id: ConversationId,

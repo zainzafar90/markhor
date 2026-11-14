@@ -180,12 +180,11 @@ pub trait Adapter: Send + Sync {
     /* once at start; notes from outside turns */
     fn attach_notes(&self, _notes: AdapterNotes) {}
 
-    /* agents that push nothing are asked; never starts a turn */
+    /* never starts a turn */
     fn poll_background(&self) -> BackgroundPoll {
         polled()
     }
 
-    /* the chat stopped; no more pulls for it */
     fn forget_background(&self, _conversation_id: ConversationId) {}
 
     /* read-only; checked at rewind time */

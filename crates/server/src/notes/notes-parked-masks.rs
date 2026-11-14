@@ -69,7 +69,7 @@ fn parked_chat(note: &AdapterNote) -> Option<(ConversationId, &'static str)> {
         AdapterNote::ParkedSubagent {
             conversation_id, ..
         } => Some((*conversation_id, "sub-agent")),
-        /* an empty list has no text to hide */
+        /* empty list: no text to mask */
         AdapterNote::BackgroundTasks {
             conversation_id,
             tasks,

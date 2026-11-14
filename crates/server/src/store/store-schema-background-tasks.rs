@@ -3,7 +3,6 @@ use rusqlite::Connection;
 use crate::op_error::OpError;
 use crate::store::schema_checkpoint_names::add_missing_column;
 
-/* on until a person turns an agent's list off */
 pub const V_BACKGROUND_TASKS: i64 = 73;
 
 const SWITCH_COLUMNS: [&str; 3] = [

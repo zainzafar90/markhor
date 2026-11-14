@@ -51,10 +51,8 @@ pub struct ConversationSummary {
     /* set while attention is an approval or question */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_ask: Option<crate::conversation_outcome::PendingAsk>,
-    /* the first 20 only; absent: none */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub background_tasks: Vec<crate::background_task::BackgroundTask>,
-    /* all of them; absent: none */
     #[serde(default, skip_serializing_if = "is_zero")]
     pub background_task_count: u32,
 }

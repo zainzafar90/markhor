@@ -1,26 +1,30 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
     TailQuery, TurnHandle, TurnRequest,
 };
 use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::background_task::BackgroundPoll;
+use markhor_contract::ids::ConversationId;
 use markhor_contract::model_list::ProbedModels;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use markhor_contract::session_store::SessionStore;
-use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::background_poll::poll;
+use crate::background_watch::Watchlist;
 use crate::command_api::probe_commands;
 use crate::fork_boundary::session_tail;
 use crate::fork_cut::{cut_after_kept, dropped_boundary};
 use crate::history::{Plan, answered, plan, reconcile};
-use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
+use crate::launch::validate_request;
 use crate::model_list::PROBE_LIMIT;
 use crate::model_list_live::probe_models;
 use crate::prompt_files::image_files;
 use crate::reference::reference_rules;
-use crate::server::{ServerSlot, Starting};
+use crate::server::ServerSlot;
 use crate::session_store::OpenCodeSessions;
 use crate::subagents::subagent_rules;
 use crate::turn::{TurnSetup, run_turn};
@@ -31,6 +35,9 @@ const DECISION_BUFFER: usize = 16;
 
 pub use crate::timeouts::Timeouts;
 
+#[path = "opencode-adapter-build.rs"]
+mod build;
+
 pub struct OpenCodeAdapter {
     binary: PathBuf,
     timeouts: Timeouts,
@@ -39,38 +46,7 @@ pub struct OpenCodeAdapter {
     /* dropping it kills the server */
     server: ServerSlot,
     sessions: OpenCodeSessions,
-}
-
-impl OpenCodeAdapter {
-    pub fn new(binary: Option<PathBuf>, timeouts: Timeouts) -> Self {
-        let (shutdown, _) = watch::channel(());
-
-        Self {
-            binary: configured_binary(binary, markhor_contract::env_names::var_os(BINARY_ENV)),
-            timeouts,
-            shutdown,
-            server: ServerSlot::new(timeouts.start, timeouts.server_idle),
-            sessions: OpenCodeSessions::from_env(),
-        }
-    }
-
-    pub fn from_env() -> Self {
-        Self::new(None, Timeouts::default())
-    }
-
-    fn server_for(&self, cwd: &str) -> Result<(Handle, Starting), AdapterError> {
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
-
-        let runtime = Handle::try_current()
-            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
-
-        let server = self
-            .server
-            .ensure(&binary, cwd)
-            .map_err(AdapterError::Spawn)?;
-
-        Ok((runtime, server))
-    }
+    watching: Arc<Watchlist>,
 }
 
 impl Adapter for OpenCodeAdapter {
@@ -136,6 +112,7 @@ impl Adapter for OpenCodeAdapter {
             steers: steers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
+            watching: Arc::clone(&self.watching),
         };
 
         runtime.spawn(run_turn(setup));
@@ -170,6 +147,14 @@ impl Adapter for OpenCodeAdapter {
 
     fn attach_notes(&self, notes: AdapterNotes) {
         self.server.attach(notes);
+    }
+
+    fn poll_background(&self) -> BackgroundPoll {
+        Box::pin(poll(Arc::clone(&self.watching)))
+    }
+
+    fn forget_background(&self, conversation_id: ConversationId) {
+        self.watching.forget(conversation_id);
     }
 
     fn sessions(&self) -> Option<&dyn SessionStore> {

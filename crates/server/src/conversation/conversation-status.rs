@@ -35,7 +35,7 @@ pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
     ConversationStatus::Idle
 }
 
-/* an agent acting on its own reads as Working, never over a queue */
+/* only Idle reads as Working */
 pub fn reads_awake(status: ConversationStatus, awake: bool) -> ConversationStatus {
     match (status, awake) {
         (ConversationStatus::Idle, true) => ConversationStatus::Running,

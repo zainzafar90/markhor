@@ -110,7 +110,7 @@ impl WarmChats {
 
         self.refuse_busy_launch_change(conversation_id, fingerprint)?;
 
-        /* the turn's own run now shows the work */
+        /* the run itself now shows the work */
         self.store
             .background_tasks()
             .set_awake(conversation_id, harness, false);

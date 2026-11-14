@@ -1,0 +1,6 @@
+{"events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.created", "data": {"sessionID": "{{session}}_child", "parentID": "{{session}}"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Delegated"}},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+]}

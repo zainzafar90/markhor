@@ -6,7 +6,7 @@ use tokio::sync::broadcast;
 use crate::http::worktree_wire::accepts;
 use crate::store::handle::Store;
 
-/* older clients break on frames outside the journal */
+/* older clients break on non-journal frames */
 pub fn wants_background_tasks(headers: &HeaderMap) -> bool {
     accepts(headers, "markhor-background-tasks=1")
 }
@@ -22,7 +22,7 @@ impl BackgroundFeed {
         }
     }
 
-    /* cancel-safe; pends when unwanted or idle */
+    /* cancel-safe; pends when unwanted */
     pub async fn next(&mut self) -> Result<SseEvent, axum::Error> {
         loop {
             let Some(updates) = self.updates.as_mut() else {
