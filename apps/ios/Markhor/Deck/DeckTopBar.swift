@@ -2,8 +2,8 @@ import UIKit
 
 final class DeckTopBar: UIView {
     let pill = UsageIslandPill()
-    let settings = UIButton(type: .system)
-    let newChat = UIButton(type: .system)
+    let settings = HeaderGlyph.button("slider.horizontal.3", label: "Settings")
+    let newChat = HeaderGlyph.button("plus", label: "New chat")
     private let title = UILabel()
     private let dot = UIView()
     private let connection = UILabel()
@@ -16,12 +16,6 @@ final class DeckTopBar: UIView {
         connection.font = R4Font.ui(12, .regular, style: .caption1)
         connection.textColor = .r4(\.muted)
         dot.layer.cornerRadius = 4
-        settings.setImage(LucideIcon.sliders.image, for: .normal)
-        settings.tintColor = .r4(\.text)
-        settings.accessibilityLabel = "Settings"
-        newChat.setImage(LucideIcon.plus.image, for: .normal)
-        newChat.tintColor = .r4(\.text)
-        newChat.accessibilityLabel = "New chat"
         newChat.accessibilityIdentifier = "new-chat"
         pill.accessibilityIdentifier = "usage-pill"
 
@@ -29,21 +23,18 @@ final class DeckTopBar: UIView {
         status.spacing = 5
         status.alignment = .center
 
-        let stack = UIStackView(arrangedSubviews: [title, status, UIView(), pill, newChat, settings])
-        stack.spacing = 10
+        let stack = UIStackView(arrangedSubviews: [title, status, UIView(), pill, HeaderActionGroup([newChat, settings])])
+        stack.spacing = 8
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
         NSLayoutConstraint.activate([
+            stack.heightAnchor.constraint(greaterThanOrEqualToConstant: HeaderGlyph.hit),
             dot.widthAnchor.constraint(equalToConstant: 8),
             dot.heightAnchor.constraint(equalToConstant: 8),
-            newChat.widthAnchor.constraint(equalToConstant: 40),
-            newChat.heightAnchor.constraint(equalToConstant: 44),
-            settings.widthAnchor.constraint(equalToConstant: 40),
-            settings.heightAnchor.constraint(equalToConstant: 44),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
         ])
