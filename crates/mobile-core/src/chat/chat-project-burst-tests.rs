@@ -10,7 +10,8 @@ use super::{Env, project};
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_fold::fold_event;
 use crate::chat::chat_rows::RowStore;
-use crate::ffi::ffi_records_chat::{RowBody, ToolStatus};
+use crate::ffi::ffi_records_chat::RowBody;
+use crate::ffi::ffi_records_step::ToolStatus;
 
 fn burst(n: u128) -> RunId {
     RunId(Uuid::from_u128(n))

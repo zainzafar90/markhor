@@ -1,12 +1,15 @@
+use crate::chat::chat_project_bits::view;
 use crate::chat::chat_project_parked::{parked_body, parked_call};
 use crate::chat::chat_project_rows::single;
+use crate::chat::chat_project_steps::{ended_runs, folds, lone_thought, thought_line};
 use std::collections::{HashMap, HashSet};
 
 use markhor_contract::block::{Block, BlockKind};
 
 use crate::chat::chat_rows::RowStore;
 use crate::chat::chat_tools::summarize_tools;
-use crate::ffi::ffi_records_chat::{RowBody, ToolLine, ToolStatus};
+use crate::ffi::ffi_records_chat::RowBody;
+use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 use crate::rich::rich_stream::RichStream;
 
 pub struct Projected {
@@ -31,6 +34,7 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
         is_error,
         output_preview,
         blob_id,
+        images,
         ..
     } = &block.kind
     else {
@@ -51,14 +55,17 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
             || output_preview
                 .as_deref()
                 .is_some_and(|text| !text.is_empty()),
+        images: StepImages::of(images.iter().map(view).collect()),
     })
 }
 
 fn group(members: &[&Block]) -> Projected {
     let tools: Vec<ToolLine> = members
         .iter()
-        .filter_map(|block| tool_line(block))
+        .filter_map(|block| tool_line(block).or_else(|| thought_line(block)))
         .collect();
+
+    let images = StepImages::merged(tools.iter().map(|line| &line.images));
 
     folded(
         members,
@@ -66,6 +73,7 @@ fn group(members: &[&Block]) -> Projected {
             title: summarize_tools(members),
             running: tools.iter().any(|line| line.status == ToolStatus::Running),
             tools,
+            images,
         },
     )
 }
@@ -81,11 +89,20 @@ fn folded(members: &[&Block], body: RowBody) -> Projected {
     }
 }
 
-fn flush_tools(rows: &mut Vec<Projected>, tools: &mut Vec<&Block>) {
-    if !tools.is_empty() {
+fn flush_tools(rows: &mut Vec<Projected>, tools: &mut Vec<&Block>, env: &mut Env) {
+    if let Some(thought) = lone_thought(tools)
+        && let Some(body) = single(thought, env)
+    {
+        rows.push(Projected {
+            key: thought.block_id.0.clone(),
+            body,
+            members: vec![thought.block_id.0.clone()],
+        });
+    } else if !tools.is_empty() {
         rows.push(group(tools));
-        tools.clear();
     }
+
+    tools.clear();
 }
 
 /* parked "Used" lines fold like tool calls */
@@ -97,11 +114,13 @@ fn flush_parked(rows: &mut Vec<Projected>, parked: &mut Vec<&Block>) {
 }
 
 pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Vec<Projected> {
+    let blocks: Vec<&Block> = blocks.collect();
+    let ended = ended_runs(&blocks);
     let mut rows = Vec::new();
     let (mut tools, mut parked): (Vec<&Block>, Vec<&Block>) = (Vec::new(), Vec::new());
 
-    for block in blocks.filter(|block| block.rewound.is_none()) {
-        if matches!(block.kind, BlockKind::Tool { .. }) {
+    for block in blocks.into_iter().filter(|block| block.rewound.is_none()) {
+        if folds(block, &ended) {
             flush_parked(&mut rows, &mut parked);
 
             /* two self-started bursts never merge */
@@ -109,7 +128,7 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
                 .first()
                 .is_some_and(|head| head.run_id != block.run_id)
             {
-                flush_tools(&mut rows, &mut tools);
+                flush_tools(&mut rows, &mut tools, env);
             }
 
             tools.push(block);
@@ -117,12 +136,12 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
         }
 
         if parked_call(block).is_some() {
-            flush_tools(&mut rows, &mut tools);
+            flush_tools(&mut rows, &mut tools, env);
             parked.push(block);
             continue;
         }
 
-        flush_tools(&mut rows, &mut tools);
+        flush_tools(&mut rows, &mut tools, env);
         flush_parked(&mut rows, &mut parked);
 
         if let Some(body) = single(block, env) {
@@ -134,7 +153,7 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
         }
     }
 
-    flush_tools(&mut rows, &mut tools);
+    flush_tools(&mut rows, &mut tools, env);
     flush_parked(&mut rows, &mut parked);
 
     rows
@@ -143,3 +162,11 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
 #[cfg(test)]
 #[path = "chat-project-burst-tests.rs"]
 mod burst_tests;
+
+#[cfg(test)]
+#[path = "chat-project-images-tests.rs"]
+mod image_tests;
+
+#[cfg(test)]
+#[path = "chat-project-thinking-tests.rs"]
+mod thinking_tests;

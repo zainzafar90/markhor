@@ -8,7 +8,7 @@ final class UsageIslandPill: UIControl {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .black
-        layer.cornerRadius = 15
+        layer.cornerRadius = HeaderMetrics.pillHeight / 2
         layer.borderWidth = 1
         layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
         percent.font = R4Font.mono(13, .medium, style: .footnote)
@@ -23,7 +23,7 @@ final class UsageIslandPill: UIControl {
         addSubview(stack)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 30),
+            heightAnchor.constraint(equalToConstant: HeaderMetrics.pillHeight),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 11),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),

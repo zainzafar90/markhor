@@ -138,6 +138,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                     is_error,
                     output_preview,
                     blob_id,
+                    images,
                     ..
                 } = kind
                 {
@@ -145,6 +146,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                     *is_error = Some(result.is_error);
                     *output_preview = Some(result.output_preview.clone());
                     blob_id.clone_from(&result.blob_id);
+                    images.clone_from(&result.images);
                 }
             })
         }

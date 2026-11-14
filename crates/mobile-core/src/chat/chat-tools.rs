@@ -142,7 +142,8 @@ pub fn summarize_tools(blocks: &[&Block]) -> String {
         }
     }
 
-    summarize_calls(&calls, thoughts)
+    /* thinking between steps is not counted */
+    summarize_calls(&calls, if calls.is_empty() { thoughts } else { 0 })
 }
 
 pub fn summarize_calls(calls: &[Call], thoughts: usize) -> String {

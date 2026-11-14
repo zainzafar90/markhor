@@ -2,21 +2,20 @@ import UIKit
 
 /* quiet rounded container for header actions */
 final class HeaderActionGroup: UIView {
-    static let height: CGFloat = 36
-
     init(_ buttons: [UIButton]) {
         super.init(frame: .zero)
 
         let stack = UIStackView(arrangedSubviews: buttons)
+        let pad = HeaderMetrics.endPadding
 
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         layer.borderWidth = 1 / UIScreen.main.scale
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Self.height),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            heightAnchor.constraint(equalToConstant: HeaderMetrics.pillHeight),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: pad),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -pad),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
         recolor()

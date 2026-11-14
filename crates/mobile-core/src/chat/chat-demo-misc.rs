@@ -2,7 +2,7 @@ use markhor_contract::attachment::{MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_NAME_CHA
 use markhor_contract::ids::AttachmentId;
 
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records_chat::ToolDetail;
+use crate::ffi::ffi_records_step::ToolDetail;
 
 pub fn demo_tool_detail(key: &str) -> Result<ToolDetail, CoreError> {
     if !key.starts_with("demo-tool-") {

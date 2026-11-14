@@ -39,7 +39,7 @@ enum ChatToolDisplay: String, CaseIterable {
         }
 
         return keys.filter { key in
-            guard case .toolGroup(_, let tools, _)? = row(key)?.body else {
+            guard case .toolGroup(_, let tools, _, _)? = row(key)?.body else {
                 return true
             }
 

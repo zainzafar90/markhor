@@ -3,7 +3,7 @@ import XCTest
 
 final class ChatToolGroupRulesTests: XCTestCase {
     private func line(_ status: ToolStatus, _ summary: String = "ls", name: String = "Bash") -> ToolLine {
-        ToolLine(key: "k", name: name, summary: summary, status: status, hasOutput: true)
+        ToolLine(key: "k", name: name, summary: summary, status: status, hasOutput: true, images: StepImages(shown: [], more: 0))
     }
 
     func testGroupsStartCollapsed() {

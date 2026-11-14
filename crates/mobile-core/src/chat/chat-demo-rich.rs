@@ -1,4 +1,4 @@
-use crate::ffi::ffi_records_chat::{ToolLine, ToolStatus};
+use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 use crate::rich::rich_build::*;
 use crate::rich::rich_model::{ColumnAlign, ListItem, RichBlock};
 
@@ -80,6 +80,7 @@ pub fn tools() -> Vec<ToolLine> {
         summary: summary.to_owned(),
         status,
         has_output: true,
+        images: StepImages::default(),
     };
 
     vec![

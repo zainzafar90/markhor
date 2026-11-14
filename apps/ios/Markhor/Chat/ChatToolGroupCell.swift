@@ -26,7 +26,7 @@ final class ChatToolGroupCell: UICollectionViewCell {
     }
 
     func configure(_ row: ChatRow, expanded: Bool, actions: ChatRowActions) {
-        guard case .toolGroup(let heading, let items, _) = row.body else {
+        guard case .toolGroup(let heading, let items, _, let images) = row.body else {
             return
         }
 
@@ -39,6 +39,7 @@ final class ChatToolGroupCell: UICollectionViewCell {
         tools = items
         head.show(icon: summary.icon, working: summary.working && !expanded, text: text, failed: summary.failed, open: expanded,
                   lines: items.count == 1 ? .one : .two)
+        head.showImages(expanded && items.count > 1 ? StepImages(shown: [], more: 0) : images, actions: actions)
         head.accessibilityLabel = summary.accessibleLabel(open: expanded)
         lines.isHidden = !expanded
         lines.arrangedSubviews.forEach { $0.removeFromSuperview() }

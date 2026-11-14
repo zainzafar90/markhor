@@ -3,8 +3,17 @@ use markhor_contract::block::{Block, BlockKind};
 use crate::chat::chat_state::ChatState;
 use crate::ffi::ffi_records_chat::{AttachmentView, RowBody};
 
-pub fn is_tool(block: &Block) -> bool {
-    matches!(block.kind, BlockKind::Tool { .. })
+/* steps and thinking fold into one row */
+pub fn is_step(block: &Block) -> bool {
+    matches!(
+        block.kind,
+        BlockKind::Tool { .. } | BlockKind::Reasoning { .. }
+    )
+}
+
+/* a run's end refolds earlier steps */
+fn reopens_steps(block: &Block) -> bool {
+    is_step(block) || matches!(block.kind, BlockKind::RunStatus { .. })
 }
 
 pub fn pending_row(state: &ChatState, id: &str, index: usize) -> (String, RowBody) {
@@ -38,8 +47,13 @@ pub fn splice_start(state: &ChatState, from: u64) -> (u64, usize) {
     let live = &state.live;
     let mut start = from;
 
-    if live.blocks.ordered_from(start).next().is_some_and(is_tool) {
-        while let Some(prev) = live.blocks.before(start).filter(|prev| is_tool(prev)) {
+    if live
+        .blocks
+        .ordered_from(start)
+        .next()
+        .is_some_and(reopens_steps)
+    {
+        while let Some(prev) = live.blocks.before(start).filter(|prev| is_step(prev)) {
             start = prev.ordinal;
         }
     }

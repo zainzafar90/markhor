@@ -10,8 +10,9 @@ use crate::chat::chat_demo_ops::demo_load_older;
 use crate::chat::chat_notifier::ChatSubscription;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ConnectionState;
-use crate::ffi::ffi_records_chat::{ChatHeader, ChatRow, RowDelta, ToolDetail};
+use crate::ffi::ffi_records_chat::{ChatHeader, ChatRow, RowDelta};
 use crate::ffi::ffi_records_composer::ComposerState;
+use crate::ffi::ffi_records_step::ToolDetail;
 use crate::ffi::ffi_traits::ChatListener;
 
 #[derive(uniffi::Object)]

@@ -1,6 +1,7 @@
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_ask::QuestionItem;
 use crate::ffi::ffi_records_inbox::CardStatus;
+use crate::ffi::ffi_records_step::{StepImages, ToolLine};
 use crate::rich::rich_model::RichBlock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
@@ -91,31 +92,6 @@ pub struct AttachmentView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum ToolStatus {
-    Running,
-    Done,
-    Failed,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ToolLine {
-    pub key: String,
-    pub name: String,
-    pub summary: String,
-    pub status: ToolStatus,
-    pub has_output: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ToolDetail {
-    pub name: String,
-    pub input: String,
-    pub output: Option<String>,
-    pub failed: bool,
-    pub truncated: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum AskState {
     Pending,
     Allowed,
@@ -157,6 +133,8 @@ pub enum RowBody {
         title: String,
         tools: Vec<ToolLine>,
         running: bool,
+        /* first three of the group's kept images */
+        images: StepImages,
     },
     Approval {
         conversation_id: String,

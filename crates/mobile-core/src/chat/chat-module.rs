@@ -195,6 +195,8 @@ pub mod chat_project_bits;
 pub mod chat_project_parked;
 #[path = "chat-project-rows.rs"]
 pub mod chat_project_rows;
+#[path = "chat-project-steps.rs"]
+pub mod chat_project_steps;
 #[cfg(test)]
 #[path = "chat-prompt-composer-tests.rs"]
 mod chat_prompt_composer_tests;
