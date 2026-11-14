@@ -5,7 +5,8 @@ import { useInView } from "../git/use-in-view.ts";
 import { useLocalImage } from "../markdown/blocks/rich-image-hooks.ts";
 import { ShowFileLine } from "./show-file-line.tsx";
 import { fileNameOf, middleTruncate } from "./show-file-name.ts";
-import { MAX_IMAGE_BYTES, type ShownFile } from "./show-tool-output.ts";
+import { imageIsRow } from "./show-file-image-rule.ts";
+import type { ShownFile } from "./show-tool-output.ts";
 
 const ImageGallery = lazy(() =>
   import("../markdown/blocks/gallery/rich-image-gallery.tsx").then((module) => ({
@@ -42,7 +43,13 @@ function LoadedImage(props: { path: string; onGone(): void }): ReactElement | nu
         aria-label={`Open image ${name}`}
         onClick={() => setOpen(true)}
       >
-        <img className="show-tile-img" src={state.url} alt={name} decoding="async" />
+        <img
+          className="show-tile-img"
+          src={state.url}
+          alt={name}
+          decoding="async"
+          onError={props.onGone}
+        />
       </button>
       {open && (
         <Suspense fallback={null}>
@@ -69,14 +76,15 @@ export function ShowFileImage(props: { file: ShownFile }): ReactElement {
     setSeen(true);
   }
 
-  if (gone || size > MAX_IMAGE_BYTES) {
+  if (imageIsRow(props.file)) {
     return <ShowFileLine file={props.file} gone onOpen={null} />;
   }
 
   return (
     <figure className="show-tile">
       <div className="show-tile-box" ref={box}>
-        {seen && <LoadedImage path={path} onGone={() => setGone(true)} />}
+        {gone && <span className="show-tile-gone">not available</span>}
+        {seen && !gone && <LoadedImage path={path} onGone={() => setGone(true)} />}
       </div>
       <figcaption className="show-tile-meta" title={path}>
         <span className="show-tile-name">{middleTruncate(fileNameOf(path))}</span>
