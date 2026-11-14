@@ -25,4 +25,5 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "steer-event-refused.json": ["reason"],
   "block-page-active-run.json": ["command_id"],
   "block-page-chat-open.json": ["import", "todos", "explanation"],
+  "conversation-list-background.json": ["background_tasks", "background_task_count"],
 };

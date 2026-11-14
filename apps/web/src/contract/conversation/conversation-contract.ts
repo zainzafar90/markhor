@@ -3,6 +3,7 @@ import {
   readPendingSwitchField,
   readChatMoveField,
 } from "./conversation-optional-fields.ts";
+import { readSummaryBackground, type SummaryBackground } from "./background-tasks-contract.ts";
 import { readSummaryOutcome, type SummaryOutcome } from "./conversation-outcome-contract.ts";
 import { readOptionalAcpAgentId } from "../agent/acp-agent-contract.ts";
 import {
@@ -44,7 +45,8 @@ const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 export type AttentionKind = (typeof ATTENTION_KINDS)[number] | "unknown";
 
 export type ConversationSummary = AgentControls &
-  SummaryOutcome & {
+  SummaryOutcome &
+  SummaryBackground & {
     conversation_id: string;
     title: string;
     status: ConversationStatus;
@@ -125,6 +127,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "chat_move",
       "last_run_outcome",
       "pending_ask",
+      "background_tasks",
+      "background_task_count",
     ],
   );
 
@@ -152,6 +156,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       : { account_id: readUuid(summary, "account_id") }),
     ...readChatMoveField(summary, path),
     ...readSummaryOutcome(summary, path),
+    ...readSummaryBackground(summary),
   };
 }
 

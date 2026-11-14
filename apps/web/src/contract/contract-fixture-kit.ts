@@ -2,6 +2,7 @@ import { ACCOUNT_OPTIONAL, ACCOUNT_READERS } from "./agent/account-fixture-kit.t
 import { ACP_OPTIONAL, ACP_READERS } from "./agent/acp-fixture-kit.ts";
 import { AGENT_TOOLS_READERS } from "./agent/agent-tools-fixture-kit.ts";
 import { AGENT_CLI_READERS } from "./agent/agent-cli-fixture-kit.ts";
+import { BACKGROUND_READERS } from "./conversation/background-tasks-fixture-kit.ts";
 import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./workspace/attachment-fixture-kit.ts";
 import { readBlock } from "./run/block-contract.ts";
 import { CHAT_GROUP_OPTIONAL, CHAT_GROUP_READERS } from "./conversation/chat-group-fixture-kit.ts";
@@ -157,6 +158,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...TRANSFER_READERS,
   ...WORKTREE_READERS,
   ...GIT_MERGE_READERS,
+  ...BACKGROUND_READERS,
 };
 
 /* fields the contract lets a client omit */
