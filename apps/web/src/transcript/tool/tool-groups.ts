@@ -3,16 +3,19 @@ export type GroupSlot =
   | { kind: "member"; head: string };
 
 /* tool calls and thinking fold together */
-function isFoldable(blockId: string): boolean {
+function isToolOrThought(blockId: string): boolean {
   return blockId.startsWith("tool:") || blockId.startsWith("rsn:");
 }
 
-/* standalone rows never fold; partitions split */
+/* standalone never folds; parked folds alone */
 export function groupSlots(
   order: readonly string[],
   standalone: (blockId: string) => boolean = () => false,
   partition: (blockId: string) => string = () => "",
+  parked: (blockId: string) => boolean = () => false,
 ): ReadonlyMap<string, GroupSlot> {
+  const isFoldable = (blockId: string): boolean => isToolOrThought(blockId) || parked(blockId);
+
   const slots = new Map<string, GroupSlot>();
   let start = 0;
 
@@ -32,7 +35,7 @@ export function groupSlots(
     const members = order.slice(start, end);
     const [head, ...rest] = members;
 
-    if (head !== undefined && rest.length > 0) {
+    if (head !== undefined && (rest.length > 0 || parked(head))) {
       slots.set(head, { kind: "head", members, atEnd: end === order.length });
       rest.forEach((id) => slots.set(id, { kind: "member", head }));
     }

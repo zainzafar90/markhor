@@ -52,7 +52,7 @@ test("two patches to the same file count one file, since paths are deduplicated"
 test("an edit without a readable path counts as an edit, not an invented file", () => {
   const blocks = [tool("1", "Edit", '{"file_path":"a.ts"}'), tool("2", "apply_patch", "{}")];
 
-  assert.equal(summarizeTools(blocks), "Edited 1 file · made 1 edit");
+  assert.equal(summarizeTools(blocks), "Edited 1 file, made 1 edit");
 });
 
 test("an edit still waiting for its result reads as editing, not edited", () => {
@@ -90,15 +90,15 @@ test("a group summary ignores unrelated streaming text, so chunks never reread m
   const watched = summarySource(counted, members);
   const stop = watched.subscribe(() => undefined);
 
-  assert.equal(watched.snapshot(), "Ran 2 commands");
+  assert.equal(watched.snapshot().text, "Ran 2 commands");
   reads = 0;
   Array.from({ length: 100 }, (_, index) => blocks.upsert([text("0", 9, "x".repeat(index))]));
-  assert.equal(watched.snapshot(), "Ran 2 commands");
+  assert.equal(watched.snapshot().text, "Ran 2 commands");
   assert.equal(reads, 0);
 
   blocks.upsert([tool("2", "Read", "")]);
-  assert.equal(watched.snapshot(), "Ran 1 command · read 1 file");
-  assert.equal(source.snapshot(), "Ran 1 command · read 1 file");
+  assert.equal(watched.snapshot().text, "Ran 1 command, read 1 file");
+  assert.equal(source.snapshot().text, "Ran 1 command, read 1 file");
   stop();
 });
 
@@ -120,7 +120,7 @@ test("a cut input still counts its file through the facts target", () => {
   assert.equal(summarizeTools(blocks), "Edited 1 file");
 });
 
-test("only the two biggest kinds are named, failures always are", () => {
+test("every kind present is named, failures last", () => {
   const blocks = [
     tool("1", "Bash", ""),
     tool("2", "Bash", ""),
@@ -131,7 +131,10 @@ test("only the two biggest kinds are named, failures always are", () => {
     { ...tool("7", "Grep", ""), is_error: true },
   ];
 
-  assert.equal(summarizeTools(blocks), "Ran 3 commands · edited 2 files · 1 failed");
+  assert.equal(
+    summarizeTools(blocks),
+    "Ran 3 commands, edited 2 files, read 1 file, searched 1 time, 1 failed",
+  );
 });
 
 test("agents count as agents", () => {

@@ -1,21 +1,21 @@
 import type { BlockIndex } from "../store/transcript-blocks.ts";
 import type { Block } from "../../contract/run/block-contract.ts";
-import { summarizeTools } from "./tool-summary.ts";
+import { summarizeSteps, type StepSummary } from "../step/step-summary.ts";
 
-type SummarySource = {
+type SummarySource<T> = {
   subscribe(listener: () => void): () => void;
-  snapshot(): string;
+  snapshot(): T;
 };
 
 type Blocks = Pick<BlockIndex, "get" | "subscribeBlock">;
 
 /* recomputes only when a member changes */
-export function memberSource(
+export function memberSource<T>(
   blocks: Blocks,
   members: readonly string[],
-  derive: (members: readonly (Block | undefined)[]) => string,
-): SummarySource {
-  let value: string | null = null;
+  derive: (members: readonly (Block | undefined)[]) => T,
+): SummarySource<T> {
+  let value: T | null = null;
 
   return {
     subscribe(listener) {
@@ -35,6 +35,9 @@ export function memberSource(
   };
 }
 
-export function summarySource(blocks: Blocks, members: readonly string[]): SummarySource {
-  return memberSource(blocks, members, summarizeTools);
+export function summarySource(
+  blocks: Blocks,
+  members: readonly string[],
+): SummarySource<StepSummary> {
+  return memberSource(blocks, members, summarizeSteps);
 }
