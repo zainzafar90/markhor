@@ -6,8 +6,9 @@ use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use markhor_contract::block::BlockPage;
 use markhor_contract::command::CommandStatus;
+use markhor_contract::event::EventEnvelope;
 use markhor_contract::ids::{CommandId, ConversationId};
-use serde_json::json;
+use serde_json::{Value, json};
 
 use support::bookmark::bookmark;
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
@@ -211,20 +212,49 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
 
         let golden = fixture(&format!("event-{name}"));
 
-        let emitted = events
+        let same_type: Vec<&Value> = events
             .iter()
-            .find(|event| event["type"] == golden["type"])
-            .unwrap_or_else(|| panic!("server never emitted {}", golden["type"]));
+            .filter(|event| event["type"] == golden["type"])
+            .collect();
 
-        assert_eq!(
-            sorted_keys(emitted),
-            sorted_keys(&golden),
-            "{name} envelope keys"
+        assert!(
+            !same_type.is_empty(),
+            "server never emitted {}",
+            golden["type"]
         );
-        assert_eq!(
-            sorted_keys(&emitted["data"]),
-            sorted_keys(&golden["data"]),
-            "{name} data keys"
+        assert!(
+            same_type.iter().any(|emitted| same_shape(emitted, &golden)),
+            "{name}: no emitted {} has its keys; emitted {:?}",
+            golden["type"],
+            same_type
+                .iter()
+                .map(|emitted| sorted_keys(&emitted["data"]))
+                .collect::<Vec<_>>()
         );
     }
+}
+
+/* keys the contract itself accepts as absent */
+fn optional_data_keys(golden: &Value) -> Vec<String> {
+    sorted_keys(&golden["data"])
+        .into_iter()
+        .filter(|key| {
+            let mut trimmed = golden.clone();
+
+            trimmed["data"].as_object_mut().unwrap().remove(key);
+            serde_json::from_value::<EventEnvelope>(trimmed).is_ok()
+        })
+        .collect()
+}
+
+/* equal keys, or only contract-optional ones missing */
+fn same_shape(emitted: &Value, golden: &Value) -> bool {
+    let (have, want) = (sorted_keys(&emitted["data"]), sorted_keys(&golden["data"]));
+    let optional = optional_data_keys(golden);
+
+    sorted_keys(emitted) == sorted_keys(golden)
+        && have.iter().all(|key| want.contains(key))
+        && want
+            .iter()
+            .all(|key| have.contains(key) || optional.contains(key))
 }
