@@ -82,6 +82,16 @@ function handleBackgroundTasks(
   handlers.onBackgroundTasks?.(update.value);
 }
 
+const skippedTypes = new Set<string>();
+
+/* a newer server may emit types this build lacks */
+function skipUnknown(type: string): void {
+  if (!skippedTypes.has(type)) {
+    skippedTypes.add(type);
+    console.debug("markhor: skipping unknown event type", { type });
+  }
+}
+
 /* returns "stop" when the stream must not reconnect */
 function handleRecord(
   record: SseContent,
@@ -115,6 +125,14 @@ function handleRecord(
   }
 
   const event = parseJsonText(readEvent, record.data);
+
+  if (!event.ok && event.unknownType !== undefined) {
+    skipUnknown(event.unknownType);
+
+    /* the cursor moves on, so a reconnect never replays it */
+    cursor.lastEventId = record.id ?? cursor.lastEventId;
+    return null;
+  }
 
   if (!event.ok) {
     console.error("markhor: event violates the contract", { id: record.id, error: event.error });
