@@ -1,6 +1,6 @@
 import UIKit
 
-/* icon, muted text, then mark and chevron flowing after the text */
+/* mark and chevron flow after the text */
 final class ChatStepHeadView: UIControl {
     private let iconBox = UIView()
     private let icon = UIImageView()
@@ -9,6 +9,10 @@ final class ChatStepHeadView: UIControl {
     private var iconCentres: [NSLayoutConstraint] = []
     private var shown = Shown(text: "", failed: false, open: false, lines: 1)
     private var fittedWidth: CGFloat = 0
+    private let thumbs = ChatStepThumbsView()
+    private var rowTrailing: NSLayoutConstraint?
+    private var rowBeforeThumbs: NSLayoutConstraint?
+    private var tallest: NSLayoutConstraint?
 
     private struct Shown {
         let text: String
@@ -54,12 +58,20 @@ final class ChatStepHeadView: UIControl {
         row.isUserInteractionEnabled = false
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
+        thumbs.translatesAutoresizingMaskIntoConstraints = false
+        thumbs.isHidden = true
+        addSubview(thumbs)
+        rowTrailing = row.trailingAnchor.constraint(equalTo: trailingAnchor)
+        rowBeforeThumbs = row.trailingAnchor.constraint(equalTo: thumbs.leadingAnchor, constant: -8)
+        tallest = heightAnchor.constraint(greaterThanOrEqualToConstant: 35)
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: trailingAnchor),
+            thumbs.trailingAnchor.constraint(equalTo: trailingAnchor),
+            thumbs.centerYAnchor.constraint(equalTo: centerYAnchor),
             row.topAnchor.constraint(equalTo: topAnchor, constant: 9),
             row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -9),
         ])
+        rowTrailing?.isActive = true
         isAccessibilityElement = true
         accessibilityTraits = .button
     }
@@ -82,6 +94,26 @@ final class ChatStepHeadView: UIControl {
         iconCentres.forEach { $0.constant = label.font.lineHeight / 2 }
         label.attributedText = ChatStepTail.attributed(text, font: label.font, failed: failed, open: open)
         fittedWidth = 0
+        setNeedsLayout()
+    }
+
+    /* fixed 35pt row; loading never moves it */
+    func showImages(_ images: StepImages, actions: ChatRowActions) {
+        thumbs.show(images, actions: actions)
+
+        let present = !images.shown.isEmpty
+
+        rowTrailing?.isActive = !present
+        rowBeforeThumbs?.isActive = present
+        tallest?.isActive = present
+        fittedWidth = 0
+        accessibilityCustomActions = images.shown.map { file in
+            UIAccessibilityCustomAction(name: "Open \(file.name)") { _ in
+                actions.openImage(file)
+
+                return true
+            }
+        }
         setNeedsLayout()
     }
 

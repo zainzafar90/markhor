@@ -11,7 +11,7 @@ pub fn is_step(block: &Block) -> bool {
     )
 }
 
-/* a run's end can fold the steps before it */
+/* a run's end refolds earlier steps */
 fn reopens_steps(block: &Block) -> bool {
     is_step(block) || matches!(block.kind, BlockKind::RunStatus { .. })
 }

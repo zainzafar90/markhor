@@ -15,7 +15,7 @@ pub fn ended_runs(blocks: &[&Block]) -> HashSet<RunId> {
         .collect()
 }
 
-/* thinking folds with steps only once its run is over */
+/* thinking folds only after its run ends */
 pub fn folds(block: &Block, ended: &HashSet<RunId>) -> bool {
     match block.kind {
         BlockKind::Tool { .. } => true,

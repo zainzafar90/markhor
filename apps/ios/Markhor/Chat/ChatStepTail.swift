@@ -1,6 +1,6 @@
 import UIKit
 
-/* step row text with the failed mark and chevron flowing after it */
+/* step text with mark and chevron after it */
 enum ChatStepTail {
     static let gap: CGFloat = 6
     static let chevronSide: CGFloat = 12
@@ -21,7 +21,7 @@ enum ChatStepTail {
         return out
     }
 
-    /* text shortened with an ellipsis until text and tail fit */
+    /* shorten text until the tail fits */
     static func fitted(_ text: String, font: UIFont, failed: Bool, open: Bool, width: CGFloat, lines: Int) -> NSAttributedString {
         let full = attributed(text, font: font, failed: failed, open: open)
 

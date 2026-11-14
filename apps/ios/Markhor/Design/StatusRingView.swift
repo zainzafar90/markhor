@@ -7,7 +7,7 @@ final class StatusRingView: UIView {
     private var shelved = false
     private var side: CGFloat
 
-    /* geometry is drawn for 16 and scaled; strokes stay fixed */
+    /* drawn at 16, scaled; strokes fixed */
     private var scale: CGFloat { side / 16 }
     private var ringRadius: CGFloat { (side - (side >= 16 ? 2 : 0) - 1.5) / 2 }
 
@@ -72,7 +72,7 @@ final class StatusRingView: UIView {
         let blue = UIColor.r4(\.working)
 
         guard let progress else {
-            let spinner = circle(radius: ringRadius, color: blue, width: 1.5, dash: [3 * scale, 2.6 * scale])
+            let spinner = circle(radius: ringRadius, color: blue, width: 1.5, dash: [NSNumber(value: 3 * scale), NSNumber(value: 2.6 * scale)])
             box.addSublayer(spinner)
             spin(spinner)
             return

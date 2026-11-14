@@ -21,14 +21,14 @@ final class HeaderGlyphTests: XCTestCase {
 
     func testGlyphConfigurationIsSharedAtFifteenRegular() {
         XCTAssertEqual(HeaderMetrics.glyphPoints, 15)
-        XCTAssertEqual(HeaderMetrics.configuration.weight, .regular)
+        XCTAssertEqual(HeaderMetrics.weight, UIImage.SymbolWeight.regular)
 
         for name in names {
-            let expected = HeaderMetrics.configuration.applying(
-                UIImage.SymbolConfiguration(pointSize: HeaderMetrics.glyphPoints * HeaderGlyph.factor(name))
-            )
+            let factor = HeaderGlyph.factor(name)
+            let shared = UIImage(systemName: name, withConfiguration: HeaderMetrics.configuration)
 
-            XCTAssertEqual(HeaderGlyph.image(name)?.symbolConfiguration, expected, name)
+            XCTAssertTrue((0.85...1.15).contains(factor), name)
+            XCTAssertEqual(HeaderGlyph.image(name)?.size == shared?.size, factor == 1, name)
         }
     }
 

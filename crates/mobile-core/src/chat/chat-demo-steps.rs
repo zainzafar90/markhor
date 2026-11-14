@@ -41,7 +41,7 @@ pub fn parked(n: usize) -> (String, RowBody) {
     )
 }
 
-/* reads that kept pictures: three show, two are counted */
+/* reads with pictures: three show, two counted */
 pub fn looked(n: usize) -> (String, RowBody) {
     let mut first = line("demo-tool-i1", "Read", "/tmp/showcase/desktop-00.png");
     let mut second = line("demo-tool-i2", "Read", "/tmp/showcase/desktop-01.png");

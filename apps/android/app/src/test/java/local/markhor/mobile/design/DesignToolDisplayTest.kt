@@ -1,5 +1,6 @@
 package local.markhor.mobile.design
 
+import local.markhor.mobile.core.StepImages
 import local.markhor.mobile.core.ToolLine
 import local.markhor.mobile.core.ToolStatus
 import org.junit.Assert.assertFalse
@@ -7,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DesignToolDisplayTest {
-    private fun line(status: ToolStatus) = ToolLine("k", "Bash", "ls", status, true)
+    private fun line(status: ToolStatus) = ToolLine("k", "Bash", "ls", status, true, StepImages(emptyList(), 0u))
 
     @Test
     fun showAllKeepsEveryGroup() {

@@ -2,7 +2,7 @@ use crate::ffi::ffi_records_chat::AttachmentView;
 
 pub const SHOWN_IMAGES: usize = 3;
 
-/* kept images a step looked at; the rest are only counted */
+/* first three kept images; rest counted */
 #[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
 pub struct StepImages {
     pub shown: Vec<AttachmentView>,
@@ -19,7 +19,7 @@ impl StepImages {
         }
     }
 
-    /* a group's first three, counting what lines held back */
+    /* first three overall; count the rest */
     pub fn merged<'a>(parts: impl Iterator<Item = &'a StepImages>) -> Self {
         let (mut shown, mut more) = (Vec::new(), 0u32);
 

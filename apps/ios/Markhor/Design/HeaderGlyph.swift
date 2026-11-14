@@ -4,8 +4,10 @@ import UIKit
 enum HeaderGlyph {
     static let hit = HeaderMetrics.hitHeight
 
-    /* measured rendered heights; see HeaderGlyphTests */
-    private static let scale: [String: CGFloat] = [:]
+    /* measured at 15pt: 11.3, 13.7, 13.7 tall */
+    private static let scale: [String: CGFloat] = [
+        "arrow.left": 1.1, "folder": 0.91, "arrow.triangle.branch": 0.91,
+    ]
 
     static func factor(_ name: String) -> CGFloat {
         scale[name] ?? 1
