@@ -14,6 +14,7 @@ use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{child_chat_id, first_message_id};
 use crate::mcp::journal::record_ok_in;
 use crate::mcp::limits::Budget;
+use crate::mcp::project_tools::ToolGroup;
 use crate::mcp::scoped::{read_in_scope, write_in_scope};
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args};
@@ -138,7 +139,7 @@ async fn start(
         })?;
 
     /* waited across a switch-off: recheck before making anything */
-    read_in_scope(&app.store, &app.mcp, scope, |_| Ok(())).await?;
+    read_in_scope(&app.store, &app.mcp, scope, ToolGroup::Chat, |_| Ok(())).await?;
 
     let added = prepare(&app.store, request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());

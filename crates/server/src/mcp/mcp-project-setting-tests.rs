@@ -21,7 +21,7 @@ async fn an_old_scope_stays_stale_after_off_then_on() {
         })
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, true, "d1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "d1")
         .await
         .unwrap();
 
@@ -33,14 +33,19 @@ async fn an_old_scope_stays_stale_after_off_then_on() {
         session: 0,
     };
 
-    set_enabled(&store, &sessions, project, false, "d1")
+    set_tools(&store, &sessions, project, ProjectTools::NONE, "d1")
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, true, "d1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "d1")
         .await
         .unwrap();
 
-    assert!(store.read(move |c| is_enabled(c, project)).await.unwrap());
+    assert!(
+        store
+            .read(move |c| project_tools(c, project).map(|tools| tools.chat))
+            .await
+            .unwrap()
+    );
     assert!(!sessions.is_current(old));
 }
 
@@ -63,7 +68,7 @@ async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
         })
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, true, "d1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "d1")
         .await
         .unwrap();
 
@@ -84,7 +89,7 @@ async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
 
     waiting.await.unwrap();
 
-    let off = set_enabled(&store, &sessions, project, false, "d1");
+    let off = set_tools(&store, &sessions, project, ProjectTools::NONE, "d1");
 
     assert!(
         tokio::time::timeout(std::time::Duration::from_millis(100), off)
@@ -96,9 +101,10 @@ async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
 
     for _ in 0..100 {
         if !store
-            .read(move |conn| is_enabled(conn, project))
+            .read(move |conn| project_tools(conn, project))
             .await
             .unwrap()
+            .chat
         {
             let current = sessions.clone();
             let generation = store
@@ -162,10 +168,10 @@ async fn a_flip_is_journaled_with_the_device_that_made_it() {
     let (_dir, store, project) = store_with_project().await;
     let sessions = McpSessions::default();
 
-    set_enabled(&store, &sessions, project, true, "phone-1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, false, "mac-2")
+    set_tools(&store, &sessions, project, ProjectTools::NONE, "mac-2")
         .await
         .unwrap();
 
@@ -184,13 +190,13 @@ async fn setting_the_value_it_already_has_journals_nothing() {
     let (_dir, store, project) = store_with_project().await;
     let sessions = McpSessions::default();
 
-    set_enabled(&store, &sessions, project, false, "phone-1")
+    set_tools(&store, &sessions, project, ProjectTools::NONE, "phone-1")
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, true, "phone-1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
         .await
         .unwrap();
-    set_enabled(&store, &sessions, project, true, "phone-1")
+    set_tools(&store, &sessions, project, ProjectTools::CHAT, "phone-1")
         .await
         .unwrap();
 

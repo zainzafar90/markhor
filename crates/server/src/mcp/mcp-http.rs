@@ -10,9 +10,10 @@ use serde_json::{Value, json};
 
 use crate::mcp::call::run_tool;
 use crate::mcp::guard::{Refusal, check_headers};
+use crate::mcp::project_tools::read_project_tools;
 use crate::mcp::protocol::{initialize_result, protocol_for};
 use crate::mcp::rpc::{
-    INVALID_PARAMS, Incoming, METHOD_NOT_FOUND, error, parse, result, tool_result,
+    INTERNAL_ERROR, INVALID_PARAMS, Incoming, METHOD_NOT_FOUND, error, parse, result, tool_result,
 };
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_catalog::tools_list;
@@ -84,9 +85,26 @@ async fn answer(app: &Arc<App>, scope: McpScope, id: Value, method: &str, params
     match method {
         "initialize" => result(id, initialize_result(protocol_for(&params))),
         "ping" => result(id, json!({})),
-        "tools/list" => result(id, tools_list()),
+        "tools/list" => list_tools(app, scope, id).await,
         "tools/call" => call(app, scope, id, params).await,
         _ => error(id, METHOD_NOT_FOUND, "unknown method"),
+    }
+}
+
+async fn list_tools(app: &Arc<App>, scope: McpScope, id: Value) -> Value {
+    let project = scope.project_id;
+
+    match app
+        .store
+        .read(move |conn| read_project_tools(conn, project))
+        .await
+    {
+        Ok(on) => result(id, tools_list(on)),
+        Err(failure) => {
+            tracing::error!(%failure, "mcp tools/list could not read the project switches");
+
+            error(id, INTERNAL_ERROR, "could not list tools; retry")
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 use rusqlite::{Connection, Transaction};
 
 use crate::mcp::attach::require_tools_on;
+use crate::mcp::project_tools::ToolGroup;
 use crate::mcp::sessions::{McpScope, McpSessions};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -10,6 +11,7 @@ pub async fn read_in_scope<T, F>(
     store: &Store,
     sessions: &McpSessions,
     scope: McpScope,
+    group: ToolGroup,
     body: F,
 ) -> Result<T, OpError>
 where
@@ -20,7 +22,7 @@ where
 
     store
         .read(move |conn| {
-            require_tools_on(conn, &sessions, scope)?;
+            require_tools_on(conn, &sessions, scope, group)?;
 
             body(conn)
         })
@@ -58,7 +60,7 @@ where
     store
         .write_then(
             move |tx| {
-                require_tools_on(tx, &sessions, scope)?;
+                require_tools_on(tx, &sessions, scope, ToolGroup::Chat)?;
 
                 body(tx)
             },

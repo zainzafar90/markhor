@@ -4,6 +4,7 @@ use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension};
 
 use crate::command::receipt::parse_uuid;
+use crate::mcp::project_tools::{ToolGroup, read_project_tools};
 use crate::mcp::sessions::{McpScope, McpSessions};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -31,23 +32,12 @@ fn conversation_project(
         .transpose()
 }
 
-fn tools_on(conn: &Connection, project: ProjectId) -> Result<bool, OpError> {
-    let enabled: Option<bool> = conn
-        .query_row(
-            "SELECT enabled FROM project_agent_tools WHERE project_id = ?1",
-            [project.to_string()],
-            |row| row.get(0),
-        )
-        .optional()?;
-
-    Ok(enabled.unwrap_or(false))
-}
-
 /* admitted calls are rechecked at commit and result */
 pub fn require_tools_on(
     conn: &Connection,
     sessions: &McpSessions,
     scope: McpScope,
+    group: ToolGroup,
 ) -> Result<(), OpError> {
     let live: bool = conn.query_row(
         "SELECT archived_at IS NULL FROM conversations WHERE conversation_id = ?1",
@@ -55,7 +45,10 @@ pub fn require_tools_on(
         |row| row.get(0),
     )?;
 
-    match live && sessions.is_current(scope) && tools_on(conn, scope.project_id)? {
+    match live
+        && sessions.is_current(scope)
+        && read_project_tools(conn, scope.project_id)?.allows(group)
+    {
         true => Ok(()),
         false => Err(OpError::invalid(
             "agent tools were turned off or this chat was archived",
@@ -89,7 +82,9 @@ pub async fn turn_spawn(
             };
             let seen = reader.generation(project);
 
-            Ok(tools_on(conn, project)?.then_some((project, seen)))
+            Ok(read_project_tools(conn, project)?
+                .any()
+                .then_some((project, seen)))
         })
         .await?;
     let Some((project_id, seen)) = project else {

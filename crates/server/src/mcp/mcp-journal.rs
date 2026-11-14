@@ -4,6 +4,7 @@ use markhor_contract::ids::{ConversationId, ProjectId};
 use rusqlite::Connection;
 
 use crate::journal::append::{append_project, append_run_quiet, now};
+use crate::mcp::project_tools::ProjectTools;
 use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -58,12 +59,13 @@ pub fn record_flip(
     tx: &Connection,
     meta: EnvironmentMeta,
     project: ProjectId,
-    enabled: bool,
+    tools: ProjectTools,
     device: String,
 ) -> Result<(), OpError> {
     let change = ProjectAgentToolsChanged {
         project_id: project,
-        enabled,
+        enabled: tools.chat,
+        show: tools.show,
         device,
     };
 

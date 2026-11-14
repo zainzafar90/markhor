@@ -11,6 +11,7 @@ use crate::mcp::child_output::marked;
 use crate::mcp::child_turn::{ChildTurn, child_turn, final_text};
 use crate::mcp::children::require_own_child;
 use crate::mcp::failure::{McpFailure, McpResult};
+use crate::mcp::project_tools::ToolGroup;
 use crate::mcp::scoped::read_in_scope;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{MAX_TEXT_BYTES, parse_args, parse_chat};
@@ -121,12 +122,14 @@ fn touched(conn: &Connection, since: Seq, chats: [ConversationId; 2]) -> Result<
 
 async fn look(app: &App, scope: McpScope, chat: ConversationId) -> McpResult<ChildTurn> {
     let parent = scope.conversation_id;
-    Ok(read_in_scope(&app.store, &app.mcp, scope, move |conn| {
-        require_own_child(conn, parent, chat)?;
+    Ok(
+        read_in_scope(&app.store, &app.mcp, scope, ToolGroup::Chat, move |conn| {
+            require_own_child(conn, parent, chat)?;
 
-        child_turn(conn, chat)
-    })
-    .await?)
+            child_turn(conn, chat)
+        })
+        .await?,
+    )
 }
 
 async fn finish(app: &App, chat: ConversationId, state: ChildTurn) -> McpResult<ToolOutput> {

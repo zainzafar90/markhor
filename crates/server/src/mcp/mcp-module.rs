@@ -32,6 +32,8 @@ pub mod limits;
 pub mod listener;
 #[path = "mcp-project-setting.rs"]
 pub mod project_setting;
+#[path = "mcp-project-tools.rs"]
+pub mod project_tools;
 #[path = "mcp-protocol.rs"]
 pub mod protocol;
 #[path = "mcp-rpc.rs"]
@@ -40,6 +42,8 @@ pub mod rpc;
 pub mod scoped;
 #[path = "mcp-sessions.rs"]
 pub mod sessions;
+#[path = "mcp-show-file-check.rs"]
+pub mod show_file_check;
 #[path = "mcp-tool-args.rs"]
 pub mod tool_args;
 #[path = "mcp-tool-catalog.rs"]
@@ -52,6 +56,8 @@ pub mod tool_dispatch;
 pub mod tool_lists;
 #[path = "mcp-tool-message.rs"]
 pub mod tool_message;
+#[path = "mcp-tool-next-step.rs"]
+pub mod tool_next_step;
 #[path = "mcp-tool-output.rs"]
 pub mod tool_output;
 #[path = "mcp-tool-read-chat.rs"]
@@ -62,6 +68,8 @@ pub mod tool_schedule;
 pub mod tool_schedule_manage;
 #[path = "mcp-tool-schemas.rs"]
 pub mod tool_schemas;
+#[path = "mcp-tool-show-file.rs"]
+pub mod tool_show_file;
 #[path = "mcp-tool-wait.rs"]
 pub mod tool_wait;
 #[path = "mcp-tool-whoami.rs"]

@@ -74,6 +74,12 @@ impl McpWorld {
             .await
     }
 
+    pub async fn post_switches(&self, body: serde_json::Value) -> HttpReply {
+        let path = format!("/v1/projects/{}/agent-tools", self.project);
+
+        self.client.post(&path, &body).await
+    }
+
     /* first prompt decides fake's behaviour; [fake:hang] stays live */
     pub async fn caller(&self, prompt: &str) -> Caller {
         self.caller_in(prompt, "in_folder").await
