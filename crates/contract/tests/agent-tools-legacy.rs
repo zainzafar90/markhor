@@ -60,3 +60,18 @@ fn an_old_journal_row_replays_with_show_off() {
         other => panic!("wrong event: {other:?}"),
     }
 }
+
+#[test]
+fn a_request_or_reply_without_own_mcp_reads_as_off() {
+    let request: ProjectAgentTools =
+        serde_json::from_value(json!({ "enabled": true, "show": true })).unwrap();
+    let reply: ProjectAgentToolsReply = serde_json::from_value(json!({
+        "environment_id": "01920000-0000-7000-8000-00000000e001",
+        "project_id": "01920000-0000-7000-8000-000000001001",
+        "enabled": true
+    }))
+    .unwrap();
+
+    assert!(!request.own_mcp);
+    assert!(!reply.own_mcp);
+}

@@ -1,4 +1,5 @@
 {
   "enabled": true,
-  "show": true
+  "show": true,
+  "own_mcp": true
 }

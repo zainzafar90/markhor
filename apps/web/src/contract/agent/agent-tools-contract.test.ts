@@ -43,6 +43,14 @@ test("show reads from the fixtures and is false when an older server omits it", 
   assert.equal(readProjectAgentTools(older).show, false);
 });
 
+test("own_mcp reads from the fixtures and is false when an older server omits it", () => {
+  const { own_mcp: _drop, ...older } = fixture("project-agent-tools");
+
+  assert.equal(readProjectAgentTools(fixture("project-agent-tools")).own_mcp, true);
+  assert.equal(readProjectAgentToolsReply(fixture("reply-project-agent-tools")).own_mcp, false);
+  assert.equal(readProjectAgentTools(older).own_mcp, false);
+});
+
 test("an agent-tools body with an extra key still reads", () => {
   const body = { ...fixture("project-agent-tools"), extra: 1 };
 

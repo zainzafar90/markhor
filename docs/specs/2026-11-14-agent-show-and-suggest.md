@@ -17,7 +17,7 @@ project (Zain's decision, 14 November 2026, after first shipping them off). Zain
 
 - A second per-project switch, separate from "Agents can start chats" (`enabled`). Label: **Agents can show files
   and suggest a next step**. Help: "On by default. Lets Claude Code and Codex in this project put files in the
-  chat and end a turn with a recap and reply buttons. A new chat can start a few seconds slower while it is on. Not available to OpenCode
+  chat and end a turn with a recap and reply buttons. Not available to OpenCode
   or pi yet."
 - Storage: a new column `show_enabled` on `project_agent_tools` (0 or 1, default 1) through the migration chain
   (version 72 adds it; version 74 sets every row to 1 and makes a missing row read as on, each with its undo test).
@@ -30,6 +30,28 @@ project (Zain's decision, 14 November 2026, after first shipping them off). Zain
 - Warm parking (code, not D71): a tools turn parks like any other. Its token is kept parked and the next turn reuses
   the agent and the token (`warm-park.rs` `can_adopt`, `settle_token`). Only a changed launch setting starts fresh.
 - Claude Code and Codex only, as for the existing tools.
+
+## Own MCP servers
+
+Measured with real Claude Code 2.1.3xx, first turn of a new chat: with Markhor's tool server attached the CLI waited
+about 8 s before its first `system init` line (run.started 8.2 to 8.4 s, first text 9.3 to 11.5 s), because it waits
+for the user's other configured MCP servers; Markhor's server answered in 0.5 s. With `--strict-mcp-config` before
+`--mcp-config`: run.started 1.2 s, first text 2.7 s. Dropping `--allowedTools` (8.4 s) and
+`MCP_CONNECTION_NONBLOCKING=true` made no difference.
+
+- A third per-project switch, **Also load my own MCP servers**, off by default (Zain's decision, 14 November 2026).
+  Column `own_mcp_enabled` on `project_agent_tools` (version 75, with its undo test); the contract field is `own_mcp`.
+  Older servers and clients omit it and readers treat that as `false`, as for `show`: an older client that POSTs
+  without it sets it back to off.
+- Off: a Claude Code turn that gets Markhor's tool server is spawned with `--strict-mcp-config --mcp-config <file>`,
+  so only Markhor's server loads. On: today's arguments, so the user's servers load and the first message can start
+  about 8 s later.
+- Unchanged: turns with no Markhor tool server (both tool switches off, other agents) load the user's servers as
+  before. Codex is unchanged: it has no load-only-one-server switch (see `docs/debt.md`).
+- The switch matters only while the chat or show switch is on; the web row is disabled otherwise.
+- Applies from the next cold start of a chat's agent. A flip is journaled and revokes the project's tokens like the
+  other two, so a parked warm agent can no longer adopt its token and the next turn starts a fresh agent with the new
+  arguments.
 
 ## `show_file`
 

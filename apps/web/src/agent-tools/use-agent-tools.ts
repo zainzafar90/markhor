@@ -30,14 +30,15 @@ export function useAgentTools(session: AppSession, projectId: string): AgentTool
   const view = agentToolsView({
     enabled: query.data?.enabled,
     show: query.data?.show,
+    ownMcp: query.data?.own_mcp,
     loadError: query.isError ? messageOf(query.error) : null,
     saving,
     saveError,
   });
 
-  /* every save sends both switches */
+  /* every save sends all switches */
   function change(patch: Partial<ProjectAgentTools>): void {
-    void save({ enabled: view.enabled, show: view.show, ...patch });
+    void save({ enabled: view.enabled, show: view.show, own_mcp: view.ownMcp, ...patch });
   }
 
   return { view, change };

@@ -30,6 +30,7 @@ use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
 use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_own_mcp::add_own_mcp_enabled;
 use crate::store::schema_owned_processes::add_owned_processes;
 use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
@@ -145,6 +146,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_clone_url(tx)?;
     add_show_enabled(tx)?;
     add_background_tasks(tx)?;
+    add_own_mcp_enabled(tx)?;
 
     Ok(())
 }

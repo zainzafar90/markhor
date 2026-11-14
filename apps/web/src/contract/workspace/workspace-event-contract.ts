@@ -20,6 +20,7 @@ type ProjectAgentToolsChanged = {
   project_id: string;
   enabled: boolean;
   show: boolean;
+  own_mcp: boolean;
   device: string;
 };
 
@@ -86,7 +87,7 @@ export function readWorkspaceEvent(
       };
     }
     case "project.agent_tools_changed": {
-      const data = readExact(value, path, ["project_id", "enabled", "device"], ["show"]);
+      const data = readExact(value, path, ["project_id", "enabled", "device"], ["show", "own_mcp"]);
 
       return {
         type,
@@ -94,6 +95,7 @@ export function readWorkspaceEvent(
           project_id: readUuid(data, "project_id"),
           enabled: data.bool("enabled"),
           show: readOptionalFlag(data, "show"),
+          own_mcp: readOptionalFlag(data, "own_mcp"),
           device: data.str("device"),
         },
       };

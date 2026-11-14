@@ -76,7 +76,15 @@ pub fn mcp_args(config: &Path, attach: &McpAttach) -> Vec<String> {
         .iter()
         .map(|tool| format!("mcp__{MCP_SERVER_NAME}__{tool}"))
         .collect();
-    let mut args = vec!["--mcp-config".to_owned(), config.display().to_string()];
+    let mut args = Vec::new();
+
+    if !attach.own_mcp {
+        /* else the CLI waits on the user's servers */
+        args.push("--strict-mcp-config".to_owned());
+    }
+
+    args.push("--mcp-config".to_owned());
+    args.push(config.display().to_string());
 
     if !allowed.is_empty() {
         args.push("--allowedTools".to_owned());

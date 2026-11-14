@@ -3,7 +3,14 @@ import { test } from "node:test";
 
 import { agentToolsView } from "./agent-tools-model.ts";
 
-const READY = { enabled: true, show: true, loadError: null, saving: false, saveError: null };
+const READY = {
+  enabled: true,
+  show: true,
+  ownMcp: false,
+  loadError: null,
+  saving: false,
+  saveError: null,
+};
 
 test("a loaded setting is shown as it is and can be changed", () => {
   const view = agentToolsView(READY);
@@ -11,7 +18,9 @@ test("a loaded setting is shown as it is and can be changed", () => {
   assert.deepEqual(view, {
     enabled: true,
     show: true,
+    ownMcp: false,
     disabled: false,
+    ownMcpDisabled: false,
     status: null,
     problem: null,
   });
@@ -58,4 +67,13 @@ test("show is shown on its own, apart from enabled", () => {
 
   assert.equal(view.enabled, false);
   assert.equal(view.show, true);
+});
+
+test("the own-servers switch is locked while neither tool switch is on", () => {
+  const off = agentToolsView({ ...READY, enabled: false, show: false });
+  const showOnly = agentToolsView({ ...READY, enabled: false, show: true });
+
+  assert.equal(off.ownMcpDisabled, true);
+  assert.equal(off.disabled, false);
+  assert.equal(showOnly.ownMcpDisabled, false);
 });

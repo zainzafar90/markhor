@@ -22,6 +22,7 @@ fn reply(app: &App, project_id: ProjectId, tools: ProjectTools) -> ProjectAgentT
         project_id,
         enabled: tools.chat,
         show: tools.show,
+        own_mcp: tools.own_mcp,
     }
 }
 
@@ -53,12 +54,13 @@ async fn post_agent_tools(
     let tools = ProjectTools {
         chat: setting.enabled,
         show: setting.show,
+        own_mcp: setting.own_mcp,
     };
 
     set_tools(&app.store, &app.mcp, project_id, tools, asker.label())
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
-    tracing::info!(%project_id, enabled = tools.chat, show = tools.show, "agent tools setting changed");
+    tracing::info!(%project_id, enabled = tools.chat, show = tools.show, own_mcp = tools.own_mcp, "agent tools setting changed");
 
     Ok((StatusCode::OK, Json(reply(&app, project_id, tools))))
 }

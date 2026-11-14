@@ -228,6 +228,7 @@ pub use store::schema_checkpoint_names::V_NAME_BYTES;
 pub use store::schema_clone_url::V_CLONE_URL;
 pub use store::schema_create_fetch::V_CREATE_FETCH;
 pub use store::schema_find_hidden::V_FIND_HIDDEN;
+pub use store::schema_own_mcp::V_OWN_MCP;
 pub use store::schema_owned_processes::V_OWNED_PROCESSES;
 pub use store::schema_project_defaults::V_PROJECT_DEFAULTS;
 pub use store::schema_proof_keys::V_PROOF_KEYS;

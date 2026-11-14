@@ -7,7 +7,7 @@ import type { AgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 
-const OFF: ProjectAgentTools = { enabled: false, show: false };
+const OFF: ProjectAgentTools = { enabled: false, show: false, own_mcp: false };
 
 /* a project with no entry is off */
 const ENABLED = new WeakMap<MockJournal, Map<string, ProjectAgentTools>>();

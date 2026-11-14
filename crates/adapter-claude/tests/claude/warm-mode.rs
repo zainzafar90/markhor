@@ -240,6 +240,7 @@ pub(crate) fn credentialed(mut request: TurnRequest, token: &str) -> TurnRequest
         url: "http://127.0.0.1:4455/mcp".to_owned(),
         token: McpToken::new(token.to_owned()),
         read_only_tools: Vec::new(),
+        own_mcp: false,
     });
 
     request

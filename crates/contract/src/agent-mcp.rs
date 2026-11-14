@@ -40,6 +40,8 @@ pub struct McpAttach {
     pub token: McpToken,
     /* only these are pre-allowed; rest follow mode */
     pub read_only_tools: Vec<String>,
+    /* false: the CLI loads only our server */
+    pub own_mcp: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -62,6 +64,9 @@ pub struct ProjectAgentTools {
     /* older clients omit it: off */
     #[serde(default)]
     pub show: bool,
+    /* older clients omit it: off */
+    #[serde(default)]
+    pub own_mcp: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,6 +77,9 @@ pub struct ProjectAgentToolsReply {
     /* older servers omit it: off */
     #[serde(default)]
     pub show: bool,
+    /* older servers omit it: off */
+    #[serde(default)]
+    pub own_mcp: bool,
 }
 
 /* device id, or host */
@@ -82,6 +90,9 @@ pub struct ProjectAgentToolsChanged {
     /* old journal rows lack it: off */
     #[serde(default)]
     pub show: bool,
+    /* old journal rows lack it: off */
+    #[serde(default)]
+    pub own_mcp: bool,
     pub device: String,
 }
 
@@ -114,6 +125,7 @@ mod tests {
             url: "http://127.0.0.1:1/mcp".to_owned(),
             token: McpToken::new("zmcp_secret".to_owned()),
             read_only_tools: Vec::new(),
+            own_mcp: false,
         };
 
         assert!(!format!("{attach:?}").contains("zmcp_secret"));
