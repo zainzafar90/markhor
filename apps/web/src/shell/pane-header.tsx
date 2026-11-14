@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { BackgroundMark } from "../background/background-mark.tsx";
 import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
@@ -85,6 +86,8 @@ export function PaneHeader(props: {
   desk?: { conversationId: string; workspace: ChatWorkspace; fresh: boolean };
   title: string;
   harness?: Harness | null;
+  /* the agent left work running */
+  backgroundTasks?: boolean;
   panel?: PanelToggle;
   onOpenDrawer: (() => void) | null;
   onFind?: () => void;
@@ -141,6 +144,7 @@ export function PaneHeader(props: {
         props.crumb && <span className="pane-crumb label">{props.crumb}</span>
       )}
       <HeaderTitle title={props.title} onRename={props.onRename} />
+      {props.backgroundTasks === true && <BackgroundMark />}
       {props.desk === undefined && <HarnessBadge harness={props.harness ?? null} />}
       {props.desk && !props.desk.fresh && (
         <DeskHeaderTools

@@ -1,5 +1,6 @@
 import type { DragEvent, KeyboardEvent, ReactElement } from "react";
 
+import { BackgroundMark } from "../../background/background-mark.tsx";
 import { AppSessionContext } from "../../app/app-context.tsx";
 import { useSidebarActions } from "../../conversations/sidebar-actions.ts";
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
@@ -105,6 +106,7 @@ function CardBody(props: DeckCardProps): ReactElement {
       >
         <span className="deck-line deck-title-line">
           <span className="deck-title">{row.title}</span>
+          {row.backgroundTasks !== undefined && status !== "working" && <BackgroundMark />}
           {!asking && <StatusLabel status={status} progress={progress} />}
           <HarnessMark harness={row.harness} />
         </span>

@@ -20,6 +20,8 @@ import { QueueBanner } from "../queue/queue-banner.tsx";
 import { MoveChatButton } from "../transfer/move-chat-button.tsx";
 import { ChatAcpAgentContext, ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { LazyReplyCommentPopover } from "../markdown/reply-comment/reply-comment-popover-lazy.tsx";
+import { BackgroundTasksLine } from "../background/background-tasks-line.tsx";
+import { hasBackgroundTasks } from "../background/background-tasks-state.ts";
 import { TranscriptView } from "../transcript/view/transcript-view.tsx";
 import { usePlanOffOnAllow } from "../plans/use-plan-off-on-allow.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
@@ -79,6 +81,7 @@ export function ConversationView(props: {
         }
         desk={desktop ? { conversationId: props.conversationId, workspace, fresh } : undefined}
         title={summary?.title ?? "Conversation"}
+        backgroundTasks={hasBackgroundTasks(summary)}
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
         onFind={() => openFind(find)}
@@ -117,6 +120,7 @@ export function ConversationView(props: {
               <TranscriptView
                 store={store}
                 find={find}
+                tail={<BackgroundTasksLine summary={summary} />}
                 trailing={
                   desktop ? <TodoPanel conversationId={props.conversationId} store={store} /> : null
                 }
