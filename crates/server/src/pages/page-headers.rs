@@ -18,8 +18,8 @@ font-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com
 img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; \
 connect-src 'none'; form-action 'none'; base-uri 'none'";
 
-pub const PERMISSIONS_POLICY: &str = "accelerometer=(), ambient-light-sensor=(), autoplay=(), \
-battery=(), bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), \
+pub const PERMISSIONS_POLICY: &str = "accelerometer=(), autoplay=(), \
+bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), \
 encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), \
 idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), \
 picture-in-picture=(), publickey-credentials-create=(), publickey-credentials-get=(), \
