@@ -3,48 +3,7 @@
   font-size: var(--text-sm);
 }
 
-/* header colour snaps, no transition */
-.tool-group-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  height: 26px;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-muted);
-  text-align: left;
-  cursor: pointer;
-  transition: none;
-}
-
-.tool-group-head .tool-chevron {
-  margin: 0 5px;
-}
-
-.tool-group-head:hover {
-  color: var(--text);
-}
-
-.tool-group-head[aria-expanded="true"] .tool-chevron {
-  transform: rotate(45deg);
-}
-
-.tool-group-summary {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* running group shows its newest call */
-.tool-group-latest {
-  display: flow-root;
-}
-
-/* each member is its own virtual row */
+/* own virtual row, indented once */
 .tool-group-row {
   display: flow-root;
   margin-left: var(--space-3);
@@ -53,12 +12,6 @@
 .tool-group-row[data-entering] {
   animation: tool-row-in var(--motion-enter) var(--ease-enter) both;
   animation-delay: calc(var(--motion-stagger-start) + var(--row) * var(--motion-stagger));
-}
-
-@media (max-width: 640px) {
-  .tool-group-head {
-    height: var(--control-height);
-  }
 }
 
 @keyframes tool-row-in {

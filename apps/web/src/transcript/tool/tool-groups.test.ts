@@ -69,17 +69,17 @@ test("the summary counts each kind of work across harnesses", () => {
     tool("apply_patch", "{}"),
   ];
 
-  assert.equal(summarizeTools(blocks), "Ran 2 commands · edited 1 file");
+  assert.equal(summarizeTools(blocks), "Ran 2 commands, edited 1 file, made 1 edit");
 });
 
 test("unknown tools count as tools and failures always show", () => {
   const blocks = [tool("Read"), tool("mcp__x", "", true), undefined];
 
-  assert.equal(summarizeTools(blocks), "Read 1 file · called 1 tool · 1 failed");
+  assert.equal(summarizeTools(blocks), "Read 1 file, used a tool, 1 failed");
 });
 
-test("past two kinds the smaller ones drop out but failures stay", () => {
+test("every kind is named and failures come last", () => {
   const blocks = [tool("Read"), tool("Glob"), tool("Grep"), tool("mcp__x", "", true)];
 
-  assert.equal(summarizeTools(blocks), "Read 1 file · searched 2 times · 1 failed");
+  assert.equal(summarizeTools(blocks), "Read 1 file, searched 2 times, used a tool, 1 failed");
 });

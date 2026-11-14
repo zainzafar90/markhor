@@ -1,0 +1,70 @@
+/* negative margin aligns icon with text edge */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: 28px;
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-row:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.step-icon {
+  display: flex;
+  flex: none;
+  color: var(--text-faint);
+}
+
+.step-text {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.step-icon .agent-mark {
+  --agent-mark-size: 16px;
+}
+
+.step-count,
+.step-current {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-current {
+  color: var(--text-faint);
+}
+
+.step-current::before {
+  content: "·";
+  margin-right: var(--space-1);
+}
+
+/* parked lines read left-aligned under the row */
+.tool-group-row .run-notice {
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .step-row {
+    min-height: var(--control-height);
+  }
+}

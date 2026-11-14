@@ -28,7 +28,7 @@
   vertical-align: -2px;
 }
 
-.turn-fold .agent-mark[data-trail] {
+.step-row .agent-mark[data-trail] {
   margin-left: calc(-1 * var(--space-2));
 }
 

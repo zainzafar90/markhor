@@ -1,4 +1,6 @@
 import type { Block } from "../../contract/run/block-contract.ts";
+import { parkedKind, parkedStepOf, type ParkedStep } from "../step/parked-step.ts";
+import { stepSentence } from "../step/step-wording.ts";
 import {
   toolFactsOf,
   type ToolFacts,
@@ -52,10 +54,6 @@ type Tally = Record<Activity, number> & {
   editing: number;
 };
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /* facts name kinds the list lacks */
 const ACTIVITY_OF_KIND: Partial<Record<ToolKind, Activity>> = {
   read: "read",
@@ -104,32 +102,6 @@ function countTool(tally: Tally, files: Set<string>, tool: ToolData): void {
   tally.blind += paths.length === 0 ? 1 : 0;
 }
 
-function thoughtPhrase(count: number): string | null {
-  if (count === 0) {
-    return null;
-  }
-
-  return count === 1 ? "thought process" : `thought ${count} times`;
-}
-
-type Part = { weight: number; text: string };
-
-function part(weight: number, text: string): Part {
-  return { weight, text };
-}
-
-/* the two biggest kinds, in their usual order */
-function topTwo(parts: readonly Part[]): string[] {
-  const kept = parts
-    .filter((each) => each.weight > 0)
-    .map((each, order) => ({ ...each, order }))
-    .toSorted((left, right) => right.weight - left.weight || left.order - right.order)
-    .slice(0, 2)
-    .toSorted((left, right) => left.order - right.order);
-
-  return kept.map((each) => each.text);
-}
-
 function emptyTally(): Tally {
   return {
     command: 0,
@@ -147,39 +119,31 @@ function emptyTally(): Tally {
   };
 }
 
+function countParked(tally: Tally, step: ParkedStep): void {
+  const kind = parkedKind(step.name);
+
+  if (kind === "edit") {
+    tally.blind += 1;
+  } else {
+    tally[kind] += 1;
+  }
+}
+
 export function summarizeTools(blocks: readonly (Block | undefined)[]): string {
   const tally = emptyTally();
   const files = new Set<string>();
 
   for (const block of blocks) {
-    if (block?.kind === "tool") {
+    const parked = parkedStepOf(block);
+
+    if (parked !== null) {
+      countParked(tally, parked);
+    } else if (block?.kind === "tool") {
       countTool(tally, files, block);
     } else if (block?.kind === "reasoning") {
       tally.thoughts += 1;
     }
   }
 
-  const work = topTwo([
-    part(tally.command, `ran ${plural(tally.command, "command", "commands")}`),
-    part(
-      files.size,
-      `${tally.editing > 0 ? "editing" : "edited"} ${plural(files.size, "file", "files")}`,
-    ),
-    part(
-      tally.blind,
-      `${tally.editing > 0 ? "making" : "made"} ${plural(tally.blind, "edit", "edits")}`,
-    ),
-    part(tally.read, `read ${plural(tally.read, "file", "files")}`),
-    part(tally.search, `searched ${plural(tally.search, "time", "times")}`),
-    part(tally.fetch, `fetched ${plural(tally.fetch, "page", "pages")}`),
-    part(tally.agents, `started ${plural(tally.agents, "agent", "agents")}`),
-    part(tally.todo, "updated todos"),
-    part(tally.other, `called ${plural(tally.other, "tool", "tools")}`),
-  ]);
-  const thought = thoughtPhrase(tally.thoughts);
-  const failed = tally.failed > 0 ? [`${tally.failed} failed`] : [];
-  const lead = work.length === 0 && thought !== null ? [thought] : work;
-  const text = [...lead, ...failed].join(" · ");
-
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return stepSentence({ ...tally, files: files.size });
 }

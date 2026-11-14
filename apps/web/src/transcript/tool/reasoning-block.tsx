@@ -7,6 +7,7 @@ import { CodeRunContext } from "../../markdown/code/code-run.ts";
 import { MarkdownText } from "../../markdown/blocks/markdown-text.tsx";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { useActiveRunId } from "../view/transcript-hooks.ts";
+import { StepRow } from "../step/step-row.tsx";
 import { reasoningPreview } from "./reasoning-preview.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
@@ -36,16 +37,12 @@ export function ReasoningBlock(props: {
 
   return (
     <div className="tool reasoning">
-      <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
-        <span className="tool-icon">
-          <BrainIcon size={16} />
-        </span>
-        <span className="tool-title" data-live={thinking || undefined}>
+      <div className="step-line">
+        <StepRow icon={<BrainIcon size={16} />} open={open} onToggle={toggleOpen} live={thinking}>
           <span className="tool-verb">{thinking ? "Thinking" : "Thought"}</span>
           {preview !== "" && <span className="tool-target-plain reasoning-preview">{preview}</span>}
-        </span>
-        <span className="tool-chevron" aria-hidden="true" />
-      </button>
+        </StepRow>
+      </div>
       {open && (
         <div className="tool-body reasoning-body" data-find-text="">
           <CodeRunContext value={null}>
