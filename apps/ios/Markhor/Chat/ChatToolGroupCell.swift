@@ -121,6 +121,8 @@ final class ChatToolLineView: UIControl {
         name.font = R4Font.mono(13, .medium, style: .footnote)
         name.textColor = .r4(\.text)
         name.setContentCompressionResistancePriority(.required, for: .horizontal)
+        name.setContentHuggingPriority(.required, for: .horizontal)
+        mark.setContentHuggingPriority(.required, for: .horizontal)
         summary.text = tool.summary
         summary.font = R4Font.mono(13, .regular, style: .footnote)
         summary.textColor = .r4(\.muted)
