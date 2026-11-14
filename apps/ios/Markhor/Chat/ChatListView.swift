@@ -63,14 +63,14 @@ final class ChatListView: UIStackView {
 final class ChatListRow: UIStackView {
     let marker = UILabel()
     let content = ChatBlockStackView()
+    private let style: ChatRichStyle
 
     init(style: ChatRichStyle, onLink: @escaping (URL) -> Void) {
+        self.style = style
         super.init(frame: .zero)
         axis = .horizontal
         alignment = .top
         spacing = 6
-        marker.font = style.font
-        marker.textColor = .r4(\.muted)
         marker.setContentHuggingPriority(.required, for: .horizontal)
         marker.setContentCompressionResistancePriority(.required, for: .horizontal)
         marker.widthAnchor.constraint(greaterThanOrEqualToConstant: 16).isActive = true
@@ -85,8 +85,17 @@ final class ChatListRow: UIStackView {
         fatalError("init(coder:) is not used")
     }
 
+    /* same line height as the item text */
+    static func markerText(_ text: String, _ style: ChatRichStyle) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [
+            .font: style.font,
+            .foregroundColor: UIColor.r4(\.muted),
+            .paragraphStyle: style.paragraph(),
+        ])
+    }
+
     func show(marker text: String, blocks: [RichBlock]) {
-        marker.text = text
+        marker.attributedText = Self.markerText(text, style)
         content.show(blocks)
     }
 }

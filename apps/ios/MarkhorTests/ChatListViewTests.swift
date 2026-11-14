@@ -24,6 +24,15 @@ final class ChatListViewTests: XCTestCase {
         XCTAssertTrue(content[1] is ChatCodeBlockView)
     }
 
+    func testTheMarkerSharesTheItemTextsLineHeight() {
+        let style = ChatRichStyle.body
+        let marker = ChatListRow.markerText("\u{2022}", style)
+        let paragraph = marker.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+
+        XCTAssertEqual(paragraph?.minimumLineHeight, style.paragraph().minimumLineHeight)
+        XCTAssertEqual(paragraph?.maximumLineHeight, style.paragraph().maximumLineHeight)
+    }
+
     func testAnItemKeepsItsQuoteAndTable() {
         let list = ChatListView()
         let cell = TableCell(spans: spans("a"))
