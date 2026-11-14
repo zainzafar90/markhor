@@ -9,7 +9,7 @@ final class ChatTranscriptController: UIViewController {
     var expanded = Set<String>()
     var openGroups = Set<String>()
     var following = true
-    let pill = UIButton(type: .system)
+    let jump = ChatJumpButton()
 
     init(viewModel: ChatViewModel, actions: ChatRowActions) {
         self.viewModel = viewModel
@@ -25,7 +25,7 @@ final class ChatTranscriptController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .clear
         makeList()
-        makePill()
+        makeJump()
         NotificationCenter.default.addObserver(
             self, selector: #selector(restyle), name: ChatTextSize.didChange, object: nil
         )
@@ -111,7 +111,7 @@ final class ChatTranscriptController: UIViewController {
         } else if following {
             scrollToBottom()
         } else if grewAtTail {
-            setPill(visible: true)
+            refreshJump()
         }
     }
 
@@ -165,7 +165,7 @@ final class ChatTranscriptController: UIViewController {
         }
     }
 
-    private func bottomOffset() -> CGFloat {
+    func bottomOffset() -> CGFloat {
         let bottom = collectionView.contentSize.height + collectionView.adjustedContentInset.bottom - collectionView.bounds.height
 
         return max(bottom, -collectionView.adjustedContentInset.top)
@@ -180,6 +180,6 @@ final class ChatTranscriptController: UIViewController {
             collectionView.contentOffset.y = target
         }
 
-        setPill(visible: false)
+        setJump(visible: false)
     }
 }
