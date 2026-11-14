@@ -1,5 +1,6 @@
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { ApiResult } from "../api/api-result.ts";
+import type { AcceptedReply } from "../contract/conversation/reply-contract.ts";
 import { createMockStreams, type MockNetwork } from "./mock-api-stream.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";
@@ -56,6 +57,8 @@ const LOST: ApiResult<never> = {
 
 type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
+
+import { mockStopMode, stalledInterrupt } from "./mock-stop-mode.ts";
 
 export function createMockApi(options: MockApiOptions): MockApi {
   const server = createMockServer(options);
@@ -147,8 +150,13 @@ export function createMockApi(options: MockApiOptions): MockApi {
     markConversation: (conversationId, change) =>
       write(() => server.markConversation(conversationId, change)),
     listModels: (harness) => read(() => server.listModels(harness)),
-    submitCommand: (conversationId, body) =>
-      write(() => server.submitCommand(conversationId, body)),
+    submitCommand: (conversationId, body) => {
+      const stop = body.kind === "interrupt" ? mockStopMode() : null;
+      const submit = (): Promise<ApiResult<AcceptedReply>> =>
+        write(() => server.submitCommand(conversationId, body));
+
+      return stop === null ? submit() : stalledInterrupt(stop, server.journal, submit);
+    },
     resumeQueue: (conversationId) => write(() => server.resumeQueue(conversationId)),
     resolveCommand: (commandId, body) => write(() => server.resolveCommand(commandId, body)),
     sendAgain: (commandId) => write(() => server.sendAgain(commandId)),
