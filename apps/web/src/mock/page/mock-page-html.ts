@@ -46,6 +46,8 @@ export const MOCK_PAGE_HTML = `<!doctype html>
     document.getElementById("speed-out").textContent = String(speed);
   });
   function frame() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
     var w = canvas.width;
     var h = canvas.height;
     var dot = style.getPropertyValue("--dot").trim();

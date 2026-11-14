@@ -34,8 +34,7 @@
       [data-pane="diff"],
       [data-pane="files"],
       [data-pane="terminal"],
-      [data-pane="preview"],
-      [data-pane="page"]
+      [data-pane="preview"]
     )
     .right-pane {
     border-left: var(--hairline) solid var(--border);
@@ -46,8 +45,7 @@
       [data-pane="diff"],
       [data-pane="files"],
       [data-pane="terminal"],
-      [data-pane="preview"],
-      [data-pane="page"]
+      [data-pane="preview"]
     )
     .right-pane
     > :not(.sheet-backdrop) {

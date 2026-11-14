@@ -37,6 +37,12 @@
   pointer-events: none;
 }
 
+.page-card-box .show-tile-gone {
+  position: absolute;
+  inset: auto 0 var(--space-3);
+  height: auto;
+}
+
 .page-play {
   position: absolute;
   top: 50%;

@@ -110,7 +110,7 @@
   }
 
   .right-pane[data-pane="page"] .page-pane {
-    box-shadow: none;
+    border-left: var(--hairline) solid var(--border);
   }
 }
 
