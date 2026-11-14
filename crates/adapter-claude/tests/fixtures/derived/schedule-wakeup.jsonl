@@ -1,0 +1,4 @@
+{"type":"assistant","uuid":"w1","message":{"id":"m1","content":[{"type":"tool_use","id":"toolu_wake_1","name":"ScheduleWakeup","input":{"delaySeconds":600,"prompt":"say wake"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_wake_1","content":"Scheduled"}]},"tool_use_result":{"scheduledFor":4102444800000}}
+{"type":"assistant","uuid":"w2","message":{"id":"m2","content":[{"type":"tool_use","id":"toolu_wake_2","name":"ScheduleWakeup","input":{"stop":true}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_wake_2","content":"Stopped"}]},"tool_use_result":{"scheduledFor":0}}

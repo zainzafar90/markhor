@@ -93,6 +93,8 @@ mod parked_held;
 mod parked_observe;
 #[path = "parked-roster.rs"]
 mod parked_roster;
+#[path = "parked-wakeup.rs"]
+mod parked_wakeup;
 #[path = "permission-args.rs"]
 mod permission_args;
 #[path = "permission-policy.rs"]

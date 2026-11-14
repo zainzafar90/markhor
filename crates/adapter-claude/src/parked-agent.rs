@@ -115,6 +115,7 @@ async fn watch_parked(
     let mut denial: Option<String> = None;
 
     replies.announce(&process.carry.roster, false).await;
+    replies.tell_wakeup(process.carry.wakeup_due).await;
 
     loop {
         let waiting = denial.as_ref().map_or(0, |line| line.len() + 1);
