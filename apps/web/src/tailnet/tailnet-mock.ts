@@ -1,5 +1,5 @@
-import type { TailnetApi } from "../tailnet/tailnet-api.ts";
-import type { TailnetHttps } from "../tailnet/tailnet-contract.ts";
+import type { TailnetApi } from "./tailnet-api.ts";
+import type { TailnetHttps } from "./tailnet-contract.ts";
 import { ok, type Run } from "../mock/mock-reply.ts";
 
 const ADDRESS = "https://demo.tail1.ts.net";

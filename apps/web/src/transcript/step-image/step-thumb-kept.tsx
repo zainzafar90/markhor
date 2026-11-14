@@ -1,14 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 
 import type { AttachmentRef } from "../../contract/workspace/attachment-contract.ts";
 import { useInView } from "../../git/use-in-view.ts";
+import { useLightbox } from "../../lightbox/chat/lightbox-context.ts";
+import { attachmentItem } from "../../lightbox/items/lightbox-item.ts";
 import { useKeptImage } from "./use-kept-image.ts";
-
-const ImageViewerDialog = lazy(() =>
-  import("../../attachments/image-viewer-dialog.tsx").then((module) => ({
-    default: module.ImageViewerDialog,
-  })),
-);
 
 /* kept copy; slot size never changes */
 export function KeptThumb(props: { image: AttachmentRef }): ReactElement {
@@ -16,7 +12,7 @@ export function KeptThumb(props: { image: AttachmentRef }): ReactElement {
   const slot = useRef<HTMLSpanElement>(null);
   const near = useInView(slot);
   const state = useKeptImage(image, near);
-  const [open, setOpen] = useState(false);
+  const lightbox = useLightbox();
 
   useEffect(() => {
     if (state.kind === "failed") {
@@ -31,7 +27,7 @@ export function KeptThumb(props: { image: AttachmentRef }): ReactElement {
           type="button"
           className="step-thumb-open"
           aria-label={`Open image ${image.name}`}
-          onClick={() => setOpen(true)}
+          onClick={() => lightbox.open(attachmentItem(image, state.url))}
         >
           <img
             className="step-thumb-img"
@@ -42,11 +38,6 @@ export function KeptThumb(props: { image: AttachmentRef }): ReactElement {
             draggable={false}
           />
         </button>
-      )}
-      {open && (
-        <Suspense fallback={null}>
-          <ImageViewerDialog image={image} onClose={() => setOpen(false)} />
-        </Suspense>
       )}
     </span>
   );

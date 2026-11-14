@@ -11,6 +11,7 @@ import {
 import { useAppSession } from "../app/app-context.tsx";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
+import { LightboxProvider } from "../lightbox/chat/lightbox-provider.tsx";
 import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
@@ -73,7 +74,7 @@ export function ConversationView(props: {
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
 
   return (
-    <>
+    <LightboxProvider store={store}>
       <PaneHeader
         crumb={workspace.project?.name ?? null}
         onCrumb={
@@ -153,6 +154,6 @@ export function ConversationView(props: {
         fresh={fresh}
         desktop={desktop}
       />
-    </>
+    </LightboxProvider>
   );
 }

@@ -1,8 +1,9 @@
-import { memo, useRef, useState, type ReactElement } from "react";
+import { memo, Suspense, use, useState, type ReactElement } from "react";
 
 import "../../styles/rich-image.css";
-import { ImageGallery } from "./gallery/rich-image-gallery.tsx";
-import { replyImages, startIndex, type GalleryImage } from "./gallery/rich-image-gallery.ts";
+import { LightboxContext } from "../../lightbox/chat/lightbox-context.ts";
+import { urlItem } from "../../lightbox/items/lightbox-item.ts";
+import { LazyLightbox } from "../../lightbox/lightbox-lazy.tsx";
 import { useLocalImage } from "./rich-image-hooks.ts";
 import { LocalMedia } from "../../media/rich-media-view.tsx";
 import { mediaKind } from "../../media/rich-media-rules.ts";
@@ -17,19 +18,22 @@ function altLabel(alt: string): string {
 }
 
 function Shown(props: { src: string; alt: string; onBroken?: () => void }): ReactElement {
-  const [images, setImages] = useState<GalleryImage[] | null>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const lightbox = use(LightboxContext);
+  const [alone, setAlone] = useState(false);
+  const item = urlItem(props.src, props.alt || "Image");
 
+  /* outside a chat there is no gallery host */
   function open(): void {
-    const all = button.current === null ? [] : replyImages(button.current);
-
-    setImages(startIndex(all, props.src) < 0 ? [{ src: props.src, alt: props.alt }] : all);
+    if (lightbox === null) {
+      setAlone(true);
+    } else {
+      lightbox.open(item);
+    }
   }
 
   return (
     <span className="rich-image">
       <button
-        ref={button}
         type="button"
         className="rich-image-open"
         aria-label={`Open image: ${props.alt || "untitled"}`}
@@ -45,12 +49,10 @@ function Shown(props: { src: string; alt: string; onBroken?: () => void }): Reac
           onError={props.onBroken}
         />
       </button>
-      {images !== null && (
-        <ImageGallery
-          images={images}
-          start={Math.max(0, startIndex(images, props.src))}
-          onClose={() => setImages(null)}
-        />
+      {alone && (
+        <Suspense fallback={null}>
+          <LazyLightbox items={[item]} start={0} onClose={() => setAlone(false)} />
+        </Suspense>
       )}
     </span>
   );

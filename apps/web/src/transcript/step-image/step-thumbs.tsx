@@ -1,15 +1,12 @@
-import { lazy, Suspense, useEffect, useState, type ReactElement } from "react";
+import { useEffect, type ReactElement } from "react";
 
+import { useLightbox } from "../../lightbox/chat/lightbox-context.ts";
+import { pathItem } from "../../lightbox/items/lightbox-item.ts";
+import { useMarkPathShown } from "../../lightbox/chat/lightbox-loaded.ts";
 import { useLocalImage } from "../../markdown/blocks/rich-image-hooks.ts";
 import { stepImageKey, type StepImage } from "./step-image.ts";
 import { KeptThumb } from "./step-thumb-kept.tsx";
 import "../../styles/step-thumbs.css";
-
-const ImageGallery = lazy(() =>
-  import("../../markdown/blocks/gallery/rich-image-gallery.tsx").then((module) => ({
-    default: module.ImageGallery,
-  })),
-);
 
 function nameOf(path: string): string {
   return path.split("/").at(-1) ?? path;
@@ -19,7 +16,8 @@ function nameOf(path: string): string {
 function PathThumb(props: { path: string }): ReactElement {
   const { path } = props;
   const state = useLocalImage(path);
-  const [open, setOpen] = useState(false);
+  const lightbox = useLightbox();
+  useMarkPathShown(path, state.kind === "ready");
   const failure = state.kind === "ready" || state.kind === "loading" ? null : state.kind;
 
   useEffect(() => {
@@ -35,7 +33,7 @@ function PathThumb(props: { path: string }): ReactElement {
           type="button"
           className="step-thumb-open"
           aria-label={`Open image ${nameOf(path)}`}
-          onClick={() => setOpen(true)}
+          onClick={() => lightbox.open(pathItem(path))}
         >
           <img
             className="step-thumb-img"
@@ -46,15 +44,6 @@ function PathThumb(props: { path: string }): ReactElement {
             draggable={false}
           />
         </button>
-      )}
-      {open && state.kind === "ready" && (
-        <Suspense fallback={null}>
-          <ImageGallery
-            images={[{ src: state.url, alt: nameOf(path) }]}
-            start={0}
-            onClose={() => setOpen(false)}
-          />
-        </Suspense>
       )}
     </span>
   );

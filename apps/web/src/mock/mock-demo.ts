@@ -8,6 +8,7 @@ import { seedStepRowsDemo } from "./step/mock-demo-steps.ts";
 import { seedWorktreeDemo } from "./mock-demo-worktrees.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
+import { seedLightboxDemo } from "./lightbox/mock-demo-lightbox.ts";
 import { createDemoMac } from "./mock-demo-mac.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
 import { RICH_TURNS } from "./mock-demo-rich.ts";
@@ -134,6 +135,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   ]);
   seedVpsWorkspaceChats(api, projects);
   seedAttachmentDemo(api);
+  seedLightboxDemo(api);
   seedDemoMarks(api);
   seedConversation(api, "Rich replies", [...RICH_TURNS], null, markhor);
   seedScheduleDemo(api, projects);

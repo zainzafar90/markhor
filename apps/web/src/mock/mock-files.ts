@@ -4,7 +4,7 @@ import type { FilesApi } from "../files/files-api.ts";
 import type { MediaApi } from "../media/media-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { FileEdit } from "../contract/workspace/folder-files-contract.ts";
-import { heroPng } from "./mock-demo-images.ts";
+import { demoImages, heroPng } from "./mock-demo-images.ts";
 import { fileStore, mockExact, storeKey } from "./mock-file-store.ts";
 import { mockProjectIcon } from "./mock-project-icons.ts";
 import { REFERENCE_FILES } from "./mock-reference-files.ts";
@@ -74,6 +74,12 @@ const SPINNER_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><script>document.title="ran"</script><circle cx="48" cy="48" r="36" fill="none" stroke="#6cb0ff" stroke-width="8"/></svg>';
 
 function imageFor(path: string): LoadedImage | null {
+  const drawn = demoImages.get(path);
+
+  if (drawn !== undefined) {
+    return { kind: "raster", type: drawn.type, size: drawn.size, blob: drawn };
+  }
+
   if (path.endsWith(".png")) {
     const blob = heroPng();
 
