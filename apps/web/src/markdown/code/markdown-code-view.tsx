@@ -5,7 +5,8 @@ import "../../styles/code-run.css";
 import "./rich-code-lines.css";
 import { FilePathLink } from "../../file-links/linked-text.tsx";
 import { browserCopyEnvironment } from "../../ui/browser-copy.ts";
-import { CheckIcon, CopyIcon, LinesIcon, WrapIcon } from "./code-icons.tsx";
+import { CheckIcon, CopyIcon, ExpandIcon, LinesIcon, WrapIcon } from "./code-icons.tsx";
+import { CodeExpandDialog } from "./code-expand-dialog.tsx";
 import { CodeRunButton } from "./code-run-button.tsx";
 import { CodeTerminalButton } from "./code-terminal-button.tsx";
 import { OpenInTerminalContext } from "../../terminal/terminal-handoff.ts";
@@ -53,6 +54,7 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
   const wrap = useFlag(wrapStore);
   const code = useRef<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const [numbered, setNumbered] = useState(false);
   const [copied, flashCopied] = useFlash<CopyResult>();
   const run = use(CodeRunContext);
@@ -82,7 +84,7 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
   return (
     <figure className="md-code">
       <figcaption className="md-code-head">
-        <span className="md-code-language">{language ?? "text"}</span>
+        {language !== null && <span className="md-code-language">{language.toLowerCase()}</span>}
         {title && (
           <span className="md-code-title">
             <FilePathLink href={title}>{title}</FilePathLink>
@@ -113,9 +115,24 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
           <WrapIcon />
           <span className="md-code-action-label">Wrap</span>
         </button>
-        <button type="button" className="md-code-action" onClick={() => void onCopy()}>
+        <span className="md-code-hint" aria-live="polite">
+          {copied === null ? "" : copyLabel(copied)}
+        </span>
+        <button
+          type="button"
+          className="md-code-action md-code-icon"
+          aria-label="Copy code"
+          onClick={() => void onCopy()}
+        >
           {copied?.kind === "copied" ? <CheckIcon /> : <CopyIcon />}
-          <span aria-live="polite">{copyLabel(copied)}</span>
+        </button>
+        <button
+          type="button"
+          className="md-code-action md-code-icon"
+          aria-label="Expand code"
+          onClick={() => setOpen(true)}
+        >
+          <ExpandIcon />
         </button>
       </figcaption>
       <pre className={wrap ? "md-code-pre md-code-wrap" : "md-code-pre"}>
@@ -130,6 +147,13 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
         <button type="button" className="md-code-more" onClick={() => setExpanded(true)}>
           Show all {lines.length} lines
         </button>
+      )}
+      {open && (
+        <CodeExpandDialog
+          title={language?.toLowerCase() ?? "Code"}
+          lines={lines}
+          onClose={() => setOpen(false)}
+        />
       )}
     </figure>
   );
