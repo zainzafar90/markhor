@@ -113,3 +113,17 @@ async fn switching_harness_never_ends_a_busy_parked_agent() {
         "background work was killed"
     );
 }
+
+#[tokio::test]
+async fn a_move_is_refused_while_a_parked_agent_has_background_work() {
+    let dir = tempfile::tempdir().unwrap();
+    let (warm, fake) = warm_chats(dir.path()).await;
+    let chat = park_one(&warm, &fake).await;
+
+    assert!(warm.refuse_busy_move(chat).is_ok());
+
+    fake.mark_warm_busy(chat, true);
+
+    assert!(warm.refuse_busy_move(chat).is_err());
+    assert_eq!(fake.warm_chats(), vec![chat], "background work was killed");
+}

@@ -1,7 +1,9 @@
 use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
 
+use crate::op_error::OpError;
 use crate::sync::poison_lock::lock;
-use crate::warm::chats::{BUSY_LAUNCH_CHANGE, WarmChats};
+use crate::warm::chats::{BUSY_LAUNCH_CHANGE, BUSY_MOVE, WarmChats};
 use crate::warm::policy::{WarmEntry, WarmFingerprint, can_reuse};
 
 impl WarmChats {
@@ -40,6 +42,14 @@ impl WarmChats {
         match incompatible {
             true => Err(BUSY_LAUNCH_CHANGE),
             false => Ok(()),
+        }
+    }
+
+    /* a move would end the parked agent's background work */
+    pub fn refuse_busy_move(&self, conversation_id: ConversationId) -> Result<(), OpError> {
+        match self.busy_parked(conversation_id) {
+            Some(_) => Err(OpError::rejected(ErrorCode::RunActive, BUSY_MOVE)),
+            None => Ok(()),
         }
     }
 }

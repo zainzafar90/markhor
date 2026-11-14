@@ -20,6 +20,8 @@ use crate::warm::store::{read_settings, write_settings};
 pub const BUSY_LAUNCH_CHANGE: &str =
     "background work is running; wait before changing launch settings";
 
+pub const BUSY_MOVE: &str = "background work is running; wait before moving this chat";
+
 pub struct TurnWarmth {
     pub keep_warm: bool,
     /* the parked agent this turn reuses */
