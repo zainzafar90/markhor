@@ -22,6 +22,7 @@ pub fn card(id: &str, status: CardStatus, active: i64) -> InboxCard {
         changes: None,
         unread: false,
         pinned: false,
+        background_tasks: 0,
     }
 }
 

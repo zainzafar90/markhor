@@ -1,10 +1,12 @@
 use std::sync::Arc;
 
+use markhor_contract::background_task::BackgroundTasksUpdate;
 use markhor_contract::clone_progress::CloneProgress;
 use markhor_contract::event::{Event, EventEnvelope};
 use markhor_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
 
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState};
+use crate::inbox::inbox_background::LiveTasks;
 use crate::inbox::inbox_steps::steps_of;
 use crate::session::session_core::Session;
 use crate::stream::stream_source::{Resync, StreamEvents};
@@ -55,6 +57,23 @@ fn fold_limits(agents: &mut Vec<AgentLimits>, limits: &UsageLimits) {
 }
 
 impl Session {
+    pub fn apply_background_tasks(self: &Arc<Self>, epoch: u64, update: BackgroundTasksUpdate) {
+        let chat = update.conversation_id.to_string();
+        let live = LiveTasks::from(update);
+        let applied = self.mutate_if(epoch, |state| {
+            /* an emptied list drops the entry */
+            if live.tasks.is_empty() && !live.awake {
+                state.facts.tasks.remove(&chat);
+            } else {
+                state.facts.tasks.insert(chat, live);
+            }
+        });
+
+        if applied.is_some() {
+            self.touch();
+        }
+    }
+
     pub fn apply_event(self: &Arc<Self>, epoch: u64, envelope: EventEnvelope) {
         let moved = self.mutate_if(epoch, |state| {
             if let Some(cursor) = state.cursor.as_mut() {
@@ -133,6 +152,10 @@ impl StreamEvents for LiveEvents {
 
     fn on_clone_progress(&self, progress: CloneProgress) {
         self.0.apply_clone_progress(progress);
+    }
+
+    fn on_background_tasks(&self, update: BackgroundTasksUpdate) {
+        self.0.apply_background_tasks(self.1, update);
     }
 
     fn on_unknown_event(&self) {

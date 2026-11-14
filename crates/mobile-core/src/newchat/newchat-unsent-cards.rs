@@ -79,5 +79,6 @@ pub(crate) fn card_of(
         changes: None,
         unread: true,
         pinned: false,
+        background_tasks: 0,
     }
 }

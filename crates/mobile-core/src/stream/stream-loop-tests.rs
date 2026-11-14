@@ -193,3 +193,26 @@ async fn clone_frames_reach_the_listener_and_never_break_the_stream() {
     assert_eq!(*seen.seqs.lock().unwrap(), [7]);
     assert!(seen.resyncs.lock().unwrap().is_empty());
 }
+
+#[tokio::test(start_paused = true)]
+async fn background_task_frames_reach_the_listener_and_never_break_the_stream() {
+    let id = "01920000-0000-7000-8000-0000000000a2";
+    let frame = format!(
+        "event: conversation.background_tasks\ndata: {{\"conversation_id\":\"{id}\",\"awake\":false,\"tasks\":[{{\"id\":\"t1\",\"kind\":\"agent\",\"description\":\"scan\"}}],\"total\":1}}\n\n"
+    );
+    let bad = "event: conversation.background_tasks\ndata: nope\n\n".to_owned();
+    let (end, _, seen) = drive(
+        vec![
+            Script::Body(vec![frame, bad, record(7, REASONING)], false),
+            Script::Unauthorized,
+        ],
+        4,
+    )
+    .await;
+
+    assert_eq!(end, StreamEnd::Unauthorized);
+    assert_eq!(seen.tasks.lock().unwrap().len(), 1);
+    assert_eq!(seen.tasks.lock().unwrap()[0].total, 1);
+    assert_eq!(*seen.seqs.lock().unwrap(), [7]);
+    assert!(seen.resyncs.lock().unwrap().is_empty());
+}

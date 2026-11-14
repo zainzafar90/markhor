@@ -83,6 +83,7 @@ impl Session {
                 state.facts.changes.remove(&id);
                 state.facts.changes.extend(totals.map(|each| (id, each)));
             }
+            state.facts.tasks.clear();
             state.chats = chats;
             state.list_loaded = true;
             state.updating = false;

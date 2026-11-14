@@ -14,6 +14,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ChatHeader;
 use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::inbox::inbox_agent::agent_kind;
+use crate::inbox::inbox_background::{status_when_awake, tasks_of};
 use crate::inbox::inbox_card::status_of;
 use crate::session::session_core::Session;
 
@@ -151,6 +152,8 @@ impl ChatCtx {
             stop_available: false,
             has_older: false,
             updating: true,
+            background_tasks: Vec::new(),
+            background_total: 0,
         })
     }
 
@@ -160,18 +163,25 @@ impl ChatCtx {
         };
         let state = self.lock();
         let project_name = self.session.lock().project_name(&summary);
+        let live = self.session.lock().facts.tasks.get(&self.id).cloned();
+        let (background_tasks, background_total) = tasks_of(&summary, live.as_ref());
 
         Some(ChatHeader {
             conversation_id: self.id.clone(),
             project_name,
             title: summary.title.clone(),
-            status: header_status(&summary, state.running, self.fallback.is_none()),
+            status: status_when_awake(
+                header_status(&summary, state.running, self.fallback.is_none()),
+                live.as_ref(),
+            ),
             agent: agent_kind(summary.harness),
             context_percent: state.context,
             running: state.running,
             stop_available: state.running && !state.stopping,
             has_older: state.has_older(),
             updating: self.session.lock().updating || (self.live() && !state.live.loaded),
+            background_tasks,
+            background_total,
         })
     }
 }

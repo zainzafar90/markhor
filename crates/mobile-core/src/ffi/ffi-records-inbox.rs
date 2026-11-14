@@ -47,6 +47,7 @@ pub struct InboxCard {
     pub changes: Option<CardChanges>,
     pub unread: bool,
     pub pinned: bool,
+    pub background_tasks: u32,
 }
 
 /* most urgent first; the order Catch up walks */
