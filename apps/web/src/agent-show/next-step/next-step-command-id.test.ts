@@ -44,7 +44,9 @@ test("two blocks the old 32-bit hash gave one id stay apart", () => {
 test("the id is built from a SHA-256 of namespace, index and block", async () => {
   const text = new TextEncoder().encode(`markhor-next-step-reply\u00000\u0000${BLOCK}`);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", text));
-  const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
   const id = replyCommandId(BLOCK, 0).replaceAll("-", "");
 
   assert.equal(id.slice(0, 12), hex.slice(0, 12));

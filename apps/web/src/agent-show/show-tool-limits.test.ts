@@ -38,20 +38,33 @@ test("limits count characters after trimming", () => {
   assert.equal(step({ replies: ["😀".repeat(25)] }), null);
 });
 
-test("a caption over 200 characters falls back", () => {
-  const at = (caption: string) => readShowFile(source(SHOW_FILE_TOOL, { files: [PNG], caption }));
+function withCaption(caption: string) {
+  return readShowFile(source(SHOW_FILE_TOOL, { files: [PNG], caption }));
+}
 
-  assert.notEqual(at("c".repeat(200)), null);
-  assert.equal(at("c".repeat(201)), null);
+function withPath(path: string) {
+  return readShowFile(source(SHOW_FILE_TOOL, { files: [{ ...PNG, path }] }));
+}
+
+test("a caption over 200 characters falls back", () => {
+  assert.notEqual(withCaption("c".repeat(200)), null);
+  assert.equal(withCaption("c".repeat(201)), null);
 });
 
 test("a path that is not plainly relative falls back", () => {
-  const file = (path: string) => readShowFile(source(SHOW_FILE_TOOL, { files: [{ ...PNG, path }] }));
-  const bad = ["/etc/passwd", "../a.png", "a/../b.png", "a\\b.png", "C:\\a.png", "C:a.png", "a\0.png"];
+  const bad = [
+    "/etc/passwd",
+    "../a.png",
+    "a/../b.png",
+    "a\\b.png",
+    "C:\\a.png",
+    "C:a.png",
+    "a\0.png",
+  ];
 
   for (const path of bad) {
-    assert.equal(file(path), null, path);
+    assert.equal(withPath(path), null, path);
   }
 
-  assert.notEqual(file("a/b..c.png"), null);
+  assert.notEqual(withPath("a/b..c.png"), null);
 });

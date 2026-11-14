@@ -1,4 +1,5 @@
 .show-group {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -29,6 +30,17 @@
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
+}
+
+.show-tile-gone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
 }
 
 .show-tile-open {
@@ -104,6 +116,7 @@
 .show-file-caption {
   margin: 0;
   font-size: var(--text-md);
+  overflow-wrap: anywhere;
 }
 
 .next-step-row {
@@ -144,6 +157,7 @@
 
 .next-step-box p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .next-step-question {
@@ -156,9 +170,19 @@
   gap: var(--space-2);
 }
 
+.next-step-replies .button.small {
+  max-width: 100%;
+  height: auto;
+  min-height: 28px;
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+
 @media (width <= 640px) {
   .next-step-replies .button.small {
     flex: 1 1 auto;
-    height: var(--tap-height);
+    min-height: var(--tap-height);
   }
 }

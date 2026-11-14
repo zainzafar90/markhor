@@ -105,7 +105,9 @@ function readReplies(value: unknown): readonly string[] | null {
     return null;
   }
 
-  const texts = value.map((item) => (typeof item === "string" ? boundedText(item, MAX_REPLY) : null));
+  const texts = value.map((item) =>
+    typeof item === "string" ? boundedText(item, MAX_REPLY) : null,
+  );
 
   return texts.every((text) => text !== null) ? texts : null;
 }
