@@ -156,3 +156,12 @@ fn next_step_tells_the_agent_to_call_it_once_as_the_last_thing() {
     assert!(text.contains("once"));
     assert!(text.contains("last thing before your final message"));
 }
+
+#[test]
+fn show_file_says_a_self_contained_page_plays_in_the_chat() {
+    let text = find_tool("show_file").unwrap().description;
+
+    assert!(text.contains("self-contained .html page"));
+    assert!(text.contains("plays in the chat"));
+    assert!(text.contains("inline CSS and JS"));
+}

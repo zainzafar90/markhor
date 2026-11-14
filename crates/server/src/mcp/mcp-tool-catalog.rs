@@ -88,7 +88,7 @@ pub const TOOLS: [ToolSpec; 12] = [
     },
     ToolSpec {
         name: "show_file",
-        description: "Put files from this chat's folder in the chat as cards. Use it for a screenshot or a result the person should see. Paths must be inside the folder.",
+        description: "Put files from this chat's folder in the chat as cards. Use it for a screenshot or a result the person should see. Paths must be inside the folder. A self-contained .html page shown this way plays in the chat, so when a page explains better than text, write one file with inline CSS and JS.",
         group: ToolGroup::Show,
         read_only: true,
         schema: show_file,
