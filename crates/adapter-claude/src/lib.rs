@@ -66,6 +66,9 @@ mod model_list;
 #[path = "claude-normalize.rs"]
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-image-tests.rs"]
+mod normalize_image_tests;
+#[cfg(test)]
 #[path = "normalize-mcp-tests.rs"]
 mod normalize_mcp_tests;
 #[cfg(test)]

@@ -1,4 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::tool_image::{MAX_TOOL_IMAGES, ToolImage};
 use serde_json::Value;
 
 use crate::wire::{ContentBlock, MessageFrame};
@@ -29,12 +30,59 @@ pub fn tool_results(message: MessageFrame) -> Vec<AdapterEvent> {
         .blocks()
         .into_iter()
         .filter(|block| block.kind == "tool_result")
-        .map(|block| AdapterEvent::ToolResult {
-            output: tool_output(&block.content),
-            tool_id: block.tool_use_id,
-            is_error: block.is_error.unwrap_or(false),
-        })
+        .flat_map(result_events)
         .collect()
+}
+
+/* images first, so the server pairs them */
+pub fn result_events(block: ContentBlock) -> Vec<AdapterEvent> {
+    let images = tool_images(&block.content);
+    let mut events = Vec::with_capacity(2);
+
+    if !images.is_empty() {
+        events.push(AdapterEvent::ToolImages {
+            tool_id: block.tool_use_id.clone(),
+            images,
+        });
+    }
+
+    events.push(AdapterEvent::ToolResult {
+        output: tool_output(&block.content),
+        tool_id: block.tool_use_id,
+        is_error: block.is_error.unwrap_or(false),
+    });
+
+    events
+}
+
+/* bad parts are dropped; the text stays */
+fn tool_images(content: &Value) -> Vec<ToolImage> {
+    let Some(items) = content.as_array() else {
+        return Vec::new();
+    };
+
+    items
+        .iter()
+        .filter_map(image_part)
+        .take(MAX_TOOL_IMAGES)
+        .collect()
+}
+
+fn image_part(item: &Value) -> Option<ToolImage> {
+    if item.get("type")?.as_str()? != "image" {
+        return None;
+    }
+
+    let source = item.get("source")?;
+
+    if source.get("type")?.as_str()? != "base64" {
+        return None;
+    }
+
+    ToolImage::from_base64(
+        source.get("media_type")?.as_str()?,
+        source.get("data")?.as_str()?,
+    )
 }
 
 pub fn tool_output(content: &Value) -> String {
