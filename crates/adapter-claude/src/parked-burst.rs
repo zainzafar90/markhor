@@ -7,7 +7,7 @@ use crate::content::{tool_images, tool_output};
 use crate::parked_observe::{Observed, WakeReplies};
 use crate::wire::MessageFrame;
 
-/* the self-started burst; its id is the step run */
+/* burst id doubles as its steps run id */
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Burst {
     pub id: Option<RunId>,

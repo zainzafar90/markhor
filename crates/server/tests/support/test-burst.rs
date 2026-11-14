@@ -76,7 +76,7 @@ pub async fn parked_burst(client: &Client, adapter: &FakeAdapter, chat: Conversa
     );
 }
 
-/* no server writes it now; old journals serve it */
+/* old journals still serve parked_tool */
 pub async fn legacy_parked_tool_journal() -> Vec<Value> {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));

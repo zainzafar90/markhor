@@ -8,7 +8,7 @@ pub enum ParkedStep {
         name: String,
         input: String,
     },
-    /* images bounded by the adapter, as in a turn */
+    /* adapter bounds images as in turns */
     Result {
         tool_id: String,
         is_error: bool,
