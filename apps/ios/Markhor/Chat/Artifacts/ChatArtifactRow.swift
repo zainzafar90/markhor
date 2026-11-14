@@ -19,7 +19,7 @@ private struct ChatArtifactThumb: View {
             if let picture {
                 Image(uiImage: picture).resizable().scaledToFill()
             } else {
-                Image(systemName: "doc")
+                Image(systemName: entry.page ? "play.rectangle" : "doc")
                     .font(.system(size: 18))
                     .foregroundStyle(Color.r4(\.faint))
             }
@@ -87,11 +87,23 @@ struct ChatArtifactRow: View {
                 }
             }
             Spacer(minLength: 8)
+            if entry.page && !gone {
+                pageMark
+            }
             Text(gone ? "not available" : ChatFileCardRules.sizeText(entry.size))
                 .font(.r4(13))
                 .foregroundStyle(Color.r4(\.muted))
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
+    }
+
+    private var pageMark: some View {
+        Text("Page")
+            .font(.r4(12, .semibold))
+            .foregroundStyle(Color.r4(\.accent))
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .overlay(Capsule().stroke(Color.r4(\.line), lineWidth: 1))
     }
 }
