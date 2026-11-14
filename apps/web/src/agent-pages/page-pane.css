@@ -1,0 +1,153 @@
+.page-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.page-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-bottom: var(--hairline) solid var(--border);
+  outline: none;
+}
+
+.page-origin {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.page-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--space-1);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.page-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg-subtle);
+}
+
+.page-note {
+  flex: 1;
+  align-self: center;
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.page-retry {
+  display: block;
+  margin: var(--space-2) auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* full window stays inside the app */
+.right-pane:has(.page-pane[data-full]) {
+  z-index: 60;
+}
+
+.page-pane[data-full] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* a column like diff, files and preview */
+@media (min-width: 981px) {
+  .app[data-pane="page"] {
+    grid-template-columns:
+      var(--side-column) minmax(0, 1fr)
+      var(--diff-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="page"] {
+    grid-area: pane;
+  }
+
+  .right-pane[data-pane="page"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="page"] .page-pane {
+    box-shadow: none;
+  }
+}
+
+/* sheet between phone and column */
+@media (width > 640px) and (width < 981px) {
+  .right-pane .page-pane {
+    flex: none;
+    width: min(780px, 100% - var(--tap-height));
+    border-left: var(--hairline) solid var(--border);
+    animation: pane-in var(--motion-pane) var(--ease-pane);
+  }
+}
+
+/* phones and touch: the page takes the screen */
+@media (max-width: 640px), (pointer: coarse) {
+  .right-pane[data-pane="page"] {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    height: var(--app-height, 100dvh);
+    background: var(--bg);
+  }
+
+  .right-pane[data-pane="page"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="page"] .page-pane {
+    flex: 1;
+    width: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    animation: none;
+  }
+
+  .page-body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

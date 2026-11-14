@@ -1,5 +1,7 @@
 import { use, useEffect, useRef, useState, type ReactElement } from "react";
 
+import { isPageFile } from "../../agent-pages/page-rule.ts";
+import { usePagePlayer } from "../../agent-pages/page-player-context.ts";
 import { StackIcon } from "../../art/icon.tsx";
 import { FileLinksContext } from "../../file-links/file-links-context.ts";
 import { useLightbox } from "../../lightbox/chat/lightbox-context.ts";
@@ -24,6 +26,7 @@ export function ArtifactsChip(props: { store: TranscriptStore }): ReactElement |
   const phone = usePanelWidth() === "phone";
   const lightbox = useLightbox();
   const links = use(FileLinksContext);
+  const player = usePagePlayer();
 
   /* modal sheet keeps page inert until unmounted */
   useEffect(() => {
@@ -32,6 +35,17 @@ export function ArtifactsChip(props: { store: TranscriptStore }): ReactElement |
       button.current?.focus();
     }
   }, [open]);
+
+  const shown = player?.shown;
+
+  /* newer card reloads the playing page */
+  useEffect(() => {
+    for (const entry of entries) {
+      if (isPageFile(entry)) {
+        shown?.(entry.path, entry.blockId);
+      }
+    }
+  }, [entries, shown]);
 
   if (entries.length === 0) {
     return null;
@@ -47,6 +61,13 @@ export function ArtifactsChip(props: { store: TranscriptStore }): ReactElement |
 
     if (entry.kind === "image") {
       lightbox.open(pathItem(entry.path));
+    } else if (player !== null && isPageFile(entry)) {
+      const { path, name } = entry;
+
+      player.play(
+        { conversationId: player.conversationId, path, name, title: name },
+        button.current,
+      );
     } else {
       links?.openViewer({ path: entry.path, line: null, endLine: null, column: null });
     }
