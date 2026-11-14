@@ -17,10 +17,9 @@ import { DeckStatusExtras } from "./deck-card-status.tsx";
 import { DeckCardTime } from "./deck-card-time.tsx";
 import { DeckCardMenu } from "./deck-card-menu.tsx";
 import { useDeckBranch } from "./use-deck-branch.ts";
-import { branchChipLabel } from "../../worktrees/chip/branch-chip-model.ts";
 import "./deck-branch.css";
 import { slotKey } from "../state/deck-model.ts";
-import { DeckProjectIcon } from "./deck-project-icon.tsx";
+import { DeckCardPlace } from "../machine/deck-card-place.tsx";
 import "./deck-card.css";
 
 type DeckCardHandlers = {
@@ -111,21 +110,7 @@ function CardBody(props: DeckCardProps): ReactElement {
           <HarnessMark harness={row.harness} />
         </span>
         <span className="deck-line deck-meta">
-          <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
-          <span className="deck-project">
-            {row.projectName ?? "No project"}
-            {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
-            {branch && (
-              <span className="deck-branch" title={branchChipLabel(branch)}>
-                {" · "}
-                {branch.branch}
-                {branch.dirty && (
-                  <span className="deck-branch-dot" aria-label="uncommitted changes" />
-                )}
-                {branch.pr !== null && ` #${branch.pr}`}
-              </span>
-            )}
-          </span>
+          <DeckCardPlace row={row} remote={props.remote} branch={branch} />
           {props.away !== null && <AwayTag reason={props.away} />}
           {!asking && <DeckStatusExtras row={row} status={status} plan={plan} />}
           <DeckCardTime row={row} now={now} />

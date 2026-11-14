@@ -16,6 +16,7 @@
 }
 
 .message-row[data-shown] > .message-row-time,
+.message-row[data-shown] > .message-row-agent,
 .message-row[data-revealed] > *,
 .message-row[data-menu-open] > *,
 .user-message:focus-within .message-row > * {
@@ -33,6 +34,26 @@
   order: 1;
   margin-right: var(--space-1);
   white-space: nowrap;
+}
+
+.message-row-agent {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.message-row-agent::after {
+  content: "\00b7";
+  margin-inline-start: var(--space-1);
+}
+
+.message-row-agent > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .message-row-button {

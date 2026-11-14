@@ -56,11 +56,11 @@ test("a turn before the first switch has no known agent", () => {
 });
 
 test("a turn after a switch is badged with the new agent", () => {
-  assert.deepEqual(turnAgent(order, get, "u2"), { harness: "codex" });
+  assert.deepEqual(turnAgent(order, get, "u2"), { harness: "codex", model: "m" });
 });
 
 test("a switch back badges the original agent again", () => {
-  assert.deepEqual(turnAgent(order, get, "u3"), { harness: "claude" });
+  assert.deepEqual(turnAgent(order, get, "u3"), { harness: "claude", model: "m" });
 });
 
 test("a turn that carries its run.started agent is badged before any switch", () => {

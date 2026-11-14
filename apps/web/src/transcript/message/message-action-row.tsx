@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } 
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { exactTime } from "../../conversations/relative-time.ts";
+import { AgentTurnMeta } from "../turn-agent/agent-turn-meta.tsx";
 import { MessageCopyButton } from "./message-copy-button.tsx";
 import { MessageMore } from "./message-more.tsx";
 import type { TranscriptStore } from "../store/transcript-store.ts";
@@ -42,6 +43,7 @@ export function MessageActionRow(props: {
       data-revealed={props.revealed || undefined}
       data-menu-open={menuOpen || undefined}
     >
+      <AgentTurnMeta store={props.store} blockId={block.block_id} />
       {block.sent_at !== undefined && label !== null && (
         <time
           className="message-row-time"

@@ -10,6 +10,9 @@ import { ConversationRow } from "./conversation-row.tsx";
 import { ConversationRowSignal } from "./conversation-row-signal.tsx";
 import { timestampSetting } from "../feel/feel-timestamp.ts";
 import { exactTime, relativeTime } from "./relative-time.ts";
+import { DeckMachineMark } from "../deck/machine/deck-machine-mark.tsx";
+import { remoteMachine } from "../deck/machine/deck-machine-kind.ts";
+import { useEnvironments } from "../environments/environments-context.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts";
 import { agentChildHint } from "./sidebar-agent-children.ts";
@@ -140,6 +143,7 @@ export function ChatRowLine(props: {
   const current = row.id === actions.selected;
   const key = chatRowKey(row.envKey, row.id);
   const { environment } = useSyncSnapshot();
+  const remote = remoteMachine(useEnvironments().sessions, row.envKey);
   const meta = metaText(row, props.nested, props.agentChild, environment?.acp_agents ?? []);
 
   return (
@@ -178,6 +182,7 @@ export function ChatRowLine(props: {
           <RowSignal row={row} current={current} />
         </span>
         <span className="row-line row-meta">
+          {remote !== null && <DeckMachineMark label={remote} />}
           <span className="row-meta-text">{meta}</span>
           <RowAge at={row.lastActivityAt} now={actions.now} />
         </span>

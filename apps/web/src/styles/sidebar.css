@@ -141,6 +141,10 @@
   line-height: 20px;
 }
 
+.row-meta .deck-machine-mark {
+  order: -1;
+}
+
 .row-meta-text {
   flex: 1;
   min-width: 0;
