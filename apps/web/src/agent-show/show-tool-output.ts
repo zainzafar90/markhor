@@ -69,7 +69,7 @@ function readFile(value: unknown): ShownFile | null {
   return { path, size, kind };
 }
 
-/* undefined: present but not text or over the limit */
+/* undefined: bad text or over limit */
 function optionalText(value: unknown, max: number): string | null | undefined {
   if (value === undefined) {
     return null;

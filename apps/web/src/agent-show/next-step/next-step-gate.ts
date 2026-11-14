@@ -6,12 +6,12 @@ export function isLatestReady(phase: TranscriptPhase): boolean {
   return phase.kind === "ready" && phase.window === "latest";
 }
 
-/* one reply per box, none while the send is held */
+/* one reply; none while blocked */
 export function repliesLocked(tapped: string | null, blockId: string, blocked: boolean): boolean {
   return blocked || tapped === blockId;
 }
 
-/* a local send not yet in the transcript hides the box */
+/* unlanded local send hides the box */
 export function hasLocalSend(entries: readonly OutboxEntry[], conversationId: string): boolean {
   return entries.some(
     (entry) => entry.kind === "pending" && entry.conversationId === conversationId,
