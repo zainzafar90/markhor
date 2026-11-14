@@ -84,6 +84,8 @@ pub mod outcome;
 pub mod pr_chat;
 #[path = "test-pr-writes.rs"]
 pub mod pr_writes;
+#[path = "test-pages.rs"]
+pub mod pages;
 #[path = "test-preview-world.rs"]
 pub mod preview_world;
 #[path = "test-process.rs"]

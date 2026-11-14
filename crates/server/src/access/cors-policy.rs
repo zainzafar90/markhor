@@ -124,6 +124,8 @@ mod tests {
         }
 
         for bad in [
+            "null",
+            "file://",
             "http://localhost:5173/",
             "https://host/path",
             "localhost:5173",
