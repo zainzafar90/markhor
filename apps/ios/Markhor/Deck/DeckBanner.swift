@@ -2,6 +2,7 @@ import UIKit
 
 final class DeckBanner: UIView {
     private let label = UILabel()
+    private lazy var collapsed = heightAnchor.constraint(equalToConstant: 0)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -11,12 +12,18 @@ final class DeckBanner: UIView {
         label.numberOfLines = 2
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
+        clipsToBounds = true
+        alpha = 0
 
+        let top = label.topAnchor.constraint(equalTo: topAnchor, constant: 8)
+        let bottom = label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+
+        /* yield to the collapsed height */
+        [top, bottom].forEach { $0.priority = UILayoutPriority(999) }
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
             label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            top, bottom, collapsed,
         ])
     }
 
@@ -54,16 +61,18 @@ final class DeckBanner: UIView {
         }
     }
 
+    /* takes its own height so the list starts below it */
     func show(_ message: String?) {
-        let target = message == nil ? 0 : 1.0
-
         if let message {
             label.text = message
         }
 
-        UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.15) {
-            self.alpha = target
-            self.isHidden = message == nil
+        collapsed.isActive = message == nil
+        label.isAccessibilityElement = message != nil
+
+        UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.2) {
+            self.alpha = message == nil ? 0 : 1
+            self.superview?.layoutIfNeeded()
         }
     }
 }

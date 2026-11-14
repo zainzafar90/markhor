@@ -27,7 +27,7 @@ final class DeckViewController: UIViewController {
         didSet { reconfigureAll() }
     }
     private let topBar = DeckTopBar()
-    private let banner = DeckBanner()
+    let banner = DeckBanner()
     private let empty = UILabel()
     private var bag = Set<AnyCancellable>()
 
@@ -76,7 +76,6 @@ final class DeckViewController: UIViewController {
     }
 
     private func layoutChrome() {
-        banner.isHidden = true
         empty.text = "Nothing needs you right now."
         empty.font = R4Font.ui(15, .regular)
         empty.textColor = .r4(\.faint)
