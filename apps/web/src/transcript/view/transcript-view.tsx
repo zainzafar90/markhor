@@ -23,6 +23,8 @@ import { JumpBottomButton } from "../jump/jump-bottom-button.tsx";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
 import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
+import { useWaitingKind } from "../waiting/use-waiting-kind.ts";
+import { WaitingRow } from "../waiting/waiting-row.tsx";
 import { useToolDisplayOrder } from "../../feel/use-tool-display-order.ts";
 import { useGroupSlots, useTranscriptRows, useTurnFolds } from "../fold/use-transcript-rows.ts";
 import { useRewoundFold } from "../fold/use-rewound-fold.ts";
@@ -100,6 +102,7 @@ export function TranscriptView(props: {
   const phase = useTranscriptPhase(store);
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
+  const waiting = useWaitingKind(store);
   const runCommand = useRunCommand(store);
   const rewound = useRewoundFold(store, order);
   const turns = useTurnFolds(store, order, rewound.fold);
@@ -194,9 +197,11 @@ export function TranscriptView(props: {
             phase={phase}
             activeRunId={activeRunId}
             awaiting={awaiting}
+            waiting={waiting === "waiting"}
           />
           {props.tail}
           <PendingSends store={store} />
+          {waiting === "queued" && <WaitingRow kind="queued" />}
           <UnsentResend store={store} />
           <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
           {phase.kind === "ready" && phase.window === "history" && (

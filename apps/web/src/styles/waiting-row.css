@@ -1,0 +1,42 @@
+.waiting-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+
+.waiting-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--text-faint);
+  border-top-color: var(--text-muted);
+  border-radius: 50%;
+}
+
+.waiting-word {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waiting-spinner {
+    animation: waiting-spin 900ms linear infinite;
+  }
+
+  .waiting-word {
+    animation: waiting-fade var(--motion-quick) linear;
+  }
+}
+
+@keyframes waiting-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes waiting-fade {
+  from {
+    opacity: 0;
+  }
+}
