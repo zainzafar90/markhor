@@ -20,6 +20,7 @@ use crate::demo::demo_state::DemoState;
 use crate::diff::diff_demo::demo_diff;
 use crate::ffi::ffi_error::CoreError;
 use crate::files::files_demo::{demo_file, demo_files};
+use crate::pages::pages_demo;
 use crate::session::session_clock::now_ms;
 use crate::wire::wire_request::{Method, Reply, Request};
 
@@ -167,6 +168,10 @@ fn write(state: &mut DemoState, request: &Request, parts: &[&str]) -> Result<Rep
         ["v1", "conversations", id, "marks"] => {
             act::mark(state, chat_id(id)?, &body(request)?).map(|done| reply(&done))
         }
+        ["v1", "conversations", _, "pages"] => {
+            pages_demo::open(&body(request)?).map(|done| reply(&done))
+        }
+        ["v1", "pages", link, "renew"] => pages_demo::renew(link).map(|done| reply(&done)),
         _ => Err((ErrorCode::NotFound, "no such route")),
     }
 }

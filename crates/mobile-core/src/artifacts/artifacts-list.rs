@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use crate::ffi::ffi_records_chat::{ChatRow, RowBody};
 use crate::ffi::ffi_records_show::FileCardKind;
+use crate::pages::pages_rule::is_page;
 
 const PROMPT_CHARS: usize = 60;
 
@@ -13,6 +14,7 @@ pub struct ArtifactEntry {
     pub folder: String,
     pub kind: FileCardKind,
     pub size: u64,
+    pub page: bool,
     pub caption: Option<String>,
     pub from: Option<String>,
     pub row_key: String,
@@ -51,7 +53,7 @@ fn cards(rows: &[ChatRow]) -> Vec<(&ChatRow, Option<String>)> {
     found
 }
 
-/* newest first; latest card wins per path */
+/* pages first, then newest first; latest card wins per path */
 #[uniffi::export]
 pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
     let mut seen = HashSet::new();
@@ -69,12 +71,15 @@ pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
                 folder: folder_of(&file.path),
                 kind: file.kind,
                 size: file.size,
+                page: is_page(&file.name, file.kind, file.size),
                 caption: caption.clone(),
                 from: from.clone(),
                 row_key: row.key.clone(),
             });
         }
     }
+
+    entries.sort_by_key(|entry| !entry.page);
 
     entries
 }

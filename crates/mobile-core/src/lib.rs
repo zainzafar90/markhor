@@ -25,6 +25,8 @@ mod gallery;
 mod inbox;
 #[path = "newchat/newchat-module.rs"]
 mod newchat;
+#[path = "pages/pages-module.rs"]
+mod pages;
 #[path = "pair/pair-module.rs"]
 mod pair;
 #[path = "pullrequest/pullrequest-module.rs"]

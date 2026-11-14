@@ -7,6 +7,7 @@ use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::{Rows, Seed, assistant, user};
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
+use crate::pages::pages_demo::{DEMO_PAGE_PATH, DEMO_PAGE_SIZE};
 use crate::session::session_core::Session;
 
 pub const SHOW_ID: &str = "show-demo";
@@ -51,6 +52,11 @@ fn rows() -> Rows {
             "show-file",
             vec![file("docs/theme-notes.md", 2_048, FileCardKind::File)],
             None,
+        ),
+        card(
+            "show-page",
+            vec![file(DEMO_PAGE_PATH, DEMO_PAGE_SIZE, FileCardKind::File)],
+            Some("A small page you can play."),
         ),
         card(
             "show-gone",

@@ -15,7 +15,7 @@ async fn the_show_chat_has_cards_and_a_closing_box() {
         .closing
         .unwrap();
 
-    assert_eq!(cards, 3);
+    assert_eq!(cards, 4);
     assert_eq!(closing.replies.len(), 2);
 }
 
