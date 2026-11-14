@@ -6,6 +6,7 @@ use markhor_contract::file_write::{
 };
 use markhor_contract::folder_files::{FileText, FolderFiles};
 use markhor_contract::media_link::MediaLink;
+use markhor_contract::page_link::{PageLink, PageOpenRequest, PageRenewReply};
 
 use super::{FixtureCheck, assert_round_trip};
 
@@ -23,6 +24,9 @@ pub const FILE_TYPED: &[FixtureCheck] = &[
     ("folder-files-links", assert_round_trip::<FolderFiles>),
     ("reply-file-image", assert_round_trip::<FileImage>),
     ("reply-media-link", assert_round_trip::<MediaLink>),
+    ("page-open-request", assert_round_trip::<PageOpenRequest>),
+    ("reply-page-open", assert_round_trip::<PageLink>),
+    ("reply-page-renew", assert_round_trip::<PageRenewReply>),
     ("file-write-request", assert_round_trip::<FileWriteRequest>),
     (
         "file-write-request-overwrite",
