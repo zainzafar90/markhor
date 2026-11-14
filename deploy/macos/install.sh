@@ -148,7 +148,7 @@ run mv "$share_dir/web.new" "$share_dir/web"
 # open pages still load last week's chunks
 if [[ -d "$share_dir/web.old/assets" ]]; then
   run find "$share_dir/web.old/assets" -type f -mtime +7 -delete
-  run cp -Rpn "$share_dir/web.old/assets/." "$share_dir/web/assets/"
+  run cp -Rpn "$share_dir/web.old/assets/." "$share_dir/web/assets/" || true
 fi
 run rm -rf "$share_dir/web.old"
 
