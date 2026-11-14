@@ -6,7 +6,7 @@
   flex-wrap: wrap;
 }
 
-.composer-bar > .button:first-of-type {
+.composer-bar:not(.composer-bar-desk) > .button:first-of-type {
   margin-left: auto;
 }
 
