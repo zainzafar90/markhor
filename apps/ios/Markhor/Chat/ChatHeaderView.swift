@@ -69,18 +69,16 @@ final class ChatHeaderView: UIView {
         }
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        alignBack()
-    }
-
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not used")
     }
 
     func show(_ header: ChatHeader, status: CardStatus) {
         title.text = header.title
-        subtitle.text = [header.projectName, header.agent.displayName].compactMap { $0 }.joined(separator: " \u{00B7} ")
+        let line = [header.projectName, header.agent.displayName].compactMap { $0 }.joined(separator: " \u{00B7} ")
+
+        /* an empty line would collapse the bar */
+        subtitle.text = line.isEmpty ? " " : line
         ring.configure(
             status: ChatBackgroundRules.markStatus(status, tasks: Int(header.backgroundTotal)),
             steps: (0, 0), shelved: false
@@ -96,19 +94,6 @@ final class ChatHeaderView: UIView {
     private func sizeMark() {
         ring.setDiameter(HeaderMetrics.markSize(for: traitCollection.preferredContentSizeCategory))
         ring.transform = CGAffineTransform(translationX: 0, y: HeaderMetrics.capCentreShift(of: title.font))
-    }
-
-    private func alignBack() {
-        guard let parent = back.superview, !back.isHidden else {
-            return
-        }
-
-        back.transform = .identity
-
-        let target = title.convert(CGPoint(x: 0, y: title.bounds.midY + HeaderMetrics.capCentreShift(of: title.font)), to: self).y
-        let current = parent.convert(back.center, to: self).y
-
-        back.transform = CGAffineTransform(translationX: 0, y: target - current)
     }
 
     private func recolor() {
