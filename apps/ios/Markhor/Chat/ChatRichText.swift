@@ -2,12 +2,25 @@ import UIKit
 
 /* links keep only safe schemes (X7) */
 enum ChatRichText {
-    static func inline(_ spans: [InlineSpan], style: ChatRichStyle, indent: CGFloat = 0, hanging: CGFloat = 0) -> NSAttributedString {
+    /* chips: a text view draws the rounded tint; labels keep accent text */
+    static func inline(_ spans: [InlineSpan], style: ChatRichStyle, indent: CGFloat = 0, hanging: CGFloat = 0, chips: Bool = true) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let paragraph = style.paragraph(indent: indent, hanging: hanging)
+        var chipRanges: [NSRange] = []
 
         for span in spans {
+            let start = result.length
+
             result.append(NSAttributedString(string: span.text, attributes: attributes(span, style, paragraph)))
+
+            if span.code {
+                chipRanges.append(NSRange(location: start, length: result.length - start))
+            }
+        }
+
+        if chips {
+            chipRanges.forEach { result.addAttribute(ChatInlineChip.key, value: true, range: $0) }
+            ChatInlineChip.padded(result, chips: chipRanges)
         }
 
         return result
@@ -40,7 +53,7 @@ enum ChatRichText {
         attributes[.font] = (span.code ? style.mono : style.font).adding(traits)
 
         if span.code {
-            attributes[.backgroundColor] = UIColor.r4(\.raised)
+            attributes[.foregroundColor] = ChatInlineChip.textColor
         }
 
         if span.strike {

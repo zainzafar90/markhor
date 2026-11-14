@@ -64,7 +64,7 @@ final class ChatTableBlockView: UIView {
     }
 
     private func textWidth(_ cell: TableCell) -> CGFloat {
-        let text = ChatRichText.inline(cell.spans, style: Self.style(false))
+        let text = ChatRichText.inline(cell.spans, style: Self.style(false), chips: false)
 
         return ceil(text.boundingRect(
             with: CGSize(width: 1000, height: 40), options: .usesLineFragmentOrigin, context: nil
@@ -81,7 +81,7 @@ final class ChatTableBlockView: UIView {
 
             label.numberOfLines = 0
             label.attributedText = column < cells.count
-                ? ChatRichText.inline(cells[column].spans, style: Self.style(isHeader)) : nil
+                ? ChatRichText.inline(cells[column].spans, style: Self.style(isHeader), chips: false) : nil
             label.textAlignment = align(aligns.indices.contains(column) ? aligns[column] : .start)
             label.widthAnchor.constraint(equalToConstant: width).isActive = true
             row.addArrangedSubview(inset(label))
