@@ -39,6 +39,29 @@ Ranked by user pain, then effort. Size: S under a day of builder time, M, L.
 | 13 | A lazy screen's chunk fails to load (deploy, or a flaky link). Re-importing in the same page can fail again, because browsers cache a failed dynamic import per document. Retry does nothing until a reload. | `apps/web/src/lib/chunkReloadGuard.ts:1-35` (one reload per build, kept in `sessionStorage`; the comment names the cause), `main.tsx:19-24` | Mostly there. `vite:preloadError` triggers a build check (`update/use-build-follow.ts:78`), but the per-pane Retry only re-imports (`ui/lazy-pane.tsx:54-61`, `ui/lazy/lazy-warm.ts:39-44`), and while a draft is typed or a run is active the build check shows a notice, not a reload | After one failed Retry, offer "Reload" instead of Retry. | S | inferred |
 | 14 | Claude's first frame arrives late on a loaded host, and the run is failed as "no init frame". | `ClaudeAdapterV2.ts:358` (`CLAUDE_BOOT_TIMEOUT` 5 min; comment at `:1486`: boot took about a minute with CPUs 12x oversubscribed) | `crates/adapter-claude/src/claude-timeouts.rs:17-19` gives 120 s, sized for slow MCP servers. Probably enough; only a risk on a small VPS with several parallel agents | Raise to 5 min or make it a setting, only if a "no init frame" failure is ever seen. | S | inferred |
 
+## Outcomes (server and adapter rows, branch `t3-gaps-server`)
+
+- **Row 1, ScheduleWakeup:** investigated, nothing built. Confirmed in code that a pending wakeup does not count as
+  busy (`Carry::busy`), so the 30-minute reap would end it. Live test and options:
+  `docs/specs/2026-11-14-scheduled-wakeup-and-reaper.md`.
+- **Row 2, cache expiry:** investigated, nothing built (needs last-model-call time, context size and cache TTL, more
+  than a small field): `docs/specs/2026-11-14-cache-expiry-notice.md`.
+- **Row 3, api_retry:** fixed (`1738890ee`). Gap was real. Now a `Retrying` run notice, and retry frames no longer
+  reset the silence timer. No retry-window failure added: the existing 10-minute silence limit now covers it.
+- **Row 4, MCP_CONNECTION_NONBLOCKING:** fixed (`24760741a`) as `0` on resumed turns with our tool server, unless
+  the user set it. Effect is unproven: Markhor's earlier measurement saw no effect from `true`. Live experiment: resume
+  a chat after a server restart, send at once, check the first turn's `init` `mcp_servers` status for Markhor's
+  server and whether the agent reports its tools disconnected; compare with the variable removed.
+- **Row 9, control_cancel_request:** not determined, nothing built. No fixture or Markhor capture carries the frame
+  (the name appears nowhere in `crates` or in T3's source: T3 gets the withdrawal from the SDK's abort signal).
+  Needs one capture: approve-wait on a hook-answered permission and read the raw stdout.
+- **Row 11, frame headers:** fixed (`85345d659`) on the web shell responses. Desktop loads the server as the
+  top-level document; the in-app preview frames proxied pages and `srcdoc`, never the shell.
+- **Row 12, worktree move:** fixed (`aad5c6f7b`). The guards already refused moves during a running turn, but the
+  routes released the parked agent first, ending background work. Now refused with `RunActive` and a plain message.
+- **Row 14, init deadline:** not a gap. `Timeouts::init` is 120 s and fails the run as `Unknown` with "no init frame
+  within 120s" (`claude-exit.rs` `missing_init_times_out_unknown_and_kills_the_group`). Raise only if seen.
+
 Rows 1 to 4 are where a user loses work or money without seeing why. Rows 5 to 7 are the "feels broken on a phone" class.
 Rows 8 to 14 are small and safe to batch.
 
