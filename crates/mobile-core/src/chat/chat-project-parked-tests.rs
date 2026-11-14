@@ -67,7 +67,7 @@ fn consecutive_lines_fold_into_one_counted_group() {
     assert_eq!(folded.len(), 1);
     assert!(matches!(
         &folded[0],
-        RowBody::ToolGroup { title, tools, running: false }
+        RowBody::ToolGroup { title, tools, running: false, .. }
             if title == "Ran 1 command, read 2 files, used a tool" && tools.len() == 4
     ));
 }

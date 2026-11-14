@@ -1,7 +1,8 @@
 use markhor_contract::block::{Block, BlockKind};
 
 use crate::chat::chat_tools::{Call, summarize_calls};
-use crate::ffi::ffi_records_chat::{RowBody, ToolLine, ToolStatus};
+use crate::ffi::ffi_records_chat::RowBody;
+use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 
 /* server writes "Used <Name>: <detail>" */
 pub fn parse_parked(text: &str) -> Option<(&str, &str)> {
@@ -32,6 +33,7 @@ fn line(block: &Block, name: &str, detail: &str) -> ToolLine {
         summary: detail.to_owned(),
         status: ToolStatus::Done,
         has_output: false,
+        images: StepImages::default(),
     }
 }
 
@@ -56,6 +58,7 @@ pub fn parked_body(members: &[&Block]) -> RowBody {
             .map(|(block, name, detail)| line(block, name, detail))
             .collect(),
         running: false,
+        images: StepImages::default(),
     }
 }
 

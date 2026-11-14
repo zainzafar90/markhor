@@ -46,6 +46,8 @@ pub mod ffi_records_resume;
 pub mod ffi_records_schedules;
 #[path = "ffi-records-settings.rs"]
 pub mod ffi_records_settings;
+#[path = "ffi-records-step.rs"]
+pub mod ffi_records_step;
 #[path = "ffi-records-suggest.rs"]
 pub mod ffi_records_suggest;
 #[path = "ffi-records-usage.rs"]

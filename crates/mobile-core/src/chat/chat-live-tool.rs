@@ -6,7 +6,7 @@ use markhor_contract::ids::BlobId;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_project_parked::parked_call;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records_chat::ToolDetail;
+use crate::ffi::ffi_records_step::ToolDetail;
 use crate::session::session_core::Pinned;
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_scrub::clean;
@@ -21,6 +21,20 @@ impl ChatCtx {
 
         if let Some(detail) = found.as_ref().and_then(parked_detail) {
             return Ok(detail);
+        }
+
+        if let Some(Block {
+            kind: BlockKind::Reasoning { text },
+            ..
+        }) = &found
+        {
+            return Ok(ToolDetail {
+                name: "Thinking".to_owned(),
+                input: String::new(),
+                output: Some(hide(text.clone(), &token)),
+                failed: false,
+                truncated: false,
+            });
         }
 
         let Some(Block {
