@@ -2,10 +2,10 @@ import UIKit
 
 /* Stop shows only while running */
 final class ChatHeaderView: UIView {
-    let back = UIButton(type: .system)
+    let back = HeaderGlyph.button("arrow.left", label: "Back")
     let stop = UIButton(type: .system)
-    let changes = UIButton(type: .system)
-    let files = UIButton(type: .system)
+    let changes = HeaderGlyph.button("arrow.triangle.branch", label: "Changes")
+    let files = HeaderGlyph.button("folder", label: "Files")
     private let title = UILabel()
     private let subtitle = UILabel()
     private let ring = StatusRingView()
@@ -14,12 +14,6 @@ final class ChatHeaderView: UIView {
 
     init() {
         super.init(frame: .zero)
-        back.setImage(LucideIcon.arrowLeft.image, for: .normal)
-        back.accessibilityLabel = "Back"
-        changes.setImage(LucideIcon.gitBranch.image, for: .normal)
-        changes.accessibilityLabel = "Changes"
-        files.setImage(LucideIcon.folder.image, for: .normal)
-        files.accessibilityLabel = "Files"
         title.font = R4Font.ui(17, .semibold, style: .headline)
         subtitle.font = R4Font.ui(13, .regular, style: .footnote)
         [title, subtitle].forEach {
@@ -40,28 +34,32 @@ final class ChatHeaderView: UIView {
             $0.setContentHuggingPriority(.required, for: .horizontal)
         }
 
-        let text = UIStackView(arrangedSubviews: [title, subtitle])
+        let titleRow = UIStackView(arrangedSubviews: [title, ring, UIView()])
+        let subRow = UIStackView(arrangedSubviews: [subtitle, context, UIView()])
+
+        [titleRow, subRow].forEach {
+            $0.spacing = 6
+            $0.alignment = .center
+
+            if let filler = $0.arrangedSubviews.last {
+                filler.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
+                filler.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
+            }
+        }
+
+        let text = UIStackView(arrangedSubviews: [titleRow, subRow])
 
         text.axis = .vertical
         text.spacing = 1
         text.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        let spacer = UIView()
-        let row = UIStackView(arrangedSubviews: [back, text, spacer, ring, context, files, changes, stop])
+        let group = HeaderActionGroup([files, changes])
+        let row = UIStackView(arrangedSubviews: [back, text, stop, group])
 
-        spacer.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
-        spacer.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
-
-        row.spacing = 10
+        group.setContentCompressionResistancePriority(.required, for: .horizontal)
+        row.spacing = 8
         row.alignment = .center
-        row.pin(to: self, top: 6, bottom: 6, side: 8)
-        row.setCustomSpacing(4, after: back)
-        back.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        files.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        files.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        changes.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        changes.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        back.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        row.pin(to: self, top: 6, bottom: 6, side: 12)
         rule.translatesAutoresizingMaskIntoConstraints = false
         addSubview(rule)
         NSLayoutConstraint.activate([

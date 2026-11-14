@@ -42,6 +42,7 @@ enum ScreenFixtures {
         case "stop": stopConfirm(root)
         case "server-lost": serverLost(root)
         case "server-offline": serverOffline(root)
+        case "bar": root.model.notice = "Updating"
         case "new-chat-offline":
             serverOffline(root)
             root.showNewChat(fixture: "new-chat-picker")
