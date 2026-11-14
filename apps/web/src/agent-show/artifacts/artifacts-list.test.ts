@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { SHOW_FILE_TOOL } from "../show-tool-output.ts";
-import { artifactsLabel, artifactsOf } from "./artifacts-list.ts";
+import { artifactsOf } from "./artifacts-list.ts";
+import { artifactRowLabel, artifactsLabel } from "./artifacts-text.ts";
 
 type ShownSpec = [path: string, kind: "image" | "file", size: number];
 
@@ -68,10 +69,10 @@ test("a card's files keep card order and share the caption", () => {
 });
 
 test("the newest card comes first", () => {
-  assert.deepEqual(
-    paths([card([["old.png", "image", 1]]), card([["new.png", "image", 1]])]),
-    ["new.png", "old.png"],
-  );
+  assert.deepEqual(paths([card([["old.png", "image", 1]]), card([["new.png", "image", 1]])]), [
+    "new.png",
+    "old.png",
+  ]);
 });
 
 test("a path shown twice counts once at its latest card", () => {
@@ -151,4 +152,12 @@ test("a rewound card, an unreadable card and other tools are skipped", () => {
 test("the chip label counts items", () => {
   assert.equal(artifactsLabel(1), "Artifacts, 1 item");
   assert.equal(artifactsLabel(5), "Artifacts, 5 items");
+});
+
+test("a row reads name, kind, caption and whether it is gone", () => {
+  const [entry] = artifactsOf([card([["a.png", "image", 1]], "Login page")]);
+
+  assert.ok(entry);
+  assert.equal(artifactRowLabel(entry, false), "a.png, image, Login page");
+  assert.equal(artifactRowLabel(entry, true), "a.png, image, Login page, not available");
 });

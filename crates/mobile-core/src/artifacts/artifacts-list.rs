@@ -5,7 +5,7 @@ use crate::ffi::ffi_records_show::FileCardKind;
 
 const PROMPT_CHARS: usize = 60;
 
-/* from is the user message that began the turn */
+/* from: opening line of the turn's prompt */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ArtifactEntry {
     pub path: String,
@@ -51,7 +51,7 @@ fn cards(rows: &[ChatRow]) -> Vec<(&ChatRow, Option<String>)> {
     found
 }
 
-/* newest card first; a path counts once, at its latest card */
+/* newest first; latest card wins per path */
 #[uniffi::export]
 pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
     let mut seen = HashSet::new();

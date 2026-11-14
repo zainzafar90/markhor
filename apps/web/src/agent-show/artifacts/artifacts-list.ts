@@ -13,7 +13,7 @@ export type Artifact = {
   kind: "image" | "file";
   size: number;
   caption: string | null;
-  /* opening line of the message that began the turn */
+  /* opening line of the turn prompt */
   from: string | null;
   blockId: string;
   ordinal: number;
@@ -68,12 +68,12 @@ function cardsOf(blocks: readonly Block[]): Card[] {
   return cards;
 }
 
-/* newest card first; a path counts once, at its latest card */
+/* newest first; latest card wins per path */
 export function artifactsOf(blocks: readonly Block[]): Artifact[] {
   const seen = new Set<string>();
   const found: Artifact[] = [];
 
-  for (const { block, from } of cardsOf(blocks).reverse()) {
+  for (const { block, from } of cardsOf(blocks).toReversed()) {
     const shown = readShowFile(block);
 
     for (const file of shown?.files ?? []) {
@@ -95,8 +95,4 @@ export function artifactsOf(blocks: readonly Block[]): Artifact[] {
   }
 
   return found;
-}
-
-export function artifactsLabel(count: number): string {
-  return `Artifacts, ${count} ${count === 1 ? "item" : "items"}`;
 }

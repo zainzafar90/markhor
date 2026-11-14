@@ -1,0 +1,142 @@
+.artifacts-line {
+  display: flex;
+  flex: none;
+  width: min(100% - 2 * var(--space-4), var(--column-width) - 2 * var(--space-5));
+  margin: var(--space-2) auto 0;
+}
+
+.artifacts-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(28px * var(--ui-scale, 1));
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.artifacts-chip:hover,
+.artifacts-chip[aria-expanded="true"] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.artifacts-line + .composer {
+  margin-top: var(--space-1);
+}
+
+.artifacts-pop {
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  width: min(380px, calc(100vw - 16px));
+  max-height: min(420px, 70dvh);
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+.artifacts-pop:focus {
+  outline: none;
+}
+
+.artifact-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artifact-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+}
+
+.artifact-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.artifact-open:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.artifact-open:disabled {
+  cursor: default;
+}
+
+/* fixed box: no shift when the image loads */
+.artifact-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-faint);
+}
+
+.artifact-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artifact-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.artifact-name,
+.artifact-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-name {
+  font-size: var(--text-sm);
+}
+
+.artifact-detail,
+.artifact-size {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.artifact-size {
+  flex: none;
+}
+
+.artifact-jump {
+  width: 32px;
+  height: 32px;
+}
