@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from "react";
 
+import { useImagesAsFiles } from "../attachments/images-choice/images-as-files-choice.ts";
 import { useWindowCapture } from "../attachments/use-window-capture.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
@@ -31,12 +32,14 @@ export function ComposerMore(props: {
     envKey: props.envKey,
     conversationId: props.conversationId,
   });
+  const [asFiles, setAsFiles] = useImagesAsFiles(props.conversationId);
   const items = composerMoreItems({
     envLabel: props.envLabel,
     recall: props.recall,
     steerMode: props.steerMode,
     flip,
     capture,
+    imagesAsFiles: { on: asFiles, set: setAsFiles },
     openStash: () => {
       stash.stash.refresh();
       stash.setOpen(true);
@@ -45,7 +48,7 @@ export function ComposerMore(props: {
 
   return (
     <>
-      <Tooltip label="More: queue or steer, drafts, screenshot">
+      <Tooltip label="More: queue or steer, drafts, screenshot, image sending">
         <button
           ref={trigger}
           type="button"

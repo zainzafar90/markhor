@@ -6,7 +6,6 @@ import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { ComposerActions } from "./composer-actions.tsx";
 import { ComposerMore } from "./composer-more.tsx";
-import { useNewLineHint } from "./keys/use-composer-placeholder.ts";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -30,8 +29,6 @@ export function ComposerBarDesk(props: {
   onFiles(files: File[]): void;
   onNotice(message: string): void;
 }): ReactElement {
-  const newLine = useNewLineHint();
-
   return (
     <div className="composer-bar composer-bar-desk">
       <AttachmentPicker onFiles={props.onFiles} />
@@ -47,9 +44,6 @@ export function ComposerBarDesk(props: {
         onNotice={props.onNotice}
       />
       {props.mode}
-      <span className="composer-bar-hint" aria-hidden>
-        {newLine}
-      </span>
       <span className="composer-bar-model">{props.model}</span>
       {props.micInBar && <DictationMic draft={props.draft} conversationId={props.conversationId} />}
       <ComposerActions submit={props.submit} running={props.running} />

@@ -37,11 +37,13 @@ test("the more menu no longer holds permissions or plan mode", () => {
     flip: null,
     capture: { supported: false, busy: false, capture: () => undefined },
     openStash: () => undefined,
+    imagesAsFiles: { on: true, set: () => undefined },
   });
   const labels = items.map((item) => item.label);
 
   assert.ok(!labels.some((label) => label.startsWith("Permissions:") || label === "Plan mode"));
   assert.ok(labels.includes("Stashed drafts…"));
+  assert.equal(items.find((item) => item.id === "images-as-files")?.checked, true);
 });
 
 test("codex has plan mode", () => {

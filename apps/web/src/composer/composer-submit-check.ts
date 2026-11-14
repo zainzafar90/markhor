@@ -13,6 +13,8 @@ export function checkQueue(canSend: boolean, text: string): QueueCheck {
   return sendTooLong(text) ? { kind: "error", message: TOO_LONG } : { kind: "ok" };
 }
 
+export const UPLOADS_WAIT = "Send waits for the uploads to finish.";
+
 export function waitingFor(uploading: boolean, chatGroupBlocked: string | null): string | null {
-  return uploading ? "Send waits for the uploads to finish." : chatGroupBlocked;
+  return uploading ? UPLOADS_WAIT : chatGroupBlocked;
 }
