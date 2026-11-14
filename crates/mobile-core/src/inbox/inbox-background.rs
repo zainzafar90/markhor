@@ -28,7 +28,7 @@ impl From<BackgroundTasksUpdate> for LiveTasks {
     }
 }
 
-/* the live event is newer than the summary it replaces */
+/* live event is newer than the summary */
 pub fn tasks_of(chat: &ConversationSummary, live: Option<&LiveTasks>) -> (Vec<TaskLine>, u32) {
     if let Some(live) = live {
         return (lines_of(&live.tasks), live.total);
