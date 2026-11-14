@@ -196,3 +196,26 @@ fn a_run_end_without_an_account_or_times_means_default_and_unknown() {
         }
     ));
 }
+
+#[test]
+fn a_tool_block_without_images_reads_as_none_and_writes_none_back() {
+    let mut block = read_fixture("block-tool-images");
+
+    block.as_object_mut().unwrap().remove("images");
+
+    let parsed: Block = serde_json::from_value(block.clone()).unwrap();
+
+    assert!(matches!(&parsed.kind, BlockKind::Tool { images, .. } if images.is_empty()));
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), block);
+}
+
+#[test]
+fn a_tool_result_event_without_images_reads_as_none() {
+    let mut event = read_fixture("tool-result-images-envelope");
+
+    event["data"].as_object_mut().unwrap().remove("images");
+
+    let parsed: EventEnvelope = serde_json::from_value(event).unwrap();
+
+    assert!(matches!(&parsed.event, Event::RunToolResult(result) if result.images.is_empty()));
+}
