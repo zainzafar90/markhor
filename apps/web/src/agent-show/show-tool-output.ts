@@ -24,7 +24,7 @@ function isRecord(value: unknown): value is Json {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/* a cut, failed or empty result is not trusted */
+/* cut or failed output is untrusted */
 function outputJson(block: ToolOutputSource, tool: string): Json | null {
   if (block.name !== tool || block.is_error === true || block.blob_id !== null) {
     return null;

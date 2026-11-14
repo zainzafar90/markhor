@@ -1,5 +1,5 @@
 import type { Block } from "../../contract/run/block-contract.ts";
-import { isPlanBlock } from "../../plans/plan-card-model.ts";
+import { isCardBlock } from "../../agent-show/card-block.ts";
 
 export type WorkMode = "folded" | "open";
 
@@ -49,7 +49,7 @@ export function groupPartition(
 
 function isWork(block: Block): boolean {
   if (block.kind === "tool") {
-    return !isPlanBlock(block);
+    return !isCardBlock(block);
   }
 
   return block.kind === "assistant_text" || block.kind === "reasoning";
@@ -81,7 +81,7 @@ type Entry = { id: string; block: Block };
 /* trailing text is the answer */
 function answerIds(entries: readonly Entry[]): ReadonlySet<string> {
   const answer = new Set<string>();
-  const stream = entries.filter(({ block }) => isWork(block) || isPlanBlock(block));
+  const stream = entries.filter(({ block }) => isWork(block) || isCardBlock(block));
 
   for (const { id, block } of stream.toReversed()) {
     if (block.kind !== "assistant_text") {

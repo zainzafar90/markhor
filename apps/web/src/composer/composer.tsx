@@ -24,6 +24,7 @@ import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { usePendingApprovals } from "../approvals/use-decline-before-send.ts";
+import { NextStepBox } from "../agent-show/next-step/next-step-box.tsx";
 import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
@@ -124,6 +125,11 @@ export function Composer(props: {
 
   return (
     <ChatGroupContext.Provider value={chatGroup}>
+      <NextStepBox
+        store={props.store}
+        model={chat.send}
+        hidden={!offersQuickReply(props.workspace.summary)}
+      />
       <ComposerQuick
         store={props.store}
         draft={draft}

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/run/block-contract.ts";
+import type { Block } from "../../contract/run/block-contract.ts";
 import { closingStep } from "./next-step-pick.ts";
-import { NEXT_STEP_TOOL } from "./show-tool-output.ts";
+import { NEXT_STEP_TOOL } from "../show-tool-output.ts";
 
 const RUN = "run-1";
 const STEP = { recap: "Fixed the bug.", question: "Merge it?", replies: ["Merge", "Wait"] };

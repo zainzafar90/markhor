@@ -38,3 +38,11 @@ export function localImagePlan(context: LocalImageContext, path: string): LocalI
 
   return listed === undefined ? { kind: "not_found", path } : { kind: "read", path: listed };
 }
+
+/* server vetted the path; no index */
+export function directImagePlan(
+  context: Pick<LocalImageContext, "links" | "canRead">,
+  path: string,
+): LocalImagePlan {
+  return context.links && context.canRead ? { kind: "read", path } : { kind: "label" };
+}

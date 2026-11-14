@@ -1,5 +1,5 @@
-import type { Block } from "../contract/run/block-contract.ts";
-import { NEXT_STEP_TOOL, readNextStep, type NextStep } from "./show-tool-output.ts";
+import type { Block } from "../../contract/run/block-contract.ts";
+import { NEXT_STEP_TOOL, readNextStep, type NextStep } from "../show-tool-output.ts";
 
 type Lookup = { get(blockId: string): Block | undefined };
 
@@ -19,7 +19,7 @@ function newestRunEnd(blocks: readonly Block[]): Extract<Block, { kind: "run_sta
   return ended.at(-1) ?? null;
 }
 
-/* the last next_step of the newest turn, only while it is still the last word */
+/* last next_step of newest turn, if unanswered */
 export function closingStep(
   order: readonly string[],
   lookup: Lookup,
@@ -33,7 +33,8 @@ export function closingStep(
   }
 
   const last = blocks.findLast(
-    (block) => block.kind === "tool" && block.run_id === end.run_id && block.name === NEXT_STEP_TOOL,
+    (block) =>
+      block.kind === "tool" && block.run_id === end.run_id && block.name === NEXT_STEP_TOOL,
   );
   const step = last?.kind === "tool" ? readNextStep(last) : null;
 

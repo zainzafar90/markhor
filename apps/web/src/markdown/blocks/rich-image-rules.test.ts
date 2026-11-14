@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fileIndex } from "../../file-links/file-link-scan.ts";
-import { localImagePlan, remoteHost } from "./rich-image-rules.ts";
+import { directImagePlan, localImagePlan, remoteHost } from "./rich-image-rules.ts";
 
 const INDEX = fileIndex("/work/app", ["public/hero.png", "docs/a b.png", "README.md"]);
 
@@ -75,4 +75,17 @@ test("an unlisted, outside or dot-dot path is not found and never read", () => {
   ]) {
     assert.deepEqual(localImagePlan(listed, path), { kind: "not_found", path }, path);
   }
+});
+
+test("a direct read needs no file list, so an ignored file still loads", () => {
+  assert.deepEqual(directImagePlan({ links: true, canRead: true }, "build/out.png"), {
+    kind: "read",
+    path: "build/out.png",
+  });
+  assert.deepEqual(directImagePlan({ links: false, canRead: true }, "build/out.png"), {
+    kind: "label",
+  });
+  assert.deepEqual(directImagePlan({ links: true, canRead: false }, "build/out.png"), {
+    kind: "label",
+  });
 });

@@ -16,7 +16,7 @@ function hex32(value: number): string {
   return value.toString(16).padStart(8, "0");
 }
 
-/* same block and button always give the same id */
+/* deterministic: double tap sends once */
 export function replyCommandId(blockId: string, index: number): string {
   const text = SALTS.map((salt) => hex32(fnv(`${blockId}:${index}:${salt}`))).join("");
   const variant = 8 + (Number.parseInt(text.charAt(16), 16) % 4);
