@@ -1,7 +1,7 @@
 use crate::ffi::ffi_records_chat::{AttachmentView, ChatRow, RowBody, SendState};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
 use crate::ffi::ffi_records_step::StepImages;
-use crate::gallery::gallery_item::{GalleryItem, attachment_item, project_item};
+use crate::gallery::gallery_item::{GalleryItem, gallery_attachment_item, gallery_project_item};
 use crate::gallery::gallery_list::{gallery_items, gallery_opening};
 
 fn view(id: &str, is_image: bool) -> AttachmentView {
@@ -133,11 +133,11 @@ fn images_not_loaded_yet_are_skipped() {
 #[test]
 fn opening_finds_the_image_in_the_list() {
     let items = vec![
-        project_item("a.png", "a"),
-        project_item("b.png", "b"),
-        project_item("c.png", "c"),
+        gallery_project_item("a.png", "a"),
+        gallery_project_item("b.png", "b"),
+        gallery_project_item("c.png", "c"),
     ];
-    let opening = gallery_opening(items, project_item("b.png", "b"));
+    let opening = gallery_opening(items, gallery_project_item("b.png", "b"));
 
     assert_eq!(opening.start, 1);
     assert_eq!(opening.items.len(), 3);
@@ -146,8 +146,8 @@ fn opening_finds_the_image_in_the_list() {
 #[test]
 fn an_image_outside_the_list_opens_alone() {
     let opening = gallery_opening(
-        vec![project_item("a.png", "a")],
-        attachment_item("x", "x.png"),
+        vec![gallery_project_item("a.png", "a")],
+        gallery_attachment_item("x", "x.png"),
     );
 
     assert_eq!(opening.start, 0);

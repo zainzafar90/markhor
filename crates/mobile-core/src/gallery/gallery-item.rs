@@ -18,25 +18,29 @@ pub struct GalleryOpening {
     pub start: u32,
 }
 
-pub fn attachment_key(id: &str) -> String {
+#[uniffi::export]
+pub fn gallery_attachment_key(id: &str) -> String {
     format!("att:{id}")
 }
 
-pub fn project_key(path: &str) -> String {
+#[uniffi::export]
+pub fn gallery_project_key(path: &str) -> String {
     format!("path:{path}")
 }
 
-pub fn attachment_item(id: &str, name: &str) -> GalleryItem {
+#[uniffi::export]
+pub fn gallery_attachment_item(id: &str, name: &str) -> GalleryItem {
     GalleryItem {
-        key: attachment_key(id),
+        key: gallery_attachment_key(id),
         name: name.to_owned(),
         source: GallerySource::Attachment { id: id.to_owned() },
     }
 }
 
-pub fn project_item(path: &str, name: &str) -> GalleryItem {
+#[uniffi::export]
+pub fn gallery_project_item(path: &str, name: &str) -> GalleryItem {
     GalleryItem {
-        key: project_key(path),
+        key: gallery_project_key(path),
         name: name.to_owned(),
         source: GallerySource::Project {
             path: path.to_owned(),

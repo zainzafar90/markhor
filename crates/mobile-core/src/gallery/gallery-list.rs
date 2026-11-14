@@ -2,15 +2,17 @@ use std::collections::HashSet;
 
 use crate::ffi::ffi_records_chat::{AttachmentView, ChatRow, RowBody};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
-use crate::gallery::gallery_item::{GalleryItem, GalleryOpening, attachment_item, project_item};
+use crate::gallery::gallery_item::{
+    GalleryItem, GalleryOpening, gallery_attachment_item, gallery_project_item,
+};
 
 fn attached(file: &AttachmentView) -> Option<GalleryItem> {
     file.is_image
-        .then(|| attachment_item(&file.attachment_id, &file.name))
+        .then(|| gallery_attachment_item(&file.attachment_id, &file.name))
 }
 
 fn shown(file: &FileCardFile) -> Option<GalleryItem> {
-    (file.kind == FileCardKind::Image).then(|| project_item(&file.path, &file.name))
+    (file.kind == FileCardKind::Image).then(|| gallery_project_item(&file.path, &file.name))
 }
 
 fn row_items(body: &RowBody) -> Vec<GalleryItem> {
