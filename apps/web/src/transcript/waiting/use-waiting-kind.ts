@@ -3,22 +3,29 @@ import { useSyncExternalStore } from "react";
 import { useOutboxEntries } from "../../app/app-context.tsx";
 import { isVisibleSend } from "../../send/send-entry.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
-import { waitingKind, type WaitingKind } from "./waiting-phase.ts";
-import { runOf, turnProgress } from "./waiting-turn.ts";
+import { waitingKind, type WaitingKind, type WaitingRun } from "./waiting-phase.ts";
+
+function runState(store: TranscriptStore, promptOrdinal: number): WaitingRun {
+  const newest = store.blocks.get(store.blocks.order().at(-1) ?? "");
+
+  if (newest?.kind === "run_status" && newest.ordinal > promptOrdinal) {
+    return "ended";
+  }
+
+  return store.activeRunId() === null ? "pending" : "started";
+}
 
 function landedKind(store: TranscriptStore): WaitingKind {
   const prompt = store.blocks.newestPrompt();
 
-  if (prompt === null || (prompt.status !== "dispatching" && prompt.status !== "running")) {
+  if (prompt === null) {
     return "none";
   }
 
-  const progress = turnProgress(store.blocks, prompt);
-
-  return waitingKind(prompt.status, runOf(store.activeRunId(), progress), progress.hasOutput);
+  return waitingKind(prompt.status, runState(store, prompt.ordinal));
 }
 
-/* the one waiting row: unconfirmed sends first, then the landed turn */
+/* unconfirmed sends first, then landed turn */
 export function useWaitingKind(store: TranscriptStore): WaitingKind {
   const landed = useSyncExternalStore(store.blocks.subscribeAny, () => landedKind(store));
   const sending = useOutboxEntries().some(
@@ -28,5 +35,5 @@ export function useWaitingKind(store: TranscriptStore): WaitingKind {
       entry.state.kind === "sending",
   );
 
-  return sending ? waitingKind("sending", "pending", false) : landed;
+  return sending ? waitingKind("sending", "pending") : landed;
 }

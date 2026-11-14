@@ -1,16 +1,27 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import "../../styles/transcript-tail.css";
 import { ActivityLine } from "../activity/activity-line.tsx";
 import type { TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
-import { WaitingRow } from "../waiting/waiting-row.tsx";
 
-function RunWorking(props: { store: TranscriptStore; runId: string }): ReactElement {
-  const timing = props.store.runClock.timing(props.runId);
+function RunWorking(props: {
+  store: TranscriptStore;
+  runId: string | null;
+  joined: ReactNode;
+}): ReactElement {
+  const { store, runId } = props;
+  const timing = runId === null ? null : store.runClock.timing(runId);
+  const turnId = runId ?? store.blocks.newestPrompt()?.block_id ?? "";
 
   return (
-    <ActivityLine store={props.store} runId={props.runId} startedAt={timing?.startedAt ?? null} />
+    <ActivityLine
+      store={store}
+      runId={runId}
+      turnId={turnId}
+      startedAt={timing?.startedAt ?? null}
+      joined={props.joined}
+    />
   );
 }
 
@@ -20,24 +31,31 @@ export function TranscriptTail(props: {
   phase: TranscriptPhase;
   activeRunId: string | null;
   awaiting: boolean;
-  waiting: boolean;
+  working: boolean;
+  /* background tasks join the line */
+  tail: ReactNode;
 }): ReactElement | null {
-  const { store, order, phase, activeRunId } = props;
+  const { store, order, phase, activeRunId, tail } = props;
 
-  if (props.waiting) {
-    return <WaitingRow kind="waiting" />;
-  }
-
-  if (activeRunId !== null) {
-    return props.awaiting ? null : <RunWorking store={store} runId={activeRunId} />;
+  if (props.working || activeRunId !== null) {
+    return props.awaiting ? (
+      <>{tail}</>
+    ) : (
+      <RunWorking store={store} runId={activeRunId} joined={tail} />
+    );
   }
 
   const last = store.blocks.get(order.at(-1) ?? "");
   const settled = phase.kind === "ready" && phase.window === "latest";
 
   if (!settled || last?.kind !== "run_status") {
-    return null;
+    return <>{tail}</>;
   }
 
-  return <div className="transcript-tail" />;
+  return (
+    <>
+      <div className="transcript-tail" />
+      {tail}
+    </>
+  );
 }
