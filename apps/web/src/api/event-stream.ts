@@ -141,6 +141,7 @@ export function openEventStream(options: EventStreamOptions): StopStream {
       return `${options.baseUrl}/v1/events?after=${encodeURIComponent(after)}`;
     },
     headers: () => requestHeaders(options, cursor),
+    onChunk: () => handlers.onActivity?.(),
     onRecord: (record) => handleRecord(record, handlers, cursor),
     batch: (apply) => handlers.batch(apply),
     onStatus: (status) => {

@@ -84,6 +84,8 @@ export type StreamHandlers = {
   onCloneProgress?(frame: CloneProgressFrame): void;
   /* live only; last update wins */
   onBackgroundTasks?(update: BackgroundTasksUpdate): void;
+  /* the stream delivered bytes */
+  onActivity?(): void;
   /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;

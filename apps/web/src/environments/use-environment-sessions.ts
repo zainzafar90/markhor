@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { EnvironmentSpec } from "./environment-spec.ts";
+import { useForegroundProbe } from "./use-foreground-probe.ts";
 import { createSessionCache } from "./session-cache.ts";
 
 /* one session per connection, kept across renders */
@@ -45,6 +46,8 @@ export function useEnvironmentSessions(
     window.addEventListener("online", wake);
     return () => window.removeEventListener("online", wake);
   }, [started]);
+
+  useForegroundProbe(started);
 
   useEffect(
     () => () => {

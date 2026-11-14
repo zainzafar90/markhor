@@ -43,6 +43,7 @@ export function createSyncSession(options: SyncOptions) {
   let epoch = 0;
   let attempt = 0;
   let closed = false;
+  let lastActivityAt: number | null = null;
   const acpChats = new Set<string>();
 
   function setSnapshot(patch: Partial<SyncSnapshot>): void {
@@ -109,6 +110,7 @@ export function createSyncSession(options: SyncOptions) {
 
     halt();
     liveOutput.reset();
+    lastActivityAt = null;
 
     const started = epoch;
     const result = await api.getEnvironment();
@@ -139,8 +141,12 @@ export function createSyncSession(options: SyncOptions) {
     void options.snapshots?.retain(result.value.environment_id, result.value.journal_generation);
     stores.forEach((store) => void store.load());
     options.onConversationsChanged(null);
+    lastActivityAt = Date.now();
     stopStream = api.streamEvents(result.value.seq, {
       onEvent,
+      onActivity: () => {
+        lastActivityAt = Date.now();
+      },
       onToolOutput: (frame) => liveOutput.apply(frame),
       onCloneProgress: (frame) => cloneProgress.apply(frame),
       onBackgroundTasks: (update) => options.onBackgroundTasks?.(update),
@@ -162,6 +168,8 @@ export function createSyncSession(options: SyncOptions) {
     connect,
     refreshEnvironment,
     stop: halt,
+    /* null: no stream has delivered yet */
+    idleMs: (): number | null => (lastActivityAt === null ? null : Date.now() - lastActivityAt),
     close(): void {
       closed = true;
       halt();
