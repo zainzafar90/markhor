@@ -18,6 +18,23 @@ enum ChatGalleryFit {
         return CGSize(width: image.width * scale, height: image.height * scale)
     }
 
+    /* where a picture at fit scale may sit */
+    static func fitBox(bounds: CGSize, insets: UIEdgeInsets) -> CGSize {
+        CGSize(
+            width: max(bounds.width - insets.left - insets.right, 0),
+            height: max(bounds.height - insets.top - insets.bottom, 0)
+        )
+    }
+
+    /* centred in fit box; bigger scrolls under bars */
+    static func contentInset(content: CGSize, bounds: CGSize, insets: UIEdgeInsets) -> UIEdgeInsets {
+        let box = fitBox(bounds: bounds, insets: insets)
+        let x = max(0, (box.width - content.width) / 2)
+        let y = max(0, (box.height - content.height) / 2)
+
+        return UIEdgeInsets(top: insets.top + y, left: insets.left + x, bottom: insets.bottom + y, right: insets.right + x)
+    }
+
     static func isLong(natural: CGSize, in box: CGSize) -> Bool {
         guard natural.width > 0, natural.height > 0 else {
             return false

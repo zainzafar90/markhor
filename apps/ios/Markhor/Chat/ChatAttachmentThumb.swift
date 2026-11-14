@@ -2,13 +2,16 @@ import UIKit
 
 /* loads its picture only once the row is shown */
 final class ChatAttachmentThumb: UIButton {
-    private static let side: CGFloat = 96
+    private let shape = CAShapeLayer()
+    private var outline: UIRectCorner = []
+    private var radius: CGFloat = 0
     private var loading: Task<Void, Never>?
 
-    init(file: AttachmentView, actions: ChatRowActions) {
+    init(file: AttachmentView, actions: ChatRowActions, hidden: Int = 0) {
         super.init(frame: .zero)
         configureLook(name: file.name)
         addUpload(file.upload)
+        addMore(hidden)
         addAction(UIAction { _ in
             if case .failed = file.upload {
                 actions.retryUpload(file.attachmentId)
@@ -19,8 +22,7 @@ final class ChatAttachmentThumb: UIButton {
 
         /* a cached copy paints now, so a swap never blinks */
         if let cached = actions.cachedThumbnail(file.attachmentId) {
-            setImage(cached, for: .normal)
-            imageView?.contentMode = .scaleAspectFill
+            paint(cached)
 
             return
         }
@@ -32,8 +34,7 @@ final class ChatAttachmentThumb: UIButton {
                 return
             }
 
-            self.setImage(image, for: .normal)
-            self.imageView?.contentMode = .scaleAspectFill
+            self.paint(image)
         }
     }
 
@@ -45,32 +46,70 @@ final class ChatAttachmentThumb: UIButton {
         loading?.cancel()
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        shape.path = ChatImageGridCorners.path(in: bounds, outline: outline, radius: radius)
+    }
+
+    func round(outline: UIRectCorner, radius: CGFloat) {
+        self.outline = outline
+        self.radius = radius
+        setNeedsLayout()
+    }
+
+    private func paint(_ image: UIImage) {
+        setImage(image, for: .normal)
+        imageView?.contentMode = .scaleAspectFill
+    }
+
     private func addUpload(_ phase: UploadPhase) {
         let badge = ChatUploadBadge()
 
-        badge.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(badge)
-        NSLayoutConstraint.activate([
-            badge.leadingAnchor.constraint(equalTo: leadingAnchor),
-            badge.trailingAnchor.constraint(equalTo: trailingAnchor),
-            badge.topAnchor.constraint(equalTo: topAnchor),
-            badge.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
+        add(badge)
         badge.show(phase)
+    }
+
+    /* dimmed picture with hidden count */
+    private func addMore(_ hidden: Int) {
+        guard hidden > 0 else {
+            return
+        }
+
+        let dim = UIView()
+        let label = UILabel()
+
+        dim.isUserInteractionEnabled = false
+        dim.backgroundColor = UIColor.r4(\.ground).withAlphaComponent(0.6)
+        label.text = "+\(hidden)"
+        label.font = R4Font.ui(20, .medium, style: .title3)
+        label.textColor = .r4(\.text)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        dim.addSubview(label)
+        label.centerXAnchor.constraint(equalTo: dim.centerXAnchor).isActive = true
+        label.centerYAnchor.constraint(equalTo: dim.centerYAnchor).isActive = true
+        add(dim)
+        accessibilityLabel = "\(accessibilityLabel ?? ""), and \(hidden) more"
+    }
+
+    private func add(_ overlay: UIView) {
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(overlay)
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
     }
 
     private func configureLook(name: String) {
         setImage(LucideIcon.image.image, for: .normal)
         imageView?.contentMode = .center
         tintColor = .r4(\.muted)
-        clipsToBounds = true
+        contentHorizontalAlignment = .fill
+        contentVerticalAlignment = .fill
         backgroundColor = .r4(\.panel)
-        layer.cornerRadius = R4Theme.radii.chip
-        layer.borderWidth = 1 / UIScreen.main.scale
-        layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
+        layer.mask = shape
         accessibilityLabel = "Open \(name)"
-        translatesAutoresizingMaskIntoConstraints = false
-        widthAnchor.constraint(equalToConstant: Self.side).isActive = true
-        heightAnchor.constraint(equalToConstant: Self.side).isActive = true
     }
 }

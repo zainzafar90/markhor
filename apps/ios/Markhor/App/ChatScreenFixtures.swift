@@ -37,8 +37,16 @@ enum ChatScreenFixtures {
         case "chat-looked": ChatStepFixtures.focus(chat, key: "t-looked1", open: false)
         case "chat-thinking": ChatStepFixtures.focus(chat, key: "t-think1", open: false)
         case "chat-thinking-open": ChatStepFixtures.focus(chat, key: "t-think1", open: true)
-        default: break
+        default: await grid(chat, name: parts[0])
         }
+    }
+
+    private static func grid(_ chat: ChatViewController, name: String) async {
+        guard name.hasPrefix("chat-grid-") else {
+            return
+        }
+
+        await ChatUploadFixtures.grid(chat, spec: String(name.dropFirst("chat-grid-".count)))
     }
 
     private static func queue(_ chat: ChatViewController) async {

@@ -1,8 +1,11 @@
 import UIKit
 
 final class ChatUserCell: UICollectionViewCell {
+    private static let bubbleShare: CGFloat = 0.86
+
     private let bubble = UIView()
     private let text = UILabel()
+    private let grid = ChatImageGridView()
     private let chips = UIStackView()
     private let footer = UIStackView()
     private let notes = UIStackView()
@@ -16,7 +19,7 @@ final class ChatUserCell: UICollectionViewCell {
         text.numberOfLines = 0
         text.font = R4Font.ui(ChatRichStyle.body.size, .regular)
         chips.axis = .vertical
-        chips.alignment = .leading
+        chips.alignment = .trailing
         chips.spacing = 6
         footer.spacing = 4
         footer.alignment = .center
@@ -44,20 +47,32 @@ final class ChatUserCell: UICollectionViewCell {
         text.text = body
         text.isHidden = body.isEmpty
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        attachments.forEach { chips.addArrangedSubview(chip($0, actions: actions)) }
-        chips.isHidden = attachments.isEmpty
+        configureAttachments(attachments, actions: actions)
+        bubble.isHidden = body.isEmpty
         text.accessibilityLabel = body.isEmpty ? nil : [ChatUserMeta.parts(agent: agent, sentAt: sentAt).speech, body].joined(separator: ". ")
         configureState(sendState)
         configureHeld(attachments, actions: actions)
         configureNotes(recovery)
     }
 
-    private func chip(_ file: AttachmentView, actions: ChatRowActions) -> UIView {
-        guard file.isImage else {
-            return ChatAttachmentChip(name: file.name, isImage: false)
-        }
+    private func configureAttachments(_ files: [AttachmentView], actions: ChatRowActions) {
+        let images = files.filter(\.isImage)
+        let others = files.filter { !$0.isImage }
 
-        return ChatAttachmentThumb(file: file, actions: actions)
+        grid.show(images, actions: actions, available: gridWidth)
+        chips.isHidden = others.isEmpty
+        others.forEach { chips.addArrangedSubview(ChatAttachmentChip(name: $0.name, isImage: false)) }
+    }
+
+    private var gridWidth: CGFloat {
+        let width = contentView.bounds.width > 0 ? contentView.bounds.width : UIScreen.main.bounds.width
+
+        return width * Self.bubbleShare
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        grid.resize(available: gridWidth)
     }
 
     private func configureNotes(_ lines: [String]) {
@@ -136,25 +151,25 @@ final class ChatUserCell: UICollectionViewCell {
     }
 
     private func buildLayout() {
-        let inner = UIStackView(arrangedSubviews: [chips, text])
-
-        inner.axis = .vertical
-        inner.spacing = 8
-        inner.translatesAutoresizingMaskIntoConstraints = false
-        bubble.addSubview(inner)
+        text.translatesAutoresizingMaskIntoConstraints = false
+        bubble.addSubview(text)
         column.axis = .vertical
         column.alignment = .trailing
         column.spacing = 2
+        column.addArrangedSubview(grid)
+        column.addArrangedSubview(chips)
         column.addArrangedSubview(bubble)
+        column.setCustomSpacing(8, after: grid)
+        column.setCustomSpacing(8, after: chips)
         column.addArrangedSubview(footer)
         column.addArrangedSubview(notes)
         column.pin(to: contentView, top: 4, bottom: 4)
         NSLayoutConstraint.activate([
-            inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 8),
-            inner.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -8),
-            inner.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
-            inner.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
-            bubble.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: 0.86),
+            text.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 8),
+            text.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -8),
+            text.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
+            text.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
+            bubble.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: Self.bubbleShare),
         ])
     }
 
@@ -163,46 +178,5 @@ final class ChatUserCell: UICollectionViewCell {
         bubble.backgroundColor = .r4(\.raised)
         bubble.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         text.textColor = .r4(\.text)
-    }
-}
-
-enum ChatSendStateText {
-    static func label(_ state: SendState) -> String? {
-        switch state {
-        /* the status line says Queued */
-        case .sending, .queued: nil
-        case .steering: "Steering"
-        case .failed: "Run failed."
-        case .unconfirmed: "Not confirmed."
-        case .rejected: "Not sent."
-        case .checking: "Checking…"
-        case .dispatchUnknown: "May have run."
-        case .interrupted: "Run interrupted."
-        case .cancelled: "Cancelled."
-        case .sent: nil
-        }
-    }
-
-    /* failed and unconfirmed act in the composer queue */
-    static func actions(_ state: SendState) -> [SendResolution] {
-        switch state {
-        case .sending: [.stop]
-        case .interrupted: [.retry]
-        case .dispatchUnknown: [.markDone, .sendAsNew, .cancel]
-        default: []
-        }
-    }
-}
-
-extension SendResolution {
-    var title: String {
-        switch self {
-        case .retry: "Retry"
-        case .markDone: "Mark done"
-        case .sendAsNew: "Send again"
-        case .cancel: "Cancel"
-        case .stop: "Stop"
-        case .discard: "Discard"
-        }
     }
 }

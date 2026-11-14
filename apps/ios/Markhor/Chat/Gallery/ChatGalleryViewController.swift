@@ -8,9 +8,9 @@ final class ChatGalleryViewController: UIViewController {
         transitionStyle: .scroll, navigationOrientation: .horizontal,
         options: [.interPageSpacing: 16]
     )
-    let caption = UILabel()
+    let caption = ChatGalleryCaption()
     let pill = ChatGalleryPill()
-    let close = UIButton(type: .system)
+    let close = ChatGalleryCloseButton()
     var swipes: [UISwipeGestureRecognizer] = []
     private(set) var index: Int
     private var pages: [Int: ChatGalleryPage] = [:]

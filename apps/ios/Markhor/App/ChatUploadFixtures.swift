@@ -4,13 +4,37 @@ import UIKit
 enum ChatUploadFixtures {
     static func send(_ chat: ChatViewController, failing: Bool) async {
         let names = failing ? ["slow-sunset.png", "slow-harbour.png", "fail-forest.png", "slow-desert.png"] : ["slow-sunset.png", "slow-harbour.png", "slow-forest.png", "slow-desert.png"]
+
+        await send(chat, names: names, text: "Here are the four options for the landing hero")
+    }
+
+    /* N, N-slow, N-fail: image count and state */
+    static func grid(_ chat: ChatViewController, spec: String) async {
+        let parts = spec.split(separator: "-").map(String.init)
+
+        guard let count = parts.first.flatMap(Int.init) else {
+            return
+        }
+
+        let names = (0..<count).map { index -> String in
+            switch (parts.last, index) {
+            case ("slow", 1): "slow-image-\(index).png"
+            case ("fail", 1): "fail-image-\(index).png"
+            default: "image-\(index).png"
+            }
+        }
+
+        await send(chat, names: names, text: "Here are the images")
+    }
+
+    private static func send(_ chat: ChatViewController, names: [String], text: String) async {
         let items = names.enumerated().compactMap { index, name in
             picture(index).map { ComposerPickedItem.bytes($0, name: name, mime: "image/png") }
         }
 
         chat.viewModel.attach(items)
         try? await Task.sleep(nanoseconds: 400_000_000)
-        chat.viewModel.edit("Here are the four options for the landing hero")
+        chat.viewModel.edit(text)
         chat.viewModel.send(mode: .queue)
     }
 
