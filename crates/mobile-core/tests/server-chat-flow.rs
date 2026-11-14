@@ -53,7 +53,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
         _ => None,
     });
 
-    /* the finished turn folds its thought into the group */
+    /* a finished turn folds thoughts into groups */
     assert_eq!(group, Some(("Ran 1 command, read 1 file".to_owned(), 3)));
     assert!(rows.iter().any(|row| matches!(&row.body, RowBody::ToolGroup { tools, .. }
         if tools.iter().any(|line| line.name == "Thinking" && line.summary == "Checking the files"))));

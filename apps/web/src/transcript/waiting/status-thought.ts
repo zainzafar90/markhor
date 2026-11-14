@@ -1,7 +1,7 @@
 /* word unless a thought is newest */
 export type StatusForm = "word" | "thinking" | "thought";
 
-/* thinking ends after this idle time; same as the phone */
+/* idle time that ends thinking; matches phone */
 export const THINK_IDLE_MS = 1_500;
 
 export type Newest = { id: string; kind: string; length: number } | null;
