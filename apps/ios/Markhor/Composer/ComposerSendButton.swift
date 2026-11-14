@@ -35,7 +35,7 @@ final class ComposerSendButton: UIButton {
         case .send: "Send"
         case .queue: "Queue message"
         case .steer: "Steer"
-        case .stop: "Stop response"
+        case .stop: "Stop"
         }
     }
 }

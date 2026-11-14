@@ -54,7 +54,7 @@ extension ComposerBar {
 
     func placeholder(_ next: ComposerState) -> String {
         if next.running, case .off(let reason) = next.steer {
-            return reason
+            return ComposerLabels.placeholder(reason: reason)
         }
 
         return "Message"
