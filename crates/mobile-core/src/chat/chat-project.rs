@@ -1,3 +1,4 @@
+use crate::chat::chat_project_parked::{parked_body, parked_call};
 use crate::chat::chat_project_rows::single;
 use std::collections::{HashMap, HashSet};
 
@@ -59,13 +60,20 @@ fn group(members: &[&Block]) -> Projected {
         .filter_map(|block| tool_line(block))
         .collect();
 
-    Projected {
-        key: format!("grp:{}", members[0].block_id.0),
-        body: RowBody::ToolGroup {
+    folded(
+        members,
+        RowBody::ToolGroup {
             title: summarize_tools(members),
             running: tools.iter().any(|line| line.status == ToolStatus::Running),
             tools,
         },
+    )
+}
+
+fn folded(members: &[&Block], body: RowBody) -> Projected {
+    Projected {
+        key: format!("grp:{}", members[0].block_id.0),
+        body,
         members: members
             .iter()
             .map(|block| block.block_id.0.clone())
@@ -73,20 +81,40 @@ fn group(members: &[&Block]) -> Projected {
     }
 }
 
+fn flush_tools(rows: &mut Vec<Projected>, tools: &mut Vec<&Block>) {
+    if !tools.is_empty() {
+        rows.push(group(tools));
+        tools.clear();
+    }
+}
+
+/* parked "Used" lines fold like tool calls */
+fn flush_parked(rows: &mut Vec<Projected>, parked: &mut Vec<&Block>) {
+    if !parked.is_empty() {
+        rows.push(folded(parked, parked_body(parked)));
+        parked.clear();
+    }
+}
+
 pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Vec<Projected> {
     let mut rows = Vec::new();
-    let mut tools: Vec<&Block> = Vec::new();
+    let (mut tools, mut parked): (Vec<&Block>, Vec<&Block>) = (Vec::new(), Vec::new());
 
     for block in blocks.filter(|block| block.rewound.is_none()) {
         if matches!(block.kind, BlockKind::Tool { .. }) {
+            flush_parked(&mut rows, &mut parked);
             tools.push(block);
             continue;
         }
 
-        if !tools.is_empty() {
-            rows.push(group(&tools));
-            tools.clear();
+        if parked_call(block).is_some() {
+            flush_tools(&mut rows, &mut tools);
+            parked.push(block);
+            continue;
         }
+
+        flush_tools(&mut rows, &mut tools);
+        flush_parked(&mut rows, &mut parked);
 
         if let Some(body) = single(block, env) {
             rows.push(Projected {
@@ -97,9 +125,8 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
         }
     }
 
-    if !tools.is_empty() {
-        rows.push(group(&tools));
-    }
+    flush_tools(&mut rows, &mut tools);
+    flush_parked(&mut rows, &mut parked);
 
     rows
 }

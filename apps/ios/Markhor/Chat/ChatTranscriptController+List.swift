@@ -77,7 +77,7 @@ extension ChatTranscriptController {
         }
 
         Haptics.tick()
-        reconfigure(key)
+        reconfigureInPlace(key)
     }
 
     func toggleToolGroup(_ key: String) {
@@ -88,6 +88,6 @@ extension ChatTranscriptController {
         }
 
         Haptics.tick()
-        reconfigure(key)
+        reconfigureInPlace(key)
     }
 }

@@ -114,9 +114,15 @@ fn count(tally: &mut Tally, files: &mut HashSet<String>, name: &str, input: &str
     files.extend(paths);
 }
 
+pub struct Call<'a> {
+    pub name: &'a str,
+    pub input: &'a str,
+    pub failed: bool,
+}
+
 /* tests pin this exact wording */
 pub fn summarize_tools(blocks: &[&Block]) -> String {
-    let (mut tally, mut files) = (Tally::default(), HashSet::new());
+    let mut calls = Vec::new();
     let mut thoughts = 0;
 
     for block in blocks {
@@ -126,18 +132,24 @@ pub fn summarize_tools(blocks: &[&Block]) -> String {
                 input_preview,
                 is_error,
                 ..
-            } => {
-                count(
-                    &mut tally,
-                    &mut files,
-                    name,
-                    input_preview,
-                    *is_error == Some(true),
-                );
-            }
+            } => calls.push(Call {
+                name,
+                input: input_preview,
+                failed: *is_error == Some(true),
+            }),
             BlockKind::Reasoning { .. } => thoughts += 1,
             _ => {}
         }
+    }
+
+    summarize_calls(&calls, thoughts)
+}
+
+pub fn summarize_calls(calls: &[Call], thoughts: usize) -> String {
+    let (mut tally, mut files) = (Tally::default(), HashSet::new());
+
+    for call in calls {
+        count(&mut tally, &mut files, call.name, call.input, call.failed);
     }
 
     let n = |activity| tally.counts[slot(activity)];
@@ -163,16 +175,14 @@ pub fn summarize_tools(blocks: &[&Block]) -> String {
         (n(Activity::Fetch) > 0)
             .then(|| format!("fetched {}", plural(n(Activity::Fetch), "page", "pages"))),
         (n(Activity::Todo) > 0).then(|| "updated todos".to_owned()),
-        (n(Activity::Other) > 0)
-            .then(|| format!("called {}", plural(n(Activity::Other), "tool", "tools"))),
+        (n(Activity::Other) > 0).then(|| match n(Activity::Other) {
+            1 => "used a tool".to_owned(),
+            many => format!("used {many} tools"),
+        }),
         (tally.failed > 0).then(|| format!("{} failed", tally.failed)),
     ];
 
-    let text = phrases
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(" · ");
+    let text = phrases.into_iter().flatten().collect::<Vec<_>>().join(", ");
 
     let mut chars = text.chars();
 

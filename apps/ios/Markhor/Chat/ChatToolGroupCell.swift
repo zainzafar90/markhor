@@ -1,11 +1,7 @@
 import UIKit
 
 final class ChatToolGroupCell: UICollectionViewCell {
-    private let panel = UIView()
-    private let chevron = UIImageView()
-    private let title = UILabel()
-    private let mark = UILabel()
-    private let head = UIControl()
+    private let head = ChatStepHeadView()
     private let lines = UIStackView()
     private var tools: [ToolLine] = []
     private var key = ""
@@ -14,43 +10,19 @@ final class ChatToolGroupCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        panel.layer.borderWidth = 1 / UIScreen.main.scale
-        chevron.setContentHuggingPriority(.required, for: .horizontal)
-        title.font = R4Font.ui(14, .regular, style: .subheadline)
-        title.numberOfLines = 1
-        title.lineBreakMode = .byTruncatingTail
-        mark.font = R4Font.mono(14, .regular, style: .subheadline)
-        mark.setContentHuggingPriority(.required, for: .horizontal)
-        mark.setContentCompressionResistancePriority(.required, for: .horizontal)
         lines.axis = .vertical
-        buildLayout()
-        applyTheme()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: ChatToolGroupCell, _) in
-            cell.applyTheme()
-        }
+        lines.isLayoutMarginsRelativeArrangement = true
+        lines.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 22, bottom: 4, trailing: 0)
+        head.addTarget(self, action: #selector(tapped), for: .touchUpInside)
+
+        let column = UIStackView(arrangedSubviews: [head, lines])
+
+        column.axis = .vertical
+        column.pin(to: contentView, top: 2, bottom: 2)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not used")
-    }
-
-    private func buildLayout() {
-        let row = UIStackView(arrangedSubviews: [chevron, title, mark])
-
-        row.spacing = 6
-        row.alignment = .center
-        row.isUserInteractionEnabled = false
-        row.pin(to: head, top: 4, bottom: 4, side: 0)
-        chevron.widthAnchor.constraint(equalToConstant: 14).isActive = true
-        chevron.heightAnchor.constraint(equalToConstant: 14).isActive = true
-        head.addTarget(self, action: #selector(tapped), for: .touchUpInside)
-        lines.pin(to: panel, top: 4, bottom: 4, side: 12)
-
-        let column = UIStackView(arrangedSubviews: [head, panel])
-
-        column.axis = .vertical
-        column.spacing = 4
-        column.pin(to: contentView, top: 4, bottom: 4)
     }
 
     func configure(_ row: ChatRow, expanded: Bool, actions: ChatRowActions) {
@@ -59,18 +31,15 @@ final class ChatToolGroupCell: UICollectionViewCell {
         }
 
         let summary = ChatToolGroupRules.summary(heading: heading, items: items)
+        let text = [summary.heading, expanded ? nil : summary.current].compactMap { $0 }.joined(separator: " \u{00B7} ")
 
         key = row.key
         open = actions.tool
         toggle = actions.toggleToolGroup
         tools = items
-        title.text = [summary.heading, expanded ? nil : summary.current].compactMap { $0 }.joined(separator: "  ")
-        mark.text = summary.failed && !expanded ? "\u{00D7}" : nil
-        chevron.image = (expanded ? LucideIcon.chevronDown : LucideIcon.chevronRight).image
-        panel.isHidden = !expanded
-        head.isAccessibilityElement = true
-        head.accessibilityTraits = .button
+        head.show(icon: summary.icon, working: summary.working && !expanded, text: text, failed: summary.failed, open: expanded)
         head.accessibilityLabel = summary.accessibleLabel(open: expanded)
+        lines.isHidden = !expanded
         lines.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         if expanded {
@@ -98,15 +67,6 @@ final class ChatToolGroupCell: UICollectionViewCell {
         }
 
         open?(tools[line.tag])
-    }
-
-    private func applyTheme() {
-        panel.layer.cornerRadius = R4Theme.radii.card
-        panel.backgroundColor = .r4(\.panel)
-        panel.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
-        title.textColor = .r4(\.muted)
-        chevron.tintColor = .r4(\.faint)
-        mark.textColor = .r4(\.failed)
     }
 }
 

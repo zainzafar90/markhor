@@ -53,6 +53,22 @@ extension ChatTranscriptController: UICollectionViewDelegate {
         collectionView.contentOffset.y = attributes.frame.minY - anchor.offset
     }
 
+    /* the toggled row keeps its place; rows above never move */
+    func reconfigureInPlace(_ key: String) {
+        guard let path = dataSource.indexPath(for: key),
+              let top = collectionView.layoutAttributesForItem(at: path)?.frame.minY
+        else {
+            reconfigure(key)
+            return
+        }
+
+        let anchor = ChatScrollAnchor(key: key, offset: top - collectionView.contentOffset.y)
+
+        following = false
+        reconfigure(key)
+        restore(anchor)
+    }
+
     func makePill() {
         var config = UIButton.Configuration.plain()
 

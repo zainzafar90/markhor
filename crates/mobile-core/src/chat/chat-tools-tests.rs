@@ -56,7 +56,7 @@ fn an_edit_without_a_readable_path_counts_as_an_edit_not_an_invented_file() {
         tool("2", "apply_patch", "{}"),
     ];
 
-    assert_eq!(summary(&blocks), "Edited 1 file · made 1 edit");
+    assert_eq!(summary(&blocks), "Edited 1 file, made 1 edit");
 }
 
 #[test]
@@ -88,6 +88,6 @@ fn commands_reads_searches_and_failures_get_the_zeron_wording() {
 
     assert_eq!(
         summary(&blocks),
-        "Ran 2 commands · read 1 file · searched 1 time · called 1 tool · 1 failed"
+        "Ran 2 commands, read 1 file, searched 1 time, used a tool, 1 failed"
     );
 }

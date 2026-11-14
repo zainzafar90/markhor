@@ -2,8 +2,8 @@ import XCTest
 @testable import Markhor
 
 final class ChatToolGroupRulesTests: XCTestCase {
-    private func line(_ status: ToolStatus, _ summary: String = "ls") -> ToolLine {
-        ToolLine(key: "k", name: "Bash", summary: summary, status: status, hasOutput: true)
+    private func line(_ status: ToolStatus, _ summary: String = "ls", name: String = "Bash") -> ToolLine {
+        ToolLine(key: "k", name: name, summary: summary, status: status, hasOutput: true)
     }
 
     func testGroupsStartCollapsed() {
@@ -22,7 +22,8 @@ final class ChatToolGroupRulesTests: XCTestCase {
     func testRunningGroupShowsTheCurrentCommand() {
         let summary = ChatToolGroupRules.summary(heading: "Running", items: [line(.done), line(.running, "cat a.ts")])
 
-        XCTAssertEqual(summary.current, "Bash cat a.ts")
+        XCTAssertEqual(summary.current, "Running cat a.ts")
+        XCTAssertTrue(summary.working)
     }
 
     func testFailureStaysVisibleWhenCollapsed() {
@@ -32,9 +33,34 @@ final class ChatToolGroupRulesTests: XCTestCase {
     }
 
     func testAccessibleLabelNamesTheState() {
-        let summary = ChatToolGroupRules.summary(heading: "Ran 2 commands", items: [line(.done)])
+        let summary = ChatToolGroupRules.summary(heading: "Ran 2 commands", items: [line(.done), line(.done)])
 
         XCTAssertEqual(summary.accessibleLabel(open: false), "Ran 2 commands, collapsed")
         XCTAssertEqual(summary.accessibleLabel(open: true), "Ran 2 commands, expanded")
+    }
+
+    func testIconFollowsTheKindOfStep() {
+        XCTAssertEqual(ChatStepIcon.of([line(.done), line(.done)]), .terminal)
+        XCTAssertEqual(ChatStepIcon.of([line(.done, name: "Read")]), .read)
+        XCTAssertEqual(ChatStepIcon.of([line(.done, name: "Write"), line(.done, name: "Edit")]), .edit)
+        XCTAssertEqual(ChatStepIcon.of([line(.done), line(.done, name: "Read")]), .mixed)
+        XCTAssertEqual(ChatStepIcon.of([line(.done, name: "Grep")]), .mixed)
+    }
+
+    func testASingleStepReadsAsWords() {
+        let read = line(.done, "/tmp/shots/features.png", name: "Read")
+        let summary = ChatToolGroupRules.summary(heading: "Read 1 file", items: [read])
+
+        XCTAssertEqual(summary.heading, "Read features.png")
+        XCTAssertNil(summary.current)
+        XCTAssertEqual(ChatStepWords.words(line(.running, "cargo test")), "Running cargo test")
+        XCTAssertEqual(ChatStepWords.words(line(.done, "", name: "Task")), "Used Task")
+        XCTAssertEqual(ChatStepWords.words(line(.done, "", name: "Edit")), "Edited a file")
+    }
+
+    func testFailureIsNotReadTwiceWhenTheHeadingSaysIt() {
+        let summary = ChatToolGroupRules.summary(heading: "Ran 2 commands, 1 failed", items: [line(.failed), line(.done)])
+
+        XCTAssertEqual(summary.accessibleLabel(open: false), "Ran 2 commands, 1 failed, collapsed")
     }
 }

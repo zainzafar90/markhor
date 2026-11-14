@@ -4,6 +4,7 @@ use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::ids::BlobId;
 
 use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_project_parked::parked_call;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ToolDetail;
 use crate::session::session_core::Pinned;
@@ -17,6 +18,10 @@ impl ChatCtx {
     pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
         let (transport, token) = self.identity()?;
         let found = self.lock().live.blocks.get(key).cloned();
+
+        if let Some(detail) = found.as_ref().and_then(parked_detail) {
+            return Ok(detail);
+        }
 
         let Some(Block {
             kind:
@@ -89,6 +94,19 @@ impl ChatCtx {
             }
         }
     }
+}
+
+/* a folded parked line has no blob, only its text */
+fn parked_detail(block: &Block) -> Option<ToolDetail> {
+    let (name, input) = parked_call(block)?;
+
+    Some(ToolDetail {
+        name: name.to_owned(),
+        input: input.to_owned(),
+        output: None,
+        failed: false,
+        truncated: false,
+    })
 }
 
 /* token and secret-looking values never reach native */
