@@ -3,6 +3,7 @@ use std::time::Duration;
 use markhor_contract::adapter::{TurnEndStatus, TurnRequest};
 use markhor_contract::agent_mcp::McpAttach;
 use markhor_contract::agent_stdout_lines::AgentLines;
+use markhor_contract::background_task::BackgroundTask;
 use markhor_contract::stderr_drain::StderrDrain;
 use markhor_contract::stderr_tail::StderrTail;
 use tokio::process::{Child, ChildStdout};
@@ -26,7 +27,8 @@ pub struct Carry {
     pub reports_lifecycle: bool,
     /* a turn nobody asked for is running */
     pub wake_open: bool,
-    pub background_tasks: usize,
+    /* the last background_tasks_changed snapshot */
+    pub roster: Vec<BackgroundTask>,
     /* a wake turn switched plan mode */
     pub plan_drifted: bool,
     /* control requests read while parked */
@@ -56,7 +58,7 @@ impl Applied {
 
 impl Carry {
     pub fn busy(&self) -> bool {
-        self.wake_open || self.background_tasks > 0 || !self.held.is_empty()
+        self.wake_open || !self.roster.is_empty() || !self.held.is_empty()
     }
 }
 

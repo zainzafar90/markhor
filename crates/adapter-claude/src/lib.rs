@@ -81,6 +81,8 @@ mod parked_agent;
 mod parked_held;
 #[path = "parked-observe.rs"]
 mod parked_observe;
+#[path = "parked-roster.rs"]
+mod parked_roster;
 #[path = "parked-tool-text.rs"]
 mod parked_tool_text;
 #[path = "permission-args.rs"]

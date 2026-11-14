@@ -23,7 +23,7 @@ async fn a_parked_agents_own_reply_is_sent_as_a_note_for_the_chat() {
 
     let mut notes = Vec::new();
 
-    for _ in 0..2 {
+    for _ in 0..6 {
         notes.push(
             tokio::time::timeout(Duration::from_secs(5), received.recv())
                 .await
@@ -34,6 +34,18 @@ async fn a_parked_agents_own_reply_is_sent_as_a_note_for_the_chat() {
     assert_eq!(
         notes,
         [
+            Some(AdapterNote::BackgroundTasks {
+                conversation_id: chat,
+                tasks: Vec::new(),
+            }),
+            Some(AdapterNote::Awake {
+                conversation_id: chat,
+                awake: false,
+            }),
+            Some(AdapterNote::Awake {
+                conversation_id: chat,
+                awake: true,
+            }),
             Some(AdapterNote::ParkedToolCall {
                 conversation_id: chat,
                 text: "Used Read: output".to_owned(),
@@ -41,6 +53,10 @@ async fn a_parked_agents_own_reply_is_sent_as_a_note_for_the_chat() {
             Some(AdapterNote::ParkedReply {
                 conversation_id: chat,
                 text: "The task is done.".to_owned(),
+            }),
+            Some(AdapterNote::Awake {
+                conversation_id: chat,
+                awake: false,
             }),
         ]
     );
