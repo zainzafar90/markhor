@@ -50,6 +50,7 @@ use crate::store::schema_session_owners::SESSION_OWNERS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
+use crate::store::schema_show_enabled::add_show_enabled;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_tool_facts::add_tool_facts;
@@ -141,6 +142,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_agent_limits(tx)?;
     add_find_hidden(tx)?;
     add_clone_url(tx)?;
+    add_show_enabled(tx)?;
 
     Ok(())
 }

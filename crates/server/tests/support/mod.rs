@@ -186,6 +186,8 @@ pub mod schema_undo_session_owners;
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-shared-owner.rs"]
 pub mod schema_undo_shared_owner;
+#[path = "test-schema-undo-show-enabled.rs"]
+pub mod schema_undo_show_enabled;
 #[path = "test-schema-undo-stash-restores.rs"]
 pub mod schema_undo_stash_restores;
 #[path = "test-schema-undo-steps.rs"]

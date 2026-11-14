@@ -121,6 +121,8 @@ pub mod schema_settings;
 pub mod schema_shared;
 #[path = "store-schema-shared-owner.rs"]
 pub mod schema_shared_owner;
+#[path = "store-schema-show-enabled.rs"]
+pub mod schema_show_enabled;
 #[path = "store-schema-stash.rs"]
 pub mod schema_stash;
 #[path = "store-schema-terminal.rs"]
