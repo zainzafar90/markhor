@@ -52,7 +52,7 @@ export function ShowFileCard(props: {
   }
 
   return (
-    <div className="agent-card-block">
+    <div className="agent-card-block show-file-block">
       <section className="agent-card show-file-card" aria-label="Shown files">
         {shown.files.map((file) =>
           file.kind === "image" ? (
