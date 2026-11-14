@@ -103,6 +103,15 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
     for block in blocks.filter(|block| block.rewound.is_none()) {
         if matches!(block.kind, BlockKind::Tool { .. }) {
             flush_parked(&mut rows, &mut parked);
+
+            /* two self-started bursts never merge */
+            if tools
+                .first()
+                .is_some_and(|head| head.run_id != block.run_id)
+            {
+                flush_tools(&mut rows, &mut tools);
+            }
+
             tools.push(block);
             continue;
         }
@@ -130,3 +139,7 @@ pub fn project<'a>(blocks: impl Iterator<Item = &'a Block>, env: &mut Env) -> Ve
 
     rows
 }
+
+#[cfg(test)]
+#[path = "chat-project-burst-tests.rs"]
+mod burst_tests;
