@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::RunNotice;
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
 use serde_json::Value;
@@ -22,6 +23,10 @@ impl Normalizer {
     pub(super) fn system(&mut self, system: SystemFrame) -> Normalized {
         if system.subtype == "compact_boundary" {
             return Normalized::events(self.context.compacted(&system));
+        }
+
+        if system.is_api_retry() {
+            return Normalized::events(vec![retry_notice(&system)]);
         }
 
         if system.subtype.starts_with("task_") {
@@ -72,4 +77,15 @@ fn mcp_state(entry: &Value) -> Option<McpServerState> {
         name: name.to_owned(),
         state: McpConnection::from_agent_text(status),
     })
+}
+
+fn retry_notice(system: &SystemFrame) -> AdapterEvent {
+    let text = match (system.attempt, system.max_retries) {
+        (Some(attempt), Some(max)) => {
+            format!("Retrying the request, attempt {attempt} of {max}")
+        }
+        _ => "Retrying the request".to_owned(),
+    };
+
+    AdapterEvent::Notice(RunNotice::retrying(text))
 }

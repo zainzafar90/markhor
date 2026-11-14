@@ -41,8 +41,19 @@ pub struct SystemFrame {
     /* init: each server as the CLI listed it */
     #[serde(default, deserialize_with = "null_default")]
     pub mcp_servers: Vec<Value>,
+    /* api_retry: which try, and how many are allowed */
+    #[serde(default)]
+    pub attempt: Option<u32>,
+    #[serde(default)]
+    pub max_retries: Option<u32>,
     #[serde(flatten)]
     pub task: TaskFields,
+}
+
+impl SystemFrame {
+    pub fn is_api_retry(&self) -> bool {
+        self.subtype == "api_retry"
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]

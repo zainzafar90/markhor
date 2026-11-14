@@ -56,6 +56,8 @@ mod recovered_text;
 mod reference;
 #[path = "retirement-cancellation.rs"]
 mod retirement_cancellation;
+#[path = "claude-retry.rs"]
+mod retry;
 #[path = "claude-session.rs"]
 mod session;
 #[path = "session-ownership.rs"]

@@ -1,5 +1,6 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::ids::NativeSessionId;
+use markhor_contract::run_end::RunNotice;
 use markhor_contract::tool_facts::tool_facts;
 
 use crate::normalize::{Normalized, Normalizer, Stop};
@@ -128,4 +129,35 @@ fn bash_description_and_background_survive_into_tool_facts() {
     );
     assert!(facts[0].background);
     assert_eq!(facts[1].stops.as_deref(), Some("bg1"));
+}
+
+#[test]
+fn an_api_retry_becomes_a_quiet_notice() {
+    let mut normalizer = normalizer();
+
+    let out = feed(
+        &mut normalizer,
+        r#"{"type":"system","subtype":"api_retry","attempt":2,"max_retries":10,"retry_delay_ms":1000}"#,
+    );
+
+    assert_eq!(
+        out.events,
+        vec![AdapterEvent::Notice(RunNotice::retrying(
+            "Retrying the request, attempt 2 of 10"
+        ))]
+    );
+}
+
+#[test]
+fn an_api_retry_without_counts_still_says_retrying() {
+    let mut normalizer = normalizer();
+
+    let out = feed(&mut normalizer, r#"{"type":"system","subtype":"api_retry"}"#);
+
+    assert_eq!(
+        out.events,
+        vec![AdapterEvent::Notice(RunNotice::retrying(
+            "Retrying the request"
+        ))]
+    );
 }
