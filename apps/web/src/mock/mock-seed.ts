@@ -8,12 +8,19 @@ import {
 } from "../contract/run/block-ids.ts";
 import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ToolFacts } from "../contract/run/tool-facts-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { MockApi } from "./mock-api.ts";
 
 export type SeedPlacement = { projectId: string; mode: ConversationMode };
 
-export type SeedTool = { name: string; input: string; output: string };
+export type SeedTool = {
+  name: string;
+  input: string;
+  output: string;
+  failed?: boolean;
+  facts?: ToolFacts;
+};
 
 export type SeedTurn = {
   prompt: string;
@@ -89,9 +96,10 @@ function turnBlocks(turn: SeedTurn, firstOrdinal: number, sentAt: string): Block
       name: spec.name,
       input_preview: spec.input,
       input_blob_id: null,
-      is_error: false,
+      is_error: spec.failed === true,
       output_preview: spec.output,
       blob_id: null,
+      ...(spec.facts === undefined ? {} : { facts: spec.facts }),
     };
 
     bodies.push([toolBlockId(runId, toolId), runId, tool]);

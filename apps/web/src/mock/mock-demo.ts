@@ -3,6 +3,7 @@ import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedAgentChildDemo, seedShowSuggestDemo } from "./mock-demo-agent-tools.ts";
 import { pinConnections, quietBackground, seedDeckDemoVps } from "./mock-demo-deck.ts";
+import { seedStepRowsDemo } from "./step/mock-demo-steps.ts";
 import { seedWorktreeDemo } from "./mock-demo-worktrees.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
@@ -95,6 +96,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   );
   seedAgentChildDemo(api, flaky, markhor);
   seedShowSuggestDemo(api, markhor);
+  seedStepRowsDemo(api, markhor);
   seedConversation(api, "Queue drain rules", [
     {
       prompt: "When does the queue pause?",
