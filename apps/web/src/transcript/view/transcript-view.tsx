@@ -19,6 +19,7 @@ import {
 import type { TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 import { isFocused, RowBody } from "./transcript-row-body.tsx";
+import { JumpBottomButton } from "../jump/jump-bottom-button.tsx";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
 import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
@@ -119,8 +120,18 @@ export function TranscriptView(props: {
   useFoldAnchor(rows, scroll);
   useTranscriptFind(find, store, rows, scroll, reveal);
 
-  const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, toLatest, onScroll } =
-    scroll;
+  const {
+    viewport,
+    column,
+    virtualizer,
+    canvas,
+    focus,
+    intent,
+    loadOlder,
+    toLatest,
+    toBottom,
+    onScroll,
+  } = scroll;
 
   return (
     <div className="transcript-frame">
@@ -198,6 +209,7 @@ export function TranscriptView(props: {
           )}
         </div>
       </div>
+      <JumpBottomButton viewport={viewport} working={activeRunId !== null} onJump={toBottom} />
     </div>
   );
 }

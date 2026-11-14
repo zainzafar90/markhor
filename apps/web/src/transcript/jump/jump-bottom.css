@@ -1,0 +1,81 @@
+.jump-bottom {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+/* clear of the approval chip when it shows */
+.transcript-frame:has(.approval-chip) .jump-bottom {
+  bottom: calc(var(--space-3) + 40px);
+}
+
+.jump-bottom-disc {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-raised);
+}
+
+.jump-bottom:is(:hover, :focus-visible) .jump-bottom-disc {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.jump-bottom:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.jump-bottom-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.jump-bottom-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: jump-bottom-dot calc(var(--motion-step) * 2) var(--ease-standard) infinite;
+}
+
+.jump-bottom-dots i:nth-child(2) {
+  animation-delay: var(--motion-stagger);
+}
+
+.jump-bottom-dots i:nth-child(3) {
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+@keyframes jump-bottom-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jump-bottom-dots i {
+    animation: none;
+  }
+}
