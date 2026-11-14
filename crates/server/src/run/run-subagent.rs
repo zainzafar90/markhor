@@ -9,12 +9,12 @@ use crate::history::block_facts::facts_column;
 use crate::history::block_tool_call::{ToolCallFields, read_tool_call, set_tool_call};
 use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::run::record::RunScope;
+use crate::run::step_scope::StepScope;
 
 /* rides Agent call event; no new type */
 pub fn record_subagent(
     conn: &Connection,
-    scope: &RunScope,
+    scope: &StepScope,
     tool_id: String,
     subagent: SubagentFacts,
 ) -> Result<(), OpError> {
