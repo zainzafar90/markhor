@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
 import { describeFailure } from "../../api/markhor-api.ts";
 import { pageLinkAt, readyState, type PageLinkState, type Settled } from "./page-link-state.ts";
-import { planRenewal } from "./page-renew-plan.ts";
+import { grantHitCap, planRenewal, remintDelayMs } from "./page-renew-plan.ts";
 
 /* a renewal that could not reach the server */
 const RETRY_MS = 15_000;
 
-type Renewed = { linkId: string; deadline: number };
+/* rate-limited mints before the failure shows */
+const MAX_REMINT_WAITS = 4;
+
+type Renewed = { linkId: string; deadline: number; atCap: boolean };
 
 export function usePageLink(
   conversationId: string,
@@ -20,11 +23,13 @@ export function usePageLink(
   const [settled, setSettled] = useState<Settled | null>(null);
   const [renewed, setRenewed] = useState<Renewed | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const waits = useRef(0);
   const key = enabled ? JSON.stringify([conversationId, path, attempt]) : null;
   const state = pageLinkAt(key, settled);
   const linkId = state.kind === "ready" ? state.link.linkId : null;
   const minted = state.kind === "ready" ? state.deadline : 0;
   const deadline = renewed?.linkId === linkId ? renewed.deadline : minted;
+  const atCap = renewed?.linkId === linkId && renewed.atCap;
 
   useEffect(() => {
     if (key === null) {
@@ -32,21 +37,34 @@ export function usePageLink(
     }
 
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     void api.openPage(conversationId, path).then((result) => {
-      if (live) {
-        setSettled({
-          key,
-          value:
-            result.kind === "ok"
-              ? readyState(result.value)
-              : { kind: "failed", message: describeFailure(result) },
-        });
+      if (!live) {
+        return;
       }
+
+      const delay = waits.current < MAX_REMINT_WAITS ? remintDelayMs(result, waits.current) : null;
+
+      if (delay !== null) {
+        waits.current += 1;
+        timer = setTimeout(() => setAttempt((count) => count + 1), delay);
+        return;
+      }
+
+      waits.current = 0;
+      setSettled({
+        key,
+        value:
+          result.kind === "ok"
+            ? readyState(result.value)
+            : { kind: "failed", message: describeFailure(result) },
+      });
     });
 
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [api, conversationId, path, key]);
 
@@ -61,7 +79,12 @@ export function usePageLink(
     const step = (): void => {
       clearTimeout(timer);
 
-      const plan = planRenewal(Date.now(), deadline, document.visibilityState === "visible");
+      const plan = planRenewal({
+        nowMs: Date.now(),
+        deadlineMs: deadline,
+        visible: document.visibilityState === "visible",
+        atCap,
+      });
 
       if (plan.kind === "wait") {
         timer = setTimeout(step, plan.ms);
@@ -74,7 +97,11 @@ export function usePageLink(
           }
 
           if (result.kind === "ok") {
-            setRenewed({ linkId, deadline: Date.now() + result.value * 1_000 });
+            setRenewed({
+              linkId,
+              deadline: Date.now() + result.value * 1_000,
+              atCap: grantHitCap(result.value),
+            });
           } else if (result.kind === "rejected") {
             setAttempt((count) => count + 1);
           } else {
@@ -92,7 +119,7 @@ export function usePageLink(
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", step);
     };
-  }, [api, keepAlive, linkId, deadline]);
+  }, [api, keepAlive, linkId, deadline, atCap]);
 
   return { state, remint: () => setAttempt((count) => count + 1) };
 }
