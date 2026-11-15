@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/* a page link dies this long after mint or renew */
+/* links end this long after mint or renew */
 pub const PAGE_LINK_LIFE_SECS: u64 = 600;
 pub const PAGE_MAX_BYTES: u64 = 5 * 1024 * 1024;
 

@@ -131,7 +131,7 @@ async fn serve(
     Ok(response)
 }
 
-/* no bearer, cookie or CORS: the id is the credential */
+/* no bearer or cookies: the id authorizes */
 async fn get_page(
     State(state): State<PageServe>,
     id: Result<Path<String>, PathRejection>,

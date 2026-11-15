@@ -21,7 +21,7 @@ pub const FORWARDED: &[&str] = &[
     "events",
 ];
 pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
-/* shells, previews and page links stay off the hub */
+/* shells, previews and pages stay off the hub */
 pub const SHELL_SEGMENTS: &[&str] = &["terminals", "preview", "pages"];
 
 /* hub drives move steps; browsers cannot reach */
