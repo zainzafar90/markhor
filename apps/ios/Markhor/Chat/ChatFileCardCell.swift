@@ -20,9 +20,7 @@ final class ChatFileCardCell: UICollectionViewCell {
         column.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         for file in files {
-            let item: UIView = file.kind == .image
-                ? ChatFileTileView(file: file, actions: actions)
-                : ChatFileLineView(file: file, actions: actions)
+            let item = view(for: file, actions: actions)
 
             column.addArrangedSubview(item)
 
@@ -40,5 +38,15 @@ final class ChatFileCardCell: UICollectionViewCell {
             label.textColor = .r4(\.muted)
             column.addArrangedSubview(label)
         }
+    }
+
+    private func view(for file: FileCardFile, actions: ChatRowActions) -> UIView {
+        if fileCardIsPage(file: file) {
+            return ChatPageCardView(file: file, actions: actions)
+        }
+
+        return file.kind == .image
+            ? ChatFileTileView(file: file, actions: actions)
+            : ChatFileLineView(file: file, actions: actions)
     }
 }

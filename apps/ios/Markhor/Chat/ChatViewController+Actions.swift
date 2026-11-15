@@ -21,7 +21,9 @@ extension ChatViewController {
             openTasks: { [weak self] in self?.showTasks() },
             projectThumbnail: { [weak self] in await self?.viewModel.projectThumbnail($0) },
             openProjectImage: { [weak self] in self?.openProjectImage($0, name: $1) },
-            openProjectFile: { [weak self] in self?.showFiles(opening: $0) }
+            openProjectFile: { [weak self] in self?.showFiles(opening: $0) },
+            openPage: { [weak self] in self?.playPage(path: $0) },
+            pageKey: { [weak self] in PageCardMemory.key(chat: self?.viewModel.conversationId ?? "", path: $0) }
         )
     }
 

@@ -173,3 +173,39 @@ fn a_long_first_line_is_cut_at_sixty_characters() {
     assert_eq!(from.chars().count(), 60);
     assert!(from.ends_with('…'));
 }
+
+#[test]
+fn pages_sort_first_and_carry_the_flag() {
+    let rows = vec![
+        card("c1", None, &[("out/demo.html", FileCardKind::File, 900)]),
+        card("c2", None, &[("shot.png", FileCardKind::Image, 1)]),
+        card("c3", None, &[("notes.md", FileCardKind::File, 2)]),
+        card("c4", None, &[("old.htm", FileCardKind::File, 3)]),
+    ];
+    let found = artifact_entries(rows);
+    let order: Vec<(&str, bool)> = found
+        .iter()
+        .map(|entry| (entry.path.as_str(), entry.page))
+        .collect();
+
+    assert_eq!(
+        order,
+        [
+            ("old.htm", true),
+            ("out/demo.html", true),
+            ("notes.md", false),
+            ("shot.png", false),
+        ]
+    );
+}
+
+#[test]
+fn a_too_large_html_file_is_not_a_page() {
+    let rows = vec![card(
+        "c",
+        None,
+        &[("big.html", FileCardKind::File, 5 * 1024 * 1024 + 1)],
+    )];
+
+    assert!(!artifact_entries(rows)[0].page);
+}

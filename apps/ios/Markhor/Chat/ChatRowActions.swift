@@ -18,4 +18,6 @@ struct ChatRowActions {
     var projectThumbnail: (String) async -> UIImage?
     var openProjectImage: (String, String) -> Void
     var openProjectFile: (String) -> Void
+    var openPage: (String) -> Void
+    var pageKey: (String) -> String
 }

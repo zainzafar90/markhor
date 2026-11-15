@@ -18,7 +18,9 @@ extension ChatViewController {
     }
 
     private func openArtifact(_ entry: ArtifactEntry) {
-        if entry.kind == .image {
+        if entry.page {
+            playPage(path: entry.path)
+        } else if entry.kind == .image {
             openProjectImage(entry.path, name: entry.name)
         } else {
             showFiles(opening: entry.path)

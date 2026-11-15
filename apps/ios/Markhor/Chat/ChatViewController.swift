@@ -9,6 +9,7 @@ final class ChatViewController: UIViewController {
     var composer: ComposerBar!
     let picker = ComposerAttachmentPicker()
     let artifacts = ChatArtifactsModel()
+    weak var pagePlayer: PageViewController?
     private var bench: ChatScrollBenchmark?
     private var wasUpdating = false
     weak var stopAlert: UIAlertController?
@@ -143,6 +144,7 @@ final class ChatViewController: UIViewController {
         viewModel.onRows = { [weak self] in
             self?.transcript.apply($0)
             self?.refreshArtifacts()
+            self?.refreshPage()
             self?.refreshComposer()
         }
         viewModel.onHeader = { [weak self] in

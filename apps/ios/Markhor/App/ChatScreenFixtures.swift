@@ -29,6 +29,7 @@ enum ChatScreenFixtures {
         case "chat-gallery-one": await gallery(chat, path: "shots/settings.png", name: "settings.png")
         case "chat-artifacts": await artifacts(chat, large: false)
         case "chat-artifacts-large": await artifacts(chat, large: true)
+        case "chat-page-play": chat.playPage(path: "pages/pulse.html")
         case "chat-focus": chat.composer.field.becomeFirstResponder()
         case "chat-menu": openMenu(chat)
         case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")

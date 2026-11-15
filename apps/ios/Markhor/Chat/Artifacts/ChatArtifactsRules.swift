@@ -23,7 +23,7 @@ enum ChatArtifactsRules {
 
     /* name, kind, caption, then whether it is gone */
     static func rowLabel(_ entry: ArtifactEntry, gone: Bool) -> String {
-        var parts = [entry.name, entry.kind == .image ? "image" : "file"]
+        var parts = [entry.name, kindWord(entry)]
 
         if let caption = entry.caption {
             parts.append(caption)
@@ -34,6 +34,14 @@ enum ChatArtifactsRules {
         }
 
         return parts.joined(separator: ", ")
+    }
+
+    static func kindWord(_ entry: ArtifactEntry) -> String {
+        if entry.page {
+            return "page"
+        }
+
+        return entry.kind == .image ? "image" : "file"
     }
 
     static func jumpHint(_ entry: ArtifactEntry) -> String? {
