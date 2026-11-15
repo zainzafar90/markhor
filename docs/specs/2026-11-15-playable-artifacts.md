@@ -44,6 +44,11 @@ A played page is untrusted code written by an agent. It must not be able to read
   `Content-Security-Policy: sandbox allow-scripts allow-forms allow-pointer-lock allow-modals`, so the browser
   gives it an opaque origin even if the URL is opened directly. It is framed with a matching `sandbox` attribute
   and never with `allow-same-origin`, `allow-top-navigation` or `allow-popups`.
+- **A trusted wrapper.** `/page/{id}` is a tiny server-written document with no agent bytes and no script. It
+  holds one full-size `<iframe sandbox=... src="/page/{id}/content">`, and its policy says `frame-src 'self'`.
+  The agent's HTML is served only from `/page/{id}/content`. Because the wrapper's `frame-src` governs every
+  navigation of its child, the page cannot navigate itself to another origin (`location.replace`, a clicked link,
+  a meta refresh): that was the gap a single document left open.
 - **No way back to Markhor.** The link works only for that one file and only for `GET`. No cookie, token or header
   of the user's session is accepted or needed on that route, and the route sets
   `Cross-Origin-Resource-Policy: same-site` only where the frame needs it. The page cannot call Markhor's API: it
@@ -55,13 +60,18 @@ A played page is untrusted code written by an agent. It must not be able to read
   hosts; `connect-src 'none'`; `form-action 'none'`; `base-uri 'none'`. Nothing else. A page that needs another
   host shows the browser's blocked-resource behaviour; the panel says "Some content was blocked" when the frame
   reports a violation, if that is cheap to detect.
-- **Framing.** The route allows framing only by Markhor's own shell (`frame-ancestors` set to the server's own
-  origin and the desktop app's origin). The shell's own `frame-ancestors 'none'` stays.
+- **Framing.** The wrapper allows framing only by Markhor's own shell (`frame-ancestors` set to the server's own
+  origin and the configured dev and peer origins). The content cannot carry `frame-ancestors`: its parent is the
+  opaque-origin wrapper, and Chromium and WebKit refuse an opaque ancestor against every source, `*` included.
+  It is refused instead when the browser says it is not a frame load. The shell's own `frame-ancestors 'none'`
+  stays.
 - **Other files.** A page cannot load sibling files from the project (`./app.js`, `./logo.png`): the link is for
   one file. This is the main limit of step one and the reason the agent is told to write one self-contained file.
 - **Phone.** The page loads in a web view with a non-persistent data store, JavaScript on, no script bridge, no
-  file access, and navigation limited to the link itself. A tapped link to another site opens in the system
-  browser after the user confirms. The same response header applies.
+  file access, and navigation limited to the link itself in the main frame and to its one content frame below
+  it. A tapped link to another site opens in the system browser after the user confirms. The same response
+  headers apply. Below iOS 18.4 pages do not play (the file picker cannot be refused there): the card says
+  "Playing pages needs iOS 18.4" and Play is off.
 - **Lifetime.** A link lasts 10 minutes and is extended while the panel is open (one renewal call a few minutes
   before it ends, only while visible). Links are kept in memory, capped per chat and in total, and die with the
   server.
@@ -98,9 +108,11 @@ A played page is untrusted code written by an agent. It must not be able to read
   call. Reply: `{"link_id", "url": "/page/<link_id>", "title", "size", "expires_in_secs"}`. Refusals use the
   existing error shape: not found, unsupported (not a page), too large, rate limited.
 - `POST /v1/pages/{link_id}/renew`, authenticated. Reply: `{"expires_in_secs"}`. Unknown or expired: not found.
-- `GET /page/{link_id}`: no authentication; the page with the play headers above.
-- `GET /page/{link_id}?still=1`: the same file with `sandbox` carrying no `allow-scripts` and `script-src 'none'`,
-  for the web card's still preview.
+- `GET /page/{link_id}`: no authentication; the wrapper document, which frames `/page/{link_id}/content`.
+- `GET /page/{link_id}/content`: the page with the play headers above, refused (400) when the browser says it is
+  not loading a frame (`Sec-Fetch-Dest` other than `iframe`).
+- `?still=1` on either: the same file with `sandbox` carrying no `allow-scripts` and `script-src 'none'`, for the
+  web card's still preview; the wrapper carries the mode through to its child.
 - Fixtures for the two JSON bodies live with the other contract fixtures and are checked in Rust and on the web.
 
 ## Server as built (15 November 2026)
@@ -126,34 +138,30 @@ characters; otherwise the file name.
 from mint or renew; reads never extend it; renewals stop 12 hours after mint, as media links do. Caps: 8 per chat
 (a ninth drops that chat's soonest-to-expire link) and 64 in all (then the soonest of any chat goes). `GET` reads
 spend a 120-a-minute bucket; unknown ids spend their own 30-a-minute bucket, so guessing cannot starve playback.
-Mint and renew spend the API's mutation bucket.
+Mint spends the API's mutation bucket; renew spends a per-device bucket of its own, so an open page can never
+starve sends or approval decisions.
 
-**Route.** `/page/{id}` is mounted beside `/v1`, outside the CORS layer and the web shell's headers; it reads no
-`Authorization` header or cookie and sets none. `GET` and `HEAD` only (others 405). Refusals carry no body:
-404 unknown, expired or no longer a page; 400 any query but `still=1`; 429 with `Retry-After`; 503 a read failure.
+**Route.** `/page/{id}` (the wrapper) and `/page/{id}/content` (the agent's bytes) are mounted beside `/v1`,
+outside the CORS layer and the web shell's headers; they read no `Authorization` header or cookie and set none.
+`GET` and `HEAD` only (others 405). Refusals carry no body: 404 unknown, expired or no longer a page; 400 any query
+but `still=1`, or a content request whose `Sec-Fetch-Dest` is present and not `iframe` (a top-level visit, an
+`<object>` or `<embed>`); 429 with `Retry-After`; 503 a read failure. The wrapper checks only that the link is
+live and spends the read bucket; the content re-reads and re-checks the file as below. No log line carries a link
+id: request paths are logged as `/pages/{id}/...` and `/page/{id}...`.
 
-**Headers** (captured with curl from the fake-harness binary run with `--dev-origin http://localhost:5173`):
+**The wrapper** (339 bytes, play mode) is `<!doctype html>`, one `<style>` rule (matched by its hash) and
+`<iframe src="/page/{id}/content" sandbox="allow-scripts allow-forms allow-pointer-lock allow-modals"
+referrerpolicy="no-referrer" allow="">`; still mode frames `/page/{id}/content?still=1` with `sandbox=""`.
+Sandbox flags only ever narrow down the chain (client frame, wrapper policy, wrapper's iframe, content policy),
+so the content keeps an opaque origin in every mode.
 
-```
-HTTP/1.1 200 OK
-x-content-type-options: nosniff
-cache-control: no-store
-referrer-policy: no-referrer
-content-security-policy: sandbox allow-scripts allow-forms allow-pointer-lock allow-modals; default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.gstatic.com; img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self' http://localhost:5173
-content-type: text/html; charset=utf-8
-cross-origin-opener-policy: same-origin
-cross-origin-resource-policy: same-site
-permissions-policy: accelerometer=(), autoplay=(), bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-create=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), storage-access=(), usb=(), web-share=(), xr-spatial-tracking=()
-content-length: 247
-```
+**Headers.** The exact headers of the wrapper and the content in both modes, captured from a real response, are
+in [the sandbox as built](2026-11-15-playable-artifacts-sandbox.md). `'unsafe-eval'` is left out: React with
+Babel standalone, Chart.js, D3, Three.js, jQuery and the Tailwind script do not need it as far as we know;
+Alpine.js and Vue's in-browser template compiler do, so pages built on those will not run.
 
-`?still=1` differs only in the policy's start: `sandbox; default-src 'none'; script-src 'none'; ...` (no sandbox
-tokens at all, so no forms or modals either). `'unsafe-eval'` is left out: React with Babel standalone, Chart.js,
-D3, Three.js, jQuery and the Tailwind script do not need it as far as we know; Alpine.js and Vue's in-browser
-template compiler do, so pages built on those will not run.
-
-**Framing.** `frame-ancestors 'self'` plus every `--dev-origin` and `--peer-origin` (the list the CORS layer
-already validates; an origin with any character outside letters, digits and `:/.-[]` is dropped). `'self'` is
+**Framing.** The wrapper's `frame-ancestors 'self'` plus every `--dev-origin` and `--peer-origin` (the list the
+CORS layer already validates; an origin with any character outside letters, digits and `:/.-[]` is dropped). `'self'` is
 the origin the browser used for this response, so loopback HTTP and Tailscale HTTPS both work without reading
 `Host`. The desktop shell and the Tauri phone shell load the chat from the server's own origin, so `'self'` covers
 them; `tauri://localhost` only shows the server picker and is not listed. Checked in Chromium: framed from the
@@ -170,26 +178,10 @@ also ends when the chat's folder changes; `Cross-Origin-Resource-Policy: same-si
 not affect framing); renew is allowed to any signed-in, unrevoked device, because Markhor has no per-chat access
 list; style hosts add only `fonts.googleapis.com`, font hosts only `fonts.gstatic.com`, images the five CDNs.
 
-## Threat notes (what a page can still do)
+## Threat notes and review
 
-- **Burn CPU and memory** in its frame (loops, huge canvases). Clients: one page per chat, Close always works, and
-  the still preview has no scripts.
-- **Show a convincing fake login or "Markhor needs your token" form.** Clients: a fixed "Agent-built page" label
-  in the panel chrome outside the frame, and never ask for a secret inside the panel area.
-- **Load any script, style or image from the five CDNs**, including other people's packages, which may track the
-  viewer by IP. Nothing stops a page from pulling a malicious npm package by name.
-- **Leak what the user types into the page**: `connect-src`, `form-action` and navigation are closed, but an image
-  or font request to a CDN can carry data in its path (unpkg and jsDelivr serve arbitrary package paths, and their
-  logs see the request). Treat anything typed into a page as visible to the CDNs.
-- **Message the parent** with `postMessage`. Clients: ignore messages from the frame, or check `event.source` and
-  treat the data as untrusted.
-- **See the parent's URL path** in `document.referrer` (never the `#token=` fragment, which browsers strip).
-  Clients: set `referrerpolicy="no-referrer"` on the frame so the chat path is hidden too.
-- **Use `alert`/`confirm`** (`allow-modals`) to nag. Clients: acceptable; Close still works.
-- **Read anything in its own file**: the agent wrote it, so secrets the agent pasted in are visible to the page.
-- **Anyone holding the link** can load the page for up to 10 minutes (renewals up to 12 hours) without signing in.
-  The link is a credential: clients keep it out of logs, history and shared URLs.
-- **A title is agent text.** Clients render it as text, never as HTML.
+What a page can still do per engine, and the six review findings with their fixes, are in
+[the sandbox as built](2026-11-15-playable-artifacts-sandbox.md).
 
 ## Live check, 15 November 2026
 
