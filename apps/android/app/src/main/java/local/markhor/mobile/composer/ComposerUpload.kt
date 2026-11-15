@@ -26,7 +26,7 @@ class UploadTarget(
     val stage: (Staged) -> Unit,
     val finish: (Long, Result<String>) -> Unit,
     val upload: Upload,
-    /* set when uploads outlive the form */
+    /* set when uploads outlive the picker row */
     val scope: CoroutineScope? = null,
     /* runs at pick time; freezes what the upload needs */
     val bind: (() -> Upload)? = null,
@@ -35,7 +35,7 @@ class UploadTarget(
 
 fun uploadScope(target: UploadTarget, local: CoroutineScope): CoroutineScope = target.scope ?: local
 
-fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload, preview = model::preview)
+fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload, scope = model.appScope, preview = model::preview)
 
 /* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: CoroutineScope) {

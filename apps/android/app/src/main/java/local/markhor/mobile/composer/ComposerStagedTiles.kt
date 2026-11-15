@@ -40,7 +40,7 @@ fun stagedLabel(item: Staged): String = when {
 /* every tile is one size so a finished upload moves nothing */
 @Composable
 fun StagedTiles(items: List<Staged>, remove: (Staged) -> Unit) {
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { StagedTile(it, remove) }
     }
 }

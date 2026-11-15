@@ -29,7 +29,7 @@ fun stagedAgain(files: List<AttachmentView>, nextId: () -> Long): List<Staged> =
 class ComposerModel(
     private var chat: ChatModel,
     private var actions: ChatActions,
-    private val appScope: CoroutineScope,
+    val appScope: CoroutineScope,
     private val context: Context,
 ) {
     var value by mutableStateOf(TextFieldValue(runCatching { chat.handle.draft() }.getOrDefault("")))
