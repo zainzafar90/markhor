@@ -29,7 +29,7 @@ extension ChatViewController {
 
     func showTasks() {
         let current = viewModel.header
-        let model = ChatBackgroundTasksModel(tasks: current.backgroundTasks, total: Int(current.backgroundTotal))
+        let model = ChatBackgroundTasksModel(tasks: current.backgroundTasks, total: Int(current.backgroundTotal), wakeup: current.wakeupAt)
         let sheet = ChatBackgroundTasksSheet(model: model, close: { [weak self] in self?.dismissTop() })
 
         tasksModel = model
@@ -55,7 +55,9 @@ extension ChatViewController {
                 return try await core.suggestions($0)
             },
             editQueued: { [weak self] in self?.editQueued($0) },
-            reply: { [weak self] in self?.viewModel.sendClosingReply($0, index: $1) }
+            reply: { [weak self] in self?.viewModel.sendClosingReply($0, index: $1) },
+            compactFirst: { [weak self] in self?.viewModel.compactFirst() },
+            dismissCacheNotice: { [weak self] in self?.viewModel.dismissCacheNotice() }
         )
     }
 

@@ -29,6 +29,7 @@ enum ScreenFixtures {
         switch name {
         case "away", "catch-up": awayFixture(name, root)
         case "notify": notifyFixture(root)
+        case "inbox-scrolled": await scrollInbox(root)
         case "pair": root.showPair(locked: false)
         case "usage": root.showUsage()
         case "settings": root.showSettings()
@@ -155,5 +156,16 @@ enum ScreenFixtures {
         let viewModel = ApprovalViewModel(model: root.model, serverId: root.model.firstServerId, conversationId: "fixture", preset: detail)
 
         root.show(ApprovalSheet(viewModel: viewModel, model: root.model, close: { [weak root] in root?.dismissSheet() }))
+    }
+
+    /* lets rows slide under the floating header */
+    private static func scrollInbox(_ root: RootViewController) async {
+        try? await Task.sleep(nanoseconds: 600_000_000)
+
+        guard let list = root.deck?.collectionView else {
+            return
+        }
+
+        list.setContentOffset(CGPoint(x: 0, y: list.contentOffset.y + 90), animated: false)
     }
 }

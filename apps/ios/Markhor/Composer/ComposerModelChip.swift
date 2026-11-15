@@ -2,25 +2,34 @@ import UIKit
 
 /* model name in text, effort muted */
 final class ComposerModelChip: UIControl {
-    private let label = UILabel()
+    let nameLabel = UILabel()
+    let effortLabel = UILabel()
     private var parts = ComposerPillParts(name: "", effort: nil)
 
     init() {
         super.init(frame: .zero)
-        label.lineBreakMode = .byTruncatingTail
-        label.adjustsFontForContentSizeCategory = true
-        label.maximumContentSizeCategory = .extraExtraExtraLarge
-        label.isUserInteractionEnabled = false
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        addSubview(label)
+        for label in [nameLabel, effortLabel] {
+            label.adjustsFontForContentSizeCategory = true
+            label.maximumContentSizeCategory = .extraExtraExtraLarge
+        }
+
+        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        effortLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        effortLabel.setContentHuggingPriority(.required, for: .horizontal)
+
+        let row = UIStackView(arrangedSubviews: [nameLabel, effortLabel])
+        row.spacing = 4
+        row.isUserInteractionEnabled = false
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
         layer.cornerRadius = GlassMetrics.composerButton / 2
         layer.cornerCurve = .continuous
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            row.centerYAnchor.constraint(equalTo: centerYAnchor),
             heightAnchor.constraint(equalToConstant: GlassMetrics.composerButton),
         ])
         accessibilityTraits = .button
@@ -50,12 +59,13 @@ final class ComposerModelChip: UIControl {
         backgroundColor = ComposerPill.fill
 
         let font = R4Font.ui(15, .medium, style: .subheadline)
-        let text = NSMutableAttributedString(string: parts.name, attributes: [.font: font, .foregroundColor: UIColor.r4(\.text)])
 
-        if let effort = parts.effort {
-            text.append(NSAttributedString(string: " \(effort)", attributes: [.font: font, .foregroundColor: UIColor.r4(\.muted)]))
-        }
-
-        label.attributedText = text
+        nameLabel.font = font
+        nameLabel.textColor = UIColor.r4(\.text)
+        nameLabel.text = parts.name
+        effortLabel.font = font
+        effortLabel.textColor = UIColor.r4(\.muted)
+        effortLabel.text = parts.effort
+        effortLabel.isHidden = parts.effort == nil
     }
 }

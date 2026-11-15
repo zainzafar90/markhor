@@ -8,7 +8,14 @@ enum ComposerLabels {
     }
 
     static func pill(model: String, effort: String) -> ComposerPillParts {
-        ComposerPillParts(name: model, effort: isPlaceholder(effort) ? nil : effort.trimmingCharacters(in: .whitespaces).capitalized)
+        ComposerPillParts(name: model, effort: isPlaceholder(effort) ? nil : effortWord(effort))
+    }
+
+    /* web effortName: xhigh reads Extra High */
+    static func effortWord(_ effort: String) -> String {
+        let text = effort.trimmingCharacters(in: .whitespaces)
+
+        return text.lowercased() == "xhigh" ? "Extra High" : text.capitalized
     }
 
     static func modelTitle(model: String, effort: String) -> String {

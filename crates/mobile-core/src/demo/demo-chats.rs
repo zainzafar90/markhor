@@ -21,6 +21,10 @@ struct Spec {
     ask: Option<PendingAsk>,
     snoozed: bool,
     tasks: Vec<(&'static str, BackgroundTaskKind)>,
+    /* minutes until its wake-up */
+    wakeup: Option<i64>,
+    /* effort, then minutes since last run */
+    big_context: Option<(&'static str, i64)>,
 }
 
 impl Spec {
@@ -43,6 +47,8 @@ impl Spec {
             ask: None,
             snoozed: false,
             tasks: Vec::new(),
+            wakeup: None,
+            big_context: None,
         }
     }
 }
@@ -71,7 +77,6 @@ fn chat(
     });
     chat.last_run_outcome = spec.outcome;
     chat.pending_ask = spec.ask;
-    chat.background_task_count = u32::try_from(spec.tasks.len()).unwrap_or(u32::MAX);
     chat.background_tasks = spec
         .tasks
         .into_iter()
@@ -82,6 +87,23 @@ fn chat(
             description: description.to_owned(),
         })
         .collect();
+
+    if let Some(minutes) = spec.wakeup {
+        chat.background_tasks.push(BackgroundTask {
+            id: "scheduled-wakeup".to_owned(),
+            kind: BackgroundTaskKind::Agent,
+            description: "Scheduled wake-up".to_owned(),
+        });
+        chat.wakeup_at = u64::try_from(now + minutes * 60_000).ok();
+    }
+
+    if let Some((effort, ago)) = spec.big_context {
+        effort.clone_into(&mut chat.effort);
+        chat.last_model_at = Some(at(now, ago)?);
+        chat.context_tokens = Some(120_000);
+    }
+
+    chat.background_task_count = u32::try_from(chat.background_tasks.len()).unwrap_or(u32::MAX);
 
     Ok(chat)
 }
@@ -146,6 +168,8 @@ fn specs() -> Result<Vec<Spec>, CoreError> {
     );
     chats[5].unread = true;
     chats[5].outcome = outcome(RunEndStatus::Completed, None);
+    chats[5].wakeup = Some(12);
+    chats[5].big_context = Some(("high", 120));
     chats[6].snoozed = true;
     chats[5].tasks = vec![
         ("pnpm dev --host", BackgroundTaskKind::Command),

@@ -21,7 +21,7 @@ extension ComposerBar {
         inner.spacing = 4
         inner.pin(to: surface.content, top: 8, bottom: 8, side: 8)
 
-        let column = UIStackView(arrangedSubviews: [noticeLabel, setAside, queue, closing, artifacts, surface])
+        let column = UIStackView(arrangedSubviews: [noticeLabel, setAside, queue, closing, cacheNotice, artifacts, surface])
 
         column.axis = .vertical
         column.spacing = 8

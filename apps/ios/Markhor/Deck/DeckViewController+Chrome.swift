@@ -19,7 +19,7 @@ extension DeckViewController {
             scrim.topAnchor.constraint(equalTo: view.topAnchor),
             scrim.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrim.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrim.bottomAnchor.constraint(equalTo: guide.topAnchor),
+            scrim.bottomAnchor.constraint(equalTo: topBar.bottomAnchor, constant: GlassScrim.tail),
             topBar.topAnchor.constraint(equalTo: guide.topAnchor),
             topBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             topBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),

@@ -4,10 +4,12 @@ import SwiftUI
 final class ChatBackgroundTasksModel: ObservableObject {
     @Published var tasks: [TaskLine]
     @Published var total: Int
+    @Published var wakeup: UInt64?
 
-    init(tasks: [TaskLine], total: Int) {
+    init(tasks: [TaskLine], total: Int, wakeup: UInt64?) {
         self.tasks = tasks
         self.total = total
+        self.wakeup = wakeup
     }
 }
 
@@ -73,9 +75,7 @@ struct ChatBackgroundTasksSheet: View {
                     .foregroundStyle(Color.r4(\.text))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Text(ChatBackgroundRules.kindWord(task.kind))
-                    .font(.r4(13))
-                    .foregroundStyle(Color.r4(\.muted))
+                kindLine(task)
             }
             Spacer(minLength: 0)
         }
@@ -84,5 +84,23 @@ struct ChatBackgroundTasksSheet: View {
             Rectangle().fill(Color.r4(\.line)).frame(height: 1)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /* the clock runs only while the row is on screen */
+    @ViewBuilder
+    private func kindLine(_ task: TaskLine) -> some View {
+        if task.id == ChatBackgroundRules.wakeupTaskId, let due = model.wakeup {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                kindText(wakesInLabel(dueMs: due, nowMs: ChatBackgroundRules.nowMs(context.date)))
+            }
+        } else {
+            kindText(ChatBackgroundRules.kindWord(task.kind))
+        }
+    }
+
+    private func kindText(_ text: String) -> some View {
+        Text(text)
+            .font(.r4(13))
+            .foregroundStyle(Color.r4(\.muted))
     }
 }

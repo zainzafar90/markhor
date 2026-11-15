@@ -1,10 +1,21 @@
 import UIKit
 
-/* keeps the status bar legible over scrolled content */
-final class GlassScrim: UIVisualEffectView {
-    init() {
-        super.init(effect: UIBlurEffect(style: .systemThinMaterial))
+/* fades content to ground behind the floating header */
+final class GlassScrim: UIView {
+    enum Edge {
+        case top
+        case bottom
+    }
+
+    static let tail: CGFloat = 24
+
+    private let gradient = CAGradientLayer()
+
+    init(edge: Edge = .top) {
+        super.init(frame: .zero)
         isUserInteractionEnabled = false
+        transform = edge == .bottom ? CGAffineTransform(scaleX: 1, y: -1) : .identity
+        layer.addSublayer(gradient)
         restyle()
         NotificationCenter.default.addObserver(
             self, selector: #selector(restyle), name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
@@ -18,11 +29,27 @@ final class GlassScrim: UIVisualEffectView {
         fatalError("init(coder:) is not used")
     }
 
-    @objc private func restyle() {
-        let blurred = GlassMetrics.usesBlur(reduceTransparency: GlassMetrics.reducesTransparency)
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradient.frame = bounds
+        restyle()
+    }
 
-        effect = blurred ? UIBlurEffect(style: .systemThinMaterial) : nil
-        backgroundColor = blurred ? nil : .r4(\.ground)
-        contentView.backgroundColor = UIColor.r4(\.ground).withAlphaComponent(blurred ? 0.72 : 0)
+    /* opaque to the pieces' bottom, clear one tail below */
+    static func stops(height: CGFloat, solid: Bool) -> [NSNumber] {
+        guard height > tail else {
+            return [0, 0, 1, 1]
+        }
+
+        let edge = (height - tail) / height
+
+        return solid ? [0, NSNumber(value: edge), NSNumber(value: edge + 0.001), 1] : [0, NSNumber(value: edge), 1, 1]
+    }
+
+    @objc private func restyle() {
+        let ground = UIColor.r4(\.ground).resolvedColor(with: traitCollection)
+
+        gradient.colors = [ground.cgColor, ground.cgColor, ground.withAlphaComponent(0).cgColor, ground.withAlphaComponent(0).cgColor]
+        gradient.locations = GlassScrim.stops(height: bounds.height, solid: GlassMetrics.reducesTransparency)
     }
 }

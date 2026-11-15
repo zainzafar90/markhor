@@ -16,4 +16,6 @@ struct ComposerActions {
     var suggest: (ComposerTrigger) async throws -> Suggestions
     var editQueued: (QueuedMessage) -> Void
     var reply: (String, Int) -> Void
+    var compactFirst: () -> Void
+    var dismissCacheNotice: () -> Void
 }

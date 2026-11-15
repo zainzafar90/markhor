@@ -28,6 +28,14 @@ pub struct ChatHeader {
     /* at most 20; the line counts background_total */
     pub background_tasks: Vec<TaskLine>,
     pub background_total: u32,
+    /* total less the wake-up, which only waits */
+    pub background_running: u32,
+    /* epoch ms; none: nothing pending */
+    pub wakeup_at: Option<u64>,
+    /* the last run's end; none: never ran */
+    pub last_model_at: Option<String>,
+    /* context size then; none: unknown */
+    pub context_tokens: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]

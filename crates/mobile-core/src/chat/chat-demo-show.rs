@@ -118,6 +118,8 @@ pub fn show_summary(session: &Session, tasks: bool) -> Option<ConversationSummar
     summary.status = ConversationStatus::Idle;
     summary.pending_ask = None;
     summary.last_run_outcome = None;
+    summary.last_model_at = Some("2026-11-14T00:00:00Z".to_owned());
+    summary.context_tokens = Some(120_000);
     summary.background_task_count = u32::from(tasks);
     summary.background_tasks = tasks
         .then(|| BackgroundTask {

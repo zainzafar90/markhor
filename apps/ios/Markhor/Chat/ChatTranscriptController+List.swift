@@ -74,7 +74,7 @@ extension ChatTranscriptController {
 
                 cell.configure(
                     line: { model.waitClock.line(reduceMotion: UIAccessibility.isReduceMotionEnabled) },
-                    count: Int(model.header.backgroundTotal), open: vm.actions.openTasks
+                    running: Int(model.header.backgroundRunning), wakeup: model.header.wakeupAt, open: vm.actions.openTasks
                 )
             }
         }

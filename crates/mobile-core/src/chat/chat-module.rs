@@ -1,5 +1,7 @@
 #[path = "chat-blocks.rs"]
 pub mod chat_blocks;
+#[path = "chat-cache-notice.rs"]
+pub mod chat_cache_notice;
 #[path = "chat-command-label.rs"]
 pub mod chat_command_label;
 #[path = "chat-command-label-prefix.rs"]
@@ -191,6 +193,8 @@ pub mod chat_live_tool;
 mod chat_load_retry_tests;
 #[path = "chat-mention-chips.rs"]
 pub mod chat_mention_chips;
+#[path = "chat-model-name.rs"]
+pub mod chat_model_name;
 #[path = "chat-notifier.rs"]
 pub mod chat_notifier;
 #[path = "chat-notifier-lane.rs"]

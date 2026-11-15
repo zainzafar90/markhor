@@ -16,6 +16,7 @@ use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::inbox::inbox_agent::agent_kind;
 use crate::inbox::inbox_background::{status_when_awake, tasks_of};
 use crate::inbox::inbox_card::status_of;
+use crate::inbox::inbox_wakeup::{running_of, wakeup_of};
 use crate::session::session_core::Session;
 
 pub struct ChatCtx {
@@ -154,6 +155,10 @@ impl ChatCtx {
             updating: true,
             background_tasks: Vec::new(),
             background_total: 0,
+            background_running: 0,
+            wakeup_at: None,
+            last_model_at: None,
+            context_tokens: None,
         })
     }
 
@@ -177,6 +182,10 @@ impl ChatCtx {
             stop_available: state.running && !state.stopping,
             has_older: state.has_older(),
             updating: self.session.lock().updating || (self.live() && !state.live.loaded),
+            background_running: running_of(&background_tasks, background_total),
+            wakeup_at: wakeup_of(&summary, live.as_ref()),
+            last_model_at: summary.last_model_at.clone(),
+            context_tokens: summary.context_tokens,
             background_tasks,
             background_total,
         })

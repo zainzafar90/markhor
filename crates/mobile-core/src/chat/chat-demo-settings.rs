@@ -1,6 +1,7 @@
 use markhor_contract::agent_controls::{PermissionMode, PlanMode};
 use markhor_contract::block::ConversationSummary;
 
+use crate::chat::chat_model_name::run_model_name;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_settings::{
     ChatSettingsView, ModelOption, ModelsView, PermissionKind, PermissionOption,
@@ -53,7 +54,7 @@ pub fn settings_of(
         acp_agent: summary.acp_agent.as_ref().map(ToString::to_string),
         model: summary.default_model.clone(),
         model_label: models.map_or_else(
-            || shown_id(agent_kind(summary.harness), &summary.default_model),
+            || shown_id(&summary.default_model),
             |known| label_of(known, &summary.default_model),
         ),
         effort: summary.effort.clone(),
@@ -97,9 +98,9 @@ const OPENCODE: [&str; 12] = [
 pub fn demo_models(agent: AgentKind) -> ModelsView {
     let models = match agent {
         AgentKind::Claude => vec![
-            model("claude-opus-5-5", "Claude Opus 5.5", true, &EFFORTS),
-            model("claude-sonnet-5-5", "Claude Sonnet 5.5", false, &EFFORTS),
-            model("claude-haiku-5-5", "Claude Haiku 5.5", false, &[]),
+            model("claude-opus-5-5", "Opus 5.5", true, &EFFORTS),
+            model("claude-sonnet-5-5", "Sonnet 5.5", false, &EFFORTS),
+            model("claude-haiku-5-5", "Haiku 5.5", false, &[]),
         ],
         AgentKind::Codex => vec![
             model("gpt-6-astra", "GPT-6-Astra", true, &EFFORTS),
@@ -121,24 +122,12 @@ pub fn demo_models(agent: AgentKind) -> ModelsView {
     }
 }
 
-fn agent_name(agent: AgentKind) -> &'static str {
-    match agent {
-        AgentKind::Claude => "Claude",
-        AgentKind::Codex => "Codex",
-        AgentKind::Opencode => "OpenCode",
-        AgentKind::Pi => "Pi",
-        AgentKind::Cursor => "Cursor",
-        AgentKind::Acp => "ACP agent",
-        AgentKind::Fake => "Fake agent",
-    }
-}
-
-/* the word "default" is never shown bare */
-pub fn shown_id(agent: AgentKind, id: &str) -> String {
+/* web rule: default stays "Default", ids read short */
+pub fn shown_id(id: &str) -> String {
     if id == "default" {
-        format!("{} default", agent_name(agent))
+        "Default".to_owned()
     } else {
-        id.to_owned()
+        run_model_name(id)
     }
 }
 
@@ -154,7 +143,7 @@ pub fn label_of(models: &ModelsView, id: &str) -> String {
 
     match found {
         Some(option) if option.label != "Agent default" => option.label.clone(),
-        _ => shown_id(models.agent, id),
+        _ => shown_id(id),
     }
 }
 

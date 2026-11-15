@@ -52,7 +52,7 @@ final class ChatHeaderView: UIView {
         ring.accessibilityLabel = "Status"
         ring.accessibilityValue = status.word
         ring.configure(
-            status: ChatBackgroundRules.markStatus(status, tasks: Int(header.backgroundTotal)),
+            status: ChatBackgroundRules.markStatus(status, tasks: Int(header.backgroundRunning)),
             steps: (0, 0), shelved: false
         )
 
