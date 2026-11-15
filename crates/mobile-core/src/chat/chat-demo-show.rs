@@ -7,6 +7,7 @@ use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::{Rows, Seed, assistant, user};
 use crate::ffi::ffi_records_chat::{RowBody, RunEndKind};
 use crate::ffi::ffi_records_show::{FileCardFile, FileCardKind};
+use crate::ffi::ffi_records_step::{StepImages, ToolLine, ToolStatus};
 use crate::pages::pages_demo::{DEMO_PAGE_PATH, DEMO_PAGE_SIZE};
 use crate::session::session_core::Session;
 
@@ -39,10 +40,41 @@ fn card(key: &str, files: Vec<FileCardFile>, caption: Option<&str>) -> (String, 
     )
 }
 
+fn edits() -> (String, RowBody) {
+    let paths = [
+        "/work/demo/src/theme.rs",
+        "/work/demo/docs/theme-notes.md",
+        "/work/demo/src/settings.rs",
+    ];
+    let tools = paths
+        .iter()
+        .map(|path| ToolLine {
+            key: format!("edit-{path}"),
+            name: "Edit".to_owned(),
+            summary: (*path).to_owned(),
+            status: ToolStatus::Done,
+            has_output: false,
+            images: StepImages::default(),
+            edits: vec![(*path).to_owned()],
+        })
+        .collect();
+
+    (
+        "show-edits".to_owned(),
+        RowBody::ToolGroup {
+            title: "Edited 3 files".to_owned(),
+            tools,
+            running: false,
+            images: StepImages::default(),
+        },
+    )
+}
+
 fn rows() -> Rows {
     vec![
         user(1, "Show me the new settings screen and the notes."),
         assistant(1, false),
+        edits(),
         card(
             "show-image",
             vec![file("shots/settings.png", 98_304, FileCardKind::Image)],

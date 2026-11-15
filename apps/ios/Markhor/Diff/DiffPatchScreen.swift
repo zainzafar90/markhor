@@ -25,6 +25,8 @@ struct DiffPatchScreen: View {
             } else if case .text(let lines) = file.patch {
                 DiffLinesView(lines: lines)
             }
+        } else if case .loading = model.phase {
+            ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
         } else {
             Text("This file is no longer changed.").font(.r4(14)).foregroundStyle(Color.r4(\.muted)).padding(16)
         }

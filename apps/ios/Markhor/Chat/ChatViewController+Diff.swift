@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 extension ChatViewController {
-    func showDiff() {
+    func showDiff(opening path: String? = nil) {
         let chat = viewModel.conversationId
         let serverId = viewModel.serverId
         let ticket = model.ticket(for: serverId)
@@ -32,7 +32,7 @@ extension ChatViewController {
                 await diffModel.load()
             }
         )
-        let sheet = DiffSheet(model: diffModel, git: git, branch: branch, close: { [weak self] in self?.dismissTop() })
+        let sheet = DiffSheet(model: diffModel, git: git, branch: branch, opening: path, close: { [weak self] in self?.dismissTop() })
 
         SheetPresenter.present(sheet, from: self, detents: [.large()])
     }

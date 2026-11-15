@@ -4,6 +4,8 @@ struct ChatArtifactActions {
     var thumbnail: (String) async -> UIImage?
     var open: (ArtifactEntry) -> Void
     var jump: (ArtifactEntry) -> Void
+    var openChanged: (ChangedEntry) -> Void
+    var jumpChanged: (ChangedEntry) -> Void
 }
 
 /* the thumbnail loads only while the row is on screen */
@@ -62,7 +64,7 @@ struct ChatArtifactRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Jump to message with \(entry.name)")
-            .accessibilityHint(ChatArtifactsRules.jumpHint(entry) ?? "")
+            .accessibilityHint(ChatArtifactsRules.jumpHint(from: entry.from) ?? "")
         }
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.r4(\.line)).frame(height: 1)
@@ -88,7 +90,11 @@ struct ChatArtifactRow: View {
             }
             Spacer(minLength: 8)
             if entry.page && !gone {
-                pageMark
+                ChatArtifactMark(text: "Page", accent: true)
+            }
+
+            if entry.edited && !gone {
+                ChatArtifactMark(text: "edited", accent: false)
             }
             Text(gone ? "not available" : ChatFileCardRules.sizeText(entry.size))
                 .font(.r4(13))
@@ -96,14 +102,5 @@ struct ChatArtifactRow: View {
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
-    }
-
-    private var pageMark: some View {
-        Text("Page")
-            .font(.r4(12, .semibold))
-            .foregroundStyle(Color.r4(\.accent))
-            .padding(.horizontal, 8)
-            .frame(height: 22)
-            .overlay(Capsule().stroke(Color.r4(\.line), lineWidth: 1))
     }
 }
