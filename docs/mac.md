@@ -144,7 +144,7 @@ downloads this OS's checksum file, checks its signature against the key baked in
 package, checks its SHA-256 and runs the packaged installer with no flags, so settings, data and pairings stay; the
 server restarts and open pages reload. The installer's errors go to `~/.markhor/update/install.log`. Builds from
 source never offer an update, and a build with no signing key shows new releases but never installs them. To test
-against a local fake release, set `MARKHOR_RELEASES_URL=http://127.0.0.1:<port>` (loopback only) in `markhor.env`;
+against a local fake release, set `MARKHOR_RELEASES_URL=http://127.0.0.1:<port>` (loopback only) in `markhor.env`, then rerun `deploy/macos/install.sh` (the launchd agent keeps its own copy of the settings; a restart alone does not read the file);
 it serves `/releases/latest` and `/releases/latest/download/<file>`, including the `.sha256.sig` files.
 
 ### Signed updates
