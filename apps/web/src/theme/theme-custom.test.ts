@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { DARK_THEME } from "./theme-builtins.ts";
-import { saveCustomTheme } from "./theme-custom.ts";
+import { readCustomTheme, saveCustomTheme } from "./theme-custom.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeSlug } from "./theme-vscode-fallback.ts";
 
@@ -15,7 +15,11 @@ function memory() {
   };
 }
 
-const imported = (label: string): Theme => ({ ...DARK_THEME, name: themeSlug(label), label });
+const imported = (label: string): Theme => ({
+  ...DARK_THEME,
+  name: themeSlug(label),
+  label,
+});
 
 function savedNames(labels: readonly string[]): string[] {
   const storage = memory();
@@ -57,4 +61,14 @@ test("the saved result names the id the theme was stored under", () => {
   );
 
   assert.equal(second.kind === "saved" ? second.theme.name : null, "custom-c-2");
+});
+
+test("a translucent bg is flattened so the edge fade stays opaque", () => {
+  const read = readCustomTheme({
+    ...imported("Glass"),
+    name: "custom-glass",
+    colors: { ...DARK_THEME.colors, bg: "#ffffff80" },
+  });
+
+  assert.equal(read?.colors.bg.length, 7);
 });
