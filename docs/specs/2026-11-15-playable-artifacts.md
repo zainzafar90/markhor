@@ -70,7 +70,8 @@ A played page is untrusted code written by an agent. It must not be able to read
 - **Phone.** The page loads in a web view with a non-persistent data store, JavaScript on, no script bridge, no
   file access, and navigation limited to the link itself in the main frame and to its one content frame below
   it. A tapped link to another site opens in the system browser after the user confirms. The same response
-  headers apply. Below iOS 18.4 pages do not play (the file picker cannot be refused there): the card says
+  headers apply, plus a content rule list (only the link, its ticketed content and the CDNs load) and a script
+  that removes WebRTC before the page runs; nothing loads until the rule list compiles. Below iOS 18.4 pages do not play (the file picker cannot be refused there): the card says
   "Playing pages needs iOS 18.4" and Play is off.
 - **Lifetime.** A link lasts 10 minutes and is extended while the panel is open (one renewal call a few minutes
   before it ends, only while visible). Links are kept in memory, capped per chat and in total, and die with the
@@ -109,8 +110,8 @@ A played page is untrusted code written by an agent. It must not be able to read
   existing error shape: not found, unsupported (not a page), too large, rate limited.
 - `POST /v1/pages/{link_id}/renew`, authenticated. Reply: `{"expires_in_secs"}`. Unknown or expired: not found.
 - `GET /page/{link_id}`: no authentication; the wrapper document, which frames `/page/{link_id}/content`.
-- `GET /page/{link_id}/content`: the page with the play headers above, refused (400) when the browser says it is
-  not loading a frame (`Sec-Fetch-Dest` other than `iframe`).
+- `GET /page/{link_id}/content?t=<ticket>`: the page with the play headers above, only with the one-use ticket a
+  wrapper response just minted, refused (400) when the browser says it is not loading a frame.
 - `?still=1` on either: the same file with `sandbox` carrying no `allow-scripts` and `script-src 'none'`, for the
   web card's still preview; the wrapper carries the mode through to its child.
 - Fixtures for the two JSON bodies live with the other contract fixtures and are checked in Rust and on the web.
@@ -144,14 +145,14 @@ starve sends or approval decisions.
 **Route.** `/page/{id}` (the wrapper) and `/page/{id}/content` (the agent's bytes) are mounted beside `/v1`,
 outside the CORS layer and the web shell's headers; they read no `Authorization` header or cookie and set none.
 `GET` and `HEAD` only (others 405). Refusals carry no body: 404 unknown, expired or no longer a page; 400 any query
-but `still=1`, or a content request whose `Sec-Fetch-Dest` is present and not `iframe` (a top-level visit, an
-`<object>` or `<embed>`); 429 with `Retry-After`; 503 a read failure. The wrapper checks only that the link is
+but `still=1` (and `t` on content), a content request with no ticket, or whose `Sec-Fetch-Dest` is present and not
+`iframe` (a top-level visit, an `<object>` or `<embed>`); 404 also a spent, foreign or expired ticket; 429 with `Retry-After`; 503 a read failure. The wrapper checks only that the link is
 live and spends the read bucket; the content re-reads and re-checks the file as below. No log line carries a link
 id: request paths are logged as `/pages/{id}/...` and `/page/{id}...`.
 
-**The wrapper** (339 bytes, play mode) is `<!doctype html>`, one `<style>` rule (matched by its hash) and
-`<iframe src="/page/{id}/content" sandbox="allow-scripts allow-forms allow-pointer-lock allow-modals"
-referrerpolicy="no-referrer" allow="">`; still mode frames `/page/{id}/content?still=1` with `sandbox=""`.
+**The wrapper** (374 bytes, play mode) is `<!doctype html>`, one `<style>` rule (matched by its hash) and
+`<iframe src="/page/{id}/content?t={ticket}" sandbox="allow-scripts allow-forms allow-pointer-lock allow-modals"
+referrerpolicy="no-referrer" allow="">`; still mode frames `/page/{id}/content?still=1&t={ticket}` with `sandbox=""`.
 Sandbox flags only ever narrow down the chain (client frame, wrapper policy, wrapper's iframe, content policy),
 so the content keeps an opaque origin in every mode.
 

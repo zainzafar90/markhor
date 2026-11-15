@@ -11,7 +11,7 @@ From the release fake-harness binary (`serve --harness fake`, no dev origin), wi
 ```
 200 OK
 cache-control: no-store
-content-length: 339
+content-length: 374
 content-security-policy: sandbox allow-scripts allow-forms allow-pointer-lock allow-modals; default-src 'none'; frame-src 'self'; style-src 'sha256-Apyktckb/ejvW5DD4ynkj/+N2CGpcPZ9BpOdXuy4prk='; base-uri 'none'; form-action 'none'; webrtc 'block'; frame-ancestors 'self'
 content-type: text/html; charset=utf-8
 cross-origin-opener-policy: same-origin
@@ -27,7 +27,7 @@ Wrapper, still:
 ```
 200 OK
 cache-control: no-store
-content-length: 290
+content-length: 329
 content-security-policy: sandbox; default-src 'none'; frame-src 'self'; style-src 'sha256-Apyktckb/ejvW5DD4ynkj/+N2CGpcPZ9BpOdXuy4prk='; base-uri 'none'; form-action 'none'; webrtc 'block'; frame-ancestors 'self'
 content-type: text/html; charset=utf-8
 cross-origin-opener-policy: same-origin
@@ -91,17 +91,50 @@ recorder, a local TCP and UDP listener for preconnect and STUN.
   frame to other paths on the server. Every same-origin HTML response is guarded: the shell sends
   `frame-ancestors 'none'`, media and attachments send `sandbox` and `default-src 'none'`, the API answers JSON
   without a token, and the preview gateway lives on other ports. A new route that serves HTML must keep that.
-- **Closed in Chromium only: WebRTC.** `webrtc 'block'` is in both policies, but both engines still log it as an
-  unrecognised directive. What stops STUN and TURN in Chromium is `Connection-Allowlist` on the content (no
-  packet reached the listener). WebKit (Safari, the Mac app's WKWebView, the iPhone) sent STUN binding and TURN
-  allocate requests: a page can put typed text in a TURN user name or an ICE server host name.
-- **DNS prefetch and preconnect.** `X-DNS-Prefetch-Control: off` is on every page response, and turning it off
-  cannot be undone by the page in Chromium or WebKit. In Chromium, `Connection-Allowlist` covers resource hints
-  and no preconnect reached the listener (Playwright's Chromium also runs with background networking off, so this
-  is not a proof). WebKit preconnected to the listener despite `default-src 'none'` and the header: preconnect
-  (and the DNS lookup for its host) stays open on WebKit. `prefetch`, `preload` and `modulepreload` fall under
-  `default-src` / `script-src` in both engines (refused); `prefetch-src` is obsolete and not sent; `<link
-  rel=prerender>` and speculation rules did not fetch from a sandboxed frame.
+- **Content only through its wrapper.** Each wrapper response mints a one-use ticket (30 s, bound to the link and
+  mode) into its child's URL, `/page/{id}/content?t=<32 hex>`. Content without a ticket is a bare 400, a spent,
+  foreign or made-up ticket a bare 404. Browsers send no Fetch Metadata over plain HTTP on a non-local address,
+  so the ticket is the check there. Checked over `http://100.x.y.z` and `127.0.0.1` in Chromium and WebKit: a
+  top-level visit to content, a foreign page framing content and a top-level replay of a spent ticket are refused;
+  a foreign page framing the wrapper never requests content (`frame-ancestors`); the real wrapper loads it. A
+  non-browser client that fetches a wrapper can still use its ticket once; it runs nothing.
+- **Network egress, 15 November 2026.** The proof page tries each channel below against a local TCP and UDP
+  recorder (ports per channel) and writes what it saw into its own DOM. Ground truth is the recorder.
+
+| Channel | iPhone app | Mac app (WKWebView) | Safari | Chromium |
+|---|---|---|---|---|
+| fetch, image, script to another host | closed: CSP, rule list | closed: CSP | closed: CSP | closed: CSP |
+| lookalike CDN host | closed: CSP, rule list | closed: CSP | closed: CSP | closed: CSP |
+| WebSocket, `sendBeacon` | closed: CSP, rule list | closed: CSP | closed: CSP | closed: CSP |
+| WebRTC, page frame | closed: guard script | closed: guard script (1) | **open** | closed: `Connection-Allowlist` |
+| WebRTC, `srcdoc` frame | closed: navigation refused, guard | closed: guard script (1) | **open** | closed (renderer crash) |
+| WebRTC, blank frame | closed: `SecurityError` | closed: same | closed: same | closed: same |
+| WebRTC, worker | closed: CSP refuses `blob:`/`data:` workers | closed: same | closed: same | closed: same |
+| preconnect | closed: rule list | **open** (TCP) | **open** (TCP) | no connect seen (2) |
+| dns-prefetch | unknown (3) | unknown (3) | unknown (3) | unknown (3) |
+
+Runs: the iPhone 17 Pro Max simulator (iOS 26.4) through the opt-in `PageEgressProbeTests` (the real factory,
+coordinator, rule list and guard, against the release binary over `127.0.0.1`), and Playwright 1.64 WebKit 2370
+and Chromium 1248. With the rule list and guard left out (`MARKHOR_PAGE_PROBE_BARE`), the same iPhone run sent
+STUN to the recorder and opened both preconnect sockets; with them, nothing reached it. Controls loaded in every
+run: a jsDelivr script and a `data:` image.
+
+1. The Mac app adds `page-rtc-guard.js` to every frame with an opaque origin (page frames; not the shell or a
+   same-origin dev preview). Checked by injecting the same script into Playwright WebKit (no STUN after); not run
+   inside the Mac app itself. Both guards are JavaScript only: they delete `RTCPeerConnection`,
+   `webkitRTCPeerConnection` and `RTCDataChannel` before page scripts run, which works only because the page
+   cannot save a reference earlier. WKWebView has no public switch for WebRTC.
+2. Playwright's Chromium runs with background networking off, so this is not a proof. A `srcdoc` frame that makes
+   an `RTCPeerConnection` under the inherited `Connection-Allowlist` crashes Chromium 156's renderer (the page
+   dies; nothing leaves). The page frame itself gets a peer connection with no candidates.
+3. WebKit's network log does not show DNS. In Playwright WebKit the system resolver logged three lookups from
+   WebKit (one answered, two refused), consistent with the CDN script and the two `dns-prefetch` hints, but the
+   names are masked; the simulator's lookups did not show at all. Treat a hinted host name as visible to a DNS
+   server. `X-DNS-Prefetch-Control: off` is still sent.
+
+`prefetch`, `preload` and `modulepreload` fall under `default-src` / `script-src` in both engines (refused);
+`<link rel=prerender>` and speculation rules did not fetch from a sandboxed frame. No header change helped WebKit:
+`worker-src` already falls back to `script-src`, which refuses `blob:` and `data:` workers.
 - **Burn CPU and memory** in its frame (loops, huge canvases). Clients: one page per chat, Close always works, and
   the still preview has no scripts.
 - **Show a convincing fake login or "Markhor needs your token" form.** Clients: a fixed "Agent-built page" label
@@ -109,7 +142,7 @@ recorder, a local TCP and UDP listener for preconnect and STUN.
 - **Load any script, style or image from the five CDNs**, including other people's packages, which may track the
   viewer by IP. Nothing stops a page from pulling a malicious npm package by name.
 - **Leak what the user types into the page**: through an image or font path on a CDN (unpkg and jsDelivr serve
-  arbitrary package paths, and their logs see the request), and on WebKit through WebRTC and preconnect. Treat
+  arbitrary package paths, and their logs see the request), in Safari through WebRTC and preconnect, and in the Mac app through preconnect. Treat
   anything typed into a page as visible outside.
 - **Message the parent** with `postMessage`. Clients: ignore messages from the frame, or check `event.source` and
   treat the data as untrusted.
@@ -146,3 +179,14 @@ An independent review (Sol) found six problems; all were confirmed from the code
    not the shared mutation bucket. Commits `8f680281e`, `eef1fdc23`.
 6. **Low: rejected renewals logged live link ids.** Fix: every logged request path goes through one redaction.
    Commit `eef1fdc23`.
+
+## Re-review, 15 November 2026
+
+Sol's second pass found two more problems; both were confirmed and fixed on `pages-webkit-egress`.
+
+- **A. Medium: content loaded without its wrapper over plain HTTP.** A missing `Sec-Fetch-Dest` was accepted,
+  and browsers send none on `http://<tailnet ip>`, so a top-level visit to `/page/{id}/content` ran the page
+  outside the wrapper (where on WebKit `location.replace` leaves). Fix: the one-use frame ticket above.
+- **B. Medium: the Tauri phone shells could show the file picker.** They load the shared web player with no picker
+  refusal (the iOS shell targets iOS 16). Fix: the web player shows "Open on another device to play" when the shell
+  bridge says `mobile`, on iOS and Android alike, and mints no link.
