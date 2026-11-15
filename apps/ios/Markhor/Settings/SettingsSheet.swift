@@ -11,6 +11,8 @@ struct SettingsSheet: View {
     @State private var codeFont = ChatCodeFont.current
     @State private var toolDisplay = ChatToolDisplay.current
     @State private var diffColours = DiffColours.current
+    @State private var shelveAfter = ShelfPrefs.after
+    @State private var keepOpenPrs = ShelfPrefs.keepOpenPrs
 
     var body: some View {
         NavigationStack {
@@ -31,6 +33,12 @@ struct SettingsSheet: View {
                         picker("Roundness", RoundnessChoice.allCases, $roundness, title: \.title)
                         RowDivider()
                         Toggle("Haptics", isOn: $haptics).tint(Color.r4(\.text)).padding(14)
+                    }
+                    group("Shelf") {
+                        picker("Shelve chats after", ShelveAfter.allCases, $shelveAfter, title: \.title)
+                        RowDivider()
+                        Toggle("Keep chats with open PRs on the Deck", isOn: $keepOpenPrs)
+                            .tint(Color.r4(\.text)).padding(14)
                     }
                     group("Servers") {
                         SettingsServersSection(model: model, add: addServer)
@@ -69,6 +77,8 @@ struct SettingsSheet: View {
         .onChange(of: toolDisplay) { _, value in ChatToolDisplay.current = value }
         .onChange(of: diffColours) { _, value in DiffColours.current = value }
         .onChange(of: haptics) { _, value in Haptics.enabled = value }
+        .onChange(of: shelveAfter) { _, value in ShelfPrefs.after = value }
+        .onChange(of: keepOpenPrs) { _, value in ShelfPrefs.keepOpenPrs = value }
     }
 
     private var header: some View {

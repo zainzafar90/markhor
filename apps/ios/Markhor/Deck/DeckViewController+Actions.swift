@@ -107,7 +107,18 @@ extension DeckViewController: UICollectionViewDelegate {
             })
         }
 
+        items.append(keepAction(card))
+
         return UIMenu(children: items)
+    }
+
+    private func keepAction(_ card: InboxCard) -> UIAction {
+        let kept = ShelfPrefs.kept.contains(card.id)
+
+        return UIAction(title: kept ? "Allow shelving" : "Keep on Deck", image: (kept ? LucideIcon.archive : LucideIcon.check).image) { _ in
+            Haptics.tick()
+            ShelfPrefs.toggleKept(card.id)
+        }
     }
 
     private func open(_ key: String) {

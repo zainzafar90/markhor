@@ -1,6 +1,6 @@
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
-/* the phone keeps the choices; the core applies them */
+/* phone keeps choices; core applies them */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ShelfRule {
     /* none: never shelve for being idle */

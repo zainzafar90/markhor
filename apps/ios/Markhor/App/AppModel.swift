@@ -32,6 +32,8 @@ final class AppModel: ObservableObject {
         let fleet = try ClientFactory.make(options, listener: listener)
 
         fleet.pruneEmptySlots()
+        fleet.setShelfRule(rule: ShelfPrefs.rule)
+        ShelfPrefs.onChange = { rule in fleet.setShelfRule(rule: rule) }
         self.fleet = fleet
         self.options = options
         snapshot = fleet.inboxSnapshot()
