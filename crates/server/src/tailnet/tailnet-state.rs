@@ -63,7 +63,7 @@ fn blocked_message(phase: Phase) -> &'static str {
             "Turn on HTTPS certificates in the Tailscale admin console (DNS page), then try again."
         }
         Phase::PortTaken => {
-            "Another service already uses HTTPS port 443 on this machine's Tailscale. Turn that off in Tailscale first."
+            "HTTPS port 443 on this machine's Tailscale is already shared, maybe by an older Markhor. If so, run \"tailscale serve --https=443 off\" in Terminal, then try again."
         }
         Phase::Unavailable => "Tailscale did not answer. Try again in a moment.",
         Phase::Off | Phase::On => "",
