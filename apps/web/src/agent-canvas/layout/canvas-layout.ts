@@ -60,7 +60,7 @@ function rowOf(group: readonly CanvasItem[], index: number): Row {
   };
 }
 
-/* items arrive in place order; sizes never depend on content */
+/* fixed sizes: nothing shifts as content loads */
 export function layoutCanvas(items: readonly CanvasItem[]): Layout {
   const rows = groupByTurn(items).map(rowOf);
   const widest = Math.max(0, ...rows.map((row) => row.tiles.length));

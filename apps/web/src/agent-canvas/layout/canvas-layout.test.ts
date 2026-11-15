@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ShownArtifact } from "../../agent-show/artifacts/artifacts-changed-list.ts";
-import { canvasItemsOf, NO_PLACEMENTS, placeItems, type CanvasItem } from "./canvas-items.ts";
+import {
+  canvasItemsOf,
+  hasCanvas,
+  NO_PLACEMENTS,
+  placeItems,
+  type CanvasItem,
+} from "./canvas-items.ts";
 import { GAP, layoutCanvas, PAD, TILE_H, TILE_W, tilesOf } from "./canvas-layout.ts";
 
 function shown(path: string, turn: number, patch: Partial<ShownArtifact> = {}): ShownArtifact {
@@ -28,6 +34,12 @@ function shown(path: string, turn: number, patch: Partial<ShownArtifact> = {}): 
 function items(entries: ShownArtifact[]): CanvasItem[] {
   return placeItems(canvasItemsOf(entries), NO_PLACEMENTS).items;
 }
+
+test("a canvas needs at least two tiles", () => {
+  assert.equal(hasCanvas([]), false);
+  assert.equal(hasCanvas(items([shown("a.html", 1)])), false);
+  assert.equal(hasCanvas(items([shown("a.html", 1), shown("b.png", 1)])), true);
+});
 
 test("only pages and images become tiles", () => {
   const found = canvasItemsOf([shown("a.html", 1), shown("b.png", 1), shown("c.css", 1)]);

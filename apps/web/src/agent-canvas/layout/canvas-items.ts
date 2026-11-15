@@ -10,7 +10,7 @@ export type CanvasItem = {
   ordinal: number;
   slot: number;
   from: string | null;
-  /* newest card that showed it; a change refreshes the tile */
+  /* newest card: a change refreshes the tile */
   blockId: string;
 };
 
@@ -19,6 +19,13 @@ type Placement = Pick<CanvasItem, "turn" | "ordinal" | "slot">;
 export type PlacementMemory = ReadonlyMap<string, Placement>;
 
 export const NO_PLACEMENTS: PlacementMemory = new Map();
+
+/* two tiles make a board worth opening */
+const CANVAS_MIN_ITEMS = 2;
+
+export function hasCanvas(items: readonly unknown[]): boolean {
+  return items.length >= CANVAS_MIN_ITEMS;
+}
 
 function kindOf(entry: ShownArtifact): CanvasItem["kind"] | null {
   if (entry.kind === "image") {

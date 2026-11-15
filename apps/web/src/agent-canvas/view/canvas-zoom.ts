@@ -75,7 +75,7 @@ function nudge(start: number, size: number, room: number, margin: number): numbe
   return start + size > room - margin ? room - margin - (start + size) : 0;
 }
 
-/* smallest pan that brings a tile fully on screen, if it fits */
+/* least pan that shows the tile */
 export function revealFrame(view: View, frame: Frame, viewport: Size, margin: number): View {
   const left = frame.x * view.scale + view.x;
   const top = frame.y * view.scale + view.y;
@@ -89,7 +89,7 @@ export function revealFrame(view: View, frame: Frame, viewport: Size, margin: nu
 
 export type Pinch = { center: Point; distance: number };
 
-/* two fingers: scale by the spread, pan by the midpoint */
+/* scale by spread, pan by midpoint */
 export function pinchView(view: View, from: Pinch, to: Pinch): View {
   if (from.distance <= 0 || to.distance <= 0) {
     return view;

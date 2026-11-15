@@ -1,4 +1,4 @@
-/* one live tile; `back` is where focus returns after it stops */
+/* back: tile to refocus after stop */
 export type LiveState = { path: string | null; back: string | null };
 
 export type LiveAction =
@@ -29,7 +29,7 @@ export function liveReducer(state: LiveState, action: LiveAction): LiveState {
 
 export type TileMode = "live" | "still" | "placeholder";
 
-/* a live page always runs; others only inside the render set */
+/* live always runs; others need render set */
 export function tileMode(state: LiveState, path: string, rendered: ReadonlySet<string>): TileMode {
   if (state.path === path) {
     return "live";

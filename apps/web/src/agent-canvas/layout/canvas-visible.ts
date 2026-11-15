@@ -26,7 +26,7 @@ function distance(frame: Frame, view: Frame): number {
   );
 }
 
-/* paths whose content may load: near ones, pages capped, nearest first */
+/* near paths; pages capped, nearest first */
 export function renderPaths(
   tiles: readonly TileFrame[],
   view: Frame,

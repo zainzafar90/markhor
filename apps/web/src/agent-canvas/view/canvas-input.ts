@@ -22,7 +22,7 @@ function pixels(delta: number, mode: number): number {
   return mode === 1 ? delta * LINE_PX : delta;
 }
 
-/* Ctrl or Cmd zooms; so does a trackpad pinch, which sends Ctrl */
+/* pinch arrives as Ctrl wheel */
 export function wheelIntent(wheel: WheelFacts): Intent {
   const dx = pixels(wheel.deltaX, wheel.deltaMode);
   const dy = pixels(wheel.deltaY, wheel.deltaMode);
