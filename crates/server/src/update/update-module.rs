@@ -39,6 +39,9 @@ pub mod version;
 #[path = "update-fake-releases.rs"]
 mod fake_releases;
 #[cfg(test)]
+#[path = "update-rollback-once-tests.rs"]
+mod rollback_once_tests;
+#[cfg(test)]
 #[path = "update-rollback-recovery-tests.rs"]
 mod rollback_recovery_tests;
 #[cfg(test)]

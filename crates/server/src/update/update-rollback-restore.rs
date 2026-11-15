@@ -2,7 +2,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::access::private_file::read_private_json;
+use crate::access::private_file::{read_private_json, write_private_json};
 use crate::store::lock::lock_data_dir;
 use crate::store::open::DATABASE_FILE;
 use crate::store::restore::{restore_locked, sync_dir};
@@ -54,6 +54,20 @@ pub fn roll_back(data_dir: &Path) -> Result<String, String> {
     roll_back_installed(data_dir, &installed_binary()?, built_release())
 }
 
+/* a used copy would overwrite newer work */
+pub const USED_MARK: &str = "rolled-back.json";
+
+fn refuse_used(kept_dir: &Path) -> Result<(), String> {
+    match read_private_json::<Kept>(&kept_dir.join(USED_MARK))? {
+        Some(used) => Err(format!(
+            "this server was already rolled back to {}; nothing newer is kept, and a second rollback \
+             would overwrite work done since. Nothing was changed",
+            used.version
+        )),
+        None => Ok(()),
+    }
+}
+
 /* database first: a newer binary migrates forward */
 pub fn roll_back_installed(
     data_dir: &Path,
@@ -67,6 +81,9 @@ pub fn roll_back_installed(
     settle_rotation(&update_dir, current)?;
 
     let kept_dir = update_dir.join(KEPT_DIR);
+
+    refuse_used(&kept_dir)?;
+
     let kept: Kept = read_private_json(&kept_dir.join(KEPT_RECORD))?
         .ok_or("no previous version is kept; nothing to roll back")?;
 
@@ -101,6 +118,8 @@ pub fn roll_back_installed(
         .ok_or("the installed markhor has no folder")?;
 
     sync_dir(binary_dir)?;
+    write_private_json(&kept_dir.join(USED_MARK), &kept)?;
+    sync_dir(&kept_dir)?;
 
     let previous = restored.previous.map_or_else(
         || "there was no current database".to_owned(),
