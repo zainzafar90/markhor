@@ -23,7 +23,7 @@ struct Spec {
     tasks: Vec<(&'static str, BackgroundTaskKind)>,
     /* minutes until its wake-up */
     wakeup: Option<i64>,
-    /* effort and a big context from a run this long ago */
+    /* effort, then minutes since last run */
     big_context: Option<(&'static str, i64)>,
 }
 

@@ -18,7 +18,7 @@ pub fn running_of(lines: &[TaskLine], total: u32) -> u32 {
     total.saturating_sub(u32::try_from(waits).unwrap_or(u32::MAX))
 }
 
-/* its time rides the list, so a live list without it drops it */
+/* time rides the list, not live updates */
 pub fn wakeup_of(chat: &ConversationSummary, live: Option<&LiveTasks>) -> Option<u64> {
     let listed = live.is_none_or(|live| live.tasks.iter().any(|task| task.id == WAKEUP_TASK_ID));
 

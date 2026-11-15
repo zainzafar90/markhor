@@ -30,7 +30,7 @@ pub struct ChatHeader {
     pub background_total: u32,
     /* total less the wake-up, which only waits */
     pub background_running: u32,
-    /* epoch ms; none: nothing pending or an older server */
+    /* epoch ms; none: nothing pending */
     pub wakeup_at: Option<u64>,
     /* the last run's end; none: never ran */
     pub last_model_at: Option<String>,
