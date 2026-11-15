@@ -60,3 +60,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.settings-row:has(.theme-orbs) {
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
+}
+
+.settings-row:has(.theme-orbs) .settings-row-text {
+  flex-basis: 12rem;
+}
+
+.settings-row:has(.theme-orbs) .settings-row-control {
+  max-width: none;
+}
