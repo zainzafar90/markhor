@@ -80,6 +80,8 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
         .build()
         .map_err(|error| format!("cannot open a window: {error}"))?;
     end_when_destroyed(app, &window);
+    #[cfg(target_os = "macos")]
+    crate::window::content_rules::install(&window);
 
     let zoom = app.state::<Shell>().lock().zoom;
 

@@ -10,6 +10,9 @@ pub mod cli_shim;
 pub mod cli_shim_plan;
 #[path = "page-commands.rs"]
 pub mod commands;
+#[cfg(target_os = "macos")]
+#[path = "page-content-rules.rs"]
+pub mod content_rules;
 #[path = "editor-bridge.rs"]
 pub mod editor;
 #[path = "editor-bridge-path.rs"]
