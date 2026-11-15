@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use axum::Router;
+use axum::http::HeaderValue;
 use axum::routing::{get, post};
+
+use crate::access::cors::cors_layer;
 
 use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
@@ -15,6 +18,8 @@ use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
 use crate::http::handoff_routes::handoff_router;
 use crate::http::merge_method_routes::merge_method_router;
+use crate::http::page_routes::page_link_router;
+use crate::http::page_serve_routes::page_router;
 use crate::http::pair_routes::post_pair;
 use crate::http::preview_routes::preview_router;
 use crate::http::project_icon_routes::project_icon_router;
@@ -53,6 +58,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(schedule_router())
         .merge(chat_group_router())
         .merge(file_router())
+        .merge(page_link_router())
         .merge(project_search_router())
         .merge(push_router())
         .merge(terminal_router(app.clone()))
@@ -85,4 +91,9 @@ pub fn open_router(app: Arc<App>) -> Router {
         .route("/pair", post(post_pair))
         .route("/media-links/{id}", get(get_media_link))
         .with_state(app)
+}
+
+/* pages sit outside /v1 and its CORS */
+pub fn with_pages(app: Arc<App>, api_and_web: Router, origins: &[HeaderValue]) -> Router {
+    page_router(app, origins).merge(api_and_web.layer(cors_layer(origins)))
 }

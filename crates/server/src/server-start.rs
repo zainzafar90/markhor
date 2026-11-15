@@ -121,6 +121,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         file_edits: load_file_edits(&config.data_dir)?,
         file_writers: Default::default(),
         media_links: Default::default(),
+        page_links: Default::default(),
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
         terminals: terminals.clone(),

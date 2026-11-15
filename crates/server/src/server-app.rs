@@ -24,6 +24,7 @@ use crate::files::media_links::MediaLinks;
 use crate::files::writers::FileWriters;
 use crate::mcp::sessions::McpSessions;
 use crate::models::catalog::ModelCatalog;
+use crate::pages::links::PageLinks;
 use crate::peer::client::PeerClient;
 use crate::preview::registry::Previews;
 use crate::project::clone_slots::CloneSlots;
@@ -68,6 +69,7 @@ pub struct App {
     pub file_edits: FileEdits,
     pub file_writers: FileWriters,
     pub media_links: MediaLinks,
+    pub page_links: PageLinks,
     pub search_index: IndexStore,
     pub commands: Arc<CommandCatalog>,
     pub uploads: Uploads,

@@ -12,6 +12,11 @@ import {
   type FileWriteRequest,
 } from "./file-write-contract.ts";
 import { readFileHash, readFileText, readFolderFiles } from "./folder-files-contract.ts";
+import {
+  readPageLink,
+  readPageOpenRequest,
+  readPageRenewReply,
+} from "../page/page-link-contract.ts";
 
 /* client only sends these; tests read fixtures */
 export function readFileWriteRequest(value: unknown): FileWriteRequest {
@@ -55,6 +60,9 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
   "folder-files-changed.json": readFolderFiles,
   "reply-file-image.json": readFileImage,
   "reply-media-link.json": readMediaLink,
+  "page-open-request.json": readPageOpenRequest,
+  "reply-page-open.json": readPageLink,
+  "reply-page-renew.json": readPageRenewReply,
   "file-write-request.json": readFileWriteRequest,
   "file-write-request-overwrite.json": readFileWriteRequest,
   "reply-file-write.json": readFileWriteReply,

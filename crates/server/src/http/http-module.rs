@@ -78,6 +78,10 @@ pub mod machine_name;
 pub mod marks_routes;
 #[path = "agent/mcp-login-routes.rs"]
 pub mod mcp_login_routes;
+#[path = "workspace/page-routes.rs"]
+pub mod page_routes;
+#[path = "workspace/page-serve-routes.rs"]
+pub mod page_serve_routes;
 #[path = "gateway/pair-routes.rs"]
 pub mod pair_routes;
 #[path = "workspace/preview-routes.rs"]

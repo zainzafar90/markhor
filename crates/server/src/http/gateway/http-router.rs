@@ -11,7 +11,6 @@ use markhor_contract::attachment::MAX_CHUNK_BYTES;
 use markhor_contract::reply::ErrorCode;
 
 use crate::access::auth::guard_api;
-use crate::access::cors::cors_layer;
 use crate::http::agent_command_routes::get_agent_commands;
 use crate::http::attachment_budget_gate::{UploadGate, limit_chunk_puts, reserve_upload};
 use crate::http::attachment_routes::{
@@ -39,7 +38,7 @@ use crate::http::read_routes::{
     get_blob, get_block, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::recovery_routes::{post_abandon, post_send_again};
-use crate::http::router_features::{feature_router, open_router};
+use crate::http::router_features::{feature_router, open_router, with_pages};
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -194,10 +193,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .layer(from_fn_with_state(app.clone(), guard_api))
         .layer(from_fn_with_state(app.clone(), limit_chunk_puts))
-        .with_state(app);
+        .with_state(app.clone());
 
     let router = Router::new().nest("/v1", open.merge(api));
     let router = serve_web_dir(router, web_dir);
 
-    router.layer(cors_layer(dev_origins))
+    with_pages(app, router, dev_origins)
 }
