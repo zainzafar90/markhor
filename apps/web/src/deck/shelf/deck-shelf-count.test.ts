@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { buildDeck } from "./deck-model.ts";
+import { buildDeck } from "../state/deck-model.ts";
 
 const NOW = Date.parse("2026-10-29T12:00:00Z");
 

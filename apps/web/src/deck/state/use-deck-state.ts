@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { useShelveRule } from "../../sidebar/shelve/use-shelve-rule.ts";
 import type { SidebarModel } from "../../shell/use-sidebar-model.ts";
 import { useActionHotkey } from "../../shortcuts/use-action-hotkey.ts";
 import { slotKey } from "./deck-model.ts";
@@ -16,10 +17,11 @@ export type { DeckState } from "./deck-state-model.ts";
 export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState | null {
   const slots = useDeckSlots();
   const [waits] = useState(() => new Map<string, number>());
+  const rule = useShelveRule();
   const { index, now } = sidebar;
   const state = useMemo(
-    () => deckState(index, slots, now, waits, shown),
-    [shown, index, slots, now, waits],
+    () => deckState(index, slots, now, waits, shown, rule),
+    [shown, index, slots, now, waits, rule],
   );
 
   useAwayWatch(state?.rows ?? [], shown);

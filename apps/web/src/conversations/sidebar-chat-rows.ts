@@ -33,6 +33,8 @@ export type ChatRow = SidebarRow & {
   worktree: WorktreeMark;
   branch: string | null;
   pr: number | null;
+  /* absent: no PR on a live worktree */
+  openPr?: true;
   /* null while the chat is being created */
   harness: Harness | null;
   /* acp chats only */
@@ -100,6 +102,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       harness: item.harness,
       ...(item.acp_agent === undefined ? {} : { acpAgent: item.acp_agent }),
       pinned: item.marks.pinned,
+      ...(item.open_pr === true ? { openPr: true } : {}),
       snoozed: isSnoozed(item.marks, item.output_seq, now),
       returnAt: item.marks.snooze?.until ?? null,
       ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),

@@ -124,6 +124,7 @@ function CardBody(props: DeckCardProps): ReactElement {
       <DeckCardMenu
         title={row.title}
         conversationId={row.id}
+        envKey={row.envKey}
         branch={branch?.branch ?? null}
         onShelve={props.onShelve}
         onOpen={props.onMenuOpen}

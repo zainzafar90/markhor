@@ -2,8 +2,8 @@ use markhor_contract::block::ConversationSummary;
 use markhor_contract::conversation_marks::ConversationMarks;
 use markhor_contract::unix_time::unix_millis;
 
-pub const SETTLED_AFTER_MS: i64 = 3 * 24 * 60 * 60 * 1000;
-pub const QUIET_AFTER_MS: i64 = 2 * 60 * 60 * 1000;
+use crate::ffi::ffi_records_shelf::ShelfRule;
+use crate::inbox::inbox_shelf::shelves_when_quiet;
 
 pub fn activity_ms(chat: &ConversationSummary) -> Option<i64> {
     unix_millis(&chat.last_activity_at)
@@ -34,25 +34,7 @@ fn return_due(chat: &ConversationSummary, now: i64) -> bool {
     until.and_then(unix_millis).is_some_and(|at| at <= now)
 }
 
-fn is_idle_and_read(chat: &ConversationSummary) -> bool {
-    use markhor_contract::block::ConversationStatus::Idle;
-
-    chat.status == Idle && chat.attention.is_none() && !is_unread(chat)
-}
-
-pub fn is_settled(chat: &ConversationSummary, now: i64) -> bool {
-    is_idle_and_read(chat) && activity_ms(chat).is_some_and(|at| now - at > SETTLED_AFTER_MS)
-}
-
-fn went_quiet(chat: &ConversationSummary, now: i64) -> bool {
-    if chat.marks.pinned || !is_idle_and_read(chat) {
-        return false;
-    }
-
-    now - activity_ms(chat).unwrap_or(0) > QUIET_AFTER_MS
-}
-
-pub fn is_live(chat: &ConversationSummary, now: i64) -> bool {
+pub fn is_live(chat: &ConversationSummary, now: i64, rule: &ShelfRule) -> bool {
     if is_snoozed(&chat.marks, chat.output_seq, now) {
         return false;
     }
@@ -66,7 +48,7 @@ pub fn is_live(chat: &ConversationSummary, now: i64) -> bool {
         return false;
     }
 
-    chat.marks.pinned || (!is_settled(chat, now) && !went_quiet(chat, now))
+    !shelves_when_quiet(chat, now, rule)
 }
 
 #[cfg(test)]

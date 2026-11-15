@@ -40,7 +40,9 @@ pub fn list_sql() -> String {
          WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
         c.acp_agent, c.pending_switch, c.account_id, {MOVE_COLUMNS},
         (SELECT w.branch FROM worktrees w WHERE w.conversation_id = c.conversation_id
-         AND w.state <> 'removed'), c.agent_options, c.last_model_at, c.context_tokens
+         AND w.state <> 'removed'), c.agent_options, c.last_model_at, c.context_tokens,
+        EXISTS (SELECT 1 FROM worktrees w WHERE w.conversation_id = c.conversation_id
+         AND w.state = 'active' AND w.pr_number IS NOT NULL)
      FROM conversations c LEFT JOIN chat_moves m ON m.conversation_id = c.conversation_id
         AND m.direction = COALESCE((SELECT 'to' FROM chat_moves x
             WHERE x.conversation_id = c.conversation_id AND x.direction = 'to'), 'from')
@@ -98,6 +100,7 @@ pub async fn list_conversations(
                         (
                             row.get::<_, Option<String>>(35)?,
                             row.get::<_, Option<i64>>(36)?,
+                            row.get::<_, bool>(37)?,
                         ),
                     ),
                 ))
@@ -125,7 +128,7 @@ pub async fn list_conversations(
                         chat_move,
                         branch,
                         options,
-                        (last_model_at, context_tokens),
+                        (last_model_at, context_tokens, open_pr),
                     ),
                 ) = row?;
 
@@ -193,6 +196,7 @@ pub async fn list_conversations(
                     wakeup_at,
                     last_model_at,
                     context_tokens: context_tokens.map(to_u64).transpose()?,
+                    open_pr,
                 });
             }
 

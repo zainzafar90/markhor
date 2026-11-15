@@ -2,8 +2,11 @@ import type { Project } from "../contract/workspace/project-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { pendingRows, summaryRows, type ChatRow, type EnvSnapshot } from "./sidebar-chat-rows.ts";
 import type { RowCompare } from "../sidebar/sidebar-sort.ts";
-import { settleAfterMs, settleDaysSetting } from "../sidebar/settle/sidebar-settle-settings.ts";
-import { isSettled } from "./sidebar-rows.ts";
+import {
+  currentShelveRule,
+  shelvesWhenQuiet,
+  type ShelveRule,
+} from "../sidebar/shelve/shelve-rule.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
 /* snoozed rows hide in their own fold */
@@ -51,16 +54,16 @@ function byProjectActivity(left: Project, right: Project): number {
   );
 }
 
-/* pinned rows never settle */
+/* pinned, kept and open-PR rows never settle */
 export function split(
   rows: readonly ChatRow[],
   now: number,
   compare: RowCompare = byActivity,
-  settleAfter: number = settleAfterMs(settleDaysSetting.get()),
+  rule: ShelveRule = currentShelveRule(),
 ): SectionRows {
   const sorted = rows.toSorted(compare);
   const awake = sorted.filter((row) => !row.snoozed);
-  const settles = (row: ChatRow): boolean => !row.pinned && isSettled(row, now, settleAfter);
+  const settles = (row: ChatRow): boolean => shelvesWhenQuiet(row, now, rule);
 
   return {
     active: awake.filter((row) => !settles(row)),
@@ -77,7 +80,7 @@ export function sidebarGroups(
   limit: number,
   compare: RowCompare = byActivity,
   pinnedProjects: readonly string[] = [],
-  settleAfter: number = settleAfterMs(settleDaysSetting.get()),
+  rule: ShelveRule = currentShelveRule(),
 ): SidebarGroups {
   const multi = envs.length > 1;
   const rows = [...pendingRows(envs, pending), ...envs.flatMap((env) => summaryRows(env, now))];
@@ -91,7 +94,7 @@ export function sidebarGroups(
     .toSorted((left, right) => byProjectActivity(left.project, right.project));
   const groups = loaded.map(({ env, project }, index) => {
     const key = groupKey(env.key, project.project_id);
-    const parts = split(byProject.get(key) ?? [], now, compare, settleAfter);
+    const parts = split(byProject.get(key) ?? [], now, compare, rule);
 
     return {
       index,
@@ -121,7 +124,7 @@ export function sidebarGroups(
       rows.filter((row) => row.pinned),
       now,
       compare,
-      settleAfter,
+      rule,
     ),
     projects: shown.map(({ group }) => group),
     hiddenProjects: hidden.length,
@@ -135,7 +138,7 @@ export function sidebarGroups(
       unpinned.filter((row) => row.projectId === null),
       now,
       compare,
-      settleAfter,
+      rule,
     ),
     elsewhere: {
       active: elsewhere.filter((row) => !row.snoozed),

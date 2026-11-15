@@ -1,7 +1,8 @@
 use super::*;
-use crate::inbox::inbox_kit::{MINUTE, NOW, chat, snoozed_until, unread, waiting};
+use crate::ffi::ffi_records_shelf::ShelfRule;
+use crate::inbox::inbox_kit::{NOW, chat, snoozed_until, unread, waiting};
 
-const DAY: i64 = 24 * 60 * MINUTE;
+static RULE: std::sync::LazyLock<ShelfRule> = std::sync::LazyLock::new(ShelfRule::default);
 
 #[test]
 fn a_chat_is_unread_only_when_its_output_is_newer_than_the_shared_seen_point() {
@@ -31,51 +32,38 @@ fn an_unreadable_wake_time_shows_the_chat_rather_than_hiding_it_forever() {
 }
 
 #[test]
-fn a_chat_settles_when_idle_read_needing_nothing_and_quiet_for_three_days() {
-    let days = |n: i64| n * DAY / MINUTE;
+fn the_phone_inbox_keeps_recent_and_unread_chats_and_shelves_the_old_ones() {
+    let day = 24 * 60;
 
-    assert!(is_settled(&chat(days(3) + 1), NOW));
-    assert!(!is_settled(&chat(days(3) - 1), NOW));
-    assert!(!is_settled(&unread(days(4)), NOW));
-    assert!(!is_settled(&waiting(days(4)), NOW));
-
-    let mut garbled = chat(days(4));
-
-    garbled.last_activity_at = "not a date".into();
-
-    assert!(!is_settled(&garbled, NOW));
-}
-
-#[test]
-fn the_phone_inbox_keeps_recent_and_unread_chats_and_shelves_the_quiet_ones() {
-    assert!(is_live(&chat(30), NOW));
-    assert!(is_live(&unread(600), NOW));
-    assert!(is_live(&waiting(600), NOW));
-    assert!(!is_live(&chat(121), NOW));
-    assert!(!is_live(&snoozed_until(chat(5), None), NOW));
+    assert!(is_live(&chat(30), NOW, &RULE));
+    assert!(is_live(&unread(4 * day), NOW, &RULE));
+    assert!(is_live(&waiting(4 * day), NOW, &RULE));
+    assert!(is_live(&chat(121), NOW, &RULE));
+    assert!(!is_live(&chat(3 * day + 1), NOW, &RULE));
+    assert!(!is_live(&snoozed_until(chat(5), None), NOW, &RULE));
 }
 
 #[test]
 fn a_pinned_quiet_chat_stays_and_a_helper_chat_hides_until_it_needs_you() {
-    let mut pinned = chat(600);
+    let mut pinned = chat(5_000);
 
     pinned.marks.pinned = true;
-    assert!(is_live(&pinned, NOW));
+    assert!(is_live(&pinned, NOW, &RULE));
 
     let mut helper = chat(5);
 
     helper.started_by = Some(helper.conversation_id);
-    assert!(!is_live(&helper, NOW));
+    assert!(!is_live(&helper, NOW, &RULE));
 
     let mut asking = waiting(5);
 
     asking.started_by = Some(asking.conversation_id);
-    assert!(is_live(&asking, NOW));
+    assert!(is_live(&asking, NOW, &RULE));
 }
 
 #[test]
 fn a_snooze_whose_wake_time_passed_brings_the_chat_back() {
-    let woken = snoozed_until(chat(600), Some(NOW - 1));
+    let woken = snoozed_until(chat(5_000), Some(NOW - 1));
 
-    assert!(is_live(&woken, NOW));
+    assert!(is_live(&woken, NOW, &RULE));
 }

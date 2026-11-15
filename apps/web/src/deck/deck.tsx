@@ -15,7 +15,7 @@ import {
   projectTarget,
   type ProjectPick,
 } from "./card/deck-project-pick.ts";
-import { DeckShelf } from "./state/deck-shelf.tsx";
+import { DeckShelf } from "./shelf/deck-shelf.tsx";
 import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
 import { peekedRow } from "./peek/deck-peek-model.ts";
 import { useDeckPeek } from "./peek/use-deck-peek.ts";
@@ -36,7 +36,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const actions = useSidebarActions();
   const [view, setView] = useState<DeckViewKind>("deck");
   const [pick, setPick] = useState<ProjectPick | null>(null);
-  const { cards, shelf } = state.deck;
+  const { cards, shelf, full } = state.deck;
   const options = projectOptions(state.rows);
   const openRow = state.rows.find((row) => row.id === actions.selected);
   const target = projectTarget(options, pick, projectOfChat(options, openRow));
@@ -54,6 +54,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
         view={view}
         deckCount={cards.length}
         shelfCount={shelf.length}
+        fullCount={full.length}
         options={options}
         pick={pick}
         target={target}
@@ -84,7 +85,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
                   onClearFilter={pick === null ? null : () => setPick(null)}
                 />
               ) : (
-                <DeckShelf rows={inProject(shelf, pick)} />
+                <DeckShelf rows={inProject(shelf, pick)} full={inProject(full, pick)} />
               )}
             </div>
           </>

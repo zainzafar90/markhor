@@ -27,6 +27,10 @@ pub const BACKGROUND_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<ConversationList>,
     ),
     (
+        "conversation-list-open-pr",
+        assert_round_trip::<ConversationList>,
+    ),
+    (
         "settings-background-tasks",
         assert_round_trip::<ShowBackgroundTasks>,
     ),

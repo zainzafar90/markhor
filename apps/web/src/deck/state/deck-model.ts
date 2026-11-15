@@ -1,11 +1,15 @@
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { isSettled } from "../../conversations/sidebar-rows.ts";
+import {
+  currentShelveRule,
+  holdsOnDeck,
+  shelvesWhenQuiet,
+  type ShelveRule,
+} from "../../sidebar/shelve/shelve-rule.ts";
 import { chatStatus } from "../../status/chat-status.ts";
 
 export const DEFAULT_DECK_CAP = 6;
-const QUIET_AFTER_MS = 2 * 60 * 60 * 1000;
-
-export type Deck = { cards: ChatRow[]; shelf: ChatRow[] };
+/* full: shelved only for lack of room */
+export type Deck = { cards: ChatRow[]; shelf: ChatRow[]; full: ChatRow[] };
 
 export function slotKey(row: Pick<ChatRow, "envKey" | "id">): string {
   return `${row.envKey}:${row.id}`;
@@ -25,15 +29,7 @@ function returnDue(row: ChatRow, now: number): boolean {
   return row.returnAt != null && Date.parse(row.returnAt) <= now;
 }
 
-function wentQuiet(row: ChatRow, now: number): boolean {
-  if (row.pinned || row.unread || row.status !== "idle" || row.attention !== null) {
-    return false;
-  }
-
-  return now - timeOf(row) > QUIET_AFTER_MS;
-}
-
-function isLive(row: ChatRow, now: number): boolean {
+function isLive(row: ChatRow, now: number, rule: ShelveRule): boolean {
   if (!row.known || row.snoozed) {
     return false;
   }
@@ -47,12 +43,12 @@ function isLive(row: ChatRow, now: number): boolean {
     return false;
   }
 
-  return row.pinned || (!isSettled(row, now) && !wentQuiet(row, now));
+  return !shelvesWhenQuiet(row, now, rule);
 }
 
 /* lower leaves first when the deck is full */
-function keepRank(row: ChatRow, now: number): number {
-  if (row.pinned) {
+function keepRank(row: ChatRow, now: number, rule: ShelveRule): number {
+  if (holdsOnDeck(row, rule)) {
     return 4;
   }
 
@@ -69,12 +65,12 @@ function keepRank(row: ChatRow, now: number): number {
   return status === "idle" ? 0 : 1;
 }
 
-function leavesFirst(left: ChatRow, right: ChatRow, now: number): number {
-  return keepRank(left, now) - keepRank(right, now) || timeOf(left) - timeOf(right);
+function leavesFirst(left: ChatRow, right: ChatRow, now: number, rule: ShelveRule): number {
+  return keepRank(left, now, rule) - keepRank(right, now, rule) || timeOf(left) - timeOf(right);
 }
 
 /* the oldest read card makes room first */
-function makeRoom(live: readonly ChatRow[], cap: number, now: number): ChatRow[] {
+function makeRoom(live: readonly ChatRow[], cap: number, now: number, rule: ShelveRule): ChatRow[] {
   const extra = live.length - cap;
 
   if (extra <= 0) {
@@ -82,7 +78,7 @@ function makeRoom(live: readonly ChatRow[], cap: number, now: number): ChatRow[]
   }
 
   const leaving = new Set(
-    live.toSorted((left, right) => leavesFirst(left, right, now)).slice(0, extra),
+    live.toSorted((left, right) => leavesFirst(left, right, now, rule)).slice(0, extra),
   );
 
   return live.filter((row) => !leaving.has(row));
@@ -103,12 +99,15 @@ export function buildDeck(
   slots: readonly string[],
   now: number,
   cap: number = DEFAULT_DECK_CAP,
+  rule: ShelveRule = currentShelveRule(),
 ): Deck {
-  const live = rows.filter((row) => isLive(row, now));
-  const kept = new Set(makeRoom(live, cap, now));
+  const live = rows.filter((row) => isLive(row, now, rule));
+  const kept = new Set(makeRoom(live, cap, now, rule));
+  const shelf = rows.filter((row) => row.known && !kept.has(row)).toSorted(newestFirst);
 
   return {
     cards: rows.filter((row) => kept.has(row)).toSorted(bySlots(slots)),
-    shelf: rows.filter((row) => row.known && !kept.has(row)).toSorted(newestFirst),
+    shelf,
+    full: shelf.filter((row) => live.includes(row)),
   };
 }

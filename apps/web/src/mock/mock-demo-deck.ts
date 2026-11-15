@@ -32,7 +32,8 @@ const CONNECTION_STEPS = [
   "Push",
 ];
 
-const QUIET_MS = 3 * 60 * MINUTE_MS;
+/* past the 3 day default shelve time */
+const QUIET_MS = 4 * 24 * 60 * MINUTE_MS;
 
 function seedConnections(api: MockApi, markhor: string): void {
   const chat = seedLive(api, {

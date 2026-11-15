@@ -21,6 +21,7 @@ impl Fleet {
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
+            shelf: Mutex::default(),
         });
         let names = [(PRIMARY, "Mac"), ("demo-vps", "VPS")];
 

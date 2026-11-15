@@ -28,4 +28,5 @@ export const GROWN_OPTIONAL: Record<string, readonly string[]> = {
   "conversation-list-background.json": ["background_tasks", "background_task_count"],
   "conversation-list-wakeup.json": ["background_tasks", "background_task_count", "wakeup_at"],
   "conversation-list-cache.json": ["last_model_at", "context_tokens"],
+  "conversation-list-open-pr.json": ["open_pr"],
 };

@@ -92,6 +92,11 @@ pub mod session_schedules;
 mod session_schedules_tests;
 #[path = "session-shared-lock.rs"]
 pub mod session_shared_lock;
+#[path = "session-shelf.rs"]
+pub mod session_shelf;
+#[cfg(test)]
+#[path = "session-shelf-tests.rs"]
+mod session_shelf_tests;
 #[path = "session-state.rs"]
 pub mod session_state;
 #[cfg(test)]
