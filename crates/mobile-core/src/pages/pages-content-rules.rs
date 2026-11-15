@@ -82,7 +82,7 @@ pub fn page_content_rules(page_url: &str) -> Result<String, CoreError> {
     let mut rules = vec![
         block_everything(),
         allow_document(format!("{page}$")),
-        allow_document(format!("{page}/content$")),
+        allow_document(format!(r"{page}/content\?t=[0-9a-f]+$")),
     ];
 
     rules.extend(LIBRARY_HOSTS.iter().map(|host| allow_library(host)));

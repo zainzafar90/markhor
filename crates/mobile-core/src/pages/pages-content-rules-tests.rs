@@ -49,9 +49,14 @@ fn the_first_rule_blocks_every_load_of_every_type() {
 #[test]
 fn only_the_wrapper_and_its_content_load_from_the_server() {
     assert!(allowed(PAGE, PAGE, "document"));
-    assert!(allowed(PAGE, &format!("{PAGE}/content"), "document"));
+    assert!(allowed(PAGE, &format!("{PAGE}/content?t=fe09"), "document"));
 
     for url in [
+        "http://127.0.0.1:7420/page/0123abcd/content",
+        "http://127.0.0.1:7420/page/0123abcd/content?t=",
+        "http://127.0.0.1:7420/page/0123abcd/content?t=fe09&x=1",
+        "http://127.0.0.1:7420/page/0123abcd/content?still=1&t=fe09",
+        "http://127.0.0.1:7420/page/0123abcd?t=fe09",
         "http://127.0.0.1:7420/v1/environment",
         "http://127.0.0.1:7420/page/0123abcd/content?still=1",
         "http://127.0.0.1:7420/page/0123abcd/contentx",
@@ -116,7 +121,10 @@ fn origins_are_escaped_and_anchored() {
     let six = rules("http://[::1]:7420/page/a_b-c");
 
     assert_eq!(filter(&six[1]), r"^http://\[::1\]:7420/page/a_b-c$");
-    assert_eq!(filter(&six[2]), r"^http://\[::1\]:7420/page/a_b-c/content$");
+    assert_eq!(
+        filter(&six[2]),
+        r"^http://\[::1\]:7420/page/a_b-c/content\?t=[0-9a-f]+$"
+    );
     assert_eq!(filter(&rules(PAGE)[3]), r"^https://cdnjs\.cloudflare\.com/");
     assert_eq!(
         escaped(r"a.b*c+d?e^f$g(h)i[j]k{l}m|n\o"),
