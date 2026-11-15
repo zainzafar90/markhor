@@ -5,6 +5,7 @@ use markhor_contract::project_icon::{ICON_FILE_MAX_BYTES, IconChoice};
 use rusqlite::Connection;
 
 use super::{check_icon, icon_of, live_icons, store_icon};
+use crate::files::real_tempdir::real_tempdir;
 use crate::store::open::open_writer;
 
 const PNG: [u8; 12] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
@@ -36,7 +37,7 @@ fn add_project(conn: &Connection, id: ProjectId, removed: bool) {
 
 #[test]
 fn only_a_short_emoji_passes() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     for good in ["🦌", "🧑‍💻", "🇵🇰"] {
         assert!(check_icon(root.path(), &emoji(good)).is_ok(), "{good}");
@@ -49,7 +50,7 @@ fn only_a_short_emoji_passes() {
 
 #[test]
 fn a_repo_file_must_be_a_small_real_image_inside_the_folder() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     std::fs::write(root.path().join("logo.png"), PNG).unwrap();
     std::fs::write(root.path().join("notes.png"), "not an image").unwrap();
@@ -68,7 +69,7 @@ fn a_repo_file_must_be_a_small_real_image_inside_the_folder() {
 
 #[test]
 fn a_choice_round_trips_clears_and_hides_removed_projects() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let conn = store(dir.path());
     let (live, gone) = (ProjectId::new_v7(), ProjectId::new_v7());
 

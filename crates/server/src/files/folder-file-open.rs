@@ -9,12 +9,6 @@ use crate::files::write_fd::Dir;
 use crate::files::write_path::{FsWords, descend_all, fs_error};
 use crate::op_error::OpError;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Pin {
-    Trusted,
-    Exact,
-}
-
 pub struct Opened {
     pub file: File,
     pub metadata: Metadata,
@@ -49,13 +43,9 @@ fn outside() -> OpError {
     OpError::rejected(ErrorCode::PathOutsideHome, OUTSIDE)
 }
 
-fn open_root(root: &Path, pin: Pin) -> Result<Dir, OpError> {
-    let opened = match pin {
-        Pin::Trusted => Dir::open_root(root),
-        Pin::Exact => Dir::open_pinned(root),
-    };
-
-    opened.map_err(|error| fs_error(error, &FOLDER_WORDS))
+/* a swapped root or parent is refused */
+fn open_root(root: &Path) -> Result<Dir, OpError> {
+    Dir::open_pinned(root).map_err(|error| fs_error(error, &FOLDER_WORDS))
 }
 
 /* follow links once, then re-walk without them */
@@ -106,8 +96,8 @@ fn checked_regular(file: File, resolved: PathBuf) -> Result<Opened, OpError> {
 }
 
 /* the file read is the file checked */
-pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, OpError> {
-    let root = open_root(root, pin)?;
+pub fn open_regular(root: &Path, relative: &Path) -> Result<Opened, OpError> {
+    let root = open_root(root)?;
     let resolved = resolve_inside(&root, relative)?;
     let file = walk_open(&root, &resolved)?;
 
@@ -116,8 +106,12 @@ pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, Op
 
 /* any link on the way is refused */
 pub fn open_unlinked(root: &Path, relative: &Path) -> Result<Opened, OpError> {
-    let root = open_root(root, Pin::Exact)?;
+    let root = open_root(root)?;
     let file = walk_open(&root, relative)?;
 
     checked_regular(file, relative.to_path_buf())
 }
+
+#[cfg(test)]
+#[path = "folder-file-open-tests.rs"]
+mod tests;

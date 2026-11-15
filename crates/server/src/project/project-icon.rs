@@ -7,7 +7,6 @@ use markhor_contract::project_icon::{
 use rusqlite::{Connection, params};
 
 use crate::files::image::read_image;
-use crate::files::open::Pin;
 use crate::files::read::relative_file;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
@@ -89,7 +88,7 @@ fn check_emoji(emoji: &str) -> Result<(), OpError> {
 }
 
 fn check_file(root: &Path, path: &str) -> Result<(), OpError> {
-    let image = read_image(root, Pin::Trusted, &relative_file(path)?)?;
+    let image = read_image(root, &relative_file(path)?)?;
 
     if image.size > ICON_FILE_MAX_BYTES {
         return Err(OpError::invalid("that image is too big for an icon"));

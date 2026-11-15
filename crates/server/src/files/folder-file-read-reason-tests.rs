@@ -2,22 +2,20 @@ use std::path::Path;
 
 use markhor_contract::folder_files::{LineEnding, ReadOnlyReason};
 
-use crate::files::open::Pin;
 use crate::files::read::{MAX_READ_BYTES, read_file};
+use crate::files::real_tempdir::real_tempdir;
 
 fn reason_of(dir: &Path, name: &str) -> Option<ReadOnlyReason> {
-    read_file(dir, Pin::Trusted, Path::new(name))
-        .unwrap()
-        .reason
+    read_file(dir, Path::new(name)).unwrap().reason
 }
 
 #[test]
 fn a_plain_utf8_file_is_editable_and_vouched_for_by_its_hash() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "hi\n").unwrap();
 
-    let read = read_file(dir.path(), Pin::Trusted, Path::new("a.txt")).unwrap();
+    let read = read_file(dir.path(), Path::new("a.txt")).unwrap();
 
     assert_eq!(read.reason, None);
     assert_eq!(read.exact.unwrap().hash.len(), 64);
@@ -25,11 +23,11 @@ fn a_plain_utf8_file_is_editable_and_vouched_for_by_its_hash() {
 
 #[test]
 fn a_bom_and_crlf_file_reads_as_plain_text_with_its_facts() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), b"\xEF\xBB\xBFa\r\nb\r\n").unwrap();
 
-    let read = read_file(dir.path(), Pin::Trusted, Path::new("a.txt")).unwrap();
+    let read = read_file(dir.path(), Path::new("a.txt")).unwrap();
     let exact = read.exact.unwrap();
 
     assert_eq!(read.text, "a\nb\n");
@@ -39,7 +37,7 @@ fn a_bom_and_crlf_file_reads_as_plain_text_with_its_facts() {
 
 #[test]
 fn mixed_endings_bad_utf8_and_big_files_open_read_only_with_the_reason() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let big = usize::try_from(MAX_READ_BYTES).unwrap() + 1;
 
     std::fs::write(dir.path().join("mixed"), b"a\r\nb\n").unwrap();
@@ -56,7 +54,7 @@ fn mixed_endings_bad_utf8_and_big_files_open_read_only_with_the_reason() {
     );
     assert_eq!(reason_of(dir.path(), "big"), Some(ReadOnlyReason::TooLarge));
     assert!(
-        read_file(dir.path(), Pin::Trusted, Path::new("big"))
+        read_file(dir.path(), Path::new("big"))
             .unwrap()
             .exact
             .is_none()
@@ -65,7 +63,7 @@ fn mixed_endings_bad_utf8_and_big_files_open_read_only_with_the_reason() {
 
 #[test]
 fn a_linked_or_hard_linked_or_dot_git_file_opens_read_only() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let root = dir.path();
 
     std::fs::create_dir(root.join(".git")).unwrap();

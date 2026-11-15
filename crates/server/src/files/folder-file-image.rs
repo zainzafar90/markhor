@@ -5,7 +5,7 @@ use markhor_contract::file_image::{IMAGE_READ_CAP_BYTES, ImageType};
 use markhor_contract::reply::ErrorCode;
 
 use crate::files::image_sniff::sniff_image;
-use crate::files::open::{Opened, Pin, open_regular};
+use crate::files::open::{Opened, open_regular};
 use crate::op_error::OpError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -36,8 +36,8 @@ fn read_capped(reader: impl Read, cap: u64) -> Result<Vec<u8>, OpError> {
 }
 
 /* text-read path rules; over-cap files refused */
-pub fn read_image(root: &Path, pin: Pin, relative: &Path) -> Result<ReadImage, OpError> {
-    image_of(open_regular(root, pin, relative)?)
+pub fn read_image(root: &Path, relative: &Path) -> Result<ReadImage, OpError> {
+    image_of(open_regular(root, relative)?)
 }
 
 /* sniffs the descriptor already checked */
@@ -62,11 +62,12 @@ pub fn image_of(opened: Opened) -> Result<ReadImage, OpError> {
 mod tests {
     use super::*;
     use crate::files::read::relative_file;
+    use crate::files::real_tempdir::real_tempdir;
 
     const PNG: [u8; 12] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
 
     fn read(root: &Path, name: &str) -> Result<ReadImage, OpError> {
-        read_image(root, Pin::Trusted, &relative_file(name)?)
+        read_image(root, &relative_file(name)?)
     }
 
     #[test]
@@ -84,7 +85,7 @@ mod tests {
 
     #[test]
     fn the_type_comes_from_the_bytes_not_the_name() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = real_tempdir();
 
         std::fs::write(dir.path().join("photo.txt"), PNG).unwrap();
         std::fs::write(dir.path().join("logo.png"), "<svg><script>x</script></svg>").unwrap();
@@ -100,7 +101,7 @@ mod tests {
 
     #[test]
     fn a_text_file_named_png_is_refused_as_unsupported() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = real_tempdir();
 
         std::fs::write(dir.path().join("notes.png"), "just words").unwrap();
 
@@ -112,7 +113,7 @@ mod tests {
 
     #[test]
     fn the_cap_is_inclusive_and_one_byte_over_is_refused_not_cut() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = real_tempdir();
         let cap = usize::try_from(IMAGE_READ_CAP_BYTES).unwrap();
         let mut exact = PNG.to_vec();
 
@@ -133,8 +134,8 @@ mod tests {
 
     #[test]
     fn symlink_escapes_dot_dot_and_directories_are_refused() {
-        let outside = tempfile::tempdir().unwrap();
-        let dir = tempfile::tempdir().unwrap();
+        let outside = real_tempdir();
+        let dir = real_tempdir();
 
         std::fs::write(outside.path().join("secret.png"), PNG).unwrap();
         std::fs::create_dir(dir.path().join("pics")).unwrap();

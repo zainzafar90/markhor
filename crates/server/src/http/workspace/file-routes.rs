@@ -13,7 +13,6 @@ use serde::Deserialize;
 use crate::conversation::folder::settled_folder;
 use crate::files::changed::reference_changed;
 use crate::files::edit_state::file_edit;
-use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
@@ -95,15 +94,6 @@ pub async fn blocking<T: Send + 'static>(
         .map_err(|join| OpError::Persistence(format!("file read failed: {join}")))?
 }
 
-/* reference must still be where listed */
-pub fn pin_for(root_id: &Option<String>) -> Pin {
-    if root_id.is_some() {
-        Pin::Exact
-    } else {
-        Pin::Trusted
-    }
-}
-
 pub async fn get_files(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
@@ -145,8 +135,7 @@ pub async fn get_file(
     let query = query_params(env, query)?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let pin = pin_for(&query.root_id);
-    let read = blocking(move || read_file(&root, pin, &relative))
+    let read = blocking(move || read_file(&root, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
     let last_writer = read.exact.as_ref().and_then(|exact| {

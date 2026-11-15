@@ -4,7 +4,6 @@ use markhor_contract::project_icon::{ICON_FILE_MAX_BYTES, IconChoice};
 use markhor_contract::reply::ErrorCode;
 
 use crate::files::image::{ReadImage, read_image};
-use crate::files::open::Pin;
 use crate::files::read::relative_file;
 use crate::op_error::OpError;
 
@@ -37,7 +36,7 @@ fn skippable(error: &OpError) -> bool {
 
 /* a file can grow after it was chosen */
 fn read_icon(root: &Path, path: &str) -> Result<ReadImage, OpError> {
-    let image = read_image(root, Pin::Trusted, &relative_file(path)?)?;
+    let image = read_image(root, &relative_file(path)?)?;
 
     if image.size > ICON_FILE_MAX_BYTES {
         return Err(OpError::rejected(
