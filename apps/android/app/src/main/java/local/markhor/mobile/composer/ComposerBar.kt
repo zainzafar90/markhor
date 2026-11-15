@@ -63,6 +63,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
         editing?.let { ComposerQueueEdit(it, { editingId = null }) { id, text -> model.editQueued(id, text) } }
         state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editingId = it.commandId }) }
 
+        state?.closing?.let { closing -> ComposerClosingBox(closing, { id, index -> model.closingReply(id, index) }, Modifier.padding(horizontal = 12.dp)) }
+
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
         if (state?.savedUnreadable == true) {

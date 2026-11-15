@@ -40,8 +40,12 @@ import local.markhor.mobile.composer.LiveComposers
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.WaitState
 import local.markhor.mobile.core.galleryAttachmentItem
+import local.markhor.mobile.core.galleryProjectItem
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.Design
+import local.markhor.mobile.design.LocalToolDisplay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.LazyListState
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
@@ -102,12 +106,23 @@ private fun ChatContent(
             ?: ComposerModel(chat, actions, appScope, context.applicationContext)
     }
     val listState = rememberLazyListState()
+    val wait = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
+    val statusShown = showsStatusLine(wait, chat.header)
+    val mode = LocalToolDisplay.current
     val tail = remember { TailState() }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
     val openHere = { id: String -> onOpenChat(ChatRef(ref.serverId, id)) }
-    val rowActions = remember(chat, composer) { rowActions(composer, chat, actions, { sheet = it }, openHere) }
+    val rowActions = remember(chat, composer) { rowActions(composer, chat, actions, ref.chatId, { sheet = it }, openHere) }
+
+    LaunchedEffect(chat.composerTick) {
+        val reload = chat.artifacts.update(chat.rowList(), composer.state()?.running == true)
+
+        if (reload) {
+            chat.artifacts.reload { model.chatChangedFiles(ref) }
+        }
+    }
 
     DisposableEffect(chat) {
         chat.start()
@@ -134,12 +149,8 @@ private fun ChatContent(
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 
             Box(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { focus.clearFocus() } }) {
-                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize()) {
-                    val wait = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
-
-                    if (showsStatusLine(wait, chat.header)) {
-                        ChatStatusLine(wait, chat.header)
-                    }
+                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize(), statusShown = statusShown) {
+                    ChatStatusLine(wait, chat.header)
                 }
                 ChatNewPill(
                     visible = !tail.following && tail.unseen > 0,
@@ -148,16 +159,28 @@ private fun ChatContent(
                 )
             }
 
+            ChatArtifactsChip(chat.artifacts.list.count.toInt(), { sheet = ChatSheet.Artifacts })
             ComposerBar(chat, composer, actions) { sheet = it }
         }
     }
 
     CompositionLocalProvider(LocalSpeech provides speech) {
-        ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
+        ChatSheetHost(sheet, model, ref.serverId, chat, actions, { sheet = it }, { key ->
+            sheet = ChatSheet.None
+            scope.launch { jumpToRow(listState, displayKeys(chat, mode), key, statusShown) }
+        }) { sheet = ChatSheet.None }
     }
 }
 
-private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatActions, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
+/* reversed list: the status item sits at 0 */
+fun rowIndex(display: List<String>, key: String, statusShown: Boolean): Int? =
+    display.indexOf(key).takeIf { it >= 0 }?.let { it + if (statusShown) 1 else 0 }
+
+private suspend fun jumpToRow(state: LazyListState, display: List<String>, key: String, statusShown: Boolean) {
+    rowIndex(display, key, statusShown)?.let { state.animateScrollToItem(it) }
+}
+
+private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatActions, chatId: String, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
     tool = { show(ChatSheet.Tool(it)) },
     copy = { show(ChatSheet.Copy(it)) },
     copyReply = { text, speech -> show(ChatSheet.Copy(text, speech.ifBlank { null })) },
@@ -172,6 +195,9 @@ private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatAc
     toggleToolGroup = { chat.toolGroupOpen[it] = chat.toolGroupOpen[it] != true },
     thumbnail = actions::thumbnail,
     openImage = { show(ChatSheet.Gallery(galleryAttachmentItem(it.attachmentId, it.name))) },
+    projectThumbnail = actions::projectThumbnail,
+    openProjectImage = { path, name -> show(ChatSheet.Gallery(galleryProjectItem(path, name))) },
+    openFile = { show(ChatSheet.Files(chatId, it)) },
 )
 
 @Composable

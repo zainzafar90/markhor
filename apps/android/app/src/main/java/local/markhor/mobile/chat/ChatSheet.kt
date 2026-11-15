@@ -7,7 +7,8 @@ sealed interface ChatSheet {
     data object None : ChatSheet
     data class Stop(val runId: String) : ChatSheet
     data object Settings : ChatSheet
-    data class Diff(val chatId: String) : ChatSheet
+    data class Diff(val chatId: String, val path: String? = null) : ChatSheet
+    data object Artifacts : ChatSheet
     data class Files(val chatId: String, val path: String? = null) : ChatSheet
     data class Tool(val key: String) : ChatSheet
     data class Gallery(val item: GalleryItem) : ChatSheet

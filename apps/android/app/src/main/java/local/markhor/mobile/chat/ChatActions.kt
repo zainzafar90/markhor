@@ -13,6 +13,7 @@ import local.markhor.mobile.core.ChatHandle
 import local.markhor.mobile.core.GalleryItem
 import local.markhor.mobile.core.GallerySource
 import local.markhor.mobile.core.galleryAttachmentKey
+import local.markhor.mobile.core.galleryProjectKey
 import local.markhor.mobile.core.newAttachmentId
 import local.markhor.mobile.core.ComposerTrigger
 import local.markhor.mobile.core.Suggestions
@@ -76,7 +77,21 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     }
 
     /* gallery lists only pictures already loaded */
-    fun loadedGalleryKeys(): List<String> = thumbnails.keys().map(::galleryAttachmentKey)
+    fun loadedGalleryKeys(): List<String> = thumbnails.keys().map { if (it.startsWith("path:")) it else galleryAttachmentKey(it) }
+
+    suspend fun projectThumbnail(path: String): ImageBitmap? {
+        val key = galleryProjectKey(path)
+
+        thumbnails.get(key)?.let { return it }
+
+        return guard("project thumbnail") { handle.projectImageBytes(path) }
+            .getOrNull()
+            ?.let { bytes -> withContext(Dispatchers.Default) { decodeBytes(bytes, TILE_EDGE_PX) } }
+            ?.also { thumbnails.put(key, it) }
+    }
+
+    suspend fun sendClosingReply(blockId: String, index: Int): Result<Unit> =
+        guard("closing reply") { handle.sendClosingReply(blockId, index.toUInt()) }.map { }
 
     suspend fun galleryImage(item: GalleryItem): Result<ImageBitmap> = when (val source = item.source) {
         is GallerySource.Attachment -> fullImage(source.id, cacheDir)

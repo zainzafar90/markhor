@@ -22,6 +22,9 @@ class ChatRowActions(
     val toggleToolGroup: (String) -> Unit,
     val thumbnail: suspend (String) -> ImageBitmap?,
     val openImage: (AttachmentView) -> Unit,
+    val projectThumbnail: suspend (String) -> ImageBitmap?,
+    val openProjectImage: (String, String) -> Unit,
+    val openFile: (String) -> Unit,
 )
 
 @Composable
@@ -38,7 +41,7 @@ fun ChatRowView(row: ChatRow, actions: ChatRowActions) {
         is RowBody.Compaction -> ChatSeamRow(body.label, null)
         is RowBody.ForkSeam -> ChatSeamRow("Forked from ${body.sourceTitle}") { actions.openChat(body.sourceConversationId) }
         is RowBody.AgentSwitch -> ChatSeamRow(body.label, null)
-        is RowBody.FileCard -> ChatNoticeRow(body.files.joinToString { it.name })
-        is RowBody.NextStep -> ChatNoticeRow(body.text)
+        is RowBody.FileCard -> ChatFileCardRow(body, actions)
+        is RowBody.NextStep -> ChatNoticeRow("Suggested next step: ${body.text}")
     }
 }
