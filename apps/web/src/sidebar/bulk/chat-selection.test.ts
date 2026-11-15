@@ -57,7 +57,7 @@ test("the store notifies and can drop keys", () => {
 test("held chats are found in every group, folded or not", () => {
   const section = (...ids: string[]) => ({
     active: ids.map((id) => row(id, { envKey: "e" })),
-    settled: [],
+    shelved: [],
     snoozed: [],
   });
   const groups = {
@@ -77,10 +77,10 @@ test("held chats are found in every group, folded or not", () => {
 
 test("hidden project rows are held and counted; unknown keys are missing", () => {
   const groups = {
-    pinned: { active: [], settled: [], snoozed: [] },
+    pinned: { active: [], shelved: [], snoozed: [] },
     projects: [],
     hiddenRows: [row("h", { envKey: "e" })],
-    chats: { active: [], settled: [], snoozed: [] },
+    chats: { active: [], shelved: [], snoozed: [] },
     elsewhere: { active: [], snoozed: [] },
   } as unknown as Parameters<typeof allGroupRows>[0];
   const held = new Set(["e\nh", "e\ngone"]);

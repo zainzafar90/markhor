@@ -63,12 +63,12 @@
 }
 
 .sidebar-action:hover,
-.settled-toggle:hover {
+.shelved-toggle:hover {
   background: var(--bg-hover);
   color: var(--text);
 }
 
-:is(.sidebar-action, .conversation-row, .settled-toggle, .rail-button):focus-visible {
+:is(.sidebar-action, .conversation-row, .shelved-toggle, .rail-button):focus-visible {
   outline-offset: -2px;
 }
 

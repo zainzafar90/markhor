@@ -106,7 +106,7 @@ fn only_a_running_word_or_thought_turns_into_compacting() {
 fn an_idle_compaction_says_it_came_before_sending() {
     assert_eq!(
         compaction_label(Some(120_000), Some(18_000), Some(CompactTrigger::Idle)),
-        "Context compacted before sending: 120k to 18k tokens"
+        "Context compacted before sending \u{b7} 120K \u{2192} 18K"
     );
     assert_eq!(
         compaction_label(None, None, Some(CompactTrigger::Idle)),
@@ -124,4 +124,24 @@ fn the_line_counts_seconds() {
         compacting_line(12),
         "12s \u{00B7} compacting context\u{2026}"
     );
+}
+
+#[test]
+fn dividers_read_as_the_shared_vectors() {
+    let vectors: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contract/fixtures/vectors/compaction-text.json"
+    ))
+    .unwrap();
+
+    for row in vectors["dividers"].as_array().unwrap() {
+        let trigger = row["idle"]
+            .as_bool()
+            .unwrap()
+            .then_some(CompactTrigger::Idle);
+
+        assert_eq!(
+            compaction_label(row["before"].as_u64(), row["after"].as_u64(), trigger),
+            row["text"].as_str().unwrap()
+        );
+    }
 }

@@ -19,10 +19,10 @@ export type SidebarRow = {
 };
 
 /* default window, kept for tests */
-export const SETTLED_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+export const SHELVE_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 /* idle, read, needs nothing, quiet past the setting */
-export function isSettled(
+export function isShelved(
   row: SidebarRow,
   now: number,
   afterMs: number = shelveAfterMs(shelveAfterSetting.get()),

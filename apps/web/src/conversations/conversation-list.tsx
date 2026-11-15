@@ -17,7 +17,7 @@ const ESTIMATE: Record<SidebarItem["kind"], number> = {
   section: 34,
   row: 62,
   group: 46,
-  settled: 30,
+  shelved: 30,
   snoozed: 30,
   "more-projects": 30,
   unreachable: 40,

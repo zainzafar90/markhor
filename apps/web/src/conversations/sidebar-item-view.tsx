@@ -10,7 +10,7 @@ import { useSidebarActions } from "./sidebar-actions.ts";
 import { foldKey, type FoldKind, type HeadingSection, type SidebarItem } from "./sidebar-items.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
 
-const FOLD_LABEL: Record<FoldKind, string> = { settled: "Settled", snoozed: "Snoozed" };
+const FOLD_LABEL: Record<FoldKind, string> = { shelved: "Shelved", snoozed: "Snoozed" };
 
 function FoldLine(props: {
   kind: FoldKind;
@@ -23,15 +23,15 @@ function FoldLine(props: {
   return (
     <button
       type="button"
-      className="settled-toggle"
+      className="shelved-toggle"
       aria-expanded={props.open}
-      onClick={() => actions.setSettledOpen(foldKey(props.kind, props.section), !props.open)}
+      onClick={() => actions.setShelvedOpen(foldKey(props.kind, props.section), !props.open)}
     >
       <span>
         {FOLD_LABEL[props.kind]} <span className="tabular">({props.count})</span>
       </span>
-      <span className="settled-rule" aria-hidden="true" />
-      <span className="settled-caret">
+      <span className="shelved-rule" aria-hidden="true" />
+      <span className="shelved-caret">
         <CaretIcon />
       </span>
     </button>
@@ -132,7 +132,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
     case "group": {
       return <ChatGroupRow item={item} />;
     }
-    case "settled":
+    case "shelved":
     case "snoozed": {
       return (
         <FoldLine kind={item.kind} section={item.section} count={item.count} open={item.open} />
@@ -165,15 +165,15 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
       return (
         <button
           type="button"
-          className="settled-toggle"
+          className="shelved-toggle"
           aria-expanded={!item.collapsed}
           onClick={() => actions.setCollapsed("elsewhere", !item.collapsed)}
         >
           <span>
             In older projects <span className="tabular">({item.count})</span>
           </span>
-          <span className="settled-rule" aria-hidden="true" />
-          <span className="settled-caret">
+          <span className="shelved-rule" aria-hidden="true" />
+          <span className="shelved-caret">
             <CaretIcon />
           </span>
         </button>

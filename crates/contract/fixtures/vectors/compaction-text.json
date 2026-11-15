@@ -1,0 +1,37 @@
+{
+  "cache_lifetime_ms": 4200000,
+  "dividers": [
+    { "before": 182000, "after": 31000, "idle": false, "text": "Context compacted · 182K → 31K" },
+    { "before": 182000, "after": null, "idle": false, "text": "Context compacted · was 182K" },
+    { "before": null, "after": 31000, "idle": false, "text": "Context compacted · now 31K" },
+    { "before": null, "after": null, "idle": false, "text": "Context compacted" },
+    { "before": 120000, "after": 18000, "idle": true, "text": "Context compacted before sending · 120K → 18K" },
+    { "before": null, "after": null, "idle": true, "text": "Context compacted before sending" }
+  ],
+  "notices": [
+    {
+      "mode": "on_return",
+      "idle_ms": 7200000,
+      "tokens": 250000,
+      "text": "Idle 2 h · will compact about 250K tokens before sending"
+    },
+    {
+      "mode": "on_return",
+      "idle_ms": 7200000,
+      "tokens": 120000,
+      "text": "This chat has been idle for 2 h. The next message may re-read about 120K tokens of context. Below 200K tokens it is not compacted on return."
+    },
+    {
+      "mode": "never",
+      "idle_ms": 7200000,
+      "tokens": 120000,
+      "text": "This chat has been idle for 2 h. The next message may re-read about 120K tokens of context."
+    },
+    {
+      "mode": null,
+      "idle_ms": 7200000,
+      "tokens": 250000,
+      "text": "This chat has been idle for 2 h. The next message may re-read about 250K tokens of context."
+    }
+  ]
+}

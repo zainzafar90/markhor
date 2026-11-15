@@ -65,7 +65,7 @@ export function CacheNotice(props: {
 
   return (
     <div className="cache-notice" role="status" data-testid="cache-notice">
-      <span className="cache-notice-text">{failure ?? cacheNoticeText(notice)}</span>
+      <span className="cache-notice-text">{failure ?? cacheNoticeText(notice, mode)}</span>
       <span className="cache-notice-actions">
         <button type="button" className="link-button" onClick={compactFirst}>
           Compact first

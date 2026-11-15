@@ -156,7 +156,7 @@ async fn blocked_states_refuse_with_plain_words() {
         (
             RUNNING,
             r#"{"Web":{"b.ts.net:443":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:1"}}}}}"#,
-            "port 443",
+            "tailscale serve --https=443 off",
         ),
     ];
 

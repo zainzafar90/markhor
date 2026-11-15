@@ -108,3 +108,40 @@ fn with_the_mode_off_or_unknown_the_old_notice_shows() {
 fn a_small_context_shows_nothing_in_any_mode() {
     assert_eq!(view(10_000, Some(IdleMode::OnReturn)), None);
 }
+
+#[test]
+fn the_line_reads_as_the_shared_vectors() {
+    let vectors: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contract/fixtures/vectors/compaction-text.json"
+    ))
+    .unwrap();
+
+    assert_eq!(
+        markhor_contract::idle_compaction::CLAUDE_CACHE_LIFETIME_MS,
+        vectors["cache_lifetime_ms"].as_i64().unwrap()
+    );
+
+    for row in vectors["notices"].as_array().unwrap() {
+        let mode = row["mode"].as_str().map(|name| {
+            if name == "on_return" {
+                IdleMode::OnReturn
+            } else {
+                IdleMode::Never
+            }
+        });
+        let last = "2026-11-15T01:00:00Z";
+        let at = markhor_contract::unix_time::unix_millis(last).unwrap()
+            + row["idle_ms"].as_i64().unwrap();
+        let shown = cache_notice(
+            AgentKind::Claude,
+            Some(last.to_owned()),
+            row["tokens"].as_u64(),
+            at,
+            None,
+            mode,
+        )
+        .unwrap();
+
+        assert_eq!(shown.text, row["text"].as_str().unwrap());
+    }
+}

@@ -30,7 +30,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
   const queryClient = useQueryClient();
   const { selected, sidebar, creator, open, showView, setDialog, closeDrawer } = inputs;
   const { showMoreProjects, moveProject, chatMoves, moveChat, sections, now } = sidebar;
-  const { setCollapsed, setSettledOpen } = sidebar.folds;
+  const { setCollapsed, setShelvedOpen } = sidebar.folds;
   const toggleProjectFilter = sidebar.filter.toggle;
   const create = creator.create;
 
@@ -69,7 +69,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         });
       },
       setCollapsed,
-      setSettledOpen,
+      setShelvedOpen,
       newChat: (group, mode) => {
         if (mode === "worktree") {
           setDialog({
@@ -124,7 +124,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       queryClient,
       setDialog,
       setCollapsed,
-      setSettledOpen,
+      setShelvedOpen,
       create,
       closeDrawer,
       showView,

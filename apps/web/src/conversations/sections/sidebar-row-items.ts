@@ -2,9 +2,9 @@ import type { ChatRow } from "../sidebar-chat-rows.ts";
 import type { SectionRows } from "../sidebar-groups.ts";
 import type { FoldKind, SidebarFolds, SidebarItem } from "../sidebar-items.ts";
 
-/* snoozed folds share the settled fold store */
+/* snoozed folds share the shelved fold store */
 export function foldKey(kind: FoldKind, section: string): string {
-  return kind === "settled" ? section : `snoozed:${section}`;
+  return kind === "shelved" ? section : `snoozed:${section}`;
 }
 
 export function rowItems(rows: readonly ChatRow[], nested: boolean): SidebarItem[] {
@@ -22,7 +22,7 @@ export function foldItems(
     return [];
   }
 
-  const open = folds.settledOpen.has(foldKey(kind, section));
+  const open = folds.shelvedOpen.has(foldKey(kind, section));
   const head: SidebarItem = { kind, key: `${kind}:${section}`, section, count: rows.length, open };
 
   return open ? [head, ...rowItems(rows, nested)] : [head];
@@ -36,7 +36,7 @@ export function sectionRows(
 ): SidebarItem[] {
   return [
     ...rowItems(parts.active, nested),
-    ...foldItems("settled", section, parts.settled, folds, nested),
+    ...foldItems("shelved", section, parts.shelved, folds, nested),
     ...foldItems("snoozed", section, parts.snoozed, folds, nested),
   ];
 }

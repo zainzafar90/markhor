@@ -7,6 +7,9 @@ export type IdleCompactionMode = (typeof IDLE_COMPACTION_MODES)[number];
 
 export type IdleCompactionReply = { environment_id: string; mode: IdleCompactionMode };
 
+/* Claude cache lifetime; same as the server */
+export const CLAUDE_CACHE_LIFETIME_MS = 70 * 60_000;
+
 /* T3 floor; same as the server */
 export const IDLE_COMPACT_MIN_TOKENS = 200_000;
 

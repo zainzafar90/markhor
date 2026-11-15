@@ -1,3 +1,7 @@
+import {
+  IDLE_COMPACT_MIN_TOKENS,
+  type IdleCompactionMode,
+} from "../contract/cache/idle-compaction-contract.ts";
 import { formatTokens } from "../context/context-meter-model.ts";
 import type { CacheNotice } from "./cache-notice-decision.ts";
 
@@ -18,6 +22,14 @@ export function idleLabel(idleMs: number): string {
 }
 
 /* a read, not a price: no money claim */
-export function cacheNoticeText(notice: CacheNotice): string {
-  return `This chat has been idle for ${idleLabel(notice.idleMs)}. The next message may re-read about ${formatTokens(notice.tokens)} tokens of context.`;
+export function cacheNoticeText(
+  notice: CacheNotice,
+  mode: IdleCompactionMode | undefined = undefined,
+): string {
+  const read = `This chat has been idle for ${idleLabel(notice.idleMs)}. The next message may re-read about ${formatTokens(notice.tokens)} tokens of context.`;
+
+  /* below the floor, "on return" does nothing */
+  return mode === "on_return"
+    ? `${read} Below ${formatTokens(IDLE_COMPACT_MIN_TOKENS)} tokens it is not compacted on return.`
+    : read;
 }

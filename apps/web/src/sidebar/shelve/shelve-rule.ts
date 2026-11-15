@@ -1,5 +1,5 @@
 import type { ChatRow } from "../../conversations/sidebar-chat-rows.ts";
-import { isSettled } from "../../conversations/sidebar-rows.ts";
+import { isShelved } from "../../conversations/sidebar-rows.ts";
 import { keepOpenPrsSetting, shelveAfterMs, shelveAfterSetting } from "./shelve-settings.ts";
 
 export type ShelveRule = {
@@ -14,7 +14,7 @@ export function holdsOnDeck(row: ChatRow, rule: ShelveRule): boolean {
 
 /* idle, read, quiet too long, not held */
 export function shelvesWhenQuiet(row: ChatRow, now: number, rule: ShelveRule): boolean {
-  return !holdsOnDeck(row, rule) && isSettled(row, now, rule.afterMs);
+  return !holdsOnDeck(row, rule) && isShelved(row, now, rule.afterMs);
 }
 
 /* outside react: the saved settings now */

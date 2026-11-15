@@ -30,7 +30,7 @@ export function allChatRows(groups: SidebarGroups): ChatRow[] {
 
   return parts.flatMap((part) => [
     ...(part.active ?? []),
-    ...(part.settled ?? []),
+    ...(part.shelved ?? []),
     ...(part.snoozed ?? []),
   ]);
 }
@@ -48,12 +48,12 @@ function statusItems(parts: SectionRows, folds: SidebarFolds): SidebarItem[] {
       ? []
       : [
           heading(section, rows.length),
-          ...sectionRows(section, { active: rows, settled: [], snoozed: [] }, folds, false),
+          ...sectionRows(section, { active: rows, shelved: [], snoozed: [] }, folds, false),
         ];
   });
   const folded = sectionRows(
     "chats",
-    { active: [], settled: parts.settled, snoozed: parts.snoozed },
+    { active: [], shelved: parts.shelved, snoozed: parts.snoozed },
     folds,
     false,
   );
@@ -64,7 +64,7 @@ function statusItems(parts: SectionRows, folds: SidebarFolds): SidebarItem[] {
 }
 
 function flatItems(parts: SectionRows, folds: SidebarFolds): SidebarItem[] {
-  const count = parts.active.length + parts.settled.length + parts.snoozed.length;
+  const count = parts.active.length + parts.shelved.length + parts.snoozed.length;
 
   return [heading("chats", count), ...sectionRows("chats", parts, folds, false)];
 }

@@ -112,10 +112,6 @@ pub fn recovery_lines(note: Option<&RecoveryNote>, status: CommandStatus) -> Vec
     }
 }
 
-pub fn tokens(count: Option<u64>) -> String {
-    count.map_or("?".to_owned(), |each| format!("{}k", each.div_ceil(1000)))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

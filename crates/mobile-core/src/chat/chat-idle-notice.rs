@@ -47,7 +47,7 @@ pub fn cache_notice(
     }
 
     Some(CacheNoticeView {
-        text: read_again_text(notice),
+        text: read_again_text(notice, mode),
         compacts_first: false,
     })
 }

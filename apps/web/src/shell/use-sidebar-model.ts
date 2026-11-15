@@ -112,7 +112,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
         : regroupedItems(view, folds.folds, grouping, now, compare, shelveRule);
     const base = shelf ? withWorkingShelf(groups, folds.folds, compare, build) : build(groups);
 
-    return nestAgentChats(foldGroupItems(base, chatGroups, folds.folds.settledOpen));
+    return nestAgentChats(foldGroupItems(base, chatGroups, folds.folds.shelvedOpen));
   }, [groups, folds.folds, chatGroups, grouping, compare, now, sections, shelf, shelveRule]);
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const runs = useMemo(() => chatRuns(items), [items]);

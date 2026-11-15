@@ -2,12 +2,12 @@ import type { ConversationSummary } from "../contract/conversation/conversation-
 import type { Project } from "../contract/workspace/project-contract.ts";
 import { nativeControls } from "../controls/agent-controls.ts";
 import type { EnvSnapshot } from "./sidebar-chat-rows.ts";
-import { SETTLED_AFTER_MS } from "./sidebar-rows.ts";
+import { SHELVE_AFTER_MS } from "./sidebar-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
 export const NOW = Date.parse("2026-10-24T12:00:00Z");
 export const ago = (ms: number): string => new Date(NOW - ms).toISOString();
-export const OLD = ago(SETTLED_AFTER_MS + 1);
+export const OLD = ago(SHELVE_AFTER_MS + 1);
 
 export function project(id: string, lastActive: string): Project {
   return {
@@ -55,4 +55,4 @@ export function env(partial: Partial<EnvSnapshot>): EnvSnapshot {
 }
 
 export const NONE = new Map<string, CreationState>();
-export const OPEN = { collapsed: new Set<string>(), settledOpen: new Set<string>() };
+export const OPEN = { collapsed: new Set<string>(), shelvedOpen: new Set<string>() };

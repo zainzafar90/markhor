@@ -25,7 +25,7 @@ test("projects from every environment merge by recent activity, labelled", () =>
   assert.equal(sidebarGroups([env({ projects: [a] })], NONE, NOW, 10).projects[0]?.envLabel, null);
 });
 
-test("chats land in their project; projectless ones under Chats; quiet ones settle", () => {
+test("chats land in their project; projectless ones under Chats; quiet ones shelve", () => {
   const p = project("1", ago(0));
   const groups = sidebarGroups(
     [
@@ -61,7 +61,7 @@ test("chats land in their project; projectless ones under Chats; quiet ones sett
     ["new", "in"],
   );
   assert.deepEqual(
-    group?.settled.map((row) => row.id),
+    group?.shelved.map((row) => row.id),
     ["old"],
   );
   assert.deepEqual(
@@ -162,7 +162,7 @@ test("collapsed projects and closed folds drop out of the shortcut order", () =>
   assert.deepEqual(itemChatIds(sidebarItems(groups, OPEN)), ["a", "c"]);
   assert.deepEqual(
     itemChatIds(
-      sidebarItems(groups, { collapsed: new Set([key]), settledOpen: new Set(["chats"]) }),
+      sidebarItems(groups, { collapsed: new Set([key]), shelvedOpen: new Set(["chats"]) }),
     ),
     ["c", "b"],
   );

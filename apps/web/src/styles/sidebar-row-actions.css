@@ -26,9 +26,9 @@
   }
 }
 
-.sidebar-line-settled .settled-toggle,
-.sidebar-line-snoozed .settled-toggle,
-.sidebar-line-elsewhere .settled-toggle {
+.sidebar-line-shelved .shelved-toggle,
+.sidebar-line-snoozed .shelved-toggle,
+.sidebar-line-elsewhere .shelved-toggle {
   padding-left: calc(var(--space-2) + var(--nest-indent));
 }
 

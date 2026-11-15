@@ -1,8 +1,8 @@
-.settled {
+.shelved {
   margin-top: var(--space-2);
 }
 
-.settled-toggle {
+.shelved-toggle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -17,18 +17,18 @@
   cursor: pointer;
 }
 
-.settled-rule {
+.shelved-rule {
   flex: 1;
   height: 1px;
   background: var(--border);
 }
 
-.settled-caret {
+.shelved-caret {
   flex: none;
   transition: transform var(--motion-pane) var(--ease-float);
 }
 
-.settled-toggle[aria-expanded="true"] .settled-caret {
+.shelved-toggle[aria-expanded="true"] .shelved-caret {
   transform: rotate(90deg);
 }
 
