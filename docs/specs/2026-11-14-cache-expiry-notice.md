@@ -70,3 +70,11 @@ changes `last_model_at`. The line does not move the text field. It claims a read
 shows for a chat that never ran or whose size is unknown. The decision is a pure function with tests
 (`cache-notice-decision.ts`). Time uses the shared 60-second clock, so no new timer. Fixture:
 `conversation-list-cache.json`. Phone: not done (debt). Agent switches keep the old chat's reading until the next run.
+
+**Phone (15 November 2026).** `cache_notice` in `crates/mobile-core/src/chat/chat-idle-notice.rs` returns the line and
+whether it compacts first, from the web's rule (`compactsBeforeSending`) and words, with the web's test vectors
+ported. The mode comes from `/v1/settings/idle-compaction` (iPhone settings, "Compact idle chats"; read per server
+when a chat opens). With the mode on, a big idle Claude chat reads "Idle 2 h · will compact about 250K tokens before
+sending" with one button, "Send without compacting", which sets `skip_idle_compaction` on that chat's next message only
+(a `/compact` send leaves it). Below the 200,000-token floor, or with the mode off or not loaded, the old line and
+"Compact first" stay.

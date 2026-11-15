@@ -126,7 +126,7 @@ final class ChatViewController: UIViewController {
         transcript.setJump(working: viewModel.composer.running)
         transcript.refreshReplyActions()
         closeStopAlertIfRunEnded()
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." }, cacheLine: viewModel.cacheLine())
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." }, cacheNotice: viewModel.cacheNoticeView())
     }
 
     private var quickAllowed: Bool {

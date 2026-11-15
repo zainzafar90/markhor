@@ -3,10 +3,12 @@ import UIKit
 /* one quiet line above the card, under the closing box */
 final class ComposerCacheNotice: UIView {
     var compact: () -> Void = {}
+    var sendAsIs: () -> Void = {}
     var dismiss: () -> Void = {}
     private let label = UILabel()
     private let compactButton = UIButton(type: .system)
     private let dismissButton = UIButton(type: .system)
+    private var compactsFirst = false
 
     init() {
         super.init(frame: .zero)
@@ -18,7 +20,11 @@ final class ComposerCacheNotice: UIView {
         dismissButton.setTitle("Dismiss", for: .normal)
         dismissButton.titleLabel?.font = R4Font.ui(13, .regular, style: .footnote)
         dismissButton.accessibilityLabel = "Dismiss cache notice"
-        compactButton.addAction(UIAction { [weak self] _ in self?.compact() }, for: .touchUpInside)
+        compactButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+
+            compactsFirst ? sendAsIs() : compact()
+        }, for: .touchUpInside)
         dismissButton.addAction(UIAction { [weak self] _ in self?.dismiss() }, for: .touchUpInside)
 
         let actions = UIStackView(arrangedSubviews: [compactButton, dismissButton, UIView()])
@@ -40,9 +46,13 @@ final class ComposerCacheNotice: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ text: String?) {
-        label.text = text
-        isHidden = text == nil
+    /* will-compact: one choice, send as is; else compact or dismiss */
+    func show(_ view: CacheNoticeView?) {
+        compactsFirst = view?.compactsFirst ?? false
+        label.text = view?.text
+        compactButton.setTitle(compactsFirst ? "Send without compacting" : "Compact first", for: .normal)
+        dismissButton.isHidden = compactsFirst
+        isHidden = view == nil
     }
 
     private func recolor() {

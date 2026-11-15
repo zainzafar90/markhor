@@ -26,6 +26,8 @@ pub mod ffi_error;
 pub mod ffi_fleet;
 #[path = "ffi-fleet-pair.rs"]
 pub mod ffi_fleet_pair;
+#[path = "ffi-fleet-settings.rs"]
+pub mod ffi_fleet_settings;
 #[path = "ffi-listener.rs"]
 pub mod ffi_listener;
 #[path = "ffi-records.rs"]

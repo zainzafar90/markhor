@@ -31,6 +31,7 @@ final class ChatCore: @unchecked Sendable {
         try handle.composerState(text: text, staged: UInt32(staged))
     }
     func draft() -> String { handle.draft() }
+    func skipIdleCompactionOnce() { handle.skipIdleCompactionOnce() }
     func draftProblem() -> String? { handle.draftProblem() }
     func setDraft(_ text: String) throws { try handle.setDraft(text: text) }
     func draftFiles() -> [AttachmentView] { handle.draftFiles() }

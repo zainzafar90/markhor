@@ -17,5 +17,6 @@ struct ComposerActions {
     var editQueued: (QueuedMessage) -> Void
     var reply: (String, Int) -> Void
     var compactFirst: () -> Void
+    var sendWithoutCompacting: () -> Void
     var dismissCacheNotice: () -> Void
 }

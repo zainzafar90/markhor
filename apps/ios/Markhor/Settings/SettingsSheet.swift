@@ -13,6 +13,7 @@ struct SettingsSheet: View {
     @State private var diffColours = DiffColours.current
     @State private var shelveAfter = ShelfPrefs.after
     @State private var keepOpenPrs = ShelfPrefs.keepOpenPrs
+    @State private var idleMode = IdleMode.onReturn
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,9 @@ struct SettingsSheet: View {
                         RowDivider()
                         Toggle("Keep chats with open PRs on the Deck", isOn: $keepOpenPrs)
                             .tint(Color.r4(\.text)).padding(14)
+                    }
+                    group("Server settings") {
+                        picker("Compact idle chats", IdleMode.allCases, $idleMode, title: \.title)
                     }
                     group("Servers") {
                         SettingsServersSection(model: model, add: addServer)
@@ -77,8 +81,50 @@ struct SettingsSheet: View {
         .onChange(of: toolDisplay) { _, value in ChatToolDisplay.current = value }
         .onChange(of: diffColours) { _, value in DiffColours.current = value }
         .onChange(of: haptics) { _, value in Haptics.enabled = value }
-        .onChange(of: shelveAfter) { _, value in ShelfPrefs.after = value }
-        .onChange(of: keepOpenPrs) { _, value in ShelfPrefs.keepOpenPrs = value }
+        .onChange(of: shelveAfter) { _, _ in saveShelf() }
+        .onChange(of: keepOpenPrs) { _, _ in saveShelf() }
+        .onChange(of: idleMode) { _, value in saveIdleMode(value) }
+        .task { await loadShared() }
+    }
+
+    /* the server holds these for every device; this phone shows its copy first */
+    private func loadShared() async {
+        await model.settleSharedSettings()
+        shelveAfter = ShelfPrefs.after
+        keepOpenPrs = ShelfPrefs.keepOpenPrs
+
+        if let id = model.servers.first?.id, let mode = await model.idleMode(of: id) {
+            idleMode = mode
+        }
+    }
+
+    private func saveShelf() {
+        guard shelveAfter != ShelfPrefs.after || keepOpenPrs != ShelfPrefs.keepOpenPrs else {
+            return
+        }
+
+        Task {
+            if let problem = await model.saveShelf(after: shelveAfter, keepOpenPrs: keepOpenPrs) {
+                model.show(notice: problem)
+            }
+
+            shelveAfter = ShelfPrefs.after
+            keepOpenPrs = ShelfPrefs.keepOpenPrs
+        }
+    }
+
+    private func saveIdleMode(_ value: IdleMode) {
+        guard value != model.idleModes[model.servers.first?.id ?? ""] else {
+            return
+        }
+
+        Task {
+            if let problem = await model.saveIdleMode(value) {
+                model.show(notice: problem)
+            }
+
+            idleMode = model.idleModes[model.servers.first?.id ?? ""] ?? .onReturn
+        }
     }
 
     private var header: some View {

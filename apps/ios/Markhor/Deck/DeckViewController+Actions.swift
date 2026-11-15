@@ -113,11 +113,13 @@ extension DeckViewController: UICollectionViewDelegate {
     }
 
     private func keepAction(_ card: InboxCard) -> UIAction {
-        let kept = ShelfPrefs.kept.contains(card.id)
+        let kept = model.fleet.isKeptOnDeck(serverId: card.serverId, conversationId: card.id)
 
-        return UIAction(title: kept ? "Allow shelving" : "Keep on Deck", image: (kept ? LucideIcon.archive : LucideIcon.check).image) { _ in
+        return UIAction(title: kept ? "Allow shelving" : "Keep on Deck", image: (kept ? LucideIcon.archive : LucideIcon.check).image) { [weak self] _ in
             Haptics.tick()
-            ShelfPrefs.toggleKept(card.id)
+            Task { @MainActor in
+                self?.toast(await self?.model.setKeepOnDeck(card, !kept))
+            }
         }
     }
 
