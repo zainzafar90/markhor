@@ -43,5 +43,6 @@ pub fn thought_line(block: &Block) -> Option<ToolLine> {
         status: ToolStatus::Done,
         has_output: true,
         images: StepImages::default(),
+        edits: Vec::new(),
     })
 }

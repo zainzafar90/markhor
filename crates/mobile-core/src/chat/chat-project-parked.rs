@@ -34,6 +34,7 @@ fn line(block: &Block, name: &str, detail: &str) -> ToolLine {
         status: ToolStatus::Done,
         has_output: false,
         images: StepImages::default(),
+        edits: Vec::new(),
     }
 }
 

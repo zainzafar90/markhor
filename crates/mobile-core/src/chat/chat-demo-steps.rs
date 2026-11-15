@@ -10,6 +10,7 @@ fn line(key: &str, name: &str, summary: &str) -> ToolLine {
         status: ToolStatus::Done,
         has_output: false,
         images: StepImages::default(),
+        edits: Vec::new(),
     }
 }
 

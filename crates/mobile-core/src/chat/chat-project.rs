@@ -1,3 +1,4 @@
+use crate::artifacts::artifacts_edits::edit_paths;
 use crate::chat::chat_project_bits::view;
 use crate::chat::chat_project_parked::{parked_body, parked_call};
 use crate::chat::chat_project_rows::single;
@@ -36,6 +37,7 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
         output_preview,
         blob_id,
         images,
+        facts,
         ..
     } = &block.kind
     else {
@@ -57,6 +59,7 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
                 .as_deref()
                 .is_some_and(|text| !text.is_empty()),
         images: StepImages::of(images.iter().map(view).collect()),
+        edits: edit_paths(facts, *is_error != Some(true)),
     })
 }
 
