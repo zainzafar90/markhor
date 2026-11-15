@@ -23,6 +23,8 @@ fn kind_of(mode: libc::mode_t) -> Kind {
 }
 
 impl Facts {
+    /* nlink_t width differs by platform */
+    #[allow(clippy::useless_conversion)]
     pub fn from_stat(stat: &libc::stat) -> Self {
         #[cfg(target_os = "linux")]
         let access = stat.st_mode & 0o7777;

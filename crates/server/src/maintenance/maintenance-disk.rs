@@ -2,6 +2,8 @@ use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
+/* fsblkcnt_t width differs by platform */
+#[allow(clippy::useless_conversion)]
 pub fn free_bytes(dir: &Path) -> Result<u64, String> {
     let path = CString::new(dir.as_os_str().as_bytes())
         .map_err(|_| format!("{} has a NUL byte", dir.display()))?;
