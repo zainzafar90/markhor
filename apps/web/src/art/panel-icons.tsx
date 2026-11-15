@@ -37,6 +37,17 @@ export function GlobeIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function CanvasIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="3.5" y="4" width="7.5" height="6" rx="1.5" />
+      <rect x="13" y="4" width="7.5" height="6" rx="1.5" />
+      <rect x="3.5" y="13" width="7.5" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7.5" height="7" rx="1.5" />
+    </Icon>
+  );
+}
+
 export function PlusIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>

@@ -12,6 +12,7 @@ import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
+import { CanvasOpenerContext } from "../agent-canvas/pane/canvas-opener-context.ts";
 import { PagePlayerContext } from "../agent-pages/page-player-context.ts";
 import { usePagePlayerState } from "../agent-pages/use-page-player.ts";
 import { RightPane } from "./pane-chunks.ts";
@@ -120,11 +121,13 @@ export function MainContent(props: MainContentProps): ReactElement {
             >
               <PreviewOpenerContext.Provider value={openAddress}>
                 <PagePlayerContext value={player}>
-                  <ContinueChatContext
-                    value={continueChatFor(workspace, props.creator, props.onOpen)}
-                  >
-                    {body}
-                  </ContinueChatContext>
+                  <CanvasOpenerContext value={() => props.panel.openTab("canvas")}>
+                    <ContinueChatContext
+                      value={continueChatFor(workspace, props.creator, props.onOpen)}
+                    >
+                      {body}
+                    </ContinueChatContext>
+                  </CanvasOpenerContext>
                 </PagePlayerContext>
               </PreviewOpenerContext.Provider>
             </OpenInTerminalContext>

@@ -11,6 +11,9 @@ import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { usePanelWidth } from "../../shell/use-shell-width.ts";
 import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import type { ChangedArtifact, ShownArtifact } from "./artifacts-changed-list.ts";
+import { canvasItemsOf, hasCanvas } from "../../agent-canvas/layout/canvas-items.ts";
+import { useCanvasOpener } from "../../agent-canvas/pane/canvas-opener-context.ts";
+import { CanvasArtifactsHead } from "../../agent-canvas/pane/canvas-artifacts-head.tsx";
 import { ArtifactsListView } from "./artifacts-list-view.tsx";
 import { ArtifactsPopover } from "./artifacts-popover.tsx";
 import { artifactsLabel } from "./artifacts-text.ts";
@@ -33,6 +36,7 @@ export function ArtifactsChip(props: {
   const links = use(FileLinksContext);
   const player = usePagePlayer();
   const openDiff = use(DiffFileOpenContext);
+  const openCanvas = useCanvasOpener();
 
   /* modal sheet keeps page inert until unmounted */
   useEffect(() => {
@@ -100,15 +104,25 @@ export function ArtifactsChip(props: {
   }
 
   const view = (
-    <ArtifactsListView
-      list={list}
-      actions={{
-        onOpen: openEntry,
-        onJump: jumpTo,
-        onOpenChanged: openChanged,
-        onJumpChanged: jumpTo,
-      }}
-    />
+    <>
+      {openCanvas !== null && hasCanvas(canvasItemsOf(list.shown)) && (
+        <CanvasArtifactsHead
+          onOpen={() => {
+            close(false);
+            openCanvas();
+          }}
+        />
+      )}
+      <ArtifactsListView
+        list={list}
+        actions={{
+          onOpen: openEntry,
+          onJump: jumpTo,
+          onOpenChanged: openChanged,
+          onJumpChanged: jumpTo,
+        }}
+      />
+    </>
   );
 
   return (
