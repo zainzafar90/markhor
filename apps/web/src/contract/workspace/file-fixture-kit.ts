@@ -12,7 +12,11 @@ import {
   type FileWriteRequest,
 } from "./file-write-contract.ts";
 import { readFileHash, readFileText, readFolderFiles } from "./folder-files-contract.ts";
-import { readPageLink, readPageOpenRequest, readPageRenewReply } from "./page-link-contract.ts";
+import {
+  readPageLink,
+  readPageOpenRequest,
+  readPageRenewReply,
+} from "../page/page-link-contract.ts";
 
 /* client only sends these; tests read fixtures */
 export function readFileWriteRequest(value: unknown): FileWriteRequest {
