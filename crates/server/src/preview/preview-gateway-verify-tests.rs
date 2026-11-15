@@ -49,6 +49,14 @@ fn counting_reader(pids: Vec<u32>) -> Rows {
     system_reader(pids)
 }
 
+/* real servers announce the close they make */
+fn reply(last: bool) -> &'static str {
+    match last {
+        true => "HTTP/1.1 200 OK\r\nconnection: close\r\ncontent-length: 1\r\n\r\nx",
+        false => "HTTP/1.1 200 OK\r\ncontent-length: 1\r\n\r\nx",
+    }
+}
+
 /* serves `requests` per connection, closes; counts closures seen */
 async fn keep_alive_upstream(
     accepted: Arc<AtomicUsize>,
@@ -64,17 +72,16 @@ async fn keep_alive_upstream(
             let ended = ended.clone();
 
             tokio::spawn(async move {
-                let reply = "HTTP/1.1 200 OK\r\ncontent-length: 1\r\n\r\nx";
                 let mut chunk = [0; 4096];
 
-                for _ in 0..requests {
+                for served in 1..=requests {
                     if socket.read(&mut chunk).await.unwrap_or(0) == 0 {
                         ended.fetch_add(1, Ordering::SeqCst);
 
                         return;
                     }
 
-                    let _ = socket.write_all(reply.as_bytes()).await;
+                    let _ = socket.write_all(reply(served == requests).as_bytes()).await;
                 }
             });
         }
