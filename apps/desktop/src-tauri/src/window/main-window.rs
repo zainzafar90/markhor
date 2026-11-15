@@ -13,6 +13,7 @@ use crate::window::prefs;
 
 use crate::window::bridge_source::PAGE_BRIDGE;
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
+const RTC_GUARD: &str = include_str!("page-rtc-guard.js");
 pub const PROBE_ENV: &str = "MARKHOR_DESKTOP_PROBE";
 const LOCAL_PAGE: &str = "index.html";
 const LOCAL_URL: &str = "tauri://localhost/index.html";
@@ -53,6 +54,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
         .inner_size(1200.0, 800.0)
         .min_inner_size(480.0, 360.0)
         .initialization_script(PAGE_BRIDGE)
+        .initialization_script_for_all_frames(RTC_GUARD)
         .on_navigation(move |url| on_navigation(&navigation_app, url))
         .on_page_load(move |window, payload| match payload.event() {
             PageLoadEvent::Started => {
