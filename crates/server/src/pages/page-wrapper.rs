@@ -41,11 +41,11 @@ pub fn wrapper_policy(mode: PageMode, origins: &[HeaderValue]) -> HeaderValue {
     })
 }
 
-/* id is checked hex; no agent bytes here */
-pub fn wrapper_html(id: &str, mode: PageMode) -> String {
+/* hex id and ticket; no agent bytes */
+pub fn wrapper_html(id: &str, mode: PageMode, ticket: &str) -> String {
     let query = match mode {
-        PageMode::Play => "",
-        PageMode::Still => "?still=1",
+        PageMode::Play => format!("?t={ticket}"),
+        PageMode::Still => format!("?still=1&amp;t={ticket}"),
     };
 
     format!(
@@ -61,16 +61,19 @@ mod tests {
     use super::*;
 
     const ID: &str = "0123456789abcdef0123456789abcdef";
+    const TICKET: &str = "fedcba9876543210fedcba9876543210";
 
     #[test]
     fn the_wrapper_frames_only_its_content_with_the_mode_sandbox() {
-        let play = wrapper_html(ID, PageMode::Play);
-        let still = wrapper_html(ID, PageMode::Still);
+        let play = wrapper_html(ID, PageMode::Play, TICKET);
+        let still = wrapper_html(ID, PageMode::Still, TICKET);
 
         assert!(play.contains(&format!(
-            "src=\"/page/{ID}/content\" sandbox=\"{PLAY_SANDBOX}\""
+            "src=\"/page/{ID}/content?t={TICKET}\" sandbox=\"{PLAY_SANDBOX}\""
         )));
-        assert!(still.contains(&format!("src=\"/page/{ID}/content?still=1\" sandbox=\"\"")));
+        assert!(still.contains(&format!(
+            "src=\"/page/{ID}/content?still=1&amp;t={TICKET}\" sandbox=\"\""
+        )));
         assert_eq!(play.matches("<iframe").count(), 1);
         assert!(!play.contains("<script") && !still.contains("<script"));
     }

@@ -1410,6 +1410,7 @@ dependencies = [
  "markhor-contract",
  "markhor-server",
  "pulldown-cmark",
+ "regex-automata",
  "reqwest",
  "serde",
  "serde_json",

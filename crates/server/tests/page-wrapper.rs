@@ -3,7 +3,7 @@
 mod support;
 
 use support::page_guard::{assert_content, assert_wrapper};
-use support::pages::{fetch, page_rig, page_url};
+use support::pages::{PAGE, fetch, framed_path, page_rig, page_url};
 
 #[tokio::test]
 async fn the_agent_bytes_never_load_as_a_top_level_document() {
@@ -43,7 +43,7 @@ async fn only_get_and_head_reach_a_page() {
     let url = page_url(&rig, "index.html").await;
     let head = fetch(&rig.anonymous, "HEAD", &url).await;
 
-    let framed = format!("{url}/content");
+    let framed = framed_path(&rig.anonymous, &url).await;
     let content_head = fetch(&rig.anonymous, "HEAD", &framed).await;
 
     assert_eq!((head.status, head.body.as_str()), (200, ""));
@@ -60,4 +60,49 @@ async fn only_get_and_head_reach_a_page() {
             );
         }
     }
+}
+
+#[tokio::test]
+async fn content_needs_a_fresh_ticket_from_its_own_wrapper() {
+    let rig = page_rig().await;
+    let url = page_url(&rig, "index.html").await;
+    let other = page_url(&rig, "bare.htm").await;
+    let iframe = [("Sec-Fetch-Dest", "iframe")];
+    let bare = format!("{url}/content");
+
+    for headers in [&[][..], &iframe[..]] {
+        let reply = rig.anonymous.send("GET", &bare, headers, None).await;
+
+        assert_eq!(
+            (reply.status, reply.body.as_str()),
+            (400, ""),
+            "{headers:?}"
+        );
+    }
+
+    let made_up = format!("{bare}?t=0123456789abcdef0123456789abcdef");
+    let foreign = framed_path(&rig.anonymous, &other)
+        .await
+        .replace(&other, &url);
+    let still = framed_path(&rig.anonymous, &format!("{url}?still=1"))
+        .await
+        .replace("still=1&", "");
+
+    for path in [made_up, foreign, still] {
+        let reply = rig.anonymous.send("GET", &path, &iframe, None).await;
+
+        assert_eq!((reply.status, reply.body.as_str()), (404, ""), "{path}");
+    }
+
+    let framed = framed_path(&rig.anonymous, &url).await;
+    let first = rig.anonymous.send("GET", &framed, &[], None).await;
+    let again = rig.anonymous.send("GET", &framed, &iframe, None).await;
+
+    assert_eq!((first.status, first.body.as_str()), (200, PAGE));
+    assert_content(&first);
+    assert_eq!((again.status, again.body.as_str()), (404, ""));
+
+    let ticketed_wrapper = fetch(&rig.anonymous, "GET", &format!("{url}?t=00")).await;
+
+    assert_eq!(ticketed_wrapper.status, 400);
 }

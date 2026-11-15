@@ -24,7 +24,7 @@ struct OpenBody<'a> {
     path: &'a str,
 }
 
-fn safe_link_id(link_id: &str) -> bool {
+pub(crate) fn safe_link_id(link_id: &str) -> bool {
     let plain = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_';
 
     !link_id.is_empty() && link_id.len() <= 128 && link_id.bytes().all(plain)

@@ -1,5 +1,7 @@
 #[path = "page-check.rs"]
 pub mod check;
+#[path = "page-frame-tickets.rs"]
+pub mod frame_tickets;
 #[path = "page-headers.rs"]
 pub mod headers;
 #[path = "page-links.rs"]

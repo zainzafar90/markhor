@@ -5,7 +5,7 @@ mod support;
 use serde_json::Value;
 
 use support::page_guard::{assert_content, assert_wrapper, policy};
-use support::pages::{DEV, PAGE, content, fetch, mint, page_rig, page_url};
+use support::pages::{DEV, PAGE, content, fetch, framed_path, mint, page_rig, page_url, ticket_in};
 
 #[tokio::test]
 async fn a_minted_page_plays_and_previews_with_the_sandbox_headers() {
@@ -37,8 +37,11 @@ async fn a_minted_page_plays_and_previews_with_the_sandbox_headers() {
     assert_eq!(wrapper.status, 200);
     assert_wrapper(&wrapper);
     assert!(!wrapper.body.contains("hello"));
+    let play_ticket = ticket_in(&wrapper.body);
+    let still_ticket = ticket_in(&still_wrapper.body);
+
     assert!(wrapper.body.contains(&format!(
-        "<iframe src=\"/page/{id}/content\" sandbox=\"allow-scripts allow-forms allow-pointer-lock allow-modals\""
+        "<iframe src=\"/page/{id}/content?t={play_ticket}\" sandbox=\"allow-scripts allow-forms allow-pointer-lock allow-modals\""
     )));
     assert!(policy(&wrapper).starts_with(
         "sandbox allow-scripts allow-forms allow-pointer-lock allow-modals; default-src 'none';"
@@ -46,7 +49,7 @@ async fn a_minted_page_plays_and_previews_with_the_sandbox_headers() {
     assert_eq!(still_wrapper.status, 200);
     assert_wrapper(&still_wrapper);
     assert!(still_wrapper.body.contains(&format!(
-        "<iframe src=\"/page/{id}/content?still=1\" sandbox=\"\""
+        "<iframe src=\"/page/{id}/content?still=1&amp;t={still_ticket}\" sandbox=\"\""
     )));
     assert!(policy(&still_wrapper).starts_with("sandbox; default-src 'none'; frame-src 'self';"));
 }
@@ -88,7 +91,12 @@ async fn the_route_ignores_bearer_tokens_cookies_and_origins() {
     for headers in asks {
         let reply = rig
             .anonymous
-            .send("GET", &format!("{url}/content"), &headers, None)
+            .send(
+                "GET",
+                &framed_path(&rig.anonymous, &url).await,
+                &headers,
+                None,
+            )
             .await;
         let wrapper = rig.anonymous.send("GET", &url, &headers, None).await;
 

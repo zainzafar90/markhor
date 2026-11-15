@@ -41,5 +41,6 @@ workspace = true
 [dev-dependencies]
 markhor-adapter-fake = { path = "../adapter-fake" }
 markhor-server = { path = "../server" }
+regex-automata.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

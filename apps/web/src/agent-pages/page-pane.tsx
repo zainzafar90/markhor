@@ -3,6 +3,7 @@ import { useEffect, useState, type KeyboardEvent, type ReactElement } from "reac
 import { PageFrame } from "./page-frame.tsx";
 import { PageHead } from "./page-head.tsx";
 import { usePagePlayer } from "./page-player-context.ts";
+import { MOBILE_SHELL_NOTE, canPlayPagesHere } from "./page-shell-gate.ts";
 import { usePageLink } from "./link/use-page-link.ts";
 import "./page-pane.css";
 
@@ -11,7 +12,8 @@ export function PagePane(props: { conversationId: string }): ReactElement | null
   const playing = player?.playing ?? null;
   const shown = playing !== null && playing.conversationId === props.conversationId;
   const path = shown ? playing.path : "";
-  const { state, remint } = usePageLink(props.conversationId, path, shown, true);
+  const playable = canPlayPagesHere();
+  const { state, remint } = usePageLink(props.conversationId, path, shown && playable, true);
   const [full, setFull] = useState(false);
   const title = state.kind === "ready" ? state.link.title : (playing?.title ?? "");
   const linkTitle = state.kind === "ready" ? state.link.title : "";
@@ -57,7 +59,8 @@ export function PagePane(props: { conversationId: string }): ReactElement | null
         onClose={close}
       />
       <div className="page-body">
-        {state.kind === "ready" && (
+        {!playable && <p className="page-note">{MOBILE_SHELL_NOTE}</p>}
+        {playable && state.kind === "ready" && (
           <PageFrame src={state.link.playUrl} title={title} reloads={playing.reloads} />
         )}
         {state.kind === "failed" && (
@@ -68,7 +71,7 @@ export function PagePane(props: { conversationId: string }): ReactElement | null
             </button>
           </p>
         )}
-        {(state.kind === "loading" || state.kind === "idle") && (
+        {playable && (state.kind === "loading" || state.kind === "idle") && (
           <p className="page-note" aria-busy="true">
             Opening page
           </p>

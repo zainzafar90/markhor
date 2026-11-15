@@ -8,6 +8,7 @@ private func url(_ text: String) -> URL {
 final class PageNavigationRulesTests: XCTestCase {
     private let link = url("https://mac.ts.net/page/0123456789abcdef0123456789abcdef")
     private let content = url("https://mac.ts.net/page/0123456789abcdef0123456789abcdef/content")
+    private let ticket = "?t=fedcba9876543210fedcba9876543210"
 
     private func decide(_ target: String, _ kind: PageNavigationKind = .other, main: Bool) -> PageNavigationDecision {
         PageNavigationRules.decide(current: link, target: URL(string: target), kind: kind, isMainFrame: main)
@@ -21,11 +22,19 @@ final class PageNavigationRulesTests: XCTestCase {
     }
 
     func testTheWrappersChildMayLoadOnlyTheContent() {
-        XCTAssertEqual(decide(content.absoluteString, main: false), .allow)
+        XCTAssertEqual(decide(content.absoluteString + ticket, main: false), .allow)
+        XCTAssertEqual(decide(content.absoluteString + ticket + "#a", main: false), .allow)
 
         for target in [
             link.absoluteString,
+            content.absoluteString,
+            content.absoluteString + "?t=",
+            content.absoluteString + "?t=XYZ",
+            content.absoluteString + "?t=FEDCBA",
+            content.absoluteString + ticket + "&x=1",
             content.absoluteString + "?still=1",
+            content.absoluteString + "?still=1&" + ticket.dropFirst(),
+            link.absoluteString + ticket,
             "https://mac.ts.net/page/ffffffffffffffffffffffffffffffff/content",
             "https://mac.ts.net/",
             "https://mac.ts.net/v1/environment",
@@ -44,7 +53,7 @@ final class PageNavigationRulesTests: XCTestCase {
         XCTAssertEqual(decide("https://example.com/", .link, main: false), .ask)
         XCTAssertEqual(decide("https://example.com/", .link, main: true), .ask)
         XCTAssertEqual(decide("markhor://chat/x", .link, main: true), .cancel)
-        XCTAssertEqual(decide(content.absoluteString, .form, main: false), .cancel)
+        XCTAssertEqual(decide(content.absoluteString + ticket, .form, main: false), .cancel)
     }
 
     func testOnlyALinkPathHasAContentChild() {

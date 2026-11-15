@@ -11,6 +11,7 @@ enum PageWebViewFactory {
         configuration.dataDetectorTypes = []
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.userContentController.addUserScript(PageRtcGuard.script())
 
         let view = WKWebView(frame: .zero, configuration: configuration)
 

@@ -1,5 +1,7 @@
 #[path = "pages-client.rs"]
 pub mod pages_client;
+#[path = "pages-content-rules.rs"]
+pub mod pages_content_rules;
 #[path = "pages-demo.rs"]
 pub mod pages_demo;
 #[path = "pages-records.rs"]
