@@ -38,9 +38,7 @@ fn ended(status: RunEndStatus) -> Event {
 
 /* same vectors as the web compacting tests */
 fn after(events: &[Event]) -> Option<CompactTrigger> {
-    events
-        .iter()
-        .fold(None, |state, event| next_compacting(state, event))
+    events.iter().fold(None, next_compacting)
 }
 
 #[test]
