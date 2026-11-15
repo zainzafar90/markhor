@@ -12,7 +12,7 @@ enum ComposerLayoutFixture {
         ComposerActions(
             edit: { _ in }, send: { _ in }, stop: {}, attach: {}, removeStaged: { _ in }, openStaged: { _ in }, retryStaged: { _ in },
             resolve: { _, _ in }, resolveEdited: { _ in }, sendNow: { _ in }, openSettings: {}, setAside: {},
-            suggest: { _ in Suggestions(items: [], note: nil) }, editQueued: { _ in }, reply: { _, _ in }
+            suggest: { _ in Suggestions(items: [], note: nil) }, editQueued: { _ in }, reply: { _, _ in }, compactFirst: {}, dismissCacheNotice: {}
         )
     }
 

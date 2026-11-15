@@ -1,5 +1,7 @@
 #[path = "chat-blocks.rs"]
 pub mod chat_blocks;
+#[path = "chat-cache-notice.rs"]
+pub mod chat_cache_notice;
 #[path = "chat-command-label.rs"]
 pub mod chat_command_label;
 #[path = "chat-command-label-prefix.rs"]

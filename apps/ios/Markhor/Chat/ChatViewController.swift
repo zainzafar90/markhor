@@ -16,6 +16,8 @@ final class ChatViewController: UIViewController {
     weak var tasksModel: ChatBackgroundTasksModel?
     private var shownTasks: [TaskLine] = []
     private var shownTotal: UInt32 = 0
+    private var shownRunning: UInt32 = 0
+    private var shownWakeup: UInt64?
     var statusScrim: GlassScrim?
     var bottomFloor: UIView?
 
@@ -87,12 +89,15 @@ final class ChatViewController: UIViewController {
     private func refreshTasks() {
         let current = viewModel.header
 
-        guard current.backgroundTasks != shownTasks || current.backgroundTotal != shownTotal else {
+        guard current.backgroundTasks != shownTasks || current.backgroundTotal != shownTotal || current.wakeupAt != shownWakeup || current.backgroundRunning != shownRunning else {
             return
         }
 
         shownTasks = current.backgroundTasks
         shownTotal = current.backgroundTotal
+        shownWakeup = current.wakeupAt
+        shownRunning = current.backgroundRunning
+        tasksModel?.wakeup = current.wakeupAt
         tasksModel?.tasks = current.backgroundTasks
         tasksModel?.total = Int(current.backgroundTotal)
         transcript.refreshBackgroundLine()
@@ -121,7 +126,7 @@ final class ChatViewController: UIViewController {
         transcript.setJump(working: viewModel.composer.running)
         transcript.refreshReplyActions()
         closeStopAlertIfRunEnded()
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." }, cacheLine: viewModel.cacheLine())
     }
 
     private var quickAllowed: Bool {

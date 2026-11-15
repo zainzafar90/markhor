@@ -31,6 +31,7 @@ final class ChatViewModel {
     var onProblem: (String) -> Void = { _ in }
     var draftTask: Task<Void, Never>?
     var loadingOlder = false
+    var cacheDismissedFor: String?
     /* an Edit is still discarding its held send */
     var recovering = false
     private var relay: ChatFrameRelay?
