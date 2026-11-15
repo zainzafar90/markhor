@@ -158,6 +158,12 @@ test("a row reads name, kind, caption and whether it is gone", () => {
   const [entry] = artifactsOf([card([["a.png", "image", 1]], "Login page")]);
 
   assert.ok(entry);
-  assert.equal(artifactRowLabel(entry, false), "a.png, image, Login page");
-  assert.equal(artifactRowLabel(entry, true), "a.png, image, Login page, not available");
+  const shown = { ...entry, edited: false };
+
+  assert.equal(artifactRowLabel(shown, false), "a.png, image, Login page");
+  assert.equal(artifactRowLabel(shown, true), "a.png, image, Login page, not available");
+  assert.equal(
+    artifactRowLabel({ ...shown, edited: true }, false),
+    "a.png, image, edited, Login page",
+  );
 });

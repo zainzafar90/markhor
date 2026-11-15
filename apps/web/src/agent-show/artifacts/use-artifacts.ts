@@ -1,44 +1,33 @@
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
 
-import type { Block } from "../../contract/run/block-contract.ts";
-import { isTurnPrompt } from "../../steer/steer-status.ts";
-import type { BlockIndex } from "../../transcript/store/transcript-blocks.ts";
+import { useAppSession } from "../../app/app-context.tsx";
+import { diffQuery } from "../../git/use-diff.ts";
 import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
-import { isShowFileBlock } from "../card-block.ts";
-import { artifactsOf, type Artifact } from "./artifacts-list.ts";
+import { createArtifactBlocksSnapshot } from "./artifacts-blocks.ts";
+import {
+  artifactListOf,
+  changeOf,
+  type ArtifactList,
+  type Change,
+} from "./artifacts-changed-list.ts";
 
-function relevantBlocks(blocks: Pick<BlockIndex, "order" | "get">): Block[] {
-  return blocks
-    .order()
-    .flatMap((id) => blocks.get(id) ?? [])
-    .filter((block) => isTurnPrompt(block) || isShowFileBlock(block));
-}
+const NO_CHANGES: readonly Change[] = [];
 
-function sameBlocks(a: readonly Block[], b: readonly Block[]): boolean {
-  return a.length === b.length && a.every((block, index) => block === b[index]);
-}
+/* shares the chip row's diff read */
+export function useArtifacts(
+  store: TranscriptStore,
+  chat: { conversationId: string; projectId: string | null },
+): ArtifactList {
+  const session = useAppSession();
+  const snapshot = useMemo(() => createArtifactBlocksSnapshot(store.blocks), [store]);
+  const blocks = useSyncExternalStore(store.blocks.subscribeAny, snapshot);
+  const diff = useQuery({
+    ...diffQuery(session, chat.conversationId),
+    enabled: chat.projectId !== null,
+  });
+  const files = diff.data?.kind === "ok" ? diff.data.diff.files : null;
+  const changes = useMemo(() => (files === null ? NO_CHANGES : files.map(changeOf)), [files]);
 
-/* streamed text must not reparse cards */
-export function createArtifactsSnapshot(
-  blocks: Pick<BlockIndex, "order" | "get">,
-): () => readonly Artifact[] {
-  let last: Block[] = [];
-  let list: readonly Artifact[] = [];
-
-  return () => {
-    const next = relevantBlocks(blocks);
-
-    if (!sameBlocks(last, next)) {
-      last = next;
-      list = artifactsOf(next);
-    }
-
-    return list;
-  };
-}
-
-export function useArtifacts(store: TranscriptStore): readonly Artifact[] {
-  const snapshot = useMemo(() => createArtifactsSnapshot(store.blocks), [store]);
-
-  return useSyncExternalStore(store.blocks.subscribeAny, snapshot);
+  return useMemo(() => artifactListOf(blocks, changes), [blocks, changes]);
 }

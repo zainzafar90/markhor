@@ -11,12 +11,14 @@ export function DiffFiles(props: {
   conversationId: string;
   files: readonly DiffFile[];
   revision: number;
+  target?: string | undefined;
 }): ReactElement {
   const viewed = useDiffViewed(props.conversationId, props.files, props.revision);
 
   return (
     <DiffFileList
       files={props.files}
+      target={props.target}
       initialOpen={openAtFirst}
       viewed={{ viewed: viewed.count, total: props.files.length }}
       renderFile={(file, view) => (
