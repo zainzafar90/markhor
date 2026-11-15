@@ -34,10 +34,10 @@ export function DeckShelf(props: {
   return (
     <SidebarActionsContext.Provider value={sorted}>
       {props.full.length > 0 && (
-        <>
+        <div className="deck-shelf-full">
           <p className="sidebar-note">Deck full: moved to make room, not for being idle.</p>
           <ConversationList items={shelfItems(props.full, sort)} load={{ kind: "ready" }} />
-        </>
+        </div>
       )}
       {idle.length > 0 && (
         <ConversationList items={shelfItems(idle, sort)} load={{ kind: "ready" }} />
