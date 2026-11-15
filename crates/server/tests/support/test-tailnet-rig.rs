@@ -108,7 +108,7 @@ pub async fn status_line(port: u16, path: &str) -> String {
     reply.lines().next().unwrap_or_default().to_owned()
 }
 
-/* close is awaited; a closed port refuses at once */
+/* close is awaited, so refusal is immediate */
 pub async fn refused(port: u16) -> bool {
     TcpStream::connect(loopback(port)).await.is_err()
 }
