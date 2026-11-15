@@ -58,6 +58,7 @@ final class ChatViewModel {
         relay = ChatFrameRelay { [weak self] pulls in self?.deliver(pulls) }
         pullRows()
         loadModels()
+        loadIdleMode()
         loadStagedThumbnails()
         do {
             try core.listen { [weak self] pulls in

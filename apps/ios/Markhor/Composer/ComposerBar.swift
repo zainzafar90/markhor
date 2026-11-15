@@ -50,7 +50,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, text: String, quickAllowed: Bool, notice: String?, cacheLine: String?) {
+    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, text: String, quickAllowed: Bool, notice: String?, cacheNotice cacheView: CacheNoticeView?) {
         state = next
         self.quickAllowed = quickAllowed
         hasContent = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !staged.isEmpty
@@ -61,7 +61,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
         queue.show(next.queued)
         closing.show(next.closing)
-        cacheNotice.show(cacheLine)
+        cacheNotice.show(cacheView)
         noticeLabel.text = notice ?? voiceNote
         noticeLabel.isHidden = noticeLabel.text == nil
         setAside.isHidden = !next.savedUnreadable
@@ -148,6 +148,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
             self?.state.map { self?.pickMode($0) }
         }
         cacheNotice.compact = { [weak self] in self?.actions.compactFirst() }
+        cacheNotice.sendAsIs = { [weak self] in self?.actions.sendWithoutCompacting() }
         cacheNotice.dismiss = { [weak self] in self?.actions.dismissCacheNotice() }
         setAside.addAction(UIAction { [weak self] _ in self?.actions.setAside() }, for: .touchUpInside)
         send.addAction(UIAction { [weak self] _ in self?.sendTapped() }, for: .touchUpInside)

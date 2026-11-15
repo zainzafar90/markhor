@@ -9,9 +9,7 @@ fn is_idle_and_read(chat: &ConversationSummary) -> bool {
 
 /* these stay on the deck at any age */
 pub fn holds_on_deck(chat: &ConversationSummary, rule: &ShelfRule) -> bool {
-    chat.marks.pinned
-        || rule.keeps(&chat.conversation_id.to_string())
-        || (rule.keep_open_prs && chat.open_pr)
+    chat.marks.pinned || chat.marks.keep_on_deck || (rule.keep_open_prs && chat.open_pr)
 }
 
 /* idle, read, quiet past the setting, not held */

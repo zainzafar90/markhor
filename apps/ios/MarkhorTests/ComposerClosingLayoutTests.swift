@@ -15,7 +15,7 @@ final class ComposerClosingLayoutTests: XCTestCase {
             bar.trailingAnchor.constraint(equalTo: host.trailingAnchor),
             bar.bottomAnchor.constraint(equalTo: host.bottomAnchor),
         ])
-        bar.show(ComposerLayoutFixture.state(closing: closing), staged: [], settings: ComposerLayoutFixture.settings, text: "", quickAllowed: false, notice: nil, cacheLine: nil)
+        bar.show(ComposerLayoutFixture.state(closing: closing), staged: [], settings: ComposerLayoutFixture.settings, text: "", quickAllowed: false, notice: nil, cacheNotice: nil)
         host.layoutIfNeeded()
 
         let frame = bar.convert(bar.field.bounds, from: bar.field)

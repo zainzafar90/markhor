@@ -16,6 +16,7 @@ final class AppModel: ObservableObject {
     @Published var notice: String?
     @Published var pairLink: String?
 
+    var idleModes: [String: IdleMode] = [:]
     private var announced = Set<String>()
     private var seededAsks = false
     private var unpairedByUser = false
@@ -180,6 +181,10 @@ final class AppModel: ObservableObject {
         }
 
         connection = next
+
+        if next == .connected, previous != .connected {
+            Task { await settleSharedSettings() }
+        }
     }
 
     private func announceNewAsks() {

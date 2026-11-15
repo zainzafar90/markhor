@@ -70,6 +70,7 @@ import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { BackgroundTasksApi } from "../background/background-tasks-api.ts";
 import type { IdleCompactionApi } from "../cache-notice/idle-compaction-api.ts";
+import type { ShelfApi } from "../sidebar/shelve/shelf-api.ts";
 import type { BackgroundTasksUpdate } from "../contract/background/background-tasks-contract.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { SubagentStopApi } from "../transcript/subagent/subagent-stop-api.ts";
@@ -107,6 +108,7 @@ export type MarkhorApi = WorkspaceApi &
   WarmApi &
   BackgroundTasksApi &
   IdleCompactionApi &
+  ShelfApi &
   SubagentStopApi &
   DevicesApi &
   UpdateApi &

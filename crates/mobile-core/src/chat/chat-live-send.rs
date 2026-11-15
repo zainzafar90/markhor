@@ -170,6 +170,7 @@ impl ChatCtx {
 
         drop(state);
 
+        let skip_idle_compaction = self.session.take_skip_idle(&self.id, &text);
         let command = SubmitCommand {
             command_id,
             kind,
@@ -179,7 +180,7 @@ impl ChatCtx {
             expected_environment_id: self.session.lock().environment_id,
             attachments: files,
             images_as_files: false,
-            skip_idle_compaction: false,
+            skip_idle_compaction,
             retry_of: None,
         };
         let receipt = SendReceipt {

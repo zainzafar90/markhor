@@ -29,6 +29,7 @@ import { useChatMarks } from "../conversations/use-chat-marks.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { pinnedFirst, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
+import { useShelfSync } from "../sidebar/shelve/use-shelf-sync.ts";
 import { useShelveRule } from "../sidebar/shelve/use-shelve-rule.ts";
 import { withWorkingShelf, workingShelfSetting } from "../sidebar/shelf/working-shelf.ts";
 import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
@@ -61,6 +62,9 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const index = useWorkspaceIndex(filter.query, pages);
   const projectLimit = filter.query === "" ? limit : pages * PROJECT_PAGE_LIMIT;
   const shelveRule = useShelveRule();
+
+  useShelfSync(index.envs);
+
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();

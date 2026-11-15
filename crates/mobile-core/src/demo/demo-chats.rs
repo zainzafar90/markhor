@@ -100,7 +100,7 @@ fn chat(
     if let Some((effort, ago)) = spec.big_context {
         effort.clone_into(&mut chat.effort);
         chat.last_model_at = Some(at(now, ago)?);
-        chat.context_tokens = Some(120_000);
+        chat.context_tokens = Some(250_000);
     }
 
     chat.background_task_count = u32::try_from(chat.background_tasks.len()).unwrap_or(u32::MAX);

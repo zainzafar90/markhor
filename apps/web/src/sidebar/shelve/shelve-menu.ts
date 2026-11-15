@@ -1,15 +1,10 @@
+import type { MarkChange } from "../../contract/conversation/conversation-marks-contract.ts";
 import type { MenuItem } from "../../ui/menu.tsx";
-import { setKept } from "./shelve-keep-store.ts";
 
-/* per-chat opt-out, kept on this device */
-export function keepMenuItem(row: { envKey: string; id: string }, kept: boolean): MenuItem {
+export function keepMenuItem(kept: boolean, mark: (change: MarkChange) => void): MenuItem {
   return {
     id: "keep-on-deck",
     label: kept ? "Allow shelving" : "Keep on Deck",
-    run: () => {
-      if (!setKept(row, !kept)) {
-        console.warn("markhor: keep on deck not saved");
-      }
-    },
+    run: () => mark({ mark: "keep_on_deck", keep_on_deck: !kept }),
   };
 }

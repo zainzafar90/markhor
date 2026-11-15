@@ -39,6 +39,7 @@ import { mockTailnetApi } from "../tailnet/tailnet-mock.ts";
 import { mockUpdateApi } from "./mock-update.ts";
 import { mockBackgroundApi } from "./background/mock-background.ts";
 import { mockIdleCompactionApi } from "./background/mock-idle-compaction.ts";
+import { mockShelfApi } from "./background/mock-shelf.ts";
 import { mockWarmApi } from "./mock-warm.ts";
 import { mockSubagentStopApi } from "./subagent/mock-subagent-stop.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
@@ -105,6 +106,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockWarmApi(server.journal, read, write),
     ...mockBackgroundApi(server.journal, read, write),
     ...mockIdleCompactionApi(server.journal, read, write),
+    ...mockShelfApi(server.journal, read, write),
     ...mockSubagentStopApi(),
     ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockUpdateApi(server.journal, read, write, options.devices ?? defaultDevices()),

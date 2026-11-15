@@ -61,6 +61,8 @@ pub use ffi::ffi_records_composer::*;
 pub use ffi::ffi_records_inbox::CardStatus;
 pub use ffi::ffi_records_newchat::*;
 pub use ffi::ffi_records_settings::*;
+pub use ffi::ffi_records_shared_settings::{IdleMode, ShelfServerSetting};
+pub use ffi::ffi_records_shelf::ShelfRule;
 pub use ffi::ffi_records_show::*;
 pub use ffi::ffi_records_step::*;
 pub use ffi::ffi_traits::{

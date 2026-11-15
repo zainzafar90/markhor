@@ -7,7 +7,7 @@ import { buildDeck } from "../state/deck-model.ts";
 
 const NOW = Date.parse("2026-11-15T12:00:00Z");
 const DAY = 24 * 60 * 60_000;
-const RULE: ShelveRule = { afterMs: 3 * DAY, keepOpenPrs: true, kept: new Set() };
+const RULE: ShelveRule = { afterMs: 3 * DAY, keepOpenPrs: true };
 
 function row(id: string, quietDays: number, over: Partial<ChatRow> = {}): ChatRow {
   return {
@@ -41,11 +41,10 @@ test("an old chat with an open PR stays on the deck until that setting is off", 
 });
 
 test("a kept chat stays however old, and never turns shelving off", () => {
-  const rows = [row("keep", 30), row("old", 30)];
-  const rule = { ...RULE, kept: new Set(["mac:keep"]) };
+  const rows = [row("keep", 30, { keep: true }), row("old", 30)];
   const never = buildDeck(rows, [], NOW, 6, { ...RULE, afterMs: Infinity });
 
-  assert.deepEqual(ids(buildDeck(rows, [], NOW, 6, rule).cards), ["keep"]);
+  assert.deepEqual(ids(buildDeck(rows, [], NOW, 6, RULE).cards), ["keep"]);
   assert.deepEqual(ids(never.cards).toSorted(), ["keep", "old"]);
 });
 

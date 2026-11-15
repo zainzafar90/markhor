@@ -90,17 +90,17 @@ pub async fn list_conversations(
                     (
                         row.get::<_, i64>(17)?,
                         read_mark_columns(row, 18)?,
-                        row.get::<_, Option<String>>(24)?,
                         row.get::<_, Option<String>>(25)?,
                         row.get::<_, Option<String>>(26)?,
                         row.get::<_, Option<String>>(27)?,
-                        move_of(row, 28)?,
-                        row.get::<_, Option<String>>(33)?,
+                        row.get::<_, Option<String>>(28)?,
+                        move_of(row, 29)?,
                         row.get::<_, Option<String>>(34)?,
+                        row.get::<_, Option<String>>(35)?,
                         (
-                            row.get::<_, Option<String>>(35)?,
-                            row.get::<_, Option<i64>>(36)?,
-                            row.get::<_, bool>(37)?,
+                            row.get::<_, Option<String>>(36)?,
+                            row.get::<_, Option<i64>>(37)?,
+                            row.get::<_, bool>(38)?,
                         ),
                     ),
                 ))

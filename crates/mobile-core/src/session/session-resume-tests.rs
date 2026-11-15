@@ -54,6 +54,7 @@ fn a_mark_reply_updates_the_cached_chat_at_once() {
     let id = cached.conversation_id;
     let marks = ConversationMarks {
         auto_resume: true,
+        keep_on_deck: false,
         ..cached.marks.clone()
     };
 

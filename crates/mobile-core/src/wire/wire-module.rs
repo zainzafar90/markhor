@@ -10,6 +10,8 @@ pub mod wire_api_reads;
 pub mod wire_api_resume;
 #[path = "wire-api-schedules.rs"]
 pub mod wire_api_schedules;
+#[path = "wire-api-settings.rs"]
+pub mod wire_api_settings;
 #[path = "wire-api-suggest.rs"]
 pub mod wire_api_suggest;
 #[path = "wire-api-writes.rs"]

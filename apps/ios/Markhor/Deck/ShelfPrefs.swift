@@ -17,47 +17,60 @@ enum ShelveAfter: String, CaseIterable {
     var days: UInt32? {
         self == .never ? nil : UInt32(rawValue)
     }
+
+    init?(days: UInt32?) {
+        guard let match = Self.allCases.first(where: { $0.days == days }) else {
+            return nil
+        }
+
+        self = match
+    }
 }
 
-/* kept on phone; core decides who shelves */
+/* first paint of the server's choices; core decides who shelves */
 enum ShelfPrefs {
     private static let afterKey = "markhor.shelve.after"
     private static let openPrsKey = "markhor.shelve.keepOpenPrs"
-    private static let keptKey = "markhor.shelve.kept"
+    private static let legacyKeptKey = "markhor.shelve.kept"
 
     /* app model passes the rule on */
     static var onChange: ((ShelfRule) -> Void)?
 
     static var after: ShelveAfter {
-        get { ShelveAfter(rawValue: UserDefaults.standard.string(forKey: afterKey) ?? "") ?? .threeDays }
-        set { save { UserDefaults.standard.set(newValue.rawValue, forKey: afterKey) } }
+        ShelveAfter(rawValue: UserDefaults.standard.string(forKey: afterKey) ?? "") ?? .threeDays
     }
 
     static var keepOpenPrs: Bool {
-        get { UserDefaults.standard.object(forKey: openPrsKey) as? Bool ?? true }
-        set { save { UserDefaults.standard.set(newValue, forKey: openPrsKey) } }
-    }
-
-    static var kept: Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: keptKey) ?? [])
-    }
-
-    static func toggleKept(_ id: String) {
-        var next = kept
-
-        if !next.insert(id).inserted {
-            next.remove(id)
-        }
-
-        save { UserDefaults.standard.set(next.sorted(), forKey: keptKey) }
+        UserDefaults.standard.object(forKey: openPrsKey) as? Bool ?? true
     }
 
     static var rule: ShelfRule {
-        ShelfRule(afterDays: after.days, keepOpenPrs: keepOpenPrs, keptChats: kept.sorted())
+        ShelfRule(afterDays: after.days, keepOpenPrs: keepOpenPrs)
     }
 
-    private static func save(_ write: () -> Void) {
-        write()
+    /* one write and one change for a whole rule, none for a repeat */
+    static func apply(_ next: ShelfRule) {
+        guard next != rule, let choice = ShelveAfter(days: next.afterDays) else {
+            return
+        }
+
+        UserDefaults.standard.set(choice.rawValue, forKey: afterKey)
+        UserDefaults.standard.set(next.keepOpenPrs, forKey: openPrsKey)
         onChange?(rule)
+    }
+
+    /* marks made on this phone before the server kept them */
+    static var legacyKept: [String] {
+        UserDefaults.standard.stringArray(forKey: legacyKeptKey) ?? []
+    }
+
+    static func forget(legacyKept handled: [String]) {
+        let left = legacyKept.filter { !handled.contains($0) }
+
+        if left.isEmpty {
+            UserDefaults.standard.removeObject(forKey: legacyKeptKey)
+        } else {
+            UserDefaults.standard.set(left, forKey: legacyKeptKey)
+        }
     }
 }

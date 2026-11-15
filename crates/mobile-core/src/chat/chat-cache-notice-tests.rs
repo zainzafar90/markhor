@@ -14,13 +14,7 @@ fn notice(
     idle: i64,
     dismissed: Option<&str>,
 ) -> Option<String> {
-    cache_notice_text(
-        agent,
-        last.map(str::to_owned),
-        tokens,
-        last_ms() + idle,
-        dismissed.map(str::to_owned),
-    )
+    idle_notice(agent, last, tokens, last_ms() + idle, dismissed).map(read_again_text)
 }
 
 fn claude(tokens: Option<u64>, idle: i64) -> Option<String> {

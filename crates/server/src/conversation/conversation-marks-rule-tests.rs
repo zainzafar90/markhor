@@ -20,6 +20,7 @@ fn seen(seen_seq: u64) -> ConversationMarks {
         pinned: false,
         snooze: None,
         auto_resume: false,
+        keep_on_deck: false,
         order: None,
     }
 }
@@ -82,6 +83,7 @@ fn wake_and_pin_leave_the_other_marks_alone() {
             pinned: true,
             snooze: None,
             auto_resume: false,
+            keep_on_deck: false,
             order: None,
         }
     );
@@ -99,6 +101,29 @@ fn auto_resume_turns_on_and_off_without_touching_the_other_marks() {
     let off = next_marks(&on, MarkChange::AutoResume { auto_resume: false }, &facts()).unwrap();
 
     assert!(on.auto_resume);
+    assert!(on.pinned);
+    assert_eq!(off, pinned);
+}
+
+#[test]
+fn keep_on_deck_turns_on_and_off_without_touching_the_other_marks() {
+    let pinned = next_marks(&seen(3), MarkChange::Pin { pinned: true }, &facts()).unwrap();
+    let on = next_marks(
+        &pinned,
+        MarkChange::KeepOnDeck { keep_on_deck: true },
+        &facts(),
+    )
+    .unwrap();
+    let off = next_marks(
+        &on,
+        MarkChange::KeepOnDeck {
+            keep_on_deck: false,
+        },
+        &facts(),
+    )
+    .unwrap();
+
+    assert!(on.keep_on_deck);
     assert!(on.pinned);
     assert_eq!(off, pinned);
 }

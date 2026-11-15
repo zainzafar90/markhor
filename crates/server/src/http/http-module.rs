@@ -142,6 +142,8 @@ pub mod script_routes;
 pub mod settings_routes;
 #[path = "transfer/share-routes.rs"]
 pub mod share_routes;
+#[path = "conversation/shelf-routes.rs"]
+pub mod shelf_routes;
 #[path = "conversation/stash-routes.rs"]
 pub mod stash_routes;
 #[path = "conversation/subagent-routes.rs"]

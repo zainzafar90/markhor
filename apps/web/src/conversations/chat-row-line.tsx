@@ -13,7 +13,6 @@ import { exactTime, relativeTime } from "./relative-time.ts";
 import { DeckMachineMark } from "../deck/machine/deck-machine-mark.tsx";
 import { remoteMachine } from "../deck/machine/deck-machine-kind.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
-import { keptKey, useKeptChats } from "../sidebar/shelve/shelve-keep-store.ts";
 import { keepMenuItem } from "../sidebar/shelve/shelve-menu.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts";
@@ -140,7 +139,6 @@ export function ChatRowLine(props: {
   const presets = useSyncExternalStore(snoozePresetStore.subscribe, snoozePresetStore.get);
   const [customOpen, setCustomOpen] = useState(false);
   const held = useChatSelection();
-  const kept = useKeptChats();
   const desktop = useDrawerScope() === null;
   const { row } = props;
   const current = row.id === actions.selected;
@@ -162,7 +160,9 @@ export function ChatRowLine(props: {
           ...sideMenuItems(row.id, actions.selected, desktop),
           ...chatLinkItems(row.id, row.title, actions.selected),
           ...chatMoveItems(row.id, actions),
-          ...(row.known ? [keepMenuItem(row, kept.has(keptKey(row)))] : []),
+          ...(row.known
+            ? [keepMenuItem(row.keep === true, (change) => actions.mark(row, change))]
+            : []),
           ...markItems(
             row,
             presets,

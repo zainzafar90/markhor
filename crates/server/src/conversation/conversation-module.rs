@@ -58,6 +58,8 @@ pub mod settings_picks;
 pub mod settings_stored;
 #[path = "settings-values.rs"]
 pub mod settings_values;
+#[path = "conversation-shelf-setting.rs"]
+pub mod shelf_setting;
 #[path = "conversation-status.rs"]
 pub mod status;
 #[path = "conversation-summary-facts.rs"]

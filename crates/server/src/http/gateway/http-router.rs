@@ -44,6 +44,7 @@ use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
 use crate::http::settings_routes::post_settings;
+use crate::http::shelf_routes::{get_shelf, post_shelf};
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
@@ -183,6 +184,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/settings/idle-compaction",
             get(get_idle_compaction).post(post_idle_compaction),
         )
+        .route("/settings/shelf", get(get_shelf).post(post_shelf))
         .route(
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),

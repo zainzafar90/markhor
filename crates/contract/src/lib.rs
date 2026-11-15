@@ -183,6 +183,8 @@ pub mod session_store;
 #[path = "session-window.rs"]
 mod session_window;
 pub mod share;
+#[path = "shelf-setting.rs"]
+pub mod shelf_setting;
 #[path = "stderr-drain.rs"]
 pub mod stderr_drain;
 #[path = "stderr-line.rs"]

@@ -6,7 +6,7 @@ import { copyText } from "../../ui/browser-copy.ts";
 import { sideMenuItems } from "../../shell/side-chat/side-chat-menu.ts";
 import { useDrawerScope } from "../../shell/use-shell-width.ts";
 import { Menu } from "../../ui/menu.tsx";
-import { keptKey, useKeptChats } from "../../sidebar/shelve/shelve-keep-store.ts";
+import { useChatMarks } from "../../conversations/use-chat-marks.ts";
 import { keepMenuItem } from "../../sidebar/shelve/shelve-menu.ts";
 import { deckCardActions } from "./deck-card-actions.ts";
 
@@ -15,6 +15,7 @@ export function DeckCardMenu(props: {
   conversationId: string;
   envKey: string;
   branch: string | null;
+  kept: boolean;
   onShelve(): void;
   onOpen(): void;
 }): ReactElement {
@@ -23,11 +24,10 @@ export function DeckCardMenu(props: {
   const card = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const desktop = useDrawerScope() === null;
-  const chat = { envKey: props.envKey, id: props.conversationId };
-  const kept = useKeptChats().has(keptKey(chat));
+  const mark = useChatMarks();
   const items = [
     ...sideMenuItems(props.conversationId, null, desktop),
-    keepMenuItem(chat, kept),
+    keepMenuItem(props.kept, (change) => void mark(props.envKey, props.conversationId, change)),
     ...deckCardActions(props.branch, (branch) => void copyText(branch), props.onShelve),
   ];
 

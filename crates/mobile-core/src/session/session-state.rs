@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use tokio::sync::mpsc::UnboundedSender;
@@ -16,6 +16,7 @@ use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
 use crate::session::session_away_state::AwayState;
 use crate::session::session_pinned::Cursor;
+use crate::session::session_shared_settings::DemoShared;
 use crate::wire::wire_transport::Transport;
 
 pub struct State {
@@ -51,6 +52,9 @@ pub struct State {
     pub pairing_gen: u64,
     pub away: AwayState,
     pub shelf: ShelfRule,
+    pub demo_shared: DemoShared,
+    /* chats whose next send skips idle compaction */
+    pub skip_idle: HashSet<String>,
     /* from the server, not the cache */
     pub list_loaded: bool,
 }
@@ -86,6 +90,8 @@ impl State {
             pairing_gen: 0,
             away: AwayState::default(),
             shelf: ShelfRule::default(),
+            demo_shared: DemoShared::default(),
+            skip_idle: HashSet::new(),
             list_loaded: false,
         }
     }

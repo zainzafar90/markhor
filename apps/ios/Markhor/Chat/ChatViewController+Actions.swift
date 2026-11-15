@@ -57,6 +57,7 @@ extension ChatViewController {
             editQueued: { [weak self] in self?.editQueued($0) },
             reply: { [weak self] in self?.viewModel.sendClosingReply($0, index: $1) },
             compactFirst: { [weak self] in self?.viewModel.compactFirst() },
+            sendWithoutCompacting: { [weak self] in self?.viewModel.sendWithoutCompacting() },
             dismissCacheNotice: { [weak self] in self?.viewModel.dismissCacheNotice() }
         )
     }

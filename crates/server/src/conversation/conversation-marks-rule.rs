@@ -44,6 +44,9 @@ pub fn next_marks(
         MarkChange::AutoResume { auto_resume } => {
             next.auto_resume = auto_resume;
         }
+        MarkChange::KeepOnDeck { keep_on_deck } => {
+            next.keep_on_deck = keep_on_deck;
+        }
         MarkChange::Move { .. } => {
             return Err(OpError::invalid("move is not a plain mark"));
         }

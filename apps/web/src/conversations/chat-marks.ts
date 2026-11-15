@@ -77,6 +77,9 @@ export function applyMark(
     case "auto_resume": {
       return { ...marks, auto_resume: change.auto_resume };
     }
+    case "keep_on_deck": {
+      return { ...marks, keep_on_deck: change.keep_on_deck };
+    }
     case "move": {
       /* the server picks the rank; its event refetches */
       return marks;

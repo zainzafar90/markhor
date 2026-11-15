@@ -44,32 +44,48 @@ fn format_tokens(count: u64) -> String {
     }
 }
 
-/* a read, not a price: no money claim */
-#[uniffi::export]
-pub fn cache_notice_text(
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IdleNotice {
+    pub idle_ms: i64,
+    pub tokens: u64,
+}
+
+pub fn idle_notice(
     agent: AgentKind,
-    last_model_at: Option<String>,
+    last_model_at: Option<&str>,
     context_tokens: Option<u64>,
     now_ms: i64,
-    dismissed_for: Option<String>,
-) -> Option<String> {
+    dismissed_for: Option<&str>,
+) -> Option<IdleNotice> {
     let lifetime = lifetime_ms(agent)?;
     let last = last_model_at?;
     let tokens = context_tokens?;
 
-    if dismissed_for.as_deref() == Some(last.as_str()) || tokens < NOTICE_MIN_TOKENS {
+    if dismissed_for == Some(last) || tokens < NOTICE_MIN_TOKENS {
         return None;
     }
 
-    let idle = now_ms - unix_millis(&last)?;
+    let idle_ms = now_ms - unix_millis(last)?;
 
-    (idle >= lifetime).then(|| {
-        format!(
-            "This chat has been idle for {}. The next message may re-read about {} tokens of context.",
-            idle_label(idle),
-            format_tokens(tokens)
-        )
-    })
+    (idle_ms >= lifetime).then_some(IdleNotice { idle_ms, tokens })
+}
+
+/* a read, not a price: no money claim */
+pub fn read_again_text(notice: IdleNotice) -> String {
+    format!(
+        "This chat has been idle for {}. The next message may re-read about {} tokens of context.",
+        idle_label(notice.idle_ms),
+        format_tokens(notice.tokens)
+    )
+}
+
+/* same words as the web's idleCompactionText */
+pub fn will_compact_text(notice: IdleNotice) -> String {
+    format!(
+        "Idle {} \u{b7} will compact about {} tokens before sending",
+        idle_label(notice.idle_ms),
+        format_tokens(notice.tokens)
+    )
 }
 
 #[cfg(test)]

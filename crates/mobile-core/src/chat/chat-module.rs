@@ -124,6 +124,8 @@ pub mod chat_handle_suggest;
 #[cfg(test)]
 #[path = "chat-heap-tests.rs"]
 pub(crate) mod chat_heap_tests;
+#[path = "chat-idle-notice.rs"]
+pub mod chat_idle_notice;
 #[path = "chat-live.rs"]
 pub mod chat_live;
 #[path = "chat-live-apply.rs"]

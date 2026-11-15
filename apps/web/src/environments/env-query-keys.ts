@@ -35,6 +35,8 @@ export const backgroundTasksKey = envFamilyKey("background-tasks");
 
 export const idleCompactionKey = envFamilyKey("idle-compaction");
 
+export const shelfKey = envFamilyKey("shelf");
+
 export const devicesKey = envFamilyKey("devices");
 
 export function projectsKey(key: string, q: string, pages: number): readonly unknown[] {

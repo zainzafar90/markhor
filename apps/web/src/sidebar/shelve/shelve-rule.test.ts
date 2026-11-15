@@ -49,6 +49,7 @@ function rowOf(vector: Vector): ChatRow {
     pr: null,
     harness: "claude",
     pinned: vector.pinned,
+    ...(vector.kept ? { keep: true } : {}),
     snoozed: false,
     ...(vector.open_pr ? { openPr: true } : {}),
   };
@@ -59,7 +60,6 @@ for (const vector of VECTORS) {
     const rule = {
       afterMs: shelveAfterMs(vector.after),
       keepOpenPrs: vector.keep_open_prs,
-      kept: new Set(vector.kept ? ["mac:a"] : []),
     };
 
     assert.equal(shelvesWhenQuiet(rowOf(vector), NOW, rule), vector.shelved);
@@ -74,11 +74,11 @@ test("the vectors cover both outcomes", () => {
 
 test("pinned, kept and open-PR chats are held, and the PR hold follows the setting", () => {
   const base = rowOf({ ...VECTORS[0], status: "idle" } as Vector);
-  const off = { afterMs: 1, keepOpenPrs: false, kept: new Set<string>() };
+  const off = { afterMs: 1, keepOpenPrs: false };
 
   assert.equal(holdsOnDeck(base, off), false);
   assert.equal(holdsOnDeck({ ...base, openPr: true }, off), false);
   assert.equal(holdsOnDeck({ ...base, openPr: true }, { ...off, keepOpenPrs: true }), true);
   assert.equal(holdsOnDeck({ ...base, pinned: true }, off), true);
-  assert.equal(holdsOnDeck(base, { ...off, kept: new Set(["mac:a"]) }), true);
+  assert.equal(holdsOnDeck({ ...base, keep: true }, off), true);
 });

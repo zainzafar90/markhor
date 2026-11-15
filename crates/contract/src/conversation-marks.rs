@@ -12,6 +12,9 @@ pub struct ConversationMarks {
     /* resume at limit reset; omitted when off */
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto_resume: bool,
+    /* never shelved, on every device; omitted when off */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub keep_on_deck: bool,
     /* custom place in its project; omitted: default order */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub order: Option<u64>,
@@ -40,6 +43,9 @@ pub enum MarkChange {
     Wake {},
     AutoResume {
         auto_resume: bool,
+    },
+    KeepOnDeck {
+        keep_on_deck: bool,
     },
     /* beside target, same project */
     Move {
