@@ -31,6 +31,8 @@ fn the_next_update_keeps_a_fresh_copy_that_can_roll_back() {
     keep(&install, "v0.1.0");
     fs::write(&install.binary, b"new binary").unwrap();
     roll_back(&install).unwrap();
+    /* the kept-aside name has one-second resolution */
+    std::thread::sleep(std::time::Duration::from_millis(1100));
 
     keep(&install, "v0.1.0");
     fs::write(&install.binary, b"second new binary").unwrap();
