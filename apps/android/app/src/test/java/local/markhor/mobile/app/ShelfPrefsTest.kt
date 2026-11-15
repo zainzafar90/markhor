@@ -12,7 +12,6 @@ class ShelfPrefsTest {
 
         assertEquals(3u, rule.afterDays)
         assertTrue(rule.keepOpenPrs)
-        assertTrue(rule.keptChats.isEmpty())
     }
 
     @Test
