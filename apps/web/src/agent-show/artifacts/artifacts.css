@@ -136,6 +136,15 @@
   flex: none;
 }
 
+.artifact-mark {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .artifact-jump {
   width: 32px;
   height: 32px;

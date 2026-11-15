@@ -1,6 +1,7 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 import { isTurnPrompt } from "../../steer/steer-status.ts";
 import { fileNameOf } from "../show-file-name.ts";
+import { isPageFile } from "../../agent-pages/page-rule.ts";
 import { readShowFile } from "../show-tool-output.ts";
 
 const PROMPT_CHARS = 60;
@@ -68,7 +69,7 @@ function cardsOf(blocks: readonly Block[]): Card[] {
   return cards;
 }
 
-/* newest first; latest card wins per path */
+/* pages first; latest card wins per path */
 export function artifactsOf(blocks: readonly Block[]): Artifact[] {
   const seen = new Set<string>();
   const found: Artifact[] = [];
@@ -94,5 +95,5 @@ export function artifactsOf(blocks: readonly Block[]): Artifact[] {
     }
   }
 
-  return found;
+  return [...found.filter(isPageFile), ...found.filter((entry) => !isPageFile(entry))];
 }

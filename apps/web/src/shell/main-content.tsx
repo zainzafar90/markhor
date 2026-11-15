@@ -12,6 +12,8 @@ import { BrokenSends } from "../send/broken-sends.tsx";
 import { OpenInTerminalContext, terminalHandoff } from "../terminal/terminal-handoff.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { PromptLinkNotice } from "./prompt-link/prompt-link-notice.tsx";
+import { PagePlayerContext } from "../agent-pages/page-player-context.ts";
+import { usePagePlayerState } from "../agent-pages/use-page-player.ts";
 import { RightPane } from "./pane-chunks.ts";
 import { PaneSheetFallback } from "./sheet/pane-sheet-fallback.tsx";
 import { SideChatColumn } from "./side-chat/side-chat-column.tsx";
@@ -26,6 +28,10 @@ export function MainContent(props: MainContentProps): ReactElement {
   const current = useAppSession();
   const { view, selected, workspace } = props;
   const [address, setAddress] = useState<string | null>(null);
+  const player = usePagePlayerState(selected ?? "", {
+    open: () => props.panel.openTab("page"),
+    close: props.panel.close,
+  });
 
   if (view.kind !== "chat") {
     return <OtherView {...props} view={view} />;
@@ -113,11 +119,13 @@ export function MainContent(props: MainContentProps): ReactElement {
               }}
             >
               <PreviewOpenerContext.Provider value={openAddress}>
-                <ContinueChatContext
-                  value={continueChatFor(workspace, props.creator, props.onOpen)}
-                >
-                  {body}
-                </ContinueChatContext>
+                <PagePlayerContext value={player}>
+                  <ContinueChatContext
+                    value={continueChatFor(workspace, props.creator, props.onOpen)}
+                  >
+                    {body}
+                  </ContinueChatContext>
+                </PagePlayerContext>
               </PreviewOpenerContext.Provider>
             </OpenInTerminalContext>
           </TurnDiffLinkProvider>

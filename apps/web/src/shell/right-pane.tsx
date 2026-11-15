@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useState, type ReactElement } from "react";
 
+import { PagePane } from "../agent-pages/page-pane.tsx";
 import { SessionPanel } from "../git/session-panel.tsx";
 import { DiffPane, FileTreePane, PreviewPane } from "./pane-chunks.ts";
 import { DiffSkeleton, FileTreeSkeleton, PreviewSkeleton } from "./pane-skeletons.tsx";
@@ -116,6 +117,7 @@ export function RightPane(props: {
               onClose={props.onClose}
             />
           )}
+          {props.pane === "page" && <PagePane conversationId={props.conversationId} />}
           {props.pane === "files" && (
             <FileTreePane
               key={props.conversationId}

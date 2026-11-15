@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import { ArrowIcon } from "../../art/arrow-icons.tsx";
 import { formatBytes } from "../../attachments/attachment-limits.ts";
+import { isPageFile } from "../../agent-pages/page-rule.ts";
 import { imageIsRow } from "../show-file-image-rule.ts";
 import { ArtifactThumb } from "./artifact-thumb.tsx";
 import type { Artifact } from "./artifacts-list.ts";
@@ -37,6 +38,7 @@ export function ArtifactRow(props: {
           <span className="artifact-name">{entry.name}</span>
           {detail !== "" && <span className="artifact-detail">{detail}</span>}
         </span>
+        {isPageFile(entry) && <span className="artifact-mark">Page</span>}
         <span className="artifact-size">{gone ? "not available" : formatBytes(entry.size)}</span>
       </button>
       <button

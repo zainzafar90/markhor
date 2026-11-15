@@ -48,3 +48,6 @@ export function readPageRenewReply(value: unknown): PageRenewReply {
     expires_in_secs: readExact(value, "page_renew", ["expires_in_secs"]).uint("expires_in_secs"),
   };
 }
+
+export type PageLinkReply = PageLink;
+export const readPageRenew = readPageRenewReply;

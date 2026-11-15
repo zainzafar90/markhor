@@ -33,6 +33,7 @@ import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpProjectIconApi } from "../projects/icon/project-icon-api.ts";
 import { createHttpPublishedThemeApi } from "../theme/published/published-theme-api.ts";
 import { createHttpMediaApi } from "../media/media-api.ts";
+import { createHttpPagesApi } from "../agent-pages/link/page-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
 import { createHttpProjectSearchApi } from "../project-search/project-search-api.ts";
 import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
@@ -83,6 +84,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpProjectIconApi(call),
     ...createHttpPublishedThemeApi(call),
     ...createHttpMediaApi(blobCall, call, options.baseUrl),
+    ...createHttpPagesApi(call, options.baseUrl),
     ...createHttpFindApi(call),
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),
