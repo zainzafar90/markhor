@@ -38,6 +38,8 @@ import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 import androidx.compose.foundation.horizontalScroll
+import local.markhor.mobile.core.galleryItems
+import local.markhor.mobile.core.galleryOpening
 
 @Composable
 fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
@@ -50,7 +52,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat:
         is ChatSheet.Diff -> DiffSheet(model, ChatRef(serverId, sheet.chatId), onClose)
         is ChatSheet.Files -> FilesSheet(model, ChatRef(serverId, sheet.chatId), onClose, sheet.path)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
-        is ChatSheet.Image -> ChatImageViewer(sheet.id, sheet.name, actions, onClose)
+        is ChatSheet.Gallery -> ChatGallery(galleryOpening(galleryItems(chat.rowList(), actions.loadedGalleryKeys()), sheet.item), actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, sheet.speech, onClose)
         is ChatSheet.Approval -> AskApprovalSheet(model, ChatRef(serverId, sheet.chatId), header?.title ?: "Approval", header?.projectName, null, onClose)
         is ChatSheet.Question -> AskQuestionSheet(model, ChatRef(serverId, sheet.chatId), null, onClose)

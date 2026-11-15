@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendState
 import local.markhor.mobile.design.Design
@@ -32,38 +31,38 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
     val failed = body.state in listOf(SendState.FAILED, SendState.INTERRUPTED, SendState.UNCONFIRMED, SendState.REJECTED, SendState.DISPATCH_UNKNOWN)
     val limit = (LocalConfiguration.current.screenWidthDp * 0.85f).dp
 
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Column(
-            Modifier.widthIn(max = limit).clip(shape)
-                .background(colors.raised, shape)
-                .border(1.dp, if (failed) colors.failed else colors.line, shape)
-                .combinedClickable(
-                    onClick = { },
-                    onLongClick = { actions.copy(body.text) },
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (body.text.isNotEmpty()) {
-                ZText(body.text, TextKind.Body, colors.text)
-            }
+    val pictures = body.attachments.filter { it.isImage }
+    val files = body.attachments.filterNot { it.isImage }
 
-            body.attachments.forEach { AttachmentLine(it, actions) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (pictures.isNotEmpty()) {
+            ChatImageGrid(pictures, actions, Modifier.widthIn(max = limit))
+        }
+
+        if (body.text.isNotEmpty() || files.isNotEmpty()) {
+            Column(
+                Modifier.widthIn(max = limit).clip(shape)
+                    .background(colors.raised, shape)
+                    .border(1.dp, if (failed) colors.failed else colors.line, shape)
+                    .combinedClickable(
+                        onClick = { },
+                        onLongClick = { actions.copy(body.text) },
+                    )
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (body.text.isNotEmpty()) {
+                    ZText(body.text, TextKind.Body, colors.text)
+                }
+
+                files.forEach { ZText(it.name, TextKind.MonoMeta, colors.muted, maxLines = 1) }
+            }
         }
 
         sendStateWord(body.state)?.let { (word, tone) -> ZText(word, TextKind.Meta, tone(colors)) }
         body.recovery.forEach { ZText(it, TextKind.Meta, colors.muted) }
         body.commandId?.let { id -> ResolveButtons(rowResolutions(body.state), body.state, id, actions) }
     }
-}
-
-@Composable
-private fun AttachmentLine(attachment: AttachmentView, actions: ChatRowActions) {
-    if (attachment.isImage) {
-        return ChatAttachmentThumb(attachment, actions)
-    }
-
-    ZText(attachment.name, TextKind.MonoMeta, Design.colors.muted, maxLines = 1)
 }
 
 

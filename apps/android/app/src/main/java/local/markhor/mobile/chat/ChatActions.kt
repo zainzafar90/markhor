@@ -10,6 +10,10 @@ import local.markhor.mobile.composer.THUMBNAIL_EDGE
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatHandle
+import local.markhor.mobile.core.GalleryItem
+import local.markhor.mobile.core.GallerySource
+import local.markhor.mobile.core.galleryAttachmentKey
+import local.markhor.mobile.core.newAttachmentId
 import local.markhor.mobile.core.ComposerTrigger
 import local.markhor.mobile.core.Suggestions
 import local.markhor.mobile.core.ChatSettingsView
@@ -62,8 +66,23 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     suspend fun switchAgent(agent: AgentKind, acpAgent: String?, model: String?): Result<SwitchedAgent> =
         guard("switch agent") { handle.switchAgent(agent, acpAgent, model) }
 
-    suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> =
-        guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, null) }
+    /* the id is ours, so the sent row can show local bytes at once */
+    suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> {
+        val id = newAttachmentId()
+
+        thumbnail?.let { bytes -> withContext(Dispatchers.Default) { decodeThumbnail(bytes) }?.let { thumbnails.put(id, it) } }
+
+        return guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, id) }
+    }
+
+    /* gallery lists only pictures already loaded */
+    fun loadedGalleryKeys(): List<String> = thumbnails.keys().map(::galleryAttachmentKey)
+
+    suspend fun galleryImage(item: GalleryItem): Result<ImageBitmap> = when (val source = item.source) {
+        is GallerySource.Attachment -> fullImage(source.id, cacheDir)
+        is GallerySource.Project -> guard("project image") { handle.projectImageBytes(source.path) }
+            .mapCatching { bytes -> withContext(Dispatchers.Default) { decodeBytes(bytes, FULL_IMAGE_EDGE) } ?: throw IOException("not an image") }
+    }
 
     suspend fun thumbnail(id: String): ImageBitmap? {
         thumbnails.get(id)?.let { return it }

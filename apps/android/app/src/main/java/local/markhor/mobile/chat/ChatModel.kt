@@ -43,6 +43,8 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
 
     fun row(key: String): ChatRow? = rows.get(key)
 
+    fun rowList(): List<ChatRow> = keys.mapNotNull(::row)
+
     var failure by mutableStateOf<String?>(null)
         private set
 
