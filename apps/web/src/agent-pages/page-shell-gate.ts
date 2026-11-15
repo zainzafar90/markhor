@@ -9,7 +9,7 @@ export function canPlayPagesHere(): boolean {
   return !inMobileApp();
 }
 
-/* only Chromium and the Mac app close every channel */
+/* only Chromium and the Mac app close all */
 export function pageLeakNote(userAgent: string, desktopApp: boolean): string | null {
   const chromium = /Chrome\/|Chromium\//.test(userAgent);
 

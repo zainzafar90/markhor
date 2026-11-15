@@ -20,7 +20,7 @@ fn style_hash() -> String {
     format!("'sha256-{}'", Base64::encode_string(&Sha256::digest(STYLE)))
 }
 
-/* a Host value can never add a source or directive */
+/* a Host can never add a source */
 fn plain_host(host: &str) -> bool {
     !host.is_empty()
         && host.len() <= 255

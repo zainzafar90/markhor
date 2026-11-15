@@ -58,7 +58,7 @@ fn compile_for(web: Retained<AnyObject>) -> Result<(), String> {
     Ok(())
 }
 
-/* page frames load only their content and the CDNs */
+/* page frames load only content and CDNs */
 pub fn install(window: &WebviewWindow) {
     if !frame_rules_supported() {
         log::warn!("page frame rules need macOS 14; pages keep only their headers");
