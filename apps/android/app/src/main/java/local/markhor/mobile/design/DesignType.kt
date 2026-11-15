@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.sp
 enum class TextKind(val size: TextUnit, val line: TextUnit, val weight: FontWeight, val mono: Boolean) {
     Title(22.sp, 28.sp, FontWeight.SemiBold, false),
     Body(16.sp, 24.sp, FontWeight.Normal, false),
+    ChatBody(17.sp, 26.sp, FontWeight.Normal, false),
     BodyStrong(16.sp, 24.sp, FontWeight.Medium, false),
     Card(15.sp, 21.sp, FontWeight.Medium, false),
     Meta(13.sp, 18.sp, FontWeight.Normal, false),

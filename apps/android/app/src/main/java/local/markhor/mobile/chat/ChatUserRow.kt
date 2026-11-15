@@ -52,7 +52,7 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (body.text.isNotEmpty()) {
-                    ZText(body.text, TextKind.Body, colors.text)
+                    ZText(body.text, TextKind.ChatBody, colors.text)
                 }
 
                 files.forEach { ZText(it.name, TextKind.MonoMeta, colors.muted, maxLines = 1) }

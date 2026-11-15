@@ -1,6 +1,8 @@
 package local.markhor.mobile.chat
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import local.markhor.mobile.core.ChatHeader
@@ -38,13 +41,13 @@ fun showsStatusLine(wait: WaitState, header: ChatHeader?): Boolean =
     wait != WaitState.None || (header?.backgroundRunning ?: 0u) > 0u || header?.wakeupAt != null
 
 @Composable
-fun ChatStatusLine(wait: WaitState, header: ChatHeader?, modifier: Modifier = Modifier) {
+fun ChatStatusLine(wait: WaitState, header: ChatHeader?, modifier: Modifier = Modifier, onTasks: () -> Unit = {}) {
     val colors = Design.colors
     val still = reduceMotion()
     val clock = remember { ChatWaitClock(System.currentTimeMillis()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    remember(wait) { clock.observe(wait, System.currentTimeMillis()) }
+    remember(wait) { clock.observe(wait, System.currentTimeMillis()); wait }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -59,7 +62,13 @@ fun ChatStatusLine(wait: WaitState, header: ChatHeader?, modifier: Modifier = Mo
     val spoken = listOfNotNull(phrase?.let { "Waiting for the agent" }, tasks).joinToString(", ")
 
     Row(
-        modifier.fillMaxWidth().heightIn(min = 32.dp).padding(horizontal = 4.dp).clearAndSetSemantics { contentDescription = spoken },
+        modifier.fillMaxWidth().heightIn(min = 32.dp).then(if (tasks == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onTasks)).padding(horizontal = 4.dp).clearAndSetSemantics {
+            contentDescription = spoken
+
+            if (tasks != null) {
+                onClick { onTasks(); true }
+            }
+        },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (phrase != null) {

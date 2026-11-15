@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +20,7 @@ import local.markhor.mobile.core.SendMode
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.SendResolution
 
-data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
+data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false, val preview: ImageBitmap? = null)
 
 /* files of a refused send return to the composer */
 fun stagedAgain(files: List<AttachmentView>, nextId: () -> Long): List<Staged> =
@@ -28,7 +29,7 @@ fun stagedAgain(files: List<AttachmentView>, nextId: () -> Long): List<Staged> =
 class ComposerModel(
     private var chat: ChatModel,
     private var actions: ChatActions,
-    private val appScope: CoroutineScope,
+    val appScope: CoroutineScope,
     private val context: Context,
 ) {
     var value by mutableStateOf(TextFieldValue(runCatching { chat.handle.draft() }.getOrDefault("")))
@@ -65,6 +66,11 @@ class ComposerModel(
     var recovering by mutableStateOf(false)
         private set
 
+    /* send waiting on uploads */
+    var holding by mutableStateOf<SendMode?>(null)
+        private set
+    private var heldSent: () -> Unit = {}
+
     val readyIds: List<String> get() = staged.mapNotNull { it.id }
     val uploading: Boolean get() = staged.any { it.id == null && !it.failed }
 
@@ -85,7 +91,20 @@ class ComposerModel(
         val body = submitted.trim()
         val ids = readyIds
 
-        if (busy || recovering || (body.isEmpty() && ids.isEmpty())) {
+        if (holding != null) {
+            holding = null
+
+            return
+        }
+
+        if (busy || recovering || (body.isEmpty() && staged.isEmpty())) {
+            return
+        }
+
+        if (uploading) {
+            holding = mode
+            heldSent = onSent
+
             return
         }
 
@@ -179,11 +198,35 @@ class ComposerModel(
         result
             .onSuccess { staged[at] = staged[at].copy(id = it) }
             .onFailure { staged[at] = staged[at].copy(failed = true); error = failureMessage(it) }
+
+        settleHold()
+    }
+
+    private fun settleHold() {
+        val mode = holding ?: return
+
+        when (holdOutcome(staged.toList(), text)) {
+            HoldOutcome.Wait -> Unit
+            HoldOutcome.Drop -> holding = null
+            HoldOutcome.Release -> {
+                holding = null
+                send(mode, heldSent)
+            }
+        }
+    }
+
+    fun preview(localId: Long, image: ImageBitmap) {
+        val at = staged.indexOfFirst { it.localId == localId }
+
+        if (at >= 0) {
+            staged[at] = staged[at].copy(preview = image)
+        }
     }
 
     fun unstage(item: Staged, scope: CoroutineScope) {
         staged.remove(item)
         item.id?.let { scope.launch { actions.removeAttachment(it) } }
+        settleHold()
     }
 
     private fun clear(span: SubmittedSpan, ids: List<String>) {

@@ -6,7 +6,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-OUT="${1:-$ROOT/target/android-core}"
+TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
+OUT="${1:-$TARGET/android-core}"
 ABI_LIST="${MARKHOR_ANDROID_ABIS:-arm64-v8a x86_64}"
 mkdir -p "$OUT/kotlin" "$OUT/jniLibs"
 cd "$ROOT"
@@ -23,7 +24,7 @@ cargo ndk "${ABIS[@]}" -o "$OUT/jniLibs" \
 
 first="${ABI_LIST%% *}"
 cargo build --locked -p markhor-mobile --bin uniffi-bindgen --features bindgen --profile mobile
-"$ROOT/target/mobile/uniffi-bindgen" generate --library "$OUT/jniLibs/$first/libmarkhor_mobile.so" \
+"$TARGET/mobile/uniffi-bindgen" generate --library "$OUT/jniLibs/$first/libmarkhor_mobile.so" \
   --language kotlin --no-format --out-dir "$OUT/kotlin"
 echo "jniLibs: $OUT/jniLibs"
 echo "kotlin bindings: $OUT/kotlin"

@@ -64,7 +64,11 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, opening: S
                 }
             }
 
-        mine == generation[0]
+        val latest = mine == generation[0]
+
+        if (latest) refreshing = false
+
+        latest
     }
 
     val git = remember(ref) { DiffGitState(model, ref, scope) { reload() } }
@@ -82,7 +86,7 @@ fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, opening: S
 
         PullToRefreshBox(
             isRefreshing = refreshing,
-            onRefresh = { scope.launch { refreshing = true; if (reload()) refreshing = false } },
+            onRefresh = { scope.launch { refreshing = true; reload() } },
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {
             DiffBody(load, problem, open, { open = it }, gitBar = {

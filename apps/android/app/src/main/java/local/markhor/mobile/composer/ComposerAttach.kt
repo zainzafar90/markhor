@@ -70,20 +70,5 @@ private fun Modifier.fillMaxWidth(): Modifier = this.then(Modifier.fillMaxWidth(
 fun ComposerStagedRow(model: ComposerModel, actions: ChatActions) {
     val scope = rememberCoroutineScope()
 
-    StagedChips(model.staged.toList()) { model.unstage(it, scope) }
-}
-
-@Composable
-fun StagedChips(items: List<Staged>, remove: (Staged) -> Unit) {
-    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { item ->
-            val label = when {
-                item.failed -> "${item.name} (failed)"
-                item.id == null -> "${item.name}…"
-                else -> item.name
-            }
-
-            ComposerChip("$label  ✕", { remove(item) })
-        }
-    }
+    StagedTiles(model.staged.toList()) { model.unstage(it, scope) }
 }

@@ -11,5 +11,5 @@ enum class ShelveAfter(val label: String, val days: UInt?) {
 }
 
 data class ShelfPrefs(val after: ShelveAfter = ShelveAfter.ThreeDays, val keepOpenPrs: Boolean = true) {
-    fun rule(): ShelfRule = ShelfRule(after.days, keepOpenPrs, emptyList())
+    fun rule(): ShelfRule = ShelfRule(after.days, keepOpenPrs)
 }
