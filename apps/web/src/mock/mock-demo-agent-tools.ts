@@ -108,15 +108,25 @@ export function seedShowSuggestDemo(api: MockApi, placement: Placement): string 
   return id;
 }
 
-const PAGE_SHOWN = {
-  files: [
-    { path: "demo/orbit-toy.html", size: 3180, kind: "file" },
-    { path: "demo/gone.html", size: 900, kind: "file" },
-  ],
-  caption: "An orbit toy you can play with",
-};
+type PageFile = { path: string; size: number; kind: "file" | "image" };
 
-/* one page plays; one is gone */
+function showFile(files: PageFile[], caption: string) {
+  return {
+    name: "mcp__markhor__show_file",
+    input: JSON.stringify({ files: files.map((file) => file.path) }),
+    output: JSON.stringify({ files, caption }),
+  };
+}
+
+const page = (name: string, size: number): PageFile => ({
+  path: `demo/${name}.html`,
+  size,
+  kind: "file",
+});
+
+const image = (path: string, size: number): PageFile => ({ path, size, kind: "image" });
+
+/* three turns, five pages, two images */
 export function seedPageDemo(api: MockApi, placement: Placement): string {
   const id = seedConversation(
     api,
@@ -125,13 +135,33 @@ export function seedPageDemo(api: MockApi, placement: Placement): string {
       {
         prompt: "Build me a small orbit toy I can play with.",
         tools: [
-          {
-            name: "mcp__markhor__show_file",
-            input: JSON.stringify({ files: PAGE_SHOWN.files.map((file) => file.path) }),
-            output: JSON.stringify(PAGE_SHOWN),
-          },
+          showFile([page("orbit-toy", 3180), page("gone", 900)], "An orbit toy you can play with"),
         ],
         reply: "The orbit toy is above. Press Play to run it beside the chat.",
+      },
+      {
+        prompt: "Add a pulse counter and a colour mixer, and show the hero image.",
+        tools: [
+          showFile(
+            [
+              page("pulse-counter", 2400),
+              page("colour-mixer", 2900),
+              image("public/hero.png", 3412),
+            ],
+            "Two more toys and the hero",
+          ),
+        ],
+        reply: "Both toys are on screen, with the hero image.",
+      },
+      {
+        prompt: "Now a tip calculator, and the flow diagram.",
+        tools: [
+          showFile(
+            [page("tip-calculator", 2100), image("docs/img/flow.png", 2890)],
+            "The calculator and the flow",
+          ),
+        ],
+        reply: "The tip calculator and the flow diagram are above.",
       },
     ],
     "claude",

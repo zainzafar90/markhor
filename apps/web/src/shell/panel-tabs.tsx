@@ -9,18 +9,24 @@ import {
 } from "react";
 
 import { FolderIcon } from "../art/icon.tsx";
-import { DetailsIcon, DiffIcon, GlobeIcon, TerminalIcon } from "../art/panel-icons.tsx";
+import { CanvasIcon, DetailsIcon, DiffIcon, GlobeIcon, TerminalIcon } from "../art/panel-icons.tsx";
 import { useAnyEditorDirty } from "../file-editor/use-file-dirty.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { warmPane } from "./pane-chunks.ts";
 import { createFocusRequest, requestFocus, takeFocus } from "./panel-tab-focus.ts";
-import { arrowStep, neighborTab, TAB_ORDER, type PanelTabId } from "./panel-tab-model.ts";
+import { arrowStep, neighborTab, tabsFor, type PanelTabId } from "./panel-tab-model.ts";
 import type { RightPane } from "./panel-memory.ts";
 import "../styles/panel-tabs.css";
 
 export type { PanelTabId };
 
-type PanelTabs = { pane: RightPane; select(id: PanelTabId): void; close(): void };
+type PanelTabs = {
+  pane: RightPane;
+  /* the chat has a canvas worth a tab */
+  canvas: boolean;
+  select(id: PanelTabId): void;
+  close(): void;
+};
 
 export const PanelTabsContext = createContext<PanelTabs | null>(null);
 
@@ -30,6 +36,7 @@ const ICONS: Record<PanelTabId, () => ReactElement> = {
   diff: () => <DiffIcon size={20} />,
   preview: () => <GlobeIcon size={20} />,
   files: () => <FolderIcon size={20} />,
+  canvas: () => <CanvasIcon size={20} />,
 };
 
 /* one request, taken by the visible strip */
@@ -41,6 +48,7 @@ export function PanelTabStrip(): ReactElement | null {
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const pane = tabs?.pane ?? null;
   const unsaved = useAnyEditorDirty();
+  const order = tabsFor(tabs?.canvas === true || pane === "canvas");
 
   useLayoutEffect(() => {
     const button = pane === null ? undefined : buttons.current.get(pane);
@@ -65,7 +73,7 @@ export function PanelTabStrip(): ReactElement | null {
 
     event.preventDefault();
 
-    const next = neighborTab(id, step);
+    const next = neighborTab(id, step, order);
 
     requestFocus(focusRequest, next);
     tabs.select(next);
@@ -73,7 +81,7 @@ export function PanelTabStrip(): ReactElement | null {
 
   return (
     <div className="panel-tabs" role="tablist" aria-label="Panel">
-      {TAB_ORDER.map((tab) => (
+      {order.map((tab) => (
         <Tooltip key={tab.id} label={tab.label} prefer="below">
           <button
             id={`panel-tab-${scope}-${tab.id}`}

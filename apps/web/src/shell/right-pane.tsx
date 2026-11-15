@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useState, type ReactElement } from "react";
 
 import { PagePane } from "../agent-pages/page-pane.tsx";
+import { useCanvasAvailable } from "../agent-canvas/pane/canvas-availability.ts";
 import { SessionPanel } from "../git/session-panel.tsx";
 import { DiffPane, FileTreePane, PreviewPane } from "./pane-chunks.ts";
 import { DiffSkeleton, FileTreeSkeleton, PreviewSkeleton } from "./pane-skeletons.tsx";
@@ -18,6 +19,10 @@ const PrPane = lazyPane(
   () => import("../pull-requests/pane/pr-pane.tsx"),
   (module) => module.PrPane,
   { fallback: <PaneFallback pane="pr" /> },
+);
+const CanvasPane = lazyPane(
+  () => import("../agent-canvas/pane/canvas-pane.tsx"),
+  (module) => module.CanvasPane,
 );
 const TerminalPane = lazyPane(
   () => import("../terminal/terminal-pane.tsx"),
@@ -65,9 +70,11 @@ export function RightPane(props: {
   const { pane, onCloseTab, onClose: onClosePane } = props;
   const terminalKept = useKeptPane(pane === "terminal", props.conversationId);
   const previewKept = useKeptPane(pane === "preview", props.conversationId);
+  const canvas = useCanvasAvailable(props.conversationId);
   const tabs = useMemo(
     () => ({
       pane,
+      canvas,
       select: (id: PanelTabId) => {
         const go = (): void => {
           if (id !== "panel") {
@@ -89,7 +96,7 @@ export function RightPane(props: {
       },
       close: onClosePane,
     }),
-    [pane, onOpenTab, onCloseTab, onClosePane],
+    [pane, canvas, onOpenTab, onCloseTab, onClosePane],
   );
 
   return (
@@ -118,6 +125,9 @@ export function RightPane(props: {
             />
           )}
           {props.pane === "page" && <PagePane conversationId={props.conversationId} />}
+          {props.pane === "canvas" && (
+            <CanvasPane key={props.conversationId} conversationId={props.conversationId} />
+          )}
           {props.pane === "files" && (
             <FileTreePane
               key={props.conversationId}

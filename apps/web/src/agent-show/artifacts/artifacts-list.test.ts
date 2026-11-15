@@ -149,6 +149,23 @@ test("a rewound card, an unreadable card and other tools are skipped", () => {
   );
 });
 
+test("each entry carries its turn and its place in the card", () => {
+  const found = artifactsOf([
+    user("one"),
+    card([["a.html", "file", 1]]),
+    user("two"),
+    card([
+      ["b.png", "image", 1],
+      ["c.png", "image", 1],
+    ]),
+  ]);
+  const at = (path: string) => found.find((entry) => entry.path === path);
+
+  assert.equal(at("a.html")?.turn, 1);
+  assert.equal(at("c.png")?.turn, 2);
+  assert.equal(at("c.png")?.slot, 1);
+});
+
 test("the chip label counts items", () => {
   assert.equal(artifactsLabel(1), "Artifacts, 1 item");
   assert.equal(artifactsLabel(5), "Artifacts, 5 items");
