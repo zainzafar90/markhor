@@ -10,7 +10,9 @@ use super::workspace::{home, make_repo, new_chat, open_project};
 
 pub const PAGE: &str = "<!doctype html><title>Moons &amp; more</title><p>hello</p>";
 pub const DEV: &str = "http://localhost:5173";
-pub const PNG: &[u8] = &[0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0, 0, 13];
+pub const PNG: &[u8] = &[
+    0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0, 0, 13,
+];
 
 pub struct PageRig {
     pub server: TestServer,

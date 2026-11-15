@@ -19,13 +19,27 @@ fn policy(reply: &HttpReply) -> &str {
 }
 
 fn assert_guarded(reply: &HttpReply) {
-    assert_eq!(reply.header("content-type"), Some("text/html; charset=utf-8"));
+    assert_eq!(
+        reply.header("content-type"),
+        Some("text/html; charset=utf-8")
+    );
     assert_eq!(reply.header("x-content-type-options"), Some("nosniff"));
     assert_eq!(reply.header("cache-control"), Some("no-store"));
     assert_eq!(reply.header("referrer-policy"), Some("no-referrer"));
-    assert_eq!(reply.header("cross-origin-opener-policy"), Some("same-origin"));
-    assert_eq!(reply.header("cross-origin-resource-policy"), Some("same-site"));
-    assert!(reply.header("permissions-policy").unwrap().contains("camera=()"));
+    assert_eq!(
+        reply.header("cross-origin-opener-policy"),
+        Some("same-origin")
+    );
+    assert_eq!(
+        reply.header("cross-origin-resource-policy"),
+        Some("same-site")
+    );
+    assert!(
+        reply
+            .header("permissions-policy")
+            .unwrap()
+            .contains("camera=()")
+    );
     assert_eq!(reply.header("access-control-allow-origin"), None);
     assert_eq!(reply.header("set-cookie"), None);
     assert_eq!(reply.header("x-frame-options"), None);
@@ -75,7 +89,11 @@ async fn a_page_without_a_title_is_named_after_its_file_and_bad_queries_are_refu
     for query in ["?still=2", "?still=yes", "?other=1"] {
         let refused = fetch(&rig.anonymous, "GET", &format!("{url}{query}")).await;
 
-        assert_eq!((refused.status, refused.body.as_str()), (400, ""), "{query}");
+        assert_eq!(
+            (refused.status, refused.body.as_str()),
+            (400, ""),
+            "{query}"
+        );
     }
 }
 
@@ -89,7 +107,11 @@ async fn only_get_and_head_reach_a_page() {
     assert_guarded(&head);
 
     for method in ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"] {
-        assert_eq!(fetch(&rig.anonymous, method, &url).await.status, 405, "{method}");
+        assert_eq!(
+            fetch(&rig.anonymous, method, &url).await.status,
+            405,
+            "{method}"
+        );
     }
 }
 
@@ -109,7 +131,11 @@ async fn the_route_ignores_bearer_tokens_cookies_and_origins() {
     for headers in asks {
         let reply = rig.anonymous.send("GET", &url, &headers, None).await;
 
-        assert_eq!((reply.status, reply.body.as_str()), (200, PAGE), "{headers:?}");
+        assert_eq!(
+            (reply.status, reply.body.as_str()),
+            (200, PAGE),
+            "{headers:?}"
+        );
         assert_guarded(&reply);
     }
 }

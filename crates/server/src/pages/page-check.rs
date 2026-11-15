@@ -91,7 +91,10 @@ fn decoded(raw: &str) -> String {
 }
 
 fn tidy(raw: &str) -> String {
-    decoded(raw).split_whitespace().collect::<Vec<_>>().join(" ")
+    decoded(raw)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /* first <title> in the first 64 KiB */

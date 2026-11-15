@@ -51,7 +51,10 @@ fn shared(policy: &BTreeMap<String, Vec<String>>) {
         policy["style-src"],
         with(&["'unsafe-inline'"], &["https://fonts.googleapis.com"])
     );
-    assert_eq!(policy["font-src"], with(&[], &["https://fonts.gstatic.com"]));
+    assert_eq!(
+        policy["font-src"],
+        with(&[], &["https://fonts.gstatic.com"])
+    );
     assert_eq!(policy["img-src"], with(&["data:", "blob:"], &[]));
     assert_eq!(policy["connect-src"], none());
     assert_eq!(policy["form-action"], none());
@@ -69,7 +72,12 @@ fn no_forbidden_token(policy: &str) {
 #[test]
 fn the_play_policy_is_exactly_the_spec_sandbox() {
     let policy = directives(PLAY_POLICY);
-    let sandbox = ["allow-scripts", "allow-forms", "allow-pointer-lock", "allow-modals"];
+    let sandbox = [
+        "allow-scripts",
+        "allow-forms",
+        "allow-pointer-lock",
+        "allow-modals",
+    ];
 
     assert_eq!(policy.len(), 9);
     assert_eq!(policy["sandbox"], sandbox.map(str::to_owned).to_vec());
@@ -105,9 +113,13 @@ fn framing_is_self_plus_the_configured_origins_only() {
         assert_eq!(policy.len(), 10);
         assert_eq!(
             policy["frame-ancestors"],
-            ["'self'", "http://localhost:5173", "https://mac.tail1234.ts.net"]
-                .map(str::to_owned)
-                .to_vec()
+            [
+                "'self'",
+                "http://localhost:5173",
+                "https://mac.tail1234.ts.net"
+            ]
+            .map(str::to_owned)
+            .to_vec()
         );
         no_forbidden_token(text);
     }
@@ -122,7 +134,14 @@ fn the_permissions_policy_denies_every_listed_feature() {
         .map(|pair| pair.split_once('=').unwrap())
         .collect();
 
-    for feature in ["camera", "microphone", "geolocation", "usb", "payment", "clipboard-read"] {
+    for feature in [
+        "camera",
+        "microphone",
+        "geolocation",
+        "usb",
+        "payment",
+        "clipboard-read",
+    ] {
         assert_eq!(features.get(feature), Some(&"()"), "{feature}");
     }
 

@@ -12,7 +12,14 @@ fn only_html_and_htm_names_are_pages() {
         assert!(has_page_name(Path::new(good)), "{good}");
     }
 
-    for bad in ["index.svg", "page.md", "html", "a.html.txt", "a.xhtml", ".html"] {
+    for bad in [
+        "index.svg",
+        "page.md",
+        "html",
+        "a.html.txt",
+        "a.xhtml",
+        ".html",
+    ] {
         assert!(!has_page_name(Path::new(bad)), "{bad}");
     }
 }

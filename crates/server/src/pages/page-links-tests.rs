@@ -71,7 +71,11 @@ fn a_full_chat_drops_its_own_soonest_link_first() {
     let mut mine = Vec::new();
 
     for index in 0..MAX_PER_CHAT {
-        mine.push(links.mint(target("a", "a.html"), at(now, 1 + index as u64)).unwrap());
+        mine.push(
+            links
+                .mint(target("a", "a.html"), at(now, 1 + index as u64))
+                .unwrap(),
+        );
     }
 
     links.renew(&mine[0], at(now, 50)).unwrap();
@@ -95,7 +99,9 @@ fn the_map_is_bounded_and_drops_the_soonest_link_of_any_chat() {
     for index in 2..=MAX_LINKS {
         let chat = format!("chat-{index}");
 
-        links.mint(target(&chat, "x.html"), at(now, index as u64)).unwrap();
+        links
+            .mint(target(&chat, "x.html"), at(now, index as u64))
+            .unwrap();
     }
 
     let later = at(now, 1_000);

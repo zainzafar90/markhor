@@ -55,12 +55,23 @@ async fn minting_refuses_traversal_links_folders_big_and_fake_pages() {
     for (path, status, code) in cases {
         let reply = mint(&rig.client, rig.chat, path).await;
 
-        assert_eq!((reply.status, error_of(&reply)), (status, code), "{path}: {}", reply.body);
+        assert_eq!(
+            (reply.status, error_of(&reply)),
+            (status, code),
+            "{path}: {}",
+            reply.body
+        );
         assert!(!reply.body.contains("SECRET") && !reply.body.contains("OUTSIDE"));
     }
 
-    assert_eq!(mint(&rig.client, rig.chat, "sub/page.html").await.status, 200);
-    assert_eq!(mint(&rig.anonymous, rig.chat, "index.html").await.status, 401);
+    assert_eq!(
+        mint(&rig.client, rig.chat, "sub/page.html").await.status,
+        200
+    );
+    assert_eq!(
+        mint(&rig.anonymous, rig.chat, "index.html").await.status,
+        401
+    );
 }
 
 fn replace(rig: &PageRig, with: impl FnOnce(&std::path::Path)) {
@@ -93,11 +104,16 @@ async fn every_read_reopens_the_file_and_refuses_a_swap() {
         assert_eq!((reply.status, reply.body.as_str()), (404, ""));
     }
 
-    replace(&rig, |path| std::fs::write(path, "<html>v2</html>").unwrap());
+    replace(&rig, |path| {
+        std::fs::write(path, "<html>v2</html>").unwrap()
+    });
 
     let reloaded = fetch(&rig.anonymous, "GET", &url).await;
 
-    assert_eq!((reloaded.status, reloaded.body.as_str()), (200, "<html>v2</html>"));
+    assert_eq!(
+        (reloaded.status, reloaded.body.as_str()),
+        (200, "<html>v2</html>")
+    );
 }
 
 #[tokio::test]
@@ -118,7 +134,10 @@ async fn renewal_needs_a_signed_in_device_that_is_not_revoked() {
     assert_eq!(guest_client.post(&renew, &json!({})).await.status, 401);
 
     for unknown in ["0123456789abcdef0123456789abcdef", "nope"] {
-        let reply = rig.client.post(&format!("/v1/pages/{unknown}/renew"), &json!({})).await;
+        let reply = rig
+            .client
+            .post(&format!("/v1/pages/{unknown}/renew"), &json!({}))
+            .await;
 
         assert_eq!((reply.status, error_of(&reply)), (404, ErrorCode::NotFound));
     }
@@ -158,9 +177,18 @@ async fn an_opaque_origin_gets_no_cors_and_no_api_without_a_token() {
         ("Access-Control-Request-Method", "GET"),
         ("Access-Control-Request-Headers", "authorization"),
     ];
-    let asked = rig.anonymous.send("OPTIONS", "/v1/environment", &preflight, None).await;
-    let plain = rig.anonymous.send("GET", "/v1/environment", &[("Origin", "null")], None).await;
-    let dev = rig.anonymous.send("GET", "/v1/environment", &[("Origin", DEV)], None).await;
+    let asked = rig
+        .anonymous
+        .send("OPTIONS", "/v1/environment", &preflight, None)
+        .await;
+    let plain = rig
+        .anonymous
+        .send("GET", "/v1/environment", &[("Origin", "null")], None)
+        .await;
+    let dev = rig
+        .anonymous
+        .send("GET", "/v1/environment", &[("Origin", DEV)], None)
+        .await;
 
     assert_eq!(asked.header("access-control-allow-origin"), None);
     assert_eq!(plain.status, 401);
