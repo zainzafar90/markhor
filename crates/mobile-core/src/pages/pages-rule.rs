@@ -9,7 +9,7 @@ pub fn is_page(name: &str, kind: FileCardKind, size: u64) -> bool {
     kind == FileCardKind::File && html && size <= MAX_PAGE_BYTES
 }
 
-/* name ends .html or .htm; file kind; at most 5 MiB */
+/* .html or .htm file, 5 MiB max */
 #[uniffi::export]
 pub fn file_card_is_page(file: FileCardFile) -> bool {
     is_page(&file.name, file.kind, file.size)

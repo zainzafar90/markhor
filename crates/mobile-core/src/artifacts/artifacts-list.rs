@@ -53,7 +53,7 @@ fn cards(rows: &[ChatRow]) -> Vec<(&ChatRow, Option<String>)> {
     found
 }
 
-/* pages first, then newest first; latest card wins per path */
+/* pages first, then newest; latest card wins */
 #[uniffi::export]
 pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
     let mut seen = HashSet::new();

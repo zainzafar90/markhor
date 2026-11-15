@@ -12,7 +12,7 @@ fn plain_route(reply_url: &str) -> bool {
     reply_url.starts_with(PAGE_PREFIX) && !reply_url.contains(['\\', '\0', '\r', '\n', '#'])
 }
 
-/* only the paired origin plus the reply's /page/ path */
+/* paired origin plus /page/ path only */
 pub fn page_absolute_url(origin: &str, reply_url: &str) -> Result<String, CoreError> {
     if !plain_route(reply_url) {
         return Err(refused());

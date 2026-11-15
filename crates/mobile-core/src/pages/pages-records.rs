@@ -1,4 +1,4 @@
-/* url is absolute, built from the paired origin only */
+/* url is absolute, paired origin only */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct PageLink {
     pub link_id: String,
