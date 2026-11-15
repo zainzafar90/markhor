@@ -25,7 +25,6 @@ pub fn write_idle_mode(conn: &Connection, mode: IdleCompaction) -> Result<(), Op
     Ok(())
 }
 
-/* the tokens to compact before this send, or none */
 pub fn idle_compaction_for(
     conn: &Connection,
     conversation_id: ConversationId,

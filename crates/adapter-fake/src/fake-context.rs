@@ -51,7 +51,7 @@ impl Script {
 
 pub const COMPACT_FAILS_DIRECTIVE: &str = "[fake:compact-fails]";
 
-/* the idle compaction before a send; it may fail and send anyway */
+/* the idle compaction before a send */
 pub fn compact_first(started: Script, text: &str) -> Script {
     let started = started.compacting(CompactTrigger::Idle);
 

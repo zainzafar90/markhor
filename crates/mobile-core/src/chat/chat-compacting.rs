@@ -5,7 +5,7 @@ use markhor_contract::run_end::NoticeKind;
 use crate::chat::chat_project_bits::tokens;
 use crate::chat::chat_wait::WaitState;
 
-/* a boundary, run end or failed notice clears it */
+/* boundary, end or failure clears it */
 pub fn next_compacting(state: Option<CompactTrigger>, event: &Event) -> Option<CompactTrigger> {
     match event {
         Event::RunCompacting { trigger } => Some(*trigger),
@@ -18,7 +18,7 @@ pub fn next_compacting(state: Option<CompactTrigger>, event: &Event) -> Option<C
     }
 }
 
-/* only a running turn shows it; queued stays queued */
+/* only a running turn shows it */
 pub fn with_compacting(wait: WaitState, compacting: bool) -> WaitState {
     match wait {
         WaitState::Word { turn } | WaitState::Thinking { turn, .. } if compacting => {

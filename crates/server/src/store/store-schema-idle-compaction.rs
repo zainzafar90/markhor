@@ -5,7 +5,7 @@ use crate::store::schema_checkpoint_names::add_missing_column;
 
 pub const V_IDLE_COMPACTION: i64 = 77;
 
-/* the setting, and one send's choice to skip it */
+/* setting and per-send skip */
 pub fn add_idle_compaction(conn: &Connection) -> Result<(), OpError> {
     add_missing_column(
         conn,

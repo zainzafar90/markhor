@@ -11,6 +11,7 @@ export type SendRecord = {
   model: string | null;
   attachments: string[];
   images_as_files: boolean;
+  skip_idle_compaction?: boolean;
   retry_of?: string;
 };
 
@@ -32,7 +33,7 @@ function readRecord(value: unknown): SendRecord {
     value,
     "send",
     ["command_id", "conversation_id", "kind", "text", "model"],
-    ["attachments", "images_as_files", "retry_of"],
+    ["attachments", "images_as_files", "skip_idle_compaction", "retry_of"],
   );
   const retryOf = readOptionalUuid(record, "retry_of");
 
@@ -44,6 +45,7 @@ function readRecord(value: unknown): SendRecord {
     model: record.nullableStr("model"),
     attachments: readOptionalIds(record, "attachments"),
     images_as_files: readOptionalFlag(record, "images_as_files"),
+    ...(readOptionalFlag(record, "skip_idle_compaction") && { skip_idle_compaction: true }),
     ...(retryOf !== null && { retry_of: retryOf }),
   };
 }

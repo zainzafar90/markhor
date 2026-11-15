@@ -5,7 +5,7 @@ use crate::conversation::idle_compaction::idle_compaction_for;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 
-/* a resumed session idle past its cache compacts before the send */
+/* only a resumed session compacts first */
 pub async fn compacts_first(
     ctx: &Dispatcher,
     (conversation_id, command_id): (ConversationId, CommandId),

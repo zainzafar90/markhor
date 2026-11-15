@@ -46,6 +46,7 @@ import { createHttpTailnetApi } from "../tailnet/tailnet-api.ts";
 import { createHttpUpdateApi } from "../update/update-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpBackgroundTasksApi } from "../background/background-tasks-api.ts";
+import { createHttpIdleCompactionApi } from "../cache-notice/idle-compaction-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
 import { createHttpSubagentStopApi } from "../transcript/subagent/subagent-stop-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
@@ -72,6 +73,7 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
     ...createHttpBackgroundTasksApi(call),
+    ...createHttpIdleCompactionApi(call),
     ...createHttpSubagentStopApi(call),
     ...createHttpQueueApi(call),
     ...createLazyTerminalApi(call, {

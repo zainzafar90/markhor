@@ -4,13 +4,13 @@ use crate::context_window::is_compact_command;
 use crate::harness::Harness;
 use crate::ids::EnvironmentId;
 
-/* Claude's subscription cache is 1 h; 70 min as T3 uses */
+/* Claude cache lifetime; T3 uses 70 min */
 pub const CLAUDE_CACHE_LIFETIME_MS: i64 = 70 * 60_000;
 
 /* T3's COMPACTION_SUGGESTION_MIN_TOKENS: below it a re-read is cheap */
 pub const IDLE_COMPACT_MIN_TOKENS: u64 = 200_000;
 
-/* T3's beta "before the cache expires" needs a timer: not offered */
+/* the beta timer mode is not offered */
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IdleCompaction {
@@ -52,7 +52,7 @@ pub struct IdleFacts<'a> {
     pub mode: IdleCompaction,
     pub harness: Harness,
     pub text: &'a str,
-    /* the person chose to send this one as is */
+    /* this one send skips compaction */
     pub skipped: bool,
     /* absent: the chat never ran */
     pub last_model_at_ms: Option<i64>,
@@ -61,7 +61,6 @@ pub struct IdleFacts<'a> {
     pub now_ms: i64,
 }
 
-/* the tokens a compaction would shrink, or none: send as is */
 pub fn idle_compaction_tokens(facts: &IdleFacts<'_>) -> Option<u64> {
     let tokens = facts
         .context_tokens

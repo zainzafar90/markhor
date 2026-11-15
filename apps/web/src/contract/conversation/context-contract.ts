@@ -9,7 +9,10 @@ export type ContextFill = { used_tokens: number; window_tokens: number | null };
 /* null: the agent did not report it */
 export type CompactionCounts = { before_tokens: number | null; after_tokens: number | null };
 
-export type CompactionBlockBody = { kind: "compaction"; trigger?: CompactTrigger } & CompactionCounts;
+export type CompactionBlockBody = {
+  kind: "compaction";
+  trigger?: CompactTrigger;
+} & CompactionCounts;
 
 export const COMPACTION_KEYS = ["before_tokens", "after_tokens"] as const;
 

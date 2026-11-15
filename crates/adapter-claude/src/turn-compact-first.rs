@@ -11,7 +11,7 @@ use crate::wire_control::user_message_line;
 
 pub const SENT_AS_IS: &str = "Could not compact; sent as is";
 
-/* ok: the prompt may follow; an outcome ends the run now */
+/* none: the prompt may follow */
 pub async fn compact_before_prompt(
     driver: &mut Driver,
     process: &mut ClaudeProcess,
