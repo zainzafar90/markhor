@@ -6,9 +6,6 @@ pub mod cli;
 pub mod fd_gate;
 #[path = "tailnet-loopback.rs"]
 pub mod loopback;
-#[cfg(test)]
-#[path = "tailnet-loopback-tests.rs"]
-mod loopback_tests;
 #[path = "tailnet-serve-config.rs"]
 pub mod serve_config;
 #[path = "tailnet-service.rs"]
@@ -17,9 +14,6 @@ pub mod service;
 pub mod state;
 #[path = "tailnet-switch.rs"]
 pub mod switch;
-#[cfg(test)]
-#[path = "tailnet-switch-tests.rs"]
-mod switch_tests;
 #[cfg(test)]
 #[path = "tailnet-tests.rs"]
 mod tests;

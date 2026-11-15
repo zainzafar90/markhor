@@ -7,6 +7,7 @@ use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 
 pub fn project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectTools, OpError> {
     live_project(conn, project)?;
@@ -14,7 +15,34 @@ pub fn project_tools(conn: &Connection, project: ProjectId) -> Result<ProjectToo
     read_project_tools(conn, project)
 }
 
-/* any flip ends every live token */
+/* revoked before commit; admission reads tools first */
+fn flip_tools(
+    tx: &Connection,
+    sessions: &McpSessions,
+    meta: EnvironmentMeta,
+    project: ProjectId,
+    next: ProjectTools,
+    device: &str,
+) -> Result<(), OpError> {
+    let before = project_tools(tx, project)?;
+
+    tx.execute(
+        "INSERT INTO project_agent_tools (project_id, enabled, show_enabled, own_mcp_enabled)
+         VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT (project_id) DO UPDATE
+         SET enabled = excluded.enabled, show_enabled = excluded.show_enabled,
+             own_mcp_enabled = excluded.own_mcp_enabled",
+        params![project.to_string(), next.chat, next.show, next.own_mcp],
+    )?;
+
+    if before != next {
+        record_flip(tx, meta, project, next, device.to_owned())?;
+        sessions.revoke_project(project);
+    }
+
+    Ok(())
+}
+
 pub async fn set_tools(
     store: &Store,
     sessions: &McpSessions,
@@ -27,36 +55,8 @@ pub async fn set_tools(
     let device = device.to_owned();
 
     store
-        .write_then(
-            move |tx| {
-                let before = project_tools(tx, project)?;
-
-                tx.execute(
-                    "INSERT INTO project_agent_tools (project_id, enabled, show_enabled, own_mcp_enabled)
-                     VALUES (?1, ?2, ?3, ?4)
-                     ON CONFLICT (project_id) DO UPDATE
-                     SET enabled = excluded.enabled, show_enabled = excluded.show_enabled,
-                         own_mcp_enabled = excluded.own_mcp_enabled",
-                    params![project.to_string(), next.chat, next.show, next.own_mcp],
-                )?;
-
-                let flipped = before != next;
-
-                if flipped {
-                    record_flip(tx, meta, project, next, device)?;
-                }
-
-                Ok(flipped)
-            },
-            move |flipped| {
-                if *flipped {
-                    sessions.revoke_project(project);
-                }
-            },
-        )
-        .await?;
-
-    Ok(())
+        .write(move |tx| flip_tools(tx, &sessions, meta, project, next, &device))
+        .await
 }
 
 #[cfg(test)]

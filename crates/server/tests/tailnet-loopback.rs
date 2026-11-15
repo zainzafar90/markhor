@@ -1,82 +1,16 @@
-use std::net::SocketAddr;
-use std::time::Duration;
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use axum::Router;
-use axum::extract::ConnectInfo;
-use axum::routing::get;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
+#[path = "support/test-tailnet-rig.rs"]
+mod rig;
+
+use markhor_server::tailnet::loopback::{Listening, open};
+use markhor_server::tailnet::state::Phase;
+use markhor_server::tailnet::switch::{settle, switch_off, switch_on};
+use rig::{
+    RUNNING, fake, free_port, logged, loopback, refused, router, serving, status_line,
+    tailnet_listen,
+};
 use tokio::sync::watch;
-
-use super::tests::{RUNNING, fake, logged};
-use crate::tailnet::cli::Tailscale;
-use crate::tailnet::loopback::{Listening, open};
-use crate::tailnet::state::Phase;
-use crate::tailnet::switch::{Serving, settle, switch_off, switch_on};
-
-/* a probe socket could leak into children */
-pub(super) fn free_port() -> u16 {
-    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let step = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-
-    (20_000 + (std::process::id() % 200 * 100 + step) % 20_000) as u16
-}
-
-/* a tailnet bind, never bound in tests */
-pub(super) fn tailnet_listen(port: u16) -> SocketAddr {
-    SocketAddr::from(([100, 64, 0, 9], port))
-}
-
-pub(super) fn loopback(port: u16) -> SocketAddr {
-    SocketAddr::from(([127, 0, 0, 1], port))
-}
-
-pub(super) fn router() -> Router {
-    Router::new().route("/hi", get(|| async { "hi" })).route(
-        "/peer",
-        get(|ConnectInfo(peer): ConnectInfo<SocketAddr>| async move { peer.to_string() }),
-    )
-}
-
-pub(super) fn serving<'a>(
-    tailscale: &'a Tailscale,
-    port: u16,
-    shutdown: &watch::Receiver<bool>,
-) -> Serving<'a> {
-    Serving {
-        tailscale: Some(tailscale),
-        listen: tailnet_listen(port),
-        shutdown: shutdown.clone(),
-    }
-}
-
-pub(super) async fn status_line(port: u16, path: &str) -> String {
-    let mut stream = TcpStream::connect(loopback(port)).await.unwrap();
-    let head = format!(
-        "GET {path} HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 127.0.0.1\r\nTailscale-User-Login: owner@x\r\nConnection: close\r\n\r\n"
-    );
-    let mut reply = String::new();
-
-    stream.write_all(head.as_bytes()).await.unwrap();
-    tokio::time::timeout(Duration::from_secs(5), stream.read_to_string(&mut reply))
-        .await
-        .expect("the listener never answered")
-        .unwrap();
-
-    reply.lines().next().unwrap_or_default().to_owned()
-}
-
-pub(super) async fn refused(port: u16) -> bool {
-    for _ in 0..40 {
-        if TcpStream::connect(loopback(port)).await.is_err() {
-            return true;
-        }
-
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-
-    false
-}
 
 #[tokio::test]
 async fn forged_forwarded_headers_give_no_peer_address() {

@@ -47,7 +47,7 @@ fn run(index: &Index, root: &Path, text: &str, within: Option<&str>) -> Vec<(Str
 
 #[test]
 fn matches_come_back_in_index_order_with_their_line_numbers() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "x\nneedle\n").unwrap();
     std::fs::write(dir.path().join("b.txt"), "needle\n").unwrap();
@@ -62,7 +62,7 @@ fn matches_come_back_in_index_order_with_their_line_numbers() {
 
 #[test]
 fn an_edited_file_shows_its_new_text_and_never_the_old_hit() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 
@@ -78,7 +78,7 @@ fn an_edited_file_shows_its_new_text_and_never_the_old_hit() {
 
 #[test]
 fn a_file_deleted_after_indexing_is_dropped_from_the_answer() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 
@@ -91,7 +91,7 @@ fn a_file_deleted_after_indexing_is_dropped_from_the_answer() {
 
 #[test]
 fn files_over_the_memory_budget_are_still_searched_from_disk() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 
@@ -115,7 +115,7 @@ fn a_folder_filter_matches_whole_path_parts_only() {
 
 #[test]
 fn the_sink_can_stop_the_scan_and_a_cancel_flag_ends_it() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
     std::fs::write(dir.path().join("b.txt"), "needle\n").unwrap();
@@ -150,7 +150,7 @@ fn the_sink_can_stop_the_scan_and_a_cancel_flag_ends_it() {
 
 #[test]
 fn a_cached_nonmatching_file_that_gains_a_match_is_found() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "other\n").unwrap();
 
@@ -166,7 +166,7 @@ fn a_cached_nonmatching_file_that_gains_a_match_is_found() {
 
 #[test]
 fn a_passed_deadline_ends_the_scan_as_timed_out() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 

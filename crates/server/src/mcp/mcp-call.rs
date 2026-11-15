@@ -161,5 +161,10 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
         return Err(refuse("this tool is turned off for this project"));
     }
 
+    /* after the tools read; flips revoke before commit */
+    if !app.mcp.is_current(scope) {
+        return Err(refuse("agent tools changed; this token has ended"));
+    }
+
     Ok(())
 }

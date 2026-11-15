@@ -128,7 +128,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_refreshed_listing_sees_a_new_file_inside_the_fresh_window() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::files::real_tempdir::real_tempdir();
         let cache = FileCache::default();
 
         std::fs::write(dir.path().join("a.txt"), "a").unwrap();

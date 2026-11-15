@@ -1,4 +1,5 @@
 use super::*;
+use crate::files::real_tempdir::real_tempdir;
 
 #[test]
 fn escapes_absolute_and_empty_paths_are_refused() {
@@ -14,8 +15,8 @@ fn escapes_absolute_and_empty_paths_are_refused() {
 
 #[test]
 fn text_is_read_but_binaries_and_symlink_escapes_are_refused() {
-    let outside = tempfile::tempdir().unwrap();
-    let dir = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let dir = real_tempdir();
     let root = dir.path();
 
     std::fs::write(root.join("a.txt"), "hi\n").unwrap();
@@ -23,34 +24,30 @@ fn text_is_read_but_binaries_and_symlink_escapes_are_refused() {
     std::fs::write(outside.path().join("secret"), "no").unwrap();
     std::os::unix::fs::symlink(outside.path().join("secret"), root.join("link")).unwrap();
 
-    let read = read_file(root, Pin::Trusted, Path::new("a.txt")).unwrap();
+    let read = read_file(root, Path::new("a.txt")).unwrap();
 
     assert_eq!(
         (read.text.as_str(), read.size, read.truncated),
         ("hi\n", 3, false)
     );
     assert_eq!(
-        read_file(root, Pin::Trusted, Path::new("b.bin"))
-            .unwrap_err()
-            .code(),
+        read_file(root, Path::new("b.bin")).unwrap_err().code(),
         ErrorCode::Unsupported
     );
     assert_eq!(
-        read_file(root, Pin::Trusted, Path::new("link"))
-            .unwrap_err()
-            .code(),
+        read_file(root, Path::new("link")).unwrap_err().code(),
         ErrorCode::PathOutsideHome
     );
 }
 
 #[test]
 fn a_large_file_is_cut_at_the_cap_and_marked_truncated() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let size = usize::try_from(MAX_READ_BYTES).unwrap() + 10;
 
     std::fs::write(dir.path().join("big.txt"), "a".repeat(size)).unwrap();
 
-    let read = read_file(dir.path(), Pin::Trusted, Path::new("big.txt")).unwrap();
+    let read = read_file(dir.path(), Path::new("big.txt")).unwrap();
 
     assert_eq!(read.text.len() as u64, MAX_READ_BYTES);
     assert!(read.truncated);

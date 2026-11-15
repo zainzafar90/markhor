@@ -6,7 +6,7 @@ use markhor_contract::folder_files::{FileExact, ReadOnlyReason};
 use markhor_contract::reply::ErrorCode;
 
 use crate::files::exact::classify;
-use crate::files::open::{Pin, open_regular};
+use crate::files::open::open_regular;
 use crate::files::write_path::is_git_name;
 use crate::op_error::OpError;
 
@@ -55,8 +55,8 @@ fn has_git_part(relative: &Path) -> bool {
         .any(|part| is_git_name(part.as_os_str()))
 }
 
-pub fn read_file(root: &Path, pin: Pin, relative: &Path) -> Result<ReadFile, OpError> {
-    let opened = open_regular(root, pin, relative)?;
+pub fn read_file(root: &Path, relative: &Path) -> Result<ReadFile, OpError> {
+    let opened = open_regular(root, relative)?;
     let mut bytes = Vec::new();
 
     opened

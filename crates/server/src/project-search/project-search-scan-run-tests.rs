@@ -9,7 +9,7 @@ use crate::project_search::request::SearchRequest;
 
 #[tokio::test]
 async fn a_scan_past_its_deadline_is_partial_and_finds_nothing() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 

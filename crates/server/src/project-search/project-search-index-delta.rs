@@ -88,7 +88,7 @@ mod tests {
 
     #[tokio::test]
     async fn only_files_new_since_the_index_are_returned() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::files::real_tempdir::real_tempdir();
 
         std::fs::write(dir.path().join("old.txt"), "a\n").unwrap();
 

@@ -1,18 +1,12 @@
-use std::os::unix::fs::PermissionsExt;
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "support/test-tailnet-rig.rs"]
+mod rig;
+
+use markhor_server::tailnet::loopback::Listening;
+use markhor_server::tailnet::switch::switch_on;
+use rig::{RUNNING, fake, free_port, refused, router, serving, status_line, write_program};
 use tokio::sync::watch;
-
-use super::loopback_tests::{free_port, refused, router, serving, status_line};
-use super::tests::{RUNNING, fake};
-use crate::tailnet::loopback::Listening;
-use crate::tailnet::switch::switch_on;
-
-fn write_program(dir: &tempfile::TempDir, body: &str) {
-    let program = dir.path().join("tailscale");
-
-    std::fs::write(&program, format!("#!/bin/sh\nd=$(dirname \"$0\")\n{body}")).unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-}
 
 /* Serve is written, then the command reports failure */
 const WRITES_THEN_FAILS: &str = r#"case "$1 $2" in

@@ -27,7 +27,7 @@ fn request(text: &str) -> SearchRequest {
 }
 
 fn folder_with_a_huge_file() -> tempfile::TempDir {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let huge = format!("needle\n{}", "x".repeat(MAX_FILE_BYTES as usize + 1));
 
     std::fs::write(dir.path().join("huge.txt"), huge).unwrap();
@@ -70,7 +70,7 @@ async fn git_never_loads_a_file_past_the_index_size_cap_outside_a_repo() {
 
 #[tokio::test]
 async fn a_file_name_with_a_newline_is_one_result_not_two_paths() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     git(dir.path(), &["init", "-q"]);
     std::fs::write(dir.path().join("actual\nother.txt"), "needle here\n").unwrap();
@@ -85,7 +85,7 @@ async fn a_file_name_with_a_newline_is_one_result_not_two_paths() {
 
 #[tokio::test]
 async fn a_regex_is_matched_by_the_bounded_matcher_not_by_git_pcre() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let mut regex = request("^[a-z&&[^c]]+$");
 
     git(dir.path(), &["init", "-q"]);

@@ -19,14 +19,29 @@ pub enum CliError {
     Failed(Option<i32>),
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct Deadlines {
+    pub read: Duration,
+    pub change: Duration,
+}
+
+const DEADLINES: Deadlines = Deadlines {
+    read: Duration::from_secs(5),
+    change: Duration::from_secs(15),
+};
+
 #[derive(Debug, Clone)]
 pub struct Tailscale {
     program: PathBuf,
+    pub deadlines: Deadlines,
 }
 
 impl Tailscale {
     pub fn at(program: PathBuf) -> Self {
-        Self { program }
+        Self {
+            program,
+            deadlines: DEADLINES,
+        }
     }
 
     pub fn find(path: Option<&OsStr>) -> Option<Self> {

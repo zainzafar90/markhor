@@ -1,3 +1,5 @@
+#[path = "background-chat-tasks.rs"]
+pub mod chat_tasks;
 #[path = "background-poll.rs"]
 pub mod poll;
 #[path = "background-settings.rs"]

@@ -1,19 +1,20 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use super::*;
+use crate::files::real_tempdir::real_tempdir;
 
 const SVG: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
 
 #[test]
 fn a_project_without_an_icon_has_none() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     assert_eq!(find_icon(dir.path()).unwrap(), None);
 }
 
 #[test]
 fn the_first_usable_candidate_wins() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::create_dir(dir.path().join("public")).unwrap();
     std::fs::write(dir.path().join("public/favicon.svg"), SVG).unwrap();
@@ -26,7 +27,7 @@ fn the_first_usable_candidate_wins() {
 
 #[test]
 fn a_candidate_that_is_not_an_image_is_skipped() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(dir.path().join("favicon.png"), "not a png").unwrap();
     std::fs::write(dir.path().join("favicon.svg"), "not svg either").unwrap();
@@ -40,7 +41,7 @@ fn a_candidate_that_is_not_an_image_is_skipped() {
 
 #[test]
 fn an_icon_grown_past_the_icon_cap_falls_back() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let mut big = SVG.as_bytes().to_vec();
 
     big.resize(usize::try_from(ICON_FILE_MAX_BYTES).unwrap() + 1, b' ');
@@ -61,7 +62,7 @@ const ICO: [u8; 6] = [0, 0, 1, 0, 1, 0];
 
 #[test]
 fn an_ico_favicon_is_found() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::create_dir(dir.path().join("public")).unwrap();
     std::fs::write(dir.path().join("public/favicon.ico"), ICO).unwrap();
@@ -74,7 +75,7 @@ fn an_ico_favicon_is_found() {
 
 #[test]
 fn a_vector_or_png_icon_beats_an_ico() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::write(dir.path().join("favicon.ico"), ICO).unwrap();
     std::fs::create_dir(dir.path().join("static")).unwrap();

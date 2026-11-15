@@ -45,10 +45,10 @@ pub fn require_tools_on(
         |row| row.get(0),
     )?;
 
-    match live
-        && sessions.is_current(scope)
-        && read_project_tools(conn, scope.project_id)?.allows(group)
-    {
+    let allowed = read_project_tools(conn, scope.project_id)?.allows(group);
+
+    /* after the tools read; flips revoke before commit */
+    match live && allowed && sessions.is_current(scope) {
         true => Ok(()),
         false => Err(OpError::invalid(
             "agent tools were turned off or this chat was archived",

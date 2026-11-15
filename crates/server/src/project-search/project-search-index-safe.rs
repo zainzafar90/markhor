@@ -32,7 +32,7 @@ pub struct Safe {
 
 impl Safe {
     pub fn open(root: &Path) -> Result<Self, LoadFailed> {
-        let base = Dir::open_root(root).map_err(|_| LoadFailed::RootGone)?;
+        let base = Dir::open_pinned(root).map_err(|_| LoadFailed::RootGone)?;
 
         Ok(Self {
             root: base.path().to_path_buf(),

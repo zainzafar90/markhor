@@ -14,7 +14,7 @@ use crate::files::media::{FULL_CAP_BYTES, Window, media_type, window};
 use crate::files::open::{Opened, open_regular};
 use crate::files::read::relative_file;
 use crate::http::error::ApiError;
-use crate::http::file_routes::{FileQuery, blocking, pin_for, resolve_root};
+use crate::http::file_routes::{FileQuery, blocking, resolve_root};
 use crate::http::input::query_params;
 use crate::op_error::OpError;
 use crate::server_app::App;
@@ -59,8 +59,7 @@ pub async fn open_media(
     let env = app.environment_id();
     let relative = relative_file(path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(app, conversation_id, root_id).await?;
-    let pin = pin_for(&root_id.map(str::to_owned));
-    let opened = blocking(move || open_regular(&root, pin, &relative))
+    let opened = blocking(move || open_regular(&root, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
     let media = media_type(&opened.resolved.to_string_lossy())

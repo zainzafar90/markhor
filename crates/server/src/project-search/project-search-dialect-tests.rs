@@ -87,7 +87,7 @@ fn write_line(dir: &std::path::Path, case: &Case) {
 
 /* regex rows run fallback; git may lack PCRE */
 async fn production_says(case: &Case) -> bool {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     write_line(dir.path(), case);
 
@@ -97,7 +97,7 @@ async fn production_says(case: &Case) -> bool {
 }
 
 fn git_says(case: &Case) -> bool {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     write_line(dir.path(), case);
 

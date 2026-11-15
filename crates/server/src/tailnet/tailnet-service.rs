@@ -1,12 +1,8 @@
 use std::net::SocketAddr;
-use std::time::Duration;
 
 use crate::tailnet::cli::{CliError, Tailscale};
 use crate::tailnet::serve_config::{Fronting, HTTPS_PORT, fronting, local_target};
 use crate::tailnet::state::{Node, Phase, TailnetHttps, read_node};
-
-const READ_DEADLINE: Duration = Duration::from_secs(5);
-const CHANGE_DEADLINE: Duration = Duration::from_secs(15);
 
 fn failed(error: CliError) -> TailnetHttps {
     match error {
@@ -32,7 +28,10 @@ pub async fn read(tailscale: Option<&Tailscale>, listen: SocketAddr) -> TailnetH
     let Some(tailscale) = tailscale else {
         return TailnetHttps::blocked(Phase::NotInstalled);
     };
-    let status = match tailscale.run(&["status", "--json"], READ_DEADLINE).await {
+    let status = match tailscale
+        .run(&["status", "--json"], tailscale.deadlines.read)
+        .await
+    {
         Ok(text) => text,
         Err(error) => return failed(error),
     };
@@ -42,7 +41,7 @@ pub async fn read(tailscale: Option<&Tailscale>, listen: SocketAddr) -> TailnetH
         Err(detail) => return unreadable(&detail),
     };
     let serve = match tailscale
-        .run(&["serve", "status", "--json"], READ_DEADLINE)
+        .run(&["serve", "status", "--json"], tailscale.deadlines.read)
         .await
     {
         Ok(text) => text,
@@ -76,7 +75,10 @@ pub async fn turn_on(
     let target = local_target(listen);
 
     tailscale
-        .run(&["serve", "--bg", &https, &target], CHANGE_DEADLINE)
+        .run(
+            &["serve", "--bg", &https, &target],
+            tailscale.deadlines.change,
+        )
         .await
         .map_err(|error| refusal(failed(error)))?;
 
@@ -99,7 +101,10 @@ pub async fn turn_off(
     let https = format!("--https={HTTPS_PORT}");
 
     tailscale
-        .run(&["serve", &https, "--set-path=/", "off"], CHANGE_DEADLINE)
+        .run(
+            &["serve", &https, "--set-path=/", "off"],
+            tailscale.deadlines.change,
+        )
         .await
         .map_err(|error| refusal(failed(error)))?;
 

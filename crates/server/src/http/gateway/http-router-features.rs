@@ -10,6 +10,7 @@ use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_tools_routes::agent_tools_router;
 use crate::http::antigravity_routes::antigravity_router;
+use crate::http::background_routes::{get_background_tasks, post_background_tasks};
 use crate::http::chat_group_routes::chat_group_router;
 use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::device_routes::device_router;
@@ -17,6 +18,7 @@ use crate::http::file_media_link_routes::get_media_link;
 use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
 use crate::http::handoff_routes::handoff_router;
+use crate::http::idle_compaction_routes::{get_idle_compaction, post_idle_compaction};
 use crate::http::merge_method_routes::merge_method_router;
 use crate::http::page_routes::page_link_router;
 use crate::http::page_serve_routes::page_router;
@@ -33,6 +35,7 @@ use crate::http::rewind_routes::rewind_router;
 use crate::http::schedule_routes::schedule_router;
 use crate::http::settings_routes::agent_options_router;
 use crate::http::share_routes::share_router;
+use crate::http::shelf_routes::{get_shelf, post_shelf};
 use crate::http::subagent_routes::post_subagent_stop;
 use crate::http::tailnet_routes::tailnet_router;
 use crate::http::terminal_routes::terminal_router;
@@ -40,6 +43,7 @@ use crate::http::theme_routes::theme_router;
 use crate::http::transfer_routes::transfer_router;
 use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::update_routes::update_router;
+use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::worktree_router::worktree_router;
 use crate::server_app::App;
 
@@ -83,6 +87,23 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
             post(post_subagent_stop),
         )
         .merge(transfer_router(app))
+}
+
+pub fn server_settings_router() -> Router<Arc<App>> {
+    Router::new()
+        .route(
+            "/settings/background-tasks",
+            get(get_background_tasks).post(post_background_tasks),
+        )
+        .route(
+            "/settings/idle-compaction",
+            get(get_idle_compaction).post(post_idle_compaction),
+        )
+        .route("/settings/shelf", get(get_shelf).post(post_shelf))
+        .route(
+            "/settings/warm-chats",
+            get(get_warm_chats).post(post_warm_chats),
+        )
 }
 
 /* no bearer: each route holds its own credential */
