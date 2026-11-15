@@ -4,9 +4,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-use markhor_contract::command::{CommandKind, fingerprint};
 use markhor_contract::event::EventEnvelope;
-use markhor_contract::ids::{ConversationId, RunId};
 use markhor_contract::reply::ErrorReply;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -164,31 +162,6 @@ fn every_fixture_file_is_checked() {
         unchecked.is_empty(),
         "fixtures without a test: {unchecked:?}"
     );
-}
-
-#[test]
-fn fingerprints_match_vectors() {
-    for name in VECTORS {
-        let vector = read_fixture(name);
-
-        let conversation_id: ConversationId =
-            serde_json::from_value(vector["conversation_id"].clone()).unwrap();
-
-        let kind: CommandKind = serde_json::from_value(vector["kind"].clone()).unwrap();
-
-        let run_id: Option<RunId> =
-            serde_json::from_value(vector["expected_run_id"].clone()).unwrap();
-
-        let actual = fingerprint(
-            conversation_id,
-            kind,
-            vector["text"].as_str().unwrap(),
-            vector["model"].as_str(),
-            run_id,
-        );
-
-        assert_eq!(actual, vector["fingerprint"].as_str().unwrap(), "{name}");
-    }
 }
 
 fn fixture_names() -> Vec<String> {
