@@ -23,13 +23,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
-import java.util.Locale
 import kotlinx.coroutines.launch
 import local.markhor.mobile.app.SwitchTrack
 import local.markhor.mobile.core.ScheduleRow
@@ -99,7 +99,7 @@ private fun ScheduleRowView(row: ScheduleRow, switching: Boolean, onSwitch: (Boo
                 contentAlignment = Alignment.Center,
             ) { SwitchTrack(row.enabled) }
         }
-        ZText(nextRunText(row, ZoneId.systemDefault(), Locale.getDefault()), TextKind.Meta, colors.muted, maxLines = 1)
+        ZText(nextRunText(row, ZoneId.systemDefault(), LocalConfiguration.current.locales[0]), TextKind.Meta, colors.muted, maxLines = 1)
         ZText(lastRunText(row), TextKind.Meta, colors.muted, maxLines = 2)
     }
 }

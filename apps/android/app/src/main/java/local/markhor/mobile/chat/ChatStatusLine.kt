@@ -47,7 +47,7 @@ fun ChatStatusLine(wait: WaitState, header: ChatHeader?, modifier: Modifier = Mo
     val clock = remember { ChatWaitClock(System.currentTimeMillis()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    remember(wait) { clock.observe(wait, System.currentTimeMillis()) }
+    remember(wait) { clock.observe(wait, System.currentTimeMillis()); wait }
 
     LaunchedEffect(Unit) {
         while (true) {

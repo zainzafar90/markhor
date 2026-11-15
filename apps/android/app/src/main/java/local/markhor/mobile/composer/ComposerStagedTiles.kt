@@ -37,7 +37,7 @@ fun stagedLabel(item: Staged): String = when {
     else -> item.name
 }
 
-/* every tile is one size so a finished upload moves nothing */
+/* one tile size; uploads move nothing */
 @Composable
 fun StagedTiles(items: List<Staged>, remove: (Staged) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

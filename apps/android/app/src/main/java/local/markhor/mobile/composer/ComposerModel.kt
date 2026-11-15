@@ -66,7 +66,7 @@ class ComposerModel(
     var recovering by mutableStateOf(false)
         private set
 
-    /* a send waiting on uploads; the text stays in the field */
+    /* send waiting on uploads */
     var holding by mutableStateOf<SendMode?>(null)
         private set
     private var heldSent: () -> Unit = {}
