@@ -151,7 +151,7 @@ private fun ChatContent(
 
             Box(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { focus.clearFocus() } }) {
                 ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize(), statusShown = statusShown) {
-                    ChatStatusLine(wait, chat.header)
+                    ChatStatusLine(wait, chat.header, onTasks = { sheet = ChatSheet.Tasks })
                 }
                 ChatNewPill(
                     visible = !tail.following && tail.unseen > 0,
