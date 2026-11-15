@@ -59,6 +59,8 @@ fn shared(policy: &BTreeMap<String, Vec<String>>) {
     assert_eq!(policy["connect-src"], none());
     assert_eq!(policy["form-action"], none());
     assert_eq!(policy["base-uri"], none());
+    assert_eq!(policy["webrtc"], ["'block'".to_owned()]);
+    assert!(!policy.contains_key("frame-ancestors"));
 }
 
 fn no_forbidden_token(policy: &str) {
@@ -79,7 +81,7 @@ fn the_play_policy_is_exactly_the_spec_sandbox() {
         "allow-modals",
     ];
 
-    assert_eq!(policy.len(), 9);
+    assert_eq!(policy.len(), 10);
     assert_eq!(policy["sandbox"], sandbox.map(str::to_owned).to_vec());
     assert_eq!(policy["script-src"], with(&["'unsafe-inline'"], &[]));
     shared(&policy);
@@ -90,7 +92,7 @@ fn the_play_policy_is_exactly_the_spec_sandbox() {
 fn the_still_policy_runs_nothing() {
     let policy = directives(STILL_POLICY);
 
-    assert_eq!(policy.len(), 9);
+    assert_eq!(policy.len(), 10);
     assert!(policy["sandbox"].is_empty());
     assert_eq!(policy["script-src"], none());
     shared(&policy);
@@ -106,11 +108,12 @@ fn framing_is_self_plus_the_configured_origins_only() {
     ];
 
     for mode in [PageMode::Play, PageMode::Still] {
-        let value = policy_value(mode, &origins);
+        let value = crate::pages::wrapper::wrapper_policy(mode, &origins);
         let text = value.to_str().unwrap();
         let policy = directives(text);
 
-        assert_eq!(policy.len(), 10);
+        assert_eq!(policy.len(), 8);
+        assert_eq!(policy["frame-src"], ["'self'".to_owned()]);
         assert_eq!(
             policy["frame-ancestors"],
             [
@@ -152,7 +155,11 @@ fn the_permissions_policy_denies_every_listed_feature() {
 fn a_page_response_carries_every_guard_header() {
     let mut headers = HeaderMap::new();
 
-    page_headers(&mut headers, policy_value(PageMode::Play, &[]));
+    page_headers(
+        &mut headers,
+        HeaderValue::from_static(content_policy(PageMode::Play)),
+        CONTENT_ALLOWLIST,
+    );
 
     for (name, value) in [
         ("content-type", "text/html; charset=utf-8"),
@@ -161,11 +168,30 @@ fn a_page_response_carries_every_guard_header() {
         ("referrer-policy", "no-referrer"),
         ("cross-origin-opener-policy", "same-origin"),
         ("cross-origin-resource-policy", "same-site"),
+        ("x-dns-prefetch-control", "off"),
+        ("connection-allowlist", CONTENT_ALLOWLIST),
     ] {
         assert_eq!(headers[name], value, "{name}");
     }
 
     assert!(headers.contains_key("permissions-policy"));
     assert!(headers.contains_key("content-security-policy"));
-    assert_eq!(headers.len(), 8);
+    assert_eq!(headers.len(), 10);
+}
+
+#[test]
+fn the_content_allowlist_names_exactly_the_policy_hosts() {
+    let (list, rest) = CONTENT_ALLOWLIST.split_once(')').unwrap();
+    let hosts: Vec<&str> = list
+        .trim_start_matches('(')
+        .split_whitespace()
+        .map(|host| host.trim_matches('"').trim_end_matches("/*"))
+        .collect();
+    let mut expected = CDNS.to_vec();
+
+    expected.extend(["https://fonts.googleapis.com", "https://fonts.gstatic.com"]);
+    assert_eq!(hosts, expected);
+    assert_eq!(rest, "; redirects=allow");
+    assert!(!CONTENT_ALLOWLIST.contains("webrtc"));
+    assert_eq!(WRAPPER_ALLOWLIST, "(response-origin)");
 }

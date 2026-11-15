@@ -80,6 +80,8 @@ pub mod mcp_flow;
 pub mod merge_methods;
 #[path = "test-outcome.rs"]
 pub mod outcome;
+#[path = "test-page-guard.rs"]
+pub mod page_guard;
 #[path = "test-pages.rs"]
 pub mod pages;
 #[path = "test-pr-chat.rs"]

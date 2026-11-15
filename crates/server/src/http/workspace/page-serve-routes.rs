@@ -5,18 +5,22 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::rejection::{PathRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use markhor_contract::reply::ErrorCode;
-use serde::Deserialize;
 
-use crate::access::rate_limit::Admission;
 use crate::files::media_links::is_link_id;
 use crate::http::error::ApiError;
 use crate::http::page_routes::{read_in, still_its_folder};
-use crate::pages::headers::{PageMode, guard_headers, page_headers, policy_value};
+use crate::http::page_serve_refusal::{
+    PageQuery, Refusal, admitted, framed_only, mode_of, refused,
+};
+use crate::pages::headers::{
+    CONTENT_ALLOWLIST, PageMode, WRAPPER_ALLOWLIST, content_policy, page_headers,
+};
 use crate::pages::links::PageTarget;
+use crate::pages::wrapper::{wrapper_html, wrapper_policy};
 use crate::server_app::App;
 
 #[derive(Clone)]
@@ -26,66 +30,18 @@ pub struct PageServe {
     still: HeaderValue,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PageQuery {
-    #[serde(default)]
-    still: Option<u8>,
-}
-
-/* no detail: an id is a credential */
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Refusal {
-    Gone,
-    Bad,
-    Limited(u64),
-    Failed,
-}
-
-fn refused(refusal: Refusal) -> Response {
-    let status = match refusal {
-        Refusal::Gone => StatusCode::NOT_FOUND,
-        Refusal::Bad => StatusCode::BAD_REQUEST,
-        Refusal::Limited(_) => StatusCode::TOO_MANY_REQUESTS,
-        Refusal::Failed => StatusCode::SERVICE_UNAVAILABLE,
-    };
-    let mut response = status.into_response();
-
-    guard_headers(response.headers_mut());
-
-    if let Refusal::Limited(secs) = refusal {
-        response
-            .headers_mut()
-            .insert(header::RETRY_AFTER, HeaderValue::from(secs));
-    }
-
-    response
-}
-
-fn admitted(admission: Admission) -> Result<(), Refusal> {
-    match admission {
-        Admission::Allowed => Ok(()),
-        Admission::Limited { retry_after_secs } => Err(Refusal::Limited(retry_after_secs)),
-    }
-}
-
-fn mode_of(query: Result<Query<PageQuery>, QueryRejection>) -> Result<PageMode, Refusal> {
-    match query.map(|Query(each)| each.still) {
-        Ok(None) => Ok(PageMode::Play),
-        Ok(Some(1)) => Ok(PageMode::Still),
-        _ => Err(Refusal::Bad),
-    }
-}
+type IdPart = Result<Path<String>, PathRejection>;
+type QueryPart = Result<Query<PageQuery>, QueryRejection>;
 
 /* misses spend their own bucket, not reads' */
-fn live_target(app: &App, id: Result<Path<String>, PathRejection>) -> Result<PageTarget, Refusal> {
+fn live_target(app: &App, id: IdPart) -> Result<(String, PageTarget), Refusal> {
     let found = id
         .ok()
         .filter(|Path(id)| is_link_id(id))
-        .and_then(|Path(id)| app.page_links.find(&id, Instant::now()));
+        .and_then(|Path(id)| app.page_links.find(&id, Instant::now()).map(|t| (id, t)));
 
-    if let Some(target) = found {
-        return Ok(target);
+    if let Some(found) = found {
+        return Ok(found);
     }
 
     admitted(app.page_links.misses.check())?;
@@ -103,13 +59,34 @@ fn refusal_of(error: &ApiError, target: &PageTarget) -> Refusal {
     Refusal::Failed
 }
 
-async fn serve(
-    serve: &PageServe,
-    id: Result<Path<String>, PathRejection>,
-    query: Result<Query<PageQuery>, QueryRejection>,
-) -> Result<Response, Refusal> {
+/* the trusted frame around the agent's bytes */
+fn wrapper(serve: &PageServe, id: IdPart, query: QueryPart) -> Result<Response, Refusal> {
     let app = &serve.app;
-    let target = live_target(app, id)?;
+    let (id, _) = live_target(app, id)?;
+    let mode = mode_of(query)?;
+
+    admitted(app.page_links.reads.check())?;
+
+    let policy = match mode {
+        PageMode::Play => serve.play.clone(),
+        PageMode::Still => serve.still.clone(),
+    };
+    let mut response = Body::from(wrapper_html(&id, mode)).into_response();
+
+    page_headers(response.headers_mut(), policy, WRAPPER_ALLOWLIST);
+
+    Ok(response)
+}
+
+async fn content(
+    app: &App,
+    headers: &HeaderMap,
+    id: IdPart,
+    query: QueryPart,
+) -> Result<Response, Refusal> {
+    framed_only(headers)?;
+
+    let (_, target) = live_target(app, id)?;
     let mode = mode_of(query)?;
 
     admitted(app.page_links.reads.check())?;
@@ -120,34 +97,42 @@ async fn serve(
     let page = read_in(app, target.folder.clone(), target.path.clone())
         .await
         .map_err(|error| refusal_of(&error, &target))?;
-    let policy = match mode {
-        PageMode::Play => serve.play.clone(),
-        PageMode::Still => serve.still.clone(),
-    };
     let mut response = Body::from(page.bytes).into_response();
 
-    page_headers(response.headers_mut(), policy);
+    page_headers(
+        response.headers_mut(),
+        HeaderValue::from_static(content_policy(mode)),
+        CONTENT_ALLOWLIST,
+    );
 
     Ok(response)
 }
 
 /* no bearer or cookies: the id authorizes */
-async fn get_page(
+async fn get_wrapper(State(state): State<PageServe>, id: IdPart, query: QueryPart) -> Response {
+    wrapper(&state, id, query).unwrap_or_else(refused)
+}
+
+async fn get_content(
     State(state): State<PageServe>,
-    id: Result<Path<String>, PathRejection>,
-    query: Result<Query<PageQuery>, QueryRejection>,
+    headers: HeaderMap,
+    id: IdPart,
+    query: QueryPart,
 ) -> Response {
-    serve(&state, id, query).await.unwrap_or_else(refused)
+    content(&state.app, &headers, id, query)
+        .await
+        .unwrap_or_else(refused)
 }
 
 pub fn page_router(app: Arc<App>, origins: &[HeaderValue]) -> Router {
     let state = PageServe {
         app,
-        play: policy_value(PageMode::Play, origins),
-        still: policy_value(PageMode::Still, origins),
+        play: wrapper_policy(PageMode::Play, origins),
+        still: wrapper_policy(PageMode::Still, origins),
     };
 
     Router::new()
-        .route("/page/{id}", get(get_page))
+        .route("/page/{id}", get(get_wrapper))
+        .route("/page/{id}/content", get(get_content))
         .with_state(state)
 }

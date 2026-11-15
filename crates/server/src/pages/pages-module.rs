@@ -6,3 +6,5 @@ pub mod headers;
 pub mod links;
 #[path = "page-read.rs"]
 pub mod read;
+#[path = "page-wrapper.rs"]
+pub mod wrapper;
