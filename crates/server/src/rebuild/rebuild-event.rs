@@ -97,7 +97,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
                 compacted.compaction.after_tokens,
             )?;
 
-            compaction_block(conn, &row, compacted.block_id)
+            compaction_block(conn, &row, compacted.block_id, compacted.trigger)
         }
         event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}

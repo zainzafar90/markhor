@@ -132,6 +132,7 @@ pub fn move_queue(
                 .map(|file| moved_attachment_id(ctx.tid, file.attachment_id))
                 .collect(),
             images_as_files: message.images_as_files,
+            skip_idle_compaction: false,
             retry_of: None,
         };
 

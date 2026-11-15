@@ -16,6 +16,9 @@ use crate::session_lost::{Respawn, lost_session};
 use crate::steer_inbox::{SteerInbox, StopInbox};
 use crate::turn_input::TurnInput;
 
+#[path = "turn-compact-first.rs"]
+mod compact_first;
+
 #[path = "turn-drive.rs"]
 mod prompt;
 

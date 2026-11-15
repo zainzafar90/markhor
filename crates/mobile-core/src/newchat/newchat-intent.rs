@@ -65,6 +65,7 @@ impl Session {
             expected_environment_id: Some(facts.environment),
             attachments: input.attachments.clone(),
             images_as_files: false,
+            skip_idle_compaction: false,
             retry_of: None,
         };
 

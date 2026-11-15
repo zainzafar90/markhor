@@ -179,6 +179,7 @@ impl ChatCtx {
             expected_environment_id: self.session.lock().environment_id,
             attachments: files,
             images_as_files: false,
+            skip_idle_compaction: false,
             retry_of: None,
         };
         let receipt = SendReceipt {

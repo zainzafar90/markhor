@@ -9,7 +9,7 @@ export function foldCompacted(
   event: Extract<MarkhorEvent, { type: "run.compacted" }>,
   lookup: FoldLookup,
 ): Block[] {
-  const { block_id, before_tokens, after_tokens } = event.data;
+  const { block_id, before_tokens, after_tokens, trigger } = event.data;
 
   if (lookup.get(block_id)) {
     return [];
@@ -23,6 +23,7 @@ export function foldCompacted(
     kind: "compaction",
     before_tokens,
     after_tokens,
+    ...(trigger === undefined ? {} : { trigger }),
   };
 
   return [block];

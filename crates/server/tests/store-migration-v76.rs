@@ -41,7 +41,7 @@ fn a_v75_database_gains_both_columns() {
         .unwrap();
 
     assert_eq!(version, SCHEMA_VERSION);
-    assert_eq!(SCHEMA_VERSION, 76);
+    assert_eq!(SCHEMA_VERSION, 77);
     assert_eq!(has_columns(&conn), 2);
 }
 

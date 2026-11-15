@@ -1,5 +1,6 @@
 use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::block_ran_by::RanBy;
+use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId};
 use markhor_contract::tool_facts::ToolFacts;
 use rusqlite::{Connection, Row};
@@ -144,6 +145,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
         "compaction" => BlockKind::Compaction {
             before_tokens: raw.before_tokens.map(to_u64).transpose()?,
             after_tokens: raw.after_tokens.map(to_u64).transpose()?,
+            trigger: raw.text.as_deref().and_then(CompactTrigger::parse),
         },
         "fork_seam" => BlockKind::ForkSeam {
             source_conversation_id: ConversationId(parse_uuid(&required(

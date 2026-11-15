@@ -23,6 +23,7 @@ use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
+use crate::http::idle_compaction_routes::{get_idle_compaction, post_idle_compaction};
 use crate::http::import_routes::{
     get_import, get_import_candidates, get_sessions, get_todos, post_session_import,
 };
@@ -177,6 +178,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route(
             "/settings/background-tasks",
             get(get_background_tasks).post(post_background_tasks),
+        )
+        .route(
+            "/settings/idle-compaction",
+            get(get_idle_compaction).post(post_idle_compaction),
         )
         .route(
             "/settings/warm-chats",

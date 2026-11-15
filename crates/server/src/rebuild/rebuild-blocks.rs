@@ -134,8 +134,14 @@ pub fn compaction_block(
     conn: &Connection,
     row: &EventRow,
     block_id: BlockId,
+    trigger: Option<markhor_contract::context_window::CompactTrigger>,
 ) -> Result<(), OpError> {
-    insert_block(conn, row.conversation_id, row.block(block_id, "compaction"))
+    let block = BlockRow {
+        text: trigger.map(|trigger| trigger.as_str().to_owned()),
+        ..row.block(block_id, "compaction")
+    };
+
+    insert_block(conn, row.conversation_id, block)
 }
 
 /* native_id is not journaled; the row keeps it */

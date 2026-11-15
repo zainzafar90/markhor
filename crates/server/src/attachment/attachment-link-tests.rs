@@ -61,6 +61,7 @@ fn send(files: &[AttachmentId]) -> SubmitCommand {
         expected_environment_id: None,
         attachments: files.to_vec(),
         images_as_files: false,
+        skip_idle_compaction: false,
         retry_of: None,
     }
 }

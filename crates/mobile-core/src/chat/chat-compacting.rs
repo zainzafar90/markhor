@@ -2,6 +2,7 @@ use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::event::Event;
 use markhor_contract::run_end::NoticeKind;
 
+use crate::chat::chat_project_bits::tokens;
 use crate::chat::chat_wait::WaitState;
 
 /* a boundary, run end or failed notice clears it */
@@ -24,6 +25,23 @@ pub fn with_compacting(wait: WaitState, compacting: bool) -> WaitState {
             WaitState::Compacting { turn }
         }
         other => other,
+    }
+}
+
+/* the divider text; idle compactions say so */
+pub fn compaction_label(
+    before: Option<u64>,
+    after: Option<u64>,
+    trigger: Option<CompactTrigger>,
+) -> String {
+    let title = match trigger {
+        Some(CompactTrigger::Idle) => "Context compacted before sending",
+        _ => "Context compacted",
+    };
+
+    match (before, after) {
+        (None, None) => title.to_owned(),
+        _ => format!("{title}: {} to {} tokens", tokens(before), tokens(after)),
     }
 }
 

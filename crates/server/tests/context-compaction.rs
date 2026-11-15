@@ -39,6 +39,7 @@ async fn compactions(client: &Client, id: ConversationId) -> Vec<(Option<u64>, O
             BlockKind::Compaction {
                 before_tokens,
                 after_tokens,
+                ..
             } => Some((before_tokens, after_tokens)),
             _ => None,
         })

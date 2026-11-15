@@ -1,5 +1,4 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
-use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
 use markhor_contract::run_end::RunNotice;
@@ -27,7 +26,7 @@ impl Normalizer {
         }
 
         if system.is_compacting() {
-            let trigger = CompactTrigger::of_command(self.manual_compact);
+            let trigger = self.compact_trigger;
 
             return Normalized::events(vec![AdapterEvent::Compacting(trigger)]);
         }

@@ -14,6 +14,8 @@ pub mod folder_locks;
 pub mod folder_run_active;
 #[path = "folder-send-policy.rs"]
 mod folder_send_policy;
+#[path = "dispatch-idle-compaction.rs"]
+pub mod idle_compaction;
 #[path = "dispatch-input.rs"]
 pub mod input;
 #[path = "dispatch-outcome.rs"]

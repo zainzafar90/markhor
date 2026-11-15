@@ -18,6 +18,8 @@ pub mod event;
 pub mod existing;
 #[path = "chat-folder.rs"]
 pub mod folder;
+#[path = "conversation-idle-compaction.rs"]
+pub mod idle_compaction;
 #[path = "conversation-input.rs"]
 pub mod input;
 #[path = "conversation-list.rs"]

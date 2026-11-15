@@ -28,6 +28,8 @@ mod exit;
 mod fake_claude;
 #[path = "claude-fork.rs"]
 mod fork;
+#[path = "claude-idle-compact.rs"]
+mod idle_compact;
 #[path = "claude-images.rs"]
 mod images;
 #[path = "claude-interrupt.rs"]

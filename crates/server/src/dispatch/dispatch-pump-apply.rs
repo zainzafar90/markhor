@@ -143,6 +143,7 @@ impl Pump<'_> {
                     .await?;
             }
             AdapterEvent::Compacting(trigger) => {
+                self.compacting = Some(trigger);
                 self.write(move |tx| record_compacting(tx, &scope, trigger))
                     .await?;
             }
@@ -150,9 +151,10 @@ impl Pump<'_> {
                 self.break_text().await?;
 
                 let block_id = compaction_block_id(scope.run_id, self.compactions);
+                let trigger = self.compacting.take();
 
                 self.compactions += 1;
-                self.write(move |tx| record_compacted(tx, &scope, block_id, compaction))
+                self.write(move |tx| record_compacted(tx, &scope, block_id, (compaction, trigger)))
                     .await?;
             }
             AdapterEvent::LimitsObserved(seen) => {

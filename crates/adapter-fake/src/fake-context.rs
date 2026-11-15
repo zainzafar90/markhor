@@ -1,6 +1,7 @@
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::context_window::{CompactTrigger, Compaction, ContextFill};
+use markhor_contract::run_end::RunNotice;
 
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
 
@@ -46,6 +47,21 @@ impl Script {
             after_tokens,
         })))
     }
+}
+
+pub const COMPACT_FAILS_DIRECTIVE: &str = "[fake:compact-fails]";
+
+/* the idle compaction before a send; it may fail and send anyway */
+pub fn compact_first(started: Script, text: &str) -> Script {
+    let started = started.compacting(CompactTrigger::Idle);
+
+    if text.contains(COMPACT_FAILS_DIRECTIVE) {
+        return started.step(Step::Emit(AdapterEvent::Notice(
+            RunNotice::compaction_failed("Could not compact; sent as is"),
+        )));
+    }
+
+    started.compacted(None, Some(FAKE_AFTER_COMPACT))
 }
 
 /* like Codex: no before count; server fills it */

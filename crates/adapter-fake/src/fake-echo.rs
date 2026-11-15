@@ -1,6 +1,6 @@
 use markhor_contract::adapter::TurnRequest;
 
-use crate::fake_context::{FAKE_WINDOW, compact_script, echo_fill};
+use crate::fake_context::{FAKE_WINDOW, compact_first, compact_script, echo_fill};
 use crate::fake_mixed::mixed_script;
 use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
 use crate::fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script};
@@ -12,6 +12,10 @@ impl Script {
     /* default when no script is queued */
     pub fn echo(request: &TurnRequest) -> Self {
         let started = Self::new().session().delay_ms(5);
+        let started = match request.spawn.compact_first {
+            true => compact_first(started, &request.text),
+            false => started,
+        };
 
         if request.text.contains(HANG_DIRECTIVE) {
             return started.text("working").hang();

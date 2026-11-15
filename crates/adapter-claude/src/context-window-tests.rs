@@ -66,7 +66,8 @@ fn a_compacting_status_in_a_normal_turn_is_automatic() {
 fn a_compact_command_turn_is_manual_and_a_null_status_says_nothing() {
     let status = r#"{"type":"system","subtype":"status","status":"compacting"}"#;
     let idle = r#"{"type":"system","subtype":"status","status":null}"#;
-    let mut normalizer = Normalizer::new(&NativeSessionId(SESSION.into())).manual_compact(true);
+    let mut normalizer =
+        Normalizer::new(&NativeSessionId(SESSION.into())).compact_trigger(CompactTrigger::Manual);
     let started = normalizer.frame(parse_frame(status).unwrap(), false).events;
     let ended = normalizer.frame(parse_frame(idle).unwrap(), false).events;
 

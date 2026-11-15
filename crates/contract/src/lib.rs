@@ -94,6 +94,8 @@ pub mod git_action;
 pub mod git_status;
 pub mod handoff;
 pub mod harness;
+#[path = "idle-compaction.rs"]
+pub mod idle_compaction;
 pub mod ids;
 #[path = "live-output.rs"]
 pub mod live_output;

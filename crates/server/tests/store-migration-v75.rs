@@ -42,7 +42,7 @@ fn a_v74_database_gets_the_own_servers_switch_off_for_every_project() {
         .unwrap();
 
     assert_eq!(version, SCHEMA_VERSION);
-    assert_eq!(SCHEMA_VERSION, 76);
+    assert_eq!(SCHEMA_VERSION, 77);
     assert!(!own_mcp(&conn, "a"));
 }
 

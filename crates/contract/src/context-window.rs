@@ -15,9 +15,28 @@ pub fn is_compact_command(text: &str) -> bool {
 pub enum CompactTrigger {
     Manual,
     Auto,
+    /* before the next message after an idle spell */
+    Idle,
 }
 
 impl CompactTrigger {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Manual => "manual",
+            Self::Auto => "auto",
+            Self::Idle => "idle",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "manual" => Some(Self::Manual),
+            "auto" => Some(Self::Auto),
+            "idle" => Some(Self::Idle),
+            _ => None,
+        }
+    }
+
     pub fn of_command(manual: bool) -> Self {
         match manual {
             true => Self::Manual,
@@ -45,6 +64,9 @@ pub struct Compacted {
     pub block_id: BlockId,
     #[serde(flatten)]
     pub compaction: Compaction,
+    /* absent on events journaled before it was added */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<CompactTrigger>,
 }
 
 #[cfg(test)]

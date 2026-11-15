@@ -71,6 +71,8 @@ pub mod schema_groups;
 pub mod schema_handoff;
 #[path = "store-schema-harness.rs"]
 pub mod schema_harness;
+#[path = "store-schema-idle-compaction.rs"]
+pub mod schema_idle_compaction;
 #[path = "store-schema-import.rs"]
 pub mod schema_import;
 #[path = "store-schema-inputs.rs"]

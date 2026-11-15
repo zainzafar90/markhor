@@ -42,6 +42,7 @@ impl ChatCtx {
             expected_environment_id: self.session.lock().environment_id,
             attachments: Vec::new(),
             images_as_files: false,
+            skip_idle_compaction: false,
             retry_of: None,
         };
 

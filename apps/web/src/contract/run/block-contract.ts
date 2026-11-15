@@ -75,6 +75,7 @@ const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   user_text: ["attachments", "sent_at", "bookmarked", "ran_by"],
   agent_switch: HANDOFF_FACT_OPTIONAL,
   approval: ["can_allow_session", "origin"],
+  compaction: ["trigger"],
   tool: ["facts", "images"],
 };
 

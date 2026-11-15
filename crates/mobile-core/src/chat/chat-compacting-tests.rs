@@ -23,6 +23,7 @@ fn boundary() -> Event {
             before_tokens: Some(120_000),
             after_tokens: Some(18_000),
         },
+        trigger: None,
     })
 }
 
@@ -101,6 +102,22 @@ fn only_a_running_word_or_thought_turns_into_compacting() {
     assert_eq!(with_compacting(word.clone(), false), word);
     assert_eq!(with_compacting(WaitState::Queued, true), WaitState::Queued);
     assert_eq!(with_compacting(WaitState::None, true), WaitState::None);
+}
+
+#[test]
+fn an_idle_compaction_says_it_came_before_sending() {
+    assert_eq!(
+        compaction_label(Some(120_000), Some(18_000), Some(CompactTrigger::Idle)),
+        "Context compacted before sending: 120k to 18k tokens"
+    );
+    assert_eq!(
+        compaction_label(None, None, Some(CompactTrigger::Idle)),
+        "Context compacted before sending"
+    );
+    assert_eq!(
+        compaction_label(None, None, Some(CompactTrigger::Manual)),
+        "Context compacted"
+    );
 }
 
 #[test]
