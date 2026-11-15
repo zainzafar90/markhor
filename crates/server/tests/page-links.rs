@@ -51,7 +51,22 @@ async fn a_minted_page_plays_and_previews_with_the_sandbox_headers() {
     assert!(still_wrapper.body.contains(&format!(
         "<iframe src=\"/page/{id}/content?still=1&amp;t={still_ticket}\" sandbox=\"\""
     )));
-    assert!(policy(&still_wrapper).starts_with("sandbox; default-src 'none'; frame-src 'self';"));
+    assert!(policy(&still_wrapper).starts_with("sandbox; default-src 'none'; frame-src http://"));
+
+    for wrapper in [&wrapper, &still_wrapper] {
+        let frame_src = policy(wrapper)
+            .split("; ")
+            .find(|part| part.starts_with("frame-src "))
+            .unwrap()
+            .to_owned();
+        let host = frame_src.split('/').nth(2).unwrap();
+
+        assert_eq!(
+            frame_src,
+            format!("frame-src http://{host}/page/{id}/content https://{host}/page/{id}/content")
+        );
+        assert!(host.starts_with("127.0.0.1:"), "{frame_src}");
+    }
 }
 
 #[tokio::test]

@@ -49,7 +49,8 @@ pub fn assert_guarded(reply: &HttpReply) {
 pub fn assert_wrapper(reply: &HttpReply) {
     assert_guarded(reply);
     assert!(policy(reply).ends_with(&format!("; frame-ancestors 'self' {DEV}")));
-    assert!(policy(reply).contains("; default-src 'none'; frame-src 'self'; style-src 'sha256-"));
+    assert!(policy(reply).contains("; default-src 'none'; frame-src http://127.0.0.1:"));
+    assert!(policy(reply).contains("/content; style-src 'sha256-"));
     assert_eq!(reply.header("connection-allowlist"), None);
     assert!(!reply.body.contains("<script"));
 }
