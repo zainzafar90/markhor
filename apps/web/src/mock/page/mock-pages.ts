@@ -8,9 +8,18 @@ const LIFETIME_SECS = 600;
 
 const MISSING_PAGE = /gone\.html?$/;
 
+/* demo/pulse-counter.html reads "Pulse counter" */
+function titleOf(path: string): string {
+  const stem = (path.split("/").at(-1) ?? path).replace(/\.html?$/i, "").replaceAll("-", " ");
+
+  return stem.charAt(0).toUpperCase() + stem.slice(1);
+}
+
 /* blob urls; real sandbox attributes */
-function blobUrl(): string {
-  return URL.createObjectURL(new Blob([MOCK_PAGE_HTML], { type: "text/html" }));
+function blobUrl(title: string): string {
+  const html = MOCK_PAGE_HTML.replaceAll("Orbit toy", title);
+
+  return URL.createObjectURL(new Blob([html], { type: "text/html" }));
 }
 
 export function mockPagesApi(journal: MockJournal, read: Run): PagesApi {
@@ -21,13 +30,14 @@ export function mockPagesApi(journal: MockJournal, read: Run): PagesApi {
           return rejection(journal, "path_not_found", "no page at that path");
         }
 
-        const url = blobUrl();
+        const title = titleOf(path);
+        const url = blobUrl(title);
 
         return ok(200, {
           linkId: `mock${path.length}${Date.now()}`,
           playUrl: url,
           stillUrl: url,
-          title: "Orbit toy",
+          title,
           size: MOCK_PAGE_HTML.length,
           expiresInSecs: LIFETIME_SECS,
         });
