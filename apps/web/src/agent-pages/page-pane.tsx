@@ -3,7 +3,8 @@ import { useEffect, useState, type KeyboardEvent, type ReactElement } from "reac
 import { PageFrame } from "./page-frame.tsx";
 import { PageHead } from "./page-head.tsx";
 import { usePagePlayer } from "./page-player-context.ts";
-import { MOBILE_SHELL_NOTE, canPlayPagesHere } from "./page-shell-gate.ts";
+import { MOBILE_SHELL_NOTE, canPlayPagesHere, pageLeakNote } from "./page-shell-gate.ts";
+import { inDesktopApp } from "../shell/shell-bridge.ts";
 import { usePageLink } from "./link/use-page-link.ts";
 import "./page-pane.css";
 
@@ -13,6 +14,7 @@ export function PagePane(props: { conversationId: string }): ReactElement | null
   const shown = playing !== null && playing.conversationId === props.conversationId;
   const path = shown ? playing.path : "";
   const playable = canPlayPagesHere();
+  const leak = playable ? pageLeakNote(navigator.userAgent, inDesktopApp()) : null;
   const { state, remint } = usePageLink(props.conversationId, path, shown && playable, true);
   const [full, setFull] = useState(false);
   const title = state.kind === "ready" ? state.link.title : (playing?.title ?? "");
@@ -58,6 +60,7 @@ export function PagePane(props: { conversationId: string }): ReactElement | null
         onToggleFull={() => setFull(!full)}
         onClose={close}
       />
+      {leak !== null && <p className="page-leak">{leak}</p>}
       <div className="page-body">
         {!playable && <p className="page-note">{MOBILE_SHELL_NOTE}</p>}
         {playable && state.kind === "ready" && (
