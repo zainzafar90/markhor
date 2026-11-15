@@ -11,7 +11,6 @@ import local.markhor.mobile.servers.ChatRef
 suspend fun MarkhorModel.chatChangedFiles(ref: ChatRef): Result<List<ChangedFile>> =
     bind(ref.serverId).let { server -> call("changed files", server) { it.chatChangedFiles(ref.chatId, server.ticket) } }
 
-/* a page opens as a file here: this app cannot play it */
 fun openArtifact(entry: ArtifactEntry, chatId: String): ChatSheet = when {
     entry.page -> ChatSheet.Files(chatId, entry.path)
     entry.kind == local.markhor.mobile.core.FileCardKind.IMAGE -> ChatSheet.Gallery(galleryProjectItem(entry.path, entry.name))

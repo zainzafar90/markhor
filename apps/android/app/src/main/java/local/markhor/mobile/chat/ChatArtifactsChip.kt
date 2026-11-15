@@ -23,7 +23,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
-/* quiet pill above the composer; hidden at zero */
 @Composable
 fun ChatArtifactsChip(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     if (count < 1) {

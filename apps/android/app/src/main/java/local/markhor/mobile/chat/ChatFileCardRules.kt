@@ -4,16 +4,13 @@ import local.markhor.mobile.core.FileCardFile
 import local.markhor.mobile.core.FileCardKind
 import java.util.Locale
 
-/* fixed before the image loads: no layout shift */
 const val TILE_WIDTH_DP = 280
 const val TILE_HEIGHT_DP = 180
 const val TILE_EDGE_PX = 840
 val MAX_IMAGE_BYTES = 8uL * 1024uL * 1024uL
 
-/* the server serves images up to the cap */
 fun loadsAsImage(file: FileCardFile): Boolean = file.kind == FileCardKind.IMAGE && file.size <= MAX_IMAGE_BYTES
 
-/* decimal units, like the iPhone */
 fun fileSizeText(bytes: ULong): String {
     val value = bytes.toDouble()
 

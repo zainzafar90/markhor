@@ -107,12 +107,10 @@ class ComposerModel(
         }
     }
 
-    /* waved away until the next model activity */
     fun dismissCacheNotice() {
         chat.cacheDismissedFor = chat.header?.lastModelAt
     }
 
-    /* queued like a message, as typing /compact would */
     fun compactFirst() {
         dismissCacheNotice()
         error = null

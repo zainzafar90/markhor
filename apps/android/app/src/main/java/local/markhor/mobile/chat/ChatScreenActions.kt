@@ -5,7 +5,6 @@ import local.markhor.mobile.composer.ComposerModel
 import local.markhor.mobile.core.galleryAttachmentItem
 import local.markhor.mobile.core.galleryProjectItem
 
-/* reversed list: the status item sits at 0 */
 fun rowIndex(display: List<String>, key: String, statusShown: Boolean): Int? =
     display.indexOf(key).takeIf { it >= 0 }?.let { it + if (statusShown) 1 else 0 }
 

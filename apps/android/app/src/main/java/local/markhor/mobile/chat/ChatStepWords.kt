@@ -16,7 +16,6 @@ enum class StepKind {
     }
 }
 
-/* a step in words: "Read features.png", "Running cargo test" */
 fun stepWords(tool: ToolLine): String {
     val target = shortTarget(tool.summary)
     val running = tool.status == ToolStatus.RUNNING
@@ -35,6 +34,5 @@ private fun phrase(verb: String, objectText: String, detail: String = "", fallba
     return "$verb ${named.ifEmpty { fallback }}"
 }
 
-/* a path shows its file name only */
 private fun shortTarget(summary: String): String =
     if (summary.contains("/") && !summary.contains(" ")) summary.substringAfterLast("/") else summary

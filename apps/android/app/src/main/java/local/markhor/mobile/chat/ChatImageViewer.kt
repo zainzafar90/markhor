@@ -37,7 +37,6 @@ fun clampPan(pan: Offset, scale: Float, size: IntSize, image: IntSize): Offset {
     return Offset(pan.x.coerceIn(-x, x), pan.y.coerceIn(-y, y))
 }
 
-/* one finger at fit scale is left for the pager */
 fun takesGesture(scale: Float, pointers: Int): Boolean = scale > 1f || pointers > 1
 
 @Composable

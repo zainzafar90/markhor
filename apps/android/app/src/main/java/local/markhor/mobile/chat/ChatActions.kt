@@ -67,7 +67,6 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     suspend fun switchAgent(agent: AgentKind, acpAgent: String?, model: String?): Result<SwitchedAgent> =
         guard("switch agent") { handle.switchAgent(agent, acpAgent, model) }
 
-    /* the id is ours, so the sent row can show local bytes at once */
     suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> {
         val id = newAttachmentId()
 
@@ -76,7 +75,6 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
         return guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, id) }
     }
 
-    /* gallery lists only pictures already loaded */
     fun loadedGalleryKeys(): List<String> = thumbnails.keys().map { if (it.startsWith("path:")) it else galleryAttachmentKey(it) }
 
     suspend fun projectThumbnail(path: String): ImageBitmap? {

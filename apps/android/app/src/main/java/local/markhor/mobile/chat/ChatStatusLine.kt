@@ -27,7 +27,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.reduceMotion
 
-/* core words the phrase; rotation lives there */
 fun waitText(phrase: WaitPhrase, still: Boolean): String = when (phrase) {
     WaitPhrase.Queued -> "Queued"
     is WaitPhrase.Word -> waitWord(phrase.turn, phrase.elapsedMs.toULong(), still)
@@ -38,7 +37,6 @@ fun waitText(phrase: WaitPhrase, still: Boolean): String = when (phrase) {
 fun showsStatusLine(wait: WaitState, header: ChatHeader?): Boolean =
     wait != WaitState.None || (header?.backgroundRunning ?: 0u) > 0u || header?.wakeupAt != null
 
-/* one line under the newest content */
 @Composable
 fun ChatStatusLine(wait: WaitState, header: ChatHeader?, modifier: Modifier = Modifier) {
     val colors = Design.colors

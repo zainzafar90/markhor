@@ -18,7 +18,6 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* one quiet line above the card, under the closing box */
 @Composable
 fun ComposerCacheNotice(text: String, onCompact: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Design.colors

@@ -11,7 +11,6 @@ data class ToolGroupSummary(
     val working: Boolean,
     val icon: Icon,
 ) {
-    /* collapsed row text; state is read aloud with it */
     fun accessibleLabel(open: Boolean): String {
         val failure = if (failed && !heading.contains("failed")) "failed" else null
 
@@ -19,7 +18,6 @@ data class ToolGroupSummary(
     }
 }
 
-/* one step reads as its own words; a run keeps the count */
 fun toolGroupSummary(heading: String, items: List<ToolLine>): ToolGroupSummary {
     val running = items.lastOrNull { it.status == ToolStatus.RUNNING }
     val single = items.singleOrNull()
@@ -33,7 +31,6 @@ fun toolGroupSummary(heading: String, items: List<ToolLine>): ToolGroupSummary {
     )
 }
 
-/* one kind of step keeps its icon; anything else is a list */
 fun stepIcon(items: List<ToolLine>): Icon {
     val kinds = items.map { StepKind.of(it.name) }.toSet()
 

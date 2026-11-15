@@ -124,7 +124,6 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     }
 }
 
-/* null: no notice; the decision and words live in the core */
 private fun cacheLine(chat: ChatModel): String? = chat.header?.let {
     cacheNoticeText(it.agent, it.lastModelAt, it.contextTokens, System.currentTimeMillis(), chat.cacheDismissedFor)
 }

@@ -125,7 +125,6 @@ private fun OlderLoader(chat: ChatModel, actions: ChatActions, total: Int, state
 
 const val STATUS_KEY = "status-line"
 
-/* what the list shows, newest first */
 fun displayKeys(chat: ChatModel, mode: ToolDisplay): List<String> =
     chat.keys.filter { !hiddenRow(chat.row(it), mode) }.asReversed()
 

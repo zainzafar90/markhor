@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.design.Design
 
-/* three accent dots; still without motion */
 @Composable
 fun ChatWaitMark(still: Boolean) {
     val accent = Design.colors.accent
@@ -36,7 +35,6 @@ fun ChatWaitMark(still: Boolean) {
     }
 }
 
-/* 0.3 to 1 and back, each dot a quarter late */
 fun dotAlpha(phase: Float, index: Int): Float {
     val at = (phase - index * 0.25f + 1f) % 1f
 

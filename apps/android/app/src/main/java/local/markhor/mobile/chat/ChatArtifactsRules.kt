@@ -10,7 +10,6 @@ fun chipTitle(count: Int): String = "Artifacts · $count"
 
 fun chipLabel(count: Int): String = "Artifacts, $count ${if (count == 1) "item" else "items"}"
 
-/* the caption, else the folder */
 fun artifactDetail(entry: ArtifactEntry): String? = entry.caption ?: entry.folder.ifEmpty { null }
 
 fun artifactKindWord(entry: ArtifactEntry): String = when {
@@ -19,7 +18,6 @@ fun artifactKindWord(entry: ArtifactEntry): String = when {
     else -> "file"
 }
 
-/* name, kind, caption, then whether it is gone */
 fun artifactRowLabel(entry: ArtifactEntry, gone: Boolean): String = listOfNotNull(
     entry.name,
     artifactKindWord(entry),
@@ -40,7 +38,6 @@ fun jumpHint(from: String?): String? = from?.let { "From: $it" }
 
 fun goneByRule(entry: ArtifactEntry): Boolean = entry.kind == FileCardKind.IMAGE && entry.size > MAX_IMAGE_BYTES
 
-/* only these rows reach the core */
 fun artifactRows(rows: List<ChatRow>): List<ChatRow> = rows.filter {
     it.body is RowBody.User || it.body is RowBody.FileCard || it.body is RowBody.ToolGroup
 }

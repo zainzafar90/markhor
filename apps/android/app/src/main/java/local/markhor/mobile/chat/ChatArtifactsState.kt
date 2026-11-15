@@ -10,7 +10,6 @@ import local.markhor.mobile.core.artifactList
 
 private val EMPTY = ArtifactList(emptyList(), emptyList(), 0u, 0u)
 
-/* the list follows the chat while the sheet is open */
 class ChatArtifactsState(private val build: (List<ChatRow>, List<ChangedFile>) -> ArtifactList = ::artifactList) {
     var list by mutableStateOf(EMPTY)
         private set
@@ -21,7 +20,6 @@ class ChatArtifactsState(private val build: (List<ChatRow>, List<ChangedFile>) -
     private var fetchedFor: Int? = null
     private var loading = false
 
-    /* true when an idle chat should read the diff again */
     fun update(all: List<ChatRow>, running: Boolean): Boolean {
         val next = artifactRows(all)
         val marks = rowMarks(next)

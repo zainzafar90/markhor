@@ -26,7 +26,6 @@ import local.markhor.mobile.design.ZText
 
 fun galleryCountText(index: Int, count: Int): String = "${index + 1} / $count"
 
-/* every image opens here; swipe between them */
 @Composable
 fun ChatGallery(opening: GalleryOpening, actions: ChatActions, onClose: () -> Unit) {
     val colors = Design.colors

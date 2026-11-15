@@ -16,7 +16,6 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* recap, question and up to two replies */
 @Composable
 fun ComposerClosingBox(closing: ClosingBox, reply: (String, Int) -> Unit, modifier: Modifier = Modifier) {
     val colors = Design.colors

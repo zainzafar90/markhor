@@ -6,13 +6,11 @@ data class GridCell(
     val y: Float,
     val width: Float,
     val height: Float,
-    /* images beyond those shown */
     val hidden: Int,
 )
 
 data class GridPlan(val width: Float, val height: Float, val cells: List<GridCell>)
 
-/* dp; the plan ignores loaded pictures */
 object ImageGridLayout {
     const val GAP = 4f
     const val SINGLE_SIDE = 220f
@@ -32,7 +30,6 @@ object ImageGridLayout {
 
     fun shown(count: Int): Int = minOf(count, MAX_SHOWN)
 
-    /* 1, 2, 3, then 2x2, then rows of three */
     fun columns(count: Int): Int = when (count) {
         1 -> 1
         2, 4 -> 2
@@ -68,7 +65,6 @@ object ImageGridLayout {
 
 data class OuterCorners(val topStart: Boolean, val topEnd: Boolean, val bottomStart: Boolean, val bottomEnd: Boolean)
 
-/* a corner is outer when no neighbour touches it */
 fun outerCorners(index: Int, count: Int): OuterCorners {
     val cols = ImageGridLayout.columns(count)
     val shown = ImageGridLayout.shown(count)

@@ -85,7 +85,6 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         }
     }
 
-    /* saved on the phone, applied by the core */
     fun setShelf(next: ShelfPrefs) {
         settings.updateShelf(next)
         fleet?.setShelfRule(next.rule())

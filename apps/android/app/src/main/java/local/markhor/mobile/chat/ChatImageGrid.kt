@@ -39,7 +39,6 @@ fun uploadFraction(phase: UploadPhase): Float? = when (phase) {
     is UploadPhase.Failed -> null
 }
 
-/* sent pictures, one grid above the bubble */
 @Composable
 fun ChatImageGrid(images: List<AttachmentView>, actions: ChatRowActions, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
@@ -82,7 +81,6 @@ private fun ImageTile(file: AttachmentView, hidden: Int, outer: OuterCorners, ac
     }
 }
 
-/* nothing once the picture has landed */
 @Composable
 private fun UploadMark(phase: UploadPhase) {
     val colors = Design.colors

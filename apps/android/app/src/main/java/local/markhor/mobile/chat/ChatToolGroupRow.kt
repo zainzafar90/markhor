@@ -96,7 +96,6 @@ private fun StepHead(
     }
 }
 
-/* failed mark follows the last word */
 private fun stepHeadText(text: String, failed: Boolean, failure: Color) =
     buildAnnotatedString {
         append(text)
@@ -106,7 +105,6 @@ private fun stepHeadText(text: String, failed: Boolean, failure: Color) =
         }
     }
 
-/* keeps the mark and chevron in view */
 fun clipStepText(text: String, limit: Int = 90): String =
     if (text.length <= limit) text else text.take(limit).trimEnd() + "…"
 

@@ -34,7 +34,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
-/* stands alone; survives a fold */
 @Composable
 fun ChatFileCardRow(body: RowBody.FileCard, actions: ChatRowActions) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -73,7 +72,6 @@ private fun FileTile(file: FileCardFile, actions: ChatRowActions) {
     }
 }
 
-/* name and size; opens the file viewer */
 @Composable
 private fun FileLine(file: FileCardFile, actions: ChatRowActions) {
     val colors = Design.colors

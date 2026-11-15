@@ -25,7 +25,6 @@ import local.markhor.mobile.design.ZText
 
 fun pageCardLabel(file: FileCardFile): String = "Page ${file.name}, $PAGE_UNSUPPORTED_TEXT"
 
-/* fixed height; playing needs a safe player this app lacks */
 @Composable
 fun ChatPageCard(file: FileCardFile) {
     val colors = Design.colors

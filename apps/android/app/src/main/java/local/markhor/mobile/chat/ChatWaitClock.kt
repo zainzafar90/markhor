@@ -2,7 +2,6 @@ package local.markhor.mobile.chat
 
 import local.markhor.mobile.core.WaitState
 
-/* what the line says, before core words it */
 sealed class WaitPhrase {
     object Queued : WaitPhrase()
     data class Word(val turn: String, val elapsedMs: Long) : WaitPhrase()
@@ -10,7 +9,6 @@ sealed class WaitPhrase {
     data class Thinking(val elapsedS: Long, val thoughtS: Long, val idleMs: Long) : WaitPhrase()
 }
 
-/* turn and thought times, kept locally */
 class ChatWaitClock(now: Long) {
     private var turn: String? = null
     private var started = now

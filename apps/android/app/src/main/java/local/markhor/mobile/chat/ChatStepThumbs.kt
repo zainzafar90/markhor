@@ -13,7 +13,6 @@ import local.markhor.mobile.design.ZText
 
 fun moreImagesText(more: UInt): String? = if (more == 0u) null else "+$more"
 
-/* kept pictures beside the step */
 @Composable
 fun ChatStepThumbs(images: StepImages, actions: ChatRowActions) {
     if (images.shown.isEmpty()) {
