@@ -59,7 +59,7 @@ async fn dropping_a_cold_agent_keeps_its_process_until_the_refresh_settles() {
         .with_refresh(refresh.clone());
 
     drop(Agent::Cold {
-        child: HeldChild::new(child, refresh),
+        child: Box::new(HeldChild::new(child, refresh)),
         group,
         guard: Box::default(),
     });
@@ -94,7 +94,7 @@ async fn dropping_a_cold_agent_keeps_its_stdin_open_until_the_refresh_settles() 
         .with_refresh(refresh.clone());
 
     drop(Agent::Cold {
-        child: HeldChild::new(child, refresh),
+        child: Box::new(HeldChild::new(child, refresh)),
         group,
         guard: Box::default(),
     });

@@ -104,7 +104,7 @@ pub async fn settled_stderr(
 pub enum Agent {
     Cold {
         /* child drops first, claiming the group kill */
-        child: HeldChild,
+        child: Box<HeldChild>,
         group: ProcessGroup,
         guard: Box<ReferenceGuard>,
     },
@@ -153,7 +153,7 @@ impl Agent {
         };
 
         Ok(ClaudeProcess {
-            child,
+            child: *child,
             group,
             stdin: spawn_writer(stdin),
             stdout: AgentLines::new(stdout),

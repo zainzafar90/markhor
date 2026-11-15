@@ -189,7 +189,7 @@ pub fn spawn_agent(
 
     match child.id().map(ProcessGroup::from_leader) {
         Some(Ok(group)) => Ok(Agent::Cold {
-            child: HeldChild::new(child, refresh.clone()),
+            child: Box::new(HeldChild::new(child, refresh.clone())),
             group: group
                 .with_refresh(refresh)
                 .with_files(mcp_config)

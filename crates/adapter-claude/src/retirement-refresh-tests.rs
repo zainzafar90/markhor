@@ -31,7 +31,7 @@ async fn retirement_keeps_stdin_open_until_refresh_settles() {
         .with_refresh(RefreshLock::in_config(Some(root.path())));
     let timeouts = Timeouts::default();
     let mut process = Agent::Cold {
-        child: HeldChild::new(child, RefreshLock::default()),
+        child: Box::new(HeldChild::new(child, RefreshLock::default())),
         group,
         guard: Box::default(),
     }
