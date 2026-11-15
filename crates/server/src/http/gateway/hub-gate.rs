@@ -10,6 +10,7 @@ use axum::response::{IntoResponse, Response};
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
 use crate::access::device_store::list_devices;
+use crate::access::log_path::logged_path;
 use crate::http::error::ApiError;
 use crate::http::transfer_step_limits::step_body_limit;
 use crate::server_app::App;
@@ -65,7 +66,7 @@ pub async fn recheck_hub_after_body(
         Some(limit) => match collect_body(body, limit).await {
             Ok(bytes) => Body::from(bytes),
             Err(refusal) => {
-                tracing::warn!(path = %parts.uri.path(), status = %refusal, "move step body not read");
+                tracing::warn!(path = %logged_path(parts.uri.path()), status = %refusal, "move step body not read");
 
                 return refusal.into_response();
             }
@@ -73,7 +74,7 @@ pub async fn recheck_hub_after_body(
     };
 
     if let Err(error) = check_hub(&app, &owner) {
-        tracing::warn!(device = owner.label(), path = %parts.uri.path(), "hub-only route refused after its body");
+        tracing::warn!(device = owner.label(), path = %logged_path(parts.uri.path()), "hub-only route refused after its body");
 
         return error.into_response();
     }

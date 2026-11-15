@@ -34,6 +34,8 @@ pub mod device_token;
 pub mod device_view;
 #[path = "local-only.rs"]
 pub mod local_only;
+#[path = "access-log-path.rs"]
+pub mod log_path;
 #[path = "pair-terminal-choice.rs"]
 pub mod pair_terminal_choice;
 #[path = "pair-url.rs"]

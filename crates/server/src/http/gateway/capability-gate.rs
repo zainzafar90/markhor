@@ -9,6 +9,7 @@ use markhor_contract::terminal::TerminalPermission;
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
 use crate::access::local_only::local_only_gate;
+use crate::access::log_path::logged_path;
 use crate::http::error::ApiError;
 use crate::http::hub_gate::check_hub;
 use crate::server_app::App;
@@ -28,7 +29,7 @@ pub async fn require_capability(
 ) -> Response {
     let env = gate.app.environment_id();
     let Some(owner) = request.extensions().get::<DeviceOwner>() else {
-        tracing::error!(path = %request.uri().path(), "capability gate ran before sign-in");
+        tracing::error!(path = %logged_path(request.uri().path()), "capability gate ran before sign-in");
 
         return ApiError::new(
             None,
@@ -44,7 +45,7 @@ pub async fn require_capability(
             let allowed = permission(local_only, owner);
 
             if allowed != TerminalPermission::Allowed {
-                tracing::warn!(device = owner.label(), path = %request.uri().path(), ?allowed, "terminal refused");
+                tracing::warn!(device = owner.label(), path = %logged_path(request.uri().path()), ?allowed, "terminal refused");
 
                 return ApiError::new(Some(env), ErrorCode::TerminalOff, refusal(allowed))
                     .into_response();
@@ -52,7 +53,7 @@ pub async fn require_capability(
         }
         Capability::Preview => {
             if !owner.capabilities.has(Capability::Preview) {
-                tracing::warn!(device = owner.label(), path = %request.uri().path(), "preview refused");
+                tracing::warn!(device = owner.label(), path = %logged_path(request.uri().path()), "preview refused");
 
                 return ApiError::new(
                     Some(env),
@@ -64,7 +65,7 @@ pub async fn require_capability(
         }
         Capability::Hub => {
             if let Err(error) = check_hub(&gate.app, owner) {
-                tracing::warn!(device = owner.label(), path = %request.uri().path(), "hub-only route refused");
+                tracing::warn!(device = owner.label(), path = %logged_path(request.uri().path()), "hub-only route refused");
 
                 return error.into_response();
             }

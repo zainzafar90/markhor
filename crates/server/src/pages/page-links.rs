@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use markhor_contract::page_link::PAGE_LINK_LIFE_SECS;
 
 use crate::access::rate_limit::RateLimiter;
+use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::random_hex;
 use crate::sync::poison_lock::lock;
 
@@ -41,6 +42,8 @@ pub struct PageLinks {
     entries: Mutex<HashMap<String, Entry>>,
     pub reads: RateLimiter,
     pub misses: RateLimiter,
+    /* per device; not the shared mutation bucket */
+    pub renewals: KeyedLimiter,
 }
 
 impl Default for PageLinks {
@@ -49,6 +52,7 @@ impl Default for PageLinks {
             entries: Mutex::default(),
             reads: RateLimiter::new(),
             misses: RateLimiter::per_minute(MISSES_PER_MINUTE),
+            renewals: KeyedLimiter::new(),
         }
     }
 }

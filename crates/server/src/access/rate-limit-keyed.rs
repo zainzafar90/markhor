@@ -38,6 +38,13 @@ pub fn is_presence(path: &str) -> bool {
     path.strip_prefix("/v1").unwrap_or(path) == "/push/presence"
 }
 
+/* an open page renews; never starves sends */
+pub fn is_page_renew(path: &str) -> bool {
+    let inside = path.strip_prefix("/v1").unwrap_or(path);
+
+    inside.starts_with("/pages/") && inside.ends_with("/renew")
+}
+
 /* chunks have their own upload budget */
 pub fn is_chunk_upload(path: &str) -> bool {
     let inside = path.strip_prefix("/v1").unwrap_or(path);
@@ -84,6 +91,9 @@ mod tests {
         assert!(is_chunk_upload("/v1/attachments/a/content"));
         assert!(is_chunk_upload("/v1/transfers/t/target-file/f"));
         assert!(!is_chunk_upload("/v1/attachments/a/remove"));
+        assert!(is_page_renew("/v1/pages/abc/renew"));
+        assert!(!is_page_renew("/v1/conversations/c/pages"));
+        assert!(!is_page_renew("/v1/pages/abc"));
     }
 
     #[test]
