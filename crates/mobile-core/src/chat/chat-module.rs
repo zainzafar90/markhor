@@ -10,6 +10,8 @@ pub mod chat_command_label_prefix;
 pub mod chat_command_label_unwrap;
 #[path = "chat-command-label-words.rs"]
 pub mod chat_command_label_words;
+#[path = "chat-compacting.rs"]
+pub mod chat_compacting;
 #[path = "chat-composer.rs"]
 pub mod chat_composer;
 #[path = "chat-ctx.rs"]

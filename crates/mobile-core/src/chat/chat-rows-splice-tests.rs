@@ -90,6 +90,7 @@ mod streaming_cost {
             running: true,
             run_id: None,
             stopping: false,
+            compacting: None,
             turn_text: Some(String::new()),
             context: None,
             queued: Vec::new(),

@@ -19,9 +19,14 @@ struct ChatWaitClock {
     private var thinkStarted: Date?
     private var thinkChanged = Date()
     private var thinkSize: UInt64 = 0
+    private var compactStarted = Date()
     private(set) var state: WaitState = .none
 
     mutating func observe(_ next: WaitState, now: Date = Date()) {
+        if case .compacting = next, !isCompacting {
+            compactStarted = now
+        }
+
         state = next
 
         switch next {
@@ -34,6 +39,9 @@ struct ChatWaitClock {
         case .thinking(let id, let size):
             begin(id, now)
             think(size, now)
+        case .compacting(let id):
+            begin(id, now)
+            thinkStarted = nil
         }
     }
 
@@ -47,6 +55,10 @@ struct ChatWaitClock {
             return ChatWaitLine(text: "Queued", tone: .muted, marked: false)
         case .word(let id):
             return ChatWaitLine(text: waitWord(turn: id, elapsedMs: UInt64(elapsed * 1000), reduceMotion: reduceMotion), tone: .accent, marked: true)
+        case .compacting:
+            let seconds = UInt64(max(0, now.timeIntervalSince(compactStarted)))
+
+            return ChatWaitLine(text: compactingLine(elapsedS: seconds), tone: .muted, marked: true)
         case .thinking:
             let idle = max(0, now.timeIntervalSince(thinkChanged))
             let thought = thinkStarted.map { max(0, thinkChanged.timeIntervalSince($0)) } ?? 0
@@ -54,6 +66,14 @@ struct ChatWaitClock {
 
             return ChatWaitLine(text: text, tone: .muted, marked: true)
         }
+    }
+
+    private var isCompacting: Bool {
+        if case .compacting = state {
+            return true
+        }
+
+        return false
     }
 
     private mutating func begin(_ id: String, _ now: Date) {

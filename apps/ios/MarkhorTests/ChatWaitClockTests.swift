@@ -43,6 +43,22 @@ final class ChatWaitClockTests: XCTestCase {
         XCTAssertEqual(clock.line(now: t0.addingTimeInterval(52), reduceMotion: false)?.text, "2s \u{00B7} thinking\u{2026}")
     }
 
+    func testCompactingCountsFromItsOwnStartAndGoesBackToTheWord() {
+        var clock = ChatWaitClock()
+
+        clock.observe(.word(turn: "a"), now: t0)
+        clock.observe(.compacting(turn: "a"), now: t0.addingTimeInterval(20))
+
+        let line = clock.line(now: t0.addingTimeInterval(32), reduceMotion: false)
+
+        XCTAssertEqual(line?.text, "12s \u{00B7} compacting context\u{2026}")
+        XCTAssertEqual(line?.tone, .muted)
+
+        clock.observe(.word(turn: "a"), now: t0.addingTimeInterval(33))
+
+        XCTAssertEqual(clock.line(now: t0.addingTimeInterval(33), reduceMotion: false)?.tone, .accent)
+    }
+
     func testNothingShowsWhenTheTurnEnds() {
         var clock = ChatWaitClock()
 

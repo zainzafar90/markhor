@@ -29,6 +29,8 @@ pub enum WaitState {
     Word { turn: String },
     /* running; a thought is latest */
     Thinking { turn: String, size: u64 },
+    /* running; the agent is compacting its context */
+    Compacting { turn: String },
 }
 
 fn turn_of(row: &ChatRow) -> String {

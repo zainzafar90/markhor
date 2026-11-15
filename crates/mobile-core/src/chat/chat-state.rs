@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use markhor_contract::command::SubmitCommand;
+use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::event::EventEnvelope;
 
 use crate::cache::cache_outbox::StoredFile;
@@ -64,6 +65,7 @@ pub struct ChatState {
     pub running: bool,
     pub run_id: Option<String>,
     pub stopping: bool,
+    pub compacting: Option<CompactTrigger>,
     /* None: the active prompt is not known yet */
     pub turn_text: Option<String>,
     pub context: Option<u8>,

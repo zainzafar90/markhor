@@ -2,6 +2,7 @@ use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, EventEnvelope};
 
+use crate::chat::chat_compacting::next_compacting;
 use crate::chat::chat_fold::fold_event;
 use crate::chat::chat_state::ChatState;
 
@@ -13,6 +14,8 @@ pub fn percent(used: u64, window: Option<u64>) -> Option<u8> {
 
 pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     let run = env.run_id.map(|run| run.to_string());
+
+    state.compacting = next_compacting(state.compacting, &env.event);
 
     match &env.event {
         Event::RunStarted { .. } => {
