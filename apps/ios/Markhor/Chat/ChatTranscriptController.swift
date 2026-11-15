@@ -57,7 +57,7 @@ final class ChatTranscriptController: UIViewController {
     private var visibleKeys: [String] {
         let rows = ChatToolDisplay.current.visible(viewModel.store.keys, row: viewModel.store.row)
 
-        let shown = viewModel.header.backgroundTotal > 0 || viewModel.waitClock.state != .none
+        let shown = viewModel.header.backgroundRunning > 0 || viewModel.header.wakeupAt != nil || viewModel.waitClock.state != .none
 
         return shown ? rows + [ChatBackgroundRules.lineKey] : rows
     }

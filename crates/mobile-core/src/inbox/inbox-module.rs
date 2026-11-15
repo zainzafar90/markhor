@@ -25,3 +25,5 @@ pub mod inbox_status;
 pub mod inbox_steps;
 #[path = "inbox-waits.rs"]
 pub mod inbox_waits;
+#[path = "inbox-wakeup.rs"]
+pub mod inbox_wakeup;

@@ -11,7 +11,9 @@ final class ChatStatusLineCell: UICollectionViewCell {
     private var line: (() -> ChatWaitLine?)?
     private var shown: ChatWaitLine?
     private var ticking: Task<Void, Never>?
-    private var count = 0
+    private var running = 0
+    private var wakeup: UInt64?
+    private var listed = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -52,14 +54,18 @@ final class ChatStatusLineCell: UICollectionViewCell {
         fatalError("init(coder:) is not used")
     }
 
-    func configure(line: @escaping () -> ChatWaitLine?, count: Int, open: @escaping () -> Void) {
+    func configure(line: @escaping () -> ChatWaitLine?, running: Int, wakeup: UInt64?, open: @escaping () -> Void) {
         self.line = line
-        self.count = count
+        self.running = running
+        self.wakeup = wakeup
         self.open = open
-        button.isUserInteractionEnabled = count > 0
-        tasks.isHidden = count == 0
-        chevron.isHidden = count == 0
-        button.accessibilityTraits = count > 0 ? .button : .staticText
+
+        let listed = backgroundText != nil
+
+        button.isUserInteractionEnabled = listed
+        tasks.isHidden = !listed
+        chevron.isHidden = !listed
+        button.accessibilityTraits = listed ? .button : .staticText
         refresh(animated: false)
     }
 
@@ -80,6 +86,10 @@ final class ChatStatusLineCell: UICollectionViewCell {
         }
     }
 
+    private var backgroundText: String? {
+        ChatBackgroundRules.lineText(running: running, wakeup: wakeup, now: ChatBackgroundRules.nowMs())
+    }
+
     private func refresh(animated: Bool) {
         let next = line?()
         let words = [state.text, next?.text].compactMap { $0 }
@@ -87,7 +97,9 @@ final class ChatStatusLineCell: UICollectionViewCell {
 
         shown = next
         mark.isHidden = !(next?.marked ?? false)
-        tasks.text = next == nil ? ChatBackgroundRules.lineText(count: count) : "\u{00B7} \(ChatBackgroundRules.lineText(count: count))"
+        let background = backgroundText
+
+        tasks.text = next == nil ? background : background.map { "\u{00B7} \($0)" }
         state.isHidden = next == nil
         applyTheme()
 
@@ -101,7 +113,7 @@ final class ChatStatusLineCell: UICollectionViewCell {
 
         /* words rotate; the spoken label must not */
         let spoken = next == nil ? nil : "Waiting for the agent"
-        let list = count > 0 ? "\(ChatBackgroundRules.lineText(count: count)), opens the list" : nil
+        let list = background.map { "\($0), opens the list" }
 
         button.accessibilityLabel = [spoken, list].compactMap { $0 }.joined(separator: ", ")
     }

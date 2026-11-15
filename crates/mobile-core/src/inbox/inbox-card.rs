@@ -10,6 +10,7 @@ use crate::inbox::inbox_background::{LiveTasks, status_when_awake, tasks_of};
 use crate::inbox::inbox_marks::{activity_ms, is_unread};
 use crate::inbox::inbox_status::chat_status;
 use crate::inbox::inbox_steps::Steps;
+use crate::inbox::inbox_wakeup::running_of;
 
 #[derive(Default)]
 pub struct CardFacts {
@@ -69,7 +70,8 @@ pub fn build_card(chat: &ConversationSummary, facts: &CardFacts) -> InboxCard {
     let id = chat.conversation_id.to_string();
     let live = facts.tasks.get(&id);
     let status = status_when_awake(status_of(chat), live);
-    let background = tasks_of(chat, live).1;
+    let (lines, total) = tasks_of(chat, live);
+    let background = running_of(&lines, total);
     let project_id = chat.project_id.map(|project| project.to_string());
     let steps = facts.steps.get(&id).copied().unwrap_or_default();
 

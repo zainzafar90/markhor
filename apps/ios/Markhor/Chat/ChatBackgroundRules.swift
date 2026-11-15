@@ -8,6 +8,19 @@ enum ChatBackgroundRules {
         count == 1 ? "1 running task" : "\(count) running tasks"
     }
 
+    static let wakeupTaskId = "scheduled-wakeup"
+
+    static func nowMs(_ date: Date = Date()) -> UInt64 {
+        UInt64(max(date.timeIntervalSince1970, 0) * 1000)
+    }
+
+    /* running tasks and the wake-up, on one line */
+    static func lineText(running: Int, wakeup: UInt64?, now: UInt64) -> String? {
+        let parts = [running > 0 ? lineText(count: running) : nil, wakeup.map { wakesInLabel(dueMs: $0, nowMs: now) }].compactMap { $0 }
+
+        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+    }
+
     /* nil when every running task is listed */
     static func unlistedText(total: Int, listed: Int) -> String? {
         let hidden = total - listed

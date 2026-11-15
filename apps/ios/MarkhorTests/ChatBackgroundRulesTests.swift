@@ -38,4 +38,14 @@ final class ChatBackgroundRulesTests: XCTestCase {
         XCTAssertEqual(ChatBackgroundRules.markStatus(.needsYou, tasks: 3), .needsYou)
         XCTAssertEqual(ChatBackgroundRules.markStatus(.failed, tasks: 3), .failed)
     }
+
+    func testTheLineJoinsRunningTasksAndTheWakeUp() {
+        let now: UInt64 = 1_800_000_000_000
+
+        XCTAssertEqual(ChatBackgroundRules.lineText(running: 2, wakeup: now + 720_000, now: now), "2 running tasks \u{00B7} Wakes in 12 min")
+        XCTAssertEqual(ChatBackgroundRules.lineText(running: 0, wakeup: now + 720_000, now: now), "Wakes in 12 min")
+        XCTAssertEqual(ChatBackgroundRules.lineText(running: 0, wakeup: now - 1, now: now), "Wake-up due")
+        XCTAssertEqual(ChatBackgroundRules.lineText(running: 1, wakeup: nil, now: now), "1 running task")
+        XCTAssertNil(ChatBackgroundRules.lineText(running: 0, wakeup: nil, now: now))
+    }
 }
