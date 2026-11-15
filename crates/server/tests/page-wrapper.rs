@@ -2,8 +2,11 @@
 
 mod support;
 
+use serde_json::json;
+
 use support::page_guard::{assert_content, assert_wrapper};
-use support::pages::{PAGE, fetch, framed_path, page_rig, page_url};
+use support::pages::{PAGE, content, fetch, framed_path, page_rig, page_url};
+use support::recovery::database;
 
 #[tokio::test]
 async fn the_agent_bytes_never_load_as_a_top_level_document() {
@@ -105,4 +108,27 @@ async fn content_needs_a_fresh_ticket_from_its_own_wrapper() {
     let ticketed_wrapper = fetch(&rig.anonymous, "GET", &format!("{url}?t=00")).await;
 
     assert_eq!(ticketed_wrapper.status, 400);
+}
+
+#[tokio::test]
+async fn a_link_ends_when_its_chat_settles_in_another_folder() {
+    let rig = page_rig().await;
+    let url = page_url(&rig, "index.html").await;
+    let renew = format!("/v1/pages/{}/renew", url.trim_start_matches("/page/"));
+    let elsewhere = rig.repo.with_file_name("elsewhere");
+
+    assert_eq!(content(&rig.anonymous, &url).await.status, 200);
+    std::fs::create_dir(&elsewhere).unwrap();
+    std::fs::write(elsewhere.join("index.html"), PAGE).unwrap();
+    database(&rig.server.data_dir)
+        .execute(
+            "UPDATE conversations SET cwd = ?1 WHERE conversation_id = ?2",
+            (elsewhere.to_string_lossy(), rig.chat.to_string()),
+        )
+        .unwrap();
+
+    let moved = content(&rig.anonymous, &url).await;
+
+    assert_eq!((moved.status, moved.body.as_str()), (404, ""));
+    assert_eq!(rig.client.post(&renew, &json!({})).await.status, 404);
 }
