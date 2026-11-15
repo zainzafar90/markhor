@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use tempfile::TempDir;
 
-use crate::tailnet::cli::{CliError, Tailscale};
+use crate::tailnet::cli::{CliError, Deadlines, Tailscale};
 use crate::tailnet::serve_config::{Fronting, fronting, local_target, needs_loopback};
 use crate::tailnet::service::{read, turn_off, turn_on};
 use crate::tailnet::state::{Node, Phase, read_node};
@@ -20,14 +20,14 @@ case "$1 $2" in
 esac
 "#;
 
-pub(super) const RUNNING: &str =
+const RUNNING: &str =
     r#"{"BackendState":"Running","Self":{"DNSName":"box.tail1.ts.net.","CapMap":{"https":null}}}"#;
 
 fn listen() -> SocketAddr {
     "100.64.0.9:7420".parse().unwrap()
 }
 
-pub(super) fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
+fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
     let dir = tempfile::tempdir().unwrap();
     let program = dir.path().join("tailscale");
 
@@ -36,10 +36,18 @@ pub(super) fn fake(status: &str, serve: &str) -> (TempDir, Tailscale) {
     std::fs::write(dir.path().join("status.json"), status).unwrap();
     std::fs::write(dir.path().join("serve.json"), serve).unwrap();
 
-    (dir, Tailscale::at(program))
+    let mut tailscale = Tailscale::at(program);
+
+    /* load must not read as a timeout */
+    tailscale.deadlines = Deadlines {
+        read: Duration::from_secs(120),
+        change: Duration::from_secs(120),
+    };
+
+    (dir, tailscale)
 }
 
-pub(super) fn logged(dir: &TempDir) -> String {
+fn logged(dir: &TempDir) -> String {
     std::fs::read_to_string(dir.path().join("log")).unwrap_or_default()
 }
 
