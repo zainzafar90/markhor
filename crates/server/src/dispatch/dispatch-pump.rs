@@ -20,6 +20,8 @@ use crate::secrets::mask_stream::SecretMask;
 
 #[path = "dispatch-pump-apply.rs"]
 mod apply;
+#[path = "dispatch-pump-apply-state.rs"]
+mod apply_state;
 #[path = "dispatch-pump-mask.rs"]
 mod mask;
 #[path = "dispatch-pump-result.rs"]
