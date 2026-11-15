@@ -1,6 +1,6 @@
 use tauri::{AppHandle, State, Webview};
 
-use crate::server::origin::origin_of;
+use crate::server::entry::is_shell_entry;
 use crate::shell::connect::connect;
 use crate::shell::own::start_own;
 use crate::shell::settings;
@@ -9,16 +9,13 @@ use crate::shell::switch::connect_address;
 use crate::window::main::PROBE_ENV;
 use crate::window::nav::load_followers;
 
-/* tokens only from the server's own page */
+/* tokens only from the server's shell document */
 pub fn server_page_origin(webview: &Webview, shell: &Shell) -> Option<String> {
-    let page = webview
-        .url()
-        .ok()
-        .and_then(|url| origin_of(url.as_str()).ok());
+    let page = webview.url().ok()?;
 
     shell
         .server_origin()
-        .filter(|origin| page.as_ref() == Some(origin))
+        .filter(|origin| is_shell_entry(origin, &page))
 }
 
 pub fn clean_token(token: Option<String>) -> Option<String> {

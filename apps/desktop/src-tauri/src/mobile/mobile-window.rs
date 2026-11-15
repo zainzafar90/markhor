@@ -6,6 +6,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::mobile::external::{external_url, has_credential_fragment};
 use crate::mobile::policy::{is_local, require_secure_server};
 use crate::mobile::state::{Grant, MobileState};
+use crate::server::entry::shell_entry_pattern;
 use crate::server::origin::chat_url;
 
 pub const MAIN: &str = "main";
@@ -29,7 +30,7 @@ pub fn server_url(origin: &str) -> Result<Url, String> {
     Ok(url)
 }
 
-/* other navigations leave for Safari */
+/* any frame; refused loads never reach Safari */
 fn decide(app: &AppHandle, url: &Url) -> bool {
     if has_credential_fragment(url) {
         return false;
@@ -47,7 +48,7 @@ fn decide(app: &AppHandle, url: &Url) -> bool {
         return true;
     }
 
-    open_outside(app, url);
+    log::warn!("refused a {} navigation inside the app", url.scheme());
     false
 }
 
@@ -82,7 +83,7 @@ fn server_capability(grant: &Grant) -> CapabilityBuilder {
 
     CapabilityBuilder::new(format!("mobile-server-{}", grant.generation))
         .local(false)
-        .remote(format!("{origin}/*"))
+        .remote(shell_entry_pattern(origin))
         .window(MAIN)
         .permission_scoped(
             "allow-mobile-page-token",
@@ -123,7 +124,7 @@ mod tests {
         assert_eq!(capability["local"], false);
         assert_eq!(
             capability["remote"]["urls"],
-            serde_json::json!(["https://server.test/*"])
+            serde_json::json!(["https://server.test/{index.html}?"])
         );
         assert_eq!(capability["windows"], serde_json::json!([MAIN]));
 

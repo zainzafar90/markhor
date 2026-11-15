@@ -2,7 +2,8 @@ use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Manager, Url};
 
 use crate::server::choice::Candidate;
-use crate::server::origin::chat_url;
+use crate::server::entry::{shell_entry_pattern, shell_pair_url};
+use crate::server::origin::{chat_url, origin_of};
 use crate::shell::attach_select::{restore, select};
 use crate::shell::connect::{fail, set_phase};
 use crate::shell::last_server::remember;
@@ -13,7 +14,7 @@ use crate::window::nav::show_server;
 
 fn server_capability(id: &str, origin: &str) -> CapabilityBuilder {
     CapabilityBuilder::new(format!("server-{id}"))
-        .remote(format!("{origin}/*"))
+        .remote(shell_entry_pattern(origin))
         .window("main-*")
         .permission("allow-shell-page-token")
         .permission("allow-shell-token-read")
@@ -73,11 +74,18 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
     Ok(())
 }
 
+/* a link's path is dropped: only the shell root loads */
 fn target_for(origin: &str, pair_url: Option<&str>, chat: Option<&str>) -> Result<Url, String> {
-    match pair_url {
-        Some(link) => Url::parse(link).map_err(|_| "the pairing link is not a URL".to_owned()),
-        None => chat_url(origin, chat),
+    let target = match pair_url {
+        Some(link) => shell_pair_url(link)?,
+        None => chat_url(origin, chat)?,
+    };
+
+    if origin_of(target.as_str())? != origin {
+        return Err("the pairing link names another server".to_owned());
     }
+
+    Ok(target)
 }
 
 /* pair_url carries #token= and is only navigated */
@@ -128,33 +136,5 @@ pub fn attach_or_fail(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::server_capability;
-    use tauri::ipc::RuntimeCapability;
-
-    #[test]
-    fn page_capabilities_reach_only_main_windows() {
-        let tauri::utils::acl::capability::CapabilityFile::Capability(capability) =
-            server_capability("x", "https://server.test").build()
-        else {
-            panic!("expected one remote capability");
-        };
-        let local = include_str!("../../capabilities/local-page.json");
-
-        assert_eq!(capability.windows, ["main-*"]);
-        assert!(local.contains(r#""windows": ["main-*"]"#));
-    }
-
-    #[test]
-    fn server_pages_get_no_switch_power() {
-        let attach = include_str!("server-attach.rs");
-        let bridge = crate::window::bridge_source::PAGE_BRIDGE;
-        let build = include_str!("../../build.rs");
-
-        for word in ["offer", "switch"] {
-            assert!(!attach.contains(&format!(".permission(\"allow-shell-{word}")));
-            assert!(!bridge.contains(&format!("shell_{word}")));
-            assert!(!build.contains(&format!("\"shell_{word}")));
-        }
-    }
-}
+#[path = "server-attach-tests.rs"]
+mod tests;

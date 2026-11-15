@@ -5,7 +5,7 @@ use tauri::{AppHandle, State, Url, Webview, WebviewUrl, WebviewWindowBuilder};
 
 use crate::shell::state::Shell;
 use crate::speech::commands::from_server_page;
-use crate::window::main::open_outside;
+use crate::window::navigation::open_outside;
 
 /* denies capture and notifications */
 const DENY_PERMISSIONS: &str = include_str!("preview-window-deny.js");

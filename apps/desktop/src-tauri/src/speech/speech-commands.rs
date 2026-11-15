@@ -5,7 +5,6 @@ use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Manager, State, Webview};
 use tokio::sync::oneshot;
 
-use crate::server::origin::origin_of;
 use crate::shell::state::Shell;
 use crate::speech::bridge::{
     drop_take, force_end, on_main, open_take, sink_for, stop_take, unavailable,
@@ -22,14 +21,9 @@ const BACKSTOP: Duration = Duration::from_secs(125);
 /* a take that never finalizes is cut off */
 const GRACE: Duration = Duration::from_secs(5);
 
-/* only the chosen server's own page may listen */
+/* only the chosen server's shell may listen */
 pub fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
-    let page = webview
-        .url()
-        .ok()
-        .and_then(|url| origin_of(url.as_str()).ok());
-
-    shell.server_origin().is_some() && shell.server_origin() == page
+    crate::window::commands::server_page_origin(webview, shell).is_some()
 }
 
 fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()> {

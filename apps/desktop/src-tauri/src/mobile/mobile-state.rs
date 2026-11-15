@@ -3,6 +3,8 @@ use std::sync::{Mutex, PoisonError};
 use serde::{Deserialize, Serialize};
 use tauri::Url;
 
+use crate::server::entry::is_shell_entry;
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Pairing {
     pub origin: String,
@@ -121,7 +123,7 @@ impl MobileState {
             generation,
         };
 
-        if page.origin().ascii_serialization() != pairing.origin || !grants.contains(&active) {
+        if !is_shell_entry(&pairing.origin, page) || !grants.contains(&active) {
             return Err("This page's pairing grant has expired.".to_owned());
         }
 

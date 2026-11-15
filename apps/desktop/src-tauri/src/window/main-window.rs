@@ -7,8 +7,8 @@ use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
 use crate::speech::lifecycle::{end_for_window, end_when_destroyed};
 use crate::window::chat_delivery::{page_finished, page_started};
-use crate::window::external::may_open_outside;
 use crate::window::nav::main_windows;
+use crate::window::navigation::{is_local, leave_page, on_navigation, open_outside};
 use crate::window::prefs;
 
 use crate::window::bridge_source::PAGE_BRIDGE;
@@ -16,35 +16,6 @@ const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
 pub const PROBE_ENV: &str = "MARKHOR_DESKTOP_PROBE";
 const LOCAL_PAGE: &str = "index.html";
 const LOCAL_URL: &str = "tauri://localhost/index.html";
-
-fn is_local(url: &Url) -> bool {
-    url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
-}
-
-/* only the chosen server and the local page */
-fn allowed(app: &AppHandle, url: &Url) -> bool {
-    if is_local(url) || url.scheme() == "about" {
-        return true;
-    }
-
-    let server = app.state::<Shell>().server_origin();
-
-    server.is_some() && origin_of(url.as_str()).ok() == server
-}
-
-pub fn open_outside(url: &Url) {
-    if !may_open_outside(url) {
-        log::warn!("refused to open a {} link", url.scheme());
-        return;
-    }
-
-    if let Err(error) = std::process::Command::new("/usr/bin/open")
-        .arg(url.as_str())
-        .spawn()
-    {
-        log::warn!("cannot open a link in the browser: {error}");
-    }
-}
 
 type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
 
@@ -82,17 +53,10 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
         .inner_size(1200.0, 800.0)
         .min_inner_size(480.0, 360.0)
         .initialization_script(PAGE_BRIDGE)
-        .on_navigation(move |url| {
-            let allow = allowed(&navigation_app, url);
-
-            if !allow {
-                open_outside(url);
-            }
-
-            allow
-        })
+        .on_navigation(move |url| on_navigation(&navigation_app, url))
         .on_page_load(move |window, payload| match payload.event() {
             PageLoadEvent::Started => {
+                leave_page(&page_app, &window, payload.url());
                 end_for_window(&page_app, window.label());
                 page_started(&page_app, window.label());
             }

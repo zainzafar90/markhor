@@ -28,6 +28,8 @@ pub mod menu;
 pub mod menu_events;
 #[path = "server-nav.rs"]
 pub mod nav;
+#[path = "main-navigation.rs"]
+pub mod navigation;
 #[path = "new-chat-link.rs"]
 pub mod new_chat_link;
 #[path = "desktop-prefs.rs"]
