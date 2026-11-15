@@ -3,6 +3,7 @@ use uuid::Uuid;
 
 use crate::attachment::AttachmentRef;
 use crate::command::CommandStatus;
+use crate::context_window::CompactTrigger;
 use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::handoff::HandoffFacts;
 use crate::ids::{
@@ -136,6 +137,8 @@ pub enum BlockKind {
     Compaction {
         before_tokens: Option<u64>,
         after_tokens: Option<u64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trigger: Option<CompactTrigger>,
     },
     /* a fork's copied history ends here */
     ForkSeam {

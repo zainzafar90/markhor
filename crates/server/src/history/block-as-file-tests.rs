@@ -29,6 +29,7 @@ async fn an_old_block_without_as_file_gets_the_mode_from_its_claim() {
                 expected_environment_id: None,
                 attachments: vec![file],
                 images_as_files: true,
+                skip_idle_compaction: false,
                 retry_of: None,
             };
             let mut refs = claim_attachments(tx, owner, &body).unwrap();

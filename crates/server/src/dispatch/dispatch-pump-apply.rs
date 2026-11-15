@@ -11,8 +11,8 @@ use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::rewind::native::record_native_turn;
 use crate::run::context::{
-    record_commands_changed, record_compacted, record_context, record_mcp_server,
-    record_mcp_snapshot,
+    record_commands_changed, record_compacted, record_compacting, record_context,
+    record_mcp_server, record_mcp_snapshot,
 };
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
@@ -142,13 +142,19 @@ impl Pump<'_> {
                 self.write(move |tx| record_mcp_snapshot(tx, &scope, servers))
                     .await?;
             }
+            AdapterEvent::Compacting(trigger) => {
+                self.compacting = Some(trigger);
+                self.write(move |tx| record_compacting(tx, &scope, trigger))
+                    .await?;
+            }
             AdapterEvent::Compacted(compaction) => {
                 self.break_text().await?;
 
                 let block_id = compaction_block_id(scope.run_id, self.compactions);
+                let trigger = self.compacting.take();
 
                 self.compactions += 1;
-                self.write(move |tx| record_compacted(tx, &scope, block_id, compaction))
+                self.write(move |tx| record_compacted(tx, &scope, block_id, (compaction, trigger)))
                     .await?;
             }
             AdapterEvent::LimitsObserved(seen) => {

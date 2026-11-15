@@ -55,6 +55,8 @@ pub struct TurnSpawn {
     pub config_dir: Option<std::path::PathBuf>,
     /* project env from markhor.json */
     pub env: crate::project_env::ProjectEnv,
+    /* Claude: compact first, then send the text */
+    pub compact_first: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

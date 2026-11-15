@@ -37,6 +37,8 @@ struct Pump<'a> {
     saw_session: bool,
     saw_output: bool,
     compactions: u32,
+    /* the trigger the next boundary carries */
+    compacting: Option<markhor_contract::context_window::CompactTrigger>,
     notices: u32,
     /* the adapter's classification for its Ended */
     reason: Option<EndReason>,
@@ -77,6 +79,7 @@ pub async fn pump_events(
         saw_session: false,
         saw_output: false,
         compactions: 0,
+        compacting: None,
         notices: 0,
         reason: None,
         parked: false,

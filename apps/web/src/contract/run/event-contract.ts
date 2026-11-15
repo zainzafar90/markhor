@@ -132,6 +132,7 @@ function readBody(type: string, value: unknown): EventBody {
       return { type, data: readUsage(value, path) };
     }
     case "run.context":
+    case "run.compacting":
     case "run.compacted": {
       return readContextEvent(type, value, path);
     }

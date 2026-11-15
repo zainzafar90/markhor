@@ -36,6 +36,7 @@ export function isVisibleSend(entry: OutboxEntry): entry is PendingSend {
 export type SendExtras = {
   attachments: string[];
   images_as_files: boolean;
+  skip_idle_compaction?: boolean;
   retry_of?: string;
 };
 
@@ -58,6 +59,7 @@ export function queueNextCommand(
     expected_environment_id: environmentId,
     ...(extras.attachments.length > 0 && { attachments: extras.attachments }),
     ...(extras.images_as_files && { images_as_files: true }),
+    ...(extras.skip_idle_compaction && { skip_idle_compaction: true }),
     ...(extras.retry_of !== undefined && { retry_of: extras.retry_of }),
   };
 }
@@ -70,6 +72,7 @@ export function commandExtras(command: SubmitCommand): SendExtras {
   return {
     attachments: command.attachments ?? [],
     images_as_files: command.images_as_files ?? false,
+    ...(command.skip_idle_compaction && { skip_idle_compaction: true }),
     ...(command.retry_of !== undefined && { retry_of: command.retry_of }),
   };
 }

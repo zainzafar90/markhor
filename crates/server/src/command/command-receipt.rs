@@ -31,8 +31,9 @@ pub fn insert_receipt(
 ) -> Result<(), OpError> {
     conn.execute(
         "INSERT INTO receipts (command_id, conversation_id, kind, fingerprint, text, model,
-             expected_run_id, queue_position, seq, revision, accepted_at, harness, snapshot_model, cwd)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+             expected_run_id, queue_position, seq, revision, accepted_at, harness, snapshot_model, cwd,
+             skip_idle_compaction)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
         params![
             receipt.command_id.to_string(),
             receipt.conversation_id.to_string(),
@@ -48,6 +49,7 @@ pub fn insert_receipt(
             receipt.settings_snapshot.harness.as_str(),
             receipt.settings_snapshot.model,
             receipt.settings_snapshot.cwd,
+            body.skip_idle_compaction,
         ],
     )?;
 

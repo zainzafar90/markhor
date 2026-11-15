@@ -1,4 +1,4 @@
-use markhor_contract::context_window::{Compacted, Compaction, ContextFill};
+use markhor_contract::context_window::{CompactTrigger, Compacted, Compaction, ContextFill};
 use markhor_contract::event::Event;
 use markhor_contract::ids::BlockId;
 use markhor_contract::mcp_server_state::McpServerState;
@@ -30,6 +30,14 @@ pub fn record_mcp_server(
     server: McpServerState,
 ) -> Result<(), OpError> {
     scope.journal(conn, &now(conn)?, Event::RunMcpServer(server))
+}
+
+pub fn record_compacting(
+    conn: &Connection,
+    scope: &RunScope,
+    trigger: CompactTrigger,
+) -> Result<(), OpError> {
+    scope.journal(conn, &now(conn)?, Event::RunCompacting { trigger })
 }
 
 pub fn record_commands_changed(conn: &Connection, scope: &RunScope) -> Result<(), OpError> {
@@ -66,7 +74,7 @@ pub fn record_compacted(
     conn: &Connection,
     scope: &RunScope,
     block_id: BlockId,
-    compaction: Compaction,
+    (compaction, trigger): (Compaction, Option<CompactTrigger>),
 ) -> Result<(), OpError> {
     let before_tokens = match compaction.before_tokens {
         Some(before) => Some(before),
@@ -78,11 +86,16 @@ pub fn record_compacted(
             before_tokens,
             ..compaction
         },
+        trigger,
     };
 
     let at = now(conn)?;
 
-    insert_block(conn, scope.conversation_id, compaction_row(block_id, scope))?;
+    insert_block(
+        conn,
+        scope.conversation_id,
+        compaction_row(block_id, scope, trigger),
+    )?;
     note_model_activity(
         conn,
         scope.conversation_id,
@@ -93,12 +106,17 @@ pub fn record_compacted(
 }
 
 /* counts live in the journal; reads join it */
-fn compaction_row(block_id: BlockId, scope: &RunScope) -> BlockRow {
+fn compaction_row(
+    block_id: BlockId,
+    scope: &RunScope,
+    trigger: Option<CompactTrigger>,
+) -> BlockRow {
     BlockRow {
         block_id: block_id.0,
         command_id: Some(scope.command_id),
         run_id: Some(scope.run_id),
         kind: "compaction",
+        text: trigger.map(|trigger| trigger.as_str().to_owned()),
         ..BlockRow::default()
     }
 }

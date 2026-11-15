@@ -28,6 +28,7 @@ async fn an_image_sent_as_a_file_says_so_on_its_ref_and_when_read_back() {
                 expected_environment_id: None,
                 attachments: vec![file],
                 images_as_files: true,
+                skip_idle_compaction: false,
                 retry_of: None,
             };
             let refs = claim_attachments(tx, owner, &body).unwrap();

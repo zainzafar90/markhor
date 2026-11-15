@@ -50,6 +50,7 @@ pub fn fold_other(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
             BlockKind::Compaction {
                 before_tokens: done.compaction.before_tokens,
                 after_tokens: done.compaction.after_tokens,
+                trigger: done.trigger,
             },
         ),
         Event::RunReconciled { outcome, evidence } => {

@@ -1,5 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
-use markhor_contract::context_window::Compaction;
+use markhor_contract::context_window::{CompactTrigger, Compaction};
 use serde_json::Value;
 
 use super::{Normalizer, plan};
@@ -39,6 +39,12 @@ impl Normalizer {
             "agentMessage" | "reasoning" | "userMessage"
         ) {
             self.open_items.insert(text_at(item, "/id").to_owned());
+        }
+
+        if text_at(item, "/type") == "contextCompaction" {
+            let trigger = CompactTrigger::of_command(self.compacting);
+
+            return vec![AdapterEvent::Compacting(trigger)];
         }
 
         let Some(tool) = tool_item(item) else {

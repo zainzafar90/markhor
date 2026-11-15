@@ -7,6 +7,7 @@ use tokio::sync::watch;
 
 use super::finish;
 use super::start::{check_turn, note_spawn_attempt, start_turn};
+use crate::dispatch::idle_compaction::compacts_first;
 use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::{Pumped, pump_events};
 use crate::dispatch::references::TurnInput;
@@ -81,6 +82,14 @@ pub(super) async fn launch(
     spawn.acp_agent = claim.acp_agent.clone();
     spawn.config_dir = claim.config_dir.clone();
     spawn.env = agent_env(ctx, conversation_id, harness).await?;
+    spawn.compact_first = compacts_first(
+        ctx,
+        (conversation_id, claim.command_id),
+        harness,
+        claim.resume,
+        &text,
+    )
+    .await?;
 
     let account_dir = claim.config_dir.clone();
 

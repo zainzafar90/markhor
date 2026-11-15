@@ -46,6 +46,9 @@ pub struct SubmitCommand {
     /* the model cannot see images: send paths */
     #[serde(default, skip_serializing_if = "is_false")]
     pub images_as_files: bool,
+    /* send this one without the idle compaction */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub skip_idle_compaction: bool,
     /* failed command this send retries */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retry_of: Option<CommandId>,

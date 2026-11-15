@@ -103,6 +103,7 @@ fn a_saved_acp_chat_keeps_its_agent_when_it_is_made_again() {
             expected_environment_id: None,
             attachments: Vec::new(),
             images_as_files: false,
+            skip_idle_compaction: false,
             retry_of: None,
         },
         Vec::new(),

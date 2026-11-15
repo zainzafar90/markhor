@@ -68,6 +68,8 @@ pub mod git_routes;
 pub mod handoff_routes;
 #[path = "gateway/hub-gate.rs"]
 pub mod hub_gate;
+#[path = "conversation/idle-compaction-routes.rs"]
+pub mod idle_compaction_routes;
 #[path = "transfer/import-routes.rs"]
 pub mod import_routes;
 #[path = "gateway/http-input.rs"]

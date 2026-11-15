@@ -151,7 +151,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       );
     }
     case "compaction": {
-      return <CompactionDivider counts={block} />;
+      return <CompactionDivider counts={block} trigger={block.trigger} />;
     }
     case "notice": {
       return <NoticeRow block={block} />;

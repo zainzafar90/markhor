@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { RouteControls } from "../environments/environments-context.tsx";
 import { activeRoute } from "../environments/routes/pairing-routes.ts";
 import { BackgroundTasksSetting } from "../background/background-tasks-setting.tsx";
+import { IdleCompactionSetting } from "../cache-notice/idle-compaction-setting.tsx";
 import { FileEditsSetting } from "../file-editor/file-edits-setting.tsx";
 import type { MainView } from "../shell/use-main-view.ts";
 import { TerminalIdleSetting } from "../terminal/idle/terminal-idle-setting.tsx";
@@ -87,6 +88,7 @@ export function ServerRow(props: {
             <summary>Server settings</summary>
             <WarmChatsSetting session={session} />
             <BackgroundTasksSetting session={session} />
+            <IdleCompactionSetting session={session} />
             <FileEditsSetting session={session} />
             <TerminalIdleSetting session={session} />
           </details>

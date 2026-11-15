@@ -4,7 +4,7 @@ use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::agent_options::AgentOptions;
 use crate::chat_settings::Subagents;
-use crate::context_window::{Compacted, ContextFill};
+use crate::context_window::{CompactTrigger, Compacted, ContextFill};
 pub use crate::event_created::CreatedFacts;
 pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
@@ -92,6 +92,9 @@ pub enum Event {
     RunUsage(Usage),
     #[serde(rename = "run.context")]
     RunContext(ContextFill),
+    /* ends at run.compacted, run.ended or a failed notice */
+    #[serde(rename = "run.compacting")]
+    RunCompacting { trigger: CompactTrigger },
     #[serde(rename = "run.compacted")]
     RunCompacted(Compacted),
     #[serde(rename = "run.mcp_server")]

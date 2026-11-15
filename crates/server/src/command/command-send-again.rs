@@ -133,6 +133,7 @@ fn send_again_in(
         expected_environment_id: None,
         attachments,
         images_as_files,
+        skip_idle_compaction: false,
         retry_of: None,
     };
     let accepted = accept(tx, meta, adapters, original.conversation_id, &body)?;

@@ -1,3 +1,4 @@
+use crate::chat::chat_compacting::with_compacting;
 use crate::chat::chat_live_resolve::queued_items;
 use crate::chat::chat_state::{ChatState, Queued};
 use crate::chat::chat_steer::{SteerInput, default_mode, steer_gate};
@@ -134,7 +135,10 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
         stopping: state.stopping,
         queued,
         closing: closing_of(state),
-        wait: wait_state(&state.rows.rows, state.running),
+        wait: with_compacting(
+            wait_state(&state.rows.rows, state.running),
+            state.compacting.is_some(),
+        ),
     }
 }
 

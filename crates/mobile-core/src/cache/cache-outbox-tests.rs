@@ -16,6 +16,7 @@ pub(super) fn send(text: &str) -> StoredSend {
             expected_environment_id: None,
             attachments: Vec::new(),
             images_as_files: false,
+            skip_idle_compaction: false,
             retry_of: None,
         },
         Vec::new(),

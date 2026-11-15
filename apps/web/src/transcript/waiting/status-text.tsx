@@ -10,6 +10,7 @@ import {
 } from "./status-thought.ts";
 import { newestTurnBlock } from "./newest-turn-block.ts";
 import { statusWord } from "./status-word.ts";
+import { compactingLine } from "./compacting-state.ts";
 
 function newestOf(store: TranscriptStore): Newest {
   const block = newestTurnBlock(store.blocks);
@@ -60,6 +61,14 @@ export function StatusText(props: {
   const [mounted] = useState(() => Date.now());
   const [tracker] = useState(createThoughtTracker);
   const now = useNow(store, tracker);
+
+  const compacting = store.runClock.compacting();
+
+  if (compacting !== null) {
+    return (
+      <span className="status-text status-muted">{compactingLine(now - compacting.since)}</span>
+    );
+  }
 
   const since = props.startedAt ?? mounted;
   const form = tracker.form(now);

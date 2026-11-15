@@ -1,3 +1,4 @@
+use markhor_contract::idle_compaction::CLAUDE_CACHE_LIFETIME_MS;
 use markhor_contract::unix_time::unix_millis;
 
 use crate::ffi::ffi_records::AgentKind;
@@ -6,15 +7,12 @@ const MINUTE_MS: i64 = 60_000;
 const HOUR_MS: i64 = 60 * MINUTE_MS;
 const DAY_MS: i64 = 24 * HOUR_MS;
 
-/* subscription cache is 1 h; web uses 70 */
-const CLAUDE_LIFETIME_MS: i64 = 70 * MINUTE_MS;
-
 /* below this, mostly the agent's own prompt */
 pub const NOTICE_MIN_TOKENS: u64 = 50_000;
 
 /* none: lifetime unknown, so no notice */
 fn lifetime_ms(agent: AgentKind) -> Option<i64> {
-    (agent == AgentKind::Claude).then_some(CLAUDE_LIFETIME_MS)
+    (agent == AgentKind::Claude).then_some(CLAUDE_CACHE_LIFETIME_MS)
 }
 
 fn idle_label(idle_ms: i64) -> String {

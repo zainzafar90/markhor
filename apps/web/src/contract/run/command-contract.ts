@@ -36,6 +36,7 @@ export type SubmitCommand = {
   /* omitted when empty or false */
   attachments?: string[];
   images_as_files?: boolean;
+  skip_idle_compaction?: boolean;
   retry_of?: string;
 };
 
@@ -74,11 +75,12 @@ export function readSubmitCommand(value: unknown): SubmitCommand {
     value,
     "command",
     ["command_id", "kind", "text", "settings", "expected_run_id", "expected_environment_id"],
-    ["attachments", "images_as_files", "retry_of"],
+    ["attachments", "images_as_files", "skip_idle_compaction", "retry_of"],
   );
   const retryOf = readOptionalUuid(body, "retry_of");
   const attachments = readOptionalIds(body, "attachments");
   const imagesAsFiles = readOptionalFlag(body, "images_as_files");
+  const skipIdle = readOptionalFlag(body, "skip_idle_compaction");
 
   return {
     command_id: readUuid(body, "command_id"),
@@ -89,6 +91,7 @@ export function readSubmitCommand(value: unknown): SubmitCommand {
     expected_environment_id: readNullableUuid(body, "expected_environment_id"),
     ...(attachments.length > 0 && { attachments }),
     ...(imagesAsFiles && { images_as_files: true }),
+    ...(skipIdle && { skip_idle_compaction: true }),
     ...(retryOf !== null && { retry_of: retryOf }),
   };
 }

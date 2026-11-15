@@ -1,4 +1,5 @@
-use crate::chat::chat_project_bits::{ended, items, recovery_lines, send_state, tokens, view};
+use crate::chat::chat_compacting::compaction_label;
+use crate::chat::chat_project_bits::{ended, items, recovery_lines, send_state, view};
 use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::ApprovalStatus;
@@ -134,15 +135,9 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         BlockKind::Compaction {
             before_tokens,
             after_tokens,
+            trigger,
         } => RowBody::Compaction {
-            label: match (before_tokens, after_tokens) {
-                (None, None) => "Context compacted".to_owned(),
-                _ => format!(
-                    "Context compacted: {} to {} tokens",
-                    tokens(*before_tokens),
-                    tokens(*after_tokens)
-                ),
-            },
+            label: compaction_label(*before_tokens, *after_tokens, *trigger),
         },
         BlockKind::ForkSeam {
             source_conversation_id,

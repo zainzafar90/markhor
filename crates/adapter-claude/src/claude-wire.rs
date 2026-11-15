@@ -54,6 +54,10 @@ impl SystemFrame {
     pub fn is_api_retry(&self) -> bool {
         self.subtype == "api_retry"
     }
+
+    pub fn is_compacting(&self) -> bool {
+        self.subtype == "status" && self.task.status == "compacting"
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]

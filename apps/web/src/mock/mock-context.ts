@@ -1,11 +1,13 @@
 import type { ContextFill } from "../contract/conversation/context-contract.ts";
 import type { EventBody } from "../contract/run/event-contract.ts";
+import type { LiveStep } from "./tool/mock-live-script.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 const MOCK_WINDOW = 200_000;
 const FIRST_FILL = 18_000;
 const FILL_PER_RUN = 23_000;
 const AFTER_COMPACT = 9_400;
+const COMPACT_MS = 1_200;
 
 /* the server's fold: newest reading wins, compaction resets */
 export function mockChatContext(journal: MockJournal, conversationId: string): ContextFill | null {
@@ -47,10 +49,12 @@ export function mockCompactSteps(
   journal: MockJournal,
   conversationId: string,
   runId: string,
-): EventBody[] {
+): Array<EventBody | LiveStep> {
   const before = mockChatContext(journal, conversationId)?.used_tokens ?? null;
 
   return [
+    { type: "run.compacting", data: { trigger: "manual" } },
+    { live: { tool_id: "compaction", text: "" }, waitMs: COMPACT_MS },
     {
       type: "run.compacted",
       data: { block_id: `cmp:${runId}:0`, before_tokens: before, after_tokens: AFTER_COMPACT },

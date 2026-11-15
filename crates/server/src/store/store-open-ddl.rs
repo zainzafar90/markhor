@@ -25,6 +25,7 @@ use crate::store::schema_find_hidden::add_find_hidden;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::HANDOFF_DDL;
 use crate::store::schema_harness::ACP_AGENT_DDL;
+use crate::store::schema_idle_compaction::add_idle_compaction;
 use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
@@ -149,6 +150,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     add_background_tasks(tx)?;
     add_own_mcp_enabled(tx)?;
     add_cache_notice_columns(tx)?;
+    add_idle_compaction(tx)?;
 
     Ok(())
 }

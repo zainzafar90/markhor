@@ -1,5 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
-use markhor_contract::context_window::{Compaction, ContextFill};
+use markhor_contract::context_window::{CompactTrigger, Compaction, ContextFill};
 use markhor_contract::ids::NativeSessionId;
 
 use crate::normalize::Normalizer;
@@ -49,6 +49,33 @@ fn an_unmatched_model_among_many_leaves_the_window_unknown() {
     let seen = events(&[&init("claude-opus-4-7"), CALL, result]);
 
     assert_eq!(context(&seen).unwrap().window_tokens, None);
+}
+
+#[test]
+fn a_compacting_status_in_a_normal_turn_is_automatic() {
+    let status = r#"{"type":"system","subtype":"status","status":"compacting"}"#;
+    let seen = events(&[&init("m"), CALL, status]);
+
+    assert_eq!(
+        seen.last(),
+        Some(&AdapterEvent::Compacting(CompactTrigger::Auto))
+    );
+}
+
+#[test]
+fn a_compact_command_turn_is_manual_and_a_null_status_says_nothing() {
+    let status = r#"{"type":"system","subtype":"status","status":"compacting"}"#;
+    let idle = r#"{"type":"system","subtype":"status","status":null}"#;
+    let mut normalizer =
+        Normalizer::new(&NativeSessionId(SESSION.into())).compact_trigger(CompactTrigger::Manual);
+    let started = normalizer.frame(parse_frame(status).unwrap(), false).events;
+    let ended = normalizer.frame(parse_frame(idle).unwrap(), false).events;
+
+    assert_eq!(
+        started,
+        vec![AdapterEvent::Compacting(CompactTrigger::Manual)]
+    );
+    assert!(ended.is_empty());
 }
 
 #[test]

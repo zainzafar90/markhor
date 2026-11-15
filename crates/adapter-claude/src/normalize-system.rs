@@ -25,6 +25,12 @@ impl Normalizer {
             return Normalized::events(self.context.compacted(&system));
         }
 
+        if system.is_compacting() {
+            let trigger = self.compact_trigger;
+
+            return Normalized::events(vec![AdapterEvent::Compacting(trigger)]);
+        }
+
         if system.is_api_retry() {
             return Normalized::events(vec![retry_notice(&system)]);
         }

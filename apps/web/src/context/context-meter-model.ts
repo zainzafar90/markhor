@@ -1,4 +1,8 @@
-import type { CompactionCounts, ContextFill } from "../contract/conversation/context-contract.ts";
+import type {
+  CompactionCounts,
+  CompactTrigger,
+  ContextFill,
+} from "../contract/conversation/context-contract.ts";
 
 export type ContextLevel = "ok" | "high" | "full";
 
@@ -74,20 +78,26 @@ export function meterText(meter: ContextMeter): string {
   }
 }
 
-export function compactionText(counts: CompactionCounts): string {
+export const IDLE_COMPACTED = "Context compacted before sending";
+
+export function compactionText(
+  counts: CompactionCounts,
+  trigger: CompactTrigger | undefined = undefined,
+): string {
   const { before_tokens: before, after_tokens: after } = counts;
+  const title = trigger === "idle" ? IDLE_COMPACTED : "Context compacted";
 
   if (before !== null && after !== null) {
-    return `Context compacted · ${formatTokens(before)} → ${formatTokens(after)}`;
+    return `${title} · ${formatTokens(before)} → ${formatTokens(after)}`;
   }
 
   if (before !== null) {
-    return `Context compacted · was ${formatTokens(before)}`;
+    return `${title} · was ${formatTokens(before)}`;
   }
 
   if (after !== null) {
-    return `Context compacted · now ${formatTokens(after)}`;
+    return `${title} · now ${formatTokens(after)}`;
   }
 
-  return "Context compacted";
+  return title;
 }

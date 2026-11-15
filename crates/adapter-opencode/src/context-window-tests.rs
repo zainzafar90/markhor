@@ -1,5 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
-use markhor_contract::context_window::Compaction;
+use markhor_contract::context_window::{CompactTrigger, Compaction};
 use serde_json::json;
 
 use super::{step_fill, window_of};
@@ -41,6 +41,28 @@ fn the_window_is_the_input_limit_else_the_context_limit() {
     assert_eq!(window_of(&all, "opencode/base"), Some(200_000));
     assert_eq!(window_of(&all, "opencode/zero"), None);
     assert_eq!(window_of(&all, "anthropic/missing"), None);
+}
+
+#[test]
+fn compaction_started_names_who_asked() {
+    let mut normalizer = Normalizer::new("ses_1");
+    let started = |reason: &str| {
+        json!({ "id": "e1", "type": "session.compaction.started", "data": {
+            "sessionID": "ses_1", "reason": reason, "recent": "" } })
+    };
+
+    let manual = normalizer
+        .frame(parse_frame(&started("manual")).unwrap())
+        .events;
+    let auto = normalizer
+        .frame(parse_frame(&started("auto")).unwrap())
+        .events;
+
+    assert_eq!(
+        manual,
+        vec![AdapterEvent::Compacting(CompactTrigger::Manual)]
+    );
+    assert_eq!(auto, vec![AdapterEvent::Compacting(CompactTrigger::Auto)]);
 }
 
 #[test]

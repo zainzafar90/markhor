@@ -156,6 +156,8 @@ pub mod schema_undo_find_hidden;
 pub mod schema_undo_groups;
 #[path = "test-schema-undo-handoff.rs"]
 pub mod schema_undo_handoff;
+#[path = "test-schema-undo-idle-compaction.rs"]
+pub mod schema_undo_idle_compaction;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]

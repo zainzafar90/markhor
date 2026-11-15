@@ -24,6 +24,7 @@ use crate::store::schema_find_hidden::{V_FIND_HIDDEN, add_find_hidden};
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::{allow_acp_harness, allow_cursor_harness};
+use crate::store::schema_idle_compaction::{V_IDLE_COMPACTION, add_idle_compaction};
 use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_own_mcp::{V_OWN_MCP, add_own_mcp_enabled};
@@ -155,4 +156,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
         add_cache_notice_columns(conn)?;
         backfill_cache_notice(conn)
     }),
+    (V_IDLE_COMPACTION, |conn, _| add_idle_compaction(conn)),
 ];

@@ -24,6 +24,7 @@ import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useDeclineBeforeSend } from "../approvals/use-decline-before-send.ts";
 import { useSendGate } from "../send/route/use-send-gate.ts";
 import { sendChatMessage } from "./composer-send.ts";
+import { takeSkipIdleCompaction } from "../cache-notice/idle-compaction-decision.ts";
 import { checkQueue, waitingFor } from "./composer-submit-check.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
 import { recordSent } from "./quick/quick-store.ts";
@@ -135,7 +136,10 @@ export function useComposerSubmit(input: {
       return;
     }
 
-    const result = sendChatMessage(session, store, text, input.model, extras);
+    const result = sendChatMessage(session, store, text, input.model, {
+      ...extras,
+      ...(takeSkipIdleCompaction(store.conversationId) && { skip_idle_compaction: true }),
+    });
 
     if (result.kind === "failed") {
       setError(result.message);

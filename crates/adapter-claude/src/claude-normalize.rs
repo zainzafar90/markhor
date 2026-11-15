@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::ids::NativeSessionId;
 
 use crate::content::{assistant_block, tool_results};
@@ -47,6 +48,7 @@ pub struct Normalizer {
     assistant_error: Option<String>,
     rejected_reset: Option<String>,
     spawned: bool,
+    compact_trigger: CompactTrigger,
     context: ContextTrack,
     subagent_tasks: SubagentTasks,
     task_lists: TaskListFill,
@@ -62,10 +64,21 @@ impl Normalizer {
             assistant_error: None,
             rejected_reset: None,
             spawned: false,
+            compact_trigger: CompactTrigger::Auto,
             context: ContextTrack::default(),
             subagent_tasks: SubagentTasks::default(),
             task_lists: TaskListFill::default(),
         }
+    }
+
+    pub fn compact_trigger(mut self, trigger: CompactTrigger) -> Self {
+        self.compact_trigger = trigger;
+
+        self
+    }
+
+    pub fn set_compact_trigger(&mut self, trigger: CompactTrigger) {
+        self.compact_trigger = trigger;
     }
 
     pub fn with_task_store(mut self, store: TaskStore) -> Self {

@@ -7,7 +7,7 @@ use markhor_adapter_fake::{
 };
 use markhor_contract::block::BlockKind;
 use markhor_contract::command::CommandStatus;
-use markhor_contract::context_window::{COMPACT_COMMAND, ContextFill};
+use markhor_contract::context_window::{COMPACT_COMMAND, CompactTrigger, ContextFill};
 use markhor_contract::event::Event;
 use markhor_contract::ids::{CommandId, ConversationId};
 use markhor_contract::usage_summary::ChatUsageReply;
@@ -39,6 +39,7 @@ async fn compactions(client: &Client, id: ConversationId) -> Vec<(Option<u64>, O
             BlockKind::Compaction {
                 before_tokens,
                 after_tokens,
+                ..
             } => Some((before_tokens, after_tokens)),
             _ => None,
         })
@@ -81,6 +82,34 @@ async fn compacting_resets_the_meter_and_the_divider_keeps_the_last_fill_as_befo
         })
     );
     assert!(adapter.starts()[1].compacts());
+}
+
+#[tokio::test]
+async fn a_compaction_announces_itself_before_its_boundary_and_the_run_end() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let id = create_conversation(&client).await;
+
+    run(&client, id, "hello", CommandStatus::Completed).await;
+    run(&client, id, COMPACT_COMMAND, CommandStatus::Completed).await;
+
+    let kinds: Vec<&str> = journal(&client)
+        .await
+        .iter()
+        .filter_map(|event| match event.event {
+            Event::RunCompacting { trigger } => {
+                assert_eq!(trigger, CompactTrigger::Manual);
+                Some("compacting")
+            }
+            Event::RunCompacted(_) => Some("compacted"),
+            Event::RunEnded { .. } => Some("ended"),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(kinds, ["ended", "compacting", "compacted", "ended"]);
 }
 
 #[tokio::test]
