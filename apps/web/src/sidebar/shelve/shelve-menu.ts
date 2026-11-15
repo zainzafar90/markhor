@@ -1,7 +1,7 @@
 import type { MenuItem } from "../../ui/menu.tsx";
 import { setKept } from "./shelve-keep-store.ts";
 
-/* T3's per-chat auto-settle opt-out, kept on this device */
+/* per-chat opt-out, kept on this device */
 export function keepMenuItem(row: { envKey: string; id: string }, kept: boolean): MenuItem {
   return {
     id: "keep-on-deck",

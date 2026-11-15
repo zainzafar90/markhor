@@ -33,7 +33,7 @@ export type ChatRow = SidebarRow & {
   worktree: WorktreeMark;
   branch: string | null;
   pr: number | null;
-  /* absent: no pull request on a live worktree */
+  /* absent: no PR on a live worktree */
   openPr?: true;
   /* null while the chat is being created */
   harness: Harness | null;

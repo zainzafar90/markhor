@@ -9,6 +9,7 @@ import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { mockMarks, mockOutputSeqs } from "./mock-marks.ts";
 import { mockSummaryBackground } from "./background/mock-background.ts";
 import { mockSettingsRevision } from "./mock-settings.ts";
+import { liveWorktreeOf } from "./workspace/mock-workspace-state.ts";
 
 /* a pending approval or question outranks running */
 function statusOf(journal: MockJournal, conversation: MockConversation): ConversationStatus {
@@ -52,6 +53,13 @@ function attentionOf(
   return hasPendingMockApproval(journal, conversation.id) ? "approval" : "recovery";
 }
 
+/* an active worktree with a pull request */
+function openPrOf(journal: MockJournal, conversation: MockConversation): { open_pr?: true } {
+  const worktree = liveWorktreeOf(journal.workspace, conversation.id);
+
+  return worktree?.state === "active" && worktree.pr_number !== null ? { open_pr: true } : {};
+}
+
 function summaryOf(
   journal: MockJournal,
   conversation: MockConversation,
@@ -83,6 +91,7 @@ function summaryOf(
     ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
     ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
     ...mockSummaryBackground(conversation),
+    ...openPrOf(journal, conversation),
     ...conversation.cache,
   };
 }
