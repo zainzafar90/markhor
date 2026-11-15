@@ -8,9 +8,12 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::access::device_capability::{Capabilities, Capability};
 use crate::access::device_store::{device_state, now_unix};
+use crate::access::log_path::logged_path;
 use crate::access::proof_gate::{apply_gate, read_gate};
 use crate::access::rate_limit::Admission;
-use crate::access::rate_limit_keyed::{is_chunk_upload, is_device_admin, is_presence};
+use crate::access::rate_limit_keyed::{
+    is_chunk_upload, is_device_admin, is_page_renew, is_presence,
+};
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -54,7 +57,7 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
     let caller = match identify(&app, presented) {
         Ok(Some(caller)) => caller,
         Ok(None) => {
-            tracing::warn!(path = %request.uri().path(), "rejected request without a valid token");
+            tracing::warn!(path = %logged_path(request.uri().path()), "rejected request without a valid token");
 
             return ApiError::new(
                 None,
@@ -138,6 +141,8 @@ fn spend_mutation(app: &App, method: &Method, path: &str, owner: &DeviceOwner) -
 
     let admission = if is_presence(path) {
         app.push.presence_limiter.check(owner.label())
+    } else if is_page_renew(path) {
+        app.page_links.renewals.check(owner.label())
     } else {
         app.limiter.check()
     };
@@ -146,7 +151,7 @@ fn spend_mutation(app: &App, method: &Method, path: &str, owner: &DeviceOwner) -
         return None;
     };
 
-    tracing::warn!(path, retry_after_secs, "rate limited a mutation");
+    tracing::warn!(path = %logged_path(path), retry_after_secs, "rate limited a mutation");
 
     Some(
         ApiError::rate_limited(

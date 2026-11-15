@@ -71,3 +71,15 @@ pub async fn page_url(rig: &PageRig, path: &str) -> String {
 pub async fn fetch(client: &Client, method: &str, url: &str) -> HttpReply {
     client.send(method, url, &[], None).await
 }
+
+/* the agent's bytes, as the wrapper's frame asks */
+pub async fn content(client: &Client, url: &str) -> HttpReply {
+    let path = match url.split_once('?') {
+        Some((page, query)) => format!("{page}/content?{query}"),
+        None => format!("{url}/content"),
+    };
+
+    client
+        .send("GET", &path, &[("Sec-Fetch-Dest", "iframe")], None)
+        .await
+}

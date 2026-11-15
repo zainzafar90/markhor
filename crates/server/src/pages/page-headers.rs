@@ -7,7 +7,7 @@ script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net
 style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.googleapis.com; \
 font-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.gstatic.com; \
 img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; \
-connect-src 'none'; form-action 'none'; base-uri 'none'";
+connect-src 'none'; form-action 'none'; base-uri 'none'; webrtc 'block'";
 
 /* the card preview: no scripts at all */
 pub const STILL_POLICY: &str = "sandbox; \
@@ -16,7 +16,13 @@ script-src 'none'; \
 style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.googleapis.com; \
 font-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com https://fonts.gstatic.com; \
 img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; \
-connect-src 'none'; form-action 'none'; base-uri 'none'";
+connect-src 'none'; form-action 'none'; base-uri 'none'; webrtc 'block'";
+
+/* Chromium: no WebRTC, no other hosts */
+pub const CONTENT_ALLOWLIST: &str = "(\"https://cdnjs.cloudflare.com/*\" \
+\"https://cdn.jsdelivr.net/*\" \"https://unpkg.com/*\" \"https://cdn.tailwindcss.com/*\" \
+\"https://code.jquery.com/*\" \"https://fonts.googleapis.com/*\" \"https://fonts.gstatic.com/*\"); \
+redirects=allow";
 
 pub const PERMISSIONS_POLICY: &str = "accelerometer=(), autoplay=(), \
 bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), \
@@ -29,6 +35,14 @@ screen-wake-lock=(), serial=(), storage-access=(), usb=(), web-share=(), xr-spat
 pub enum PageMode {
     Play,
     Still,
+}
+
+/* the content document's policy */
+pub fn content_policy(mode: PageMode) -> &'static str {
+    match mode {
+        PageMode::Play => PLAY_POLICY,
+        PageMode::Still => STILL_POLICY,
+    }
 }
 
 /* an origin can never add a directive */
@@ -51,21 +65,6 @@ pub fn frame_ancestors(origins: &[HeaderValue]) -> String {
         .join(" ")
 }
 
-pub fn policy_value(mode: PageMode, origins: &[HeaderValue]) -> HeaderValue {
-    let base = match mode {
-        PageMode::Play => PLAY_POLICY,
-        PageMode::Still => STILL_POLICY,
-    };
-
-    HeaderValue::from_str(&format!("{base}; {}", frame_ancestors(origins))).unwrap_or_else(
-        |error| {
-            tracing::error!(%error, "cannot build the page policy; nothing may frame it");
-
-            HeaderValue::from_static("sandbox; default-src 'none'; frame-ancestors 'none'")
-        },
-    )
-}
-
 fn insert(headers: &mut HeaderMap, name: HeaderName, value: &'static str) {
     headers.insert(name, HeaderValue::from_static(value));
 }
@@ -75,6 +74,11 @@ pub fn guard_headers(headers: &mut HeaderMap) {
     insert(headers, header::X_CONTENT_TYPE_OPTIONS, "nosniff");
     insert(headers, header::CACHE_CONTROL, "no-store");
     insert(headers, header::REFERRER_POLICY, "no-referrer");
+    insert(
+        headers,
+        HeaderName::from_static("x-dns-prefetch-control"),
+        "off",
+    );
 }
 
 pub fn page_headers(headers: &mut HeaderMap, policy: HeaderValue) {
@@ -95,6 +99,15 @@ pub fn page_headers(headers: &mut HeaderMap, policy: HeaderValue) {
         headers,
         HeaderName::from_static("permissions-policy"),
         PERMISSIONS_POLICY,
+    );
+}
+
+/* on the wrapper it crashed Chromium's renderer */
+pub fn content_allowlist(headers: &mut HeaderMap) {
+    insert(
+        headers,
+        HeaderName::from_static("connection-allowlist"),
+        CONTENT_ALLOWLIST,
     );
 }
 

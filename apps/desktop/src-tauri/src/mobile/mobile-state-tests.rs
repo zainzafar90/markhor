@@ -85,6 +85,8 @@ fn local_and_unpaired_pages_cannot_use_remote_grants() {
         "tauri://localhost",
         "https://tauri.localhost",
         "https://evil.test",
+        "https://server.test/page/0123456789abcdef0123456789abcdef",
+        "https://server.test/page/0123456789abcdef0123456789abcdef/content",
     ] {
         assert!(
             state

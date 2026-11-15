@@ -5,6 +5,7 @@ enum PageState: Equatable {
     case playing
     case stopped(String)
     case unavailable
+    case unsupported
 }
 
 /* what the transcript shows, as counts that only grow */
@@ -18,6 +19,16 @@ enum PagePlayerRules {
     static let label = "Agent-built page"
     static let stoppedText = "The page stopped. Reload"
     static let unavailableText = "not available"
+    static let unsupportedText = "Playing pages needs iOS 18.4"
+
+    /* below 18.4 the file picker cannot be refused */
+    static func canPlay(on version: OperatingSystemVersion) -> Bool {
+        version.majorVersion > 18 || (version.majorVersion == 18 && version.minorVersion >= 4)
+    }
+
+    static var canPlayHere: Bool {
+        canPlay(on: ProcessInfo.processInfo.operatingSystemVersion)
+    }
 
     /* about two minutes before the link ends */
     static func renewDelay(expiresIn secs: UInt64) -> TimeInterval {

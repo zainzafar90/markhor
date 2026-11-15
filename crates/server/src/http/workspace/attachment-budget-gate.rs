@@ -10,6 +10,7 @@ use futures::StreamExt;
 use markhor_contract::attachment::MAX_CHUNK_BYTES;
 use markhor_contract::ids::EnvironmentId;
 
+use crate::access::log_path::logged_path;
 use crate::access::rate_limit::Admission;
 use crate::access::rate_limit_keyed::is_chunk_upload;
 use crate::attachment::budget::{Reserved, UploadBudget};
@@ -140,7 +141,7 @@ pub async fn admit_upload(
 ) -> Result<(Reserved, Request), Box<Response>> {
     let bytes = declared_bytes(request.headers());
     let Ok(held) = gate.budget.reserve(bytes).await else {
-        tracing::warn!(bytes, path = %request.uri().path(), "upload budget full");
+        tracing::warn!(bytes, path = %logged_path(request.uri().path()), "upload budget full");
 
         return Err(Box::new(
             ApiError::rate_limited(

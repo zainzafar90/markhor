@@ -80,6 +80,8 @@ pub mod marks_routes;
 pub mod mcp_login_routes;
 #[path = "workspace/page-routes.rs"]
 pub mod page_routes;
+#[path = "workspace/page-serve-refusal.rs"]
+pub mod page_serve_refusal;
 #[path = "workspace/page-serve-routes.rs"]
 pub mod page_serve_routes;
 #[path = "gateway/pair-routes.rs"]

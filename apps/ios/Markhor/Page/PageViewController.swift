@@ -107,6 +107,10 @@ final class PageViewController: UIViewController {
     }
 
     private func openLink() {
+        guard PagePlayerRules.canPlayHere else {
+            return show(.unsupported)
+        }
+
         work?.cancel()
         show(.loading)
         work = Task { [weak self] in

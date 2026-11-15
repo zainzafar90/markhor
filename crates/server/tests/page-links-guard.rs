@@ -8,7 +8,7 @@ use markhor_contract::reply::ErrorCode;
 use serde_json::json;
 
 use support::devices::{as_device, error_of, guest_device};
-use support::pages::{DEV, PNG, PageRig, fetch, mint, page_rig, page_url};
+use support::pages::{DEV, PNG, PageRig, content, fetch, mint, page_rig, page_url};
 use support::workspace::home;
 
 const SIX_MIB: usize = 6 * 1024 * 1024;
@@ -101,7 +101,7 @@ async fn every_read_reopens_the_file_and_refuses_a_swap() {
     for swap in swaps {
         replace(&rig, swap);
 
-        let reply = fetch(&rig.anonymous, "GET", &url).await;
+        let reply = content(&rig.anonymous, &url).await;
 
         assert_eq!((reply.status, reply.body.as_str()), (404, ""));
     }
@@ -110,7 +110,7 @@ async fn every_read_reopens_the_file_and_refuses_a_swap() {
         std::fs::write(path, "<html>v2</html>").unwrap()
     });
 
-    let reloaded = fetch(&rig.anonymous, "GET", &url).await;
+    let reloaded = content(&rig.anonymous, &url).await;
 
     assert_eq!(
         (reloaded.status, reloaded.body.as_str()),

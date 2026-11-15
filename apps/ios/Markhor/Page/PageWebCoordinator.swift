@@ -43,7 +43,8 @@ final class PageWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-        guard response.isForMainFrame else {
+        guard let url = response.response.url,
+              PageNavigationRules.isOwnDocument(current: allowedURL, target: url, isMainFrame: response.isForMainFrame) else {
             return decisionHandler(.cancel)
         }
 

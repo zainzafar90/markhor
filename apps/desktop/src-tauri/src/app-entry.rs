@@ -12,6 +12,8 @@ mod mobile;
 
 #[cfg(mobile)]
 mod server {
+    #[path = "shell-entry.rs"]
+    pub mod entry;
     #[path = "server-origin.rs"]
     pub mod origin;
 }
@@ -48,6 +50,8 @@ mod sync {
 mod server {
     #[path = "server-choice.rs"]
     pub mod choice;
+    #[path = "shell-entry.rs"]
+    pub mod entry;
     #[path = "launchd-bind.rs"]
     pub mod launchd;
     #[path = "server-list.rs"]
