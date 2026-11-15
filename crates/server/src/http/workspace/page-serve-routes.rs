@@ -14,7 +14,7 @@ use crate::files::media_links::is_link_id;
 use crate::http::error::ApiError;
 use crate::http::page_routes::{read_in, still_its_folder};
 use crate::http::page_serve_refusal::{
-    PageQuery, Refusal, admitted, framed_only, mode_of, refused,
+    PageAsk, PageQuery, Refusal, admitted, ask_of, framed_only, refused,
 };
 use crate::pages::headers::{PageMode, content_allowlist, content_policy, page_headers};
 use crate::pages::links::PageTarget;
@@ -61,15 +61,30 @@ fn refusal_of(error: &ApiError, target: &PageTarget) -> Refusal {
 fn wrapper(serve: &PageServe, id: IdPart, query: QueryPart) -> Result<Response, Refusal> {
     let app = &serve.app;
     let (id, _) = live_target(app, id)?;
-    let mode = mode_of(query)?;
+    let ask = ask_of(query)?;
+    let mode = ask.mode;
+
+    if ask.ticket.is_some() {
+        return Err(Refusal::Bad);
+    }
 
     admitted(app.page_links.reads.check())?;
+
+    let ticket = app
+        .page_links
+        .tickets
+        .issue(&id, mode, Instant::now())
+        .map_err(|error| {
+            tracing::error!(%error, "cannot issue a page frame ticket");
+
+            Refusal::Failed
+        })?;
 
     let policy = match mode {
         PageMode::Play => serve.play.clone(),
         PageMode::Still => serve.still.clone(),
     };
-    let mut response = Body::from(wrapper_html(&id, mode)).into_response();
+    let mut response = Body::from(wrapper_html(&id, mode, &ticket)).into_response();
 
     page_headers(response.headers_mut(), policy);
 
@@ -84,10 +99,20 @@ async fn content(
 ) -> Result<Response, Refusal> {
     framed_only(headers)?;
 
-    let (_, target) = live_target(app, id)?;
-    let mode = mode_of(query)?;
+    let (id, target) = live_target(app, id)?;
+    let PageAsk { mode, ticket } = ask_of(query)?;
 
     admitted(app.page_links.reads.check())?;
+
+    let ticket = ticket.ok_or(Refusal::Bad)?;
+
+    if !app
+        .page_links
+        .tickets
+        .redeem(&ticket, &id, mode, Instant::now())
+    {
+        return Err(Refusal::Gone);
+    }
     still_its_folder(app, &target)
         .await
         .map_err(|error| refusal_of(&error, &target))?;

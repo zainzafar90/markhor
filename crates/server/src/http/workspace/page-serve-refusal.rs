@@ -12,6 +12,14 @@ use crate::pages::headers::{PageMode, guard_headers};
 pub struct PageQuery {
     #[serde(default)]
     still: Option<u8>,
+    #[serde(default)]
+    t: Option<String>,
+}
+
+/* the mode, and the frame ticket if sent */
+pub struct PageAsk {
+    pub mode: PageMode,
+    pub ticket: Option<String>,
 }
 
 /* no detail: an id is a credential */
@@ -50,15 +58,21 @@ pub fn admitted(admission: Admission) -> Result<(), Refusal> {
     }
 }
 
-pub fn mode_of(query: Result<Query<PageQuery>, QueryRejection>) -> Result<PageMode, Refusal> {
-    match query.map(|Query(each)| each.still) {
-        Ok(None) => Ok(PageMode::Play),
-        Ok(Some(1)) => Ok(PageMode::Still),
-        _ => Err(Refusal::Bad),
-    }
+pub fn ask_of(query: Result<Query<PageQuery>, QueryRejection>) -> Result<PageAsk, Refusal> {
+    let Query(query) = query.map_err(|_| Refusal::Bad)?;
+    let mode = match query.still {
+        None => PageMode::Play,
+        Some(1) => PageMode::Still,
+        Some(_) => return Err(Refusal::Bad),
+    };
+
+    Ok(PageAsk {
+        mode,
+        ticket: query.t,
+    })
 }
 
-/* agent bytes load only inside a frame */
+/* no Fetch Metadata over plain HTTP; tickets cover it */
 pub fn framed_only(headers: &HeaderMap) -> Result<(), Refusal> {
     match headers.get("sec-fetch-dest") {
         None => Ok(()),

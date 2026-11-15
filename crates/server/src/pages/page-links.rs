@@ -8,6 +8,7 @@ use markhor_contract::page_link::PAGE_LINK_LIFE_SECS;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::random_hex;
+use crate::pages::frame_tickets::FrameTickets;
 use crate::sync::poison_lock::lock;
 
 pub const LIFE: Duration = Duration::from_secs(PAGE_LINK_LIFE_SECS);
@@ -44,6 +45,7 @@ pub struct PageLinks {
     pub misses: RateLimiter,
     /* per device; not the shared mutation bucket */
     pub renewals: KeyedLimiter,
+    pub tickets: FrameTickets,
 }
 
 impl Default for PageLinks {
@@ -53,6 +55,7 @@ impl Default for PageLinks {
             reads: RateLimiter::new(),
             misses: RateLimiter::per_minute(MISSES_PER_MINUTE),
             renewals: KeyedLimiter::new(),
+            tickets: FrameTickets::default(),
         }
     }
 }

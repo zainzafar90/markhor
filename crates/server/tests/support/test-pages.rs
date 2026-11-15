@@ -72,12 +72,37 @@ pub async fn fetch(client: &Client, method: &str, url: &str) -> HttpReply {
     client.send(method, url, &[], None).await
 }
 
-/* the agent's bytes, as the wrapper's frame asks */
-pub async fn content(client: &Client, url: &str) -> HttpReply {
-    let path = match url.split_once('?') {
+/* the wrapper's one-use frame ticket: 32 hex */
+pub fn ticket_in(wrapper: &str) -> String {
+    let ticket: String = wrapper
+        .split_once("/content?")
+        .and_then(|(_, query)| query.split_once("t="))
+        .map(|(_, rest)| rest.chars().take_while(char::is_ascii_hexdigit).collect())
+        .unwrap_or_default();
+
+    assert_eq!(ticket.len(), 32, "{wrapper}");
+
+    ticket
+}
+
+/* the child src a fresh wrapper names, else bare */
+pub async fn framed_path(client: &Client, url: &str) -> String {
+    let wrapper = fetch(client, "GET", url).await;
+    let named = wrapper
+        .body
+        .split_once("<iframe src=\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(src, _)| src.replace("&amp;", "&"));
+
+    named.unwrap_or_else(|| match url.split_once('?') {
         Some((page, query)) => format!("{page}/content?{query}"),
         None => format!("{url}/content"),
-    };
+    })
+}
+
+/* the agent's bytes, as the wrapper's frame asks */
+pub async fn content(client: &Client, url: &str) -> HttpReply {
+    let path = framed_path(client, url).await;
 
     client
         .send("GET", &path, &[("Sec-Fetch-Dest", "iframe")], None)
