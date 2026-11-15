@@ -38,11 +38,17 @@ final class ChatPageCardView: UIView {
 
     private func show() {
         let refused = PageCardMemory.isRefused(key)
+        let playable = PagePlayerRules.canPlayHere
 
         title.text = PagePlayerRules.cardTitle(fileName: file.name, openedTitle: PageCardMemory.title(for: key))
         meta.text = refused ? "\(file.name) · \(PagePlayerRules.unavailableText)" : "\(file.name) · \(ChatFileCardRules.sizeText(file.size))"
-        play.isEnabled = !refused
+        play.isEnabled = !refused && playable
         accessibilityLabel = "Page \(title.text ?? file.name), \(refused ? PagePlayerRules.unavailableText : "play")"
+
+        if !playable {
+            meta.text = PagePlayerRules.unsupportedText
+            accessibilityLabel = "Page \(title.text ?? file.name), \(PagePlayerRules.unsupportedText)"
+        }
     }
 
     private func build() {

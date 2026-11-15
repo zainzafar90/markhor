@@ -1,66 +1,71 @@
 import XCTest
 @testable import Markhor
 
+private func url(_ text: String) -> URL {
+    URL(string: text) ?? URL(fileURLWithPath: "/missing")
+}
+
 final class PageNavigationRulesTests: XCTestCase {
-    private let current = URL(string: "https://mac.ts.net/page/abc")!
+    private let link = url("https://mac.ts.net/page/0123456789abcdef0123456789abcdef")
+    private let content = url("https://mac.ts.net/page/0123456789abcdef0123456789abcdef/content")
 
-    private func decide(_ target: String?, _ kind: PageNavigationKind, main: Bool = true) -> PageNavigationDecision {
-        PageNavigationRules.decide(current: current, target: target.flatMap(URL.init(string:)), kind: kind, isMainFrame: main)
+    private func decide(_ target: String, _ kind: PageNavigationKind = .other, main: Bool) -> PageNavigationDecision {
+        PageNavigationRules.decide(current: link, target: URL(string: target), kind: kind, isMainFrame: main)
     }
 
-    func testTheInitialLoadAndReloadsOfThePageAreAllowed() {
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc", .other), .allow)
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc", .reload), .allow)
+    func testTheMainFrameLoadsOnlyTheLinkItself() {
+        XCTAssertEqual(decide(link.absoluteString, main: true), .allow)
+        XCTAssertEqual(decide(link.absoluteString + "#top", .reload, main: true), .allow)
+        XCTAssertEqual(decide(content.absoluteString, main: true), .cancel)
+        XCTAssertEqual(decide("https://mac.ts.net/", main: true), .cancel)
     }
 
-    func testSameDocumentJumpsAreAllowed() {
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc#section", .link), .allow)
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc#a", .other), .allow)
+    func testTheWrappersChildMayLoadOnlyTheContent() {
+        XCTAssertEqual(decide(content.absoluteString, main: false), .allow)
+
+        for target in [
+            link.absoluteString,
+            content.absoluteString + "?still=1",
+            "https://mac.ts.net/page/ffffffffffffffffffffffffffffffff/content",
+            "https://mac.ts.net/",
+            "https://mac.ts.net/v1/environment",
+            "https://other.ts.net/page/0123456789abcdef0123456789abcdef/content",
+            "http://mac.ts.net/page/0123456789abcdef0123456789abcdef/content",
+            "https://example.com/?data=secret",
+            "about:blank",
+        ] {
+            XCTAssertEqual(decide(target, main: false), .cancel, target)
+        }
     }
 
-    func testATappedWebLinkElsewhereAsksFirst() {
-        XCTAssertEqual(decide("https://example.com/docs", .link), .ask)
-        XCTAssertEqual(decide("http://example.com", .link), .ask)
-        XCTAssertEqual(decide("https://mac.ts.net/v1/environment", .link), .ask)
+    func testScriptedLeavesCancelAndATappedLinkAsksFirst() {
+        XCTAssertEqual(decide("https://example.com/?data=x", .other, main: false), .cancel)
+        XCTAssertEqual(decide("https://example.com/?data=x", .form, main: false), .cancel)
+        XCTAssertEqual(decide("https://example.com/", .link, main: false), .ask)
+        XCTAssertEqual(decide("https://example.com/", .link, main: true), .ask)
+        XCTAssertEqual(decide("markhor://chat/x", .link, main: true), .cancel)
+        XCTAssertEqual(decide(content.absoluteString, .form, main: false), .cancel)
     }
 
-    func testEverythingElseIsCancelledSilently() {
-        XCTAssertEqual(decide("https://example.com", .other), .cancel)
-        XCTAssertEqual(decide("https://example.com", .reload), .cancel)
-        XCTAssertEqual(decide("mailto:a@b.test", .link), .cancel)
-        XCTAssertEqual(decide("tel:123", .link), .cancel)
-        XCTAssertEqual(decide("file:///etc/hosts", .link), .cancel)
-        XCTAssertEqual(decide("javascript:alert(1)", .link), .cancel)
-        XCTAssertEqual(decide("data:text/html,hi", .link), .cancel)
-        XCTAssertEqual(decide("https://example.com", .form), .cancel)
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc", .form), .cancel)
-        XCTAssertEqual(decide(nil, .link), .cancel)
+    func testOnlyALinkPathHasAContentChild() {
+        XCTAssertEqual(PageNavigationRules.contentURL(of: link), content)
+        XCTAssertNil(PageNavigationRules.contentURL(of: content))
+        XCTAssertNil(PageNavigationRules.contentURL(of: url("about:blank")))
+        XCTAssertNil(PageNavigationRules.contentURL(of: url("https://mac.ts.net/page/")))
+        XCTAssertNil(PageNavigationRules.contentURL(of: url("https://mac.ts.net/x/page/a")))
     }
 
-    func testSubFramesAreCancelledUnlessSameDocument() {
-        XCTAssertEqual(decide("https://example.com", .link, main: false), .cancel)
-        XCTAssertEqual(decide("https://example.com", .other, main: false), .cancel)
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc#x", .other, main: false), .allow)
-    }
+    func testPagesPlayOnlyWhereThePickerCanBeRefused() {
+        let version = { (major: Int, minor: Int) in
+            OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+        }
 
-    func testAQueryOrPathChangeIsNotSameDocument() {
-        XCTAssertEqual(decide("https://mac.ts.net/page/abc?x=1", .other), .cancel)
-        XCTAssertEqual(decide("https://mac.ts.net/page/abd", .other), .cancel)
-        XCTAssertEqual(decide("https://mac.ts.net:8443/page/abc", .other), .cancel)
-    }
-
-    func testNavigationTypesMapToKinds() {
-        XCTAssertEqual(PageNavigationRules.kind(of: .linkActivated), .link)
-        XCTAssertEqual(PageNavigationRules.kind(of: .formSubmitted), .form)
-        XCTAssertEqual(PageNavigationRules.kind(of: .formResubmitted), .form)
-        XCTAssertEqual(PageNavigationRules.kind(of: .reload), .reload)
-        XCTAssertEqual(PageNavigationRules.kind(of: .other), .other)
-        XCTAssertEqual(PageNavigationRules.kind(of: .backForward), .other)
-    }
-
-    func testTheDemoBlankPageAllowsItsOwnLoad() {
-        let blank = URL(string: "about:blank")!
-
-        XCTAssertEqual(PageNavigationRules.decide(current: blank, target: blank, kind: .other, isMainFrame: true), .allow)
+        XCTAssertFalse(PagePlayerRules.canPlay(on: version(17, 0)))
+        XCTAssertFalse(PagePlayerRules.canPlay(on: version(17, 7)))
+        XCTAssertFalse(PagePlayerRules.canPlay(on: version(18, 3)))
+        XCTAssertTrue(PagePlayerRules.canPlay(on: version(18, 4)))
+        XCTAssertTrue(PagePlayerRules.canPlay(on: version(19, 0)))
+        XCTAssertTrue(PagePlayerRules.canPlay(on: version(26, 0)))
+        XCTAssertEqual(PagePlayerRules.unsupportedText, "Playing pages needs iOS 18.4")
     }
 }

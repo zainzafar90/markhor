@@ -42,12 +42,13 @@ final class PageStatusView: UIView {
         isHidden = state == .playing
         spinner.isHidden = state != .loading
         state == .loading ? spinner.startAnimating() : spinner.stopAnimating()
-        retry.isHidden = state == .unavailable || state == .loading
+        retry.isHidden = state == .unavailable || state == .unsupported || state == .loading
 
         switch state {
         case .loading, .playing: label.text = nil
         case .stopped(let text): label.text = text
         case .unavailable: label.text = "This page is \(PagePlayerRules.unavailableText)"
+        case .unsupported: label.text = PagePlayerRules.unsupportedText
         }
     }
 

@@ -24,16 +24,44 @@ enum PageNavigationRules {
         }
     }
 
+    /* main frame: the link; its one child: the content */
     static func decide(current: URL, target: URL?, kind: PageNavigationKind, isMainFrame: Bool) -> PageNavigationDecision {
         guard let target, kind != .form else {
             return .cancel
         }
 
-        if sameDocument(current, target) {
+        if isOwnDocument(current: current, target: target, isMainFrame: isMainFrame) {
             return .allow
         }
 
-        return isMainFrame && kind == .link && isWeb(target) ? .ask : .cancel
+        return kind == .link && isWeb(target) ? .ask : .cancel
+    }
+
+    static func isOwnDocument(current: URL, target: URL, isMainFrame: Bool) -> Bool {
+        if isMainFrame {
+            return sameDocument(current, target)
+        }
+
+        return contentURL(of: current).map { sameDocument($0, target) } ?? false
+    }
+
+    /* the wrapper at /page/<id> frames /page/<id>/content */
+    static func contentURL(of link: URL) -> URL? {
+        guard var parts = URLComponents(url: link, resolvingAgainstBaseURL: false),
+              isWeb(link) else {
+            return nil
+        }
+
+        let segments = parts.path.split(separator: "/", omittingEmptySubsequences: false)
+
+        guard segments.count == 3, segments[0].isEmpty, segments[1] == "page", !segments[2].isEmpty else {
+            return nil
+        }
+
+        parts.path += "/content"
+        parts.fragment = nil
+
+        return parts.url
     }
 
     static func isWeb(_ url: URL) -> Bool {
