@@ -74,6 +74,8 @@ async fn minting_refuses_traversal_links_folders_big_and_fake_pages() {
     );
 }
 
+type Swap<'a> = Box<dyn Fn(&std::path::Path) + 'a>;
+
 fn replace(rig: &PageRig, with: impl FnOnce(&std::path::Path)) {
     let path = rig.repo.join("index.html");
 
@@ -89,7 +91,7 @@ async fn every_read_reopens_the_file_and_refuses_a_swap() {
 
     let url = page_url(&rig, "index.html").await;
     let outside = home(&rig.server).join("secret.html");
-    let swaps: [Box<dyn Fn(&std::path::Path)>; 4] = [
+    let swaps: [Swap<'_>; 4] = [
         Box::new(|path| symlink(".env", path).unwrap()),
         Box::new(|path| symlink(&outside, path).unwrap()),
         Box::new(|path| std::fs::write(path, PNG).unwrap()),
