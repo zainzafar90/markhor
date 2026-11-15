@@ -8,12 +8,20 @@ extension CoreError {
         case .Unpaired: "This phone was unpaired."
         case .Offline: "No reply from this server. It may have gone through; check before trying again."
         case .Rejected(_, _, let message, _): message.isEmpty ? "The server refused this." : message
-        case .Storage: "Secure storage on this phone failed. Try again."
+        case .Storage: Self.storageMessage
         case .NotPending: "Nothing is waiting on this any more."
         case .Cancelled: ""
         case .RunChanged: "The run changed. Check the chat and try again."
         case .Internal: "Something went wrong inside the app."
         }
+    }
+
+    private static var storageMessage: String {
+        #if DEBUG && targetEnvironment(simulator)
+        "Secure storage failed. This build is unsigned; rebuild without CODE_SIGNING_ALLOWED=NO (apps/ios/README.md)."
+        #else
+        "Secure storage on this phone failed. Try again."
+        #endif
     }
 
     var logCode: String {
