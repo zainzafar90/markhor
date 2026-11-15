@@ -1,4 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::tool_image::{MAX_TOOL_IMAGES, ToolImage};
 use serde_json::Value;
 
 use crate::normalize::Normalizer;
@@ -29,6 +30,15 @@ impl Normalizer {
         let mut events = self.tool_started(body);
 
         self.open_tools.remove(text_at(body, "/toolCallId"));
+
+        let images = result_images(body);
+
+        if !images.is_empty() {
+            events.push(AdapterEvent::ToolImages {
+                tool_id: text_at(body, "/toolCallId").to_owned(),
+                images,
+            });
+        }
 
         events.push(AdapterEvent::ToolResult {
             tool_id: text_at(body, "/toolCallId").to_owned(),
@@ -64,4 +74,46 @@ fn content_text(body: &Value, at: &str) -> String {
         .filter_map(|block| block.get("text").and_then(Value::as_str))
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/* bad parts are dropped; the text stays */
+fn result_images(body: &Value) -> Vec<ToolImage> {
+    body.pointer("/result/content")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|block| block.get("type").and_then(Value::as_str) == Some("image"))
+        .filter_map(|block| {
+            ToolImage::from_base64(
+                block.get("mimeType")?.as_str()?,
+                block.get("data")?.as_str()?,
+            )
+        })
+        .take(MAX_TOOL_IMAGES)
+        .collect()
+}
+
+#[cfg(test)]
+mod image_tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn a_result_image_is_sent_before_its_result() {
+        let mut normalizer = Normalizer::default();
+        let body = json!({
+            "toolCallId": "t1",
+            "toolName": "read",
+            "result": { "content": [
+                { "type": "text", "text": "ok" },
+                { "type": "image", "data": "aGk=", "mimeType": "image/png" },
+                { "type": "image", "data": "!!", "mimeType": "image/png" },
+            ] },
+        });
+        let events = normalizer.tool_ended(&body);
+
+        assert!(matches!(&events[1], AdapterEvent::ToolImages { images, .. } if images.len() == 1));
+        assert!(matches!(&events[2], AdapterEvent::ToolResult { output, .. } if output == "ok"));
+    }
 }
