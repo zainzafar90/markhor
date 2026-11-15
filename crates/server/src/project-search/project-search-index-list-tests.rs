@@ -40,7 +40,7 @@ fn git_internals_worktrees_and_climbing_paths_are_never_listed() {
 
 #[tokio::test]
 async fn a_repo_lists_tracked_and_untracked_in_one_sorted_order_like_git_grep() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     git(root, &["init", "-q"]);
@@ -57,7 +57,7 @@ async fn a_repo_lists_tracked_and_untracked_in_one_sorted_order_like_git_grep() 
 
 #[tokio::test]
 async fn a_plain_folder_respects_gitignore_and_skips_binaries() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     std::fs::write(root.join(".gitignore"), "*.log\n").unwrap();
@@ -74,14 +74,14 @@ async fn a_plain_folder_respects_gitignore_and_skips_binaries() {
 
 #[tokio::test]
 async fn an_empty_plain_folder_lists_nothing_instead_of_failing() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     assert!(list_paths(dir.path()).await.unwrap().is_empty());
 }
 
 #[tokio::test]
 async fn a_missing_folder_is_an_error() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     assert!(list_paths(&dir.path().join("gone")).await.is_err());
 }
@@ -125,7 +125,7 @@ fn a_scope_decides_the_path_limit_not_the_whole_listing() {
 
 #[tokio::test]
 async fn a_scope_limits_the_listing_in_and_out_of_a_repo() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     std::fs::create_dir(root.join("a")).unwrap();

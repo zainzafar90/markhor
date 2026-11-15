@@ -48,7 +48,7 @@ fn skipped(bounded: Result<Bounded, OpError>) -> Vec<String> {
 #[tokio::test]
 async fn only_large_files_in_scope_count_toward_the_limit() {
     for mode in [Mode::Repo, Mode::NoIndex] {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::files::real_tempdir::real_tempdir();
 
         for index in 0..5 {
             write(dir.path(), &format!("other/big{index}.bin"), 20);
@@ -72,7 +72,7 @@ async fn only_large_files_in_scope_count_toward_the_limit() {
 /* macOS refuses that name; listing is faked */
 #[test]
 fn a_file_with_a_name_git_cannot_be_told_to_skip_is_refused_when_it_cannot_be_trusted() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let listed = vec![b"bad\xff.txt".to_vec()];
     let flag = AtomicBool::new(false);
 
@@ -84,7 +84,7 @@ fn a_file_with_a_name_git_cannot_be_told_to_skip_is_refused_when_it_cannot_be_tr
 
 #[tokio::test]
 async fn a_file_whose_size_cannot_be_read_is_left_out_not_trusted() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     write(dir.path(), "locked/f.txt", 3);
     git(dir.path(), &["init", "-q"]);
@@ -108,7 +108,7 @@ async fn a_file_whose_size_cannot_be_read_is_left_out_not_trusted() {
 
 #[test]
 fn a_cancelled_scan_stops_at_once() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     write(dir.path(), "a.txt", 3);
 
@@ -122,7 +122,7 @@ fn a_cancelled_scan_stops_at_once() {
 
 #[tokio::test]
 async fn the_admission_slot_is_released_once_the_scan_has_stopped() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let hold = Arc::new(());
 
     write(dir.path(), "a.txt", 3);

@@ -19,7 +19,7 @@ fn git(dir: &Path, args: &[&str]) {
 
 #[tokio::test]
 async fn files_marked_binary_by_attributes_are_not_listed_like_git_grep() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     git(root, &["init", "-q"]);
@@ -41,7 +41,7 @@ async fn files_marked_binary_by_attributes_are_not_listed_like_git_grep() {
 
 #[tokio::test]
 async fn a_repo_without_attributes_lists_everything_without_the_extra_pass() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     git(root, &["init", "-q"]);
@@ -52,7 +52,7 @@ async fn a_repo_without_attributes_lists_everything_without_the_extra_pass() {
 
 #[tokio::test]
 async fn attributes_kept_outside_the_listed_files_still_apply() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     git(root, &["init", "-q"]);

@@ -58,7 +58,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_plain_folder_builds_an_index_of_its_text_files() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::files::real_tempdir::real_tempdir();
 
         std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
         std::fs::write(dir.path().join("b.bin"), b"a\0").unwrap();
@@ -74,7 +74,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_rebuild_reuses_the_text_of_files_that_did_not_change() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::files::real_tempdir::real_tempdir();
 
         std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
 

@@ -2,7 +2,7 @@ use super::*;
 use crate::project_search::parse::{MAX_SHOWN, PER_FILE};
 
 fn folder_of_hits(files: usize) -> tempfile::TempDir {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     for index in 0..files {
         let body = "needle\n".repeat(PER_FILE);

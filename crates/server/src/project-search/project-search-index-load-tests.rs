@@ -14,8 +14,8 @@ fn names(entries: &[Entry]) -> Vec<&str> {
 
 #[test]
 fn binary_oversized_missing_and_linked_files_are_left_out() {
-    let dir = tempfile::tempdir().unwrap();
-    let outside = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
+    let outside = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     std::fs::write(root.join("ok.txt"), "text\n").unwrap();
@@ -35,8 +35,8 @@ fn binary_oversized_missing_and_linked_files_are_left_out() {
 
 #[test]
 fn a_file_under_a_symlinked_folder_that_leaves_the_root_is_not_read() {
-    let dir = tempfile::tempdir().unwrap();
-    let outside = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
+    let outside = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     std::fs::write(outside.path().join("secret.txt"), "secret\n").unwrap();
@@ -51,7 +51,7 @@ fn a_file_under_a_symlinked_folder_that_leaves_the_root_is_not_read() {
 
 #[test]
 fn text_over_the_budget_stays_on_disk_but_the_file_is_still_listed() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "12345").unwrap();
     std::fs::write(dir.path().join("b.txt"), "67890").unwrap();
@@ -66,7 +66,7 @@ fn text_over_the_budget_stays_on_disk_but_the_file_is_still_listed() {
 fn a_file_that_cannot_fit_the_budget_is_not_read_at_all() {
     use std::os::unix::fs::PermissionsExt;
 
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let big = dir.path().join("big.txt");
 
     std::fs::write(dir.path().join("a.txt"), "12345").unwrap();
@@ -81,7 +81,7 @@ fn a_file_that_cannot_fit_the_budget_is_not_read_at_all() {
 
 #[test]
 fn an_unchanged_file_is_reused_and_a_changed_one_is_read_again() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("same.txt"), "one\n").unwrap();
     std::fs::write(dir.path().join("edit.txt"), "one\n").unwrap();
@@ -102,8 +102,8 @@ fn an_unchanged_file_is_reused_and_a_changed_one_is_read_again() {
 
 #[test]
 fn a_folder_swapped_for_an_outside_link_after_a_read_is_never_followed() {
-    let dir = tempfile::tempdir().unwrap();
-    let outside = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
+    let outside = crate::files::real_tempdir::real_tempdir();
     let root = dir.path();
 
     std::fs::create_dir(root.join("real")).unwrap();
@@ -126,7 +126,7 @@ fn a_folder_swapped_for_an_outside_link_after_a_read_is_never_followed() {
 
 #[test]
 fn a_missing_folder_is_an_error_not_an_empty_index() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let gone = dir.path().join("gone");
 
     assert!(matches!(
@@ -136,8 +136,23 @@ fn a_missing_folder_is_an_error_not_an_empty_index() {
 }
 
 #[test]
+fn a_root_swapped_for_an_outside_link_is_never_read() {
+    let holder = crate::files::real_tempdir::real_tempdir();
+    let outside = crate::files::real_tempdir::real_tempdir();
+    let root = holder.path().join("chat");
+
+    std::fs::write(outside.path().join("a"), "secret\n").unwrap();
+    std::os::unix::fs::symlink(outside.path(), &root).unwrap();
+
+    assert!(matches!(
+        load_all(&root, &["a".to_owned()], None, &Budget::new(10)),
+        Err(LoadFailed::RootGone)
+    ));
+}
+
+#[test]
 fn a_load_past_its_deadline_is_an_error_not_a_partial_index() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
 

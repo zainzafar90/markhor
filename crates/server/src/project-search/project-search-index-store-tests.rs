@@ -2,7 +2,7 @@ use super::*;
 
 #[tokio::test]
 async fn the_first_lookup_starts_one_build_and_later_ones_share_it() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
 
@@ -21,7 +21,7 @@ async fn the_first_lookup_starts_one_build_and_later_ones_share_it() {
 
 #[tokio::test]
 async fn an_unreadable_folder_becomes_unavailable_instead_of_retrying_forever() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let gone = dir.path().join("gone");
     let store = IndexStore::default();
 
@@ -36,7 +36,7 @@ async fn an_unreadable_folder_becomes_unavailable_instead_of_retrying_forever() 
 
 #[tokio::test]
 async fn a_refresh_replaces_the_stored_index_with_one_that_lists_the_new_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
 
     std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
@@ -66,7 +66,7 @@ async fn a_refresh_replaces_the_stored_index_with_one_that_lists_the_new_file() 
 
 #[tokio::test]
 async fn a_run_end_refreshes_a_built_index_in_the_background() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
 
     std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();

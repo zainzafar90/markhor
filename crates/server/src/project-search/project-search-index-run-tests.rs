@@ -22,7 +22,7 @@ async fn done(answer: Result<Answer, OpError>) -> Searched {
 
 #[tokio::test]
 async fn a_search_that_cannot_wait_for_the_build_says_indexing() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
 
     std::fs::write(dir.path().join("a.txt"), "needle\n").unwrap();
@@ -34,7 +34,7 @@ async fn a_search_that_cannot_wait_for_the_build_says_indexing() {
 
 #[tokio::test]
 async fn once_built_the_same_search_is_answered_from_the_index() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
 
     std::fs::write(dir.path().join("a.txt"), "x\nneedle\n").unwrap();
@@ -55,7 +55,7 @@ async fn once_built_the_same_search_is_answered_from_the_index() {
 
 #[tokio::test]
 async fn a_small_folder_sees_a_new_file_on_the_very_next_search() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let wait = Duration::from_secs(10);
 
@@ -70,7 +70,7 @@ async fn a_small_folder_sees_a_new_file_on_the_very_next_search() {
 
 #[tokio::test]
 async fn a_big_folder_sees_a_new_file_on_the_very_next_search() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let wait = Duration::from_secs(60);
 
@@ -90,7 +90,7 @@ async fn a_big_folder_sees_a_new_file_on_the_very_next_search() {
 
 #[tokio::test]
 async fn a_big_folder_sees_a_copy_that_kept_its_old_mtime() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let wait = Duration::from_secs(60);
 
@@ -115,7 +115,7 @@ async fn a_big_folder_sees_a_copy_that_kept_its_old_mtime() {
 
 #[tokio::test]
 async fn matches_past_the_two_mib_git_output_cap_come_back_partial_like_git() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let line = format!("needle {}\n", "x".repeat(5000));
 
@@ -132,7 +132,7 @@ async fn matches_past_the_two_mib_git_output_cap_come_back_partial_like_git() {
 
 #[tokio::test]
 async fn a_bad_regex_is_refused_before_any_index_work() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let mut bad = request("(");
 
@@ -145,7 +145,7 @@ async fn a_bad_regex_is_refused_before_any_index_work() {
 
 #[tokio::test]
 async fn warm_starts_a_build_then_reports_ready() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
 
     std::fs::write(dir.path().join("a.txt"), "x\n").unwrap();
@@ -163,7 +163,7 @@ async fn warm_starts_a_build_then_reports_ready() {
 
 #[tokio::test]
 async fn a_missing_folder_is_unavailable_and_the_caller_falls_back() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = crate::files::real_tempdir::real_tempdir();
     let store = IndexStore::default();
     let gone = dir.path().join("gone");
     let wait = Duration::from_secs(10);
