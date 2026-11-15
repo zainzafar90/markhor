@@ -18,6 +18,10 @@ export type Artifact = {
   from: string | null;
   blockId: string;
   ordinal: number;
+  /* prompts so far; 0 before the first */
+  turn: number;
+  /* place within its card */
+  slot: number;
 };
 
 export function promptLine(text: string): string | null {
@@ -48,11 +52,12 @@ export function folderOf(path: string): string {
   return slash < 0 ? "" : path.slice(0, slash);
 }
 
-type Card = { block: Extract<Block, { kind: "tool" }>; from: string | null };
+type Card = { block: Extract<Block, { kind: "tool" }>; from: string | null; turn: number };
 
 function cardsOf(blocks: readonly Block[]): Card[] {
   const cards: Card[] = [];
   let from: string | null = null;
+  let turn = 0;
 
   for (const block of blocks) {
     if (block.rewound !== undefined) {
@@ -61,8 +66,9 @@ function cardsOf(blocks: readonly Block[]): Card[] {
 
     if (isTurnPrompt(block)) {
       from = promptLine(block.text);
+      turn += 1;
     } else if (block.kind === "tool" && readShowFile(block) !== null) {
-      cards.push({ block, from });
+      cards.push({ block, from, turn });
     }
   }
 
@@ -74,10 +80,10 @@ export function artifactsOf(blocks: readonly Block[]): Artifact[] {
   const seen = new Set<string>();
   const found: Artifact[] = [];
 
-  for (const { block, from } of cardsOf(blocks).toReversed()) {
+  for (const { block, from, turn } of cardsOf(blocks).toReversed()) {
     const shown = readShowFile(block);
 
-    for (const file of shown?.files ?? []) {
+    for (const [slot, file] of (shown?.files ?? []).entries()) {
       if (seen.has(file.path)) {
         continue;
       }
@@ -91,6 +97,8 @@ export function artifactsOf(blocks: readonly Block[]): Artifact[] {
         from,
         blockId: block.block_id,
         ordinal: block.ordinal,
+        turn,
+        slot,
       });
     }
   }
