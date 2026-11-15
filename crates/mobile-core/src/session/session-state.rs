@@ -10,6 +10,7 @@ use markhor_contract::usage_limits::AgentLimits;
 
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_inbox::InboxSnapshot;
+use crate::ffi::ffi_records_shelf::ShelfRule;
 use crate::inbox::inbox_card::CardFacts;
 use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
@@ -49,6 +50,7 @@ pub struct State {
     /* changes on pairing start or end, not reconnects */
     pub pairing_gen: u64,
     pub away: AwayState,
+    pub shelf: ShelfRule,
     /* from the server, not the cache */
     pub list_loaded: bool,
 }
@@ -83,12 +85,13 @@ impl State {
             machine_name: None,
             pairing_gen: 0,
             away: AwayState::default(),
+            shelf: ShelfRule::default(),
             list_loaded: false,
         }
     }
 
     pub fn snapshot(&mut self, now: i64) -> InboxSnapshot {
-        let (cards, shelf) = split_cards(&self.chats, &self.facts, now);
+        let (cards, shelf) = split_cards(&self.chats, &self.facts, now, &self.shelf);
 
         InboxSnapshot {
             revision: self.revision,

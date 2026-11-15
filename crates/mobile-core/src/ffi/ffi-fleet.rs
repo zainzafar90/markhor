@@ -5,6 +5,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ClientConfig, ConnectionState, ServerSummary};
 use crate::ffi::ffi_records_inbox::{AttentionAlert, InboxSnapshot};
 use crate::ffi::ffi_records_newchat::ServerProjects;
+use crate::ffi::ffi_records_shelf::ShelfRule;
 use crate::ffi::ffi_records_usage::UsageIsland;
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
 use crate::fleet::fleet_background::{CHECK_LIMIT, REFRESH_LIMIT, check_all, refresh_all};
@@ -82,6 +83,10 @@ impl MarkhorFleet {
 
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
         self.inner.inbox()
+    }
+
+    pub fn set_shelf_rule(&self, rule: ShelfRule) {
+        self.inner.set_shelf_rule(rule);
     }
 
     pub fn usage_island(&self) -> Option<UsageIsland> {

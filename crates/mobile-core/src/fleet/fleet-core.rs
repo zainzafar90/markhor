@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ClientConfig};
+use crate::ffi::ffi_records_shelf::ShelfRule;
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
 use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, list_slots, read_record, slot_dir};
 pub(crate) use crate::fleet::fleet_slot_live::Slot;
@@ -16,6 +17,8 @@ pub(crate) struct Fleet {
     pub outer: Arc<dyn ClientListener>,
     pub slots: Mutex<Vec<Arc<Slot>>>,
     pub adding: tokio::sync::Mutex<()>,
+    /* new slots start with the current choice */
+    pub shelf: Mutex<ShelfRule>,
 }
 
 /* identity lands on disk before the app hears */
@@ -49,6 +52,7 @@ impl Fleet {
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
+            shelf: Mutex::default(),
         });
 
         for id in list_slots(&fleet.config.cache_dir) {
@@ -88,6 +92,7 @@ impl Fleet {
             .as_ref()
             .ok_or_else(|| CoreError::internal("a demo fleet has no vaults"))?;
         let client = MarkhorClient::new(config, vaults.vault(id.to_owned()), listener)?;
+        client.session.lock().shelf = self.shelf_rule();
         client
             .session
             .keeps_unreadable
@@ -111,6 +116,21 @@ impl Fleet {
         self.lock_slots().push(slot.clone());
 
         Ok(slot)
+    }
+
+    pub fn shelf_rule(&self) -> ShelfRule {
+        self.shelf
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    pub fn set_shelf_rule(&self, rule: ShelfRule) {
+        *self.shelf.lock().unwrap_or_else(PoisonError::into_inner) = rule.clone();
+
+        for slot in self.all() {
+            slot.client.set_shelf_rule(rule.clone());
+        }
     }
 
     pub fn lock_slots(&self) -> std::sync::MutexGuard<'_, Vec<Arc<Slot>>> {

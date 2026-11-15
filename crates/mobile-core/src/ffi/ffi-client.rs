@@ -8,6 +8,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview};
 use crate::ffi::ffi_records_inbox::InboxSnapshot;
+use crate::ffi::ffi_records_shelf::ShelfRule;
 use crate::ffi::ffi_records_usage::UsageIsland;
 use crate::ffi::ffi_traits::{ClientListener, CredentialVault};
 use crate::session::session_clock::now_ms;
@@ -164,6 +165,10 @@ impl MarkhorClient {
 
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
         self.session.inbox_snapshot()
+    }
+
+    pub fn set_shelf_rule(&self, rule: ShelfRule) {
+        self.session.set_shelf_rule(rule);
     }
 
     pub fn usage_island(&self) -> Option<UsageIsland> {
