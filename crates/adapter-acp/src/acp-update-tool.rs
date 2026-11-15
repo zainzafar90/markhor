@@ -1,7 +1,9 @@
 use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::tool_image::ToolImage;
 use serde_json::Value;
 
 use crate::acp_tool::{tool_name_and_input, tool_output};
+use crate::acp_tool_images::tool_images;
 use crate::acp_update::{Mapped, UpdateState};
 use crate::acp_update_identity::Identity;
 
@@ -20,7 +22,12 @@ pub(crate) enum Phase {
 pub(crate) struct Tool {
     pub(crate) phase: Phase,
     pub(crate) output: String,
+    images: Vec<ToolImage>,
     identity: Identity,
+}
+
+fn image_bytes(images: &[ToolImage]) -> usize {
+    images.iter().map(|image| image.data.len()).sum()
 }
 
 /* a running tool's later title or input change */
@@ -130,10 +137,35 @@ pub(crate) fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
         }
     }
 
+    if tool.phase == Phase::Open {
+        let images = tool_images(update);
+
+        if !images.is_empty() {
+            let held = image_bytes(&tool.images);
+            let retained = state.retained_bytes - held + image_bytes(&images);
+
+            if retained > OUTPUT_BUDGET {
+                return Mapped::Exhausted;
+            }
+
+            state.retained_bytes = retained;
+            tool.images = images;
+        }
+    }
+
     if let Some(is_error) = failed
         && std::mem::replace(&mut tool.phase, Phase::Done) == Phase::Open
     {
-        state.retained_bytes -= tool.output.len() + tool.identity.release();
+        state.retained_bytes -=
+            tool.output.len() + image_bytes(&tool.images) + tool.identity.release();
+
+        if !tool.images.is_empty() {
+            events.push(AdapterEvent::ToolImages {
+                tool_id: id.to_owned(),
+                images: std::mem::take(&mut tool.images),
+            });
+        }
+
         events.push(AdapterEvent::ToolResult {
             tool_id: id.to_owned(),
             is_error,

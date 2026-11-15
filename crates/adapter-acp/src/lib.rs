@@ -73,6 +73,8 @@ mod acp_test_request;
 mod acp_timeouts;
 #[path = "acp-tool.rs"]
 mod acp_tool;
+#[path = "acp-tool-images.rs"]
+mod acp_tool_images;
 #[path = "acp-turn.rs"]
 mod acp_turn;
 #[path = "acp-turn-drive.rs"]

@@ -211,3 +211,23 @@ fn ten_thousand_chunks_map_with_a_p95_under_fifty_microseconds() {
 
     assert!(p95 < 50_000, "p95 {p95} ns");
 }
+
+#[test]
+fn a_completed_call_with_an_image_sends_the_image_before_its_result() {
+    let mut state = UpdateState::default();
+    let update = json!({
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "t1",
+        "kind": "read",
+        "status": "completed",
+        "content": [{ "type": "content", "content": { "type": "image", "data": "aGk=", "mimeType": "image/png" } }],
+    });
+    let Mapped::Events(events) = map_update(&update, &mut state) else {
+        panic!("expected events");
+    };
+
+    assert!(matches!(events[0], AdapterEvent::ToolCall { .. }));
+    assert!(matches!(&events[1], AdapterEvent::ToolImages { images, .. } if images.len() == 1));
+    assert!(matches!(events[2], AdapterEvent::ToolResult { .. }));
+    assert_eq!(state.retained_bytes, 0);
+}
