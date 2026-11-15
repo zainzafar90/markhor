@@ -3,7 +3,7 @@ import UIKit
 /* one flat style for floating controls */
 @MainActor
 enum ChatGalleryChrome {
-    static let height = HeaderMetrics.pillHeight
+    static let height: CGFloat = 32
     static let gap: CGFloat = 8
     static let bottomGap: CGFloat = 12
     static let top = gap + height + gap
