@@ -11,6 +11,8 @@ export type DeckViewKind = "deck" | "shelf";
 function Pill(props: {
   label: string;
   count: number;
+  /* moved only because the deck was full */
+  full?: number;
   pressed: boolean;
   onClick(): void;
 }): ReactElement {
@@ -23,6 +25,11 @@ function Pill(props: {
     >
       {props.label}
       <span className="deck-pill-count tabular">{props.count}</span>
+      {props.full !== undefined && props.full > 0 && (
+        <span className="deck-pill-count tabular" title="Moved because the Deck is full">
+          {props.full} full
+        </span>
+      )}
     </button>
   );
 }
@@ -32,6 +39,7 @@ export function DeckToolbar(props: {
   view: DeckViewKind;
   deckCount: number;
   shelfCount: number;
+  fullCount: number;
   options: readonly ProjectPick[];
   pick: ProjectPick | null;
   target: ProjectPick | null;
@@ -55,6 +63,7 @@ export function DeckToolbar(props: {
         <Pill
           label="Shelf"
           count={props.shelfCount}
+          full={props.fullCount}
           pressed={props.view === "shelf"}
           onClick={() => props.onView("shelf")}
         />

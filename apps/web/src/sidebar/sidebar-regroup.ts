@@ -8,6 +8,7 @@ import {
   type SidebarFolds,
   type SidebarItem,
 } from "../conversations/sidebar-items.ts";
+import type { ShelveRule } from "./shelve/shelve-rule.ts";
 import type { RowCompare } from "./sidebar-sort.ts";
 import type { ChatGrouping } from "./sidebar-view-settings.ts";
 
@@ -75,9 +76,9 @@ export function regroupedItems(
   grouping: Exclude<ChatGrouping, "project">,
   now: number,
   compare: RowCompare,
-  settleAfter: number,
+  rule: ShelveRule,
 ): SidebarItem[] {
-  const parts = split(allChatRows(groups), now, compare, settleAfter);
+  const parts = split(allChatRows(groups), now, compare, rule);
   const tail = tailItems({ ...groups, elsewhere: { active: [], snoozed: [] } }, folds);
 
   return [

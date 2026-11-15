@@ -14,6 +14,7 @@ import {
 import { sidebarGroups } from "../conversations/sidebar-groups.ts";
 import { SETTLED_AFTER_MS } from "../conversations/sidebar-rows.ts";
 import { regroupedItems } from "./sidebar-regroup.ts";
+import type { ShelveRule } from "./shelve/shelve-rule.ts";
 import { rowCompare } from "./sidebar-sort.ts";
 
 function items(grouping: "status" | "flat") {
@@ -31,8 +32,10 @@ function items(grouping: "status" | "flat") {
   const compare = rowCompare("activity");
   const groups = sidebarGroups([env({ projects: [p], chats })], NONE, NOW, 1, compare);
 
-  return regroupedItems(groups, OPEN, grouping, NOW, compare, SETTLED_AFTER_MS);
+  return regroupedItems(groups, OPEN, grouping, NOW, compare, THREE_DAYS);
 }
+
+const THREE_DAYS: ShelveRule = { afterMs: SETTLED_AFTER_MS, keepOpenPrs: true, kept: new Set() };
 
 const shape = (list: ReturnType<typeof items>): string[] =>
   list.map((item) =>

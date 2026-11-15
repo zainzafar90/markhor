@@ -6,7 +6,7 @@ import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../conversations/sidebar-chat-rows.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { deckContent } from "./state/deck-content-model.ts";
-import { shelfItems } from "./state/deck-shelf-model.ts";
+import { shelfItems } from "./shelf/deck-shelf-model.ts";
 import { deckState } from "./state/deck-state-model.ts";
 
 const state = (load: ChatsLoad): ChatsLoad | string => load;

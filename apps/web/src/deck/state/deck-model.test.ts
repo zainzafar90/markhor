@@ -48,8 +48,8 @@ test("snoozed and unknown chats go to the shelf", () => {
   assert.deepEqual(ids(deck.shelf), ["b"]);
 });
 
-test("a read idle chat quiet for over two hours leaves unless pinned", () => {
-  const quiet = { status: "idle", lastActivityAt: ago(121) } as const;
+test("a read idle chat quiet for over three days leaves unless pinned", () => {
+  const quiet = { status: "idle", lastActivityAt: ago(3 * 24 * 60 + 1) } as const;
   const deck = buildDeck([row("a", quiet), row("b", { ...quiet, pinned: true })], [], NOW);
 
   assert.deepEqual(ids(deck.cards), ["b"]);

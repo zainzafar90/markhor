@@ -2,7 +2,7 @@ import type {
   AttentionKind,
   ConversationStatus,
 } from "../contract/conversation/conversation-contract.ts";
-import { settleAfterMs, settleDaysSetting } from "../sidebar/settle/sidebar-settle-settings.ts";
+import { shelveAfterMs, shelveAfterSetting } from "../sidebar/shelve/shelve-settings.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
 export type RowStatus = ConversationStatus | CreationState["kind"];
@@ -25,7 +25,7 @@ export const SETTLED_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 export function isSettled(
   row: SidebarRow,
   now: number,
-  afterMs: number = settleAfterMs(settleDaysSetting.get()),
+  afterMs: number = shelveAfterMs(shelveAfterSetting.get()),
 ): boolean {
   if (!row.known || row.unread || row.status !== "idle" || row.attention !== null) {
     return false;

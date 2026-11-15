@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { SettingsRow } from "../../page/settings-row.tsx";
 import { WorkingShelfRow } from "./working-shelf-row.tsx";
-import { SidebarSettleRow } from "./sidebar-settle-row.tsx";
+import { SidebarKeepPrsRow, SidebarShelveRow } from "./sidebar-shelve-row.tsx";
 import { SidebarConfirmRow } from "./sidebar-confirm-row.tsx";
 import { UnpinConfirmRow } from "./unpin-confirm-row.tsx";
 import { SettingsSelect } from "../../page/settings-select.tsx";
@@ -85,7 +85,8 @@ export function SidebarViewRows(): ReactElement {
         </button>
       </SettingsRow>
       <WorkingShelfRow />
-      <SidebarSettleRow />
+      <SidebarShelveRow />
+      <SidebarKeepPrsRow />
       <SidebarConfirmRow />
       <UnpinConfirmRow />
     </>

@@ -29,7 +29,7 @@ import { useChatMarks } from "../conversations/use-chat-marks.ts";
 import { saveProjectOrder, useProjectOrder } from "../sidebar/sidebar-project-order.ts";
 import { pinnedFirst, useProjectPins } from "../sidebar/pins/sidebar-project-pins.ts";
 import { chatGroupingSetting, chatSortSetting } from "../sidebar/sidebar-view-settings.ts";
-import { settleAfterMs, settleDaysSetting } from "../sidebar/settle/sidebar-settle-settings.ts";
+import { useShelveRule } from "../sidebar/shelve/use-shelve-rule.ts";
 import { withWorkingShelf, workingShelfSetting } from "../sidebar/shelf/working-shelf.ts";
 import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
 
@@ -60,7 +60,7 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const pages = Math.max(1, Math.ceil(limit / PROJECT_PAGE_LIMIT));
   const index = useWorkspaceIndex(filter.query, pages);
   const projectLimit = filter.query === "" ? limit : pages * PROJECT_PAGE_LIMIT;
-  const settleMs = settleAfterMs(settleDaysSetting.use());
+  const shelveRule = useShelveRule();
   const sort = chatSortSetting.use();
   const grouping = chatGroupingSetting.use();
   const projectOrder = useProjectOrder();
@@ -75,7 +75,15 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const groups = useMemo(() => {
     /* other groupings list every loaded project's chats */
     const shown = grouping === "project" ? projectLimit : Number.MAX_SAFE_INTEGER;
-    const built = sidebarGroups(index.envs, creations, now, shown, compare, projectPins, settleMs);
+    const built = sidebarGroups(
+      index.envs,
+      creations,
+      now,
+      shown,
+      compare,
+      projectPins,
+      shelveRule,
+    );
 
     return {
       ...built,
@@ -90,18 +98,18 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
     grouping,
     projectOrder,
     projectPins,
-    settleMs,
+    shelveRule,
   ]);
   const chatGroups = useChatGroups();
   const items = useMemo(() => {
     const build = (view: SidebarGroups): SidebarItem[] =>
       grouping === "project"
         ? sidebarItems(view, folds.folds, sections)
-        : regroupedItems(view, folds.folds, grouping, now, compare, settleMs);
+        : regroupedItems(view, folds.folds, grouping, now, compare, shelveRule);
     const base = shelf ? withWorkingShelf(groups, folds.folds, compare, build) : build(groups);
 
     return nestAgentChats(foldGroupItems(base, chatGroups, folds.folds.settledOpen));
-  }, [groups, folds.folds, chatGroups, grouping, compare, now, sections, shelf, settleMs]);
+  }, [groups, folds.folds, chatGroups, grouping, compare, now, sections, shelf, shelveRule]);
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const runs = useMemo(() => chatRuns(items), [items]);
   const chatMoves = useMemo(() => neighbourMap(runs, chatScopes(items)), [runs, items]);
