@@ -3,7 +3,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_shared_settings::{IdleMode, ShelfServerSetting};
 use crate::ffi::ffi_records_shelf::ShelfRule;
 
-/* settings the server keeps for every paired device */
+/* settings the server keeps per device */
 #[uniffi::export]
 impl MarkhorClient {
     pub async fn shelf_setting(
@@ -77,7 +77,7 @@ impl MarkhorClient {
     }
 }
 
-/* the project's "Also load my own MCP servers" switch */
+/* the project's own MCP servers switch */
 #[uniffi::export]
 impl MarkhorClient {
     pub async fn own_mcp(
