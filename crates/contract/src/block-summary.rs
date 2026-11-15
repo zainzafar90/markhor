@@ -64,6 +64,9 @@ pub struct ConversationSummary {
     /* context size then; absent: unknown */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context_tokens: Option<u64>,
+    /* a live worktree has a pull request */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub open_pr: bool,
 }
 
 fn is_zero(count: &u32) -> bool {
