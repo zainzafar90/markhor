@@ -47,7 +47,7 @@ fn card(key: &str, caption: Option<&str>, files: &[(&str, FileCardKind, u64)]) -
 }
 
 fn paths(rows: Vec<ChatRow>) -> Vec<String> {
-    artifact_entries(rows)
+    artifact_entries(&rows)
         .into_iter()
         .map(|entry| entry.path)
         .collect()
@@ -65,8 +65,8 @@ fn no_cards_means_no_artifacts() {
         },
     );
 
-    assert!(artifact_entries(Vec::new()).is_empty());
-    assert!(artifact_entries(vec![user("hi"), step]).is_empty());
+    assert!(artifact_entries(&[]).is_empty());
+    assert!(artifact_entries(&[user("hi"), step]).is_empty());
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn a_cards_files_keep_card_order_and_share_the_caption() {
             ("b.md", FileCardKind::File, 7),
         ],
     )];
-    let found = artifact_entries(rows);
+    let found = artifact_entries(&rows);
 
     assert_eq!(found.len(), 2);
     assert_eq!(found[0].path, "a.png");
@@ -105,7 +105,7 @@ fn a_path_shown_twice_counts_once_at_its_latest_card() {
         card("c2", None, &[("b.png", FileCardKind::Image, 1)]),
         card("c3", Some("second"), &[("a.png", FileCardKind::Image, 9)]),
     ];
-    let found = artifact_entries(rows);
+    let found = artifact_entries(&rows);
 
     assert_eq!(found.len(), 2);
     assert_eq!(found[0].path, "a.png");
@@ -138,7 +138,7 @@ fn name_and_folder_split_at_the_last_slash() {
             ("notes.md", FileCardKind::File, 1),
         ],
     )];
-    let found = artifact_entries(rows);
+    let found = artifact_entries(&rows);
 
     assert_eq!(found[0].name, "hero.png");
     assert_eq!(found[0].folder, "public/img");
@@ -154,7 +154,7 @@ fn the_turn_is_the_nearest_earlier_user_message() {
         user("Now the logo"),
         card("c2", None, &[("b.png", FileCardKind::Image, 1)]),
     ];
-    let found = artifact_entries(rows);
+    let found = artifact_entries(&rows);
 
     assert_eq!(found[0].from.as_deref(), Some("Now the logo"));
     assert_eq!(found[1].from.as_deref(), Some("Make a chart"));
@@ -168,7 +168,7 @@ fn a_long_first_line_is_cut_at_sixty_characters() {
         user(&long),
         card("c", None, &[("a", FileCardKind::File, 1)]),
     ];
-    let from = artifact_entries(rows)[0].from.clone().unwrap_or_default();
+    let from = artifact_entries(&rows)[0].from.clone().unwrap_or_default();
 
     assert_eq!(from.chars().count(), 60);
     assert!(from.ends_with('…'));
@@ -182,7 +182,7 @@ fn pages_sort_first_and_carry_the_flag() {
         card("c3", None, &[("notes.md", FileCardKind::File, 2)]),
         card("c4", None, &[("old.htm", FileCardKind::File, 3)]),
     ];
-    let found = artifact_entries(rows);
+    let found = artifact_entries(&rows);
     let order: Vec<(&str, bool)> = found
         .iter()
         .map(|entry| (entry.path.as_str(), entry.page))
@@ -207,5 +207,5 @@ fn a_too_large_html_file_is_not_a_page() {
         &[("big.html", FileCardKind::File, 5 * 1024 * 1024 + 1)],
     )];
 
-    assert!(!artifact_entries(rows)[0].page);
+    assert!(!artifact_entries(&rows)[0].page);
 }

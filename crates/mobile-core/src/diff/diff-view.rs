@@ -36,7 +36,7 @@ pub struct DiffView {
     pub files: Vec<DiffFileView>,
 }
 
-fn state_of(status: DiffFileStatus) -> DiffFileState {
+pub fn state_of(status: DiffFileStatus) -> DiffFileState {
     match status {
         DiffFileStatus::Added => DiffFileState::Added,
         DiffFileStatus::Modified => DiffFileState::Modified,

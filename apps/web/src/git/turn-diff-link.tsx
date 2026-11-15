@@ -7,6 +7,9 @@ export const TurnDiffLinkContext = createContext<((runId: string, file?: string)
   null,
 );
 
+/* null outside an open chat */
+export const DiffFileOpenContext = createContext<((file: string) => void) | null>(null);
+
 export function TurnDiffLinkProvider(props: {
   conversationId: string;
   onOpenDiff(): void;
@@ -26,5 +29,17 @@ export function TurnDiffLinkProvider(props: {
     [conversationId, onOpenDiff],
   );
 
-  return <TurnDiffLinkContext value={open}>{props.children}</TurnDiffLinkContext>;
+  const openFile = useCallback(
+    (file: string): void => {
+      setDiffScope(conversationId, { kind: "all", file });
+      onOpenDiff();
+    },
+    [conversationId, onOpenDiff],
+  );
+
+  return (
+    <TurnDiffLinkContext value={open}>
+      <DiffFileOpenContext value={openFile}>{props.children}</DiffFileOpenContext>
+    </TurnDiffLinkContext>
+  );
 }

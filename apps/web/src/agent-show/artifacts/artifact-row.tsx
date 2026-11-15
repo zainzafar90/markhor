@@ -5,17 +5,17 @@ import { formatBytes } from "../../attachments/attachment-limits.ts";
 import { isPageFile } from "../../agent-pages/page-rule.ts";
 import { imageIsRow } from "../show-file-image-rule.ts";
 import { ArtifactThumb } from "./artifact-thumb.tsx";
-import type { Artifact } from "./artifacts-list.ts";
+import type { ShownArtifact } from "./artifacts-changed-list.ts";
 import { artifactRowLabel } from "./artifacts-text.ts";
 
-function detailOf(entry: Artifact): string {
+function detailOf(entry: ShownArtifact): string {
   return entry.caption ?? (entry.folder === "" ? (entry.from ?? "") : entry.folder);
 }
 
 export function ArtifactRow(props: {
-  entry: Artifact;
-  onOpen(entry: Artifact): void;
-  onJump(entry: Artifact): void;
+  entry: ShownArtifact;
+  onOpen(entry: ShownArtifact): void;
+  onJump(entry: ShownArtifact): void;
 }): ReactElement {
   const { entry } = props;
   const image = entry.kind === "image";
@@ -39,6 +39,7 @@ export function ArtifactRow(props: {
           {detail !== "" && <span className="artifact-detail">{detail}</span>}
         </span>
         {isPageFile(entry) && <span className="artifact-mark">Page</span>}
+        {entry.edited && <span className="artifact-mark">edited</span>}
         <span className="artifact-size">{gone ? "not available" : formatBytes(entry.size)}</span>
       </button>
       <button

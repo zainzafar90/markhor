@@ -133,7 +133,11 @@ export function Composer(props: {
         }
       />
       <CacheNotice store={props.store} summary={props.workspace.summary} draft={draft} />
-      <ArtifactsChip store={props.store} />
+      <ArtifactsChip
+        store={props.store}
+        conversationId={props.conversationId}
+        projectId={props.workspace.summary?.project_id ?? null}
+      />
       <form
         ref={form}
         className={drop.dragging ? "composer composer-dropping" : "composer"}

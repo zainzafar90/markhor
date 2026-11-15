@@ -24,7 +24,11 @@ import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 
-function DiffBody(props: { diff: DiffReply; revision: number }): ReactElement {
+function DiffBody(props: {
+  diff: DiffReply;
+  revision: number;
+  file: string | undefined;
+}): ReactElement {
   const { diff } = props;
   const notices = diffNotices(diff);
 
@@ -50,16 +54,21 @@ function DiffBody(props: { diff: DiffReply; revision: number }): ReactElement {
         </p>
       ))}
       <DiffFiles
-        key={diff.conversation_id}
+        key={`${diff.conversation_id}:${props.file ?? ""}`}
         conversationId={diff.conversation_id}
         files={diff.files}
         revision={props.revision}
+        target={props.file}
       />
     </>
   );
 }
 
-function AllChanges(props: { conversationId: string; envLabel: string }): ReactElement {
+function AllChanges(props: {
+  conversationId: string;
+  envLabel: string;
+  file: string | undefined;
+}): ReactElement {
   const session = useAppSession();
   const query = useQuery(diffQuery(session, props.conversationId));
   const load = query.data;
@@ -73,7 +82,12 @@ function AllChanges(props: { conversationId: string; envLabel: string }): ReactE
         </p>
       )}
       {load?.kind === "ok" && (
-        <DiffBody key={load.diff.base_commit} diff={load.diff} revision={query.dataUpdatedAt} />
+        <DiffBody
+          key={load.diff.base_commit}
+          diff={load.diff}
+          revision={query.dataUpdatedAt}
+          file={props.file}
+        />
       )}
     </>
   );
@@ -151,7 +165,11 @@ export function DiffPane(props: DiffPaneProps): ReactElement {
             />
           )}
           {resolved.kind === "all" && (
-            <AllChanges conversationId={props.conversationId} envLabel={props.envLabel} />
+            <AllChanges
+              conversationId={props.conversationId}
+              envLabel={props.envLabel}
+              file={resolved.file}
+            />
           )}
           {resolved.kind === "turn" && (
             <DiffChatContext value={diffChat}>

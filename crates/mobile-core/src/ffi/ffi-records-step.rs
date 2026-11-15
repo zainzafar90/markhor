@@ -92,6 +92,8 @@ pub struct ToolLine {
     pub status: ToolStatus,
     pub has_output: bool,
     pub images: StepImages,
+    /* paths an edit step changed */
+    pub edits: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

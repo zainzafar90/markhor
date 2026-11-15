@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { SHOW_FILE_TOOL } from "../show-tool-output.ts";
-import { createArtifactsSnapshot } from "./use-artifacts.ts";
+import { artifactListOf } from "./artifacts-changed-list.ts";
+import { createArtifactBlocksSnapshot } from "./artifacts-blocks.ts";
 
 function shown(id: string, path: string): Block {
   const files = [{ path, kind: "image", size: 1 }];
@@ -35,10 +36,10 @@ function text(id: string): Block {
   };
 }
 
-test("the list stays the same object until a card changes", () => {
+test("the blocks stay the same array until a card changes", () => {
   const all = new Map<string, Block>([["c", shown("c", "a.png")]]);
   const order = ["c"];
-  const read = createArtifactsSnapshot({ order: () => order, get: (id) => all.get(id) });
+  const read = createArtifactBlocksSnapshot({ order: () => order, get: (id) => all.get(id) });
   const first = read();
 
   all.set("t", text("t"));
@@ -48,7 +49,7 @@ test("the list stays the same object until a card changes", () => {
   all.set("d", shown("d", "b.png"));
   order.push("d");
   assert.deepEqual(
-    read().map((entry) => entry.path),
+    artifactListOf(read(), []).shown.map((entry) => entry.path),
     ["b.png", "a.png"],
   );
 });

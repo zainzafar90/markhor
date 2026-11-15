@@ -1,7 +1,7 @@
 import { isPageFile } from "../../agent-pages/page-rule.ts";
-import type { Artifact } from "./artifacts-list.ts";
+import type { ChangedArtifact, ShownArtifact } from "./artifacts-changed-list.ts";
 
-function kindWord(entry: Artifact): string {
+function kindWord(entry: ShownArtifact): string {
   if (entry.kind === "image") {
     return "image";
   }
@@ -14,8 +14,12 @@ export function artifactsLabel(count: number): string {
 }
 
 /* row reads name, kind, caption */
-export function artifactRowLabel(entry: Artifact, gone: boolean): string {
+export function artifactRowLabel(entry: ShownArtifact, gone: boolean): string {
   const parts = [entry.name, kindWord(entry)];
+
+  if (entry.edited) {
+    parts.push("edited");
+  }
 
   if (entry.caption !== null) {
     parts.push(entry.caption);
@@ -26,4 +30,18 @@ export function artifactRowLabel(entry: Artifact, gone: boolean): string {
   }
 
   return parts.join(", ");
+}
+
+export function changedRowLabel(entry: ChangedArtifact): string {
+  const parts = [entry.name, entry.created ? "created" : "edited"];
+
+  if (!entry.created && entry.additions !== null) {
+    parts.push(`${entry.additions} added, ${entry.deletions ?? 0} removed`);
+  }
+
+  return parts.join(", ");
+}
+
+export function moreChangedText(more: number): string {
+  return `${more} more changed ${more === 1 ? "file" : "files"} in Changes`;
 }

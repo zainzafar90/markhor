@@ -25,6 +25,10 @@ enum ChatArtifactsRules {
     static func rowLabel(_ entry: ArtifactEntry, gone: Bool) -> String {
         var parts = [entry.name, kindWord(entry)]
 
+        if entry.edited {
+            parts.append("edited")
+        }
+
         if let caption = entry.caption {
             parts.append(caption)
         }
@@ -36,6 +40,21 @@ enum ChatArtifactsRules {
         return parts.joined(separator: ", ")
     }
 
+    /* name, created or edited, then the counts */
+    static func changedLabel(_ entry: ChangedEntry) -> String {
+        var parts = [entry.name, entry.created ? "created" : "edited"]
+
+        if !entry.created, let added = entry.additions {
+            parts.append("\(added) added, \(entry.deletions ?? 0) removed")
+        }
+
+        return parts.joined(separator: ", ")
+    }
+
+    static func moreChanged(_ more: UInt32) -> String {
+        "\(more) more changed \(more == 1 ? "file" : "files") in Changes"
+    }
+
     static func kindWord(_ entry: ArtifactEntry) -> String {
         if entry.page {
             return "page"
@@ -44,8 +63,8 @@ enum ChatArtifactsRules {
         return entry.kind == .image ? "image" : "file"
     }
 
-    static func jumpHint(_ entry: ArtifactEntry) -> String? {
-        entry.from.map { "From: \($0)" }
+    static func jumpHint(from: String?) -> String? {
+        from.map { "From: \($0)" }
     }
 
     static func goneByRule(_ entry: ArtifactEntry) -> Bool {

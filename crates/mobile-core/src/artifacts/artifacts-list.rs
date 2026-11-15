@@ -15,12 +15,14 @@ pub struct ArtifactEntry {
     pub kind: FileCardKind,
     pub size: u64,
     pub page: bool,
+    /* the diff also lists this file */
+    pub edited: bool,
     pub caption: Option<String>,
     pub from: Option<String>,
     pub row_key: String,
 }
 
-fn prompt_line(text: &str) -> Option<String> {
+pub fn prompt_line(text: &str) -> Option<String> {
     let line = text.lines().map(str::trim).find(|line| !line.is_empty())?;
 
     if line.chars().count() <= PROMPT_CHARS {
@@ -32,7 +34,7 @@ fn prompt_line(text: &str) -> Option<String> {
     Some(format!("{}…", cut.trim_end()))
 }
 
-fn folder_of(path: &str) -> String {
+pub fn folder_of(path: &str) -> String {
     path.rsplit_once('/')
         .map(|(folder, _)| folder.to_owned())
         .unwrap_or_default()
@@ -54,12 +56,11 @@ fn cards(rows: &[ChatRow]) -> Vec<(&ChatRow, Option<String>)> {
 }
 
 /* pages first, then newest; latest card wins */
-#[uniffi::export]
-pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
+pub fn artifact_entries(rows: &[ChatRow]) -> Vec<ArtifactEntry> {
     let mut seen = HashSet::new();
     let mut entries = Vec::new();
 
-    for (row, from) in cards(&rows).into_iter().rev() {
+    for (row, from) in cards(rows).into_iter().rev() {
         let RowBody::FileCard { files, caption } = &row.body else {
             continue;
         };
@@ -72,6 +73,7 @@ pub fn artifact_entries(rows: Vec<ChatRow>) -> Vec<ArtifactEntry> {
                 kind: file.kind,
                 size: file.size,
                 page: is_page(&file.name, file.kind, file.size),
+                edited: false,
                 caption: caption.clone(),
                 from: from.clone(),
                 row_key: row.key.clone(),

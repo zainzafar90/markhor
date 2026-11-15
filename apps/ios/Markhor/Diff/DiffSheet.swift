@@ -5,9 +5,19 @@ struct DiffSheet: View {
     @StateObject var git: DiffGitModel
     @StateObject var branch: DiffBranchModel
     let close: () -> Void
+    /* a file's patch screen, pushed at once */
+    @State private var path: [String]
+
+    init(model: DiffModel, git: DiffGitModel, branch: DiffBranchModel, opening: String? = nil, close: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: model)
+        _git = StateObject(wrappedValue: git)
+        _branch = StateObject(wrappedValue: branch)
+        _path = State(initialValue: opening.map { [$0] } ?? [])
+        self.close = close
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header

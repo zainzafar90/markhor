@@ -81,6 +81,7 @@ pub fn tools() -> Vec<ToolLine> {
         status,
         has_output: true,
         images: StepImages::default(),
+        edits: Vec::new(),
     };
 
     vec![

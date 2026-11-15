@@ -4,7 +4,8 @@ import type { TurnState, TurnSummary, TurnUntil } from "../contract/git/turn-dif
 export type Through = { kind: "same" } | { kind: "run"; runId: string } | { kind: "now" };
 
 export type DiffScope =
-  | { kind: "all" }
+  /* file: opens expanded and scrolled to */
+  | { kind: "all"; file?: string }
   | { kind: "chat" }
   | { kind: "latest" }
   /* file: opens expanded and scrolled to */
@@ -14,7 +15,7 @@ export type DiffScope =
 export type ChatSpan = { endsAt: number | null };
 
 type ResolvedScope =
-  | { kind: "all" }
+  | { kind: "all"; file?: string }
   | { kind: "none" }
   | { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat?: ChatSpan; file?: string };
 

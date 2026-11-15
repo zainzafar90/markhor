@@ -1,6 +1,8 @@
 import type { MockApi } from "./mock-api.ts";
 import { countSeededOutput } from "./mock-summary.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
 import { seedConversation } from "./mock-seed.ts";
+import { seedDiff, textFile } from "./workspace/mock-workspace-seed.ts";
 
 type Placement = { projectId: string; mode: "in_folder" };
 
@@ -44,6 +46,36 @@ const NEXT = {
   replies: ["Open the PR", "Not yet"],
 };
 
+const ROOT = "/work/markhor/";
+
+function editStep(path: string, added: number, removed: number) {
+  return {
+    name: "Edit",
+    input: JSON.stringify({ file_path: `${ROOT}${path}` }),
+    output: "ok",
+    facts: { kind: "edit", target: `${ROOT}${path}`, added, removed },
+  } as const;
+}
+
+/* css is also shown; lockfile has no edit */
+function lines(count: number): string[] {
+  return Array.from({ length: count }, (_, index) => `line ${index}`);
+}
+
+function changedFiles(): DiffFile[] {
+  const modified = (path: string, add: number, remove: number): DiffFile =>
+    textFile(path, { add: lines(add), remove: lines(remove) });
+
+  return [
+    modified("src/components/hero/hero.css", 12, 3),
+    modified("src/components/hero/hero.tsx", 84, 21),
+    textFile("src/components/hero/hero-art.svg", { add: lines(40), remove: [] }),
+    { ...modified("public/hero@2x.png", 0, 0), status: "added", patch: { kind: "binary" } },
+    { ...modified("src/old-hero.tsx", 0, 0), status: "deleted" },
+    modified("package-lock.json", 6, 6),
+  ];
+}
+
 /* a file card, then a closing box */
 export function seedShowSuggestDemo(api: MockApi, placement: Placement): string {
   const id = seedConversation(
@@ -53,6 +85,9 @@ export function seedShowSuggestDemo(api: MockApi, placement: Placement): string 
       {
         prompt: "Tighten the hero headline and show me the result.",
         tools: [
+          editStep("src/components/hero/hero.tsx", 84, 21),
+          editStep("src/components/hero/hero-art.svg", 40, 0),
+          editStep("src/components/hero/hero.css", 12, 3),
           {
             name: "mcp__markhor__show_file",
             input: JSON.stringify({ files: SHOWN.files.map((file) => file.path) }),
@@ -68,6 +103,7 @@ export function seedShowSuggestDemo(api: MockApi, placement: Placement): string 
   );
 
   countSeededOutput(api.server.journal, id);
+  seedDiff(api, id, changedFiles());
 
   return id;
 }
