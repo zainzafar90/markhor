@@ -46,6 +46,7 @@ use crate::store::schema_session_grant::add_session_grant;
 use crate::store::schema_session_owners::{SESSION_OWNERS_DDL, V_SESSION_OWNERS};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
+use crate::store::schema_shelf::{V_SHELF, add_shelf};
 use crate::store::schema_show_enabled::{
     V_SHOW_DEFAULT_ON, V_SHOW_ENABLED, add_show_enabled, turn_show_default_on,
 };
@@ -157,4 +158,5 @@ pub const STEPS_FROM_V22: &[(i64, Step)] = &[
         backfill_cache_notice(conn)
     }),
     (V_IDLE_COMPACTION, |conn, _| add_idle_compaction(conn)),
+    (V_SHELF, |conn, _| add_shelf(conn)),
 ];

@@ -84,7 +84,7 @@ pub fn read_marks(
                  WHERE c.conversation_id = ?1"
             ),
             params![id.to_string()],
-            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(6)?)),
+            |row| Ok((read_mark_columns(row, 0)?, row.get::<_, i64>(7)?)),
         )
         .optional()?;
     let Some((columns, output_seq)) = row else {

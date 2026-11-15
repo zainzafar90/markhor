@@ -202,6 +202,8 @@ pub mod schema_undo_session_owners;
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-shared-owner.rs"]
 pub mod schema_undo_shared_owner;
+#[path = "test-schema-undo-shelf.rs"]
+pub mod schema_undo_shelf;
 #[path = "test-schema-undo-show-default.rs"]
 pub mod schema_undo_show_default;
 #[path = "test-schema-undo-show-enabled.rs"]

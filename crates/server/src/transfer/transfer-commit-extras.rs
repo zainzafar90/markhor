@@ -81,6 +81,7 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
             until: snooze.until.clone(),
         }),
         auto_resume: false,
+        keep_on_deck: false,
         order: None,
     };
 

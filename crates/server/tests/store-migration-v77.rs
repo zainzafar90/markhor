@@ -55,7 +55,7 @@ fn a_v76_database_gains_both_columns_with_the_default_mode() {
         .unwrap();
 
     assert_eq!(version, SCHEMA_VERSION);
-    assert_eq!(SCHEMA_VERSION, 77);
+    assert_eq!(SCHEMA_VERSION, 78);
     assert_eq!(has_columns(&conn), 2);
     assert_eq!(mode, "on_return");
 }

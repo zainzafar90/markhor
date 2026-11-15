@@ -6,9 +6,18 @@ use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 
 pub const MARK_COLUMNS: &str =
-    "c.seen_seq, c.pinned, c.snooze_after_seq, c.snooze_until, c.auto_resume, c.sort_order";
+    "c.seen_seq, c.pinned, c.snooze_after_seq, c.snooze_until, c.auto_resume, c.sort_order,
+     c.keep_on_deck";
 
-pub type MarkColumns = (i64, bool, Option<i64>, Option<String>, bool, Option<i64>);
+pub type MarkColumns = (
+    i64,
+    bool,
+    Option<i64>,
+    Option<String>,
+    bool,
+    Option<i64>,
+    bool,
+);
 
 pub fn read_mark_columns(row: &Row, start: usize) -> rusqlite::Result<MarkColumns> {
     Ok((
@@ -18,11 +27,12 @@ pub fn read_mark_columns(row: &Row, start: usize) -> rusqlite::Result<MarkColumn
         row.get(start + 3)?,
         row.get(start + 4)?,
         row.get(start + 5)?,
+        row.get(start + 6)?,
     ))
 }
 
 pub fn marks_from_columns(columns: MarkColumns) -> Result<ConversationMarks, OpError> {
-    let (seen_seq, pinned, after_seq, until, auto_resume, order) = columns;
+    let (seen_seq, pinned, after_seq, until, auto_resume, order, keep_on_deck) = columns;
 
     let snooze = match (after_seq, until) {
         (Some(after_seq), until) => Some(Snooze {
@@ -42,6 +52,7 @@ pub fn marks_from_columns(columns: MarkColumns) -> Result<ConversationMarks, OpE
         pinned,
         snooze,
         auto_resume,
+        keep_on_deck,
         order: order.map(to_u64).transpose()?,
     })
 }
@@ -65,7 +76,7 @@ pub fn save_marks(
 
     let changed = conn.execute(
         "UPDATE conversations SET seen_seq = ?2, pinned = ?3, snooze_after_seq = ?4,
-            snooze_until = ?5, auto_resume = ?6, sort_order = ?7
+            snooze_until = ?5, auto_resume = ?6, sort_order = ?7, keep_on_deck = ?8
          WHERE conversation_id = ?1",
         params![
             id.to_string(),
@@ -74,7 +85,8 @@ pub fn save_marks(
             after_seq,
             until,
             marks.auto_resume,
-            marks.order.map(to_i64).transpose()?
+            marks.order.map(to_i64).transpose()?,
+            marks.keep_on_deck
         ],
     )?;
 
