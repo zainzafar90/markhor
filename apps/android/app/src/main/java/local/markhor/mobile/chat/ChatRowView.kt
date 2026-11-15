@@ -18,6 +18,8 @@ class ChatRowActions(
     val updating: () -> Boolean,
     val reasoningOpen: (String) -> Boolean,
     val toggleReasoning: (String) -> Unit,
+    val toolGroupOpen: (String) -> Boolean,
+    val toggleToolGroup: (String) -> Unit,
     val thumbnail: suspend (String) -> ImageBitmap?,
     val openImage: (AttachmentView) -> Unit,
 )
@@ -28,7 +30,7 @@ fun ChatRowView(row: ChatRow, actions: ChatRowActions) {
         is RowBody.User -> ChatUserRow(body, actions)
         is RowBody.Assistant -> ChatAssistantRow(body, actions)
         is RowBody.Reasoning -> ChatReasoningRow(row.key, body, actions)
-        is RowBody.ToolGroup -> ChatToolGroupRow(body, actions)
+        is RowBody.ToolGroup -> ChatToolGroupRow(row.key, body, actions)
         is RowBody.Approval -> ChatApprovalRow(body, actions)
         is RowBody.Question -> ChatQuestionRow(body, actions)
         is RowBody.RunEnd -> ChatRunEndRow(body)

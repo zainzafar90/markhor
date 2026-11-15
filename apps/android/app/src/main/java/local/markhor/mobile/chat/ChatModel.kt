@@ -37,6 +37,7 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
         private set
 
     val reasoningOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    val toolGroupOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
     val keys: List<String> get() = rows.keys
 

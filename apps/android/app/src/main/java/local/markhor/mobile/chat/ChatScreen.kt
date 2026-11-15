@@ -167,6 +167,8 @@ private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatAc
     updating = { chat.header?.updating == true },
     reasoningOpen = { chat.reasoningOpen[it] == true },
     toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },
+    toolGroupOpen = { chat.toolGroupOpen[it] == true },
+    toggleToolGroup = { chat.toolGroupOpen[it] = chat.toolGroupOpen[it] != true },
     thumbnail = actions::thumbnail,
     openImage = { show(ChatSheet.Image(it.attachmentId, it.name)) },
 )

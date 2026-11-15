@@ -38,6 +38,9 @@ enum class Icon(@DrawableRes val res: Int) {
     Laptop(R.drawable.icon_laptop),
     Server(R.drawable.icon_server),
     Folder(R.drawable.icon_folder),
+    Terminal(R.drawable.icon_terminal),
+    Pencil(R.drawable.icon_pencil),
+    List(R.drawable.icon_list),
     GitBranch(R.drawable.icon_git_branch),
 }
 

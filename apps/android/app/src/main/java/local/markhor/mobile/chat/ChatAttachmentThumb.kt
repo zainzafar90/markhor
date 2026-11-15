@@ -16,19 +16,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.design.Design
 
 /* loads only while the row is on screen */
 @Composable
-fun ChatAttachmentThumb(file: AttachmentView, actions: ChatRowActions) {
+fun ChatAttachmentThumb(file: AttachmentView, actions: ChatRowActions, modifier: Modifier = Modifier, side: Dp = 96.dp) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.chip.dp)
     val image by produceState<ImageBitmap?>(null, file.attachmentId) { value = actions.thumbnail(file.attachmentId) }
 
     Box(
-        Modifier.size(96.dp).clip(shape)
+        modifier.size(side).clip(shape)
             .background(colors.panel)
             .border(1.dp, colors.strongLine, shape)
             .clickable(role = Role.Button, onClickLabel = "Open ${file.name}") { actions.openImage(file) },
