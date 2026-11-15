@@ -3,6 +3,7 @@ use markhor_contract::context_window::{CompactTrigger, Compaction};
 use serde_json::Value;
 
 use super::{Normalizer, plan};
+use crate::item_images::images_event;
 use crate::items::{ToolItem, tool_item};
 use crate::wire::text_at;
 
@@ -84,6 +85,7 @@ impl Normalizer {
         let mut events = self.open(&tool);
 
         if !self.declined.contains(&tool.id) {
+            events.extend(images_event(&tool));
             events.extend(tool.exit());
             events.push(tool.result());
         }

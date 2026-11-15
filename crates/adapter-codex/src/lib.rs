@@ -33,6 +33,8 @@ mod ending;
 mod group;
 #[path = "codex-interrupt.rs"]
 mod interrupt;
+#[path = "codex-item-images.rs"]
+mod item_images;
 #[path = "codex-items.rs"]
 mod items;
 #[path = "items-collab.rs"]
