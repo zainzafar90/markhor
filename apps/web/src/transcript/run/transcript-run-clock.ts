@@ -1,5 +1,6 @@
 import type { ActiveRun } from "../../contract/conversation/active-run-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
+import { compactingSignal, nextCompacting, type Compacting } from "../waiting/compacting-state.ts";
 
 export type RunTiming = { startedAt: number; endedAt: number | null };
 
@@ -7,6 +8,7 @@ export type RunTiming = { startedAt: number; endedAt: number | null };
 export type RunClock = {
   timing(runId: string): RunTiming | null;
   model(): string | null;
+  compacting(): Compacting;
   track(event: MarkhorEvent): void;
   seed(run: ActiveRun): void;
   reaction(runId: string): RunReaction | null;
@@ -20,10 +22,12 @@ export function createRunClock(): RunClock {
   const timings = new Map<string, RunTiming>();
   const reactions = new Map<string, RunReaction>();
   let model: string | null = null;
+  let compacting: Compacting = null;
 
   return {
     timing: (runId) => timings.get(runId) ?? null,
     model: () => model,
+    compacting: () => compacting,
     reaction: (runId) => reactions.get(runId) ?? null,
     reacted: (runId) => void reactions.delete(runId),
     seed(run) {
@@ -34,6 +38,8 @@ export function createRunClock(): RunClock {
       }
     },
     track(event) {
+      compacting = nextCompacting(compacting, compactingSignal(event), Date.now());
+
       const at = Date.parse(event.at);
 
       if (event.run_id === null || Number.isNaN(at)) {

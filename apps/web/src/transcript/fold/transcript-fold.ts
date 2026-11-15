@@ -186,6 +186,7 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
     case "queue.resumed":
     case "run.usage":
     case "run.context":
+    case "run.compacting":
     case "run.mcp_server":
     case "run.commands_changed":
     case "usage.limits_observed":

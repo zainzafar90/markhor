@@ -13,8 +13,11 @@ export type CompactionBlockBody = { kind: "compaction" } & CompactionCounts;
 
 export const COMPACTION_KEYS = ["before_tokens", "after_tokens"] as const;
 
+export type CompactTrigger = "manual" | "auto";
+
 export type ContextEventBody =
   | { type: "run.context"; data: ContextFill }
+  | { type: "run.compacting"; data: { trigger: CompactTrigger } }
   | { type: "run.compacted"; data: { block_id: string } & CompactionCounts };
 
 export function readContextFill(value: unknown, path: string): ContextFill {
@@ -44,6 +47,15 @@ export function readContextEvent(
 ): ContextEventBody {
   if (type === "run.context") {
     return { type, data: readContextFill(value, path) };
+  }
+
+  if (type === "run.compacting") {
+    const trigger = readExact(value, path, ["trigger"]).oneOf("trigger", [
+      "manual",
+      "auto",
+    ] as const);
+
+    return { type, data: { trigger } };
   }
 
   const data = readExact(value, path, ["block_id", ...COMPACTION_KEYS]);
