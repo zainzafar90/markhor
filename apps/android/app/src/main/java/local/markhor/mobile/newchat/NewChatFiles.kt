@@ -3,6 +3,7 @@ package local.markhor.mobile.newchat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import local.markhor.mobile.composer.Staged
 import local.markhor.mobile.composer.nextLocalId
 import local.markhor.mobile.servers.ServerBinding
@@ -63,6 +64,14 @@ class NewChatFiles {
         val skip = readyIds.toSet() + removed
 
         ids.filter { it !in skip }.forEach { staged.add(Staged(nextLocalId(), "attachment", it)) }
+    }
+
+    fun preview(localId: Long, image: ImageBitmap) {
+        val at = staged.indexOfFirst { it.localId == localId }
+
+        if (at >= 0) {
+            staged[at] = staged[at].copy(preview = image)
+        }
     }
 
     fun remove(item: Staged) {

@@ -17,7 +17,7 @@ import local.markhor.mobile.composer.ActionKind
 import local.markhor.mobile.composer.ComposerActionButton
 import local.markhor.mobile.composer.ComposerAttachButton
 import local.markhor.mobile.composer.Staged
-import local.markhor.mobile.composer.StagedChips
+import local.markhor.mobile.composer.StagedTiles
 import local.markhor.mobile.composer.UploadTarget
 import local.markhor.mobile.deck.ProjectMark
 import local.markhor.mobile.design.Design
@@ -38,7 +38,7 @@ fun NewChatComposer(state: NewChatState, start: () -> Unit, uploads: UploadTarge
 
         Column(Modifier.fillMaxWidth().flatPanel(Design.colors.ground, Design.colors.line, Design.radii.composer.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.files.staged.isNotEmpty()) {
-                StagedChips(state.files.staged.toList(), removeFile)
+                StagedTiles(state.files.staged.toList(), removeFile)
             }
 
             NewChatField(state)

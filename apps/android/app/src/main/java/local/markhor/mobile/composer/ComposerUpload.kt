@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,11 +30,12 @@ class UploadTarget(
     val scope: CoroutineScope? = null,
     /* runs at pick time; freezes what the upload needs */
     val bind: (() -> Upload)? = null,
+    val preview: (Long, ImageBitmap) -> Unit = { _, _ -> },
 )
 
 fun uploadScope(target: UploadTarget, local: CoroutineScope): CoroutineScope = target.scope ?: local
 
-fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload)
+fun uploadTarget(model: ComposerModel, actions: ChatActions) = UploadTarget(model::stage, model::finish, actions::upload, preview = model::preview)
 
 /* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: CoroutineScope) {
@@ -45,7 +49,7 @@ fun uploadUri(context: Context, uri: Uri, target: UploadTarget, scope: Coroutine
 
         val result = info.fold(
             { picked -> withContext(Dispatchers.IO) { prepared(context, uri, picked) }.fold(
-                { ready -> send(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
+                { ready -> showPreview(target, item.localId, ready.thumbnail); send(ready.file.path, ready.name, ready.mime, ready.thumbnail).also { ready.file.delete() } },
                 { Result.failure(it) },
             ) },
             { Result.failure(it) },
@@ -64,6 +68,12 @@ private fun prepared(context: Context, uri: Uri, picked: Picked): Result<Ready> 
             throw error
         }
     }
+
+private fun showPreview(target: UploadTarget, localId: Long, jpeg: ByteArray?) {
+    val image = jpeg?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: return
+
+    target.preview(localId, image.asImageBitmap())
+}
 
 private class Ready(val file: File, val name: String, val mime: String, val thumbnail: ByteArray? = null)
 

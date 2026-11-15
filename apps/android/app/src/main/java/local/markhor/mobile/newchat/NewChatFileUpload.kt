@@ -44,6 +44,7 @@ fun newChatUploadTarget(model: MarkhorModel, state: NewChatState): UploadTarget 
     return UploadTarget(
         scope = model.newChatStarter.scope,
         stage = files::stage,
+        preview = files::preview,
         finish = { id, result ->
             files.finish(id, result)?.let { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." }
         },

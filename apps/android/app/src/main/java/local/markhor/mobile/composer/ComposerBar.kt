@@ -27,7 +27,7 @@ import local.markhor.mobile.core.SteerAvailability
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.LocalHaptics
-import local.markhor.mobile.core.cacheNoticeText
+import local.markhor.mobile.core.cacheNotice
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
@@ -42,7 +42,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val settings = chat.settings
     val running = state?.running == true
     val picked = chosenMode(model, state)
-    val hasContent = model.text.isNotBlank() || model.readyIds.isNotEmpty()
+    val hasContent = model.text.isNotBlank() || model.staged.isNotEmpty()
     val hasMentions = remember(model.text) { mentionChips(model.text).isNotEmpty() }
     val expanded = composerExpanded(focused, model.text, model.staged.size)
     val lastEnd = (chat.keys.lastOrNull()?.let { chat.row(it)?.body } as? RowBody.RunEnd)?.kind
@@ -67,6 +67,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
         state?.closing?.let { closing -> ComposerClosingBox(closing, { id, index -> model.closingReply(id, index) }, Modifier.padding(horizontal = 12.dp)) }
 
         cacheLine(chat)?.let { ComposerCacheNotice(it, model::compactFirst, model::dismissCacheNotice) }
+
+        model.holding?.let { ZText(HeldText, TextKind.Meta, colors.muted, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
@@ -117,7 +119,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 if (showsStop(running, hasContent, stopId)) {
                     ComposerActionButton(ActionKind.Stop, true) { stopId?.let { onSheet(ChatSheet.Stop(it)) } }
                 } else {
-                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading && !model.recovering) { dictate.stop(); model.send(picked, onSent) }
+                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.recovering) { dictate.stop(); model.send(picked, onSent) }
                 }
             },
         )
@@ -125,7 +127,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
 }
 
 private fun cacheLine(chat: ChatModel): String? = chat.header?.let {
-    cacheNoticeText(it.agent, it.lastModelAt, it.contextTokens, System.currentTimeMillis(), chat.cacheDismissedFor)
+    cacheNotice(it.agent, it.lastModelAt, it.contextTokens, System.currentTimeMillis(), chat.cacheDismissedFor, null)?.text
 }
 
 private fun hintFor(running: Boolean, picked: SendMode, steer: SteerAvailability?): String = when {
