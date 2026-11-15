@@ -2,6 +2,8 @@
 @import "./deck-card-parts.css";
 
 .deck-card {
+  --deck-fade: 180ms;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -140,12 +142,6 @@
 
 .deck-title-line > .harness-mark {
   flex: none;
-}
-
-.deck-title-line .status-label {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 12px;
 }
 
 .deck-meta .deck-fail-reason {

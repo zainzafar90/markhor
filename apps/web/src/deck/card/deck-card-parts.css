@@ -11,6 +11,11 @@
   object-fit: contain;
 }
 
+.deck-steps,
+.deck-changes {
+  animation: deck-fade-in var(--deck-fade) var(--ease-out);
+}
+
 .deck-steps {
   display: flex;
   flex: 0 0 48px;
@@ -54,4 +59,47 @@
   font-size: 7.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.deck-title-line .status-label {
+  flex: none;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color var(--deck-fade) var(--ease-out);
+}
+
+/* idle recedes so live states stand out */
+.deck-title-line .status-label[data-status="idle"] {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.deck-title-line .status-label[data-status="idle"] .status-ring {
+  color: var(--text-muted);
+}
+
+.deck-title-line .status-ring {
+  transition: color var(--deck-fade) var(--ease-out);
+}
+
+.deck-title-line .status-label > span[data-fade] {
+  animation: deck-fade-in var(--deck-fade) var(--ease-out);
+}
+
+@keyframes deck-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.deck-title-line .deck-machine-mark {
+  color: var(--text-faint);
+}
+
+.deck-menu-point {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }

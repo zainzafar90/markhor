@@ -65,6 +65,10 @@ export function TitleEditor(props: TitleEditorProps): ReactElement {
         aria-describedby={error === null ? undefined : errorId}
         value={value}
         readOnly={saving}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
         autoFocus
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => {

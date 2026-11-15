@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { STATUS_WORD, type ChatStatus } from "./chat-status.ts";
 import "./status-ring.css";
@@ -106,10 +106,20 @@ export function StatusRing(props: {
 
 /* ring plus plain word, no fill */
 export function StatusLabel(props: { status: ChatStatus; progress?: RingProgress }): ReactElement {
+  const [shown, setShown] = useState(props.status);
+  const [changed, setChanged] = useState(false);
+
+  if (shown !== props.status) {
+    setShown(props.status);
+    setChanged(true);
+  }
+
   return (
     <span className="status-label" data-status={props.status}>
       <StatusRing status={props.status} progress={props.progress} decorative />
-      <span>{STATUS_WORD[props.status]}</span>
+      <span key={props.status} data-fade={changed ? "true" : undefined}>
+        {STATUS_WORD[props.status]}
+      </span>
     </span>
   );
 }

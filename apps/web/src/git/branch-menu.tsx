@@ -41,6 +41,10 @@ export function BranchMenu(props: {
             id={searchId}
             type="search"
             placeholder="Search branches"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={q}
             onChange={(event) => setQ(event.target.value)}
           />
@@ -80,6 +84,10 @@ export function BranchMenu(props: {
               id={newId}
               value={name}
               placeholder="New branch name"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               onChange={(event) => setName(event.target.value)}
             />
             <button type="submit" className="button" disabled={name.trim() === ""}>

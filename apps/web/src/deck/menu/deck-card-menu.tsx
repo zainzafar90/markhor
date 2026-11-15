@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 
 import { DotsIcon } from "../../art/icon.tsx";
 import { withMenuIcons } from "../../art/menu-icons.tsx";
@@ -8,7 +8,8 @@ import { useDrawerScope } from "../../shell/use-shell-width.ts";
 import { Menu } from "../../ui/menu.tsx";
 import { useChatMarks } from "../../conversations/use-chat-marks.ts";
 import { keepMenuItem } from "../../sidebar/shelve/shelve-menu.ts";
-import { deckCardActions } from "./deck-card-actions.ts";
+import { deckCardActions } from "../card/deck-card-actions.ts";
+import type { DeckMenuControl } from "./use-deck-menu.ts";
 
 export function DeckCardMenu(props: {
   title: string;
@@ -16,13 +17,15 @@ export function DeckCardMenu(props: {
   envKey: string;
   branch: string | null;
   kept: boolean;
+  menu: DeckMenuControl;
   onShelve(): void;
   onOpen(): void;
 }): ReactElement {
-  const anchor = useRef<HTMLButtonElement>(null);
+  const anchor = useRef<HTMLButtonElement | null>(null);
   /* menu clears the whole card */
   const card = useRef<HTMLElement | null>(null);
-  const [open, setOpen] = useState(false);
+  const pointer = useRef<HTMLSpanElement>(null);
+  const { state, show, hide } = props.menu;
   const desktop = useDrawerScope() === null;
   const mark = useChatMarks();
   const items = [
@@ -34,27 +37,37 @@ export function DeckCardMenu(props: {
   return (
     <>
       <button
-        ref={anchor}
+        ref={(element) => {
+          anchor.current = element;
+          card.current = element?.closest<HTMLElement>(".deck-card") ?? element;
+        }}
         type="button"
         className="deck-card-shelve"
         aria-label={`Actions for ${props.title}`}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={state !== null}
         onClick={() => {
-          card.current = anchor.current?.closest<HTMLElement>(".deck-card") ?? anchor.current;
           props.onOpen();
-          setOpen(true);
+          show(null);
         }}
       >
         <DotsIcon size={16} />
       </button>
-      {open && (
+      {state?.point && (
+        <span
+          ref={pointer}
+          className="deck-menu-point"
+          style={{ left: state.point.x, top: state.point.y }}
+        />
+      )}
+      {state !== null && (
         <Menu
           label={`Actions for ${props.title}`}
           items={withMenuIcons(items)}
-          anchor={card}
+          anchor={state.point ? pointer : card}
+          align={state.point ? "start" : "end"}
           onClose={(refocus) => {
-            setOpen(false);
+            hide();
 
             if (refocus) {
               anchor.current?.focus();

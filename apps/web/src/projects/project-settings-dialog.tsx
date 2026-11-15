@@ -131,6 +131,9 @@ function SettingsForm(props: {
           id={nameId}
           value={name}
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
           onChange={(event) => setName(event.target.value)}
         />
         <p className="form-hint">

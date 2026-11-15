@@ -48,6 +48,9 @@ function BaseOptions(props: {
         aria-label="Search branches"
         value={query}
         autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
         autoFocus
         onChange={(event) => setQuery(event.target.value)}
       />

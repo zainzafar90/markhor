@@ -15,7 +15,10 @@ import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
 import { HarnessMark } from "../../harness/harness-mark.tsx";
 import { DeckStatusExtras } from "./deck-card-status.tsx";
 import { DeckCardTime } from "./deck-card-time.tsx";
-import { DeckCardMenu } from "./deck-card-menu.tsx";
+import { DeckCardMenu } from "../menu/deck-card-menu.tsx";
+import { isMenuKey } from "../menu/deck-menu-key.ts";
+import { useDeckMenu, type DeckMenuControl } from "../menu/use-deck-menu.ts";
+import { DeckMachineMark } from "../machine/deck-machine-mark.tsx";
 import { useDeckBranch } from "./use-deck-branch.ts";
 import "./deck-branch.css";
 import { slotKey } from "../state/deck-model.ts";
@@ -46,6 +49,8 @@ type DeckCardProps = DeckCardHandlers & {
   slot: number | null;
 };
 
+type CardBodyProps = DeckCardProps & { menu: DeckMenuControl };
+
 function moveStep(event: KeyboardEvent): 1 | -1 | null {
   if (!event.altKey) {
     return null;
@@ -58,7 +63,7 @@ function moveStep(event: KeyboardEvent): 1 | -1 | null {
   return event.key === "ArrowDown" ? 1 : null;
 }
 
-function CardBody(props: DeckCardProps): ReactElement {
+function CardBody(props: CardBodyProps): ReactElement {
   const { row, now } = props;
   const actions = useSidebarActions();
   const branch = useDeckBranch(row);
@@ -87,6 +92,13 @@ function CardBody(props: DeckCardProps): ReactElement {
           }
         }}
         onKeyDown={(event) => {
+          if (isMenuKey(event)) {
+            event.preventDefault();
+            props.onMenuOpen();
+            props.menu.show(null);
+            return;
+          }
+
           const card = event.currentTarget.closest("li");
 
           if (event.key === " " && card !== null) {
@@ -106,11 +118,12 @@ function CardBody(props: DeckCardProps): ReactElement {
         <span className="deck-line deck-title-line">
           <span className="deck-title">{row.title}</span>
           {row.backgroundTasks !== undefined && status !== "working" && <BackgroundMark />}
+          {props.remote !== null && <DeckMachineMark label={props.remote} />}
           {!asking && <StatusLabel status={status} progress={progress} />}
           <HarnessMark harness={row.harness} />
         </span>
         <span className="deck-line deck-meta">
-          <DeckCardPlace row={row} remote={props.remote} branch={branch} />
+          <DeckCardPlace row={row} branch={branch} />
           {props.away !== null && <AwayTag reason={props.away} />}
           {!asking && <DeckStatusExtras row={row} status={status} plan={plan} />}
           <DeckCardTime row={row} now={now} />
@@ -127,6 +140,7 @@ function CardBody(props: DeckCardProps): ReactElement {
         envKey={row.envKey}
         branch={branch?.branch ?? null}
         kept={row.keep === true}
+        menu={props.menu}
         onShelve={props.onShelve}
         onOpen={props.onMenuOpen}
       />
@@ -142,6 +156,7 @@ function CardBody(props: DeckCardProps): ReactElement {
 export function DeckCard(props: DeckCardProps): ReactElement | null {
   const environments = useEnvironments();
   const session = sessionFor(environments, props.row.envKey);
+  const menu = useDeckMenu();
 
   if (session === null) {
     return null;
@@ -160,8 +175,17 @@ export function DeckCard(props: DeckCardProps): ReactElement | null {
         onDrop={props.onDrop}
         onMouseEnter={(event) => props.onPeekEnter(event.currentTarget)}
         onMouseLeave={props.onPeekLeave}
+        onContextMenu={(event) => {
+          if ((event.target as Element).closest("input, textarea") !== null) {
+            return;
+          }
+
+          event.preventDefault();
+          props.onMenuOpen();
+          menu.show({ x: event.clientX, y: event.clientY });
+        }}
       >
-        <CardBody {...props} />
+        <CardBody {...props} menu={menu} />
       </li>
     </AppSessionContext.Provider>
   );
