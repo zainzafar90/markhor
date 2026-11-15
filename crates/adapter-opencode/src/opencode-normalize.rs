@@ -129,6 +129,9 @@ impl Normalizer {
                 self.last_fill = Some(step_fill(&tokens));
                 self.usage.insert(message, tokens);
             }
+            BusEvent::CompactionStarted(trigger) => {
+                step.events.push(AdapterEvent::Compacting(trigger));
+            }
             BusEvent::Compacted => step.events.extend(self.compaction_seen()),
             BusEvent::CompactionFailed(failure) => step.events.push(compaction_failed(&failure)),
             BusEvent::SideUsage { id, tokens } => {

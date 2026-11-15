@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::context_window::is_compact_command;
 use markhor_contract::ids::NativeSessionId;
 use serde_json::Value;
 use tokio::sync::mpsc;
@@ -36,7 +37,7 @@ pub(super) async fn drive_prompt(
 ) -> (Driver, Outcome) {
     let prompt = request.run_id.to_string();
     let session = expected_session(request);
-    let normalizer = Normalizer::new(session);
+    let normalizer = Normalizer::new(session).manual_compact(is_compact_command(&request.text));
     let normalizer = match request.spawn.config_dir.as_deref().or(config_root) {
         Some(root) => {
             let list = std::env::var(LIST_ID_ENV).ok();

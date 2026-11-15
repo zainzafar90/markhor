@@ -79,6 +79,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             note_model_activity(conn, conversation, &envelope.at, Some(fill.used_tokens))
         }
         Event::RunMcpServer(_)
+        | Event::RunCompacting { .. }
         | Event::CheckpointCaptured(_)
         | Event::GitProgress(_)
         | Event::PrUpdated(_)

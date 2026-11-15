@@ -11,8 +11,8 @@ use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::rewind::native::record_native_turn;
 use crate::run::context::{
-    record_commands_changed, record_compacted, record_context, record_mcp_server,
-    record_mcp_snapshot,
+    record_commands_changed, record_compacted, record_compacting, record_context,
+    record_mcp_server, record_mcp_snapshot,
 };
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
@@ -140,6 +140,10 @@ impl Pump<'_> {
             }
             AdapterEvent::McpSnapshot(servers) => {
                 self.write(move |tx| record_mcp_snapshot(tx, &scope, servers))
+                    .await?;
+            }
+            AdapterEvent::Compacting(trigger) => {
+                self.write(move |tx| record_compacting(tx, &scope, trigger))
                     .await?;
             }
             AdapterEvent::Compacted(compaction) => {

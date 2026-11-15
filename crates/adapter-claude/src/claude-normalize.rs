@@ -47,6 +47,7 @@ pub struct Normalizer {
     assistant_error: Option<String>,
     rejected_reset: Option<String>,
     spawned: bool,
+    manual_compact: bool,
     context: ContextTrack,
     subagent_tasks: SubagentTasks,
     task_lists: TaskListFill,
@@ -62,10 +63,17 @@ impl Normalizer {
             assistant_error: None,
             rejected_reset: None,
             spawned: false,
+            manual_compact: false,
             context: ContextTrack::default(),
             subagent_tasks: SubagentTasks::default(),
             task_lists: TaskListFill::default(),
         }
+    }
+
+    pub fn manual_compact(mut self, manual: bool) -> Self {
+        self.manual_compact = manual;
+
+        self
     }
 
     pub fn with_task_store(mut self, store: TaskStore) -> Self {

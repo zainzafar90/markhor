@@ -1,3 +1,4 @@
+use markhor_contract::context_window::CompactTrigger;
 use serde_json::Value;
 
 use crate::failure::Failure;
@@ -33,6 +34,7 @@ pub enum BusEvent {
     },
     /* the session's running total */
     SessionTotal(Tokens),
+    CompactionStarted(CompactTrigger),
     Compacted,
     CompactionFailed(Failure),
     Retry {

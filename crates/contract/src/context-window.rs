@@ -9,6 +9,23 @@ pub fn is_compact_command(text: &str) -> bool {
     text.trim() == COMPACT_COMMAND
 }
 
+/* who started it; auto is the agent's own */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CompactTrigger {
+    Manual,
+    Auto,
+}
+
+impl CompactTrigger {
+    pub fn of_command(manual: bool) -> Self {
+        match manual {
+            true => Self::Manual,
+            false => Self::Auto,
+        }
+    }
+}
+
 /* window null: the agent did not say */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContextFill {

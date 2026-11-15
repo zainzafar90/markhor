@@ -1,4 +1,4 @@
-use markhor_contract::context_window::{Compacted, Compaction, ContextFill};
+use markhor_contract::context_window::{CompactTrigger, Compacted, Compaction, ContextFill};
 use markhor_contract::event::Event;
 use markhor_contract::ids::BlockId;
 use markhor_contract::mcp_server_state::McpServerState;
@@ -30,6 +30,14 @@ pub fn record_mcp_server(
     server: McpServerState,
 ) -> Result<(), OpError> {
     scope.journal(conn, &now(conn)?, Event::RunMcpServer(server))
+}
+
+pub fn record_compacting(
+    conn: &Connection,
+    scope: &RunScope,
+    trigger: CompactTrigger,
+) -> Result<(), OpError> {
+    scope.journal(conn, &now(conn)?, Event::RunCompacting { trigger })
 }
 
 pub fn record_commands_changed(conn: &Connection, scope: &RunScope) -> Result<(), OpError> {

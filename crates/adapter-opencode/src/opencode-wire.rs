@@ -1,3 +1,4 @@
+use markhor_contract::context_window::CompactTrigger;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -45,6 +46,9 @@ struct Data {
     title: String,
     #[serde(default)]
     attempt: u64,
+    /* compaction: manual or auto */
+    #[serde(default)]
+    reason: String,
     #[serde(default)]
     fields: Value,
     /* form.created nests its id and session */
@@ -103,6 +107,9 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             },
             None => BusEvent::Ignored,
         },
+        "session.compaction.started" => {
+            BusEvent::CompactionStarted(CompactTrigger::of_command(data.reason == "manual"))
+        }
         "session.compaction.ended" => BusEvent::Compacted,
         "session.compaction.failed" => BusEvent::CompactionFailed(Failure::of(&data.error)),
         "session.retry.scheduled" => BusEvent::Retry {

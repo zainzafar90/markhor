@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
 use markhor_contract::run_end::RunNotice;
@@ -23,6 +24,12 @@ impl Normalizer {
     pub(super) fn system(&mut self, system: SystemFrame) -> Normalized {
         if system.subtype == "compact_boundary" {
             return Normalized::events(self.context.compacted(&system));
+        }
+
+        if system.is_compacting() {
+            let trigger = CompactTrigger::of_command(self.manual_compact);
+
+            return Normalized::events(vec![AdapterEvent::Compacting(trigger)]);
         }
 
         if system.is_api_retry() {

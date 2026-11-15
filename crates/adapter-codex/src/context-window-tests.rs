@@ -1,5 +1,5 @@
 use markhor_contract::adapter::AdapterEvent;
-use markhor_contract::context_window::{Compaction, ContextFill};
+use markhor_contract::context_window::{CompactTrigger, Compaction, ContextFill};
 use serde_json::{Value, json};
 
 use crate::normalize::Normalizer;
@@ -66,6 +66,21 @@ fn a_missing_or_zero_window_stays_unknown() {
     );
 
     assert_eq!(context(&done(&mut normalizer)).unwrap().window_tokens, None);
+}
+
+#[test]
+fn a_compaction_item_starting_is_automatic_unless_the_turn_is_compact() {
+    let mut automatic = Normalizer::default();
+    let mut manual = Normalizer::new(true);
+
+    assert_eq!(
+        feed(&mut automatic, "item/started", compaction_item()),
+        vec![AdapterEvent::Compacting(CompactTrigger::Auto)]
+    );
+    assert_eq!(
+        feed(&mut manual, "item/started", compaction_item()),
+        vec![AdapterEvent::Compacting(CompactTrigger::Manual)]
+    );
 }
 
 #[test]

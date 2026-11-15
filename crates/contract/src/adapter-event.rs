@@ -1,6 +1,6 @@
 use crate::adapter::TurnEndStatus;
 use crate::agent_commands::AgentCommand;
-use crate::context_window::{Compaction, ContextFill};
+use crate::context_window::{CompactTrigger, Compaction, ContextFill};
 use crate::ids::{CommandId, NativeSessionId};
 use crate::mcp_server_state::McpServerState;
 use crate::question::AgentQuestion;
@@ -56,6 +56,8 @@ pub enum AdapterEvent {
     Usage(Usage),
     /* fill after the turn's last model call */
     Context(ContextFill),
+    /* live only; Compacted or the end clears it */
+    Compacting(CompactTrigger),
     Compacted(Compaction),
     /* one server's state, newest wins */
     McpServer(McpServerState),
