@@ -51,6 +51,7 @@ fun SettingsSheet(model: MarkhorModel, onClose: () -> Unit, onAddServer: () -> U
 @Composable
 private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: () -> Unit, onLicences: () -> Unit, onServer: (String) -> Unit) {
     val appearance by model.settings.appearance.collectAsState()
+    val shelf by model.settings.shelf.collectAsState()
     val context = LocalContext.current
     val version = remember { appVersion(context) }
 
@@ -80,6 +81,13 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: 
                 model.settings.update(appearance.copy(roundness = it))
             }
             ToggleRow("Haptics", appearance.haptics) { model.settings.update(appearance.copy(haptics = it)) }
+        }
+
+        SettingsGroup("Shelf") {
+            MenuRow("Shelve chats after", ShelveAfter.entries, shelf.after, { it.label }) {
+                model.setShelf(shelf.copy(after = it))
+            }
+            ToggleRow("Keep chats with open PRs on the Deck", shelf.keepOpenPrs) { model.setShelf(shelf.copy(keepOpenPrs = it)) }
         }
 
         ServersGroup(model, onServer, onAddServer)

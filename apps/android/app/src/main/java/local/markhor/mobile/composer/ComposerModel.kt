@@ -107,6 +107,18 @@ class ComposerModel(
         }
     }
 
+    /* waved away until the next model activity */
+    fun dismissCacheNotice() {
+        chat.cacheDismissedFor = chat.header?.lastModelAt
+    }
+
+    /* queued like a message, as typing /compact would */
+    fun compactFirst() {
+        dismissCacheNotice()
+        error = null
+        appScope.launch { actions.send("/compact", emptyList(), SendMode.QUEUE, null).onFailure { error = failureMessage(it) } }
+    }
+
     fun closingReply(blockId: String, index: Int) {
         error = null
         appScope.launch { actions.sendClosingReply(blockId, index).onFailure { error = failureMessage(it) } }

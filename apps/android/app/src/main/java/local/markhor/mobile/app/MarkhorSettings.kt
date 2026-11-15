@@ -20,6 +20,22 @@ class MarkhorSettings(context: Context) {
     private val state = MutableStateFlow(read())
 
     val appearance: StateFlow<Appearance> = state.asStateFlow()
+    private val shelfState = MutableStateFlow(readShelf())
+
+    val shelf: StateFlow<ShelfPrefs> = shelfState.asStateFlow()
+
+    fun updateShelf(next: ShelfPrefs) {
+        shelfState.value = next
+        prefs.edit {
+            putString("shelveAfter", next.after.name)
+            putBoolean("keepOpenPrs", next.keepOpenPrs)
+        }
+    }
+
+    private fun readShelf() = ShelfPrefs(
+        after = choice(prefs.getString("shelveAfter", null), ShelveAfter.ThreeDays),
+        keepOpenPrs = prefs.getBoolean("keepOpenPrs", true),
+    )
 
     fun update(next: Appearance) {
         state.value = next

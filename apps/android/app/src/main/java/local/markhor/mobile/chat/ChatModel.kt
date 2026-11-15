@@ -38,6 +38,9 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
 
     val reasoningOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
     val artifacts = ChatArtifactsState()
+
+    /* the last model activity this notice was waved away for */
+    var cacheDismissedFor by mutableStateOf<String?>(null)
     val toolGroupOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
     val keys: List<String> get() = rows.keys
