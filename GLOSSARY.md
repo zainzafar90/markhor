@@ -210,12 +210,12 @@ _Avoid_: migrate, sync, handoff
 ### Home screen
 
 **Deck**:
-The home view of live chats as cards, capped at six by default, with quiet and snoozed chats off it.
+The home view of live chats as cards, capped at six on the web, with shelved chats off it.
 Code: `deck` (web only).
 
 **Shelf**:
-The deck section holding snoozed chats until they return. A chat comes back at its due time or on new output.
-Code: `snooze`, `Snooze`, `returnAt`.
+Where chats wait off the deck: snoozed ones until they return, idle ones past the "Shelve chats after" setting, and on the web ones moved only because the deck was full ("Deck full"). A chat that is running, needs you, is unread, pinned, marked keep on deck, or has an open PR (setting) never shelves. The sidebar "Settled" fold is the same rule.
+Code: `snooze`, `Snooze`, `returnAt`, `ShelfRule`, `shelve-rule.ts`.
 _Avoid_: backlog, archive (a separate state)
 
 ### Updates
