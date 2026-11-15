@@ -5,7 +5,7 @@ struct ChatProjectToolsActions {
     let set: (Bool) async -> String?
 }
 
-/* the switch stays dimmed until loaded, so the sheet never shifts */
+/* dimmed until loaded: no shift */
 struct ChatSettingsProjectTools: View {
     let actions: ChatProjectToolsActions
     @State private var on: Bool?
