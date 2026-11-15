@@ -101,3 +101,14 @@ pending, and the chat summary an optional `wakeup_at` (epoch ms). Web: the runni
 · Wakes in 12 min" (or only "Wakes in 12 min"), and the list shows the time under the entry. A wake-up alone does not
 mark the chat as working. Fixtures: `conversation-list-wakeup.json`, `background-tasks-update-wakeup.json`.
 Phone: not changed; it lists the entry as a plain running task without the time (debt).
+
+## Live capture, 15 November 2026
+
+One real Claude Code turn on a throwaway server confirmed the signal this note relied on.
+- The agent called `ScheduleWakeup` with `{"delaySeconds": 90, "reason": …, "prompt": …, "noop": false}`.
+- The result frame's top-level tool result was `{"scheduledFor": 1794703740000, "clampedDelaySeconds": 90,
+  "wasClamped": false}`: `scheduledFor` is epoch milliseconds, rounded up to the next minute (119 s out for a 90 s ask).
+- Markhor's chat summary showed `wakeup_at` with the same value and one "Scheduled wake-up" task while pending.
+- The wake-up fired at the scheduled minute, the agent's reply reached the chat, and the pending entry cleared
+  within about 8 seconds.
+Not covered: a wake-up longer than the 30 minute idle limit (the reason for the pin), and the tool's maximum delay.

@@ -190,3 +190,14 @@ list; style hosts add only `fonts.googleapis.com`, font hosts only `fonts.gstati
 - **Anyone holding the link** can load the page for up to 10 minutes (renewals up to 12 hours) without signing in.
   The link is a credential: clients keep it out of logs, history and shared URLs.
 - **A title is agent text.** Clients render it as text, never as HTML.
+
+## Live check, 15 November 2026
+
+A real Claude Code turn wrote `pulse.html` and called `show_file`; the chat showed the page card. In Chromium
+(Playwright) the still preview rendered, Play opened the panel, and inside the playing frame: `self.origin` was
+`null`, reading `parent.location` and `localStorage` threw `SecurityError`, `document.referrer` was empty, a
+`fetch` to `/v1/conversations` was blocked, and the page's button and slider worked
+(`docs/evidence/2026-11-15-pages-live/web-real-agent-page-playing.png`). A resumed turn after a server restart
+called `show_file` at once, with the run starting in about 0.5 s. Not covered: WebKit (the desktop shell and
+Safari) and the iPhone app against a real server. The Claude desktop app's built-in browser pane blocks these
+frames itself (`ERR_BLOCKED_BY_CLIENT`) and shows a blank page; that is the pane, not Markhor.
