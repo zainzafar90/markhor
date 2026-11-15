@@ -11,10 +11,13 @@ fn script(dir: &tempfile::TempDir, body: &str) -> std::path::PathBuf {
     path
 }
 
+/* load must not turn a result into Timeout */
+const PATIENT: Duration = Duration::from_secs(120);
+
 fn run(body: &str) -> Result<String, PlistError> {
     let dir = tempfile::TempDir::new().unwrap();
 
-    plist_json(&script(&dir, body), Path::new("/x.plist"))
+    plist_json(&script(&dir, body), Path::new("/x.plist"), PATIENT)
 }
 
 #[test]
@@ -39,7 +42,11 @@ fn a_failing_tool_is_an_exit_error() {
 
 #[test]
 fn a_missing_tool_is_a_spawn_error() {
-    let error = plist_json(Path::new("/nonexistent/plutil"), Path::new("/x.plist"));
+    let error = plist_json(
+        Path::new("/nonexistent/plutil"),
+        Path::new("/x.plist"),
+        PATIENT,
+    );
 
     assert_eq!(error, Err(PlistError::Spawn(std::io::ErrorKind::NotFound)));
 }

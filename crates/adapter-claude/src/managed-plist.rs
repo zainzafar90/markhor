@@ -28,7 +28,7 @@ pub fn plist_text(path: &Path) -> Option<String> {
         return None;
     }
 
-    match plist_json(Path::new(PLUTIL), path) {
+    match plist_json(Path::new(PLUTIL), path, TIMEOUT) {
         Ok(json) => Some(json),
         Err(error) => {
             tracing::warn!(path = %path.display(), kind = ?error, "claude managed plist unreadable");
@@ -38,7 +38,7 @@ pub fn plist_text(path: &Path) -> Option<String> {
     }
 }
 
-fn plist_json(program: &Path, plist: &Path) -> Result<String, PlistError> {
+fn plist_json(program: &Path, plist: &Path, limit: Duration) -> Result<String, PlistError> {
     let mut child = Command::new(program)
         .args(["-convert", "json", "-o", "-"])
         .arg(plist)
@@ -59,7 +59,7 @@ fn plist_json(program: &Path, plist: &Path) -> Result<String, PlistError> {
             .read_to_end(&mut bytes)
             .map(|_| bytes)
     });
-    let status = wait_within(&mut child, TIMEOUT)?;
+    let status = wait_within(&mut child, limit)?;
     let bytes = reader
         .join()
         .map_err(|_| PlistError::Spawn(std::io::ErrorKind::Other))?
