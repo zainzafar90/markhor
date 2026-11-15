@@ -2,7 +2,7 @@ use markhor_contract::context_window::CompactTrigger;
 use markhor_contract::event::Event;
 use markhor_contract::run_end::NoticeKind;
 
-use crate::chat::chat_project_bits::tokens;
+use crate::chat::chat_cache_notice::format_tokens;
 use crate::chat::chat_wait::WaitState;
 
 /* boundary, end or failure clears it */
@@ -40,8 +40,14 @@ pub fn compaction_label(
     };
 
     match (before, after) {
+        (Some(from), Some(to)) => format!(
+            "{title} \u{b7} {} \u{2192} {}",
+            format_tokens(from),
+            format_tokens(to)
+        ),
+        (Some(from), None) => format!("{title} \u{b7} was {}", format_tokens(from)),
+        (None, Some(to)) => format!("{title} \u{b7} now {}", format_tokens(to)),
         (None, None) => title.to_owned(),
-        _ => format!("{title}: {} to {} tokens", tokens(before), tokens(after)),
     }
 }
 

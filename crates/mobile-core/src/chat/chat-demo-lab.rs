@@ -20,7 +20,7 @@ fn lab_turn(n: usize, rows: &mut Rows) {
         rows.push((
             "cmp".to_owned(),
             RowBody::Compaction {
-                label: "Context compacted: 180k to 24k tokens".to_owned(),
+                label: "Context compacted \u{b7} 180K \u{2192} 24K".to_owned(),
             },
         ));
     }

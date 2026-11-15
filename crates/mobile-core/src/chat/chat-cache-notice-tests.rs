@@ -14,7 +14,8 @@ fn notice(
     idle: i64,
     dismissed: Option<&str>,
 ) -> Option<String> {
-    idle_notice(agent, last, tokens, last_ms() + idle, dismissed).map(read_again_text)
+    idle_notice(agent, last, tokens, last_ms() + idle, dismissed)
+        .map(|found| read_again_text(found, None))
 }
 
 fn claude(tokens: Option<u64>, idle: i64) -> Option<String> {
