@@ -22,7 +22,7 @@ fun RichBlockView(block: RichBlock) {
     val colors = Design.colors
 
     when (block) {
-        is RichBlock.Paragraph -> RichText(block.spans, TextKind.Body, colors.text)
+        is RichBlock.Paragraph -> RichText(block.spans, TextKind.ChatBody, colors.text)
         is RichBlock.Heading -> RichText(block.spans, headingKind(block.level), colors.text)
         is RichBlock.Bullets -> RichList(block)
         is RichBlock.Code -> RichCode(block)

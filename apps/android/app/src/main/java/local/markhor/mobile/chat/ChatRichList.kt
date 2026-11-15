@@ -41,8 +41,8 @@ private fun Marker(list: RichBlock.Bullets, index: Int, item: ListItem) {
 
     when {
         checked != null -> TaskBox(checked)
-        list.ordered -> ZText("${(list.start ?: 1uL).toLong() + index}.", TextKind.Body, colors.muted, Modifier.widthIn(min = 20.dp))
-        else -> ZText("•", TextKind.Body, colors.muted, Modifier.widthIn(min = 20.dp))
+        list.ordered -> ZText("${(list.start ?: 1uL).toLong() + index}.", TextKind.ChatBody, colors.muted, Modifier.widthIn(min = 20.dp))
+        else -> ZText("•", TextKind.ChatBody, colors.muted, Modifier.widthIn(min = 20.dp))
     }
 }
 
