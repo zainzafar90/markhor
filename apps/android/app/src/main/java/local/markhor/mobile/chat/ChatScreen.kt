@@ -106,7 +106,8 @@ private fun ChatContent(
             ?: ComposerModel(chat, actions, appScope, context.applicationContext)
     }
     val listState = rememberLazyListState()
-    val wait = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
+    val current = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
+    val wait = fixtureWait(fixture) ?: current
     val statusShown = showsStatusLine(wait, chat.header)
     val mode = LocalToolDisplay.current
     val tail = remember { TailState() }
@@ -136,7 +137,7 @@ private fun ChatContent(
 
     ChatRecentsCover()
     ChatFrameProbe(probe)
-    ChatFixture(fixture, chat, composer, listState)
+    ChatFixture(fixture, chat, composer, listState) { sheet = it }
 
     val speech = remember { SpeechReader(context) }
 
