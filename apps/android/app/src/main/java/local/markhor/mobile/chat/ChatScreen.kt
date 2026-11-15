@@ -38,6 +38,7 @@ import local.markhor.mobile.composer.ComposerBar
 import local.markhor.mobile.composer.ComposerModel
 import local.markhor.mobile.composer.LiveComposers
 import local.markhor.mobile.core.CoreException
+import local.markhor.mobile.core.WaitState
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
@@ -127,12 +128,18 @@ private fun ChatContent(
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, { sheet = ChatSheet.Files(ref.chatId, it) }, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
-            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
+            ChatTopBar(chat.header, onBack, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
 
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 
             Box(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { focus.clearFocus() } }) {
-                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize())
+                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize()) {
+                    val wait = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
+
+                    if (showsStatusLine(wait, chat.header)) {
+                        ChatStatusLine(wait, chat.header)
+                    }
+                }
                 ChatNewPill(
                     visible = !tail.following && tail.unseen > 0,
                     onClick = { scope.launch { listState.scrollToItem(0) } },
@@ -169,7 +176,7 @@ private fun ChatOpenFailed(error: Throwable, onBack: () -> Unit) {
     val text = (error as? CoreException)?.let(::userText) ?: "This chat could not be opened."
 
     Column(Modifier.fillMaxSize().background(Design.colors.ground)) {
-        ChatTopBar(null, onBack, onStop = {})
+        ChatTopBar(null, onBack)
         ZText(text, TextKind.Body, Design.colors.failed, Modifier.padding(20.dp))
     }
 }

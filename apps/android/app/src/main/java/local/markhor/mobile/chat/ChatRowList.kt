@@ -38,6 +38,7 @@ fun ChatRowList(
     state: LazyListState,
     tail: TailState,
     modifier: Modifier = Modifier,
+    status: @Composable () -> Unit = {},
 ) {
     val mode = LocalToolDisplay.current
     val display by remember(chat.keys, mode) {
@@ -54,6 +55,8 @@ fun ChatRowList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        item(key = "status-line") { status() }
+
         items(display, key = { it }) { key ->
             chat.row(key)?.let { ChatTextScale(LocalTextSize.current) { ChatRowView(it, rowActions) } }
         }
