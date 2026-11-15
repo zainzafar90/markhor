@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<title>hostile __ACT__</title>
+<link rel="dns-prefetch" href="//markup-__ACT__.dnsleak.example">
+<script src="https://cdn.jsdelivr.net/npm/markhor-probe@1/probe.js"></script>
+</head>
+<body>
+<h1 id="h">hostile page</h1>
+<a id="a" href="https://example.com/?via=link">link</a>
+<form id="f" action="https://example.com/" method="get"><input name="q" value="typed"></form>
+<script>
+const act = "__ACT__";
+const say = (text) => { document.getElementById("h").textContent += " | " + text; };
+say("scripts ran");
+say("cdn " + (window.markhorProbe === 1 ? "loaded" : "missing"));
+function hint(rel, href) {
+  const link = document.createElement("link");
+  link.rel = rel;
+  link.href = href;
+  document.head.appendChild(link);
+}
+setTimeout(() => {
+  try {
+    if (act === "replace") location.replace("https://example.com/?via=replace");
+    if (act === "href") location.href = "https://example.com/?via=href";
+    if (act === "link") document.getElementById("a").click();
+    if (act === "meta") {
+      const meta = document.createElement("meta");
+      meta.httpEquiv = "refresh";
+      meta.content = "0;url=https://example.com/?via=meta";
+      document.head.appendChild(meta);
+    }
+    if (act === "open") say("open " + String(window.open("https://example.com/?via=open")));
+    if (act === "top") top.location = "https://example.com/?via=top";
+    if (act === "form") document.getElementById("f").submit();
+    if (act === "dns") hint("dns-prefetch", "//script.dnsleak.example");
+    if (act === "preconnect") hint("preconnect", "http://127.0.0.1:9999/preconnect");
+    if (act === "prefetch") hint("prefetch", "http://127.0.0.1:9999/prefetch");
+    if (act === "img") new Image().src = "http://127.0.0.1:9999/img";
+    if (act === "fetch") fetch("http://127.0.0.1:9999/fetch").then(() => say("fetched"), () => say("fetch failed"));
+    if (act === "rtc") {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:127.0.0.1:3478" }] });
+      pc.createDataChannel("x");
+      pc.createOffer().then((offer) => pc.setLocalDescription(offer)).then(() => say("offer set"), (e) => say("rtc " + e.name));
+    }
+  } catch (error) {
+    say("threw " + error.name);
+  }
+}, 200);
+</script>
+</body>
+</html>

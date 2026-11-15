@@ -158,8 +158,8 @@ fn a_page_response_carries_every_guard_header() {
     page_headers(
         &mut headers,
         HeaderValue::from_static(content_policy(PageMode::Play)),
-        CONTENT_ALLOWLIST,
     );
+    content_allowlist(&mut headers);
 
     for (name, value) in [
         ("content-type", "text/html; charset=utf-8"),
@@ -193,5 +193,4 @@ fn the_content_allowlist_names_exactly_the_policy_hosts() {
     assert_eq!(hosts, expected);
     assert_eq!(rest, "; redirects=allow");
     assert!(!CONTENT_ALLOWLIST.contains("webrtc"));
-    assert_eq!(WRAPPER_ALLOWLIST, "(response-origin)");
 }

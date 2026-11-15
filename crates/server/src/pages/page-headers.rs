@@ -24,9 +24,6 @@ pub const CONTENT_ALLOWLIST: &str = "(\"https://cdnjs.cloudflare.com/*\" \
 \"https://code.jquery.com/*\" \"https://fonts.googleapis.com/*\" \"https://fonts.gstatic.com/*\"); \
 redirects=allow";
 
-/* the wrapper loads only its own frame */
-pub const WRAPPER_ALLOWLIST: &str = "(response-origin)";
-
 pub const PERMISSIONS_POLICY: &str = "accelerometer=(), autoplay=(), \
 bluetooth=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), \
 encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), \
@@ -84,15 +81,10 @@ pub fn guard_headers(headers: &mut HeaderMap) {
     );
 }
 
-pub fn page_headers(headers: &mut HeaderMap, policy: HeaderValue, allowlist: &'static str) {
+pub fn page_headers(headers: &mut HeaderMap, policy: HeaderValue) {
     guard_headers(headers);
     headers.insert(header::CONTENT_SECURITY_POLICY, policy);
     insert(headers, header::CONTENT_TYPE, "text/html; charset=utf-8");
-    insert(
-        headers,
-        HeaderName::from_static("connection-allowlist"),
-        allowlist,
-    );
     insert(
         headers,
         HeaderName::from_static("cross-origin-opener-policy"),
@@ -107,6 +99,15 @@ pub fn page_headers(headers: &mut HeaderMap, policy: HeaderValue, allowlist: &'s
         headers,
         HeaderName::from_static("permissions-policy"),
         PERMISSIONS_POLICY,
+    );
+}
+
+/* on the wrapper it crashed Chromium's renderer */
+pub fn content_allowlist(headers: &mut HeaderMap) {
+    insert(
+        headers,
+        HeaderName::from_static("connection-allowlist"),
+        CONTENT_ALLOWLIST,
     );
 }
 

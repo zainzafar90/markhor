@@ -16,9 +16,7 @@ use crate::http::page_routes::{read_in, still_its_folder};
 use crate::http::page_serve_refusal::{
     PageQuery, Refusal, admitted, framed_only, mode_of, refused,
 };
-use crate::pages::headers::{
-    CONTENT_ALLOWLIST, PageMode, WRAPPER_ALLOWLIST, content_policy, page_headers,
-};
+use crate::pages::headers::{PageMode, content_allowlist, content_policy, page_headers};
 use crate::pages::links::PageTarget;
 use crate::pages::wrapper::{wrapper_html, wrapper_policy};
 use crate::server_app::App;
@@ -73,7 +71,7 @@ fn wrapper(serve: &PageServe, id: IdPart, query: QueryPart) -> Result<Response, 
     };
     let mut response = Body::from(wrapper_html(&id, mode)).into_response();
 
-    page_headers(response.headers_mut(), policy, WRAPPER_ALLOWLIST);
+    page_headers(response.headers_mut(), policy);
 
     Ok(response)
 }
@@ -102,8 +100,8 @@ async fn content(
     page_headers(
         response.headers_mut(),
         HeaderValue::from_static(content_policy(mode)),
-        CONTENT_ALLOWLIST,
     );
+    content_allowlist(response.headers_mut());
 
     Ok(response)
 }
