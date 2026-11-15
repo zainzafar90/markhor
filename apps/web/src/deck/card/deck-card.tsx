@@ -126,6 +126,7 @@ function CardBody(props: DeckCardProps): ReactElement {
         conversationId={row.id}
         envKey={row.envKey}
         branch={branch?.branch ?? null}
+        kept={row.keep === true}
         onShelve={props.onShelve}
         onOpen={props.onMenuOpen}
       />

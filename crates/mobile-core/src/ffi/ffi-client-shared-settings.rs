@@ -61,7 +61,6 @@ impl MarkhorClient {
         .await
     }
 
-    /* returns the ids this server knows, safe to forget locally */
     pub async fn migrate_kept_chats(
         &self,
         conversation_ids: Vec<String>,

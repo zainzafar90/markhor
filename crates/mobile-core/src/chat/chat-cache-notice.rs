@@ -44,7 +44,6 @@ fn format_tokens(count: u64) -> String {
     }
 }
 
-/* what the notice is about; the words come after */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct IdleNotice {
     pub idle_ms: i64,

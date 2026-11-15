@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseKept } from "./shelve-keep-store.ts";
+import { parseKept } from "./shelve-local-kept.ts";
 import { keepOpenPrsSetting, shelveAfterMs, shelveAfterSetting } from "./shelve-settings.ts";
 
 test("shelve days default to three, accept never and reject junk", () => {

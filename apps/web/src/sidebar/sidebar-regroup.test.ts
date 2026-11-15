@@ -35,7 +35,7 @@ function items(grouping: "status" | "flat") {
   return regroupedItems(groups, OPEN, grouping, NOW, compare, THREE_DAYS);
 }
 
-const THREE_DAYS: ShelveRule = { afterMs: SETTLED_AFTER_MS, keepOpenPrs: true, kept: new Set() };
+const THREE_DAYS: ShelveRule = { afterMs: SETTLED_AFTER_MS, keepOpenPrs: true };
 
 const shape = (list: ReturnType<typeof items>): string[] =>
   list.map((item) =>

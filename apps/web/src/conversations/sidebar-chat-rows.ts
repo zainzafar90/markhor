@@ -40,6 +40,8 @@ export type ChatRow = SidebarRow & {
   /* acp chats only */
   acpAgent?: string;
   pinned: boolean;
+  /* kept on the Deck on every device */
+  keep?: boolean;
   snoozed: boolean;
   returnAt?: string | null;
   outputSeq?: number;
@@ -102,6 +104,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       harness: item.harness,
       ...(item.acp_agent === undefined ? {} : { acpAgent: item.acp_agent }),
       pinned: item.marks.pinned,
+      ...(item.marks.keep_on_deck === true ? { keep: true } : {}),
       ...(item.open_pr === true ? { openPr: true } : {}),
       snoozed: isSnoozed(item.marks, item.output_seq, now),
       returnAt: item.marks.snooze?.until ?? null,

@@ -6,9 +6,9 @@ export const WEB_SIDEBAR_ROWS = [
     "Shelve chats after",
     "shelf shelved settle days quiet idle never sidebar",
     async () => {
-      const { shelveAfterSetting } = await import("../../../sidebar/shelve/shelve-settings.ts");
+      const { changeShelf } = await import("../../../sidebar/shelve/shelf-write.ts");
 
-      return shelveAfterSetting.set("3");
+      return (await changeShelf({ after: "3" })) === null;
     },
   ),
   settingRow(
@@ -16,9 +16,9 @@ export const WEB_SIDEBAR_ROWS = [
     "Keep chats with open PRs on the Deck",
     "shelve shelf pull request draft deck keep",
     async () => {
-      const { keepOpenPrsSetting } = await import("../../../sidebar/shelve/shelve-settings.ts");
+      const { changeShelf } = await import("../../../sidebar/shelve/shelf-write.ts");
 
-      return keepOpenPrsSetting.set("on");
+      return (await changeShelf({ keepOpenPrs: true })) === null;
     },
   ),
   settingRow("general", "Confirm before unpinning", "ask unpin chats bulk skip", async () => {

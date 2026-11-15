@@ -9,6 +9,8 @@ export type ConversationMarks = {
   pinned: boolean;
   snooze: Snooze | null;
   auto_resume?: boolean;
+  /* never shelved, on every device; absent: off */
+  keep_on_deck?: boolean;
   /* custom place in its project; absent: default order */
   order?: number;
 };
@@ -19,6 +21,7 @@ export type MarkChange =
   | { mark: "snooze"; until: string | null }
   | { mark: "wake" }
   | { mark: "auto_resume"; auto_resume: boolean }
+  | { mark: "keep_on_deck"; keep_on_deck: boolean }
   | { mark: "move"; target: string; place: "before" | "after" };
 
 export type MarksReply = {
@@ -47,10 +50,12 @@ export function readConversationMarks(value: unknown, path: string): Conversatio
     snooze: readSnooze(marks.raw("snooze"), `${path}.snooze`),
   };
   const autoResume = marks.nullableBool("auto_resume");
+  const keep = marks.nullableBool("keep_on_deck");
   const order = marks.nullableUint("order");
   const withResume = autoResume === null ? read : { ...read, auto_resume: autoResume };
+  const withKeep = keep === null ? withResume : { ...withResume, keep_on_deck: keep };
 
-  return order === null ? withResume : { ...withResume, order };
+  return order === null ? withKeep : { ...withKeep, order };
 }
 
 export function readMarkChange(value: unknown): MarkChange {
@@ -77,6 +82,11 @@ export function readMarkChange(value: unknown): MarkChange {
       const fields = readExact(value, "mark_change", ["mark", "auto_resume"]);
 
       return { mark, auto_resume: fields.bool("auto_resume") };
+    }
+    case "keep_on_deck": {
+      const fields = readExact(value, "mark_change", ["mark", "keep_on_deck"]);
+
+      return { mark, keep_on_deck: fields.bool("keep_on_deck") };
     }
     case "move": {
       const fields = readExact(value, "mark_change", ["mark", "target", "place"]);

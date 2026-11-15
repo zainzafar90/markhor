@@ -2,7 +2,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::EnvironmentId;
 
-/* how long a read, idle chat stays on the Deck */
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShelveAfter {
     #[serde(rename = "1")]
@@ -57,7 +56,7 @@ impl Default for ShelfSetting {
     }
 }
 
-/* configured false: nobody saved a value, the fields are defaults */
+/* false: values are defaults */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShelfReply {
     pub environment_id: EnvironmentId,

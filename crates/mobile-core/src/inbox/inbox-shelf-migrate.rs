@@ -3,7 +3,6 @@ use markhor_contract::block::ConversationSummary;
 use crate::ffi::ffi_records_shared_settings::ShelfServerSetting;
 use crate::ffi::ffi_records_shelf::ShelfRule;
 
-/* what to do with a choice saved on this device */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum ShelfMigration {
     Nothing,
@@ -13,7 +12,7 @@ pub enum ShelfMigration {
     PushLocal,
 }
 
-/* a default is not a choice, so it never overwrites the server */
+/* defaults never overwrite the server */
 #[uniffi::export]
 pub fn shelf_migration(server: ShelfServerSetting, local: ShelfRule) -> ShelfMigration {
     if server.configured {

@@ -28,7 +28,7 @@ impl From<IdleMode> for IdleCompaction {
     }
 }
 
-/* what the server holds; not configured: nobody saved yet */
+/* not configured: nobody saved yet */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ShelfServerSetting {
     pub configured: bool,

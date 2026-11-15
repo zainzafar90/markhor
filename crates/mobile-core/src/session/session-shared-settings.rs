@@ -12,7 +12,6 @@ use crate::inbox::inbox_shelf_migrate::{kept_to_mark, known_chats};
 use crate::session::session_core::Session;
 use crate::wire::wire_api_settings as settings;
 
-/* what a demo server holds, so the screens read back what they set */
 #[derive(Default)]
 pub struct DemoShared {
     pub shelf: Option<ShelfRule>,
@@ -101,7 +100,6 @@ impl Session {
         self.mark(chat, change, ticket).await
     }
 
-    /* ids this server knows are handled, marked or already marked */
     pub async fn migrate_kept(
         self: &Arc<Self>,
         local: Vec<String>,
@@ -124,12 +122,11 @@ impl Session {
         Ok(known)
     }
 
-    /* the next send of this chat goes out without idle compaction */
     pub fn skip_idle_compaction_once(&self, chat: &str) {
         self.lock().skip_idle.insert(chat.to_owned());
     }
 
-    /* once per request; a /compact send leaves it for the next */
+    /* a /compact send keeps the skip */
     pub fn take_skip_idle(&self, chat: &str, text: &str) -> bool {
         !is_compact_command(text) && self.lock().skip_idle.remove(chat)
     }

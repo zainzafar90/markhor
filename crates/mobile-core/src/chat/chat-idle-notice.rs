@@ -8,11 +8,10 @@ use crate::ffi::ffi_records_shared_settings::IdleMode;
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CacheNoticeView {
     pub text: String,
-    /* true: the server compacts before sending, so offer "Send without compacting" */
     pub compacts_first: bool,
 }
 
-/* same rule as the server's idle_compaction_tokens; none: mode not loaded yet */
+/* mirrors server rule; none: mode unloaded */
 pub fn compacts_before_sending(
     mode: Option<IdleMode>,
     agent: AgentKind,
