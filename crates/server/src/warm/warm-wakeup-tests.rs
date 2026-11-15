@@ -7,7 +7,7 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::warm::{WarmCap, WarmChatsSettings};
 
 use crate::attachment::test_kit::chat;
-use crate::background::tasks::now_ms;
+use crate::background::chat_tasks::now_ms;
 use crate::warm::policy::{IDLE_TIMEOUT, WAKEUP_PIN, WarmCandidate, idle_past, over_cap};
 use crate::warm::reaper::tests::{park_one, warm_chats};
 

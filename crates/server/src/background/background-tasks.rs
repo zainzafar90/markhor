@@ -2,57 +2,16 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use markhor_contract::background_task::{
-    BackgroundTask, BackgroundTasksUpdate, ShowBackgroundTasks, capped, wakeup_pending, wakeup_task,
+    BackgroundTask, BackgroundTasksUpdate, ShowBackgroundTasks, capped,
 };
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use tokio::sync::broadcast;
 
+use crate::background::chat_tasks::{ChatTasks, now_ms};
 use crate::sync::poison_lock::lock;
 
 const UPDATE_BACKLOG: usize = 256;
-
-pub fn now_ms() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| {
-            u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
-        })
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-struct ChatTasks {
-    harness: Option<Harness>,
-    tasks: Vec<BackgroundTask>,
-    awake: bool,
-    /* epoch ms of the agent's own wake-up */
-    wakeup_ms: Option<u64>,
-}
-
-impl ChatTasks {
-    fn is_quiet(&self) -> bool {
-        self.tasks.is_empty() && !self.awake && self.wakeup_ms.is_none()
-    }
-
-    /* shown while due and the switch is on */
-    fn shown_wakeup(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Option<u64> {
-        let visible = self.harness.is_none_or(|harness| shown.shows(harness));
-
-        self.wakeup_ms
-            .filter(|due| visible && wakeup_pending(*due, now_ms))
-    }
-
-    /* the wake-up rides last */
-    fn listed_tasks(&self, shown: ShowBackgroundTasks, now_ms: u64) -> Vec<BackgroundTask> {
-        let mut tasks = self.tasks.clone();
-
-        if self.shown_wakeup(shown, now_ms).is_some() {
-            tasks.push(wakeup_task());
-        }
-
-        tasks
-    }
-}
 
 /* memory only; cleared when an agent goes */
 pub struct BackgroundTasks {

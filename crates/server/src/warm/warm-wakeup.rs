@@ -1,7 +1,7 @@
 use markhor_contract::background_task::wakeup_pending;
 use markhor_contract::ids::ConversationId;
 
-use crate::background::tasks::now_ms;
+use crate::background::chat_tasks::now_ms;
 use crate::notes::wakeup_lost::record_wakeup_lost;
 use crate::warm::chats::WarmChats;
 
