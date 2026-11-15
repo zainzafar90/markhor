@@ -1,4 +1,4 @@
-use super::{accepted_inodes, parent_of_stat};
+use super::{accepted_inodes, live_parent_of_stat};
 
 const HEAD: &str = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n";
 
@@ -42,6 +42,8 @@ fn a_short_or_garbled_row_is_skipped() {
 
 #[test]
 fn the_parent_is_read_past_a_name_with_spaces_and_parens() {
-    assert_eq!(parent_of_stat("42 (node (x) y) S 7 42 42 0"), Some(7));
-    assert_eq!(parent_of_stat("garbage"), None);
+    assert_eq!(live_parent_of_stat("42 (node (x) y) S 7 42 42 0"), Some(7));
+    assert_eq!(live_parent_of_stat("garbage"), None);
+    assert_eq!(live_parent_of_stat("43 (perl) Z 7 43 43 0"), None);
+    assert_eq!(live_parent_of_stat("44 (perl) X 7 44 44 0"), None);
 }

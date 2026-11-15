@@ -5,7 +5,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use super::Seen;
-use crate::preview::peer_parse::{accepted_inodes, parent_of_stat};
+use crate::preview::peer_parse::{accepted_inodes, live_parent_of_stat};
 use crate::preview::scan_parse::{required_table_text, table_text};
 
 fn accepted(ours: SocketAddr, upstream: SocketAddr) -> Result<HashSet<String>, String> {
@@ -65,7 +65,7 @@ fn children(pid: u32) -> Result<Vec<u32>, String> {
 
         let parent = fs::read_to_string(Path::new("/proc").join(child.to_string()).join("stat"))
             .ok()
-            .and_then(|stat| parent_of_stat(&stat));
+            .and_then(|stat| live_parent_of_stat(&stat));
 
         if parent == Some(pid) {
             found.push(child);

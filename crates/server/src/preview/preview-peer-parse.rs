@@ -59,11 +59,16 @@ pub fn accepted_inodes(
         .collect()
 }
 
-/* ppid; the name may hold parens */
-pub fn parent_of_stat(stat: &str) -> Option<u32> {
+/* ppid; zombies hold no sockets and refuse reads */
+pub fn live_parent_of_stat(stat: &str) -> Option<u32> {
     let (_, tail) = stat.rsplit_once(") ")?;
+    let mut fields = tail.split_whitespace();
 
-    tail.split_whitespace().nth(1)?.parse().ok()
+    if matches!(fields.next()?, "Z" | "X") {
+        return None;
+    }
+
+    fields.next()?.parse().ok()
 }
 
 #[cfg(test)]
