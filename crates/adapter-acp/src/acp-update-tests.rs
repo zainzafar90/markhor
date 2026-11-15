@@ -229,5 +229,5 @@ fn a_completed_call_with_an_image_sends_the_image_before_its_result() {
     assert!(matches!(events[0], AdapterEvent::ToolCall { .. }));
     assert!(matches!(&events[1], AdapterEvent::ToolImages { images, .. } if images.len() == 1));
     assert!(matches!(events[2], AdapterEvent::ToolResult { .. }));
-    assert_eq!(state.retained_bytes, 0);
+    assert_eq!(state.retained_bytes, "t1".len());
 }
