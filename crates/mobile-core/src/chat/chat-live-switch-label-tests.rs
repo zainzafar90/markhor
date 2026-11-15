@@ -4,7 +4,7 @@ use crate::ffi::ffi_records::AgentKind;
 const SWITCHED: &str = include_str!("../../../contract/fixtures/reply-switch-agent.json");
 
 #[tokio::test(start_paused = true)]
-async fn a_switch_to_the_default_names_the_agent() {
+async fn a_switch_to_the_default_reads_default() {
     let body = SWITCHED.replace("\"model\": \"gpt-5.5\" }", "\"model\": \"default\" }");
     let rig = rig(move |_, _| ok(&body));
     let done = rig
@@ -13,5 +13,5 @@ async fn a_switch_to_the_default_names_the_agent() {
         .await
         .unwrap();
 
-    assert_eq!(done.settings.model_label, "Codex default");
+    assert_eq!(done.settings.model_label, "Default");
 }

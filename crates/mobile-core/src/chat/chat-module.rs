@@ -191,6 +191,8 @@ pub mod chat_live_tool;
 mod chat_load_retry_tests;
 #[path = "chat-mention-chips.rs"]
 pub mod chat_mention_chips;
+#[path = "chat-model-name.rs"]
+pub mod chat_model_name;
 #[path = "chat-notifier.rs"]
 pub mod chat_notifier;
 #[path = "chat-notifier-lane.rs"]

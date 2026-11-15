@@ -131,7 +131,7 @@ impl ChatCtx {
         settings.agent = agent_kind(switched.agent.harness);
         settings.acp_agent = switched.agent.acp_agent.as_ref().map(ToString::to_string);
         settings.model.clone_from(&switched.agent.model);
-        settings.model_label = shown_id(settings.agent, &switched.agent.model);
+        settings.model_label = shown_id(&switched.agent.model);
         settings.effort.clone_from(&switched.controls.effort);
         settings.permission = permission_kind(switched.controls.permission_mode);
         settings.plan = switched.controls.plan == PlanMode::On;
