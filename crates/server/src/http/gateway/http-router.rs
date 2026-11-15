@@ -17,13 +17,11 @@ use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_copy, post_attachment_remove, put_attachment_content,
 };
-use crate::http::background_routes::{get_background_tasks, post_background_tasks};
 use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
-use crate::http::idle_compaction_routes::{get_idle_compaction, post_idle_compaction};
 use crate::http::import_routes::{
     get_import, get_import_candidates, get_sessions, get_todos, post_session_import,
 };
@@ -39,17 +37,18 @@ use crate::http::read_routes::{
     get_blob, get_block, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::recovery_routes::{post_abandon, post_send_again};
-use crate::http::router_features::{feature_router, open_router, with_pages};
+use crate::http::router_features::{
+    feature_router, open_router, server_settings_router, with_pages,
+};
+
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
 use crate::http::settings_routes::post_settings;
-use crate::http::shelf_routes::{get_shelf, post_shelf};
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
-use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::web_dir::serve_web_dir;
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
@@ -176,19 +175,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/stash/{stash_id}/remove", post(post_stash_remove))
         .route("/usage/limits", get(get_usage_limits))
         .route("/usage/summary", get(get_usage_summary))
-        .route(
-            "/settings/background-tasks",
-            get(get_background_tasks).post(post_background_tasks),
-        )
-        .route(
-            "/settings/idle-compaction",
-            get(get_idle_compaction).post(post_idle_compaction),
-        )
-        .route("/settings/shelf", get(get_shelf).post(post_shelf))
-        .route(
-            "/settings/warm-chats",
-            get(get_warm_chats).post(post_warm_chats),
-        )
+        .merge(server_settings_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(
