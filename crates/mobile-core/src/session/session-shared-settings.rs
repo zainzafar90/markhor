@@ -16,6 +16,7 @@ use crate::wire::wire_api_settings as settings;
 pub struct DemoShared {
     pub shelf: Option<ShelfRule>,
     pub idle: Option<IdleMode>,
+    pub own_mcp: bool,
 }
 
 impl Session {
