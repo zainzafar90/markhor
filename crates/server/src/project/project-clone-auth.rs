@@ -6,17 +6,24 @@ use crate::op_error::OpError;
 
 pub const SIGN_IN: &str = "This server isn't signed in to GitHub. Run `gh auth login` on the server (or add an SSH key), then try again.";
 
+pub const NOT_FOUND: &str = "Repository not found. Check the name, or sign this server in to GitHub (`gh auth login`) if it is private.";
+
 /* GitHub hides private repos as not found */
+fn not_found(text: &str) -> bool {
+    text.to_lowercase().contains("repository not found")
+}
+
 fn needs_sign_in(text: &str) -> bool {
-    classify("clone", text, false) == Failure::Auth
-        || text.to_lowercase().contains("repository not found")
+    classify("clone", text, false) == Failure::Auth || not_found(text)
 }
 
 /* stderr is already redacted */
 pub fn clone_refusal(error: ToolError) -> OpError {
     match error {
         ToolError::Failed(text) if needs_sign_in(&text) => {
-            OpError::rejected(ErrorCode::CloneAuthNeeded, SIGN_IN).with_detail(text)
+            let message = if not_found(&text) { NOT_FOUND } else { SIGN_IN };
+
+            OpError::rejected(ErrorCode::CloneAuthNeeded, message).with_detail(text)
         }
         other => other.into(),
     }
@@ -44,6 +51,15 @@ mod tests {
         let refused = clone_refusal(ToolError::Failed("Authentication failed".to_owned()));
 
         assert_eq!(refused.to_string(), SIGN_IN);
+    }
+
+    #[test]
+    fn a_missing_repository_names_both_causes() {
+        let refused = clone_refusal(ToolError::Failed(
+            "git clone failed: remote: Repository not found.".to_owned(),
+        ));
+
+        assert_eq!(refused.to_string(), NOT_FOUND);
     }
 
     #[test]
