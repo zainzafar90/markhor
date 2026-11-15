@@ -18,7 +18,7 @@ export function toggledKey(held: ReadonlySet<string>, key: string): ReadonlySet<
 
 const sectionRows = (section: SectionRows): ChatRow[] => [
   ...section.active,
-  ...section.settled,
+  ...section.shelved,
   ...section.snoozed,
 ];
 

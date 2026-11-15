@@ -3,11 +3,11 @@ import { test } from "node:test";
 
 import { STATUS_WORD, type RunOutcome } from "../status/chat-status.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
-import { isSettled, SETTLED_AFTER_MS, type SidebarRow } from "./sidebar-rows.ts";
+import { isShelved, SHELVE_AFTER_MS, type SidebarRow } from "./sidebar-rows.ts";
 
 const NOW = Date.parse("2026-10-24T12:00:00Z");
-const OLD = new Date(NOW - SETTLED_AFTER_MS - 1).toISOString();
-const RECENT = new Date(NOW - SETTLED_AFTER_MS + 60_000).toISOString();
+const OLD = new Date(NOW - SHELVE_AFTER_MS - 1).toISOString();
+const RECENT = new Date(NOW - SHELVE_AFTER_MS + 60_000).toISOString();
 
 function row(partial: Partial<SidebarRow>): SidebarRow {
   return {
@@ -22,16 +22,16 @@ function row(partial: Partial<SidebarRow>): SidebarRow {
   };
 }
 
-test("a chat settles when idle, read, needing nothing and quiet for three days", () => {
-  assert.equal(isSettled(row({}), NOW), true);
-  assert.equal(isSettled(row({ lastActivityAt: RECENT }), NOW), false);
-  assert.equal(isSettled(row({ status: "queued" }), NOW), false);
-  assert.equal(isSettled(row({ status: "paused" }), NOW), false);
-  assert.equal(isSettled(row({ attention: "recovery" }), NOW), false);
-  assert.equal(isSettled(row({ known: false, status: "creating" }), NOW), false);
-  assert.equal(isSettled(row({ lastActivityAt: "not a date" }), NOW), false);
-  assert.equal(isSettled(row({ lastActivityAt: null }), NOW), false);
-  assert.equal(isSettled(row({ unread: true }), NOW), false);
+test("a chat shelves when idle, read, needing nothing and quiet for three days", () => {
+  assert.equal(isShelved(row({}), NOW), true);
+  assert.equal(isShelved(row({ lastActivityAt: RECENT }), NOW), false);
+  assert.equal(isShelved(row({ status: "queued" }), NOW), false);
+  assert.equal(isShelved(row({ status: "paused" }), NOW), false);
+  assert.equal(isShelved(row({ attention: "recovery" }), NOW), false);
+  assert.equal(isShelved(row({ known: false, status: "creating" }), NOW), false);
+  assert.equal(isShelved(row({ lastActivityAt: "not a date" }), NOW), false);
+  assert.equal(isShelved(row({ lastActivityAt: null }), NOW), false);
+  assert.equal(isShelved(row({ unread: true }), NOW), false);
 });
 
 function signal(partial: Partial<SidebarRow>): ReturnType<typeof rowSignal> {
@@ -77,6 +77,6 @@ test("a paused chat reads the same word as the desktop status ring", () => {
 });
 
 test("a longer window keeps old chats active", () => {
-  assert.equal(isSettled(row({}), NOW, SETTLED_AFTER_MS * 2), false);
-  assert.equal(isSettled(row({}), NOW, SETTLED_AFTER_MS / 2), true);
+  assert.equal(isShelved(row({}), NOW, SHELVE_AFTER_MS * 2), false);
+  assert.equal(isShelved(row({}), NOW, SHELVE_AFTER_MS / 2), true);
 });

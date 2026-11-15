@@ -8,10 +8,10 @@ import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { rowMeta, summaryRows, type EnvSnapshot } from "./sidebar-chat-rows.ts";
 import { sidebarGroups } from "./sidebar-groups.ts";
 import { itemChatIds, sidebarItems } from "./sidebar-items.ts";
-import { SETTLED_AFTER_MS } from "./sidebar-rows.ts";
+import { SHELVE_AFTER_MS } from "./sidebar-rows.ts";
 
 const NOW = Date.parse("2026-10-25T12:00:00Z");
-const OLD = new Date(NOW - SETTLED_AFTER_MS - 1).toISOString();
+const OLD = new Date(NOW - SHELVE_AFTER_MS - 1).toISOString();
 const PROJECT = "00000000-0000-7000-8000-000000000001";
 const WORKTREE = "00000000-0000-7000-8000-0000000000aa";
 const UNMARKED: ConversationMarks = { seen_seq: 0, pinned: false, snooze: null };
@@ -81,7 +81,7 @@ function worktree(pr: number | null): WorktreeStatus {
   };
 }
 
-const NO_FOLDS = { collapsed: new Set<string>(), settledOpen: new Set<string>() };
+const NO_FOLDS = { collapsed: new Set<string>(), shelvedOpen: new Set<string>() };
 
 test("pinned chats lead in their own group and leave their project", () => {
   const pinned = chat("pinned", { marks: { ...UNMARKED, pinned: true }, last_activity_at: OLD });
@@ -123,7 +123,7 @@ test("a snoozed chat in an unloaded project stays folded, not in Elsewhere", () 
   assert.deepEqual(itemChatIds(sidebarItems(groups, NO_FOLDS)), ["woken"]);
 });
 
-test("an unread chat stays out of Settled however old it is", () => {
+test("an unread chat stays out of Shelved however old it is", () => {
   const unread = chat("unread", { last_activity_at: OLD, output_seq: 3 });
   const read = chat("read", {
     last_activity_at: OLD,
@@ -137,7 +137,7 @@ test("an unread chat stays out of Settled however old it is", () => {
     ["unread"],
   );
   assert.deepEqual(
-    group?.settled.map((row) => row.id),
+    group?.shelved.map((row) => row.id),
     ["read"],
   );
 });

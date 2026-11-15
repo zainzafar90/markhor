@@ -29,7 +29,7 @@ export function ChatGroupRow(props: { item: GroupItem }): ReactElement {
         className="chat-group-fold"
         aria-expanded={item.open}
         aria-label={`${item.open ? "Fold" : "Unfold"} the ${item.count} compared chats`}
-        onClick={() => actions.setSettledOpen(foldKey, !item.open)}
+        onClick={() => actions.setShelvedOpen(foldKey, !item.open)}
       >
         <CaretIcon />
       </button>

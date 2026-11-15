@@ -10,7 +10,7 @@ import {
 import type { CreationState } from "./use-conversation-creator.ts";
 
 /* snoozed rows hide in their own fold */
-export type SectionRows = { active: ChatRow[]; settled: ChatRow[]; snoozed: ChatRow[] };
+export type SectionRows = { active: ChatRow[]; shelved: ChatRow[]; snoozed: ChatRow[] };
 
 export type ProjectGroup = SectionRows & {
   key: string;
@@ -54,7 +54,7 @@ function byProjectActivity(left: Project, right: Project): number {
   );
 }
 
-/* pinned, kept and open-PR rows never settle */
+/* pinned, kept and open-PR rows never shelve */
 export function split(
   rows: readonly ChatRow[],
   now: number,
@@ -63,11 +63,11 @@ export function split(
 ): SectionRows {
   const sorted = rows.toSorted(compare);
   const awake = sorted.filter((row) => !row.snoozed);
-  const settles = (row: ChatRow): boolean => shelvesWhenQuiet(row, now, rule);
+  const shelves = (row: ChatRow): boolean => shelvesWhenQuiet(row, now, rule);
 
   return {
-    active: awake.filter((row) => !settles(row)),
-    settled: awake.filter(settles),
+    active: awake.filter((row) => !shelves(row)),
+    shelved: awake.filter(shelves),
     snoozed: sorted.filter((row) => row.snoozed),
   };
 }
@@ -130,7 +130,7 @@ export function sidebarGroups(
     hiddenProjects: hidden.length,
     hiddenRows: hidden.flatMap(({ group }) => [
       ...group.active,
-      ...group.settled,
+      ...group.shelved,
       ...group.snoozed,
     ]),
     moreProjects: envs.some((env) => env.moreProjects),

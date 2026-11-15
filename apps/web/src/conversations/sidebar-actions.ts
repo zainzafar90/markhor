@@ -20,7 +20,7 @@ export type SidebarActions = {
   archive(row: ChatRow): void;
   mark(row: ChatRow, change: MarkChange): void;
   setCollapsed(key: string, collapsed: boolean): void;
-  setSettledOpen(section: string, open: boolean): void;
+  setShelvedOpen(section: string, open: boolean): void;
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
   /* deck lacks headings, so its menu names project */

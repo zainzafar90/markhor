@@ -9,7 +9,7 @@ export { foldKey, sectionRows } from "./sections/sidebar-row-items.ts";
 
 export type SidebarFolds = {
   collapsed: ReadonlySet<string>;
-  settledOpen: ReadonlySet<string>;
+  shelvedOpen: ReadonlySet<string>;
 };
 
 const CHATS_SECTION = "chats";
@@ -27,7 +27,7 @@ export type HeadingSection =
 
 export type AgentChild = { parentTitle: string | null; under: boolean };
 
-export type FoldKind = "settled" | "snoozed";
+export type FoldKind = "shelved" | "snoozed";
 
 /* one entry per line the sidebar draws */
 export type SidebarItem =
@@ -126,7 +126,7 @@ export function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarIt
 }
 
 function sectionCount(parts: SectionRows): number {
-  return parts.active.length + parts.settled.length + parts.snoozed.length;
+  return parts.active.length + parts.shelved.length + parts.snoozed.length;
 }
 
 export function sidebarItems(

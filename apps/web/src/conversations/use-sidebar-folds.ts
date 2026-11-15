@@ -4,6 +4,7 @@ import type { SidebarFolds } from "./sidebar-items.ts";
 
 const STORAGE_KEY = "markhor.sidebar.folds.v1";
 
+/* stored key name kept for saved folds */
 type StoredFolds = { collapsed: string[]; settledOpen: string[] };
 
 function isStringList(value: unknown): value is string[] {
@@ -21,23 +22,23 @@ function readFolds(): SidebarFolds {
       "collapsed" in parsed &&
       "settledOpen" in parsed
     ) {
-      const { collapsed, settledOpen } = parsed;
+      const { collapsed, settledOpen: shelvedOpen } = parsed;
 
-      if (isStringList(collapsed) && isStringList(settledOpen)) {
-        return { collapsed: new Set(collapsed), settledOpen: new Set(settledOpen) };
+      if (isStringList(collapsed) && isStringList(shelvedOpen)) {
+        return { collapsed: new Set(collapsed), shelvedOpen: new Set(shelvedOpen) };
       }
     }
   } catch (error) {
     console.warn("markhor: sidebar folds unreadable", error);
   }
 
-  return { collapsed: new Set(), settledOpen: new Set() };
+  return { collapsed: new Set(), shelvedOpen: new Set() };
 }
 
 function writeFolds(folds: SidebarFolds): void {
   const stored: StoredFolds = {
     collapsed: [...folds.collapsed],
-    settledOpen: [...folds.settledOpen],
+    settledOpen: [...folds.shelvedOpen],
   };
 
   try {
@@ -62,7 +63,7 @@ function toggled(set: ReadonlySet<string>, key: string, on: boolean): Set<string
 export type FoldControls = {
   folds: SidebarFolds;
   setCollapsed(key: string, collapsed: boolean): void;
-  setSettledOpen(key: string, open: boolean): void;
+  setShelvedOpen(key: string, open: boolean): void;
 };
 
 export function useSidebarFolds(): FoldControls {
@@ -82,11 +83,11 @@ export function useSidebarFolds(): FoldControls {
       update((current) => ({ ...current, collapsed: toggled(current.collapsed, key, collapsed) })),
     [update],
   );
-  const setSettledOpen = useCallback(
+  const setShelvedOpen = useCallback(
     (key: string, open: boolean) =>
-      update((current) => ({ ...current, settledOpen: toggled(current.settledOpen, key, open) })),
+      update((current) => ({ ...current, shelvedOpen: toggled(current.shelvedOpen, key, open) })),
     [update],
   );
 
-  return { folds, setCollapsed, setSettledOpen };
+  return { folds, setCollapsed, setShelvedOpen };
 }

@@ -12,7 +12,7 @@ import {
   project,
 } from "../conversations/sidebar-groups-fixture.ts";
 import { sidebarGroups } from "../conversations/sidebar-groups.ts";
-import { SETTLED_AFTER_MS } from "../conversations/sidebar-rows.ts";
+import { SHELVE_AFTER_MS } from "../conversations/sidebar-rows.ts";
 import { regroupedItems } from "./sidebar-regroup.ts";
 import type { ShelveRule } from "./shelve/shelve-rule.ts";
 import { rowCompare } from "./sidebar-sort.ts";
@@ -35,7 +35,7 @@ function items(grouping: "status" | "flat") {
   return regroupedItems(groups, OPEN, grouping, NOW, compare, THREE_DAYS);
 }
 
-const THREE_DAYS: ShelveRule = { afterMs: SETTLED_AFTER_MS, keepOpenPrs: true };
+const THREE_DAYS: ShelveRule = { afterMs: SHELVE_AFTER_MS, keepOpenPrs: true };
 
 const shape = (list: ReturnType<typeof items>): string[] =>
   list.map((item) =>
@@ -52,7 +52,7 @@ test("status grouping sections chats and keeps pinned first", () => {
     "busy",
     "heading:idle",
     "idle",
-    "settled:chats",
+    "shelved:chats",
   ]);
 });
 
@@ -64,6 +64,6 @@ test("flat grouping is one chats list across projects", () => {
     "idle",
     "busy",
     "ask",
-    "settled:chats",
+    "shelved:chats",
   ]);
 });

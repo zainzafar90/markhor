@@ -19,7 +19,7 @@ const sections = [
 ];
 
 function lines(collapsed: string[] = []): string[] {
-  const folds = { collapsed: new Set(collapsed), settledOpen: new Set<string>() };
+  const folds = { collapsed: new Set(collapsed), shelvedOpen: new Set<string>() };
 
   return sidebarItems(groups, folds, sections)
     .filter((item) => item.kind === "section" || item.kind === "project")
@@ -35,7 +35,7 @@ test("a collapsed section hides its projects and the fold is remembered by key",
 });
 
 test("move neighbours stay inside the section", () => {
-  const heads = sidebarItems(groups, { collapsed: new Set(), settledOpen: new Set() }, sections);
+  const heads = sidebarItems(groups, { collapsed: new Set(), shelvedOpen: new Set() }, sections);
   const inside = heads.find((item) => item.kind === "project" && item.group.project.name === "p2");
 
   assert.deepEqual(inside?.kind === "project" ? inside.move : null, { up: null, down: null });
