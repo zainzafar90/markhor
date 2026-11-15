@@ -46,6 +46,7 @@ for the user's other configured MCP servers; Markhor's server answered in 0.5 s.
 - Off: a Claude Code turn that gets Markhor's tool server is spawned with `--strict-mcp-config --mcp-config <file>`,
   so only Markhor's server loads. On: today's arguments, so the user's servers load and the first message can start
   about 8 s later.
+- Measured again on 15 November 2026 with only Markhor's tool server: first word 1.8 s.
 - Unchanged: turns with no Markhor tool server (both tool switches off, other agents) load the user's servers as
   before. Codex is unchanged: it has no load-only-one-server switch (see `docs/debt.md`).
 - The switch matters only while the chat or show switch is on; the web row is disabled otherwise.

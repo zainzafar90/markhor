@@ -183,8 +183,12 @@ the key is lost, every install needs the install command once more.
 copy of the transcript; it opens a window on a Markhor server.
 
 ```bash
-cd apps/desktop && pnpm install && pnpm build   # src-tauri/target/release/bundle/macos/Markhor.app
+cd apps/desktop && pnpm install && pnpm tauri build --bundles app   # src-tauri/target/release/bundle/macos/Markhor.app
+codesign --force --deep --sign - --entitlements src-tauri/Entitlements.plist <path to Markhor.app>
 ```
+
+To install a local build, quit Markhor, replace `/Applications/Markhor.app` with the signed copy and open it. The
+signing step is the same ad hoc one `scripts/release/release.sh` runs.
 
 The release installer (`curl -fsSL https://markhor.cc/install | sh`) puts it in `/Applications` (or `~/Applications`). It is ad-hoc signed
 only: installed that way it opens without a prompt, but a copy downloaded in a browser makes macOS ask first.
@@ -207,7 +211,7 @@ Notarising needs Zain's Apple Developer ID.
 - **Tokens:** the server's token lives in the macOS Keychain (service `local.markhor.desktop`, account = server
   origin) and in page memory, never in WebView storage. On first run a token still in WebView storage is written to
   the Keychain, read back and compared, and only then cleared; any failure keeps the old copy and logs why. A
-  rejected token removes the Keychain item. Paired extra servers still keep their tokens in WebView storage.
+  rejected token removes the Keychain item. Paired extra servers move their tokens the same way.
 - **Logs:** `~/Library/Logs/local.markhor.desktop/desktop.log`; a server the app started logs to
   `~/Library/Logs/markhor/desktop-server.log`. Tokens are never logged.
 - **Performance (S18, measured 2026-10-25):** app 5.9 MiB, launch to first row 455 ms, hidden idle 37 MiB, idle CPU
