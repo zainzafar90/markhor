@@ -42,7 +42,25 @@ enum PageNavigationRules {
             return sameDocument(current, target)
         }
 
-        return contentURL(of: current).map { sameDocument($0, target) } ?? false
+        return contentURL(of: current).map { isTicketed(target, content: $0) } ?? false
+    }
+
+    /* the wrapper adds a one-use ?t=<hex> ticket */
+    static func isTicketed(_ target: URL, content: URL) -> Bool {
+        guard var parts = URLComponents(url: target, resolvingAgainstBaseURL: false),
+              let query = parts.percentEncodedQuery, query.hasPrefix("t=") else {
+            return false
+        }
+
+        let ticket = query.dropFirst(2)
+
+        guard !ticket.isEmpty, ticket.allSatisfy({ $0.isHexDigit && !$0.isUppercase }) else {
+            return false
+        }
+
+        parts.percentEncodedQuery = nil
+
+        return parts.url.map { sameDocument(content, $0) } ?? false
     }
 
     /* the wrapper at /page/<id> frames /page/<id>/content */

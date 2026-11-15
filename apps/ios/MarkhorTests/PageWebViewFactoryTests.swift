@@ -15,7 +15,7 @@ final class PageWebViewFactoryTests: XCTestCase {
         let configuration = view.configuration
 
         XCTAssertFalse(configuration.websiteDataStore.isPersistent)
-        XCTAssertTrue(configuration.userContentController.userScripts.isEmpty)
+        XCTAssertEqual(configuration.userContentController.userScripts.map(\.source), [PageRtcGuard.source])
         XCTAssertFalse(configuration.preferences.javaScriptCanOpenWindowsAutomatically)
         XCTAssertFalse(view.allowsLinkPreview)
         XCTAssertFalse(view.allowsBackForwardNavigationGestures)
@@ -56,5 +56,28 @@ final class PageWebViewFactoryTests: XCTestCase {
         XCTAssertFalse(request.httpShouldHandleCookies)
         XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
         XCTAssertEqual(request.httpMethod, "GET")
+    }
+
+    func testTheRtcGuardRunsFirstInEveryFrameOfThePageWorld() {
+        let (view, _) = made()
+        let guardScript = view.configuration.userContentController.userScripts.first
+
+        XCTAssertEqual(guardScript?.injectionTime, .atDocumentStart)
+        XCTAssertEqual(guardScript?.isForMainFrameOnly, false)
+
+        for name in ["RTCPeerConnection", "webkitRTCPeerConnection", "RTCDataChannel"] {
+            XCTAssertTrue(PageRtcGuard.source.contains("\"\(name)\""), name)
+        }
+    }
+
+    func testTheRuleListCompilesForAPageLinkAndRefusesAnythingElse() async throws {
+        let (view, _) = made()
+
+        try await PageContentRules.install(on: view, pageURL: "http://127.0.0.1:7420/page/0123456789abcdef0123456789abcdef")
+
+        do {
+            try await PageContentRules.install(on: view, pageURL: "http://127.0.0.1:7420/v1/environment")
+            XCTFail("a non-page URL must not get a rule list")
+        } catch {}
     }
 }

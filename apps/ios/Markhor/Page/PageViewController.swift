@@ -21,6 +21,7 @@ final class PageViewController: UIViewController {
     private var work: Task<Void, Never>?
     private var renewal: Task<Void, Never>?
     private var retriedExpiry = false
+    private var rulesFor: String?
     private(set) var state = PageState.loading
     var baseline = PageReloadSignal(shows: 0, runEnds: 0)
 
@@ -158,12 +159,37 @@ final class PageViewController: UIViewController {
             return
         }
 
-        guard let url = URL(string: opened.url) else {
+        guard let url = URL(string: opened.url), let web else {
             return refuse(.stopped(PagePlayerRules.stoppedText))
         }
 
         coordinator.allowedURL = url
-        web?.load(PageWebViewFactory.request(for: url))
+
+        guard rulesFor == opened.url else {
+            return prepare(web, opened.url)
+        }
+
+        web.load(PageWebViewFactory.request(for: url))
+    }
+
+    /* nothing loads until the rule list is in */
+    private func prepare(_ web: WKWebView, _ pageURL: String) {
+        work = Task { [weak self] in
+            do {
+                try await PageContentRules.install(on: web, pageURL: pageURL)
+            } catch {
+                self?.refuse(.stopped(PageContentRules.failedText))
+
+                return
+            }
+
+            guard !Task.isCancelled, let self, let link else {
+                return
+            }
+
+            rulesFor = pageURL
+            load(link)
+        }
     }
 
     private func armRenewal(_ opened: PageLink) {
@@ -193,25 +219,7 @@ final class PageViewController: UIViewController {
         let page = PageWebViewFactory.make(navigation: coordinator, ui: coordinator)
 
         web = page
-        chrome.translatesAutoresizingMaskIntoConstraints = false
-        page.translatesAutoresizingMaskIntoConstraints = false
-        status.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(page)
-        view.addSubview(status)
-        view.addSubview(chrome)
-        NSLayoutConstraint.activate([
-            chrome.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            chrome.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            chrome.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            page.topAnchor.constraint(equalTo: chrome.bottomAnchor),
-            page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            status.topAnchor.constraint(equalTo: page.topAnchor),
-            status.leadingAnchor.constraint(equalTo: page.leadingAnchor),
-            status.trailingAnchor.constraint(equalTo: page.trailingAnchor),
-            status.bottomAnchor.constraint(equalTo: page.bottomAnchor),
-        ])
+        PageLayout.pin(chrome: chrome, page: page, status: status, in: view)
     }
 
     private func wire() {
@@ -226,23 +234,5 @@ final class PageViewController: UIViewController {
         coordinator.onExpired = { [weak self] in self?.expired() }
         coordinator.onAsk = { [weak self] in self?.askBeforeLeaving(to: $0) }
         coordinator.present = { [weak self] in self?.presentIfFree($0) ?? false }
-    }
-
-    private func askBeforeLeaving(to url: URL) {
-        let alert = PageDialogs.openInSafari(host: url.host ?? "this site") {
-            UIApplication.shared.open(url)
-        }
-
-        _ = presentIfFree(alert)
-    }
-
-    private func presentIfFree(_ alert: UIAlertController) -> Bool {
-        guard presentedViewController == nil, viewIfLoaded?.window != nil else {
-            return false
-        }
-
-        present(alert, animated: true)
-
-        return true
     }
 }
