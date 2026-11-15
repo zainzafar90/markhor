@@ -49,6 +49,9 @@ struct SettingsSheet: View {
                         RowDivider()
                         SettingsRow(label: "This phone", value: UIDevice.current.name)
                     }
+                    group("Storage") {
+                        SettingsStorageSection()
+                    }
                     group("About") {
                         SettingsRow(label: "App", value: appVersion)
                         RowDivider()

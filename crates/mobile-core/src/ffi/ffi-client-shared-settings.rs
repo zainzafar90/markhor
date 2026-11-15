@@ -76,3 +76,34 @@ impl MarkhorClient {
         .await
     }
 }
+
+/* the project's "Also load my own MCP servers" switch */
+#[uniffi::export]
+impl MarkhorClient {
+    pub async fn own_mcp(
+        &self,
+        conversation_id: String,
+        ticket: Option<String>,
+    ) -> Result<bool, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.own_mcp(&conversation_id, ticket.as_deref()).await })
+            .await
+    }
+
+    pub async fn set_own_mcp(
+        &self,
+        conversation_id: String,
+        on: bool,
+        ticket: Option<String>,
+    ) -> Result<bool, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move {
+            session
+                .set_own_mcp(&conversation_id, on, ticket.as_deref())
+                .await
+        })
+        .await
+    }
+}

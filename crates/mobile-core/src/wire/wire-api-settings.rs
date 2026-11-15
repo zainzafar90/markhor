@@ -1,4 +1,6 @@
+use markhor_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
 use markhor_contract::idle_compaction::{IdleCompactionReply, IdleCompactionSetting};
+use markhor_contract::ids::ProjectId;
 use markhor_contract::shelf_setting::{ShelfReply, ShelfSetting};
 
 use crate::wire::wire_request::Request;
@@ -25,4 +27,28 @@ pub async fn set_idle_compaction(
     body: &IdleCompactionSetting,
 ) -> ApiResult<IdleCompactionReply> {
     post_json(transport, IDLE_COMPACTION.to_owned(), body).await
+}
+
+pub async fn agent_tools(
+    transport: &Transport,
+    project: ProjectId,
+) -> ApiResult<ProjectAgentToolsReply> {
+    call(
+        transport,
+        Request::get(format!("/v1/projects/{project}/agent-tools")),
+    )
+    .await
+}
+
+pub async fn set_agent_tools(
+    transport: &Transport,
+    project: ProjectId,
+    body: &ProjectAgentTools,
+) -> ApiResult<ProjectAgentToolsReply> {
+    post_json(
+        transport,
+        format!("/v1/projects/{project}/agent-tools"),
+        body,
+    )
+    .await
 }

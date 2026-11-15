@@ -127,4 +127,22 @@ final class ChatImageDiskTests: XCTestCase {
         XCTAssertNil(disk.data(try key("one", env: "server-a")))
         XCTAssertNotNil(disk.data(try key("one", env: "server-b")))
     }
+
+    func testClearingTheCacheEmptiesEveryServerAndReportsTheSize() throws {
+        let disk = ChatImageDisk(root: root, cap: 1_000)
+
+        disk.store(bytes(10), key: try key("one", env: "server-a"))
+        disk.store(bytes(15), key: try key("one", env: "server-b"))
+
+        XCTAssertEqual(disk.usedBytes(), 25)
+
+        disk.clear()
+
+        XCTAssertEqual(disk.usedBytes(), 0)
+        XCTAssertNil(disk.data(try key("one", env: "server-b")))
+
+        disk.store(bytes(5), key: try key("two"))
+
+        XCTAssertEqual(disk.usedBytes(), 5)
+    }
 }

@@ -58,6 +58,11 @@ mod session_lock_order_tests;
 #[cfg(test)]
 #[path = "session-network-tests.rs"]
 mod session_network_tests;
+#[path = "session-own-mcp.rs"]
+pub mod session_own_mcp;
+#[cfg(test)]
+#[path = "session-own-mcp-tests.rs"]
+mod session_own_mcp_tests;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
 #[path = "session-pairing-fence.rs"]
