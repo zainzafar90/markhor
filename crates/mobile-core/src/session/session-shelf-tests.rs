@@ -74,11 +74,10 @@ async fn a_kept_chat_stays_on_the_deck() {
     let session = demo().await;
     let id = add_old_chat(&session);
 
-    session.set_shelf_rule(ShelfRule {
-        kept_chats: vec![id.clone()],
-        ..ShelfRule::default()
-    });
+    session.set_shelf_rule(ShelfRule::default());
+    assert!(!on_deck(&session, &id));
 
+    session.lock().chats.last_mut().unwrap().marks.keep_on_deck = true;
     assert!(on_deck(&session, &id));
 }
 

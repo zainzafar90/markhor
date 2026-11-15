@@ -37,6 +37,11 @@ impl ChatHandle {
         .await
     }
 
+    /* the next message goes out without idle compaction */
+    pub fn skip_idle_compaction_once(&self) {
+        self.ctx.session.skip_idle_compaction_once(&self.ctx.id);
+    }
+
     /* Retry, MarkDone or Cancel, as the state allows */
     pub async fn resolve_send(
         &self,

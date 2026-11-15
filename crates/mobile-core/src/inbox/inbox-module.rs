@@ -19,6 +19,8 @@ pub mod inbox_marks;
 pub mod inbox_order;
 #[path = "inbox-shelf.rs"]
 pub mod inbox_shelf;
+#[path = "inbox-shelf-migrate.rs"]
+pub mod inbox_shelf_migrate;
 #[path = "inbox-snapshot.rs"]
 pub mod inbox_snapshot;
 #[path = "inbox-status.rs"]

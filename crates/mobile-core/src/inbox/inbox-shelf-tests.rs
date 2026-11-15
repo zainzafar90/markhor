@@ -39,20 +39,16 @@ fn chat_of(vector: &Vector) -> ConversationSummary {
     }
 
     item.marks.pinned = vector.pinned;
+    item.marks.keep_on_deck = vector.kept;
     item.open_pr = vector.open_pr;
 
     item
 }
 
-fn rule_of(vector: &Vector, item: &ConversationSummary) -> ShelfRule {
+fn rule_of(vector: &Vector) -> ShelfRule {
     ShelfRule {
         after_days: vector.after.parse().ok(),
         keep_open_prs: vector.keep_open_prs,
-        kept_chats: if vector.kept {
-            vec![item.conversation_id.to_string()]
-        } else {
-            Vec::new()
-        },
     }
 }
 
@@ -64,7 +60,7 @@ fn every_shared_vector_gives_the_same_answer_as_the_web() {
 
     for vector in &vectors {
         let item = chat_of(vector);
-        let rule = rule_of(vector, &item);
+        let rule = rule_of(vector);
 
         assert_eq!(
             shelves_when_quiet(&item, NOW, &rule),
@@ -87,7 +83,6 @@ fn the_default_rule_is_three_days_with_open_prs_kept() {
 
     assert_eq!(rule.after_days, Some(3));
     assert!(rule.keep_open_prs);
-    assert!(rule.kept_chats.is_empty());
     assert_eq!(rule.after_ms(), Some(3 * 24 * 60 * MINUTE));
 }
 

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "server has a value and it matches: nothing to do",
+    "server": { "configured": true, "after": "7", "keep_open_prs": false },
+    "local": { "after": "7", "keep_open_prs": false },
+    "result": "nothing"
+  },
+  {
+    "name": "server has a value and it differs: the server wins",
+    "server": { "configured": true, "after": "7", "keep_open_prs": true },
+    "local": { "after": "14", "keep_open_prs": true },
+    "result": "adopt_server"
+  },
+  {
+    "name": "server has a value and this device holds defaults: the server wins",
+    "server": { "configured": true, "after": "never", "keep_open_prs": true },
+    "local": { "after": "3", "keep_open_prs": true },
+    "result": "adopt_server"
+  },
+  {
+    "name": "server has none and this device changed the days: send it",
+    "server": { "configured": false, "after": "3", "keep_open_prs": true },
+    "local": { "after": "14", "keep_open_prs": true },
+    "result": "push_local"
+  },
+  {
+    "name": "server has none and this device turned open PRs off: send it",
+    "server": { "configured": false, "after": "3", "keep_open_prs": true },
+    "local": { "after": "3", "keep_open_prs": false },
+    "result": "push_local"
+  },
+  {
+    "name": "server has none and this device chose never: send it",
+    "server": { "configured": false, "after": "3", "keep_open_prs": true },
+    "local": { "after": "never", "keep_open_prs": true },
+    "result": "push_local"
+  },
+  {
+    "name": "server has none and this device holds defaults: nothing to do",
+    "server": { "configured": false, "after": "3", "keep_open_prs": true },
+    "local": { "after": "3", "keep_open_prs": true },
+    "result": "nothing"
+  }
+]
