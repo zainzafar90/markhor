@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { registerCommentSender } from "../reply-comments/use-reply-comments.ts";
-import type { ComposerSubmit } from "./composer-submit-state.ts";
+import { registerCommentSender } from "../../reply-comments/use-reply-comments.ts";
+import type { ComposerSubmit } from "../composer-submit-state.ts";
 
 export function useCommentSender(conversationId: string, result: ComposerSubmit): void {
   const latest = useRef(result);

@@ -54,7 +54,7 @@ export function readCustomTheme(value: unknown): Theme | null {
     return null;
   }
 
-  /* the edge fade paints bg; it must be opaque */
+  /* edge fade needs opaque bg */
   const solid = {
     ...colors,
     bg: flattenOver(colors.bg, scheme === "light" ? "#ffffff" : "#000000"),

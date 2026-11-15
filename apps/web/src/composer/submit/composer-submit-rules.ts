@@ -1,6 +1,6 @@
-import { dropComments, replyTray } from "../reply-comments/use-reply-comments.ts";
-import { cleanupAfterStored } from "../steer/stored/steer-stored.ts";
-import type { ComposerText } from "./use-composer-text.ts";
+import { dropComments, replyTray } from "../../reply-comments/use-reply-comments.ts";
+import { cleanupAfterStored } from "../../steer/stored/steer-stored.ts";
+import type { ComposerText } from "../use-composer-text.ts";
 
 export type SendBlockers = {
   hasContent: boolean;
