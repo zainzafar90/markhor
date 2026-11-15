@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DesignToolDisplayTest {
-    private fun line(status: ToolStatus) = ToolLine("k", "Bash", "ls", status, true, StepImages(emptyList(), 0u))
+    private fun line(status: ToolStatus) = ToolLine("k", "Bash", "ls", status, true, StepImages(emptyList(), 0u), emptyList())
 
     @Test
     fun showAllKeepsEveryGroup() {

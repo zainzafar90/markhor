@@ -107,6 +107,21 @@ class ComposerModel(
         }
     }
 
+    fun dismissCacheNotice() {
+        chat.cacheDismissedFor = chat.header?.lastModelAt
+    }
+
+    fun compactFirst() {
+        dismissCacheNotice()
+        error = null
+        appScope.launch { actions.send("/compact", emptyList(), SendMode.QUEUE, null).onFailure { error = failureMessage(it) } }
+    }
+
+    fun closingReply(blockId: String, index: Int) {
+        error = null
+        appScope.launch { actions.sendClosingReply(blockId, index).onFailure { error = failureMessage(it) } }
+    }
+
     /* failed cancel or resend shows under queue */
     fun resolve(id: String, action: SendResolution) {
         error = null

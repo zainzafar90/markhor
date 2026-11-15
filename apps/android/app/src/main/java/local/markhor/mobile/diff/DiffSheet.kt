@@ -42,12 +42,12 @@ import local.markhor.mobile.servers.ChatRef
 /* fetches on open and on pull-to-refresh only */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit) {
+fun DiffSheet(model: MarkhorModel, ref: ChatRef, onClose: () -> Unit, opening: String? = null) {
     val scope = rememberCoroutineScope()
     var load by remember { mutableStateOf<Load<DiffView>>(Load.Loading) }
     var problem by remember { mutableStateOf<String?>(null) }
     var refreshing by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf(opening) }
     val generation = remember { IntArray(1) }
     val reload: suspend () -> Boolean = {
         generation[0] += 1

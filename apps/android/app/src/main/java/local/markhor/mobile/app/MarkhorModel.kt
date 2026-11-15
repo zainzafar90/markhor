@@ -75,6 +75,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         try {
             val opened = if (options.demo) MarkhorFleet.demo(this, options.servers) else MarkhorFleet(clientConfig(app), PairVaults(app), this)
             opened.pruneEmptySlots()
+            opened.setShelfRule(settings.shelf.value.rule())
 
             fleet = opened
             servers.reset(opened)
@@ -82,6 +83,11 @@ class MarkhorModel(internal val app: Application) : ClientListener {
             logFailure("start", error)
             startState.value = userText(error)
         }
+    }
+
+    fun setShelf(next: ShelfPrefs) {
+        settings.updateShelf(next)
+        fleet?.setShelfRule(next.rule())
     }
 
     fun resume() {

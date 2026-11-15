@@ -37,10 +37,16 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
         private set
 
     val reasoningOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    val artifacts = ChatArtifactsState()
+
+    var cacheDismissedFor by mutableStateOf<String?>(null)
+    val toolGroupOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
     val keys: List<String> get() = rows.keys
 
     fun row(key: String): ChatRow? = rows.get(key)
+
+    fun rowList(): List<ChatRow> = keys.mapNotNull(::row)
 
     var failure by mutableStateOf<String?>(null)
         private set

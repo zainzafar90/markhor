@@ -10,6 +10,11 @@ import local.markhor.mobile.composer.THUMBNAIL_EDGE
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AttachmentView
 import local.markhor.mobile.core.ChatHandle
+import local.markhor.mobile.core.GalleryItem
+import local.markhor.mobile.core.GallerySource
+import local.markhor.mobile.core.galleryAttachmentKey
+import local.markhor.mobile.core.galleryProjectKey
+import local.markhor.mobile.core.newAttachmentId
 import local.markhor.mobile.core.ComposerTrigger
 import local.markhor.mobile.core.Suggestions
 import local.markhor.mobile.core.ChatSettingsView
@@ -62,8 +67,35 @@ class ChatActions(private val handle: ChatHandle, private val cacheDir: File) {
     suspend fun switchAgent(agent: AgentKind, acpAgent: String?, model: String?): Result<SwitchedAgent> =
         guard("switch agent") { handle.switchAgent(agent, acpAgent, model) }
 
-    suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> =
-        guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, null) }
+    suspend fun upload(path: String, name: String, mime: String, thumbnail: ByteArray?): Result<String> {
+        val id = newAttachmentId()
+
+        thumbnail?.let { bytes -> withContext(Dispatchers.Default) { decodeThumbnail(bytes) }?.let { thumbnails.put(id, it) } }
+
+        return guard("upload") { handle.uploadAttachmentFile(path, name, mime, thumbnail, id) }
+    }
+
+    fun loadedGalleryKeys(): List<String> = thumbnails.keys().map { if (it.startsWith("path:")) it else galleryAttachmentKey(it) }
+
+    suspend fun projectThumbnail(path: String): ImageBitmap? {
+        val key = galleryProjectKey(path)
+
+        thumbnails.get(key)?.let { return it }
+
+        return guard("project thumbnail") { handle.projectImageBytes(path) }
+            .getOrNull()
+            ?.let { bytes -> withContext(Dispatchers.Default) { decodeBytes(bytes, TILE_EDGE_PX) } }
+            ?.also { thumbnails.put(key, it) }
+    }
+
+    suspend fun sendClosingReply(blockId: String, index: Int): Result<Unit> =
+        guard("closing reply") { handle.sendClosingReply(blockId, index.toUInt()) }.map { }
+
+    suspend fun galleryImage(item: GalleryItem): Result<ImageBitmap> = when (val source = item.source) {
+        is GallerySource.Attachment -> fullImage(source.id, cacheDir)
+        is GallerySource.Project -> guard("project image") { handle.projectImageBytes(source.path) }
+            .mapCatching { bytes -> withContext(Dispatchers.Default) { decodeBytes(bytes, FULL_IMAGE_EDGE) } ?: throw IOException("not an image") }
+    }
 
     suspend fun thumbnail(id: String): ImageBitmap? {
         thumbnails.get(id)?.let { return it }

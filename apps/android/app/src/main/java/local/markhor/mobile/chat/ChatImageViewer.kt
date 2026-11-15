@@ -1,41 +1,29 @@
 package local.markhor.mobile.chat
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlin.math.max
 import kotlin.math.min
-import local.markhor.mobile.ask.Load
-import local.markhor.mobile.ask.rememberLoad
-import local.markhor.mobile.design.Design
-import local.markhor.mobile.design.Icon
-import local.markhor.mobile.design.IconTap
-import local.markhor.mobile.design.TextKind
-import local.markhor.mobile.design.ZText
 
 private const val MAX_ZOOM = 4f
 private const val DOUBLE_TAP_ZOOM = 2.5f
@@ -49,26 +37,10 @@ fun clampPan(pan: Offset, scale: Float, size: IntSize, image: IntSize): Offset {
     return Offset(pan.x.coerceIn(-x, x), pan.y.coerceIn(-y, y))
 }
 
-@Composable
-fun ChatImageViewer(id: String, name: String, actions: ChatActions, onClose: () -> Unit) {
-    val dir = LocalContext.current.cacheDir
-    val load by rememberLoad(id, { actions.fullImage(id, dir) }, ::failureMessage)
-
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Design.colors.ground), contentAlignment = Alignment.Center) {
-            when (val state = load) {
-                Load.Loading -> ZText("Loading…", TextKind.Meta, Design.colors.muted)
-                is Load.Failed -> ZText(state.message, TextKind.Body, Design.colors.muted, Modifier.padding(24.dp))
-                is Load.Ready -> ZoomableImage(state.value, name)
-            }
-
-            IconTap(Icon.Close, "Close", onClose, Modifier.align(Alignment.TopEnd).statusBarsPadding())
-        }
-    }
-}
+fun takesGesture(scale: Float, pointers: Int): Boolean = scale > 1f || pointers > 1
 
 @Composable
-private fun ZoomableImage(image: ImageBitmap, name: String) {
+fun ZoomableImage(image: ImageBitmap, name: String) {
     var scale by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -84,9 +56,18 @@ private fun ZoomableImage(image: ImageBitmap, name: String) {
                 })
             }
             .pointerInput(Unit) {
-                detectTransformGestures { _, shift, zoom, _ ->
-                    scale = (scale * zoom).coerceIn(1f, MAX_ZOOM)
-                    pan = clampPan(pan + shift * scale, scale, size, imageSize)
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+
+                    do {
+                        val event = awaitPointerEvent()
+
+                        if (takesGesture(scale, event.changes.size)) {
+                            scale = (scale * event.calculateZoom()).coerceIn(1f, MAX_ZOOM)
+                            pan = clampPan(pan + event.calculatePan() * scale, scale, size, imageSize)
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = pan.x, translationY = pan.y),

@@ -38,8 +38,14 @@ import local.markhor.mobile.composer.ComposerBar
 import local.markhor.mobile.composer.ComposerModel
 import local.markhor.mobile.composer.LiveComposers
 import local.markhor.mobile.core.CoreException
+import local.markhor.mobile.core.WaitState
+import local.markhor.mobile.core.galleryAttachmentItem
+import local.markhor.mobile.core.galleryProjectItem
 import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.Design
+import local.markhor.mobile.design.LocalToolDisplay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.LazyListState
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
@@ -100,12 +106,24 @@ private fun ChatContent(
             ?: ComposerModel(chat, actions, appScope, context.applicationContext)
     }
     val listState = rememberLazyListState()
+    val current = remember(chat.composerTick) { composer.state()?.wait ?: WaitState.None }
+    val wait = fixtureWait(fixture) ?: current
+    val statusShown = showsStatusLine(wait, chat.header)
+    val mode = LocalToolDisplay.current
     val tail = remember { TailState() }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
     val openHere = { id: String -> onOpenChat(ChatRef(ref.serverId, id)) }
-    val rowActions = remember(chat, composer) { rowActions(composer, chat, actions, { sheet = it }, openHere) }
+    val rowActions = remember(chat, composer) { rowActions(composer, chat, actions, ref.chatId, { sheet = it }, openHere) }
+
+    LaunchedEffect(chat.composerTick) {
+        val reload = chat.artifacts.update(chat.rowList(), composer.state()?.running == true)
+
+        if (reload) {
+            chat.artifacts.reload { model.chatChangedFiles(ref) }
+        }
+    }
 
     DisposableEffect(chat) {
         chat.start()
@@ -119,7 +137,7 @@ private fun ChatContent(
 
     ChatRecentsCover()
     ChatFrameProbe(probe)
-    ChatFixture(fixture, chat, composer, listState)
+    ChatFixture(fixture, chat, composer, listState) { sheet = it }
 
     val speech = remember { SpeechReader(context) }
 
@@ -127,12 +145,14 @@ private fun ChatContent(
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, { sheet = ChatSheet.Files(ref.chatId, it) }, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
-            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
+            ChatTopBar(chat.header, onBack, showBack = showBack, onChanges = { sheet = ChatSheet.Diff(ref.chatId) }, onFiles = { sheet = ChatSheet.Files(ref.chatId) })
 
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 
             Box(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { focus.clearFocus() } }) {
-                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize())
+                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize(), statusShown = statusShown) {
+                    ChatStatusLine(wait, chat.header)
+                }
                 ChatNewPill(
                     visible = !tail.following && tail.unseen > 0,
                     onClick = { scope.launch { listState.scrollToItem(0) } },
@@ -140,36 +160,25 @@ private fun ChatContent(
                 )
             }
 
+            ChatArtifactsChip(chat.artifacts.list.count.toInt(), { sheet = ChatSheet.Artifacts })
             ComposerBar(chat, composer, actions) { sheet = it }
         }
     }
 
     CompositionLocalProvider(LocalSpeech provides speech) {
-        ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
+        ChatSheetHost(sheet, model, ref.serverId, chat, actions, { sheet = it }, { key ->
+            sheet = ChatSheet.None
+            scope.launch { jumpToRow(listState, displayKeys(chat, mode), key, statusShown) }
+        }) { sheet = ChatSheet.None }
     }
 }
-
-private fun rowActions(composer: ComposerModel, chat: ChatModel, actions: ChatActions, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
-    tool = { show(ChatSheet.Tool(it)) },
-    copy = { show(ChatSheet.Copy(it)) },
-    copyReply = { text, speech -> show(ChatSheet.Copy(text, speech.ifBlank { null })) },
-    approval = { show(ChatSheet.Approval(it)) },
-    question = { show(ChatSheet.Question(it)) },
-    resolve = composer::resolve,
-    openChat = openChat,
-    updating = { chat.header?.updating == true },
-    reasoningOpen = { chat.reasoningOpen[it] == true },
-    toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },
-    thumbnail = actions::thumbnail,
-    openImage = { show(ChatSheet.Image(it.attachmentId, it.name)) },
-)
 
 @Composable
 private fun ChatOpenFailed(error: Throwable, onBack: () -> Unit) {
     val text = (error as? CoreException)?.let(::userText) ?: "This chat could not be opened."
 
     Column(Modifier.fillMaxSize().background(Design.colors.ground)) {
-        ChatTopBar(null, onBack, onStop = {})
+        ChatTopBar(null, onBack)
         ZText(text, TextKind.Body, Design.colors.failed, Modifier.padding(20.dp))
     }
 }

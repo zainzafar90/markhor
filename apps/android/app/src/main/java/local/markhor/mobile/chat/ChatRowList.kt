@@ -38,10 +38,12 @@ fun ChatRowList(
     state: LazyListState,
     tail: TailState,
     modifier: Modifier = Modifier,
+    statusShown: Boolean = false,
+    status: @Composable () -> Unit = {},
 ) {
     val mode = LocalToolDisplay.current
     val display by remember(chat.keys, mode) {
-        derivedStateOf { chat.keys.filter { !hiddenRow(chat.row(it), mode) }.asReversed() }
+        derivedStateOf { displayKeys(chat, mode) }
     }
 
     TailFollow(display, state, tail)
@@ -54,6 +56,10 @@ fun ChatRowList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        if (statusShown) {
+            item(key = STATUS_KEY) { status() }
+        }
+
         items(display, key = { it }) { key ->
             chat.row(key)?.let { ChatTextScale(LocalTextSize.current) { ChatRowView(it, rowActions) } }
         }
@@ -116,6 +122,11 @@ private fun OlderLoader(chat: ChatModel, actions: ChatActions, total: Int, state
         }
     }
 }
+
+const val STATUS_KEY = "status-line"
+
+fun displayKeys(chat: ChatModel, mode: ToolDisplay): List<String> =
+    chat.keys.filter { !hiddenRow(chat.row(it), mode) }.asReversed()
 
 private fun hiddenRow(row: ChatRow?, mode: ToolDisplay): Boolean =
     (row?.body as? RowBody.ToolGroup)?.let { hidesTools(mode, it.tools) } ?: false

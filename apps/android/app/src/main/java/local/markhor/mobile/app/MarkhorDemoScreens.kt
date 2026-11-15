@@ -60,6 +60,13 @@ private val demoTitles = listOf(
 /* "chat-queue:4": fixture name, then demo chat number */
 fun fixtureChat(screen: String?, inbox: InboxSnapshot): Pair<String, ChatRef>? {
     val (kind, number) = screen?.split(':', limit = 2)?.takeIf { it.size == 2 } ?: return null
+
+    if (number == "gallery-demo" || number == "show-demo") {
+        val anyCard = (inbox.cards + inbox.shelf).firstOrNull() ?: return null
+
+        return kind to ChatRef(anyCard.ref().serverId, number)
+    }
+
     val title = demoTitles.getOrNull((number.toIntOrNull() ?: return null) - 1) ?: return null
     val card = (inbox.cards + inbox.shelf).firstOrNull { it.title == title } ?: return null
 

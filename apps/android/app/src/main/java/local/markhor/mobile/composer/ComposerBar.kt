@@ -27,6 +27,7 @@ import local.markhor.mobile.core.SteerAvailability
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.LocalHaptics
+import local.markhor.mobile.core.cacheNoticeText
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
@@ -62,6 +63,10 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
         ComposerSuggestions(suggest.result) { dictate.stop(); suggest.pick(it)?.let(model::change) }
         editing?.let { ComposerQueueEdit(it, { editingId = null }) { id, text -> model.editQueued(id, text) } }
         state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }, model::edit, { editingId = it.commandId }) }
+
+        state?.closing?.let { closing -> ComposerClosingBox(closing, { id, index -> model.closingReply(id, index) }, Modifier.padding(horizontal = 12.dp)) }
+
+        cacheLine(chat)?.let { ComposerCacheNotice(it, model::compactFirst, model::dismissCacheNotice) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
@@ -117,6 +122,10 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
             },
         )
     }
+}
+
+private fun cacheLine(chat: ChatModel): String? = chat.header?.let {
+    cacheNoticeText(it.agent, it.lastModelAt, it.contextTokens, System.currentTimeMillis(), chat.cacheDismissedFor)
 }
 
 private fun hintFor(running: Boolean, picked: SendMode, steer: SteerAvailability?): String = when {
