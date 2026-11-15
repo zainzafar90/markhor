@@ -1,6 +1,6 @@
 import { LIGHT_THEME } from "./theme-builtins.ts";
 import type { ThemeStorage } from "./theme-choice.ts";
-import { normalizeHex } from "./theme-mix.ts";
+import { flattenOver, normalizeHex } from "./theme-mix.ts";
 import { THEME_ROLES, type Theme, type ThemeColors, type ThemeRole } from "./theme-roles.ts";
 
 export const CUSTOM_THEMES_KEY = "markhor.custom-themes";
@@ -54,7 +54,13 @@ export function readCustomTheme(value: unknown): Theme | null {
     return null;
   }
 
-  return { name, label, scheme, colors };
+  /* the edge fade paints bg; it must be opaque */
+  const solid = {
+    ...colors,
+    bg: flattenOver(colors.bg, scheme === "light" ? "#ffffff" : "#000000"),
+  };
+
+  return { name, label, scheme, colors: solid };
 }
 
 export function parseCustomThemes(raw: string | null): Theme[] {

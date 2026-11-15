@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
@@ -7,15 +7,9 @@ import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
 import { foldComments } from "../reply-comments/reply-comment-format.ts";
-import {
-  registerCommentSender,
-  dropComments,
-  replyTray,
-  useReplyComments,
-} from "../reply-comments/use-reply-comments.ts";
+import { dropComments, useReplyComments } from "../reply-comments/use-reply-comments.ts";
 import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
-import { cleanupAfterStored } from "../steer/stored/steer-stored.ts";
 import { restoreIntoComposer } from "../steer/restore/steer-restore-composer.ts";
 import { useComposerStop } from "./stop/use-composer-stop.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
@@ -27,6 +21,8 @@ import { sendChatMessage } from "./composer-send.ts";
 import { takeSkipIdleCompaction } from "../cache-notice/idle-compaction-decision.ts";
 import { checkQueue, waitingFor } from "./composer-submit-check.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
+import { useCommentSender } from "./use-comment-sender.ts";
+import { canSendNow, clearAfterStored } from "./composer-submit-rules.ts";
 import { recordSent } from "./quick/quick-store.ts";
 import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -64,38 +60,28 @@ export function useComposerSubmit(input: {
     acpAgent: input.acpAgent,
     text,
     staged: tiles.length,
-    onStored: (stored) => {
-      const done = cleanupAfterStored(
-        draft.read(),
-        draft.revision() === steerRevision.current,
-        replyTray.read(conversationId),
-        stored,
-      );
-
-      if (done.clearDraft) {
-        draft.clear();
-      }
-
-      dropComments(conversationId, done.commentIds);
-    },
+    onStored: (stored) => clearAfterStored(draft, conversationId, steerRevision.current, stored),
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
+  const environmentId = environment?.environment_id ?? null;
   const stop = useComposerStop({
     conversationId,
-    environmentId: environment?.environment_id ?? null,
+    environmentId,
     runId: activeRunId,
     onFailed: setError,
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
   const gate = useSendGate(store, hasContent);
-  const canSend =
-    hasContent &&
-    gate.open &&
-    (!uploading || offline) &&
-    !chatGroup.sending &&
-    !declining.busy &&
-    chatGroup.blocked === null &&
-    input.blocked === null;
+  const canSend = canSendNow({
+    hasContent,
+    gateOpen: gate.open,
+    uploading,
+    offline,
+    chatGroupSending: chatGroup.sending,
+    declining: declining.busy,
+    chatGroupBlocked: chatGroup.blocked,
+    blocked: input.blocked,
+  });
 
   function passes(allowed: boolean): boolean {
     const check = checkQueue(allowed, text);
@@ -120,11 +106,8 @@ export function useComposerSubmit(input: {
     const sent = submittedOf(draft.text, tiles, comments, draft.revision());
 
     if (chatGroup.armed) {
-      const payload = {
-        text,
-        attachments: extras.attachments,
-        imagesAsFiles: extras.images_as_files,
-      };
+      const { attachments, images_as_files: imagesAsFiles } = extras;
+      const payload = { text, attachments, imagesAsFiles };
       const refusal = chatGroup.refuse(payload);
 
       if (refusal !== null) {
@@ -138,7 +121,9 @@ export function useComposerSubmit(input: {
 
     const result = sendChatMessage(session, store, text, input.model, {
       ...extras,
-      ...(takeSkipIdleCompaction(store.conversationId) && { skip_idle_compaction: true }),
+      ...(takeSkipIdleCompaction(store.conversationId) && {
+        skip_idle_compaction: true,
+      }),
     });
 
     if (result.kind === "failed") {
@@ -152,7 +137,12 @@ export function useComposerSubmit(input: {
   function finishSend(sent: Submitted): void {
     recordSent(text);
     consumeSubmitted(
-      { conversationId, draft, staging: session.staging, tray: { remove: dropComments } },
+      {
+        conversationId,
+        draft,
+        staging: session.staging,
+        tray: { remove: dropComments },
+      },
       sent,
     );
     setError(null);
@@ -161,11 +151,7 @@ export function useComposerSubmit(input: {
 
   /* the text stays until the server stored it */
   function runSteer(runId: string): void {
-    if (steerRevision.current !== null || steer.state.kind === "sending") {
-      return;
-    }
-
-    if (!passes(true)) {
+    if (steerRevision.current !== null || steer.state.kind === "sending" || !passes(true)) {
       return;
     }
 
@@ -187,19 +173,12 @@ export function useComposerSubmit(input: {
       const choice = chooseSend(steer.gate, mode, other);
 
       switch (choice.kind) {
-        case "queue": {
-          if (passes(canSend)) {
-            declining.run(choice, queue, setError);
-          }
-          return;
-        }
-        case "steer": {
-          runSteer(choice.runId);
-          return;
-        }
-        case "blocked": {
-          setError(choice.reason);
-        }
+        case "queue":
+          return void (passes(canSend) && declining.run(choice, queue, setError));
+        case "steer":
+          return runSteer(choice.runId);
+        case "blocked":
+          return setError(choice.reason);
       }
     },
     steerNow() {
@@ -214,16 +193,7 @@ export function useComposerSubmit(input: {
     stop: stop.stop,
     stopPending: stop.pending,
   };
-  const latest = useRef(result);
-
-  useLayoutEffect(() => {
-    latest.current = result;
-  });
-
-  useLayoutEffect(
-    () => registerCommentSender(conversationId, () => latest.current.submit(false)),
-    [conversationId],
-  );
+  useCommentSender(conversationId, result);
 
   return result;
 }
