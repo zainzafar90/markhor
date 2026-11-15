@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.browser)
+    implementation(libs.androidx.fragment)
     implementation(libs.code.scanner)
     implementation(libs.work.runtime)
     implementation(platform(libs.compose.bom))

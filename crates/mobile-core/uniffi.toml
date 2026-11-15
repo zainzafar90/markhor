@@ -1,5 +1,6 @@
 [bindings.kotlin]
 package_name = "local.markhor.mobile.core"
+android = true
 
 [bindings.kotlin.rename]
 "CoreError.Rejected.message" = "detail"
