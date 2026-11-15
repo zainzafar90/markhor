@@ -1,4 +1,4 @@
-/* page link ids are credentials; logs get the template */
+/* link ids are credentials; log the template */
 pub fn logged_path(path: &str) -> String {
     let mut previous = "";
     let mut parts = Vec::new();

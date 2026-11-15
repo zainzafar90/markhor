@@ -18,7 +18,7 @@ export type RenewClock = {
   atCap: boolean;
 };
 
-/* a grant inside the lead means no more renewals */
+/* a grant inside the lead ends renewing */
 export function grantHitCap(grantSecs: number): boolean {
   return grantSecs * 1_000 <= RENEW_LEAD_MS;
 }
@@ -45,7 +45,7 @@ export function planRenewal(clock: RenewClock): RenewPlan {
 /* first wait after a refused mint */
 const REMINT_BASE_MS = 15_000;
 
-/* null: show the failure; a number: mint again then */
+/* null shows the failure; else mint after this */
 export function remintDelayMs<T>(result: ApiResult<T>, failures: number): number | null {
   if (result.kind !== "rejected" || result.error.error !== "rate_limited") {
     return null;

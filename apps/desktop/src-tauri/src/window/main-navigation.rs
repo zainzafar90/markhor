@@ -9,7 +9,7 @@ pub fn is_local(url: &Url) -> bool {
     url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
 }
 
-/* any frame: only the chosen server and the local page */
+/* any frame: chosen server or local page */
 pub fn allowed(url: &Url, server: Option<&str>) -> bool {
     if is_local(url) || url.scheme() == "about" {
         return true;

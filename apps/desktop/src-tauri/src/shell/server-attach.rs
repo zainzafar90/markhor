@@ -74,7 +74,7 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
     Ok(())
 }
 
-/* a link's path is dropped: only the shell root loads */
+/* links lose their path: shell root only */
 fn target_for(origin: &str, pair_url: Option<&str>, chat: Option<&str>) -> Result<Url, String> {
     let target = match pair_url {
         Some(link) => shell_pair_url(link)?,
