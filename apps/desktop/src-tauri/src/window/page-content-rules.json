@@ -1,0 +1,13 @@
+[
+  {"trigger": {"url-filter": ".*", "if-frame-url": ["^https?://[^/]+/page/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]"]}, "action": {"type": "block"}},
+  {"trigger": {"url-filter": ".*", "if-frame-url": ["^about:"], "resource-type": ["image", "style-sheet", "script", "font", "raw", "svg-document", "media", "popup", "ping", "fetch", "websocket", "other"]}, "action": {"type": "block"}},
+  {"trigger": {"url-filter": ".*", "if-frame-url": ["^about:"], "load-type": ["first-party"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https?://[^/]+/page/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/content\\?", "resource-type": ["document"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://cdnjs\\.cloudflare\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://cdn\\.jsdelivr\\.net/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://unpkg\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://cdn\\.tailwindcss\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://code\\.jquery\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://fonts\\.googleapis\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}},
+  {"trigger": {"url-filter": "^https://fonts\\.gstatic\\.com/", "resource-type": ["script", "style-sheet", "font", "image"]}, "action": {"type": "ignore-previous-rules"}}
+]

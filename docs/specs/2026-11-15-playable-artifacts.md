@@ -45,10 +45,10 @@ A played page is untrusted code written by an agent. It must not be able to read
   gives it an opaque origin even if the URL is opened directly. It is framed with a matching `sandbox` attribute
   and never with `allow-same-origin`, `allow-top-navigation` or `allow-popups`.
 - **A trusted wrapper.** `/page/{id}` is a tiny server-written document with no agent bytes and no script. It
-  holds one full-size `<iframe sandbox=... src="/page/{id}/content">`, and its policy says `frame-src 'self'`.
-  The agent's HTML is served only from `/page/{id}/content`. Because the wrapper's `frame-src` governs every
-  navigation of its child, the page cannot navigate itself to another origin (`location.replace`, a clicked link,
-  a meta refresh): that was the gap a single document left open.
+  holds one full-size `<iframe sandbox=... src="/page/{id}/content">`, and its `frame-src` names that path (on
+  `http` and `https`, from the request's `Host`). The agent's HTML is served only from `/page/{id}/content`.
+  Because the wrapper's `frame-src` governs every navigation of its child, the page cannot navigate itself
+  anywhere else (`location.replace`, a clicked link, a meta refresh): that was the gap a single document left open.
 - **No way back to Markhor.** The link works only for that one file and only for `GET`. No cookie, token or header
   of the user's session is accepted or needed on that route, and the route sets
   `Cross-Origin-Resource-Policy: same-site` only where the frame needs it. The page cannot call Markhor's API: it
@@ -171,7 +171,9 @@ cannot open a popup, and `fetch('/v1/environment')` is stopped by `connect-src`;
 browser blocks it; the still frame runs no script.
 
 **Through a hub.** Refused: `conversations/{id}/pages` and `pages/...` are not forwarded (404 "this route is not
-forwarded to peers"), because the page URL belongs to the peer and the hub would need an unauthenticated proxy.
+forwarded to peers"). Playing there needs a hub-side link map (minted id to peer), unauthenticated hub routes for
+`/page/{id}` and `/page/{id}/content` with the read and miss buckets, every page header passed through, the
+browser's `Sec-Fetch-Dest` passed on, and the wrapper's `frame-src` naming the hub's host, not the peer's.
 A client on the hub shows the card as "not available"; it plays when the client talks to that machine directly.
 
 **Differences from the calls above.** Fixture names; the request fixture added; refusal codes as listed; a link
@@ -191,6 +193,6 @@ A real Claude Code turn wrote `pulse.html` and called `show_file`; the chat show
 `null`, reading `parent.location` and `localStorage` threw `SecurityError`, `document.referrer` was empty, a
 `fetch` to `/v1/conversations` was blocked, and the page's button and slider worked
 (`docs/evidence/2026-11-15-pages-live/web-real-agent-page-playing.png`). A resumed turn after a server restart
-called `show_file` at once, with the run starting in about 0.5 s. Not covered: WebKit (the desktop shell and
-Safari) and the iPhone app against a real server. The Claude desktop app's built-in browser pane blocks these
+called `show_file` at once, with the run starting in about 0.5 s. The iPhone app later played a real agent page
+too (`ios-real-agent-page-playing.png`); Safari and the Mac app were not run against a real agent. The Claude desktop app's built-in browser pane blocks these
 frames itself (`ERR_BLOCKED_BY_CLIENT`) and shows a blank page; that is the pane, not Markhor.

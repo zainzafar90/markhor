@@ -5,7 +5,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::rejection::{PathRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, HeaderValue};
+use axum::http::{HeaderMap, HeaderValue, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use markhor_contract::reply::ErrorCode;
@@ -16,16 +16,15 @@ use crate::http::page_routes::{read_in, still_its_folder};
 use crate::http::page_serve_refusal::{
     PageAsk, PageQuery, Refusal, admitted, ask_of, framed_only, refused,
 };
-use crate::pages::headers::{PageMode, content_allowlist, content_policy, page_headers};
+use crate::pages::headers::{content_allowlist, content_policy, frame_ancestors, page_headers};
 use crate::pages::links::PageTarget;
-use crate::pages::wrapper::{wrapper_html, wrapper_policy};
+use crate::pages::wrapper::{content_source, wrapper_html, wrapper_policy};
 use crate::server_app::App;
 
 #[derive(Clone)]
 pub struct PageServe {
     app: Arc<App>,
-    play: HeaderValue,
-    still: HeaderValue,
+    ancestors: Arc<str>,
 }
 
 type IdPart = Result<Path<String>, PathRejection>;
@@ -58,7 +57,12 @@ fn refusal_of(error: &ApiError, target: &PageTarget) -> Refusal {
 }
 
 /* the trusted frame around the agent's bytes */
-fn wrapper(serve: &PageServe, id: IdPart, query: QueryPart) -> Result<Response, Refusal> {
+fn wrapper(
+    serve: &PageServe,
+    headers: &HeaderMap,
+    id: IdPart,
+    query: QueryPart,
+) -> Result<Response, Refusal> {
     let app = &serve.app;
     let (id, _) = live_target(app, id)?;
     let ask = ask_of(query)?;
@@ -80,10 +84,10 @@ fn wrapper(serve: &PageServe, id: IdPart, query: QueryPart) -> Result<Response, 
             Refusal::Failed
         })?;
 
-    let policy = match mode {
-        PageMode::Play => serve.play.clone(),
-        PageMode::Still => serve.still.clone(),
-    };
+    let host = headers
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok());
+    let policy = wrapper_policy(mode, &serve.ancestors, &content_source(host, &id));
     let mut response = Body::from(wrapper_html(&id, mode, &ticket)).into_response();
 
     page_headers(response.headers_mut(), policy);
@@ -132,8 +136,13 @@ async fn content(
 }
 
 /* no bearer or cookies: the id authorizes */
-async fn get_wrapper(State(state): State<PageServe>, id: IdPart, query: QueryPart) -> Response {
-    wrapper(&state, id, query).unwrap_or_else(refused)
+async fn get_wrapper(
+    State(state): State<PageServe>,
+    headers: HeaderMap,
+    id: IdPart,
+    query: QueryPart,
+) -> Response {
+    wrapper(&state, &headers, id, query).unwrap_or_else(refused)
 }
 
 async fn get_content(
@@ -150,8 +159,7 @@ async fn get_content(
 pub fn page_router(app: Arc<App>, origins: &[HeaderValue]) -> Router {
     let state = PageServe {
         app,
-        play: wrapper_policy(PageMode::Play, origins),
-        still: wrapper_policy(PageMode::Still, origins),
+        ancestors: frame_ancestors(origins).into(),
     };
 
     Router::new()

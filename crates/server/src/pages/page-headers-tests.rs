@@ -108,7 +108,8 @@ fn framing_is_self_plus_the_configured_origins_only() {
     ];
 
     for mode in [PageMode::Play, PageMode::Still] {
-        let value = crate::pages::wrapper::wrapper_policy(mode, &origins);
+        let value =
+            crate::pages::wrapper::wrapper_policy(mode, &frame_ancestors(&origins), "'self'");
         let text = value.to_str().unwrap();
         let policy = directives(text);
 

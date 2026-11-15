@@ -15,7 +15,7 @@ final class PageWebViewFactoryTests: XCTestCase {
         let configuration = view.configuration
 
         XCTAssertFalse(configuration.websiteDataStore.isPersistent)
-        XCTAssertEqual(configuration.userContentController.userScripts.map(\.source), [PageRtcGuard.source])
+        XCTAssertEqual(configuration.userContentController.userScripts.map(\.source), [PageRtcGuard.source, PageTouchScript.source])
         XCTAssertFalse(configuration.preferences.javaScriptCanOpenWindowsAutomatically)
         XCTAssertFalse(view.allowsLinkPreview)
         XCTAssertFalse(view.allowsBackForwardNavigationGestures)
@@ -24,6 +24,23 @@ final class PageWebViewFactoryTests: XCTestCase {
         XCTAssertTrue(configuration.allowsInlineMediaPlayback)
         XCTAssertTrue(configuration.dataDetectorTypes.isEmpty)
         XCTAssertFalse(view.isInspectable)
+    }
+
+    func testQuickTapsAreNotTakenAsADoubleTapZoom() async throws {
+        let (view, _) = made()
+
+        view.navigationDelegate = nil
+        view.loadHTMLString("<!doctype html><html style=\"color: red\"><button>Pulse</button></html>", baseURL: nil)
+
+        let probe = "document.querySelector('button') ? [getComputedStyle(document.documentElement).touchAction, document.documentElement.style.color].join() : ''"
+        var style = ""
+
+        for _ in 0..<60 where style.isEmpty {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            style = (try? await view.evaluateJavaScript(probe) as? String) ?? ""
+        }
+
+        XCTAssertEqual(style, "manipulation,red")
     }
 
     func testNoSchemeHandlersAreRegistered() {

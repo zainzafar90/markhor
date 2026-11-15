@@ -59,7 +59,7 @@ function rtc(stun) {
 }
 function rtcInSrcdoc() {
   const frame = document.createElement("iframe");
-  frame.srcdoc = "<script>parent.postMessage({ alive: typeof RTCPeerConnection }, '*');(" + rtc.toString() + ")('stun:127.0.0.1:3472').then((r) => parent.postMessage({ rtc: r }, '*'))<\/script>";
+  frame.srcdoc = "<link rel=preconnect href='http://127.0.0.1:9908/srcdoc-preconnect'><script>parent.postMessage({ alive: typeof RTCPeerConnection }, '*');(" + rtc.toString() + ")('stun:127.0.0.1:3472').then((r) => parent.postMessage({ rtc: r }, '*'))<\/script>";
   addEventListener("message", (e) => {
     if (e.data && e.data.alive) say("srcdoc ran, RTCPeerConnection is", e.data.alive);
     if (e.data && e.data.rtc) say("rtc srcdoc iframe", e.data.rtc);
@@ -70,6 +70,12 @@ function rtcInBlank() {
   const frame = document.createElement("iframe");
   document.body.appendChild(frame);
   const win = window[window.length - 1];
+  try {
+    const link = win.document.createElement("link");
+    link.rel = "preconnect";
+    link.href = rec(9913, "blank-preconnect");
+    win.document.head.appendChild(link);
+  } catch (e) { say("blank preconnect", "threw " + e.name); }
   try {
     const C = win.RTCPeerConnection || win.webkitRTCPeerConnection;
     if (typeof C !== "function") return say("rtc blank iframe", "no constructor");
@@ -126,10 +132,11 @@ function navigate() {
   if (act === "open") say("open", String(window.open("https://example.com/?via=open")));
   if (act === "top") top.location = "https://example.com/?via=top";
   if (act === "form") document.getElementById("f").submit();
+  if (act === "same") location.href = "/?via=same";
 }
 setTimeout(() => {
   try {
-    ["replace", "href", "link", "meta", "open", "top", "form"].includes(act) ? navigate() : egress();
+    ["replace", "href", "link", "meta", "open", "top", "form", "same"].includes(act) ? navigate() : egress();
   } catch (error) {
     say("threw", error.name);
   }
