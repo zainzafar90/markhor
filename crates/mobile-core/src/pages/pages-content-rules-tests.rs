@@ -19,7 +19,7 @@ fn filter(rule: &Value) -> String {
     rule["trigger"]["url-filter"].as_str().unwrap().to_owned()
 }
 
-/* the last rule that matches decides, as WebKit does */
+/* last matching rule decides, as in WebKit */
 fn allowed(page: &str, url: &str, kind: &str) -> bool {
     let mut allow = true;
 

@@ -72,7 +72,7 @@ pub fn ask_of(query: Result<Query<PageQuery>, QueryRejection>) -> Result<PageAsk
     })
 }
 
-/* no Fetch Metadata over plain HTTP; tickets cover it */
+/* plain HTTP lacks Fetch Metadata; the ticket guards */
 pub fn framed_only(headers: &HeaderMap) -> Result<(), Refusal> {
     match headers.get("sec-fetch-dest") {
         None => Ok(()),

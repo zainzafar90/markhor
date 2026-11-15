@@ -85,7 +85,7 @@ pub fn ticket_in(wrapper: &str) -> String {
     ticket
 }
 
-/* the child src a fresh wrapper names, else bare */
+/* child src from a fresh wrapper, else bare */
 pub async fn framed_path(client: &Client, url: &str) -> String {
     let wrapper = fetch(client, "GET", url).await;
     let named = wrapper

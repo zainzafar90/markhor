@@ -41,7 +41,7 @@ pub fn wrapper_policy(mode: PageMode, origins: &[HeaderValue]) -> HeaderValue {
     })
 }
 
-/* id and ticket are hex; no agent bytes here */
+/* hex id and ticket; no agent bytes */
 pub fn wrapper_html(id: &str, mode: PageMode, ticket: &str) -> String {
     let query = match mode {
         PageMode::Play => format!("?t={ticket}"),
