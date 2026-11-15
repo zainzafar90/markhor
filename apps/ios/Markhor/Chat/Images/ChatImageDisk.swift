@@ -91,6 +91,20 @@ final class ChatImageDisk: @unchecked Sendable {
         }
     }
 
+    func usedBytes() -> Int {
+        queue.sync { cachedFiles().reduce(0) { $0 + $1.size } }
+    }
+
+    func clear() {
+        queue.sync {
+            guard files.fileExists(atPath: root.path) else {
+                return
+            }
+
+            attempt("image-disk-clear") { try files.removeItem(at: root) }
+        }
+    }
+
     func trim() {
         queue.sync { evict() }
     }
@@ -100,10 +114,16 @@ final class ChatImageDisk: @unchecked Sendable {
     }
 
     private func evict() {
+        for victim in ChatImageEviction.victims(cachedFiles(), cap: cap) {
+            attempt("image-disk-evict") { try files.removeItem(at: victim.url) }
+        }
+    }
+
+    private func cachedFiles() -> [ChatImageEntry] {
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
 
         guard let walker = files.enumerator(at: root, includingPropertiesForKeys: keys) else {
-            return
+            return []
         }
 
         var entries: [ChatImageEntry] = []
@@ -116,9 +136,7 @@ final class ChatImageDisk: @unchecked Sendable {
             entries.append(ChatImageEntry(url: url, size: values.fileSize ?? 0, used: values.contentModificationDate ?? .distantPast))
         }
 
-        for victim in ChatImageEviction.victims(entries, cap: cap) {
-            attempt("image-disk-evict") { try files.removeItem(at: victim.url) }
-        }
+        return entries
     }
 
     private func location(_ key: ChatImageKey) -> URL {

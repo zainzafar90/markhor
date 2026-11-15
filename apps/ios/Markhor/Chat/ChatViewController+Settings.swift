@@ -46,6 +46,7 @@ extension ChatViewController {
             },
             switchAgent: { [weak self] pick, picked in await self?.switchAgent(pick, model: picked) },
             resume: client.map(resumeActions),
+            projectTools: client.map(projectToolsActions),
             close: { [weak self] in self?.dismissTop() }
         )
 
@@ -63,6 +64,18 @@ extension ChatViewController {
             },
             cancel: { [model] task in
                 await model.perform("cancel-resume") { try await client.cancelResume(taskId: task, ticket: ticket) }
+            }
+        )
+    }
+
+    private func projectToolsActions(_ client: MarkhorClient) -> ChatProjectToolsActions {
+        let chat = viewModel.conversationId
+        let ticket = model.ticket(for: viewModel.serverId)
+
+        return ChatProjectToolsActions(
+            load: { try await client.ownMcp(conversationId: chat, ticket: ticket) },
+            set: { [model] on in
+                await model.perform("own-mcp") { _ = try await client.setOwnMcp(conversationId: chat, on: on, ticket: ticket) }
             }
         )
     }

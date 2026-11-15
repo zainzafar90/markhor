@@ -9,6 +9,7 @@ struct ChatSettingsSheet: View {
     let saveOptions: (OptionsChange) async -> String?
     let switchAgent: (AgentPick, String?) async -> String?
     let resume: ChatResumeActions?
+    let projectTools: ChatProjectToolsActions?
     let close: () -> Void
 
     var body: some View {
@@ -21,6 +22,9 @@ struct ChatSettingsSheet: View {
                     }
                     ChatSettingsModels(draft: draft)
                     ChatSettingsOptions(draft: draft)
+                    if let projectTools {
+                        ChatSettingsProjectTools(actions: projectTools)
+                    }
                     if let resume {
                         ChatSettingsResume(actions: resume)
                     }
