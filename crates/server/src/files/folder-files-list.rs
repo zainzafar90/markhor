@@ -56,8 +56,13 @@ pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
         return Err(path_not_found());
     }
 
-    let dir = Dir::open_root(root)
-        .map_err(|error| OpError::Persistence(format!("cannot open the folder: {error}")))?;
+    let dir = Dir::open_pinned(root).map_err(|error| match error.kind() {
+        std::io::ErrorKind::InvalidInput => OpError::rejected(
+            markhor_contract::reply::ErrorCode::PathOutsideHome,
+            format!("the chat folder moved behind a link: {error}"),
+        ),
+        _ => OpError::Persistence(format!("cannot open the folder: {error}")),
+    })?;
 
     list_at(dir).await
 }
@@ -105,6 +110,22 @@ async fn walk_listing(dir: &Dir) -> Result<Listing, OpError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::files::real_tempdir::real_tempdir;
+
+    #[tokio::test]
+    async fn a_chat_folder_swapped_for_a_link_is_refused_not_listed() {
+        let holder = real_tempdir();
+        let outside = real_tempdir();
+        let chat = holder.path().join("chat");
+
+        std::fs::write(outside.path().join("secret.txt"), "x").unwrap();
+        std::os::unix::fs::symlink(outside.path(), &chat).unwrap();
+
+        assert_eq!(
+            list_folder(&chat).await.unwrap_err().code(),
+            markhor_contract::reply::ErrorCode::PathOutsideHome
+        );
+    }
 
     #[test]
     fn git_output_is_sorted_deduped_and_hides_markhor_worktrees() {
